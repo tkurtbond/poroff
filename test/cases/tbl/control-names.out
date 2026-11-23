@@ -1,0 +1,189 @@
+.ds f. control-names.in
+.lf 1 control-names.in
+.TSX
+not a table
+.TS H
+.lf 2 table-at-line-3-of-control-names.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wc
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \we
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wg
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wl l.
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wi
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wb
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wd
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wf
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wh
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wj
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.if t .if \n(TW>\n(.l .tm Table at line 17 file control-names.in is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a\h'|\n(41u'b
+.TEXT
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'c\h'|\n(41u'd
+.  T& x
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'e\h'|\n(41u'f
+.T&foo
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'g\h'|\n(41u'h
+.TC
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'l l.\h'|\n(41u'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'i\h'|\n(41u'j
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 17 control-names.in
+.TE end
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-14
+.if \n(.X>0 .do warn \n(w.
+.lf 18 control-names.in
+after
+.TS
+.lf 2 table-at-line-19-of-control-names.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80
+.nr 80 0
+.nr 38 \wk
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr TW \n(80
+.if t .if \n(TW>\n(.l .tm Table at line 22 file control-names.in is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u 
+.nr 35 1m
+\&\h'|\n(40u'k
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 22 control-names.in
+.	TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-3
+.if \n(.X>0 .do warn \n(w.
+.lf 23 control-names.in
+done

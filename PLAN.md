@@ -1077,6 +1077,39 @@ what was decided:
   reference's; 4000 blocks (names to 4237), status 0, all 4000 and
   the text after the table set by the reference nroff. No case: its
   expected output would be about 2 MB.
+- **Control lines matched by prefix** (2026-11-23): ts.c's cprefix
+  takes any line beginning ".", blanks and the name, so in the
+  reference (191015-2e9b0c6) `.TEXT` in a table ends it, `.TSX` begins
+  one, `.T&foo` reads a format; and t5.c takes `.TC` as `.T&`,
+  undocumented. GNU tbl 1.25.0 doesn't take `.TEXT` or `.TSX`, nor
+  `.TC`, nor a blank after the "."; it does take `.T&foo`. The user
+  chose whole names and no `.TC`: TblRead's IsRequest (was Cprefix)
+  needs a blank or the end after the name, and the blanks after "."
+  are kept. Case `tbl/control-names` (`.differs`), its output set by
+  the reference nroff as expected.
+- **A spanning entry widens all but the last column** (2026-11-23):
+  t6.c divides what a spanning entry needs beyond its k+1 columns by
+  k and adds it to the first k; the last keeps its own width. GNU tbl
+  1.25.0 shares it among all of them. The user chose GNU tbl's way:
+  TblWidth's Spanned divides by k+1 and widens all k+1 (and the last
+  one's numeric part, if it has one). `tools/reffix tbl` makes the
+  same change in the reference's output (the divisor, and the last
+  column's ".nr" lines), so `box-center` and `stdin` are still made
+  with the reference; the four `dbox-expand` `.differs` cases were
+  updated by hand (only those lines changed); new case `span-even`,
+  from the reference through reffix. `make compare`: 25 of 25, 9 when
+  set, as before. Checked by hand under `-Tlp` with the reference
+  nroff: each column of a wide heading's span equal.
+- **Lower-case hex in two `\U` names** (2026-11-23): tu.c's udbdc
+  spells ├ and ┼ `\U'251c'` and `\U'253c'`, the rest upper case.
+  heirloom troff's setuc reads the hex with strtol, base 16, so case
+  doesn't matter: the reference (191015-2e9b0c6) nroff sets
+  `\U'251c'` and `\U'251C'` both as ├, and troff writes the same for
+  both. GNU troff 1.25.0 has no `\U` (its `\[u251C]`), and GNU tbl
+  doesn't use it. The user chose to keep the C's spelling, so
+  `-Tlocale` output stays the reference's byte for byte. **For
+  Phase 7 (troff):** `\U` must take hex digits in either case, as
+  setuc does.
 
 ## Phase 5: Fonts
 

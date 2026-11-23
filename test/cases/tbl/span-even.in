@@ -1,0 +1,33 @@
+.TS
+box tab(:);
+c s
+l l.
+A heading wider than both columns
+_
+a:b
+.TE
+.TS
+box tab(:);
+l l l l
+c s s s
+l l l l.
+w:x:y:z
+A heading that is much wider than the columns
+_
+a:b:c:d
+.TE
+.TS
+box tab(:);
+l c s
+l n n.
+x:A wide heading over numbers
+y:1.5:22.25
+z:333.1:4
+.TE
+.TS
+expand tab(:);
+c s s
+n l n.
+Spanned and expanded
+1.5:x:22.25
+.TE

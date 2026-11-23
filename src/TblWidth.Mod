@@ -28,13 +28,16 @@ MODULE TblWidth;
    - Each column is measured twice, its strings first, then, after its
      text blocks' diversions are run, its text blocks, so that a column
      of text blocks is as wide as its widest string.
-   - An entry that spans columns widens the columns it spans evenly by
-     what it needs beyond them.
-
    Bugs in the C that poroff fixes (docs/user/differences.md):
    - wide() takes a font whose name begins with a byte from 128 up as
      no font (it tests the first byte, a signed char, for > 0). Here a
-     font is a font if it has a name. *)
+     font is a font if it has a name.
+
+   Changed by decision (PLAN.md, Phase 4.3, 2026-11-23), as GNU tbl
+   does: an entry wider than the k+1 columns it spans widens all of
+   them by an equal share of what it needs beyond them. The C divided
+   that by k and gave it to all but the last column, which kept the
+   width of its own entries. *)
 
 IMPORT RoffOut, S := RoffStrings, In := TblInput, T := TblTable, Tr := TblTroff;
 
@@ -231,8 +234,8 @@ BEGIN
   END
 END Entry;
 
-(* Spanned: an entry of column icol that spans the k columns before it
-   widens them evenly by what it needs beyond them *)
+(* Spanned: an entry that ends at column icol, spanning the k columns
+   before it, widens all k+1 evenly by what it needs beyond them *)
 PROCEDURE Spanned(icol: INTEGER; doubled: Flags);
   VAR ilin, k, ik: INTEGER; s: T.Entry;
 BEGIN
@@ -250,9 +253,9 @@ BEGIN
         END;
         Ln;
         Str(".if "); Reg(T.Tmp); Str(">0 .nr "); Int(T.Tmp); RoffOut.Char(" ");
-        Reg(T.Tmp); RoffOut.Char("/"); Int(k); Ln;
+        Reg(T.Tmp); RoffOut.Char("/"); Int(k + 1); Ln;
         Str(".if "); Reg(T.Tmp); Str("<0 .nr "); Int(T.Tmp); Str(" 0"); Ln;
-        FOR ik := 0 TO k - 1 DO
+        FOR ik := 0 TO k DO
           IF doubled[icol - k + ik] THEN
             Str(".nr "); Int(icol - k + ik + T.CMid); Str(" +"); Reg(T.Tmp);
             Str("/2"); Ln

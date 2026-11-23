@@ -405,3 +405,36 @@ Test: none committed, as the output of a table past the limit is
 about 2 MB. Checked by hand on 2026-11-23: a table of 4000 blocks is
 set whole by the reference nroff (191015-2e9b0c6), and one of 3858
 gives the reference's output byte for byte.
+
+### `.TS`, `.TE` and `.T&` as whole names
+
+heirloom's tbl takes any line that begins with one of these names:
+`.TEXT` (a macro of the document's, say) inside a table ends it,
+`.TSX` begins one, and `.T&foo` reads a new format. It also takes
+`.TC`, which no manual mentions, as `.T&`. poroff's tbl, as GNU tbl,
+takes a name only when a blank or the end of the line follows it, so
+`.TS H` and `.TE` with arguments still work, and `.TEXT`, `.TSX`,
+`.T&foo` and `.TC` are lines of troff, passed on as they are. A
+document that used `.TC` for `.T&` has the format line after it set as
+data. Blanks between the `.` and the name are still allowed, as in
+heirloom's (GNU tbl allows none there, and does take `.T&foo`).
+
+Test: `tbl/control-names`.
+
+### An entry wider than the columns it spans
+
+When an entry that spans columns (`c s s`) is wider than they are,
+heirloom's tbl divides what it needs beyond them by one less than the
+number of columns, and widens every column but the last by that much.
+The last keeps the width of its own entries, so a wide heading over
+four columns gives three wide ones and a narrow one. poroff's tbl,
+as GNU tbl, shares it among all the columns spanned, the last too
+(asked of the user on 2026-11-23). A table whose spanning entries fit
+in their columns is set as before; one with an entry wider than them
+is set differently.
+
+As it shows in many documents, and its change to the troff tbl writes
+is the same each time, the tests make it in the reference's output
+(`tools/reffix`) rather than mark cases.
+Test: `tbl/span-even`, `tbl/box-center`, `tbl/stdin`, and the
+`dbox-expand` cases.

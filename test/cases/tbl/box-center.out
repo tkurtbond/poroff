@@ -63,11 +63,12 @@ text before
 .rm 82
 .if \n(.X>0 .do warn \n(w.
 .nr 38 \wTitle-\n(80-3n-\n(81-3n-\n(82
-.if \n(38>0 .nr 38 \n(38/2
+.if \n(38>0 .nr 38 \n(38/3
 .if \n(38<0 .nr 38 0
 .nr 80 +\n(38
 .nr 61 +\n(38/2
 .nr 81 +\n(38
+.nr 82 +\n(38
 .nr 38 1n
 .nr 79 0
 .nr 40 \n(79+(1*\n(38)

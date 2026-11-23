@@ -24,7 +24,8 @@ MODULE TblLine;
 
    What the C does, which this keeps:
    - The box-drawing characters are named as troff's \U'XXXX', in the
-     C's spelling, two of them with lower-case hex digits.
+     C's spelling, two of them with lower-case hex digits; heirloom
+     troff reads either case (decision of 2026-11-23, to keep it).
    - A double rule (= or doublebox) is two rules a point apart, which
      nroff can't separate, so on terminals it looks like one; -Tlp and
      -Tlocale draw it with = or the double box characters instead

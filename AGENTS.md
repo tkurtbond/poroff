@@ -30,8 +30,9 @@ the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
 and checknr are ported, and their tests pass on all six BSD hosts
 (3.4): Phase 3 is done. Phase 4, tbl, is written (`src/tbl.Mod`,
 `src/Tbl*.Mod`) and matches the reference on its cases and corpus on
-atla, and its tests pass on the six BSD hosts; its odd behaviours are
-still to be raised with the user (PLAN.md, Phase 4.3).
+atla, and its odd behaviours are settled with the user (PLAN.md,
+Phase 4.3); its tests passed on the six BSD hosts before the last of
+those changes, and are still to be run there after them.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All eleven decisions are made (PLAN.md).
 Decision 11: memory bugs in the C (reads or writes past a buffer,
@@ -126,7 +127,8 @@ PLAN.md, "Testing", has the details. In short:
   dates, in standard output and standard error.
 - `tools/reffix` makes in the reference's standard output, for
   `mkcase` and `compare` only, the agreed differences that show in
-  nearly every document (for now, tbl's `.nr 31 \n(.f` lines), so the
+  nearly every document (for now, tbl's `.nr 31 \n(.f` lines and its
+  shares of a spanning entry's width), so the
   rest is still compared byte for byte.
 
 A difference from the reference is a bug until the user agrees it is

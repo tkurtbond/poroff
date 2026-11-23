@@ -1,0 +1,23 @@
+.TSX
+not a table
+.TS H
+tab(:);
+l l.
+a:b
+.TEXT
+c:d
+.  T& x
+c c.
+e:f
+.T&foo
+g:h
+.TC
+l l.
+i:j
+.TE end
+after
+.TS
+l.
+k
+.	TE
+done

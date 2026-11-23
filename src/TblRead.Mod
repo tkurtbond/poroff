@@ -30,8 +30,8 @@ MODULE TblRead;
      set by the next format line. The last format line always has an
      entry, as TblSpec refuses a format whose last has none (in the C
      the count went on past it).
-   - .T& and .TC read a new format, and are then kept as lines of
-     troff. A line beginning with "." and no digit after it is troff.
+   - .T& reads a new format, and is then kept as a line of troff. A
+     line beginning with "." and no digit after it is troff.
    - A text block is "T{" at the end of a line; what follows its "T}"
      and a tab goes on in the same row.
    - A numeric entry is split at its last "\&"; else at the last
@@ -51,7 +51,13 @@ MODULE TblRead;
      read, and nothing is written to it.
    - A decimal point or delimiter given as a byte from 128 up never
      matched: the C compared it as a negative number. Here a byte is a
-     byte. *)
+     byte.
+
+   Changed by decision (PLAN.md, Phase 4.3, 2026-11-23), as GNU tbl
+   does: .TS, .TE and .T& are whole names, followed by a blank or the
+   end of the line. The C matched a prefix, so ".TEXT" ended a table
+   and ".TSX" began one. It also took ".TC" as ".T&", undocumented;
+   here ".TC" is a line of troff. *)
 
 IMPORT S := RoffStrings, In := TblInput, T := TblTable, Tr := TblTroff,
   Spec := TblSpec;
@@ -64,17 +70,18 @@ PROCEDURE IsDigit(c: CHAR): BOOLEAN;
 BEGIN RETURN (c >= "0") & (c <= "9")
 END IsDigit;
 
-(* cprefix: line is the request ctl, or begins with it: ".", blanks,
-   ctl *)
-PROCEDURE Cprefix*(ctl-: ARRAY OF CHAR; line-: ARRAY OF CHAR): BOOLEAN;
+(* cprefix, by whole name: line is the request ctl: ".", blanks, ctl,
+   and then a blank or the end. The C took any line that began so,
+   ".TEXT" as ".TE". *)
+PROCEDURE IsRequest*(ctl-: ARRAY OF CHAR; line-: ARRAY OF CHAR): BOOLEAN;
   VAR i, j: LONGINT;
 BEGIN
   IF line[0] # "." THEN RETURN FALSE END;
   j := 1; WHILE (line[j] = " ") OR (line[j] = 9X) DO INC(j) END;
   i := 0;
   WHILE (ctl[i] # 0X) & (line[j] = ctl[i]) DO INC(i); INC(j) END;
-  RETURN ctl[i] = 0X
-END Cprefix;
+  RETURN (ctl[i] = 0X) & ((line[j] = 0X) OR (line[j] = " ") OR (line[j] = 9X))
+END IsRequest;
 
 (* nodata: line il's format has no entries *)
 PROCEDURE NoData(il: INTEGER): BOOLEAN;
@@ -238,8 +245,8 @@ BEGIN
     nl := T.nlin;
     T.MoreLines(nl);
     T.stynum[nl] := T.nslin; T.srcline[nl] := In.first;
-    IF Cprefix("TE", cur^) THEN T.last := cur; EXIT END;
-    IF Cprefix("TC", cur^) OR Cprefix("T&", cur^) THEN
+    IF IsRequest("TE", cur^) THEN T.last := cur; EXIT END;
+    IF IsRequest("T&", cur^) THEN
       IF ~Spec.ReadSpec() THEN RETURN FALSE END;
       INC(T.nslin)
     END;

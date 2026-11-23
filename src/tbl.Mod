@@ -41,12 +41,12 @@ BEGIN
   IF T.last = NIL THEN
     line := NIL;
     IF In.Rest(line, n) THEN
-      WHILE ~R.Cprefix("TE", line^) & In.Gets1(line, n) DO END;
-      IF R.Cprefix("TE", line^) THEN T.last := S.New(line^) END
+      WHILE ~R.IsRequest("TE", line^) & In.Gets1(line, n) DO END;
+      IF R.IsRequest("TE", line^) THEN T.last := S.New(line^) END
     END
   END;
   Tr.RstoFill;
-  IF (T.last # NIL) & R.Cprefix("TE", T.last^) THEN
+  IF (T.last # NIL) & R.IsRequest("TE", T.last^) THEN
     RoffOut.String(".lf "); RoffOut.Int(In.iline - 1); RoffOut.Char(" ");
     RoffOut.String(In.ifile^); RoffOut.Char(0AX);
     RoffOut.String(T.last^); RoffOut.Char(0AX)
@@ -94,7 +94,7 @@ BEGIN
   line := NIL;
   WHILE In.Gets1(line, n) DO
     RoffOut.String(line^); RoffOut.Char(0AX);
-    IF R.Cprefix("TS", line^) THEN TablePut END
+    IF R.IsRequest("TS", line^) THEN TablePut END
   END;
   IF In.skipped THEN RoffDiag.Exit(1) ELSE RoffDiag.Exit(0) END
 END tbl.
