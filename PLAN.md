@@ -246,9 +246,11 @@ Findings:
   or Libertine; each `.so`'s a `fonts.tmac` that upstream's makefile
   generates (`.nr LinLibertine 1`), which the corpus line writes. All
   three mount `LinLibertine_M`, which Fedora packages apart, in
-  `linux-libertine-mono-fonts`. With `linux-libertine-fonts` installed
-  (2026-11-23) and the mono package not yet, compare ran 57 of 57 the
-  same, the reference reporting "Can't load font …LinLibertine_M".
+  `linux-libertine-mono-fonts`. With both installed on atla
+  (2026-11-23), compare ran 57 of 57 the same with no font errors, and
+  the reference's PostScript for the four manuals made PDFs of 78
+  (doc/troff), 1 (quickstart), 15 (just) and 18 (fonts) pages, the last
+  three in Libertine.
 - **tbl after "tbl quits"** (upstream, kept): on an illegal option tbl
   prints the error and "tbl quits", then goes on and exits 0. poroff
   reproduces this (Phase 4).
