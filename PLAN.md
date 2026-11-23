@@ -1066,6 +1066,17 @@ what was decided:
   apart. The user chose to keep it: it is right for troff, tbl can't
   tell which formatter reads it, and `-Tlp`/`-Tlocale` are the fix.
   To say so in poroff's tbl man page, when it is written.
+- **At most 3858 text blocks** (2026-11-23): tg.c gives up a table
+  at text block name 4096, "Too many text block diversions", because
+  tc.c's point() takes 4096 and up for a pointer, the C keeping a
+  block's name number in its entry's string pointer. The reference
+  (191015-2e9b0c6) sets 3800 one-line blocks and refuses 3900; GNU tbl
+  1.25.0 sets 3900. The user chose to remove the limit: TblTroff's
+  MaxName and the message are gone, and TblRead no longer checks for
+  GetText's NIL. Checked by hand: 3858 blocks, byte for byte the
+  reference's; 4000 blocks (names to 4237), status 0, all 4000 and
+  the text after the table set by the reference nroff. No case: its
+  expected output would be about 2 MB.
 
 ## Phase 5: Fonts
 

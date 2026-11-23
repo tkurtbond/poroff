@@ -27,13 +27,15 @@ MODULE TblTroff;
    What the C does, which this keeps:
    - A table's text blocks are named, in turn, by the 62 letters and
      digits of texstr (in which Y comes before X), then by the numbers
-     from 300; at 4096 a block is "Too many text block diversions",
-     and the table is given up.
+     from 300.
 
    Bugs in the C that poroff fixes (docs/user/differences.md):
-   - "Too many text block diversions" names the line after the T{
-     line, read whole by then. Here it names the T{ line (decision of
-     2026-11-23).
+   - At name 4096 a block is "Too many text block diversions", and the
+     table is given up: the C keeps a block's name number in place of
+     its entry's string pointer, and point() takes 4096 and up for a
+     pointer, so a table had at most 3858 blocks. An Entry here says
+     which it is, so the numbers go on, and troff takes them, written
+     with .do (decision of 2026-11-23).
    - A size troff's \sN can't read (two digits from 40, two after a
      sign, as +12, or more than two) was written so, and troff read its
      first digit only. Here it is written \s[N] (decision of 2026-11-23).
@@ -51,7 +53,6 @@ IMPORT RoffOut, S := RoffStrings, In := TblInput, T := TblTable;
 CONST
   NLetters = 62;  (* the names in texstr *)
   FirstNumber = 300;  (* the first text block named by a number *)
-  MaxName = 4096;  (* the C's point(): names from here are pointers *)
 
 VAR
   texstr: ARRAY NLetters + 1 OF CHAR;
@@ -219,18 +220,13 @@ END UnText;
 
 (* get_text: the text block of entry (ilin, icol), from the lines up to
    T}, as a diversion; rest is what follows T} and the tab on its line.
-   NIL, after the message, if there are too many blocks. *)
+   There is no limit to a table's blocks (see above). *)
 PROCEDURE GetText*(ilin, icol: INTEGER; fn, sz: S.String;
     VAR rest: S.String): T.Entry;
   VAR line: In.Buffer; n: LONGINT; vs: S.String; name: INTEGER;
     tab: CHAR; more: BOOLEAN;
 BEGIN
   IF T.texname = 0 THEN T.texct2 := FirstNumber; T.texname := FirstNumber END;
-  IF (T.texct2 > 0) & (T.texct2 >= MaxName) THEN
-    (* the T{ line has been read whole: name it, not the next *)
-    In.ErrorAt(In.LastLine(), "Too many text block diversions");
-    RETURN NIL
-  END;
   IF ~T.textflg THEN
     (* the line length before the table *)
     Str(".nr "); Int(T.SL); Line(" \n(.lu");

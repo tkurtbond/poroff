@@ -195,7 +195,6 @@ BEGIN
     IF (line[p] = "T") & (line[p + 1] = "{") & (line[p + 2] = 0X) THEN
       e := Tr.GetText(nlin, icol, T.Font(T.Stynum(nlin), icol),
         T.Csize(T.Stynum(nlin), icol), rest);
-      IF e = NIL THEN RETURN FALSE END;
       row[icol].col := e;
       line := rest; p := 0
     ELSE

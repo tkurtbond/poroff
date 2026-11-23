@@ -281,9 +281,9 @@ Tests: `tbl/vline-late`, `tbl/vline-past-maxhead`, `tbl/dbox-expand`
 
 heirloom's tbl names the line after a table's options line (the one
 ending in `;`) in the messages about it, "Illegal option" and
-"Misspelled global option", and in "Too many text block diversions"
-the line after the one with the `T{`, as it has read those lines
-whole before it checks them. poroff's names the line itself, in these
+"Misspelled global option", as it has read the line whole before it
+checks it. (It did the same in "Too many text block diversions",
+which poroff's no longer gives: see below.) poroff's names the line itself, in these
 and in its own warnings about options (above), as GNU tbl does. The
 other messages, and the `.lf` lines in tbl's output, were right and
 are unchanged.
@@ -390,3 +390,18 @@ Bytes between options that aren't letters (`box2`, `box,center`) are
 still skipped, in poroff's, heirloom's and GNU tbl.
 
 Test: `tbl/option-args`.
+
+### No limit to a table's text blocks
+
+heirloom's tbl gives up a table with more than 3858 text blocks
+(`T{ ... T}`): "Too many text block diversions". The limit isn't
+troff's. The C keeps a block's name, a number from 300, where an
+entry's string pointer would be, and takes any value from 4096 up for
+a pointer, so the names stop at 4095. poroff's goes on numbering
+(`.do di 4096+` and on), and sets the table; a table under the limit
+is unchanged. GNU tbl has no limit either.
+
+Test: none committed, as the output of a table past the limit is
+about 2 MB. Checked by hand on 2026-11-23: a table of 4000 blocks is
+set whole by the reference nroff (191015-2e9b0c6), and one of 3858
+gives the reference's output byte for byte.

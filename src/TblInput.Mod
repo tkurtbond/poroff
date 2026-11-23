@@ -71,10 +71,10 @@ MODULE TblInput;
      short: "\\" (a backslash) is joined to the next line, "\" and
      "\\\" (which continue) are not. Here every byte is counted
      (decision of 2026-11-23).
-   - The messages about a table's options line, and "Too many text
-     block diversions", are given after the line is read whole, so the
-     C names the line after it. Here they name the line itself
-     (LastLine), as GNU tbl does (decision of 2026-11-23).
+   - The messages about a table's options line are given after the
+     line is read whole, so the C names the line after it. Here they
+     name the line itself (LastLine), as GNU tbl does (decision of
+     2026-11-23).
    - A line not ended by a newline when its file ends went on into the
      next file (a row's last entry joined to the next file's first
      line, or the line before a ".TS" there run onto it, losing the
