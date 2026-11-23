@@ -1,0 +1,49 @@
+ok   - Atoi of [0]
+ok   - Atoi of [42]
+ok   - Atoi of [-42]
+ok   - Atoi of [+7]
+ok   - Atoi after white space
+ok   - Atoi of [12abc]
+ok   - Atoi of [abc]
+ok   - Atoi of []
+ok   - Atoi of [-]
+ok   - Atoi of [+]
+ok   - Atoi of [- 3]
+ok   - Atoi of [00012]
+ok   - Atoi of [--1]
+ok   - Atoi of [0x10]
+ok   - Atoi of [2147483647]
+ok   - Atoi of [2147483648]
+ok   - Atoi of [-2147483648]
+ok   - Atoi of [-2147483649]
+ok   - Atoi of [4294967297]
+ok   - Atoi of [9223372036854775807]
+ok   - Atoi of [9223372036854775808]
+ok   - Atoi of [-9223372036854775808]
+ok   - Atoi of [-9223372036854775809]
+ok   - Atoi of [99999999999999999999]
+ok   - Atoi of [-99999999999999999999]
+ok   - Atoi from an index
+ok   - Atoi from the end
+ok   - Basename of []
+ok   - Basename of [/]
+ok   - Basename of [///]
+ok   - Basename of [a]
+ok   - Basename of [a/]
+ok   - Basename of [/a]
+ok   - Basename of [/a/b]
+ok   - Basename of [/a/b//]
+ok   - Basename of [a/b/c]
+ok   - Basename of [./x]
+ok   - Basename of [..]
+ok   - Basename of [/usr/lib/]
+ok   - New
+ok   - Length to the 0X
+ok   - Length of a full array
+ok   - Sub
+ok   - Sub past the end
+ok   - Sub after the end
+ok   - Concat
+ok   - Concat3
+ok   - Equal differs
+ok   - IsSpace

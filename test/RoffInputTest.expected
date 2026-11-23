@@ -1,0 +1,13 @@
+ok   - Open, the name
+ok   - Read, across buffers
+ok   - line, the newlines read
+ok   - Read to the end
+ok   - Read after the end
+ok   - line at the end
+ok   - ReadLine
+ok   - ReadLine, long, with a 0X
+ok   - ReadLine, no newline at the end
+ok   - ReadLine at the end
+ok   - Open, no such file
+ok   - Open, perror's message
+ok   - OpenStdin

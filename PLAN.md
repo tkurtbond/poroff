@@ -35,7 +35,8 @@ verified written under it.
 
 ## Decisions
 
-The research's open questions. The user settled all six on 2026-11-23. Do not settle an
+The research's open questions. The user settled all six on 2026-11-23,
+and a seventh, raised later, the same day. Do not settle an
 open one silently: ask the user, then record the answer here, dated.
 
 1. **Licence** (2026-11-23). Each translated module keeps the licence
@@ -69,6 +70,21 @@ open one silently: ask the user, then record the answer here, dated.
 6. **Order** (2026-11-23). podoc's needs (troff, tbl, eqn, dpost, the
    ms macros) come before pic, grap and refer, as the phases below are
    ordered.
+7. **Data** (2026-11-23, raised in Phase 2). poroff ships upstream's
+   data (macro packages, font descriptions, terminal tables,
+   hyphenation patterns, PostScript prologues, `grap.defines`,
+   refer's data) in `data/`, each file under its upstream licence, and
+   installs it in `$(PREFIX)/lib/poroff`, laid out as upstream's
+   `LIBDIR` (`doctools/tmac`, `doctools/font`, `doctools/nterm`,
+   `doctools/hyphen`, `reftools`). As upstream's build does, the
+   install paths are written into the files that name them (`@MACDIR@`,
+   `@LIBDIR@`). The directory compiled in is chosen by the build: the
+   build tree's for `make test` and `make compare`, `$(PREFIX)`'s for
+   `make install`. `-F`, `-M`, `TROFFMACS` and the rest override it as
+   in the C. Not chosen: using an installed heirloom's data (NetBSD's
+   is three years older) or copying it from an upstream tree at build
+   time (every host would need one). Each file comes with the phase
+   that first reads it.
 
 ## Design
 
@@ -283,29 +299,111 @@ built so passed `gmake test` on all six BSD hosts and on atla that day,
 - **poc's limits**: a module of 5,000 lines and a `CASE` with 300
   labels, the sizes troff's largest modules will reach.
 
-## Phase 2: Shared foundations
+## Phase 2: Shared foundations [done]
 
-### Phase 2.1: Diagnostics
+Done 2026-11-23 (poc 0.15.0, atla): six modules in `src/`, each with a
+unit test in `test/`, all passing under `make test`. The halts 100 to
+103 (AGENTS.md) were each seen to fire, by throwaway programs.
 
-- A module for messages to standard error, built in pieces (`Begin`,
-  `String`, `Int`, `Char`, `End`) since there are no varargs, and
-  carrying the program's name, file and line from the input stack, in
-  the C tools' formats.
-- Warnings with classes, as troff's `.warn` uses them.
+A survey of the C tools before writing found less to share than this
+phase first planned, and the modules are thin because of it:
 
-### Phase 2.2: Reading files
+- **Formats differ per tool.** troff writes "troff: <message>; line
+  <n>, file <f>", tbl "<file>: line <n>: <message>" and then "tbl
+  quits", and the exit statuses and the handling of an unknown option
+  differ too. So the shared module gives only the pieces of a message,
+  and each tool's main module keeps its formats, statuses and option
+  rules.
+- **Files are opened as named.** Every tool opens its input relative
+  to the working directory; none searches a path for its input or for
+  `.so`. There are no shared search rules.
+- **No tool takes `--`.**
+- **Warning classes are troff's alone** (`.warn`), so they move to
+  Phase 7.3, with troff's input.
+- **Decoding is per tool.** troff gathers bytes until `mbrtowc`
+  decides and, on an invalid sequence, calls `illseq` and keeps the last
+  byte less its top bit (n1.c, 1460-1500); tbl and eqn mostly pass
+  bytes through. pounicode's `Utf8.Decode` takes the maximal invalid
+  subpart instead, which differs. So `RoffInput` gives bytes, and each
+  tool decodes them its own way.
 
-- Files read as UTF-8 through pounicode, with line numbers, standard
-  input as `-`, and the `.so` search rules the tools share.
-- Finding data: the font, macro, terminal-table and hyphenation
-  directories, by default under the installed prefix, overridden as the
-  C tools allow (`-F`, `-M`, environment).
+Ropes was suggested by the user (2026-11-23) for strings with no bound
+worth fixing, and is installed for `-OC` on atla and on all six BSD
+hosts (checked 2026-11-23). Phase 2 does not use it: everything Phase 2
+holds is passed whole to a call that wants a 0X-terminated `ARRAY OF
+CHAR` (an `open`, a message), so a `POINTER TO ARRAY OF CHAR`
+(`RoffStrings.String`) serves without a conversion. It stays the choice
+where text is built from many pieces, as troff's will be.
 
-### Phase 2.3: Command lines
+### Phase 2.1: Diagnostics [done]
 
-- A small shared module for the old-style options the tools take
-  (flags glued to their values, `-` as standard input, `--`), each
-  tool's rules in its own main module.
+- **`RoffDiag`**: messages to standard error, built in pieces since
+  there are no varargs: `Begin` (the tool's name and ": ") or `Start`
+  (nothing), then `String`, `Char`, `Int`, `Octal`, `Hex` (as `%o` and
+  `%x`, with a width, a negative number as its unsigned 64-bit form)
+  and `Ln`, then `End`, which writes the message in one write. The C
+  often makes three or four `fprintf`s of one message; the bytes are
+  the same. `Exit` flushes standard output, then exits. `status` is the
+  tool's to set.
+- **`RoffOut`**: standard output, buffered (8192 bytes), as stdio
+  buffers it; the runtime's `Out` writes each call through. Write
+  errors are ignored, as the C tools ignore them.
+
+### Phase 2.2: Reading files and finding data [done]
+
+- **`RoffInput`**: a file or standard input as a `Reader` of bytes, by
+  `Read` (as `getc`) or `ReadLine` (as an `fgets` loop, with no bound,
+  0X bytes counted). It counts newlines read. `Open` gives perror's
+  message ("<path>: No such file or directory"). A read error ends the
+  file, as `getc`'s `EOF` does.
+- **`RoffData`**: the data directories, laid out under the directory
+  written in at build time as upstream's `mk.config` lays them out
+  (decision 7): `doctools/tmac`, `doctools/font`,
+  `doctools/font/devpost/postscript`, `doctools/nterm`,
+  `doctools/hyphen`, `reftools`. `-F`, `-M`, `TROFFMACS` and the rest
+  are each tool's to apply.
+- **`RoffConfig`** is generated by `tools/mkconfig`: the makefile
+  writes one naming the build tree's `build/lib/poroff` (for `build/bin`
+  and the tests) and one naming `$(LIBDIR)`, `$(PREFIX)/lib/poroff`,
+  with which `make install` builds the tools it installs, in
+  `build/install`. Each is rewritten only when it changes. No data is
+  shipped yet: each file comes with the phase that first reads it.
+
+### Phase 2.3: Command lines [done]
+
+- **`RoffArgs`**: the arguments and the environment, whole (the
+  runtime's `Args` cuts them to the array given): `Get(i)` and
+  `Getenv(name)`, NIL when unset. Options are parsed by each tool, to
+  its rules.
+- **`RoffStrings`**: `String`, with `New`, `Sub`, `Concat`, `Equal`,
+  `Length`; and two C library functions with the C's exact results:
+  `Atoi`, as `(int)strtol` on a 64-bit system (a long's overflow held
+  at its limit, then cut to 32 bits, so "4294967297" gives 1), and
+  POSIX `Basename`, which tbl and eqn take their names from. Both were
+  checked against glibc on atla (2026-11-23), case by case in the test.
+
+### Upstream bugs found in Phase 2
+
+Found while surveying, in the reference (191015-2e9b0c6) on atla,
+2026-11-23. Whether poroff reproduces each is settled in the phase that
+ports the tool.
+
+- **tbl crashes when an input file can't be opened**: `tbl
+  no-such-file` prints "no-such-file: line 1: Can't open file" and "tbl
+  quits", then dies of a segmentation fault (status 139). (Phase 4.)
+- **troff's name reading tests a constant**: n1.c, lines 1686 and
+  1716, test `WARN_INPUT` itself, a nonzero flag, where n9.c, line
+  1253, tests `warn & WARN_INPUT`; so those warnings are given whether
+  `.warn` asks for them or not. (Phase 7.)
+- **troff passes `%U` to `vfprintf`**: n9.c, line 1259,
+  `errprint("ignoring '%U' in input", wc)`; `%U` is no `printf`
+  conversion. (Phase 7.)
+- **`-m` with `TROFFMACS` set**: a missing package gives no "Cannot
+  find library" (n1.c, 254-264: the `TROFFMACS` branch has no `else`),
+  and troff goes on, says "cannot open file <TROFFMACS><name>" later,
+  formats its input, and exits 2. Without `TROFFMACS` it says "Cannot
+  find library -m<name>" and exits 2 at once. Where the later message
+  comes from is not yet traced. (Phase 7.)
 
 ## Phase 3: The small filters
 
@@ -429,6 +527,8 @@ the reference.
 
 ### Phase 7.3: Input and escapes
 
+- Warnings with classes, as `.warn` sets them (moved from Phase 2.1:
+  no other tool has them).
 - The input stack (files, macros with arguments, strings, diversions
   read back), `getch` and its escapes, copy mode, the escape
   character, `\n`, `\*`, `\$`, `\w`, `\h`, `\v`, `\f`, `\s`, conditional

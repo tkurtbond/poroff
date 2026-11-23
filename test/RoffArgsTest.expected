@@ -1,0 +1,5 @@
+ok   - count
+ok   - Get(0), the program's name
+ok   - Getenv
+ok   - Getenv, not set
+ok   - Getenv, a long value

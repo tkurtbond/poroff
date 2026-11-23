@@ -25,14 +25,22 @@
 # chosen by PATH), or $(DESTDIR)$(PREFIX) for a package; `make uninstall`
 # removes them. `make clean` removes build/.
 #
-# The libraries poroff uses (pounicode, pounix) are found in $(POCLIBDIR),
-# ~/.local/lib/poc by default, where their own makefiles install them. It
-# does not follow PREFIX.
+# The tools find their data (macros, fonts, tables: PLAN.md, decision 7)
+# in a directory written into them, by the module RoffConfig that
+# tools/mkconfig generates: $(BUILD)/gen's names the build tree's
+# $(BUILD)/lib/poroff, for build/bin and the tests; $(BUILD)/install/gen's
+# names $(LIBDIR), $(PREFIX)/lib/poroff, and `make install` installs tools
+# built with it, in $(BUILD)/install.
+#
+# The libraries poroff uses (pounicode, pounix, Ropes) are found in
+# $(POCLIBDIR), ~/.local/lib/poc by default, where their own makefiles
+# install them. It does not follow PREFIX.
 
 POC ?= poc
 PREFIX ?= $(HOME)/.local/poroff
 POCLIBDIR ?= $(HOME)/.local/lib/poc
 BINDIR ?= $(PREFIX)/bin
+LIBDIR ?= $(PREFIX)/lib/poroff
 REFERENCE ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucb
 REFLIB ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/doctools
 BUILD := build
@@ -67,6 +75,21 @@ TESTS := $(patsubst test/%.Mod,%,$(wildcard test/*Test.Mod))
 
 all: $(TOOLS:%=$(BUILD)/bin/%)
 
+# RoffConfig for the build tree and for the installation, each rewritten
+# only when what it says changes, so a tool is rebuilt only then
+CONFIG := $(BUILD)/gen/RoffConfig.Mod
+INSTALL_CONFIG := $(BUILD)/install/gen/RoffConfig.Mod
+
+$(CONFIG): FORCE
+	@mkdir -p $(dir $@)
+	@tools/mkconfig $(CURDIR)/$(BUILD)/lib/poroff > $@.new
+	@if cmp -s $@.new $@; then rm -f $@.new; else mv $@.new $@; fi
+
+$(INSTALL_CONFIG): FORCE
+	@mkdir -p $(dir $@)
+	@tools/mkconfig $(LIBDIR) > $@.new
+	@if cmp -s $@.new $@; then rm -f $@.new; else mv $@.new $@; fi
+
 # what poc -version says, rewritten only when it changes, so that what is
 # built depends on the compiler
 POC_STAMP := $(BUILD)/poc-version
@@ -76,22 +99,32 @@ $(POC_STAMP): FORCE
 	@$(POC) -version > $@.new
 	@if cmp -s $@.new $@; then rm -f $@.new; else mv $@.new $@; fi
 
-$(BUILD)/bin/%: src/%.Mod $(SRCS) $(POC_STAMP)
+$(BUILD)/bin/%: src/%.Mod $(SRCS) $(CONFIG) $(POC_STAMP)
 	mkdir -p $(BUILD)/obj $(BUILD)/bin
 	$(POC) $(POCFLAGS) -library-path $(POCLIBDIR) -import-path src \
-	  -output-dir $(BUILD)/obj -o $@ $<
+	  -import-path $(BUILD)/gen -output-dir $(BUILD)/obj -o $@ $<
+
+$(BUILD)/install/bin/%: src/%.Mod $(SRCS) $(INSTALL_CONFIG) $(POC_STAMP)
+	mkdir -p $(BUILD)/install/obj $(BUILD)/install/bin
+	$(POC) $(POCFLAGS) -library-path $(POCLIBDIR) -import-path src \
+	  -import-path $(BUILD)/install/gen -output-dir $(BUILD)/install/obj \
+	  -o $@ $<
 
 test: $(TESTS:%=$(BUILD)/test/%.passed) $(TOOLS:%=$(BUILD)/cases/%.passed)
 
 $(BUILD)/test/%.passed: test/%.Mod test/%.expected $$(wildcard test/$$*.errors) \
-  $(SRCS) $(POC_STAMP)
+  $(SRCS) $(CONFIG) $(POC_STAMP)
 	mkdir -p $(BUILD)/test
 	$(POC) $(POCFLAGS) -library-path $(POCLIBDIR) -import-path src \
-	  -import-path test -output-dir $(BUILD)/test -o $(BUILD)/test/$* $<
+	  -import-path $(BUILD)/gen -import-path test -output-dir $(BUILD)/test \
+	  -o $(BUILD)/test/$* $<
 	cd $(BUILD)/test && ./$* > $*.out 2> $*.err
 	diff -u test/$*.expected $(BUILD)/test/$*.out
 	diff -u $(or $(wildcard test/$*.errors),/dev/null) $(BUILD)/test/$*.err
 	touch $@
+
+# RoffArgsTest reads a value longer than RoffArgs' first buffer
+$(BUILD)/test/RoffArgsTest.passed: export ROFFARGS_TEST := $(shell printf '%0300d' 7)
 
 $(BUILD)/cases/%.passed: $(BUILD)/bin/% $$(wildcard test/cases/$$*/*) \
   tools/runcases tools/normalize
@@ -108,10 +141,10 @@ case:
 	  { echo "usage: make case TOOL=<tool> NAME=<name>" >&2; exit 2; }
 	tools/mkcase $(REFERENCE) $(TOOL) test/cases/$(TOOL)/$(NAME)
 
-install: all
+install: $(TOOLS:%=$(BUILD)/install/bin/%)
 	install -d $(DESTDIR)$(BINDIR)
 	for t in $(TOOLS); do \
-	  install -m 755 $(BUILD)/bin/$$t $(DESTDIR)$(BINDIR)/$$t || exit 1; \
+	  install -m 755 $(BUILD)/install/bin/$$t $(DESTDIR)$(BINDIR)/$$t || exit 1; \
 	done
 
 uninstall:

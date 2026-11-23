@@ -25,10 +25,11 @@ translated from the C keeps that C's licence and its header (decision
 
 As of 2026-11-23: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
-The Phase 1.3 spikes are done (PLAN.md, "Design"); no tool is ported
-yet. The reference is built on atla, and the BSD hosts have the
-packages testing needs (below). All six decisions are made (PLAN.md).
-Next: Phase 2.
+The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
+the modules the tools share (`src/Roff*.Mod`); no tool is ported yet.
+The reference is built on atla, and the BSD hosts have the packages
+testing needs (below). All seven decisions are made (PLAN.md). Next:
+Phase 3.
 
 ## Sibling projects
 
@@ -42,6 +43,8 @@ they already settled:
 - **pounix**: processes and files (`UnixProcesses`, `UnixFiles`),
   for troff's `.pi`, `.sy`, `.open` and refer's helpers; its notes on
   the BSD hosts and valgrind.
+- **Ropes**: strings with no fixed bound (file names, search paths,
+  messages built from pieces); installed for `-OC` on every host.
 - **pounicode**: `Utf8`, `Unicode`, `Utf8Strings`, `Utf8Files`.
 - **polibtls**: the fullest notes on testing on the BSD hosts.
 
@@ -79,7 +82,10 @@ documents it): `make` builds each tool, one per lowercase main module
 `src/<tool>.Mod`, into `build/bin` (poc finds the other modules from
 the imports); `make test`, `make compare` (atla only), `make case`,
 `make clean`, `make install`, `make uninstall`. `make valgrind` is still
-to come. `POC` from `PATH`; output under `build/`; `.NOTPARALLEL`;
+to come. The data directory is written into the tools by a generated
+module, `RoffConfig` (`tools/mkconfig`): the build tree's in `build/bin`
+and the tests, `$(PREFIX)/lib/poroff` in what `make install` installs,
+built apart in `build/install` (decision 7). `POC` from `PATH`; output under `build/`; `.NOTPARALLEL`;
 `POC_LIBRARY_PATH` unexported; the libraries from `POCLIBDIR`
 (`~/.local/lib/poc`). Tools are built with `-lto`, and with `-opt 2`
 on 32-bit x86, where poc's default is 0 (PLAN.md, Phase 1.3). The size
@@ -166,4 +172,9 @@ by hand. Put their directory first on `PATH`.
 
 ## Halt codes
 
-None assigned yet.
+| Code | Module | Meaning |
+|---|---|---|
+| 100 | RoffDiag | a message begun (`Begin`, `Start`) while another is open |
+| 101 | RoffDiag | `End` with no message open, or `Exit` with one unfinished |
+| 102 | RoffArgs | `Get` of an argument that isn't there |
+| 103 | RoffInput | a `Read` or `Close` of a closed `Reader` |
