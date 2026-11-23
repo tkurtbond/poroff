@@ -1,0 +1,21 @@
+.TS
+box;
+c | c | c
+l | l | l
+^ | l | ^.
+a	b	c
+d	e	f
+	g	
+.TE
+.TS
+tab(@);
+l l.
+\Rx@\R-
+x@\_
+T{
+first
+T}@T{
+second block
+with more
+T}
+.TE

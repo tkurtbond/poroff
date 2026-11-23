@@ -1,0 +1,10 @@
+text before
+.TS
+tab(:) box center;
+c s s
+l n r.
+Title
+a:1.5:right
+bb:22.25:x
+.TE
+after

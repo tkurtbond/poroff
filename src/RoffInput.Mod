@@ -8,8 +8,9 @@ MODULE RoffInput;
    by the name as given, relative to the working directory, as every C
    tool opens it; none searches a path for its input or for .so.
 
-   A read error ends the file, as getc's EOF does: the C tools never
-   call ferror.
+   A read error ends the file, as getc's EOF does. Most of the C tools
+   never call ferror; tbl does, and reports strerror's message, so the
+   Reader keeps it (failed, error).
 
    Halts (AGENTS.md, "Halt codes"): 103, a read from a Reader that is
    closed.
@@ -29,6 +30,8 @@ TYPE
     name-: RoffStrings.String;  (* as the tool names it in messages *)
     eof-: BOOLEAN;  (* the end was met: Read has nothing more *)
     line-: LONGINT;  (* the newlines read so far *)
+    failed-: BOOLEAN;  (* the end was a read error, not the file's end *)
+    error-: ARRAY UnixErrors.TextLen OF CHAR;  (* then strerror's text *)
     fd: LONGINT;
     open: BOOLEAN;
     buf: ARRAY BufSize OF CHAR;
@@ -39,6 +42,7 @@ PROCEDURE Init(r: Reader; name-: ARRAY OF CHAR; fd: LONGINT);
 BEGIN
   r.name := RoffStrings.New(name);
   r.eof := FALSE; r.line := 0; r.fd := fd; r.open := TRUE;
+  r.failed := FALSE; r.error := "";
   r.pos := 0; r.len := 0
 END Init;
 
@@ -69,11 +73,18 @@ END OpenStdin;
 
 (* Refills r's buffer; FALSE at the end, or on an error *)
 PROCEDURE Fill(r: Reader): BOOLEAN;
-  VAR n: LONGINT; err: UnixErrors.Error;
+  VAR n, i: LONGINT; err, msg: UnixErrors.Error;
 BEGIN
   r.pos := 0; r.len := 0;
   IF ~r.eof THEN
-    IF UnixFiles.Read(r.fd, r.buf, 0, BufSize, n, err) & (n > 0) THEN
+    IF ~UnixFiles.Read(r.fd, r.buf, 0, BufSize, n, err) THEN
+      r.eof := TRUE; r.failed := TRUE;
+      (* the text is "<what>: <message>": an empty what leaves ": " *)
+      UnixErrors.SetSystem(msg, err.code, "");
+      i := 2;
+      WHILE msg.text[i] # 0X DO r.error[i - 2] := msg.text[i]; INC(i) END;
+      r.error[i - 2] := 0X
+    ELSIF n > 0 THEN
       r.len := n
     ELSE
       r.eof := TRUE

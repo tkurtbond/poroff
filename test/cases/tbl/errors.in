@@ -1,0 +1,13 @@
+.TS
+bogus;
+l.
+x
+.TE
+.TS
+l l
+q.
+x	y
+.TE
+.TS
+l.
+unended

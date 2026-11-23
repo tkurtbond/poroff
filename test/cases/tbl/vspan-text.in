@@ -1,0 +1,7 @@
+.TS
+l l
+^ l.
+a	T{
+text
+T}
+.TE

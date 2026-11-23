@@ -109,6 +109,17 @@ open one silently: ask the user, then record the answer here, dated.
     bottom, which made the first unmatched `\s0` silent. Listed in
     `docs/user/differences.md`. Bugs of the same kind in later tools
     are still raised with the user one by one.
+11. **Memory bugs are fixed, not kept** (2026-11-23, Phase 4). The
+    user: "If a C program reads beyond the end of its buffer, or
+    doesn't null terminate a string, or reads old data left in a
+    buffer because something wasn't null terminated, that's a BUG!
+    Fix it, don't duplicate it!" So reading or writing past a buffer,
+    through a null or wild pointer, or into what an earlier line or
+    table left behind, is fixed without asking first, and each fix
+    whose output shows it is listed in `docs/user/differences.md`
+    with a `.differs` case. A behaviour that is only odd (a quirk the
+    C reaches by defined means) is still raised one at a time
+    (decision 10).
 
 ## Design
 
@@ -607,16 +618,90 @@ AGENTS.md, "Testing on the BSD hosts", says how to run there.
 - Options, the format section, data lines, `T{ … T}` text blocks,
   continuation of formats (`.T&`).
 
+Written 2026-11-23: `TblInput` (te.c, t1.c's swapin, input and
+messages), `TblTable` (the table and the questions asked of it: t..c,
+t5.c, tu.c, ti.c), `TblSpec` (t3.c, t4.c: options and formats),
+`TblRead` (t5.c, t6.c: data lines, spans, permute).
+
 ### Phase 4.2: Writing troff
 
 - Column widths, spans, rules and boxes, `allbox`, `expand`, numeric
   alignment, the registers and diversions tbl's output uses.
+
+Written 2026-11-23: `TblTroff` (tf.c, tg.c: what tbl writes around a
+table and for text blocks), `TblWidth` (tb.c, tc.c, t6.c: checkuse,
+choochar, maktab), `TblLine` (tu.c: rules), `TblVert` (tv.c: vertical
+lines), `TblPut` (t8.c, t7.c: one row), `TblRun` (t7.c: the table),
+and `src/tbl.Mod` (t1.c, t2.c).
 
 ### Phase 4.3: The tbl corpus
 
 - Upstream's `test/tbl` cases and `tbl.doc`, as case tests.
 - The output checked through the reference troff and dpost too, since
   tbl's output is only correct if troff renders it.
+
+Upstream's `test/tbl` files and the manuals are run by `make compare`
+from a copy of its tree (`test/corpus.txt`) rather than copied into
+`test/cases`, which holds poroff's own cases. The troff and dpost
+stages of the corpus wait for those tools (Phases 6 to 8); since tbl's
+output is the reference's byte for byte, what the reference troff
+makes of it is the same.
+
+State on 2026-11-23 (poc 0.15.0, atla, glibc 2.43): `make test`
+passes, with 25 tbl cases (21 made with the reference, under no
+option, `-g`, `-Tlocale` and `-Tlp`, standard input, errors, 30
+columns, 80 text blocks; 4 `.differs`). `make compare`: 25 of 25 corpus
+runs the same (upstream's 4 manuals under `-g` and `-Tlocale`, its 16
+`test/tbl` files). By hand, all 23 of upstream's files with a table
+(those, `tbl.1`, `mdoc.7`, `expand.nr`) under each of the four option
+sets, standard input, several files with options between them: the
+same as the reference. Still to do: `-me`, `-ms` and `-mm`, which read
+the macro packages (Phase 8.5); the odd behaviours the modules keep
+(each module's first comment, "What the C does"), to be raised with
+the user one at a time.
+
+`gmake test` passed on alerik, rackhir, artos, yishana, jherek and
+cymoril on 2026-11-23 (poc 0.15.0), with the 25 tbl cases: make's
+status 0, no `FAIL` or `assertion failed` line.
+
+Upstream bugs found, which poroff fixes (decision 11; those whose
+output shows it are in `docs/user/differences.md`, with their cases):
+
+- **A file that can't be opened** is read as a null stream after its
+  message, and tbl crashes (status 139), losing its output. poroff
+  exits 1 (case `missing`).
+- **A text block in a column of rules**: makeline takes the block's
+  number as the address of a string, and tbl crashes. poroff draws the
+  rule (case `text-in-rule`).
+- **A font whose name begins with a byte from 128 up** is taken as no
+  font by wide, puttext and funnies, which test the first byte, a
+  signed char, for > 0: the width is measured in the wrong font and
+  the font isn't changed back. poroff treats it as the font it is
+  (case `font-high-byte`).
+- **An escaped newline on the last line of an unended table**: gets1,
+  at the end of the input, leaves the line unterminated after dropping
+  the backslash, so the backslash it removed is read back. poroff
+  drops it (case `fold-at-eof`).
+- **A text block not ended by `T}`**: the rest of the line after it is
+  taken from what the line buffer held.
+- **The per-line arrays are kept from one table to the next**, and
+  loops that run past a table's last line (drawvert's, among others)
+  read what an earlier, longer table left. Each table starts them
+  empty, and the loops stop at its end.
+- **The per-line arrays grow by too little** when a row with no
+  entries comes at the end of their room, and are written past their
+  end; and such a row's entries are read and written through null
+  pointers.
+- **An unclosed parenthesis in the options line** is read past the
+  line's end; an option value of more than 23 bytes, a font, size,
+  spacing or width at its longest, or a column separation of more than
+  9 digits, is written past its buffer; a separation before the first
+  key letter is written before the start of its array; a shorter font
+  name keeps the end of a longer one before it.
+- **ifline reads past the end of the entry `\`** (no effect on the
+  output).
+- **A decimal point or delimiter byte from 128 up never matched**, and
+  a byte 0FFX put back read as the end of the input (signed chars).
 
 ## Phase 5: Fonts
 

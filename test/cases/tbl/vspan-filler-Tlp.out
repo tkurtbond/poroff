@@ -1,0 +1,281 @@
+.ds f. vspan-filler-Tlp.in
+.lf 1 vspan-filler-Tlp.in
+.TS
+.lf 2 table-at-line-1-of-vspan-filler-Tlp.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wd
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wb
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \we
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wg
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \wc
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \wf
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr TW \n(82
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 9 file vspan-filler-Tlp.in is too wide - \n(TW units
+.ie n .ne 8v
+.el .ne 4v
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\-'\s0
+.sp -1
+\h'|\n(TWu'+\h'|0'+\h'(|\n(41u+|\n(80u)/2u'+\h'(|\n(42u+|\n(81u)/2u'+
+.ls
+.00
+.ec
+\h'|0'\s\n(33\l'|\n(TWu\-'\s0
+.sp -1
+\h'|\n(TWu'+\h'|0'+\h'(|\n(41u+|\n(80u)/2u'+\h'(|\n(42u+|\n(81u)/2u'+
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'|\&\h'|0'|\h'|\n(40u'a\h'(|\n(41u+|\n(80u)/2u'|\h'|\n(41u'b\h'(|\n(42u+|\n(81u)/2u'|\h'|\n(42u'c
+.nr #^ \n(\*(#du
+.nr #- \n(#^
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'|\&\h'|0'|\h'|\n(40u'\h'(|\n(41u+|\n(80u)/2u'|\h'|\n(41u'e\h'(|\n(42u+|\n(81u)/2u'|\h'|\n(42u'
+.nr ^a \n(#^u
+.nr ^c \n(#^u
+.nr #^ \n(\*(#du
+.nr #- \n(#^
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'|\&\h'|0'|\h'|\n(40u'\v'-(\n(\*(#du-\n(^au-((\n(#-u-\n(^au)/2u))'d\v'(\n(\*(#du-\n(^au-((\n(#-u-\n(^au)/2u))'\h'(|\n(41u+|\n(80u)/2u'|\h'|\n(41u'g\h'(|\n(42u+|\n(81u)/2u'|\h'|\n(42u'\v'-(\n(\*(#du-\n(^cu-((\n(#-u-\n(^cu)/2u))'f\v'(\n(\*(#du-\n(^cu-((\n(#-u-\n(^cu)/2u))'
+.sp -1
+\&
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 9 vspan-filler-Tlp.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-8
+.if \n(.X>0 .do warn \n(w.
+.lf 10 vspan-filler-Tlp.in
+.TS
+.lf 2 table-at-line-10-of-vspan-filler-Tlp.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 34 \n(.lu
+.eo
+.am 80 00
+.br
+.di a+
+.35
+.ft \n(.f
+.ll \n(34u*1u/3u
+.if \n(.l<\n(80 .ll \n(80u
+.in 0
+first
+.br
+.di
+.nr a| \n(dn
+.nr a- \n(dl
+.00
+.ec \
+.eo
+.am 81 00
+.br
+.di b+
+.35
+.ft \n(.f
+.ll \n(34u*1u/3u
+.if \n(.l<\n(81 .ll \n(81u
+.in 0
+second block
+with more
+.br
+.di
+.nr b| \n(dn
+.nr b- \n(dl
+.00
+.ec \
+.35
+.nf
+.ll \n(34u
+.nr 80 0
+.nr 38 \wx
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 38 \n(a-
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 81 0
+.nr 38 \w\_
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 \n(b-
+.if \n(81<\n(38 .nr 81 \n(38
+.35
+.nf
+.ll \n(34u
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.if t .if \n(TW>\n(.l .tm Table at line 21 file vspan-filler-Tlp.in is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'\l'|\n(80u\&x'\h'|\n(41u'\l'|\n(81u\&-'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'x\h'|\n(41u'\h'|\n(41u'\s\n(33\l'|\n(81u\-'\s0\v'+.5m'
+.ne \n(a|u+\n(.Vu
+.ne \n(b|u+\n(.Vu
+.if \n(.X>0 .do warn -mac -reg
+.if (\n(a|+\n(#^-1v)>\n(#- .nr #- +(\n(a|+\n(#^-\n(#--1v)
+.if \n(.X>0 .do warn -mac -reg
+.if (\n(b|+\n(#^-1v)>\n(#- .nr #- +(\n(b|+\n(#^-\n(#--1v)
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'\h'|\n(41u'
+.mk ##
+.nr 31 \n(##
+.sp |\n(##u-1v
+.nr 37 \n(40u
+.in +\n(37u
+.a+
+.in -\n(37u
+.mk 32
+.if \n(32>\n(31 .nr 31 \n(32
+.sp |\n(##u-1v
+.nr 37 \n(41u
+.in +\n(37u
+.b+
+.in -\n(37u
+.mk 32
+.if \n(32>\n(31 .nr 31 \n(32
+.sp |\n(31u
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.rm a+
+.rm b+
+.if \n(.X>0 .do warn \n(w.
+.lf 21 vspan-filler-Tlp.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-11
+.if \n(.X>0 .do warn \n(w.
+.lf 22 vspan-filler-Tlp.in

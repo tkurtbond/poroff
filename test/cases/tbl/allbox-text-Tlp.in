@@ -1,0 +1,12 @@
+.TS
+allbox;
+l l
+l n.
+one	two
+_
+three	4.5
+=
+T{
+A text block that runs on.
+T}	6
+.TE

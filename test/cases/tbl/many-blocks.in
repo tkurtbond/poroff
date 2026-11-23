@@ -1,0 +1,310 @@
+.TS
+allbox;
+l l l l l l l l l l l l l l l l l l l l l l l l l l l l l l.
+T{
+b0.0
+T}	e01	e02	T{
+b0.3
+T}	e04	e05	T{
+b0.6
+T}	e07	e08	T{
+b0.9
+T}	e010	e011	T{
+b0.12
+T}	e013	e014	T{
+b0.15
+T}	e016	e017	T{
+b0.18
+T}	e019	e020	T{
+b0.21
+T}	e022	e023	T{
+b0.24
+T}	e025	e026	T{
+b0.27
+T}	e028	e029
+T{
+b1.0
+T}	e11	e12	T{
+b1.3
+T}	e14	e15	T{
+b1.6
+T}	e17	e18	T{
+b1.9
+T}	e110	e111	T{
+b1.12
+T}	e113	e114	T{
+b1.15
+T}	e116	e117	T{
+b1.18
+T}	e119	e120	T{
+b1.21
+T}	e122	e123	T{
+b1.24
+T}	e125	e126	T{
+b1.27
+T}	e128	e129
+T{
+b2.0
+T}	e21	e22	T{
+b2.3
+T}	e24	e25	T{
+b2.6
+T}	e27	e28	T{
+b2.9
+T}	e210	e211	T{
+b2.12
+T}	e213	e214	T{
+b2.15
+T}	e216	e217	T{
+b2.18
+T}	e219	e220	T{
+b2.21
+T}	e222	e223	T{
+b2.24
+T}	e225	e226	T{
+b2.27
+T}	e228	e229
+.TE
+.TS
+l.
+T{
+block 0
+T}
+T{
+block 1
+T}
+T{
+block 2
+T}
+T{
+block 3
+T}
+T{
+block 4
+T}
+T{
+block 5
+T}
+T{
+block 6
+T}
+T{
+block 7
+T}
+T{
+block 8
+T}
+T{
+block 9
+T}
+T{
+block 10
+T}
+T{
+block 11
+T}
+T{
+block 12
+T}
+T{
+block 13
+T}
+T{
+block 14
+T}
+T{
+block 15
+T}
+T{
+block 16
+T}
+T{
+block 17
+T}
+T{
+block 18
+T}
+T{
+block 19
+T}
+T{
+block 20
+T}
+T{
+block 21
+T}
+T{
+block 22
+T}
+T{
+block 23
+T}
+T{
+block 24
+T}
+T{
+block 25
+T}
+T{
+block 26
+T}
+T{
+block 27
+T}
+T{
+block 28
+T}
+T{
+block 29
+T}
+T{
+block 30
+T}
+T{
+block 31
+T}
+T{
+block 32
+T}
+T{
+block 33
+T}
+T{
+block 34
+T}
+T{
+block 35
+T}
+T{
+block 36
+T}
+T{
+block 37
+T}
+T{
+block 38
+T}
+T{
+block 39
+T}
+T{
+block 40
+T}
+T{
+block 41
+T}
+T{
+block 42
+T}
+T{
+block 43
+T}
+T{
+block 44
+T}
+T{
+block 45
+T}
+T{
+block 46
+T}
+T{
+block 47
+T}
+T{
+block 48
+T}
+T{
+block 49
+T}
+T{
+block 50
+T}
+T{
+block 51
+T}
+T{
+block 52
+T}
+T{
+block 53
+T}
+T{
+block 54
+T}
+T{
+block 55
+T}
+T{
+block 56
+T}
+T{
+block 57
+T}
+T{
+block 58
+T}
+T{
+block 59
+T}
+T{
+block 60
+T}
+T{
+block 61
+T}
+T{
+block 62
+T}
+T{
+block 63
+T}
+T{
+block 64
+T}
+T{
+block 65
+T}
+T{
+block 66
+T}
+T{
+block 67
+T}
+T{
+block 68
+T}
+T{
+block 69
+T}
+T{
+block 70
+T}
+T{
+block 71
+T}
+T{
+block 72
+T}
+T{
+block 73
+T}
+T{
+block 74
+T}
+T{
+block 75
+T}
+T{
+block 76
+T}
+T{
+block 77
+T}
+T{
+block 78
+T}
+T{
+block 79
+T}
+.TE

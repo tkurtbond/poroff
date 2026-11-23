@@ -77,3 +77,44 @@ segmentation fault. poroff's reports every unmatched `\s0` and `\fP`
 ("unmatched \s0"), and goes on.
 
 Tests: `checknr/underflow`, `checknr/underflow2`.
+
+## tbl
+
+### A file that can't be opened (decision 11)
+
+After "Can't open file", heirloom's tbl reads from the file it failed
+to open, a null stream, and on Fedora dies of a segmentation fault
+(status 139), losing what it had written. poroff's exits with status 1
+after the message.
+
+Test: `tbl/missing`.
+
+### A text block in a column of rules (decision 11)
+
+An entry in a column whose format is `_` or `=` is ignored, with "Data
+ignored on table line", and the rule drawn. When the entry is a text
+block, heirloom's tbl takes the block's number as the address of a
+string, and on Fedora dies of a segmentation fault. poroff's gives the
+message and draws the rule.
+
+Test: `tbl/text-in-rule`.
+
+### A font whose name begins with a byte from 128 up (decision 11)
+
+heirloom's tbl asks whether a column has a font by testing the first
+byte of its name, a signed char, for > 0, so a name beginning with a
+byte from 128 up (`fÉ`) counts as no font in some places and as a font
+in others: the entry is set in the font, but its width is measured in
+the font before it, and the font isn't changed back after it. poroff's
+counts any name as a font.
+
+Test: `tbl/font-high-byte`.
+
+### An escaped newline at the end of an unended table (decision 11)
+
+Inside a table a line ending in an odd number of backslashes is joined
+to the next. When the input ends before there is a next line, heirloom's
+tbl has already dropped the backslash but leaves the line without its
+end, so the backslash is read back from its buffer. poroff's drops it.
+
+Test: `tbl/fold-at-eof`.

@@ -1,0 +1,12 @@
+.TS
+linesize(2) allbox;
+l l l
+l ^ l.
+1	2	3
+4		6
+.TE
+.TS
+center;
+lw(1i)fB p8 v12 l.
+abc	def
+.TE

@@ -1,0 +1,184 @@
+.ds f. allbox-text-g.in
+.lf 1 allbox-text-g.in
+.TS
+.lf 2 table-at-line-1-of-allbox-text-g.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 34 \n(.lu
+.eo
+.am 80 00
+.br
+.di a+
+.35
+.ft \n(.f
+.ll \n(34u*1u/3u
+.if \n(.l<\n(80 .ll \n(80u
+.in 0
+A text block that runs on.
+.br
+.di
+.nr a| \n(dn
+.nr a- \n(dl
+.00
+.ec \
+.35
+.nf
+.ll \n(34u
+.nr 80 0
+.nr 38 \wone
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wthree
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 38 \n(a-
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 81 0
+.nr 38 \wtwo
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 31 0
+.nr 32 0
+.nr 38 \w4
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.5
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w6
+.if \n(31<\n(38 .nr 31 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 61 \n(31
+.nr 38 \n(61+\n(32
+.if \n(38>\n(81 .nr 81 \n(38
+.if \n(38<\n(81 .nr 61 +(\n(81-\n(38)/2
+.35
+.nf
+.ll \n(34u
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 61 +\n(41
+.nr TW \n(81
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 12 file allbox-text-g.in is too wide - \n(TW units
+.ie n .ne 12v
+.el .ne 4v
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.nr #D .2m
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. .vs \n(.vu-\n(.sp
+.if \n(T. \v'\n(#Du'\h'|0'\D'l |\n(TWu 0'\v'-\n(#Du'
+.if \n(T. .vs
+.if \n(#a>=0 .sp -1
+.if \n(#a>=0 \h'|0'\v'\n(#Du'\h'-\n(#~u'\D'l 0 |\n(#au-1v'\v'-\n(#Du'\v'\n(\*(#du-\n(#au+1v'\h'|\n(TWu'
+.if \n(#a>=0 .sp -1
+.if \n(#a>=0 \h'(|\n(41u+|\n(80u)/2u'\v'\n(#Du'\h'-\n(#~u'\D'l 0 |\n(#au-1v'\v'-\n(#Du'\v'\n(\*(#du-\n(#au+1v'\h'|\n(TWu'
+.if \n(#a>=0 .sp -1
+.if \n(#a>=0 \h'|\n(TWu'\v'\n(#Du'\h'-\n(#~u'\D'l 0 |\n(#au-1v'\v'-\n(#Du'\v'\n(\*(#du-\n(#au+1v'
+.ls
+.00
+.ec
+.nr #D .2m
+.nr 36 \n(.v
+.vs \n(.vu-\n(.sp
+\v'\n(#Du'\h'|0'\D'l |\n(TWu 0'\v'-\n(#Du'
+.vs \n(36u
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'one\h'|\n(41u'two
+.nr #D .2m
+.nr 36 \n(.v
+.vs \n(.vu-\n(.sp
+\v'\n(#Du'\h'|0'\D'l |\n(TWu 0'\v'-\n(#Du'
+.vs \n(36u
+.nr #D .2m
+.if \n(.X>0 .do warn \n(w.
+.nr 36 \n(.v
+.vs \n(.vu-\n(.sp
+\v'\n(#Du'\h'|0'\D'l |\n(TWu 0'\v'-\n(#Du'
+.vs \n(36u
+.ta \n(80u \n(61u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'three\h'|\n(41u'4.5
+.nr #D .2m
+.nr 36 \n(.v
+.vs \n(.vu-\n(.sp
+\v'\n(#Du'\v'-1p'\h'|0'\D'l |\n(TWu 0'\v'2p'\h'|0'\D'l |\n(TWu 0'\v'-1p'\v'-\n(#Du'
+.vs \n(36u
+.nr #D .2m
+.ne \n(a|u+\n(.Vu
+.if \n(.X>0 .do warn -mac -reg
+.if (\n(a|+\n(#^-1v)>\n(#- .nr #- +(\n(a|+\n(#^-\n(#--1v)
+.if \n(.X>0 .do warn \n(w.
+.nr 36 \n(.v
+.vs \n(.vu-\n(.sp
+\v'\n(#Du'\h'|0'\D'l |\n(TWu 0'\v'-\n(#Du'
+.vs \n(36u
+.ta \n(80u \n(61u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'\h'|\n(41u'6
+.mk ##
+.nr 31 \n(##
+.sp |\n(##u-1v
+.nr 37 \n(40u
+.in +\n(37u
+.a+
+.in -\n(37u
+.mk 32
+.if \n(32>\n(31 .nr 31 \n(32
+.sp |\n(31u
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.rm a+
+.if \n(.X>0 .do warn \n(w.
+.lf 12 allbox-text-g.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-11
+.if \n(.X>0 .do warn \n(w.
+.lf 13 allbox-text-g.in

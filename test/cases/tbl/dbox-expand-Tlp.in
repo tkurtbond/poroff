@@ -1,0 +1,11 @@
+.TS
+doublebox expand;
+cB | c || c
+l | ^ | a.
+x	y	z
+p	q	.5
+\_	\=	_
+.T&
+r s s.
+spanned
+.TE
