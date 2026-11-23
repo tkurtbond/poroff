@@ -36,7 +36,7 @@ verified written under it.
 ## Decisions
 
 The research's open questions. The user settled all six on 2026-11-23,
-and a seventh, raised later, the same day. Do not settle an
+and the later ones as they were raised, the same day. Do not settle an
 open one silently: ask the user, then record the answer here, dated.
 
 1. **Licence** (2026-11-23). Each translated module keeps the licence
@@ -85,6 +85,30 @@ open one silently: ask the user, then record the answer here, dated.
    is three years older) or copying it from an upstream tree at build
    time (every host would need one). Each file comes with the phase
    that first reads it.
+8. **Unicode version** (2026-11-23, raised in Phase 3.2). Which
+   characters are printable, and how wide, comes from pounicode
+   (Unicode 18.0), while the reference's glibc 2.43 has older tables:
+   13,007 code points differ. Accepted as recommended: keep
+   pounicode's and list the difference in `docs/user/differences.md`,
+   rather than freezing a copy of glibc's tables, which every other
+   glibc version would differ from too.
+9. **Undefined behaviour in the C** (2026-11-23, raised in Phase 3.2,
+   widened in 3.3). Where the C's behaviour is undefined, and on atla
+   it crashes or reads memory that isn't its own, poroff does what it
+   can say plainly, listed in `docs/user/differences.md`:
+   - col, writing past `lbuff`: stops with "col: Line too long." and
+     status 1;
+   - checknr, `-a` or `-c` as the last argument: reads the list as
+     empty, where the C reads on into `environ[0]`.
+   (checknr's stack below `stk[-1]`, raised here too, is fixed under
+   10.)
+10. **checknr's bugs** (2026-11-23, raised in Phase 3.3). The user
+    asked that three of the C's bugs be fixed rather than kept: the
+    unsorted table of known commands searched by halving, reading past
+    a line's end into earlier lines, and the stack read below its
+    bottom, which made the first unmatched `\s0` silent. Listed in
+    `docs/user/differences.md`. Bugs of the same kind in later tools
+    are still raised with the user one by one.
 
 ## Design
 
@@ -184,7 +208,11 @@ are assigned.
   absent) and `<name>.status` (0 if absent). Expected files are made by
   the reference with the same `tools/runcase` (`tools/mkcase`, or
   `make case TOOL=<tool> NAME=<name>`) and committed, so `make test`
-  needs no reference and runs on every host.
+  needs no reference and runs on every host. An empty `<name>.stdin`
+  makes the case run as `<tool> [args] < <name>.in`. An empty
+  `<name>.differs` marks a case showing a deliberate difference
+  (decision 2): its expected files are poroff's, checked by hand, and
+  `mkcase` refuses to remake them.
 - **Locale and names.** Every test runs with `LC_ALL=C.UTF-8` (troff
   writes the locale into its output, `x X LC_CTYPE`), which exists on
   atla and all six BSD hosts (checked 2026-11-23). Both poroff and the
@@ -405,30 +433,172 @@ ports the tool.
   find library -m<name>" and exits 2 at once. Where the later message
   comes from is not yet traced. (Phase 7.)
 
-## Phase 3: The small filters
+## Phase 3: The small filters [done]
 
 The first tools ported. Each sets the conventions (module layout,
 messages, tests, BSD runs) on a small program.
 
-### Phase 3.1: soelim
+### Phase 3.1: soelim [done]
 
 - `soelim` (151 lines of C): `.so` expansion with the same search and
   messages.
 
-### Phase 3.2: col
+Done 2026-11-23 (poc 0.15.0, atla): `src/soelim.Mod`, 13 case tests,
+identical to the reference. What the C does that its manual doesn't
+say (no options, every argument a file; `.so` only at the start of a
+line; what ends a name is dropped and the rest of the line read as a
+new line, so `.so a .so b` includes both; `.so` with no name kept as
+`.so`; a file that can't be opened copied back as `.so <name>`; `.so -`
+reading standard input on from where it stopped) is kept, and listed
+in the module's first comment.
+
+- **Upstream: a file that includes itself.** soelim has no limit on
+  depth. A file that `.so`s itself fails when it runs out of file
+  descriptors: under `ulimit -n 20`, poroff and the reference give the
+  same messages and output. With the default limit (atla's is 1024 or
+  more), both overflow the stack first and die of a segmentation fault
+  (139). poroff reproduces this rather than adding a limit.
+
+### Phase 3.2: col [done]
 
 - `col` (654 lines): reverse and half-line feeds for nroff output, its
   options, and wide characters.
 
-### Phase 3.3: checknr
+Done 2026-11-23 (poc 0.15.0, atla, glibc 2.43): `src/col.Mod` and
+`src/RoffCtype.Mod`, 22 case tests. `tools/runcase` gained `.stdin`
+cases (an empty `<name>.stdin` feeds `<name>.in` on standard input),
+since col reads nothing else. Besides the cases, col matched the
+reference byte for byte on `nroff -man troff.1`, on `tbl | neqn |
+nroff` output, on reverse-feed stress inputs, under every option, and
+on 3,000 random inputs under seven option sets (with the Unicode
+difference below taken out).
+
+What col learns from glibc, found by probing glibc 2.43 under
+`C.UTF-8`, the reference's locale:
+
+- **`wcwidth` and `iswprint`** are glibc's rules over the Unicode data,
+  written down in `RoffCtype` and checked for every value from 0 to
+  10FFFFH: identical except where the Unicode versions differ (below).
+  `iswprint(c)` is `c # 0` and `wcwidth(c) >= 0`.
+- **`getwchar`** decodes the old, extended UTF-8: 1 to 6 bytes, up to
+  7FFFFFFFH, leads C2 to FD; overlong forms and surrogates are
+  refused. A refused byte gives `WEOF`, which col takes as the end of
+  its input: everything after it is lost, with status 0. `putwchar`
+  encodes the same way.
+- **`mbtowc` keeps hidden state.** In SO mode col turns a byte b
+  below 80H into the character `mbtowc` makes of b + 80H, one byte at a
+  time (so "SO _7" gives U+07F7). glibc keeps an unfinished sequence
+  between calls: a byte that can neither begin nor continue one is
+  refused and the sequence kept, and the second byte is held to a range
+  (after E0 at least A0, after F0 at least 90, after F8 at least 88,
+  after FC at least 84, after ED at most 9F, so after ED every later
+  byte is refused). `col.Mod` models this; the model agreed with glibc
+  on more than 8,000 random sequences.
+- **Options** are parsed as glibc's `getopt` parses them: options after
+  operands are found, "invalid option -- 'c'" comes before the usage,
+  and any operand gives the usage and status 2.
+
+Upstream behaviour kept:
+
+- **A last line with no newline is lost.** col emits a line only at a
+  newline, and the end of the input emits only what the ring holds.
+  Case `nonewline`.
+- **Two "Line too long" messages.** A line longer than 4096 columns
+  gives "col: Line too long" and status 2 (case `toolong`).
+
+Differences from the reference, agreed by the user (decisions 8 and
+9) and listed in `docs/user/differences.md`:
+
+- **Unicode version.** pounicode has Unicode 18.0; glibc 2.43's tables
+  are older. 13,007 code points (51 ranges) assigned since are
+  printable for poroff's col and not for the reference's, whose col
+  drops them. Case `unicode18`.
+- **Overflowing the line buffer.** Many characters stacked in one
+  column by backspaces or reverse feeds make the C's `wsinsert` write
+  past `lbuff`: undefined behaviour, which on atla ends in glibc's
+  "free(): invalid pointer" and status 134, or in wrong output. poroff
+  stops with "col: Line too long." and status 1, the message and
+  status the C gives when it catches the same overflow elsewhere
+  (`incr`). Over 900 long-line runs, poroff differed from the
+  reference only where the reference aborted. Case `overflow`, whose
+  input aborts the reference.
+
+### Phase 3.3: checknr [done]
 
 - `checknr` (637 lines): macro and font/size pairing checks, its `-a`,
   `-c`, `-s`, `-f` options.
 
-### Phase 3.4: The first run on the BSD hosts
+Done 2026-11-23 (poc 0.15.0, atla, glibc 2.43): `src/checknr.Mod`, 26
+case tests. As first ported, keeping the C's bugs, checknr matched the
+reference byte for byte on about 30 hand probes (the options, several
+files, a missing file, a directory, standard input) and on 6,000
+random runs (four seeds of 1,500: random lines of requests, escapes
+and bytes, under random options), except where the C's behaviour is
+undefined (decision 9). Of those runs the reference segfaulted on 269;
+on every one poroff matched the reference run under `setarch -R`. With
+three of the bugs then fixed (decision 10), 6,000 more random runs of
+newline-ended lines, without NULs or the commands the C misses,
+differed from the reference only where the reference crashed (89) or
+poroff reported an unmatched `\s0` or `\fP` (417).
+
+What the C does, which `checknr.Mod` keeps:
+
+- **Messages go to standard output.** The usage and the "Only 50 known
+  pairs allowed" and "Only 500 known commands allowed" limits exit 1,
+  as perror on a file does; everything else exits 0.
+- **Options are read as the argument strings laid end to end** in
+  memory: `-a` and `-c` read their list from the option's fourth
+  character on, so a bare `-a` or `-c` takes the next argument as its
+  list (case `opt-c-next`), and `-s` turns off `\f` checking too,
+  through a short-circuited `++i`. As the last argument, the C reads
+  on into `environ[0]`; poroff takes an empty list (decision 9, case
+  `opt-c-last`).
+- **NULs end a line** for the request checks, as the C's string
+  functions see it (case `highbytes`).
+
+Upstream bugs found, which poroff fixes (decision 10, listed in
+`docs/user/differences.md`):
+
+- **The table of known commands is not sorted** (".lc_ctype" follows
+  ".lhang") but is searched by binary search, the first character
+  compared as a signed char and the rest unsigned, as `strcmp`; so some
+  commands in the table are reported unknown. poroff sorts it (case
+  `unknown`).
+- **`getline`'s buffer is reused** without being cleared, and where a
+  line ends just after a backslash, `\s` or `\f`, the C skips the 0X
+  and reads on into what an earlier, longer line left: `\s` at the end
+  of the last line can report an older line's size, and `.de` with no
+  name at the end defines what the buffer held. poroff stops at the
+  line's end or a NUL, and `.de` with nothing after it is an illegal
+  define (cases `stale`, `stale-f`, `define-eof`).
+- **The stack is read below its bottom.** An unmatched `\s0` or `\fP`
+  first reads `stk[-1]`, whose `opno` is 0 (`SZ`), so a first
+  unmatched `\s0` was silent and what opened after it went unreported;
+  a second reads `stk[-2]`, which under ASLR is unmapped (status 139).
+  poroff reports each (cases `underflow`, `underflow2`).
+
+### Phase 3.4: The first run on the BSD hosts [done]
 
 - `gmake test` on all six hosts. Write down in AGENTS.md how to run
   there, with anything specific to poroff.
+
+Done 2026-11-23 (poc 0.15.0 (39d2137) on every host): `gmake test`
+passed on alerik, rackhir, artos, yishana, jherek and cymoril, as on
+atla: the unit tests and the case tests of checknr, col and soelim,
+with make's status 0 and no `FAIL` or `assertion failed` line; the two
+i386 hosts built with `-opt 2`. Run first with 23 + 22 + 13 cases,
+then again with 26 + 24 + 13 once decision 10's fixes and the
+`.differs` cases were in.
+AGENTS.md, "Testing on the BSD hosts", says how to run there.
+
+- **pounix was missing** on all six: only atla had it for `-OC`, so
+  the first run failed to build (`UnixFiles`, `UnixErrors`). With the
+  user's agreement it was tested and installed on each (its HEAD,
+  fd77666), its `gmake test` passing everywhere, on rackhir (arm64)
+  for the first time.
+- **checknr on arm64** passes the expected outputs made with x86's
+  signed `char` (Phase 3.3), as intended: poroff's rule doesn't
+  depend on the host.
 
 ## Phase 4: tbl
 

@@ -1,0 +1,8 @@
+a line of a
+  x .so a.inc
+.so
+.so
+.so
+end
+a line of a
+b.inc

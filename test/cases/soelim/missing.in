@@ -1,0 +1,5 @@
+one
+.so nosuch
+two
+.so nosuch rest of the line
+three

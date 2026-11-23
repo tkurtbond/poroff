@@ -26,10 +26,11 @@ translated from the C keeps that C's licence and its header (decision
 As of 2026-11-23: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
-the modules the tools share (`src/Roff*.Mod`); no tool is ported yet.
+the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
+and checknr are ported, and their tests pass on all six BSD hosts
+(3.4): Phase 3 is done. Next: Phase 4, tbl.
 The reference is built on atla, and the BSD hosts have the packages
-testing needs (below). All seven decisions are made (PLAN.md). Next:
-Phase 3.
+testing needs (below). All ten decisions are made (PLAN.md).
 
 ## Sibling projects
 
@@ -101,6 +102,11 @@ PLAN.md, "Testing", has the details. In short:
 - `make test` runs the unit tests (`test/<Name>Test.Mod`, printing
   `ok   - `/`FAIL - `) and the case tests (`test/cases/<tool>/<name>.in`
   with `.args`, `.out`, `.err`, `.status`) through `tools/runcases`.
+  A case runs as `tool [args] name.in`, or, if an empty `name.stdin`
+  is there, as `tool [args] < name.in`. Expected `.err` and `.status`
+  are left out when empty or 0. An empty `name.differs` marks a case
+  that shows a difference listed in `docs/user/differences.md`: its
+  expected files are poroff's, checked by hand.
   It needs no reference and runs on every host.
 - `make case TOOL=tbl NAME=box` makes a case's expected files with the
   reference (`tools/mkcase`), from a `.in` (and `.args`) already there.
@@ -145,7 +151,21 @@ Log in by `ssh <host>`, or `ssh root@<host>` for root. Put
 working tree there (`tar` less `build/` and `.git`) into a directory
 under `~/tmp`, run `gmake test`, judge by make's exit status and count
 `FAIL` and `assertion failed` lines, and remove it all when done. Never
-work in a checkout on a host. Exact comparisons are made on atla
+work in a checkout on a host. From atla, all six at once:
+
+    tar -cf T/tree.tar --exclude=./build --exclude=./.git .
+    for h in alerik rackhir artos yishana jherek cymoril; do
+      ssh $h 'mkdir -p ~/tmp/poroff-t && cd ~/tmp/poroff-t && tar -xf - &&
+        PATH=/usr/pkg/bin:/usr/local/bin:$PATH gmake test;
+        echo "gmake-exit: $?"; cd && rm -rf ~/tmp/poroff-t' \
+        < T/tree.tar > T/$h.log 2>&1 &
+    done; wait
+
+with T a session directory under `/usr/local/sw/tmp`. Each host needs
+pounicode, Ropes and pounix installed for `-OC` in `~/.local/lib/poc`;
+pounix was installed on all six on 2026-11-23 (from a `git archive` of
+its HEAD, fd77666, after its `gmake test` passed there), and must be
+reinstalled there when poroff needs a newer one. Exact comparisons are made on atla
 against the reference build: the BSD packages are older (NetBSD's by
 three years), so on the BSDs poroff runs only its own committed
 expected outputs. The packaged tools are there to look at a difference

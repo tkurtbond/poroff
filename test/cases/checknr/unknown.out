@@ -1,0 +1,8 @@
+3: Unknown command: .xx
+4: Empty command
+4: Unknown command: . bad
+
+5: Empty command
+5: Unknown command: .
+
+8: Unknown command: .\\x

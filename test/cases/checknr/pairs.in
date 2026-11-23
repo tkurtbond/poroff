@@ -1,0 +1,20 @@
+.TH X 1
+.SH NAME
+.DS
+.KS
+text
+.KE
+.DE
+.TS
+.DS
+.TE
+.EQ
+.EN
+.EN
+.RS
+.[
+ref
+.]
+.AB
+.DE
+.KF

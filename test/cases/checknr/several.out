@@ -1,0 +1,14 @@
+pairs.in: 9: Unmatched .DS
+pairs.in: 13: Unmatched .EN
+pairs.in: 19: Unmatched .DE
+pairs.in: 20: Unmatched .KF
+pairs.in: 18: Unmatched .AB
+pairs.in: 14: Unmatched .RS
+escapes.in: 10: Unmatched .sz
+escapes.in: 9: Unmatched \fB
+escapes.in: 8: Unmatched .ft
+escapes.in: 7: Unmatched \s 3
+escapes.in: 3: Unmatched \s(12
+escapes.in: 2: Unmatched \fI
+several.in: 2: Unmatched \fB
+several.in: 1: Unmatched .DS

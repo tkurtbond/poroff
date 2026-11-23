@@ -6,7 +6,12 @@
 #     TOOL [the words of CASE.args] CASE.in
 #
 # by its bare name, so that a diagnostic's program name is the same
-# whichever build ran it, with standard input from /dev/null. Writes its
+# whichever build ran it, with standard input from /dev/null; or, if
+# there is a file CASE.stdin (empty: it only marks the case), runs
+#
+#     TOOL [the words of CASE.args] < CASE.in
+#
+# for a tool that reads only standard input, such as col. Writes its
 # standard output to OUTBASE.out, its standard error to OUTBASE.err, both
 # normalized (tools/normalize), and its exit status to OUTBASE.status.
 # Used by mkcase, with the reference, and runcases, with poroff, so both
@@ -33,8 +38,13 @@ args=
 
 # $args is split into words on purpose
 # shellcheck disable=SC2086
-PATH=$bindir:$PATH "$tool" $args "$name.in" < /dev/null \
-  > "$outbase.raw" 2> "$outbase.rawerr"
+if [ -f "$name.stdin" ]; then
+  PATH=$bindir:$PATH "$tool" $args < "$name.in" \
+    > "$outbase.raw" 2> "$outbase.rawerr"
+else
+  PATH=$bindir:$PATH "$tool" $args "$name.in" < /dev/null \
+    > "$outbase.raw" 2> "$outbase.rawerr"
+fi
 echo $? > "$outbase.status"
 "$here/normalize" < "$outbase.raw" > "$outbase.out" || exit 2
 "$here/normalize" < "$outbase.rawerr" > "$outbase.err" || exit 2

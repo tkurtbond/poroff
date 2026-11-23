@@ -1,0 +1,12 @@
+.de AB
+..
+.AB
+.de
+.de a\b
+.a
+.de	q r
+.q
+.de ABC
+.AB
+.ABC
+.de   

@@ -1,0 +1,7 @@
+4: illegal define: .de
+
+11: Unknown command: .ABC
+12: illegal define: .de   
+
+10: Unmatched .AB
+3: Unmatched .AB

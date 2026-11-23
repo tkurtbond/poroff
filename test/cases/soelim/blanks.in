@@ -1,0 +1,6 @@
+.so	  a.inc   x .so a.inc
+.so
+.so   
+.so 	
+end
+.so a.inc b.inc

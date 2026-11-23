@@ -1,0 +1,13 @@
+hello
+.PP
+.xx foo
+. bad
+.
+..
+.\" comment
+.\\x
+.lc_ctype
+.lhang
+.chop
+.ch
+.recursionlimit 5

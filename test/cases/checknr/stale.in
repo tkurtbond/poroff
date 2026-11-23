@@ -1,0 +1,4 @@
+.de xyz
+.xy
+abc\s12345
+\s

@@ -1,0 +1,5 @@
+before
+.so a.inc
+between
+.so b.inc
+after
