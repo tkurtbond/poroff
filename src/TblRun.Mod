@@ -22,9 +22,21 @@ MODULE TblRun;
 
 	Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
 
-   What the C does, which this keeps:
-   - The registers of the vertical lines are cleared for the first
-     MAXHEAD lines only, each named "#" and 'a' - 1 plus its number.
+   Bugs in the C that poroff fixes (docs/user/differences.md):
+   - The registers of the vertical lines were set up, and reset in T#,
+     for the first MAXHEAD lines only (MAXHEAD the format lines tbl has
+     room for), so a line that began further down was drawn on later
+     pages from where it began on the first.
+   - T# moved the start of every line to the top of the table on the
+     page (#T) before drawing it, so on the page where a line began
+     below the first row of text it was drawn from the table's top.
+     And as ms's .TH marks #a to #f itself, a line's register can't
+     tell whether it has begun. Here a line with a row of text above
+     it (not T.Atop) has a second register, "&" and its letter ("^"
+     and the letter are tbl's for vertical spans): 0 before the line
+     begins, 1 once it has, 2 once a page has ended with it, and only
+     then is it moved to #T, as GNU tbl does. A line from the top is
+     done as the C does it, so most tables are unchanged.
 
    runout's call of yetmore() is left out: it runs only for a table
    whose rows ran out of room, which the C's test, reversed, never
@@ -50,6 +62,12 @@ PROCEDURE Stop(i: INTEGER);
 BEGIN RoffOut.Char(CHR((T.Linestop(i) + ORD("a") - 1) MOD 100H))
 END Stop;
 
+(* Flag: the name of the register that says whether line i's vertical
+   lines have begun, for a line not T.Atop *)
+PROCEDURE Flag(i: INTEGER);
+BEGIN RoffOut.Char("&"); Stop(i)
+END Flag;
+
 (* need: room on the page for the whole table, if it is to be kept
    together. nroff draws a rule as a line of its own. *)
 PROCEDURE Need;
@@ -69,8 +87,11 @@ END Need;
 PROCEDURE DefTail;
   VAR i, c, lf, lwid: INTEGER;
 BEGIN
-  FOR i := 0 TO T.maxHead - 1 DO
-    IF T.Linestop(i) # 0 THEN Str(".nr #"); Stop(i); Line(" 0-1") END
+  FOR i := 0 TO T.nlin - 1 DO
+    IF T.Linestop(i) # 0 THEN
+      Str(".nr #"); Stop(i); Line(" 0-1");
+      IF ~T.Atop(i) THEN Str(".nr "); Flag(i); Line(" 0") END
+    END
   END;
   Line(".nr #a 0-1");
   Line(".eo");
@@ -81,9 +102,14 @@ BEGIN
   Line(".nr ## -1v");
   IF T.graphics THEN Tr.SvGraph END;
   Line(".ls 1");
-  FOR i := 0 TO T.maxHead - 1 DO
-    IF T.Linestop(i) # 0 THEN
+  FOR i := 0 TO T.nlin - 1 DO
+    IF T.Linestop(i) = 0 THEN
+    ELSIF T.Atop(i) THEN
       Str(".if \n(#T>=0 .nr #"); Stop(i); Line(" \n(#T")
+    ELSE
+      (* only a line carried over from an earlier page *)
+      Str(".if \n("); Flag(i); Str("=2 .if \n(#T>=0 .nr #"); Stop(i);
+      Line(" \n(#T")
     END
   END;
   IF T.boxflg OR T.allflg OR T.dboxflg THEN
@@ -100,9 +126,14 @@ BEGIN
     FOR c := 0 TO T.ncol - 1 DO
       IF T.nlin > 0 THEN
         lf := T.LeftStart(T.nlin - 1, c, lwid);
-        IF lf >= 0 THEN
+        IF (lf >= 0) & T.Atop(lf) THEN
           Str(".if \n(#"); Stop(lf); Line(">=0 .sp -1");
-          Str(".if \n(#"); Stop(lf); Str(">=0 ");
+          Str(".if \n(#"); Stop(lf); Str(">=0 ")
+        ELSIF lf >= 0 THEN
+          Str(".if \n("); Flag(lf); Line(">0 .sp -1");
+          Str(".if \n("); Flag(lf); Str(">0 ")
+        END;
+        IF lf >= 0 THEN
           L.Tohcol(c);
           V.DrawVert(lf, T.nlin - 1, c, lwid);
           Line("\h'|\n(TWu'")
@@ -117,6 +148,12 @@ BEGIN
       ELSE V.DrawVert(0, T.nlin - 1, T.ncol, 1)
       END;
       RoffOut.Char(0AX)
+    END
+  END;
+  (* the lines begun below the top now go on to the next page *)
+  FOR i := 0 TO T.nlin - 1 DO
+    IF (T.Linestop(i) # 0) & ~T.Atop(i) THEN
+      Str(".if \n("); Flag(i); Str(" .nr "); Flag(i); Line(" 2")
     END
   END;
   Line(".ls");

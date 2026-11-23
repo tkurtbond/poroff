@@ -87,7 +87,6 @@ text
 .if (\n(a|+\n(#^-1v)>\n(#- .nr #- +(\n(a|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u \n(81u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'a\h'|\n(41u'
 .mk ##

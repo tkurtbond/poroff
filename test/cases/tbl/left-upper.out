@@ -1,0 +1,71 @@
+.ds f. left-upper.in
+.lf 1 left-upper.in
+.TS
+.lf 2 table-at-line-1-of-left-upper.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr TW \n(80
+.if t .if \n(TW>\n(.l .tm Table at line 5 file left-upper.in is too wide - \n(TW units
+.nr #I \n(.i
+.in +(\n(.lu-\n(TWu-\n(.iu)/2u
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u 
+.nr 35 1m
+\&\h'|\n(40u'a
+.fc
+.nr T. 1
+.T# 1
+.in \n(#Iu
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 5 left-upper.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 6 left-upper.in

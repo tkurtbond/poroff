@@ -1,0 +1,468 @@
+.ds f. option-args.in
+.lf 1 option-args.in
+.TS
+.lf 2 table-at-line-1-of-option-args.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.35
+.lf 5 option-args.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 6 option-args.in
+after
+.TS
+.lf 2 table-at-line-7-of-option-args.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.35
+.lf 11 option-args.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 12 option-args.in
+after
+.TS
+.lf 2 table-at-line-13-of-option-args.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.35
+.lf 17 option-args.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 18 option-args.in
+after
+.TS
+.lf 2 table-at-line-19-of-option-args.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.35
+.lf 23 option-args.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 24 option-args.in
+after
+.TS
+.lf 2 table-at-line-25-of-option-args.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.35
+.lf 29 option-args.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 30 option-args.in
+after
+.TS
+.lf 2 table-at-line-31-of-option-args.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.35
+.lf 35 option-args.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 36 option-args.in
+after
+.TS
+.lf 2 table-at-line-37-of-option-args.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.35
+.lf 41 option-args.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 42 option-args.in
+after
+.TS
+.lf 2 table-at-line-43-of-option-args.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.nr 33 +2
+.rm 80 81
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wb	c
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 47 file option-args.in is too wide - \n(TW units
+.ie n .ne 4v
+.el .ne 2v
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. .vs \n(.vu-\n(.sp
+.if \n(T. \h'|0'\s\n(33\v'-\n(33p/6u'\l'|\n(TWu\(ul'\v'\n(33p/6u'\s0
+.if \n(T. .vs
+.if \n(#a>=0 .sp -1
+.if \n(#a>=0 \h'|0'\s\n(33\v'-\n(33p/6u'\h'-\n(#~u'\L'|\n(#au-1v'\s0\v'\n(\*(#du-\n(#au+1v'\v'\n(33p/6u'\h'|\n(TWu'
+.if \n(#a>=0 .sp -1
+.if \n(#a>=0 \h'|\n(TWu'\s\n(33\v'-\n(33p/6u'\h'-\n(#~u'\L'|\n(#au-1v'\s0\v'\n(\*(#du-\n(#au+1v'\v'\n(33p/6u'
+.ls
+.00
+.ec
+.nr 36 \n(.v
+.vs \n(.vu-\n(.sp
+\h'|0'\s\n(33\v'-\n(33p/6u'\l'|\n(TWu\(ul'\v'\n(33p/6u'\s0
+.vs \n(36u
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a\h'|\n(41u'b	c
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 47 option-args.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 48 option-args.in
+after
+.TS
+.lf 2 table-at-line-49-of-option-args.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.nr 33 -1
+.rm 80 81
+.nr 80 0
+.nr 38 \wa:b
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wc
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.if t .if \n(TW>\n(.l .tm Table at line 53 file option-args.in is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a:b\h'|\n(41u'c
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 53 option-args.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 54 option-args.in
+after
+.TS
+.lf 2 table-at-line-55-of-option-args.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.nr 33 10
+.rm 80 81
+.nr 80 0
+.nr 38 \wa:b
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wc
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.if t .if \n(TW>\n(.l .tm Table at line 59 file option-args.in is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a:b\h'|\n(41u'c
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 59 option-args.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 60 option-args.in
+after

@@ -1,0 +1,246 @@
+.ds f. even-reset.in
+.lf 1 even-reset.in
+.TS
+.lf 2 table-at-line-1-of-even-reset.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wbbbbbb
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 0
+.if \n(80>\n(38 .nr 38 \n(80
+.if \n(81>\n(38 .nr 38 \n(81
+.nr 80 \n(38
+.nr 81 \n(38
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.if t .if \n(TW>\n(.l .tm Table at line 4 file even-reset.in is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a\h'|\n(41u'bbbbbb
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 4 even-reset.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-3
+.if \n(.X>0 .do warn \n(w.
+.lf 5 even-reset.in
+.TS
+.lf 2 table-at-line-5-of-even-reset.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 80 0
+.nr 38 \wc
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wdd
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.if t .if \n(TW>\n(.l .tm Table at line 8 file even-reset.in is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'c\h'|\n(41u'dd
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 8 even-reset.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-3
+.if \n(.X>0 .do warn \n(w.
+.lf 9 even-reset.in
+.TS
+.lf 2 table-at-line-9-of-even-reset.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 80 0
+.nr 38 \wx
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wzzz
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wyyyyyy
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \ww
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 0
+.if \n(80>\n(38 .nr 38 \n(80
+.if \n(81>\n(38 .nr 38 \n(81
+.nr 80 \n(38
+.nr 81 \n(38
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.if t .if \n(TW>\n(.l .tm Table at line 15 file even-reset.in is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'x\h'|\n(41u'yyyyyy
+.T&
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'zzz\h'|\n(41u'w
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 15 even-reset.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-6
+.if \n(.X>0 .do warn \n(w.
+.lf 16 even-reset.in

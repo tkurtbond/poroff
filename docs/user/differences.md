@@ -89,13 +89,32 @@ after the message.
 
 Test: `tbl/missing`.
 
+### The line and column in "Data ignored"
+
+An entry in a column whose format is `_` or `=` is ignored, and the
+rule drawn. heirloom's tbl says so with "line <m>: Data ignored on
+table line <n>", where m is the line of the table's `.TE`, and n the
+row's place among all the table's lines, its rules and requests
+counted too, so neither leads to the entry. poroff's names the line
+the entry is on, as GNU tbl does, and the column, counted from 1, as
+in "line 9: Data ignored in column 2", so the cell can be found in a
+long or wide table.
+
+Tests: `tbl/data-in-rule`, `tbl/text-in-rule`, `tbl/data-ignored-lines`.
+
 ### A text block in a column of rules (decision 11)
 
 An entry in a column whose format is `_` or `=` is ignored, with "Data
-ignored on table line", and the rule drawn. When the entry is a text
+ignored", and the rule drawn. When the entry is a text
 block, heirloom's tbl takes the block's number as the address of a
-string, and on Fedora dies of a segmentation fault. poroff's gives the
-message and draws the rule.
+string, and on Fedora dies of a segmentation fault. Where it doesn't,
+the C goes on to write the block after the message anyway, with an
+unfinished `.nr 37 ` line, the next request run onto it, and the block
+printed over the next column. poroff's gives the message, draws the
+rule, and drops the block, as it drops any other entry there, and as
+GNU tbl does ("ignoring non-empty data entry"). The block's diversion
+is still made, but not used; as in the C, a column of rules isn't
+measured, so the block doesn't widen it.
 
 Test: `tbl/text-in-rule`.
 
@@ -118,3 +137,256 @@ tbl has already dropped the backslash but leaves the line without its
 end, so the backslash is read back from its buffer. poroff's drops it.
 
 Test: `tbl/fold-at-eof`.
+
+### An x column in a table of ten columns or more
+
+The format key `x` makes a column take a share of the line's spare
+width. heirloom's tbl counts the x columns as it reads the format, but
+when it reaches the tenth column it makes its arrays larger, and that
+sets the count back to 0. An x before the tenth column is then
+forgotten: with no later x, nothing is expanded; with one, the spare
+width is divided by one and given whole to every x column, so the table
+is wider than the line. poroff's counts every x column (asked of the
+user on 2026-11-23).
+
+Test: `tbl/x-past-ten`.
+
+### A vertically spanned number under `t`
+
+A number in an `n` or `a` column that spans rows (`\^` below it) is
+placed by moving up to the top or middle of its span, and back down
+after it. heirloom's tbl moves up as the column before says (`t`, top,
+or not, middle) and back down as the number's own column says. When the
+two differ, the number is put in the wrong place, and the rest of its
+row is set too high or too low: in a boxed `l nt l` table, the number is
+centred and the last column's entry falls below the box. poroff's uses
+the number's own column both ways (asked of the user on 2026-11-23).
+
+Test: `tbl/vspan-number-top`.
+
+### The font saved before each row
+
+Before each row, heirloom's tbl writes `.nr 31 \n(.f`, saving the font
+so that an entry in a font of its own can set it back. It means to do
+this only for a row that needs it, but its test is always true, so it
+does it for every row with an entry. poroff's writes it only before a
+row with an entry that sets the font back (asked of the user on
+2026-11-23). The typeset output is the same.
+
+Since this shows in nearly every table, the tests drop the same lines
+from the reference's output (`tools/reffix`) rather than mark cases.
+Test: every tbl case made with the reference; `tbl/font-rows` keeps
+some.
+
+### `GRAPHICS` and `GRAPICS`
+
+Each of tbl's global options may be written in lower or upper case,
+but heirloom's spells the upper case of `graphics` `GRAPICS`, so
+`GRAPHICS;` is an "Illegal option", and the table is left as text.
+poroff's takes `GRAPHICS` as `graphics`, and still takes `GRAPICS`, so
+that a table written for heirloom's works, with a warning: "Misspelled
+global option GRAPICS taken as GRAPHICS". (The line number in it is
+one too many, as in tbl's other messages.)
+
+Tests: `tbl/graphics-upper`, `tbl/grapics`.
+
+### `left` and `LEFT`
+
+heirloom's tbl takes the global option `left` and does nothing with
+it: a table is at the left margin unless centred, and `left` doesn't
+undo `center`, before or after it. It has no upper case, so `LEFT;` is
+an "Illegal option", and the table is left as text. poroff's takes
+both, still doing nothing, and warns: "Global option left does
+nothing" (or `LEFT`, as written).
+
+Tests: `tbl/left`, `tbl/left-upper`.
+
+### `tab` and `decimalpoint` with no character
+
+heirloom's tbl takes `tab()`, or `tab` alone, as the tab character
+byte 1, with no message, so that a table's tabs separate nothing and
+each line is all in its first column; `decimalpoint()` or
+`decimalpoint` makes byte 1 the decimal point, so that numbers are
+aligned by their last digit. poroff's makes it an error, "Global
+option tab takes one character" (with the option as written), and the
+table is given up, as for one of more than one character (below). GNU
+tbl keeps the tab and `.`, with an error, and sets the table.
+`delim()` or `delim`, no delimiters, is taken as before.
+
+Test: `tbl/tab-empty`.
+
+### `delim` with one character, or more than two
+
+heirloom's tbl takes `delim(x)`, with one character, as an equation
+that opens at `x` and never closes, so a number after it in an entry
+isn't aligned by its point; with more than two characters it uses the
+first two. Both are silent. poroff's makes both an error, "Global
+option delim takes two characters" (the option as written), and the
+table is given up, as for the other bad arguments (below). GNU tbl
+reports both as errors, and sets the table.
+
+Test: `tbl/delim-chars`.
+
+### Font names longer than two characters, and point sizes
+
+heirloom's tbl writes a font as `\f(xx`, troff's form for a two-byte
+name, so `f(CWI)` silently gives font `CW`. troff, in its default
+mode, doesn't read `\f[CWI]`, so poroff's writes the same, but warns
+"font name CWI longer than two characters; only CW used".
+
+heirloom's tbl calls a point size over 36 "unreasonable" and gives up the table,
+but writes other sizes troff can't read: troff's `\sN` takes two
+digits only when the first is 1, 2 or 3, and only one after a sign, so
+`p-40` gives size 4 and a stray `0` in the entry, and `p+12` gives +1
+and a stray `2`. poroff's takes any size, warning "point size 40
+unreasonable; used" over 36 as before, and writes a size the short
+form can't carry as `\s[N]` (`\s[40]`, `\s[+12]`), which troff
+reads whole. GNU tbl takes sizes up to 99, writing `\s[N]` for all.
+
+Test: `tbl/font-size-long`.
+
+### An error in a table
+
+heirloom's tbl, on an error in a table, prints the message and "tbl
+quits", but goes on: the rest of the table's lines are copied as text,
+so its entries print, and the no-fill mode it set for the table is
+never undone, so the rest of the document is set one input line to an
+output line. Its exit status is 0. poroff's prints the message and
+"error in table, skipped.", drops the table's lines up to `.TE`,
+restores fill mode and the line number, writes the `.TE`, and goes on;
+its exit status is 1 if a table was skipped. Messages that skip
+nothing ("unexpected EOF", "too much backup", a read error) no longer
+say "tbl quits". GNU tbl skips the table the same way, saying "giving
+up on this table region", but exits 0.
+
+Tests: `tbl/empty`, `tbl/errors`, `tbl/unended`.
+
+### Vertical lines in a table that runs over pages
+
+In a table with a header (`.TS H`) that runs over pages, heirloom's
+tbl draws a vertical line that begins below the table's first row of
+text from the table's top on the first page, and one that begins at
+about the tenth row or later, on the pages after the first, from where
+it began on the first, so part of it is missing. poroff's draws each
+line from where it begins, and on later pages from the table's top, as
+GNU tbl does. Its output keeps a second register for each such line
+(`&` and the line's letter), so it differs in text from heirloom's for
+any table with a vertical line below a row of text, but a table that
+fits on one page is set the same.
+
+Tests: `tbl/vline-late`, `tbl/vline-past-maxhead`, `tbl/dbox-expand`
+(and its `-g`, `-Tlocale` and `-Tlp` variants).
+
+### The line named in messages about a table's options
+
+heirloom's tbl names the line after a table's options line (the one
+ending in `;`) in the messages about it, "Illegal option" and
+"Misspelled global option", and in "Too many text block diversions"
+the line after the one with the `T{`, as it has read those lines
+whole before it checks them. poroff's names the line itself, in these
+and in its own warnings about options (above), as GNU tbl does. The
+other messages, and the `.lf` lines in tbl's output, were right and
+are unchanged.
+
+Tests: `tbl/option-misspelled`, `tbl/errors`, `tbl/grapics`,
+`tbl/left`, `tbl/left-upper`, `tbl/tab-empty`, `tbl/delim-chars`.
+
+### Tables after one with `e`
+
+Once a table has used the `e` key letter (equal-width columns),
+heirloom's tbl runs its evening step in every later table of the
+document too, which writes a stray `.nr 38 0` there; register 38 is
+set again before it is read, so nothing changes on the page. poroff's
+forgets `e` at each table's start (not at `.T&`, where the columns
+keep it), so a later table without `e` has no such line: its text
+differs, and it sets the same.
+
+Test: `tbl/even-reset`.
+
+### A table line of backslashes alone
+
+Inside a table, a line ending in an odd number of backslashes is joined
+to the next. heirloom's tbl doesn't count a line's first byte, so a
+line of backslashes alone is counted one short: `\\` (a backslash) is
+joined to the next line, which troff then reads as an escape, and `\`
+and `\\\`, which continue, are not. poroff's counts them all, so each
+is read as troff would. GNU tbl joins any line ending in a backslash,
+odd or even, except `\` alone.
+
+Test: `tbl/backslash-lines`.
+
+### A file whose last line has no newline
+
+heirloom's tbl reads its files as one stream, so a last line with no
+newline after it goes on into the next file's first line: a row's last
+entry takes the next file's first line into it (`a<tab>b`, then
+`c<tab>d`, is the row `a` and `bc`), and a line of text before a next
+file beginning with `.TS` becomes `tail.TS`, which troff prints, the
+whole table with it, as text. At the end of the last file the line is
+dropped. poroff's ends the line where its file ends, as if the newline
+were there, as GNU tbl does: the rows are `a b` and `c d`, the next
+file's table is set, and the last line is kept. A table may still go
+on from one file into the next.
+
+Tests: `tbl/eof-row`, `tbl/eof-table`, `tbl/eof-last`.
+
+### A format whose last line has no entries
+
+The last line of a table's format is used for all the data lines after
+it. When that line has no entries, every column being a rule (`_`, `-`
+or `=`) or a vertical span (`^`), not counting the column a closing `|`
+adds, heirloom's tbl gives every data line after the first a row of
+its own before it (a rule, or for `^` an empty row) and sets those
+lines by the format line after the last, which no one wrote: plain `l`
+in roman, so `rI rI` then `_ _` sets every row but the first
+left-aligned in roman. With a closing `|` it drops those lines
+instead, with "Data ignored", and with `_ ^` it crashes. poroff's
+refuses the format: "line <n>: last line of format has no entries",
+naming the format's last line, and the table is given up, as for any
+other error in the format. GNU tbl refuses one of rules alike ("last
+row of format is all lines"); one with `^` it sets, losing the data
+lines. A short last line (`_` or `^` in a table of two columns) has
+entries, as its missing columns are `l`, in poroff's, heirloom's and
+GNU tbl.
+
+Test: `tbl/format-no-entries`.
+
+### An unknown `-T` name
+
+heirloom's tbl knows `-TX`, `-Tlp` and `-Tlocale`, and ignores any
+other `-T` name without a word, so `-Tutf8` (GNU's name for
+`-Tlocale`), `-Tascii` or `-Tps` quietly gives the default rules.
+poroff's ignores it too, with the same output and status 0, but warns
+on standard error: `tbl: unknown -T name "utf8", ignored`. A bare
+`-T` still takes the next argument as its name, so `tbl -T file`
+warns of `"file"` and reads standard input, as heirloom's does
+silently. GNU tbl has no `-T`, and refuses any with "invalid option".
+
+Test: `tbl/unknown-T`.
+
+### An argument an option can't use
+
+heirloom's tbl takes any argument in parentheses after a table option,
+and uses what it can, without a word: one on an option that takes none
+(`box(x)`, `center(9)`) is dropped, a `tab` or `decimalpoint` of more
+than one character uses the first, and `linesize`'s goes into troff's
+`.nr` unchecked (`linesize(x)` writes `.nr 33 x`). poroff's makes each
+an error, and the table is given up, as for any other error in the
+options:
+
+- `Global option box takes no argument` (named as written, `CENTER`
+  too); empty parentheses, `box()`, are no argument;
+- `Global option tab takes one character`, and the same for
+  `decimalpoint`, for none as for more than one (above);
+- `Global option delim takes two characters`, for one or more than
+  two (above);
+- `Global option linesize needs a number`: a sign and digits, as
+  `10`, `+2` or `-1` (a sign is relative to the current size), not
+  `x`, `1.5` or nothing.
+
+GNU tbl reports all of these as errors too, but sets the table: it
+keeps `box(x)` as box and drops `tab(::)` and the bad `linesize`.
+Bytes between options that aren't letters (`box2`, `box,center`) are
+still skipped, in poroff's, heirloom's and GNU tbl.
+
+Test: `tbl/option-args`.

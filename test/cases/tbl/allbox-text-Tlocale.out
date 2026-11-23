@@ -113,7 +113,6 @@ A text block that runs on.
 .mk #a
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u \n(81u 
-.nr 31 \n(.f
 .nr 35 1m
 \h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'one\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'two
 \h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
@@ -124,7 +123,6 @@ A text block that runs on.
 .sp -1
 \h'|\n(TWu'\U'2524'\h'|0'\U'251c'\h'(|\n(41u+|\n(80u)/2u'\U'253c'
 .ta \n(80u \n(61u \n(81u 
-.nr 31 \n(.f
 .nr 35 1m
 \h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'three\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'4.5
 \h'|0'\s\n(33\l'|\n(TWu\U'2550''\s0
@@ -138,7 +136,6 @@ A text block that runs on.
 .sp -1
 \h'|\n(TWu'\U'2518'\h'|0'\U'2514'\h'(|\n(41u+|\n(80u)/2u'\U'2534'
 .ta \n(80u \n(61u \n(81u 
-.nr 31 \n(.f
 .nr 35 1m
 \h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'6
 .mk ##

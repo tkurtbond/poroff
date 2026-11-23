@@ -26,8 +26,10 @@ MODULE TblRead;
 
    What the C does, which this keeps:
    - A format line with no entries in it (all rules, or all "^") takes
-     a row of its own, and the input line goes in the row after it;
-     the format line count then goes on past the last format line.
+     a row of its own, and the input line goes in the row after it,
+     set by the next format line. The last format line always has an
+     entry, as TblSpec refuses a format whose last has none (in the C
+     the count went on past it).
    - .T& and .TC read a new format, and are then kept as lines of
      troff. A line beginning with "." and no digit after it is troff.
    - A text block is "T{" at the end of a line; what follows its "T}"
@@ -236,7 +238,7 @@ BEGIN
     cur := S.New(line^);  (* as the C, up to a NUL *)
     nl := T.nlin;
     T.MoreLines(nl);
-    T.stynum[nl] := T.nslin;
+    T.stynum[nl] := T.nslin; T.srcline[nl] := In.first;
     IF Cprefix("TE", cur^) THEN T.last := cur; EXIT END;
     IF Cprefix("TC", cur^) OR Cprefix("T&", cur^) THEN
       IF ~Spec.ReadSpec() THEN RETURN FALSE END;
@@ -253,7 +255,7 @@ BEGIN
         INC(nl); T.nlin := nl; INC(T.nslin);
         T.MoreLines(nl);
         T.instead[nl] := NIL; T.fullbot[nl] := 0; T.table[nl] := NIL;
-        T.stynum[nl] := T.nslin
+        T.stynum[nl] := T.nslin; T.srcline[nl] := In.first
       END;
       NEW(row, T.ncol + 2); T.table[nl] := row;
       IF (cur[0] = "_") & (cur[1] = 0X) THEN

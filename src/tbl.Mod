@@ -20,24 +20,56 @@ MODULE tbl;
 
 	Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
 
-   A table given up after an error is left as far as it was written,
-   and tbl goes on after it, as the C does; its exit status is 0. *)
+   A table given up after an error: the C left it as far as it was
+   written, fill mode off, and went on from the next line, so the rest
+   of the table was text; its exit status was 0. Here the table's lines
+   up to .TE are skipped, fill mode and the line number restored, .TE
+   written, and the exit status is 1 (decision of 2026-11-23). *)
 
 IMPORT RoffArgs, RoffDiag, RoffOut, S := RoffStrings, In := TblInput,
   T := TblTable, Tr := TblTroff, Sp := TblSpec, R := TblRead,
   W := TblWidth, Run := TblRun;
 
+(* Skip: a table given up after an error. Its lines up to .TE are
+   dropped, unless GetTbl read them; then what it wrote is undone as
+   the end of a table does, as far as it can be: fill mode, size,
+   spacing and indent, and the line number. The .TE line is written,
+   for the macros that pair it with .TS. *)
+PROCEDURE Skip;
+  VAR line: In.Buffer; n: LONGINT;
+BEGIN
+  IF T.last = NIL THEN
+    line := NIL;
+    IF In.Rest(line, n) THEN
+      WHILE ~R.Cprefix("TE", line^) & In.Gets1(line, n) DO END;
+      IF R.Cprefix("TE", line^) THEN T.last := S.New(line^) END
+    END
+  END;
+  Tr.RstoFill;
+  IF (T.last # NIL) & R.Cprefix("TE", T.last^) THEN
+    RoffOut.String(".lf "); RoffOut.Int(In.iline - 1); RoffOut.Char(" ");
+    RoffOut.String(In.ifile^); RoffOut.Char(0AX);
+    RoffOut.String(T.last^); RoffOut.Char(0AX)
+  END;
+  Tr.RestLine
+END Skip;
+
 (* tableput: one table, its .TS line written *)
 PROCEDURE TablePut;
 BEGIN
+  T.last := NIL;  (* set when GetTbl reaches .TE or the end *)
   Tr.SaveLine; Tr.SaveFill; Tr.IfDivert; Tr.CleanFc;
-  IF ~Sp.GetComm() OR ~Sp.GetSpec() OR ~R.GetTbl() THEN RETURN END;
-  T.Getstop;
-  W.CheckUse;
-  IF ~W.ChooChar() THEN RETURN END;
-  W.MakTab;
-  Run.RunOut;
-  Tr.RstoFill; Tr.EndOff; Tr.RestLine
+  IF Sp.GetComm() & Sp.GetSpec() & R.GetTbl() THEN
+    T.Getstop;
+    W.CheckUse;
+    IF W.ChooChar() THEN
+      W.MakTab;
+      Run.RunOut;
+      Tr.RstoFill; Tr.EndOff; Tr.RestLine;
+      RETURN
+    END
+  END;
+  Skip
 END TablePut;
 
 (* SetName: messages begin with the command's name, as it was run *)
@@ -64,5 +96,5 @@ BEGIN
     RoffOut.String(line^); RoffOut.Char(0AX);
     IF R.Cprefix("TS", line^) THEN TablePut END
   END;
-  RoffDiag.Exit(0)
+  IF In.skipped THEN RoffDiag.Exit(1) ELSE RoffDiag.Exit(0) END
 END tbl.

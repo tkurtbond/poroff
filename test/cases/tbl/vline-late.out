@@ -1,0 +1,821 @@
+.ds f. vline-late.in
+.lf 1 vline-late.in
+.LP
+before
+.TS H
+.lf 2 table-at-line-3-of-vline-late.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 80 0
+.nr 38 \whead1
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa2
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa3
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa4
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa5
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa6
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa7
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa8
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa9
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa10
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa11
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa12
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa13
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa14
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa15
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa16
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa17
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa18
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa19
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa20
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa21
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa22
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa23
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa24
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa25
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa26
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa27
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa28
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa29
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa30
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa31
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa32
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa33
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa34
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa35
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa36
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa37
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa38
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa39
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa40
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa41
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa42
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa43
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa44
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa45
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa46
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa47
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa48
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa49
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa50
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa51
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa52
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa53
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa54
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa55
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa56
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa57
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa58
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa59
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa60
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa61
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa62
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa63
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa64
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa65
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa66
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa67
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa68
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa69
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa70
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa71
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa72
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa73
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa74
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa75
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa76
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa77
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa78
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa79
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa80
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa81
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa82
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa83
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa84
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa85
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa86
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa87
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa88
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa89
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wa90
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \whead2
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb2
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb3
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb4
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb5
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb6
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb7
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb8
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb9
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb10
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb11
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb12
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb13
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb14
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb15
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb16
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb17
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb18
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb19
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb20
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb21
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb22
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb23
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb24
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb25
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb26
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb27
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb28
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb29
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb30
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb31
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb32
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb33
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb34
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb35
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb36
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb37
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb38
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb39
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb40
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb41
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb42
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb43
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb44
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb45
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb46
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb47
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb48
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb49
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb50
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb51
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb52
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb53
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb54
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb55
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb56
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb57
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb58
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb59
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb60
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb61
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb62
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb63
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb64
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb65
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb66
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb67
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb68
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb69
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb70
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb71
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb72
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb73
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb74
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb75
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb76
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb77
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb78
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb79
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb80
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb81
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb82
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb83
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb84
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb85
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb86
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb87
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb88
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb89
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wb90
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 99 file vline-late.in is too wide - \n(TW units
+.ie n .ne 182v
+.el .ne 91v
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #c 0-1
+.nr &c 0
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(&c=2 .if \n(#T>=0 .nr #c \n(#T
+.if \n(T. .vs \n(.vu-\n(.sp
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\(ul'\s0
+.if \n(T. .vs
+.if \n(#a>=0 .sp -1
+.if \n(#a>=0 \h'|0'\s\n(33\h'-\n(#~u'\L'|\n(#au-1v'\s0\v'\n(\*(#du-\n(#au+1v'\h'|\n(TWu'
+.if \n(&c>0 .sp -1
+.if \n(&c>0 \h'(|\n(41u+|\n(80u)/2u'\s\n(33\h'-\n(#~u'\L'|\n(#cu-\n(35u'\s0\v'\n(\*(#du-\n(#cu+\n(35u'\h'|\n(TWu'
+.if \n(#a>=0 .sp -1
+.if \n(#a>=0 \h'|\n(TWu'\s\n(33\h'-\n(#~u'\L'|\n(#au-1v'\s0\v'\n(\*(#du-\n(#au+1v'
+.if \n(&c .nr &c 2
+.ls
+.00
+.ec
+.nr 36 \n(.v
+.vs \n(.vu-\n(.sp
+\h'|0'\s\n(33\l'|\n(TWu\(ul'\s0
+.vs \n(36u
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'head1\h'|\n(41u'head2
+.TH
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a2\h'|\n(41u'b2
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a3\h'|\n(41u'b3
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a4\h'|\n(41u'b4
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a5\h'|\n(41u'b5
+.T&
+.mk #c
+.nr &c 1
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a6\h'|\n(41u'b6
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a7\h'|\n(41u'b7
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a8\h'|\n(41u'b8
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a9\h'|\n(41u'b9
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a10\h'|\n(41u'b10
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a11\h'|\n(41u'b11
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a12\h'|\n(41u'b12
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a13\h'|\n(41u'b13
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a14\h'|\n(41u'b14
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a15\h'|\n(41u'b15
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a16\h'|\n(41u'b16
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a17\h'|\n(41u'b17
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a18\h'|\n(41u'b18
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a19\h'|\n(41u'b19
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a20\h'|\n(41u'b20
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a21\h'|\n(41u'b21
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a22\h'|\n(41u'b22
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a23\h'|\n(41u'b23
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a24\h'|\n(41u'b24
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a25\h'|\n(41u'b25
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a26\h'|\n(41u'b26
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a27\h'|\n(41u'b27
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a28\h'|\n(41u'b28
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a29\h'|\n(41u'b29
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a30\h'|\n(41u'b30
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a31\h'|\n(41u'b31
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a32\h'|\n(41u'b32
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a33\h'|\n(41u'b33
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a34\h'|\n(41u'b34
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a35\h'|\n(41u'b35
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a36\h'|\n(41u'b36
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a37\h'|\n(41u'b37
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a38\h'|\n(41u'b38
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a39\h'|\n(41u'b39
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a40\h'|\n(41u'b40
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a41\h'|\n(41u'b41
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a42\h'|\n(41u'b42
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a43\h'|\n(41u'b43
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a44\h'|\n(41u'b44
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a45\h'|\n(41u'b45
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a46\h'|\n(41u'b46
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a47\h'|\n(41u'b47
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a48\h'|\n(41u'b48
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a49\h'|\n(41u'b49
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a50\h'|\n(41u'b50
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a51\h'|\n(41u'b51
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a52\h'|\n(41u'b52
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a53\h'|\n(41u'b53
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a54\h'|\n(41u'b54
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a55\h'|\n(41u'b55
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a56\h'|\n(41u'b56
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a57\h'|\n(41u'b57
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a58\h'|\n(41u'b58
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a59\h'|\n(41u'b59
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a60\h'|\n(41u'b60
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a61\h'|\n(41u'b61
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a62\h'|\n(41u'b62
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a63\h'|\n(41u'b63
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a64\h'|\n(41u'b64
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a65\h'|\n(41u'b65
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a66\h'|\n(41u'b66
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a67\h'|\n(41u'b67
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a68\h'|\n(41u'b68
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a69\h'|\n(41u'b69
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a70\h'|\n(41u'b70
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a71\h'|\n(41u'b71
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a72\h'|\n(41u'b72
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a73\h'|\n(41u'b73
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a74\h'|\n(41u'b74
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a75\h'|\n(41u'b75
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a76\h'|\n(41u'b76
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a77\h'|\n(41u'b77
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a78\h'|\n(41u'b78
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a79\h'|\n(41u'b79
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a80\h'|\n(41u'b80
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a81\h'|\n(41u'b81
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a82\h'|\n(41u'b82
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a83\h'|\n(41u'b83
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a84\h'|\n(41u'b84
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a85\h'|\n(41u'b85
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a86\h'|\n(41u'b86
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a87\h'|\n(41u'b87
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a88\h'|\n(41u'b88
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a89\h'|\n(41u'b89
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 35 1m
+\&\h'|\n(40u'a90\h'|\n(41u'b90
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.nr #c 0
+.if \n(.X>0 .do warn \n(w.
+.lf 99 vline-late.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-96
+.if \n(.X>0 .do warn \n(w.
+.lf 100 vline-late.in
+after

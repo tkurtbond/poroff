@@ -80,23 +80,10 @@ x
 .ls
 .00
 .ec
-.ne \n(a|u+\n(.Vu
-.if \n(.X>0 .do warn -mac -reg
-.if (\n(a|+\n(#^-1v)>\n(#- .nr #- +(\n(a|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'a\h'|\n(41u'\v'-.5m'\h'(|\n(41u+|\n(80u)/2u'\s\n(33\l'|\n(TWu\(ul'\s0\v'+.5m'
-.mk ##
-.nr 31 \n(##
-.sp |\n(##u-1v
-.nr 37 .in +\n(37u
-.a+
-.in -\n(37u
-.mk 32
-.if \n(32>\n(31 .nr 31 \n(32
-.sp |\n(31u
 .fc
 .nr T. 1
 .T# 1

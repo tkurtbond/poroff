@@ -1,0 +1,162 @@
+.ds f. x-past-ten.in
+.lf 1 x-past-ten.in
+.TS
+.lf 2 table-at-line-1-of-x-past-ten.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82 83 84 85 86 87 88 89 90
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wb
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \wc
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 83 0
+.nr 38 \wd
+.if \n(83<\n(38 .nr 83 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.83
+.rm 83
+.if \n(.X>0 .do warn \n(w.
+.nr 84 0
+.nr 38 \we
+.if \n(84<\n(38 .nr 84 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.84
+.rm 84
+.if \n(.X>0 .do warn \n(w.
+.nr 85 0
+.nr 38 \wf
+.if \n(85<\n(38 .nr 85 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.85
+.rm 85
+.if \n(.X>0 .do warn \n(w.
+.nr 86 0
+.nr 38 \wg
+.if \n(86<\n(38 .nr 86 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.86
+.rm 86
+.if \n(.X>0 .do warn \n(w.
+.nr 87 0
+.nr 38 \wh
+.if \n(87<\n(38 .nr 87 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.87
+.rm 87
+.if \n(.X>0 .do warn \n(w.
+.nr 88 0
+.nr 38 \wi
+.if \n(88<\n(38 .nr 88 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.88
+.rm 88
+.if \n(.X>0 .do warn \n(w.
+.nr 89 0
+.nr 38 \wj
+.if \n(89<\n(38 .nr 89 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.89
+.rm 89
+.if \n(.X>0 .do warn \n(w.
+.nr 90 0
+.nr 38 \wk
+.if \n(90<\n(38 .nr 90 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.90
+.rm 90
+.if \n(.X>0 .do warn \n(w.
+.nr 38 0+\n(80+\n(81+\n(82+\n(83+\n(84+\n(85+\n(86+\n(87+\n(88+\n(89+\n(90
+.nr 38 \n(.l-\n(.i-\n(38-30n/2
+.nr 80 +\n(38
+.nr 90 +\n(38
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 43 \n(82+(3*\n(38)
+.nr 83 +\n(43
+.nr 44 \n(83+(3*\n(38)
+.nr 84 +\n(44
+.nr 45 \n(84+(3*\n(38)
+.nr 85 +\n(45
+.nr 46 \n(85+(3*\n(38)
+.nr 86 +\n(46
+.nr 47 \n(86+(3*\n(38)
+.nr 87 +\n(47
+.nr 48 \n(87+(3*\n(38)
+.nr 88 +\n(48
+.nr 49 \n(88+(3*\n(38)
+.nr 89 +\n(49
+.nr 50 \n(89+(3*\n(38)
+.nr 90 +\n(50
+.nr TW \n(90
+.if t .if \n(TW>\n(.l .tm Table at line 4 file x-past-ten.in is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u \n(84u \n(85u \n(86u \n(87u \n(88u \n(89u \n(90u 
+.nr 35 1m
+\&\h'|\n(40u'a\h'|\n(41u'b\h'|\n(42u'c\h'|\n(43u'd\h'|\n(44u'e\h'|\n(45u'f\h'|\n(46u'g\h'|\n(47u'h\h'|\n(48u'i\h'|\n(49u'j\h'|\n(50u'k
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 4 x-past-ten.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-3
+.if \n(.X>0 .do warn \n(w.
+.lf 5 x-past-ten.in

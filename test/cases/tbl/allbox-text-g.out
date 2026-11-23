@@ -122,7 +122,6 @@ A text block that runs on.
 .mk #a
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u \n(81u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'one\h'|\n(41u'two
 .nr #D .2m
@@ -137,7 +136,6 @@ A text block that runs on.
 \v'\n(#Du'\h'|0'\D'l |\n(TWu 0'\v'-\n(#Du'
 .vs \n(36u
 .ta \n(80u \n(61u \n(81u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'three\h'|\n(41u'4.5
 .nr #D .2m
@@ -155,7 +153,6 @@ A text block that runs on.
 \v'\n(#Du'\h'|0'\D'l |\n(TWu 0'\v'-\n(#Du'
 .vs \n(36u
 .ta \n(80u \n(61u \n(81u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'\h'|\n(41u'6
 .mk ##

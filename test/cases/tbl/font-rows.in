@@ -1,0 +1,15 @@
+.TS
+lB n l.
+bold	1.5	plain
+\^	2.25	plain
+.T&
+l nI lB.
+T{
+block
+T}	3.5	bold
+plain	\^	T{
+block
+T}
+_
+\_	4	\^
+.TE

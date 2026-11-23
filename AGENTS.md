@@ -118,9 +118,16 @@ PLAN.md, "Testing", has the details. In short:
   reference (`tools/mkcase`), from a `.in` (and `.args`) already there.
 - `make compare` runs poroff and the reference over `test/corpus.txt`
   (`tools/compare`), keeping outputs and diffs in `build/compare`.
+  A corpus line ending ` ==> <setter>` also counts a run as "same when
+  set" if its text differs but the reference's setter (`troff -ms`
+  and so on) makes the same of both sides.
 - Everything runs under `LC_ALL=C.UTF-8`, by bare command name, and
   `tools/normalize` changes only font-directory paths and dpost's
   dates, in standard output and standard error.
+- `tools/reffix` makes in the reference's standard output, for
+  `mkcase` and `compare` only, the agreed differences that show in
+  nearly every document (for now, tbl's `.nr 31 \n(.f` lines), so the
+  rest is still compared byte for byte.
 
 A difference from the reference is a bug until the user agrees it is
 deliberate, and then it is listed in `docs/user/differences.md` with

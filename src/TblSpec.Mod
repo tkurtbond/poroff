@@ -25,17 +25,49 @@ MODULE TblSpec;
 
    What the C does, which this keeps:
    - The options line is the table's first line if it has a ";" in it.
-     Options are matched by their start ("boxed" is a misspelling, but
-     "box2" is box, then an illegal option), in lower or upper case;
-     the upper case of graphics is spelled GRAPICS. "left" is taken and
-     does nothing. An empty value, "tab()", sets the tab to byte 1.
-     delim's second byte is not reset from one table to the next.
+     Options are matched by their start ("boxed" is a misspelling), in
+     lower or upper case. Bytes that aren't letters (digits,
+     punctuation) are skipped, so "box2", "2box" and "box,center" are
+     taken, as in GNU tbl.
+     "left" is taken and does nothing, even after "center"; poroff
+     warns of it.
    - Without parentheses, a font name has at most two bytes, and ends
-     at a digit; within them, at most 100. A size or spacing may have
-     a sign and up to 20 bytes in all; a size over 36 is an error. A
-     width may have 101 bytes.
+     at a digit; within them, at most 100, of which only the first two
+     are written (poroff warns of the rest). A size or spacing may
+     have a sign and up to 20 bytes in all. A width may have 101
+     bytes.
 
    Bugs in the C that poroff fixes (docs/user/differences.md):
+   - The messages about the options line name the line after it, as
+     the line has been read whole (TblInput). Here they name the line
+     itself (decision of 2026-11-23).
+   - The upper case of graphics is spelled GRAPICS, so GRAPHICS is an
+     "Illegal option". Here both are taken, GRAPICS with a warning,
+     "Misspelled global option GRAPICS taken as GRAPHICS" (decision of
+     2026-11-23).
+   - evenflg, set by an e in a format, is never reset, so every table
+     after one with e writes the evening's ".nr 38 0" (harmless: 38 is
+     set again before it is read). Here it is reset for each table
+     (decision of 2026-11-23).
+   - delim's second byte is not reset from one table to the next
+     (harmless: it is read only after the first, which is). Here both
+     are reset.
+   - "left" has no upper case, so LEFT is an "Illegal option". Here it
+     is taken as left (decision of 2026-11-23).
+   - A point size over 36 is "unreasonable", and the table is given up.
+     Here it is used, with a warning (decision of 2026-11-23).
+   - An argument an option can't use is taken without a word: one on
+     an option that takes none ("box(x)") is dropped, a tab's or
+     decimal point's bytes after the first too, and linesize's goes
+     into troff's ".nr" unchecked ("linesize(x)"); tab or
+     decimalpoint with none ("tab()", "tab") sets it to byte 1, so
+     that tabs separated nothing or numbers were aligned by their last
+     digit; delim with one byte opens an equation that never closes,
+     and with more than two uses the first two. Here each is an error
+     ("Global option box takes no argument", "... takes one character",
+     "... takes two characters", "... needs a number": a sign and
+     digits), and the table is given up (decisions of 2026-11-23).
+     "delim()" or "delim" is still no delimiters.
    - An options line whose parenthesis is not closed: the C reads on
      past the end of the line into whatever is in memory after it, and
      an option value of more than 23 bytes is written past its buffer.
@@ -48,17 +80,25 @@ MODULE TblSpec;
      the start of the array; one of more than 9 digits past the end of
      a buffer. Here the first is ignored, and the second read in full
      (as the C's strtol: a value too large for 64 bits is the largest,
-     and it is kept to 32 bits as the C's int keeps it). *)
+     and it is kept to 32 bits as the C's int keeps it).
+   - A format whose last line has no entries (each column a rule or
+     "^"): the C gives every data line after the first a row of its
+     own before it (a rule, or nothing), and sets those lines by the
+     format line after the last, which no one wrote (plain l, roman);
+     with "_ ^" it crashes. Here it is an error, "last line of format
+     has no entries", and the table is given up, as GNU tbl does for
+     one of rules (decisions of 2026-11-23). *)
 
-IMPORT RoffOut, S := RoffStrings, In := TblInput, T := TblTable,
+IMPORT RoffOut, RoffDiag, S := RoffStrings, In := TblInput, T := TblTable,
   Tr := TblTroff;
 
 CONST
-  NOpts = 27;
+  NOpts = 29;
   (* what an option sets *)
   OExp = 0; OCtr = 1; OBox = 2; OAll = 3; ODbox = 4; OTab = 5;
   OLinsize = 6; ODecimal = 7; ODelim = 8; OGraphics = 9; ONokeep = 10;
   OLeft = 11;
+  OGrapics = 12;  (* the C's misspelling of GRAPHICS, still taken *)
   MaxSize = 20;  (* the C's 20 bytes for a size or spacing *)
 
 VAR
@@ -87,7 +127,29 @@ BEGIN
   RETURN name[i] = 0X
 END Prefix;
 
-PROCEDURE Set(what: INTEGER; nb: S.String);
+(* Where: a warning's start, "<file>: line <n>: ", the message open *)
+PROCEDURE Where(n: INTEGER);
+BEGIN
+  RoffDiag.Start; RoffDiag.String(In.ifile^); RoffDiag.String(": line ");
+  RoffDiag.Int(n); RoffDiag.String(": ")
+END Where;
+
+(* Warn: "<file>: line <n>: <s>", a message about the options line that
+   isn't an error: the table is made. The line has been read whole, so
+   it is In.LastLine (the C named the next). *)
+PROCEDURE Warn(s-: ARRAY OF CHAR);
+BEGIN Where(In.LastLine()); RoffDiag.String(s); RoffDiag.Ln; RoffDiag.End
+END Warn;
+
+(* OptWarn: Warn's "Global option <name> <s>", the name as written *)
+PROCEDURE OptWarn(name-, s-: ARRAY OF CHAR);
+BEGIN
+  Where(In.LastLine()); RoffDiag.String("Global option ");
+  RoffDiag.String(name); RoffDiag.Char(" "); RoffDiag.String(s);
+  RoffDiag.Ln; RoffDiag.End
+END OptWarn;
+
+PROCEDURE Set(what: INTEGER; name-: ARRAY OF CHAR; nb: S.String);
 BEGIN
   CASE what OF
   | OExp: T.expflg := TRUE
@@ -96,22 +158,79 @@ BEGIN
   | OAll: T.allflg := TRUE
   | ODbox: T.dboxflg := TRUE
   | OTab:
-    T.tab := 1; IF nb[0] # 0X THEN T.tab := ORD(nb[0]) END
+    T.tab := ORD(nb[0])
   | OLinsize:
     T.linsize := TRUE;
     RoffOut.String(".nr "); RoffOut.Int(T.LSize); RoffOut.Char(" ");
     RoffOut.String(nb^); Ln
   | ODecimal:
-    T.decimalpoint := 1;
-    IF nb[0] # 0X THEN T.decimalpoint := ORD(nb[0]) END
+    T.decimalpoint := ORD(nb[0])
   | ODelim:
-    T.delim1 := ORD(nb[0]);
-    IF nb[0] # 0X THEN T.delim2 := ORD(nb[1]) ELSE T.delim2 := 0 END
+    (* "delim()" or "delim": none, as without the option; BadArg has
+       refused any other length but two *)
+    IF nb[0] = 0X THEN
+      T.delim1 := 0; T.delim2 := 0
+    ELSE
+      T.delim1 := ORD(nb[0]); T.delim2 := ORD(nb[1])
+    END
   | OGraphics: T.graphics := TRUE
+  | OGrapics:
+    (* the C's only upper case of graphics; a warning, not an error,
+       so that tables that use it still work (decision of 2026-11-23) *)
+    Warn("Misspelled global option GRAPICS taken as GRAPHICS");
+    T.graphics := TRUE
   | ONokeep: T.nokeep := TRUE
   | OLeft:
+    (* A table is at the left margin unless centred, and left doesn't
+       undo center; the C takes it only so that tables that use it
+       still work. Taken, with a warning (decision of 2026-11-23). *)
+    OptWarn(name, "does nothing")
   END
 END Set;
+
+(* BadArg: an error, and TRUE, if nb is no argument option what can
+   take. The C took any argument and used what it could: one on an
+   option that takes none was dropped, a tab or decimal point's bytes
+   after the first too, and linesize's went into troff's ".nr"
+   unchecked; tab or decimalpoint with none, "tab()" or "tab", set it
+   to byte 1, so that a table's tabs separated nothing, or its numbers
+   were aligned by their last digit; delim with one byte opened an
+   equation that never closed, and with more than two used the first
+   two. Here each is an error and the table is given up (decisions of
+   2026-11-23). An empty one, "box()", is none, and "delim()" or
+   "delim" is no delimiters, as without the option. *)
+PROCEDURE BadArg(what: INTEGER; name-: ARRAY OF CHAR; nb-: ARRAY OF CHAR): BOOLEAN;
+  VAR i: LONGINT; msg: S.String;
+BEGIN
+  msg := NIL;
+  CASE what OF
+  | OTab, ODecimal:
+    IF (nb[0] = 0X) OR (nb[1] # 0X) THEN
+      msg := S.Concat3("Global option ", name, " takes one character")
+    END
+  | OLinsize:
+    (* a point size, with a sign for one relative to the current *)
+    i := 0; IF (nb[0] = "+") OR (nb[0] = "-") THEN i := 1 END;
+    IF (nb[i] < "0") OR (nb[i] > "9") THEN
+      msg := S.Concat3("Global option ", name, " needs a number")
+    ELSE
+      WHILE (nb[i] >= "0") & (nb[i] <= "9") DO INC(i) END;
+      IF nb[i] # 0X THEN
+        msg := S.Concat3("Global option ", name, " needs a number")
+      END
+    END
+  | ODelim:
+    IF (nb[0] # 0X) & ((nb[1] = 0X) OR (nb[2] # 0X)) THEN
+      msg := S.Concat3("Global option ", name, " takes two characters")
+    END
+  ELSE
+    IF nb[0] # 0X THEN
+      msg := S.Concat3("Global option ", name, " takes no argument")
+    END
+  END;
+  IF msg # NIL THEN In.ErrorAt(In.LastLine(), msg^) END;
+  RETURN msg # NIL
+END BadArg;
 
 (* getcomm: the options line, if there is one; FALSE after an error *)
 PROCEDURE GetComm*(): BOOLEAN;
@@ -119,7 +238,8 @@ PROCEDURE GetComm*(): BOOLEAN;
 BEGIN
   T.expflg := FALSE; T.ctrflg := FALSE; T.boxflg := FALSE;
   T.allflg := FALSE; T.dboxflg := FALSE; T.linsize := FALSE;
-  T.delim1 := 0; T.nokeep := FALSE;
+  T.delim1 := 0; T.delim2 := 0; T.nokeep := FALSE;
+  T.evenflg := FALSE;  (* here, not in InitSpec, which .T& runs too *)
   Tr.NewTable;
   T.tab := 9; T.decimalpoint := ORD(".");
   T.graphics := ~In.pr1403 & In.graphicsOpt;
@@ -130,13 +250,17 @@ BEGIN
   IF line[p] = 0X THEN Backrest(line^, 0); RETURN TRUE END;
   p := 0;
   WHILE line[p] # ";" DO
-    IF line[p] = 0X THEN In.Error("Illegal option"); RETURN FALSE END;
+    IF line[p] = 0X THEN
+      In.ErrorAt(In.LastLine(), "Illegal option"); RETURN FALSE
+    END;
     IF T.Letter(ORD(line[p])) THEN
       k := 0; WHILE (k < NOpts) & ~Prefix(line^, p, optName[k]) DO INC(k) END;
-      IF k = NOpts THEN In.Error("Illegal option"); RETURN FALSE END;
+      IF k = NOpts THEN
+        In.ErrorAt(In.LastLine(), "Illegal option"); RETURN FALSE
+      END;
       p := p + S.Length(optName[k]);
       IF T.Letter(ORD(line[p])) THEN
-        In.Error("Misspelled global option"); RETURN FALSE
+        In.ErrorAt(In.LastLine(), "Misspelled global option"); RETURN FALSE
       END;
       WHILE line[p] = " " DO INC(p) END;
       IF line[p] = "(" THEN
@@ -147,7 +271,8 @@ BEGIN
       ELSE
         nb := S.New("")
       END;
-      Set(optWhat[k], nb)
+      IF BadArg(optWhat[k], optName[k], nb^) THEN RETURN FALSE END;
+      Set(optWhat[k], optName[k], nb)
     ELSE
       INC(p)
     END
@@ -217,6 +342,16 @@ BEGIN
   IF (stopc # 0) & (In.Get1char() # stopc) THEN
     In.Error("Nonterminated font name"); RETURN FALSE
   END;
+  (* Only a name in parentheses can be longer. The C wrote only its
+     first two bytes (\f(xx), the wrong font, silently; troff, in its
+     default mode, takes no longer name in the text. The output is
+     kept, with a warning (decision of 2026-11-23). *)
+  IF len > 2 THEN
+    Where(In.iline); RoffDiag.String("font name "); RoffDiag.String(s^);
+    RoffDiag.String(" longer than two characters; only ");
+    RoffDiag.Char(s[0]); RoffDiag.Char(s[1]); RoffDiag.String(" used");
+    RoffDiag.Ln; RoffDiag.End
+  END;
   RETURN TRUE
 END ReadFont;
 
@@ -265,6 +400,23 @@ BEGIN
   END
 END ReadSep;
 
+(* NoEntries: whether every column of format line h is a rule (_ or =)
+   or "^", leaving no entry for the data lines it would be used for. The
+   column a "|" at a line's end adds (rightl) holds only that line, so
+   it isn't counted; a column a short line leaves out is "l". *)
+PROCEDURE NoEntries(h: INTEGER): BOOLEAN;
+  VAR c, t: INTEGER;
+BEGIN
+  FOR c := 0 TO T.ncol - 1 DO
+    t := T.Style(h, c);
+    IF (t # ORD("-")) & (t # ORD("=")) & (t # ORD("^"))
+        & ((T.rightl = 0) OR (c + 1 # T.ncol)) THEN
+      RETURN FALSE
+    END
+  END;
+  RETURN TRUE
+END NoEntries;
+
 (* readspec: format lines up to the one ending in "."; FALSE after an
    error *)
 PROCEDURE ReadSpec*(): BOOLEAN;
@@ -285,6 +437,8 @@ BEGIN
       T.MoreHeads(T.nclin);
       icol := 0;
       IF (T.ncol = 0) OR (T.nclin = 0) THEN
+        (* the dot may begin .TE, for tbl.Skip to find *)
+        IF c = ORD(".") THEN In.Un1getc(c) END;
         In.Error("no specification"); RETURN FALSE
       END;
       IF c = ORD(".") THEN
@@ -305,6 +459,11 @@ BEGIN
           oncol := T.ncol
         ELSIF oncol + 2 < T.ncol THEN
           In.Error("tried to widen table in T&, not allowed"); RETURN FALSE
+        END;
+        IF NoEntries(T.nclin - 1) THEN
+          (* the line after the dot has been read, so name the dot's *)
+          In.ErrorAt(In.LastLine(), "last line of format has no entries");
+          RETURN FALSE
         END;
         RETURN TRUE
       END;
@@ -355,8 +514,11 @@ BEGIN
       IF sawchar & (icol > 0) THEN
         IF ~ReadSize(s, c, "point size too large") THEN RETURN FALSE END;
         T.SetCsize(T.nclin, icol - 1, s^);
+        (* The C quit here, though troff takes such a size. Here it
+           is used, with a warning (decision of 2026-11-23). *)
         IF S.Atoi(s^, 0) > 36 THEN
-          In.Error("point size unreasonable"); RETURN FALSE
+          Where(In.iline); RoffDiag.String("point size "); RoffDiag.String(s^);
+          RoffDiag.String(" unreasonable; used"); RoffDiag.Ln; RoffDiag.End
         END;
         In.Un1getc(c)
       END
@@ -400,7 +562,7 @@ END ReadSpec;
 PROCEDURE GetSpec*(): BOOLEAN;
   VAR i: INTEGER;
 BEGIN
-  T.MoreHeads(0); T.MoreCols(0); T.InitSpec(0);
+  T.MoreHeads(0); T.MoreCols(0); T.InitSpec(0); T.xcolflg := 0;
   T.nclin := 0; T.ncol := 0; oncol := 0;
   T.left1flg := FALSE; T.rightl := 0;
   IF ~ReadSpec() THEN RETURN FALSE END;
@@ -426,8 +588,9 @@ BEGIN
   Opt(16, "linesize", OLinsize); Opt(17, "LINESIZE", OLinsize);
   Opt(18, "decimalpoint", ODecimal); Opt(19, "DECIMALPOINT", ODecimal);
   Opt(20, "delim", ODelim); Opt(21, "DELIM", ODelim);
-  Opt(22, "graphics", OGraphics); Opt(23, "GRAPICS", OGraphics);
-  Opt(24, "nokeep", ONokeep); Opt(25, "NOKEEP", ONokeep);
-  Opt(26, "left", OLeft);
+  Opt(22, "graphics", OGraphics); Opt(23, "GRAPHICS", OGraphics);
+  Opt(24, "GRAPICS", OGrapics);
+  Opt(25, "nokeep", ONokeep); Opt(26, "NOKEEP", ONokeep);
+  Opt(27, "left", OLeft); Opt(28, "LEFT", OLeft);
   oncol := 0
 END TblSpec.

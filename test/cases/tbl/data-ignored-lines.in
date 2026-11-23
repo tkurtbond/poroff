@@ -1,0 +1,12 @@
+text
+.TS
+box;
+l l
+l _.
+head	x
+_
+.sp
+c	d
+e	f
+g	h
+.TE

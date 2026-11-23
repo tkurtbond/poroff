@@ -1,0 +1,12 @@
+
+tab-empty.in: line 2: Global option tab takes one character
+error in table, skipped.
+
+tab-empty.in: line 8: Global option TAB takes one character
+error in table, skipped.
+
+tab-empty.in: line 18: Global option DECIMALPOINT takes one character
+error in table, skipped.
+
+tab-empty.in: line 23: Global option decimalpoint takes one character
+error in table, skipped.

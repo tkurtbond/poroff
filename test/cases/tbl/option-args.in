@@ -1,0 +1,60 @@
+.TS
+box(x);
+l l.
+a:b	c
+.TE
+after
+.TS
+CENTER(9);
+l l.
+a:b	c
+.TE
+after
+.TS
+tab(::);
+l l.
+a:b	c
+.TE
+after
+.TS
+decimalpoint(,.);
+l l.
+a:b	c
+.TE
+after
+.TS
+linesize(x);
+l l.
+a:b	c
+.TE
+after
+.TS
+linesize();
+l l.
+a:b	c
+.TE
+after
+.TS
+linesize(1.5);
+l l.
+a:b	c
+.TE
+after
+.TS
+box box() tab(:) linesize(+2) delim($$);
+l l.
+a:b	c
+.TE
+after
+.TS
+linesize(-1) decimalpoint(,);
+l l.
+a:b	c
+.TE
+after
+.TS
+linesize(10);
+l l.
+a:b	c
+.TE
+after

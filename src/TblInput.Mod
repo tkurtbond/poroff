@@ -27,19 +27,23 @@ MODULE TblInput;
      options before the next file are read. -T takes its value glued
      on or as the next argument (an error, status 1, if there is none
      or it begins with "-"): "X" is the line printer, "lp" and "locale"
-     terminals; any other value is ignored. -g asks for graphics. -ms,
+     terminals; any other value is ignored (with a warning, below). -g asks for graphics. -ms,
      -mm and -me name tmac's s, m and e as the next file. Anything else
      beginning with "-", "-" alone too, is an error, status 1.
    - With no file, standard input is read, called "Input" in messages.
      Each file opened writes ".ds f. <name>" and ".lf 1 <name>".
+     The files are one stream, so a table may begin in one and end in
+     a later one, and those lines then fall in the middle of its
+     output, where troff takes them as usual (decision of 2026-11-23,
+     to keep it; GNU tbl ends a table at its file's end).
    - The line number starts at 1 and gets1 adds 1 before each line, so
-     messages give the line after the one meant (or the line number of
-     a file's first line as 2); tbl's own .lf lines subtract 1 again.
+     a line read whole is followed by the next line's number, while
+     one read a byte at a time has its own; tbl's own .lf lines, and
+     the messages that know, subtract 1 again.
    - Inside a table (linstart not 0), a line ending in an odd number
-     of backslashes, the first byte not counted, is joined to the next.
-   - A line not ended when its file ends goes on into the next file;
-     at the end of the last it is dropped. A read error is reported
-     with the system's message, and ends the file.
+     of backslashes is joined to the next.
+   - A read error is reported with the system's message, and ends the
+     file.
    - Bytes put back are read again before the file.
 
    Where the C's behaviour is undefined, poroff does something plain
@@ -61,7 +65,24 @@ MODULE TblInput;
      reads as the end of the input. Here a byte is a byte.
    - A file that can't be opened: after "Can't open file" the C reads
      from the null stream and crashes, losing what it had written.
-     Here tbl exits with status 1 after the message. *)
+     Here tbl exits with status 1 after the message.
+   - Counting the backslashes at a line's end, the C stops before the
+     line's first byte, so a line of backslashes alone is counted one
+     short: "\\" (a backslash) is joined to the next line, "\" and
+     "\\\" (which continue) are not. Here every byte is counted
+     (decision of 2026-11-23).
+   - The messages about a table's options line, and "Too many text
+     block diversions", are given after the line is read whole, so the
+     C names the line after it. Here they name the line itself
+     (LastLine), as GNU tbl does (decision of 2026-11-23).
+   - A line not ended by a newline when its file ends went on into the
+     next file (a row's last entry joined to the next file's first
+     line, or the line before a ".TS" there run onto it, losing the
+     table), and at the end of the last file it was dropped. Here a
+     file's end ends its line, as in GNU tbl (decision of 2026-11-23).
+   - A -T name tbl doesn't know is ignored without a word. Here it is
+     still ignored, but with a warning on standard error, 'tbl: unknown
+     -T name "foo", ignored' (decision of 2026-11-23). *)
 
 IMPORT UnixErrors, RoffInput, RoffOut, RoffDiag, RoffArgs, RoffData,
   S := RoffStrings;
@@ -78,25 +99,56 @@ VAR
   iline*: INTEGER;  (* the line number, as described above *)
   ifile-: S.String;  (* the file being read, as named *)
   linstart*: INTEGER;  (* the line a table began on, or 0 outside one *)
+  first-: INTEGER;  (* the line Gets1's last line began on, before joins *)
   pr1403-, utf8-, tlp-, graphicsOpt-: BOOLEAN;  (* -TX, -Tlocale, -Tlp, -g *)
   nflm-: BOOLEAN;  (* no fractional line motions: pr1403, utf8 or tlp *)
+  skipped*: BOOLEAN;  (* a table was given up after an error *)
 
   tabin: RoffInput.Reader;
   argi: INTEGER;  (* the next argument *)
   backup: Buffer;  (* bytes put back, the last on top *)
   nback: LONGINT;
+  lastc: INTEGER;  (* the last byte Getc read from this file, or 0AH *)
 
-(* error: "\n<file>: line <n>: <s>\n" and "tbl quits\n". The callers
-   return, and tbl goes on with the next line after the table. *)
-PROCEDURE Error*(s-: ARRAY OF CHAR);
+(* Message: "\n<file>: line <n>: <s>\n", the message open *)
+PROCEDURE Message(n: INTEGER; s-: ARRAY OF CHAR);
 BEGIN
   RoffDiag.Start;
   RoffDiag.Ln; RoffDiag.String(ifile^); RoffDiag.String(": line ");
-  RoffDiag.Int(iline); RoffDiag.String(": "); RoffDiag.String(s);
-  RoffDiag.Ln;
-  RoffDiag.String(RoffDiag.name^); RoffDiag.String(" quits"); RoffDiag.Ln;
-  RoffDiag.End
+  RoffDiag.Int(n); RoffDiag.String(": "); RoffDiag.String(s);
+  RoffDiag.Ln
+END Message;
+
+(* LastLine: the number of the line Gets1 last read, for a message about
+   it once it has been read, when iline is the next line's (as above) *)
+PROCEDURE LastLine*(): INTEGER;
+BEGIN RETURN iline - 1
+END LastLine;
+
+(* Report: the message alone, for what neither ends tbl nor gives up a
+   table. The C added "tbl quits", though it went on. *)
+PROCEDURE Report*(s-: ARRAY OF CHAR);
+BEGIN Message(iline, s); RoffDiag.End
+END Report;
+
+(* error: the message for an error in a table, which the callers give
+   up. The C added "tbl quits", though it went on, from the next line,
+   with the table's lines as text and fill mode off. Here it is "error
+   in table, skipped.", tbl.TablePut skips to .TE and restores what the
+   table changed, and tbl's status is 1 (decision of 2026-11-23). *)
+PROCEDURE ErrorAt*(n: INTEGER; s-: ARRAY OF CHAR);
+BEGIN
+  Message(n, s); RoffDiag.String("error in table, skipped."); RoffDiag.Ln;
+  RoffDiag.End;
+  skipped := TRUE
+END ErrorAt;
+
+(* Error: ErrorAt the line being read *)
+PROCEDURE Error*(s-: ARRAY OF CHAR);
+BEGIN ErrorAt(iline, s)
 END Error;
+
+
 
 PROCEDURE Usage(arg-: ARRAY OF CHAR);
 BEGIN
@@ -143,6 +195,12 @@ BEGIN
           tlp := TRUE; utf8 := FALSE; graphicsOpt := FALSE
         ELSIF S.Equal(v^, "locale") THEN
           graphicsOpt := FALSE; utf8 := TRUE; tlp := FALSE
+        ELSE
+          (* the C ignores it without a word, so "-Tutf8" (GNU's name for
+             -Tlocale) quietly gave the default rules *)
+          RoffDiag.Begin; RoffDiag.String('unknown -T name "');
+          RoffDiag.String(v^); RoffDiag.String('", ignored'); RoffDiag.Ln;
+          RoffDiag.End
         END
       ELSIF S.Equal(a^, "-g") THEN
         graphicsOpt := TRUE; utf8 := FALSE; tlp := FALSE
@@ -155,11 +213,13 @@ BEGIN
   IF name = NIL THEN RETURN FALSE END;
   INC(argi);
   IF tabin # NIL THEN RoffInput.Close(tabin); tabin := NIL END;
-  ifile := name; iline := 1;
+  ifile := name; iline := 1; lastc := 0AH;
   RoffOut.String(".ds f. "); RoffOut.String(ifile^); RoffOut.Char(0AX);
   RoffOut.String(".lf 1 "); RoffOut.String(ifile^); RoffOut.Char(0AX);
   IF ~RoffInput.Open(ifile^, tabin, err) THEN
-    Error("Can't open file");
+    Message(iline, "Can't open file");
+    RoffDiag.String(RoffDiag.name^); RoffDiag.String(" quits"); RoffDiag.Ln;
+    RoffDiag.End;
     RoffDiag.Exit(1)
   END;
   RETURN TRUE
@@ -176,10 +236,14 @@ BEGIN
   nflm := pr1403 OR utf8 OR tlp
 END Setinp;
 
+(* Getc: the next byte of the file, and at its end a newline, if the
+   file's last byte was not one, so that its last line ends there and
+   isn't run into the next file's first *)
 PROCEDURE Getc(): INTEGER;
   VAR ch: CHAR;
 BEGIN
-  IF RoffInput.Read(tabin, ch) THEN RETURN ORD(ch) END;
+  IF RoffInput.Read(tabin, ch) THEN lastc := ORD(ch); RETURN lastc END;
+  IF lastc # 0AH THEN lastc := 0AH; RETURN 0AH END;
   RETURN Eof
 END Getc;
 
@@ -187,10 +251,10 @@ END Getc;
    as it needs to be. FALSE at the end of the input: then b[0 .. n-1]
    hold what there was of an unended line, and 0X after it. *)
 PROCEDURE Gets1*(VAR b: Buffer; VAR n: LONGINT): BOOLEAN;
-  VAR c: INTEGER; s, nbl: LONGINT; nb: Buffer; i: LONGINT;
+  VAR c: INTEGER; s, nbl: LONGINT; nb: Buffer; i: LONGINT; begun: BOOLEAN;
 BEGIN
   IF b = NIL THEN NEW(b, 256); b[0] := 0X END;
-  n := 0;
+  n := 0; begun := FALSE;
   LOOP
     INC(iline);
     LOOP
@@ -201,8 +265,12 @@ BEGIN
         b := nb
       END;
       c := Getc();
+      IF ~begun & (c # Eof) THEN
+        (* here, after any change of file, iline is this line's plus 1 *)
+        first := iline - 1; begun := TRUE
+      END;
       IF c = Eof THEN
-        IF tabin.failed THEN Error(tabin.error) END;
+        IF tabin.failed THEN Report(tabin.error) END;
         IF ~Swapin() THEN b[n] := 0X; RETURN FALSE END;
         INC(iline)
       ELSIF c = 0AH THEN
@@ -212,14 +280,43 @@ BEGIN
         b[n] := CHR(c); INC(n)
       END
     END;
-    (* the backslashes at the end, the first byte not counted *)
+    (* the backslashes at the end, all of them (the C's skipped the
+       line's first byte) *)
     nbl := 0; s := n - 1;
-    WHILE (s > 0) & (b[s] = "\") DO INC(nbl); DEC(s) END;
+    WHILE (s >= 0) & (b[s] = "\") DO INC(nbl); DEC(s) END;
     IF (linstart = 0) OR ~ODD(nbl) THEN EXIT END;
     DEC(n)
   END;
   RETURN TRUE
 END Gets1;
+
+(* Rest: the rest of the line being read, the bytes put back first,
+   for a table given up in the middle of a line; as Gets1 *)
+PROCEDURE Rest*(VAR b: Buffer; VAR n: LONGINT): BOOLEAN;
+  VAR pre, nb: Buffer; k, i: LONGINT; c: INTEGER; ok: BOOLEAN;
+BEGIN
+  NEW(pre, nback + 1); k := 0;
+  WHILE nback > 0 DO
+    DEC(nback); c := ORD(backup[nback]);
+    IF c = 0AH THEN
+      INC(iline);
+      IF (b = NIL) OR (LEN(b^) <= k) THEN NEW(b, k + 1) END;
+      FOR i := 0 TO k - 1 DO b[i] := pre[i] END;
+      b[k] := 0X; n := k;
+      RETURN TRUE
+    END;
+    pre[k] := CHR(c); INC(k)
+  END;
+  ok := Gets1(b, n);
+  IF k > 0 THEN
+    pre[k] := 0X;
+    NEW(nb, k + n + 1);
+    FOR i := 0 TO k - 1 DO nb[i] := pre[i] END;
+    FOR i := 0 TO n DO nb[k + i] := b[i] END;
+    b := nb; n := k + n
+  END;
+  RETURN ok
+END Rest;
 
 (* un1getc: puts c back, to be read again by Get1char. The C puts back
    its EOF too, which comes back as EOF; here Eof isn't put back, and
@@ -235,7 +332,7 @@ BEGIN
     backup := nb
   END;
   backup[nback] := CHR(c MOD 100H); INC(nback);
-  IF nback >= BackMax THEN Error("too much backup") END
+  IF nback >= BackMax THEN Report("too much backup") END
 END Un1getc;
 
 (* get1char: the next byte, one put back first; Eof at the end, after
@@ -249,7 +346,7 @@ BEGIN
     c := Getc()
   END;
   IF c = Eof THEN
-    IF ~Swapin() THEN Error("unexpected EOF") END;
+    IF ~Swapin() THEN Report("unexpected EOF") END;
     c := Getc()
   END;
   IF c = 0AH THEN INC(iline) END;
@@ -259,7 +356,7 @@ END Get1char;
 BEGIN
   iline := 1; ifile := S.New(StdinName); linstart := 0;
   pr1403 := FALSE; utf8 := FALSE; tlp := FALSE; graphicsOpt := FALSE;
-  nflm := FALSE;
+  nflm := FALSE; skipped := FALSE;
   tabin := NIL; argi := 1;
-  NEW(backup, BackMax); nback := 0
+  NEW(backup, BackMax); nback := 0; lastc := 0AH
 END TblInput.

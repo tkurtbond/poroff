@@ -1,0 +1,14 @@
+.TS
+box;
+l nt l.
+a	12.5	first
+b	\^	second
+c	\^	third
+.TE
+.TS
+box;
+lt n l.
+a	12.5	first
+b	\^	second
+c	\^	third
+.TE

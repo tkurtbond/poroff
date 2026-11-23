@@ -1,0 +1,26 @@
+.TS
+tab(), DECIMALPOINT;
+l n.
+a	1.5
+b	10.25
+.TE
+.TS
+TAB, decimalpoint();
+l n.
+c	2.5
+.TE
+.TS
+delim();
+l.
+x
+.TE
+.TS
+DECIMALPOINT;
+n.
+1.5
+.TE
+.TS
+decimalpoint();
+n.
+2.5
+.TE

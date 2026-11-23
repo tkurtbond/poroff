@@ -111,17 +111,14 @@ text before
 .mk #a
 .if \n(.X>0 .do warn \n(w.
 .ta \n(82u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'Title
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u \n(61u \n(81u \n(82u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'a\h'|\n(41u'1.5\h'|\n(42u'right
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u \n(61u \n(81u \n(82u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'bb\h'|\n(41u'22.25\h'|\n(42u'x
 .fc

@@ -1,0 +1,21 @@
+
+option-args.in: line 2: Global option box takes no argument
+error in table, skipped.
+
+option-args.in: line 8: Global option CENTER takes no argument
+error in table, skipped.
+
+option-args.in: line 14: Global option tab takes one character
+error in table, skipped.
+
+option-args.in: line 20: Global option decimalpoint takes one character
+error in table, skipped.
+
+option-args.in: line 26: Global option linesize needs a number
+error in table, skipped.
+
+option-args.in: line 32: Global option linesize needs a number
+error in table, skipped.
+
+option-args.in: line 38: Global option linesize needs a number
+error in table, skipped.

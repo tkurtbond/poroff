@@ -1,0 +1,44 @@
+one
+.TS
+box;
+rI rI
+_ _.
+longer	longer
+a	b
+.TE
+two
+.TS
+l l
+_ _ |.
+c	d
+e	f
+.TE
+three
+.TS
+l l.
+g	h
+.T&
+= =.
+i	j
+.TE
+four
+.TS
+box;
+rI rI
+^ ^.
+longer	longer
+k	l
+.TE
+five
+.TS
+l l
+_ ^.
+m	n
+o	p
+.TE
+six
+.TS
+l l
+_.
+q	r
+.TE

@@ -4,16 +4,20 @@
 # @SRC@ is a fresh copy of upstream's source tree. The pipelines are
 # upstream's own, from test/*/makefile and doc/*/makefile, taken apart
 # stage by stage. Lines for tools poroff has not got yet are skipped.
+# A line may end in " ==> <setter>", a pipeline run with the reference
+# over each side's output when the two differ: if what it makes is the
+# same, the run is "same when set" (tbl's agreed differences in what
+# it writes, docs/user/differences.md, which troff sets the same).
 
 # upstream's manuals, typeset as their makefiles do. doc/troff needs the
 # TeX Gyre Termes OpenType fonts (/usr/share/fonts/tex-gyre on atla).
 # The other three need Linux Libertine's (Fedora's linux-libertine-fonts
 # and linux-libertine-mono-fonts) and each .so's a fonts.tmac that its
 # makefile writes, ".nr LinLibertine 1" when TROFFONTS has them.
-tbl    @SRC@/doc/troff      tbl -g doc.tr
-tbl    @SRC@/doc/fonts      tbl -g doc.tr
-tbl    @SRC@/doc/just       tbl -g doc.tr
-tbl    @SRC@/doc/quickstart tbl -g doc.tr
+tbl    @SRC@/doc/troff      tbl -g doc.tr ==> TROFFONTS=/usr/share/fonts/tex-gyre troff -mgchar
+tbl    @SRC@/doc/fonts      tbl -g doc.tr ==> { echo '.nr LinLibertine 1' > fonts.tmac; cat; } | eqn | TROFFONTS=/usr/share/fonts/linux-libertine-fonts:/usr/share/fonts/linux-libertine-mono-fonts troff -mgchar
+tbl    @SRC@/doc/just       tbl -g doc.tr ==> { echo '.nr LinLibertine 1' > fonts.tmac; cat; } | eqn | TROFFONTS=/usr/share/fonts/linux-libertine-fonts:/usr/share/fonts/linux-libertine-mono-fonts troff -mgchar
+tbl    @SRC@/doc/quickstart tbl -g doc.tr ==> { echo '.nr LinLibertine 1' > fonts.tmac; cat; } | TROFFONTS=/usr/share/fonts/linux-libertine-fonts:/usr/share/fonts/linux-libertine-mono-fonts troff -mgchar
 troff  @SRC@/doc/troff      tbl -g doc.tr | TROFFONTS=/usr/share/fonts/tex-gyre troff -mgchar
 dpost  @SRC@/doc/troff      tbl -g doc.tr | TROFFONTS=/usr/share/fonts/tex-gyre troff -mgchar | dpost
 troff  @SRC@/doc/quickstart echo '.nr LinLibertine 1' > fonts.tmac; tbl doc.tr | TROFFONTS=/usr/share/fonts/linux-libertine-fonts:/usr/share/fonts/linux-libertine-mono-fonts troff
@@ -25,7 +29,7 @@ eqn    @SRC@/doc/fonts      tbl doc.tr | eqn
 troff  @SRC@/doc/fonts      echo '.nr LinLibertine 1' > fonts.tmac; tbl doc.tr | eqn | TROFFONTS=/usr/share/fonts/linux-libertine-fonts:/usr/share/fonts/linux-libertine-mono-fonts troff
 dpost  @SRC@/doc/fonts      echo '.nr LinLibertine 1' > fonts.tmac; tbl doc.tr | eqn | TROFFONTS=/usr/share/fonts/linux-libertine-fonts:/usr/share/fonts/linux-libertine-mono-fonts troff | dpost -e4
 # ... and for terminals: tbl -Tlocale doc.tr | nroff -Tlocale | col -x
-tbl    @SRC@/doc/troff      tbl -Tlocale doc.tr
+tbl    @SRC@/doc/troff      tbl -Tlocale doc.tr ==> nroff -Tlocale
 nroff  @SRC@/doc/troff      tbl -Tlocale doc.tr | nroff -Tlocale
 col    @SRC@/doc/troff      tbl -Tlocale doc.tr | nroff -Tlocale | col -x
 nroff  @SRC@/doc/fonts      tbl -Tlocale doc.tr | nroff -Tlocale
@@ -36,26 +40,26 @@ nroff  @SRC@/doc/quickstart tbl -Tlocale doc.tr | nroff -Tlocale
 col    @SRC@/doc/quickstart tbl -Tlocale doc.tr | nroff -Tlocale | col -x
 
 # upstream's tbl tests (test/tbl)
-tbl    @SRC@/test/tbl       tbl tbl.roff
-tbl    @SRC@/test/tbl       tbl tbl.doc
+tbl    @SRC@/test/tbl       tbl tbl.roff ==> troff
+tbl    @SRC@/test/tbl       tbl tbl.doc ==> troff -ms
 troff  @SRC@/test/tbl       tbl tbl.roff | troff
 troff  @SRC@/test/tbl       tbl tbl.doc | troff -ms
 dpost  @SRC@/test/tbl       tbl tbl.roff | troff | dpost
 nroff  @SRC@/test/tbl       tbl tbl.roff | nroff -Tlocale
-tbl    @SRC@/test/tbl       tbl 1cell-allbox.roff
-tbl    @SRC@/test/tbl       tbl ab1.roff
-tbl    @SRC@/test/tbl       tbl ab2.roff
-tbl    @SRC@/test/tbl       tbl linienbsp.roff
-tbl    @SRC@/test/tbl       tbl mid-sq.roff
-tbl    @SRC@/test/tbl       tbl mm.roff
-tbl    @SRC@/test/tbl       tbl ND.roff
-tbl    @SRC@/test/tbl       tbl no-unicode.roff
-tbl    @SRC@/test/tbl       tbl n.roff
-tbl    @SRC@/test/tbl       tbl short-v.roff
-tbl    @SRC@/test/tbl       tbl supermarket.roff
-tbl    @SRC@/test/tbl       tbl tbl-backslash.roff
-tbl    @SRC@/test/tbl       tbl tv.roff
-tbl    @SRC@/test/tbl       tbl vi.roff
+tbl    @SRC@/test/tbl       tbl 1cell-allbox.roff ==> troff
+tbl    @SRC@/test/tbl       tbl ab1.roff ==> troff
+tbl    @SRC@/test/tbl       tbl ab2.roff ==> troff
+tbl    @SRC@/test/tbl       tbl linienbsp.roff ==> troff
+tbl    @SRC@/test/tbl       tbl mid-sq.roff ==> troff
+tbl    @SRC@/test/tbl       tbl mm.roff ==> troff -mm
+tbl    @SRC@/test/tbl       tbl ND.roff ==> troff -ms
+tbl    @SRC@/test/tbl       tbl no-unicode.roff ==> troff
+tbl    @SRC@/test/tbl       tbl n.roff ==> troff
+tbl    @SRC@/test/tbl       tbl short-v.roff ==> troff
+tbl    @SRC@/test/tbl       tbl supermarket.roff ==> troff
+tbl    @SRC@/test/tbl       tbl tbl-backslash.roff ==> troff
+tbl    @SRC@/test/tbl       tbl tv.roff ==> troff
+tbl    @SRC@/test/tbl       tbl vi.roff ==> troff
 
 # eqn (test/eqn)
 eqn    @SRC@/test/eqn       eqn eqn.roff

@@ -1,0 +1,15 @@
+.TS
+le le.
+a	bbbbbb
+.TE
+.TS
+l l.
+c	dd
+.TE
+.TS
+le le.
+x	yyyyyy
+.T&
+l l.
+zzz	w
+.TE

@@ -1,0 +1,43 @@
+#!/bin/sh
+# reffix TOOL < reference-output > fixed
+#
+# Makes in the reference's standard output the deliberate differences
+# (docs/user/differences.md) that are the same in every document, so
+# that poroff can still be compared with it byte for byte everywhere
+# else. Applied by mkcase and compare to the reference's side only,
+# after tools/normalize. A difference that shows only in some inputs
+# gets a .differs case instead. For a tool with none, a copy.
+#
+# tbl: the C saves the font, ".nr 31 \n(.f", before every row with an
+# entry; poroff's only before a row with a font in its format. Such a
+# row's line is followed by ".nr 35 1m", which begins every row, and it
+# is used only by the "\f\n(31" that sets the font back after an entry,
+# before the next row (or the ".fc" after the last). So the line is
+# dropped where no "\f\n(31" follows in its row. A text block's own
+# ".nr 31 \n(.f" is followed by ".ft" and kept.
+
+if [ $# -ne 1 ]; then
+  echo "usage: reffix TOOL" >&2
+  exit 2
+fi
+
+case $1 in
+tbl)
+  LC_ALL=C exec awk '
+    { line[NR] = $0 }
+    END {
+      for (i = 1; i <= NR; i++) {
+        if (line[i] == ".nr 31 \\n(.f" && line[i + 1] == ".nr 35 1m") {
+          used = 0
+          for (j = i + 2; j <= NR; j++) {
+            if (line[j] == ".nr 35 1m" || line[j] == ".fc") break
+            if (index(line[j], "\\f\\n(31")) { used = 1; break }
+          }
+          if (!used) continue
+        }
+        print line[i]
+      }
+    }' ;;
+*)
+  exec cat ;;
+esac

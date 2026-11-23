@@ -29,14 +29,22 @@ MODULE TblTroff;
      digits of texstr (in which Y comes before X), then by the numbers
      from 300; at 4096 a block is "Too many text block diversions",
      and the table is given up.
-   - endoff clears the registers of the vertical lines of the first
-     MAXHEAD lines only (MAXHEAD the format lines tbl has room for),
-     each named "#" and 'a' plus the line number.
 
    Bugs in the C that poroff fixes (docs/user/differences.md):
+   - "Too many text block diversions" names the line after the T{
+     line, read whole by then. Here it names the T{ line (decision of
+     2026-11-23).
+   - A size troff's \sN can't read (two digits from 40, two after a
+     sign, as +12, or more than two) was written so, and troff read its
+     first digit only. Here it is written \s[N] (decision of 2026-11-23).
    - A text block not ended by T} before the end of the input: the C
      takes the rest of the line after it from what its line buffer
-     held. Here there is none. *)
+     held. Here there is none.
+   - endoff cleared the registers of the vertical lines of the first
+     MAXHEAD lines only (MAXHEAD the format lines tbl has room for),
+     each named "#" and 'a' plus the line's number, which is not the
+     register's name. Here each line's own register is cleared, and #a
+     too when the C cleared it, as mm tests #a for a table under way. *)
 
 IMPORT RoffOut, S := RoffStrings, In := TblInput, T := TblTable;
 
@@ -117,9 +125,11 @@ PROCEDURE EndOff*;
   VAR i: INTEGER;
 BEGIN
   WarnOff;
-  FOR i := 0 TO T.maxHead - 1 DO
+  IF (T.Linestop(0) # 0) & (T.Linestop(0) # 1) THEN Line(".nr #a 0") END;
+  FOR i := 0 TO T.nlin - 1 DO
     IF T.Linestop(i) # 0 THEN
-      Str(".nr #"); RoffOut.Char(CHR((ORD("a") + i) MOD 100H)); Line(" 0")
+      Str(".nr #");
+      RoffOut.Char(CHR((T.Linestop(i) + ORD("a") - 1) MOD 100H)); Line(" 0")
     END
   END;
   FOR i := 0 TO T.texct - 1 DO
@@ -171,10 +181,25 @@ BEGIN
   END
 END Putfont;
 
-(* putsize: troff's change to size s; nothing for "" *)
+(* putsize: troff's change to size s; nothing for "". troff's \sN reads
+   two digits only if the first is 1, 2 or 3, so \s40 is size 4 and a
+   0 in the text, and \s+N or \s-N one digit only, so \s+12 is +1 and
+   a 2. The C quit at sizes over 36, but wrote the others so. A size
+   the short form can't carry is written \s[N], which troff reads whole
+   (decision of 2026-11-23). *)
 PROCEDURE Putsize*(s-: ARRAY OF CHAR);
+  VAR i, n: LONGINT;
 BEGIN
-  IF s[0] # 0X THEN Str("\s"); Str(s) END
+  IF s[0] # 0X THEN
+    i := 0;
+    IF (s[0] = "+") OR (s[0] = "-") THEN i := 1 END;
+    n := S.Length(s) - i;
+    IF (n > 2) OR (n = 2) & ((i = 1) OR (s[i] < "1") OR (s[i] > "3")) THEN
+      Str("\s["); Str(s); RoffOut.Char("]")
+    ELSE
+      Str("\s"); Str(s)
+    END
+  END
 END Putsize;
 
 PROCEDURE CleanFc*;
@@ -202,7 +227,8 @@ PROCEDURE GetText*(ilin, icol: INTEGER; fn, sz: S.String;
 BEGIN
   IF T.texname = 0 THEN T.texct2 := FirstNumber; T.texname := FirstNumber END;
   IF (T.texct2 > 0) & (T.texct2 >= MaxName) THEN
-    In.Error("Too many text block diversions");
+    (* the T{ line has been read whole: name it, not the next *)
+    In.ErrorAt(In.LastLine(), "Too many text block diversions");
     RETURN NIL
   END;
   IF ~T.textflg THEN

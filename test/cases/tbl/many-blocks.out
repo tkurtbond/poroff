@@ -1025,7 +1025,6 @@ b2.27
 .if (\n(j|+\n(#^-1v)>\n(#- .nr #- +(\n(j|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u \n(81u \n(82u \n(83u \n(84u \n(85u \n(86u \n(87u \n(88u \n(89u \n(90u \n(91u \n(92u \n(93u \n(94u \n(95u \n(96u \n(97u \n(98u \n(99u \n(100u \n(101u \n(102u \n(103u \n(104u \n(105u \n(106u \n(107u \n(108u \n(109u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'\h'|\n(41u'e01\h'|\n(42u'e02\h'|\n(43u'\h'|\n(44u'e04\h'|\n(45u'e05\h'|\n(46u'\h'|\n(47u'e07\h'|\n(48u'e08\h'|\n(49u'\h'|\n(50u'e010\h'|\n(51u'e011\h'|\n(52u'\h'|\n(53u'e013\h'|\n(54u'e014\h'|\n(55u'\h'|\n(56u'e016\h'|\n(57u'e017\h'|\n(58u'\h'|\n(59u'e019\h'|\n(60u'e020\h'|\n(61u'\h'|\n(62u'e022\h'|\n(63u'e023\h'|\n(64u'\h'|\n(65u'e025\h'|\n(66u'e026\h'|\n(67u'\h'|\n(68u'e028\h'|\n(69u'e029
 .mk ##
@@ -1137,7 +1136,6 @@ b2.27
 \h'|0'\s\n(33\l'|\n(TWu\(ul'\s0
 .vs \n(36u
 .ta \n(80u \n(81u \n(82u \n(83u \n(84u \n(85u \n(86u \n(87u \n(88u \n(89u \n(90u \n(91u \n(92u \n(93u \n(94u \n(95u \n(96u \n(97u \n(98u \n(99u \n(100u \n(101u \n(102u \n(103u \n(104u \n(105u \n(106u \n(107u \n(108u \n(109u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'\h'|\n(41u'e11\h'|\n(42u'e12\h'|\n(43u'\h'|\n(44u'e14\h'|\n(45u'e15\h'|\n(46u'\h'|\n(47u'e17\h'|\n(48u'e18\h'|\n(49u'\h'|\n(50u'e110\h'|\n(51u'e111\h'|\n(52u'\h'|\n(53u'e113\h'|\n(54u'e114\h'|\n(55u'\h'|\n(56u'e116\h'|\n(57u'e117\h'|\n(58u'\h'|\n(59u'e119\h'|\n(60u'e120\h'|\n(61u'\h'|\n(62u'e122\h'|\n(63u'e123\h'|\n(64u'\h'|\n(65u'e125\h'|\n(66u'e126\h'|\n(67u'\h'|\n(68u'e128\h'|\n(69u'e129
 .mk ##
@@ -1249,7 +1247,6 @@ b2.27
 \h'|0'\s\n(33\l'|\n(TWu\(ul'\s0
 .vs \n(36u
 .ta \n(80u \n(81u \n(82u \n(83u \n(84u \n(85u \n(86u \n(87u \n(88u \n(89u \n(90u \n(91u \n(92u \n(93u \n(94u \n(95u \n(96u \n(97u \n(98u \n(99u \n(100u \n(101u \n(102u \n(103u \n(104u \n(105u \n(106u \n(107u \n(108u \n(109u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'\h'|\n(41u'e21\h'|\n(42u'e22\h'|\n(43u'\h'|\n(44u'e24\h'|\n(45u'e25\h'|\n(46u'\h'|\n(47u'e27\h'|\n(48u'e28\h'|\n(49u'\h'|\n(50u'e210\h'|\n(51u'e211\h'|\n(52u'\h'|\n(53u'e213\h'|\n(54u'e214\h'|\n(55u'\h'|\n(56u'e216\h'|\n(57u'e217\h'|\n(58u'\h'|\n(59u'e219\h'|\n(60u'e220\h'|\n(61u'\h'|\n(62u'e222\h'|\n(63u'e223\h'|\n(64u'\h'|\n(65u'e225\h'|\n(66u'e226\h'|\n(67u'\h'|\n(68u'e228\h'|\n(69u'e229
 .mk ##
@@ -2868,7 +2865,6 @@ block 79
 .if (\n(a|+\n(#^-1v)>\n(#- .nr #- +(\n(a|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -2886,7 +2882,6 @@ block 79
 .if (\n(b|+\n(#^-1v)>\n(#- .nr #- +(\n(b|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -2904,7 +2899,6 @@ block 79
 .if (\n(c|+\n(#^-1v)>\n(#- .nr #- +(\n(c|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -2922,7 +2916,6 @@ block 79
 .if (\n(d|+\n(#^-1v)>\n(#- .nr #- +(\n(d|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -2940,7 +2933,6 @@ block 79
 .if (\n(e|+\n(#^-1v)>\n(#- .nr #- +(\n(e|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -2958,7 +2950,6 @@ block 79
 .if (\n(f|+\n(#^-1v)>\n(#- .nr #- +(\n(f|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -2976,7 +2967,6 @@ block 79
 .if (\n(g|+\n(#^-1v)>\n(#- .nr #- +(\n(g|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -2994,7 +2984,6 @@ block 79
 .if (\n(h|+\n(#^-1v)>\n(#- .nr #- +(\n(h|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3012,7 +3001,6 @@ block 79
 .if (\n(i|+\n(#^-1v)>\n(#- .nr #- +(\n(i|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3030,7 +3018,6 @@ block 79
 .if (\n(j|+\n(#^-1v)>\n(#- .nr #- +(\n(j|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3048,7 +3035,6 @@ block 79
 .if (\n(k|+\n(#^-1v)>\n(#- .nr #- +(\n(k|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3066,7 +3052,6 @@ block 79
 .if (\n(l|+\n(#^-1v)>\n(#- .nr #- +(\n(l|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3084,7 +3069,6 @@ block 79
 .if (\n(m|+\n(#^-1v)>\n(#- .nr #- +(\n(m|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3102,7 +3086,6 @@ block 79
 .if (\n(n|+\n(#^-1v)>\n(#- .nr #- +(\n(n|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3120,7 +3103,6 @@ block 79
 .if (\n(o|+\n(#^-1v)>\n(#- .nr #- +(\n(o|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3138,7 +3120,6 @@ block 79
 .if (\n(p|+\n(#^-1v)>\n(#- .nr #- +(\n(p|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3156,7 +3137,6 @@ block 79
 .if (\n(q|+\n(#^-1v)>\n(#- .nr #- +(\n(q|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3174,7 +3154,6 @@ block 79
 .if (\n(r|+\n(#^-1v)>\n(#- .nr #- +(\n(r|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3192,7 +3171,6 @@ block 79
 .if (\n(s|+\n(#^-1v)>\n(#- .nr #- +(\n(s|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3210,7 +3188,6 @@ block 79
 .if (\n(t|+\n(#^-1v)>\n(#- .nr #- +(\n(t|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3228,7 +3205,6 @@ block 79
 .if (\n(u|+\n(#^-1v)>\n(#- .nr #- +(\n(u|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3246,7 +3222,6 @@ block 79
 .if (\n(v|+\n(#^-1v)>\n(#- .nr #- +(\n(v|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3264,7 +3239,6 @@ block 79
 .if (\n(w|+\n(#^-1v)>\n(#- .nr #- +(\n(w|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3282,7 +3256,6 @@ block 79
 .if (\n(x|+\n(#^-1v)>\n(#- .nr #- +(\n(x|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3300,7 +3273,6 @@ block 79
 .if (\n(y|+\n(#^-1v)>\n(#- .nr #- +(\n(y|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3318,7 +3290,6 @@ block 79
 .if (\n(z|+\n(#^-1v)>\n(#- .nr #- +(\n(z|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3336,7 +3307,6 @@ block 79
 .if (\n(A|+\n(#^-1v)>\n(#- .nr #- +(\n(A|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3354,7 +3324,6 @@ block 79
 .if (\n(B|+\n(#^-1v)>\n(#- .nr #- +(\n(B|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3372,7 +3341,6 @@ block 79
 .if (\n(C|+\n(#^-1v)>\n(#- .nr #- +(\n(C|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3390,7 +3358,6 @@ block 79
 .if (\n(D|+\n(#^-1v)>\n(#- .nr #- +(\n(D|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3408,7 +3375,6 @@ block 79
 .if (\n(E|+\n(#^-1v)>\n(#- .nr #- +(\n(E|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3426,7 +3392,6 @@ block 79
 .if (\n(F|+\n(#^-1v)>\n(#- .nr #- +(\n(F|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3444,7 +3409,6 @@ block 79
 .if (\n(G|+\n(#^-1v)>\n(#- .nr #- +(\n(G|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3462,7 +3426,6 @@ block 79
 .if (\n(H|+\n(#^-1v)>\n(#- .nr #- +(\n(H|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3480,7 +3443,6 @@ block 79
 .if (\n(I|+\n(#^-1v)>\n(#- .nr #- +(\n(I|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3498,7 +3460,6 @@ block 79
 .if (\n(J|+\n(#^-1v)>\n(#- .nr #- +(\n(J|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3516,7 +3477,6 @@ block 79
 .if (\n(K|+\n(#^-1v)>\n(#- .nr #- +(\n(K|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3534,7 +3494,6 @@ block 79
 .if (\n(L|+\n(#^-1v)>\n(#- .nr #- +(\n(L|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3552,7 +3511,6 @@ block 79
 .if (\n(M|+\n(#^-1v)>\n(#- .nr #- +(\n(M|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3570,7 +3528,6 @@ block 79
 .if (\n(N|+\n(#^-1v)>\n(#- .nr #- +(\n(N|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3588,7 +3545,6 @@ block 79
 .if (\n(O|+\n(#^-1v)>\n(#- .nr #- +(\n(O|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3606,7 +3562,6 @@ block 79
 .if (\n(P|+\n(#^-1v)>\n(#- .nr #- +(\n(P|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3624,7 +3579,6 @@ block 79
 .if (\n(Q|+\n(#^-1v)>\n(#- .nr #- +(\n(Q|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3642,7 +3596,6 @@ block 79
 .if (\n(R|+\n(#^-1v)>\n(#- .nr #- +(\n(R|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3660,7 +3613,6 @@ block 79
 .if (\n(S|+\n(#^-1v)>\n(#- .nr #- +(\n(S|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3678,7 +3630,6 @@ block 79
 .if (\n(T|+\n(#^-1v)>\n(#- .nr #- +(\n(T|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3696,7 +3647,6 @@ block 79
 .if (\n(U|+\n(#^-1v)>\n(#- .nr #- +(\n(U|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3714,7 +3664,6 @@ block 79
 .if (\n(V|+\n(#^-1v)>\n(#- .nr #- +(\n(V|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3732,7 +3681,6 @@ block 79
 .if (\n(W|+\n(#^-1v)>\n(#- .nr #- +(\n(W|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3750,7 +3698,6 @@ block 79
 .if (\n(Y|+\n(#^-1v)>\n(#- .nr #- +(\n(Y|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3768,7 +3715,6 @@ block 79
 .if (\n(X|+\n(#^-1v)>\n(#- .nr #- +(\n(X|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3786,7 +3732,6 @@ block 79
 .if (\n(Z|+\n(#^-1v)>\n(#- .nr #- +(\n(Z|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3804,7 +3749,6 @@ block 79
 .if (\n(0|+\n(#^-1v)>\n(#- .nr #- +(\n(0|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3822,7 +3766,6 @@ block 79
 .if (\n(1|+\n(#^-1v)>\n(#- .nr #- +(\n(1|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3840,7 +3783,6 @@ block 79
 .if (\n(2|+\n(#^-1v)>\n(#- .nr #- +(\n(2|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3858,7 +3800,6 @@ block 79
 .if (\n(3|+\n(#^-1v)>\n(#- .nr #- +(\n(3|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3876,7 +3817,6 @@ block 79
 .if (\n(4|+\n(#^-1v)>\n(#- .nr #- +(\n(4|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3894,7 +3834,6 @@ block 79
 .if (\n(5|+\n(#^-1v)>\n(#- .nr #- +(\n(5|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3912,7 +3851,6 @@ block 79
 .if (\n(6|+\n(#^-1v)>\n(#- .nr #- +(\n(6|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3930,7 +3868,6 @@ block 79
 .if (\n(7|+\n(#^-1v)>\n(#- .nr #- +(\n(7|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3948,7 +3885,6 @@ block 79
 .if (\n(8|+\n(#^-1v)>\n(#- .nr #- +(\n(8|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3966,7 +3902,6 @@ block 79
 .if (\n(9|+\n(#^-1v)>\n(#- .nr #- +(\n(9|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -3984,7 +3919,6 @@ block 79
 .if (\n[300|]+\n(#^-1v)>\n(#- .nr #- +(\n[300|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4002,7 +3936,6 @@ block 79
 .if (\n[301|]+\n(#^-1v)>\n(#- .nr #- +(\n[301|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4020,7 +3953,6 @@ block 79
 .if (\n[302|]+\n(#^-1v)>\n(#- .nr #- +(\n[302|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4038,7 +3970,6 @@ block 79
 .if (\n[303|]+\n(#^-1v)>\n(#- .nr #- +(\n[303|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4056,7 +3987,6 @@ block 79
 .if (\n[304|]+\n(#^-1v)>\n(#- .nr #- +(\n[304|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4074,7 +4004,6 @@ block 79
 .if (\n[305|]+\n(#^-1v)>\n(#- .nr #- +(\n[305|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4092,7 +4021,6 @@ block 79
 .if (\n[306|]+\n(#^-1v)>\n(#- .nr #- +(\n[306|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4110,7 +4038,6 @@ block 79
 .if (\n[307|]+\n(#^-1v)>\n(#- .nr #- +(\n[307|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4128,7 +4055,6 @@ block 79
 .if (\n[308|]+\n(#^-1v)>\n(#- .nr #- +(\n[308|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4146,7 +4072,6 @@ block 79
 .if (\n[309|]+\n(#^-1v)>\n(#- .nr #- +(\n[309|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4164,7 +4089,6 @@ block 79
 .if (\n[310|]+\n(#^-1v)>\n(#- .nr #- +(\n[310|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4182,7 +4106,6 @@ block 79
 .if (\n[311|]+\n(#^-1v)>\n(#- .nr #- +(\n[311|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4200,7 +4123,6 @@ block 79
 .if (\n[312|]+\n(#^-1v)>\n(#- .nr #- +(\n[312|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4218,7 +4140,6 @@ block 79
 .if (\n[313|]+\n(#^-1v)>\n(#- .nr #- +(\n[313|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4236,7 +4157,6 @@ block 79
 .if (\n[314|]+\n(#^-1v)>\n(#- .nr #- +(\n[314|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4254,7 +4174,6 @@ block 79
 .if (\n[315|]+\n(#^-1v)>\n(#- .nr #- +(\n[315|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4272,7 +4191,6 @@ block 79
 .if (\n[316|]+\n(#^-1v)>\n(#- .nr #- +(\n[316|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##
@@ -4290,7 +4208,6 @@ block 79
 .if (\n[317|]+\n(#^-1v)>\n(#- .nr #- +(\n[317|]+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'
 .mk ##

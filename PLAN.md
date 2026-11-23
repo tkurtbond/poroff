@@ -234,6 +234,14 @@ are assigned.
   `/font/dev<name>` (ditroff's `x font` lines, troff's "Can't load
   font") become `@LIB@`, and dpost's `%%CreationDate:` and pdfmark
   `/CreationDate` dates become `@DATE@`. Nothing else is normalized.
+- **Deliberate differences made in the reference's output**
+  (`tools/reffix TOOL`): a difference from the reference that the user
+  has agreed to (`docs/user/differences.md`) and that shows in nearly
+  every document is made in the reference's standard output, by
+  `mkcase` and `compare` only, after normalizing, so poroff is still
+  compared byte for byte with everything else. One that shows only in
+  some inputs gets a `.differs` case instead. The first, 2026-11-23:
+  tbl's `.nr 31 \n(.f` before a row that doesn't set its font back.
 - **Unit tests** for modules with logic worth testing alone (`tchar`
   accessors, hyphenation, font parsing, number formats):
   `test/<Name>Test.Mod`, printing `ok   - ` and `FAIL - ` lines, as in
@@ -246,7 +254,11 @@ are assigned.
   each run, `@SRC@` standing for a fresh copy of upstream's tree made
   for each comparison (refer writes beside its input). The stages
   before the last always run with the reference, so only `<tool>`
-  differs; lines for tools poroff hasn't got yet are skipped.
+  differs; lines for tools poroff hasn't got yet are skipped. A line
+  may end ` ==> <setter>`, the stages that set the output (`troff -ms`,
+  `nroff -Tlocale`, ...): when the text differs but the setter, run by
+  the reference over each side, makes the same, the run is "same when
+  set", for agreed differences that change the text but not the page.
 - **`make valgrind`** runs the case tests under memcheck with the
   sibling projects' `poc-gc.supp`.
 - **The BSD hosts** run `gmake test` at the end of each phase from
@@ -278,7 +290,10 @@ scratch `PREFIX` left nothing behind. With no tools yet, `make`,
 
 - `REFERENCE` (default the atla build's `ucb/`) and `REFLIB` (its
   `ucblib/doctools`) in the makefile.
-- `tools/mkcase`: make a case's expected output with the reference.
+- `tools/mkcase`: make a case's expected output with the reference
+  (through `tools/reffix`).
+- `tools/reffix`: the deliberate differences made in the reference's
+  output (above).
 - `tools/runcases`: run case tests for one tool or all, normalize,
   compare, print `ok`/`FAIL` with a diff, and exit non-zero on failure.
 - `tools/compare`: the corpus comparison behind `make compare`.
@@ -306,9 +321,10 @@ Findings:
   the reference's PostScript for the four manuals made PDFs of 78
   (doc/troff), 1 (quickstart), 15 (just) and 18 (fonts) pages, the last
   three in Libertine.
-- **tbl after "tbl quits"** (upstream, kept): on an illegal option tbl
-  prints the error and "tbl quits", then goes on and exits 0. poroff
-  reproduces this (Phase 4).
+- **tbl after "tbl quits"** (upstream, fixed): on an error in a table
+  tbl prints "tbl quits", then goes on and exits 0. poroff reproduced
+  this until 2026-11-23, when the user chose to skip the table cleanly
+  and exit 1 (Phase 4.3).
 - **CDDL version.** The 209 CDDL headers say "Version 1.0 only", while
   upstream's top-level `LICENSE` is CDDL 1.1; poroff's `LICENSE` follows
   the headers.
@@ -647,7 +663,8 @@ stages of the corpus wait for those tools (Phases 6 to 8); since tbl's
 output is the reference's byte for byte, what the reference troff
 makes of it is the same.
 
-State on 2026-11-23 (poc 0.15.0, atla, glibc 2.43): `make test`
+State on 2026-11-23 (poc 0.15.0, atla, glibc 2.43), before the
+behaviours below were raised: `make test`
 passes, with 25 tbl cases (21 made with the reference, under no
 option, `-g`, `-Tlocale` and `-Tlp`, standard input, errors, 30
 columns, 80 text blocks; 4 `.differs`). `make compare`: 25 of 25 corpus
@@ -672,7 +689,8 @@ output shows it are in `docs/user/differences.md`, with their cases):
   exits 1 (case `missing`).
 - **A text block in a column of rules**: makeline takes the block's
   number as the address of a string, and tbl crashes. poroff draws the
-  rule (case `text-in-rule`).
+  rule, and drops the block (case `text-in-rule`; below, "Odd
+  behaviours").
 - **A font whose name begins with a byte from 128 up** is taken as no
   font by wide, puttext and funnies, which test the first byte, a
   signed char, for > 0: the width is measured in the wrong font and
@@ -702,6 +720,352 @@ output shows it are in `docs/user/differences.md`, with their cases):
   output).
 - **A decimal point or delimiter byte from 128 up never matched**, and
   a byte 0FFX put back read as the end of the input (signed chars).
+
+Odd behaviours raised with the user one at a time (decision 10), and
+what was decided:
+
+- **An x column in a table of ten columns or more** (2026-11-23): the
+  C's morecols, growing the columns at the tenth, runs initspec on the
+  new ones, which sets xcolflg, the count of x columns, to 0. An x
+  before the tenth column is forgotten, and with a later x the spare
+  width is divided by one and given to each. Fixed: xcolflg is reset
+  once for each table, by GetSpec (case `x-past-ten`, a `.differs`;
+  differences.md).
+- **A vertically spanned number moves by the wrong column's `t`**
+  (2026-11-23): putline sets cmidx (whether to move to the span's
+  middle) only where it writes a whole entry, so the left part of a
+  split number (n or a) moves up by the last column's and back down by
+  its own. The number lands in the wrong place and the rest of the row
+  is moved; in a boxed `l nt l` table the last entry falls below the
+  box. Fixed: cmidx is set from each column's own format (case
+  `vspan-number-top`, a `.differs`; differences.md). ip, the row
+  before, is kept from column to column as in the C, which is harmless:
+  it is the same row for every column.
+- **The font saved before every row** (2026-11-23): putline writes
+  `.nr 31 \n(.f`, saving the font so an entry in a font of its own can
+  set it back (`\f\n(31`), when chfont is set; chfont ors in the font
+  names' addresses, never 0, so it is set for every row with an entry.
+  Harmless when typeset, but the user chose to fix it: poroff saves the
+  font only before a row that writes `\f\n(31` (TblPut's Restores,
+  which follows putline's column loop). Since this changes nearly every
+  table, the reference's output has the same lines dropped by
+  `tools/reffix` before it is compared ("Testing"); the 21 cases made
+  with the reference were made again through it, losing 143 lines, all
+  `.nr 31 \n(.f`, and a new one, `font-rows`, has rows that keep it.
+  `make compare`: 25 of 25 the same. Typeset by the reference troff
+  and dpost, poroff's output and the reference's give the same
+  PostScript for upstream's `tbl.doc` (with `-ms`) and its
+  `quickstart`, `just` and `fonts` manuals (atla, poc 0.15.0).
+- **A text block in a column of rules leaves `.nr 37 ` unended**
+  (2026-11-23): funnies writes `.nr 37 ` and then the indent for the
+  column's format letter, searching up the column for one; a column of
+  rules has none, so the line is left open, the next request (`.in
+  +\n(37u`) runs onto it, and the block is printed over the next
+  column. putline has already said "Data ignored on table line" for
+  it. Only poroff showed this, since heirloom's tbl crashes first (the
+  makeline bug above). GNU tbl 1.25.0 drops the block, with "ignoring
+  non-empty data entry using '_' column classifier", as heirloom drops
+  any other entry there. The user chose to drop it, with a warning:
+  poroff keeps the C's "Data ignored" message, and TblPut's Ignored,
+  following putline's column loop, keeps the block out of the row's
+  `.ne`, its height and funnies. Typeset by the reference troff and
+  dpost, the row is the rule and the next entry (case
+  `text-in-rule`). The user also asked that the message name the
+  column: poroff's reads "Data ignored on table line 1, column 2", the
+  column counted from 1, for any entry ignored in a column of rules
+  (case `data-in-rule`, a `.differs`: the reference's standard output,
+  poroff's standard error; differences.md). Its line was changed later
+  ("Data ignored on table line", below).
+- **GRAPICS** (2026-11-23): getcomm's options each have a lower- and an
+  upper-case spelling, but the upper case of `graphics` is `GRAPICS`
+  (so since upstream's first commit), so `GRAPHICS;` is an "Illegal
+  option" and the table is left as text. The option is heirloom's own
+  (CHANGES_GR; not in tbl.1 or doc/), and GNU tbl 1.25.0 has neither
+  spelling. The user chose to take both, warning of the misspelling:
+  `GRAPICS` gives "Misspelled global option GRAPICS taken as GRAPHICS"
+  on standard error, not an error, and the table is made. Cases
+  `graphics-lower` (made with the reference), `graphics-upper` (a
+  `.differs`, the same output as `graphics`), and `grapics` (a
+  `.differs`: the reference's standard output, poroff's warning).
+- **`left`** (2026-11-23): getcomm takes `left` with no flag behind it,
+  so it does nothing; a table is at the left margin anyway, and
+  `center, left` and `left, center` are both centred. Upstream added
+  it in 462b31d (2016, "tbl: Don't quit on error"), for man pages. It
+  has no upper case, so `LEFT;` is an "Illegal option". GNU tbl 1.25.0
+  has neither. The user chose to take `LEFT` too, and warn of both:
+  "Global option left does nothing" (or `LEFT`, as written). Cases
+  `left` (a `.differs`: the reference's standard output, poroff's
+  warning) and `left-upper` (`center, LEFT`, a `.differs`: the same
+  output as the reference's for `center, left`).
+- **`tab` and `decimalpoint` with no character** (2026-11-23): getcomm
+  sets an option's variable to 1, then to the first byte between its
+  parentheses if there is one, so `tab()`, `tab`, `decimalpoint()` and
+  `decimalpoint` set the tab or the decimal point to byte 1, silently:
+  the data's tabs separate nothing, or numbers align by their last
+  digit. GNU tbl 1.25.0 reports each as an error and keeps the
+  default. The user chose to ignore the option, with a warning,
+  "Global option tab needs a character in parentheses; ignored" (the
+  option as written). `delim()`, no delimiters, is kept, without one.
+  Case `tab-empty` (a `.differs`; its output is the reference's for
+  the same tables with no options, but for line numbers).
+- **delim's second byte not reset** (2026-11-23): getcomm resets the
+  options' variables, but delim sets two and only delim1 is in its
+  table, so delim2 is kept from the last table with delim. Harmless:
+  ineqn, its only reader, compares with it only after delim1 has
+  opened an equation, and delim1 is reset. Reset anyway, as
+  recommended. Found with it: `delim(x)` sets delim2 to 0, so an
+  equation opened at `x` never closes and no point after it splits a
+  number; `delim(xyz)` uses `xy`; both silently. GNU tbl 1.25.0 reports
+  both as errors. The user chose warnings: one byte is ignored, "Global
+  option delim needs two characters; ignored"; more than two use the
+  first two, "Global option delim takes two characters; the rest
+  ignored" (the option as written). `delim()` is kept, without one.
+  Case `delim-chars` (a `.differs`; its output is the reference's for
+  `delim()` and `delim($$)` in its place).
+- **Length limits in the format** (2026-11-23): a font name without
+  parentheses has two bytes at most (`fCWI` is CW, then I for italic,
+  as GNU tbl reads it too); within them up to 100, but only two are
+  written (`\f(%.2s`), so `f(CWI)` is CW, silently. A size or spacing
+  over 20 bytes, or a width over 100, is an error and tbl quits (GNU
+  tbl 1.25.0 takes them). A size over 36 is "unreasonable" and tbl
+  quits (GNU tbl takes up to 99). The user chose to keep the syntax
+  and limits, warn of the dropped font bytes ("font name CWI longer
+  than two characters; only CW used"; troff 2e9b0c6 in its default
+  mode doesn't read `\f[CWI]`), and take a size over 36 with a warning
+  ("point size 40 unreasonable; used"). Found with it: troff's `\sN`
+  reads two digits only when the first is 1-3, one after a sign, so
+  the C's `\s40`, `\s-40` and `\s+12` (it checked only atoi > 36)
+  were sizes 4, -4 and +1 with a digit left in the text; poroff writes
+  such a size `\s[N]`, which troff 2e9b0c6 reads whole (checked).
+  Case `font-size-long` (a `.differs`).
+- **"tbl quits", and goes on** (2026-11-23): heirloom's error() prints
+  the message and "tbl quits", but returns; tableput gives up the table
+  and tbl goes on from the next line. The table's remaining lines are
+  then text (the entries print), the `.nf` it wrote is never undone
+  (the rest of the document is unfilled; checked with troff 2e9b0c6),
+  and the exit status is 0. GNU tbl 1.25.0 says "giving up on this
+  table region", drops the table's lines to `.TE`, and also exits 0.
+  The user chose: skip the table's lines to `.TE`, restore fill mode
+  and the line number (`.35`, `.lf`, the `.TE` line, restline), say
+  "error in table, skipped." in place of "tbl quits", and exit 1 if a
+  table was skipped. A `.TE` read as a format line ("no
+  specification") is found too: the dot is put back. Messages that
+  give up nothing (a read error, "too much backup", "unexpected EOF",
+  each followed by the table's own error) drop "tbl quits"; "Can't open
+  file" keeps it, as tbl does quit. Typesetting checked: the skipped
+  table's text is gone and what follows is filled. Cases `empty`,
+  `errors`, `unended` (now `.differs`, status 1).
+- **Vertical lines across pages** (2026-11-23): in a table that runs
+  over pages (`.TS H`; ms calls T# at each page's foot), deftail's
+  set-up of the line registers and T#'s reset of them (t7.c 131, 144)
+  and endoff's clearing (tf.c 53) loop over MAXHEAD (the format lines
+  there is room for: 10, 20, ...), not the table's lines, so a line
+  begun at data line MAXHEAD or later is never reset: on page 2 and
+  on it was drawn from where it began on page 1 (90 rows, a `l | l`
+  from row 13: no line by rows 54 to 65 of page 2). endoff also
+  clears `#` and 'a' plus the line's number, not its register. And T#
+  moves every line's start to #T, the table's top on the page, before
+  drawing it, even one not yet begun when #T was marked: on page 1 a
+  line begun at row 6 was drawn from row 2. ms's `.TH` marks #a to #f
+  itself, so the registers can't tell whether a line has begun. GNU
+  tbl 1.25.0 is right on both pages: it counts the rows passed and
+  moves only the lines begun before the last page break. The user
+  chose to fix all three. Each loop runs over the table's lines; a
+  line with only rules (and troff requests) above it is done as
+  before; any other has a register `&` and its letter (tbl's own `^a`
+  ... are for vertical spans), 0 before it begins, 1 once it has (by
+  its `.mk`), 2 after a page's T#; T# moves it to #T only at 2, and
+  draws it only when not 0. endoff clears each line's own register,
+  and `#a` as before when the first line had another (mm tests #a).
+  Checked with troff and dpost 2e9b0c6 under `-ms`: both tables right
+  on both pages. The 9 corpus runs whose tables have such a line
+  (title rows above the lines) now differ from the reference's text,
+  but troff and nroff 2e9b0c6 make the same output, byte for byte,
+  of poroff's and the reference's (all 7 test/tbl files and doc/troff
+  under `-g` and `-Tlocale`). Cases `vline-late`, `vline-past-maxhead`
+  (`.differs`); `dbox-expand` and its three option variants are now
+  `.differs` too. The user then chose (2026-11-23) to have
+  `tools/compare` check this itself: a corpus line may end
+  ` ==> <setter>`, and a run whose text differs but whose standard
+  error and status are the same is "same when set" when the setter,
+  with the reference first on `PATH`, makes the same output and
+  diagnostics of both. `make compare`: 25 of 25 the same, 9 of them
+  when set; a tbl that changes a word in the text still gives DIFF.
+- **Text block names** (2026-11-23): t0.c's texstr, the characters
+  that name text blocks' diversions (`x+`) and registers (`x|`, `x-`),
+  has `WYXZ` for `WXYZ`, a typo there since upstream's first commit,
+  so blocks 50 and 51 are `Y` and `X`. The names only need to be
+  distinct, and are; untext removes them by the same string; troff
+  sets the same. GNU tbl names them by row and column (`3tbd0,0`).
+  The user chose to keep it: poroff's texstr is the same, and its
+  output the reference's, byte for byte.
+- **Line numbers in messages** (2026-11-23): te.c's gets1 adds 1 to
+  iline before reading a line, get1char after a newline, so while a
+  format line is read a byte at a time iline is its number, but once
+  a line has been read whole it is the next line's. The `.lf` lines,
+  `table-at-line-`, "too wide" and "Data ignored" subtract 1; the
+  options line's messages ("Illegal option", "Misspelled global
+  option") and "Too many text block diversions" don't, so they name
+  the line after (an options line 2 is "line 3"), and so did
+  poroff's own option warnings. GNU tbl 1.25.0 names the options line.
+  The user chose to fix the messages, not the counter: they name
+  TblInput.LastLine, iline - 1. Standard output is unchanged. Cases
+  `option-misspelled` (new) and the option cases' `.err`
+  (`errors`, `grapics`, `left`, `left-upper`, `tab-empty`,
+  `delim-chars`); `make test` 40 of 40, `make compare` 25 of 25 (9
+  when set) on atla.
+- **A double vertical line's two strokes** (2026-11-23): tv.c's
+  drawvert never clears exb, ext and vm between the two strokes, but
+  both strokes set them from the same rows, column and tables
+  (midbar, fullbot, allh, instead, which only read), so the second
+  gets the same values either way. Not a behaviour; TblVert's note
+  now says so. No change to output.
+- **`e` carried to later tables** (2026-11-23): t4.c's initspec
+  clears evenup for each table but nothing clears evenflg, so every
+  table after one with `e` writes t6.c's `.nr 38 0` and then nothing,
+  as no column is marked; 38 (TMP) is set by `.nr 38 1n` before it is
+  read, so it sets the same. GNU tbl keeps no state between tables.
+  The user chose to fix it: GetComm clears evenflg with the other
+  per-table flags (not InitSpec, which `.T&` runs too). Case
+  `even-reset` (`.differs`): the plain table loses the line, the
+  `.T&` table keeps its evening, and troff 2e9b0c6 sets it the same
+  as the reference's output. `make test` 41 of 41, `make compare`
+  25 of 25 (9 when set) on atla.
+- **Joined lines in a table** (2026-11-23): te.c's gets1 joins a
+  table line ending in an odd number of backslashes to the next, but
+  counts them with `s>p`, never the line's first byte, so a line of
+  backslashes alone is one short: `\\` is joined (a one-column table
+  of `\\` and `x` gives the entry `\x`, which troff reads as the
+  `\x` escape, losing both rows), `\` and `\\\` are not. GNU tbl
+  1.25.0 joins any line ending in a backslash, odd or even, but not
+  `\` alone. linstart itself is right; the C leaves it set after a
+  table it gives up, already fixed by poroff's Skip (RestLine). The
+  user chose to count every backslash. Case `backslash-lines`
+  (`.differs`): every row as troff reads it under nroff 2e9b0c6.
+  `make test` 42 of 42, `make compare` 25 of 25 (9 when set) on atla.
+- **Data ignored on table line** (2026-11-23): t8.c's putline,
+  called after the whole table is read, names iline - 1, the `.TE`
+  line, and the row's index among the table's lines (rules and
+  requests counted), so neither finds the entry: three ignored entries
+  on lines 9 to 11 are all "line 12", "table line 4, 5, 6". GNU tbl
+  1.25.0 names each entry's line ("9: error: ignoring non-empty data
+  entry using '_' column classifier"). The user chose to name the
+  entry's own line and drop the row index: TblRead keeps, in
+  TblTable's srcline, the line each table line began on (TblInput's
+  first, before any joins), and the message reads "line 9: Data
+  ignored in column 2". Standard output is unchanged. Cases
+  `data-ignored-lines` (new, `.differs`), and the `.err` of
+  `data-in-rule` and `text-in-rule` (each now line 3, the entry's,
+  not the `.TE`'s); differences.md. `make test` 43 of 43, `make
+  compare` 25 of 25 (9 when set) on atla.
+- **A last line with no newline** (2026-11-23): te.c's gets1 reads
+  up to a newline, changing file on the way, so a file's last line
+  with no newline runs into the next file's first (a row's entry `b`
+  and the next file's `c<tab>d` make `bc`; `tail` and a next file's
+  `.TS` make `tail.TS`, troff's text, losing that table), and at the
+  end of the last file it is dropped, with no message. GNU tbl 1.25.0
+  ends the line with its file and keeps the last one (it doesn't let
+  a table go on into the next file: "premature end of file"). The
+  user chose to end the line with its file: TblInput's Getc gives a
+  newline at the end of a file whose last byte isn't one, so Gets1,
+  Get1char and Rest all see it; a table still goes on into the next
+  file. A file with no final newline now gives what it would with
+  one (checked against the reference for an unended table and a
+  format split across files). Cases `eof-row`, `eof-table` (the first
+  file named in `.args`, a `.inc`) and `eof-last`, all `.differs`,
+  each set by nroff 2e9b0c6 as intended; differences.md. `make test`
+  46 of 46, `make compare` 25 of 25 (9 when set) on atla.
+- **A format whose last line is all rules** (2026-11-23): t5.c's
+  gettbl, finding a data line's format line has no entries (nodata),
+  gives it a row of its own (the rule) and moves the line to the next
+  row, adding 1 to the format line count; at the last format line
+  that count goes past it, to a line initspec cleared to `l` with no
+  font. So `rI rI` then `_ _.` draws a rule before every data line
+  after the first and sets them `l`, roman; with `_ _ |.` (whose
+  extra column is `l`, so not nodata) the entries are "Data ignored"
+  and the rows lost. Not a memory bug: the line read is in range and
+  cleared. GNU tbl 1.25.0 refuses it, "last row of format is all
+  lines", naming the line after, and gives up the table; on case
+  `format-all-rules`, after refusing the `.T&`'s format, it aborts,
+  "free(): invalid pointer" (a GNU bug). The user chose GNU's way: TblSpec's ReadSpec, at the
+  format's end, gives "last line of format is all rules" at its last
+  line (LastLine) and fails, so the table is given up (Skip). Its
+  AllRules counts every column but the one a closing `|` adds
+  (rightl), as GNU tbl does; a short line's missing columns are `l`,
+  so `l l` then `_.` is still set, by both. Each variant checked
+  against gtbl: `_ _`, `= =`, `_ _ |`, `| _ _ |`, `l l |` then `_ _`,
+  `l l, _ _`, `_ _ |` alone, a `.T&` all rules: refused; `_ ^`, `_`,
+  `l l l` then `_ _`: set. Case `format-all-rules` (`.differs`,
+  status 1), since renamed (below). `make test` 47 of 47, `make
+  compare` 25 of 25 (9 when set) on atla.
+- **A format whose last line has `^`** (2026-11-23): nodata counts
+  `^` as no entry too, so a last format line of `^ ^` gives the same
+  misplaced rows (empty, not rules) and plain-`l` lines, poroff and
+  the reference alike; with `_ ^` the reference crashes
+  (segmentation fault), and poroff lost entries (`longer`, `b`)
+  without a message. GNU tbl 1.25.0 keeps only the first data line
+  with `^ ^`, dropping the rest silently, and with `_ ^` gives
+  "ignoring non-empty data entry" and garbled rows. The user chose to
+  refuse any last line with no entry: TblSpec's NoEntries (was
+  AllRules) counts `^` too, and the one message is now "last line of
+  format has no entries". `^` alone in two columns, and `^ l` then
+  `l ^`, are unchanged. Case `format-no-entries` (was
+  `format-all-rules`, two tables added: `^ ^`, `_ ^`; `.differs`,
+  status 1). `make test` 47 of 47, `make compare` 25 of 25 (9 when
+  set) on atla.
+- **An unknown `-T` name** (2026-11-23): t1.c knows `X`, `lp` and
+  `locale` and ignores any other name silently; the reference
+  (191015-2e9b0c6) gives `-Tfoo`, `-Tutf8` and `-Tps` the output of
+  no `-T`, status 0. A bare `-T` takes the next argument, even a
+  file, as its name. GNU tbl 1.25.0 has no `-T` ("invalid option",
+  status 1). The user chose to warn and go on: TblInput's Swapin
+  writes 'tbl: unknown -T name "<name>", ignored' and the output is
+  unchanged; the bare `-T` is left alone. Case `unknown-T`
+  (`.differs`).
+- **Option arguments not checked** (2026-11-23): t3.c's getcomm takes
+  an argument in parentheses on any option and uses what it can:
+  `box(x)` and `center(9)` drop it, `tab(:::)` uses `:`, and
+  `linesize(x)` writes `.nr 33 x`, all silently in the reference
+  (191015-2e9b0c6). Bytes that aren't letters are skipped (`box2`,
+  `box 9 center`), which TblSpec's header had wrong ("box2 ... an
+  illegal option"; corrected). GNU tbl 1.25.0 reports each bad
+  argument as an error but sets the table, and also skips the
+  separators. The user chose errors: TblSpec's BadArg gives "Global
+  option <name> takes no argument", "... takes one character" (tab,
+  decimalpoint) or "... needs a number" (linesize: sign and digits),
+  and the table is given up. Case `option-args` (`.differs`, status
+  1); its three accepted tables match the reference byte for byte.
+  The user then made the earlier warnings errors too, for one rule
+  for every bad argument: `tab()`, `tab`, `decimalpoint()` and
+  `decimalpoint` ("... takes one character"), and `delim` with one
+  byte or more than two ("... takes two characters"), replacing the
+  decisions above for `tab-empty` and `delim-chars`. `delim()` is
+  still no delimiters. Both cases regenerated (now status 1);
+  `tab-empty` gained a table each for `DECIMALPOINT` and
+  `decimalpoint()`, as a line stops at its first error.
+- **A table that runs from one file into the next** (2026-11-23):
+  tbl reads its files as one stream, so `.TS` in one and `.TE` in a
+  later one (or a format, or rows, split between them) make one
+  table, and the next file's `.ds f.` and `.lf 1` are written in the
+  middle of the table's output, before its rows; the reference
+  (191015-2e9b0c6) sets it correctly through its nroff, status 0, no
+  message. GNU tbl 1.25.0 ends the table at its file's end ("premature
+  end of file") and sets the rest as text. The user chose to keep
+  heirloom's behaviour: it is not a bug, and the output is right.
+  Case `span-files` (from the reference, no `.differs`).
+- **A double rule drawn once on terminals** (2026-11-23): tu.c draws
+  `=` and `doublebox` as two `\l` rules a point above and below, which
+  nroff can't separate, so through `nroff | col` they overstrike as one
+  underline (`=` like `_`, `doublebox` like `box`); `-Tlp` gives `=`
+  and `+`, `-Tlocale` `═` and `╔ ╗ ║`. poroff's output is the
+  reference's (191015-2e9b0c6) byte for byte, with and without `-T`.
+  In passing: with `-Tlp`/`-Tlocale` a double box's left corners are
+  overstruck on the rule's first character (`=` BS `+`), the corner
+  winning; the same in both. GNU tbl 1.25.0 draws `=` as one rule like
+  `_` on `-Tascii`/`-Tutf8`, and `doublebox` as two boxes a line
+  apart. The user chose to keep it: it is right for troff, tbl can't
+  tell which formatter reads it, and `-Tlp`/`-Tlocale` are the fix.
+  To say so in poroff's tbl man page, when it is written.
 
 ## Phase 5: Fonts
 

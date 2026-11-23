@@ -101,7 +101,6 @@
 .mk #a
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u \n(81u \n(82u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'a\h'|\n(41u'b\h'|\n(42u'c
 .nr #D .2m
@@ -109,7 +108,6 @@
 .nr #- \n(#^
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u \n(81u \n(82u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'\h'|\n(41u'e\h'|\n(42u'
 .nr ^a \n(#^u
@@ -119,7 +117,6 @@
 .nr #- \n(#^
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u \n(81u \n(82u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'\v'-(\n(\*(#du-\n(^au-((\n(#-u-\n(^au)/2u))'d\v'(\n(\*(#du-\n(^au-((\n(#-u-\n(^au)/2u))'\h'|\n(41u'g\h'|\n(42u'\v'-(\n(\*(#du-\n(^cu-((\n(#-u-\n(^cu)/2u))'f\v'(\n(\*(#du-\n(^cu-((\n(#-u-\n(^cu)/2u))'
 .fc
@@ -242,13 +239,11 @@ with more
 .nr #D .2m
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u \n(81u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'\l'|\n(80u\&x'\h'|\n(41u'\l'|\n(81u\&-'
 .nr #D .2m
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u \n(81u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'x\h'|\n(41u'\v'-.5m'\v'\n(#Du'\h'|\n(41u'\D'l |\n(81u 0'\v'-\n(#Du'\v'+.5m'
 .nr #D .2m
@@ -260,7 +255,6 @@ with more
 .if (\n(b|+\n(#^-1v)>\n(#- .nr #- +(\n(b|+\n(#^-\n(#--1v)
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u \n(81u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'\h'|\n(41u'
 .mk ##

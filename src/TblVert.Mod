@@ -22,9 +22,13 @@ MODULE TblVert;
 	Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
 
    What the C does, which this keeps:
-   - The adjustments found for the first of a double line's two lines
-     (exb, ext, and whether to measure in v or in register 35) carry
-     over to the second.
+   - exb, ext and vm (whether to measure in v or in register 35) are
+     set, never cleared, in the loop over a double line's two lines,
+     so the first line's are still there for the second. It makes no
+     difference: each pass sets them from the same rows and column,
+     by midbar, fullbot, allh and instead, which change nothing, so
+     the second line finds the same values as the first; only epb
+     and ept depend on the line, and they are reset for each.
 
    Bugs in the C that poroff fixes (docs/user/differences.md):
    - Looking for the row a line ends in, the C skips lines of troff

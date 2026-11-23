@@ -1,0 +1,4 @@
+.TS
+lf(CWI) lp40 lp+12 lp-4 lp36.
+a	b	c	d	e
+.TE

@@ -1,0 +1,88 @@
+.ds f. graphics-upper.in
+.lf 1 graphics-upper.in
+.TS
+.lf 2 table-at-line-1-of-graphics-upper.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr TW \n(80
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 5 file graphics-upper.in is too wide - \n(TW units
+.ie n .ne 4v
+.el .ne 2v
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.nr #D .2m
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. .vs \n(.vu-\n(.sp
+.if \n(T. \v'\n(#Du'\h'|0'\D'l |\n(TWu 0'\v'-\n(#Du'
+.if \n(T. .vs
+.if \n(#a>=0 .sp -1
+.if \n(#a>=0 \h'|0'\v'\n(#Du'\h'-\n(#~u'\D'l 0 |\n(#au-1v'\v'-\n(#Du'\v'\n(\*(#du-\n(#au+1v'\h'|\n(TWu'
+.if \n(#a>=0 .sp -1
+.if \n(#a>=0 \h'|\n(TWu'\v'\n(#Du'\h'-\n(#~u'\D'l 0 |\n(#au-1v'\v'-\n(#Du'\v'\n(\*(#du-\n(#au+1v'
+.ls
+.00
+.ec
+.nr #D .2m
+.nr 36 \n(.v
+.vs \n(.vu-\n(.sp
+\v'\n(#Du'\h'|0'\D'l |\n(TWu 0'\v'-\n(#Du'
+.vs \n(36u
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u 
+.nr 35 1m
+\&\h'|\n(40u'a
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 5 graphics-upper.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 6 graphics-upper.in

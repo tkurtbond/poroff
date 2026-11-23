@@ -1,0 +1,105 @@
+.ds f. font-size-long.in
+.lf 1 font-size-long.in
+.TS
+.lf 2 table-at-line-1-of-font-size-long.in
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82 83 84
+.nr 80 0
+.nr 38 \w\f(CWa\fP
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \w\s[40]b\s0
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \w\s[+12]c\s0
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 83 0
+.nr 38 \w\s-4d\s0
+.if \n(83<\n(38 .nr 83 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.83
+.rm 83
+.if \n(.X>0 .do warn \n(w.
+.nr 84 0
+.nr 38 \w\s36e\s0
+.if \n(84<\n(38 .nr 84 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.84
+.rm 84
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 43 \n(82+(3*\n(38)
+.nr 83 +\n(43
+.nr 44 \n(83+(3*\n(38)
+.nr 84 +\n(44
+.nr TW \n(84
+.if t .if \n(TW>\n(.l .tm Table at line 4 file font-size-long.in is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u \n(84u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'\f(CWa\f\n(31\h'|\n(41u'\s[40]b\s0\h'|\n(42u'\s[+12]c\s0\h'|\n(43u'\s-4d\s0\h'|\n(44u'\s36e\s0
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 4 font-size-long.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-3
+.if \n(.X>0 .do warn \n(w.
+.lf 5 font-size-long.in

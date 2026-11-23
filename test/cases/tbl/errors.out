@@ -23,9 +23,13 @@
 .if \(ts\n(.z\(ts\(ts .ds #d nl
 .fc
 .nr 33 \n(.s
-l.
-x
+.35
+.lf 5 errors.in
 .TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 6 errors.in
 .TS
 .lf 2 table-at-line-6-of-errors.in
 .de 00
@@ -49,9 +53,13 @@ x
 .if \(ts\n(.z\(ts\(ts .ds #d nl
 .fc
 .nr 33 \n(.s
-.
-x	y
+.35
+.lf 10 errors.in
 .TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 11 errors.in
 .TS
 .lf 2 table-at-line-11-of-errors.in
 .de 00
@@ -104,7 +112,6 @@ x	y
 .ec
 .if \n(.X>0 .do warn \n(w.
 .ta \n(80u 
-.nr 31 \n(.f
 .nr 35 1m
 \&\h'|\n(40u'unended
 .fc

@@ -2,7 +2,8 @@
 # mkcase REFDIR TOOL CASE
 #
 # Makes a case's expected output with the reference, whose commands are
-# in REFDIR: runs CASE.in as tools/runcase does and writes CASE.out,
+# in REFDIR: runs CASE.in as tools/runcase does and writes CASE.out (with
+# tools/reffix's changes),
 # CASE.err (only if it is not empty) and CASE.status (only if it is not
 # 0) beside it. Check what it wrote before committing it: the reference
 # is what poroff must match, but a case should show what it was made to.
@@ -25,7 +26,8 @@ tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkcase.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 "$here/runcase" "$1" "$2" "$case" "$tmp/case" || exit 2
-cp "$tmp/case.out" "$case.out"
+# the differences made in every document (tools/reffix)
+"$here/reffix" "$2" < "$tmp/case.out" > "$case.out" || exit 2
 rm -f "$case.err" "$case.status"
 [ -s "$tmp/case.err" ] && cp "$tmp/case.err" "$case.err"
 [ "$(cat "$tmp/case.status")" = 0 ] || cp "$tmp/case.status" "$case.status"

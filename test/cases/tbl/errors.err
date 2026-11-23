@@ -1,6 +1,6 @@
 
-errors.in: line 3: Illegal option
-tbl quits
+errors.in: line 2: Illegal option
+error in table, skipped.
 
 errors.in: line 8: bad table specification character
-tbl quits
+error in table, skipped.

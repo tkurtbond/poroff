@@ -36,11 +36,14 @@ MODULE TblTable;
    What the C does, which this keeps:
    - The format's size, MAXHEAD lines by MAXCOL columns, grows by ten
      at a time (or by twice as much, as many times as it needs) and
-     never shrinks from one table to the next; tbl's last lines loop
-     over MAXHEAD. Growing the columns resets xcolflg, so an x before
-     the eleventh column of a format line is forgotten.
+     never shrinks from one table to the next.
 
    Bugs in the C that poroff fixes (docs/user/differences.md):
+   - Growing the columns, at the tenth, runs initspec on the new ones,
+     which also sets xcolflg, the count of x columns, to 0: an x before
+     the tenth column is forgotten, and with a later x the spare width
+     is shared out as if that were the only one. Here xcolflg is set
+     to 0 once, for each table, by GetSpec (decision of 2026-11-23).
    - The per-line arrays (fullbot, instead, ...) are kept from one table
      to the next, and some loops read past the table's last line into
      what an earlier table left there. Here each table starts them
@@ -99,6 +102,7 @@ VAR
   (* the data *)
   nlin*: INTEGER;
   stynum*, fullbot*, linestop*: Ints;
+  srcline*: Ints;  (* the input line each line of the table began on *)
   instead*: Strs;
   table*: Rows;
   last*: S.String;  (* the line after the table *)
@@ -154,15 +158,15 @@ BEGIN
   END
 END InitHead;
 
-(* initspec: columns scol on, and the column options *)
+(* initspec: columns scol on. Unlike the C's, it leaves xcolflg alone,
+   since it runs too when the columns grow in the middle of a format. *)
 PROCEDURE InitSpec*(scol: INTEGER);
   VAR icol: INTEGER;
 BEGIN
   FOR icol := scol TO maxCol + 1 DO
     sep[icol] := -1; evenup[icol] := 0; cll[icol] := S.New("");
     xcol[icol] := 0; InitHead(0, icol)
-  END;
-  xcolflg := 0
+  END
 END InitSpec;
 
 (* Resize: the format's arrays to h lines by c columns, two columns
@@ -282,7 +286,7 @@ PROCEDURE NewLines*;
 BEGIN
   nlin := 0;
   stynum := NewInts(16, NIL); fullbot := NewInts(16, NIL);
-  linestop := NewInts(16, NIL);
+  linestop := NewInts(16, NIL); srcline := NewInts(16, NIL);
   NEW(instead, 16); NEW(table, 16);
   FOR i := 0 TO 15 DO instead[i] := NIL; table[i] := NIL END
 END NewLines;
@@ -294,7 +298,7 @@ BEGIN
   IF n + 3 <= LEN(stynum^) THEN RETURN END;
   c := LEN(stynum^) * 2; WHILE c < n + 3 DO c := c * 2 END;
   stynum := NewInts(c, stynum); fullbot := NewInts(c, fullbot);
-  linestop := NewInts(c, linestop);
+  linestop := NewInts(c, linestop); srcline := NewInts(c, srcline);
   NEW(ni, c); NEW(nt, c);
   FOR i := 0 TO c - 1 DO
     IF i < LEN(instead^) THEN ni[i] := instead[i]; nt[i] := table[i]
@@ -457,6 +461,16 @@ BEGIN
   END;
   RETURN one
 END Allh;
+
+(* Atop: whether line i has only rules and troff requests above it, so
+   that a vertical line begun there begins at the top of the table
+   (TblRun.DefTail) *)
+PROCEDURE Atop*(i: INTEGER): BOOLEAN;
+  VAR j: INTEGER;
+BEGIN
+  j := 0; WHILE (j < i) & (Allh(j) OR Instead(j)) DO INC(j) END;
+  RETURN j = i
+END Atop;
 
 (* lefdata: the vertical line left of entry (i, c): 0, 1 or 2 *)
 PROCEDURE Lefdata*(i, c: INTEGER): INTEGER;

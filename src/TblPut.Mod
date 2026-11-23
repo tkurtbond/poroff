@@ -23,18 +23,30 @@ MODULE TblPut;
 	Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
 
    What the C does, which this keeps:
-   - The row before a vertical span's entry, ip, and whether the span's
-     middle is wanted, cmidx, are kept from column to column: a column
-     that doesn't set them uses the last column's.
-   - The font is saved in register 31 for any row with an entry, and
-     ".nr 31 \n(.f" written for it.
-   - "Data ignored on table line" for an entry in a column of rules.
-   - A text block in a column whose format letter isn't n, c, l, a or
-     r leaves ".nr 37 " unended, and the next request follows on the
-     same line.
-
+   - The row before a vertical span's entry, ip, is kept from column to
+     column, but it is the same row for every column of a row.
    Bugs in the C that poroff fixes (docs/user/differences.md):
+   - "Data ignored on table line <n>", for an entry in a column of
+     rules, is given at .TE's line, and n is the row's index among the
+     table's lines, its rules and troff requests counted too. Here it
+     is "line <the entry's own>: Data ignored in column <c>" (decisions
+     of 2026-11-23).
    - ifline() reads the byte after the end of the entry "\".
+   - A vertically spanned number (n or a) moves up to its span by the
+     last column's t (cmidx) and back down by its own, so it is placed
+     wrongly and the rest of the row is moved up or down. Here each
+     column uses its own (decision of 2026-11-23).
+   - The font is saved in register 31, ".nr 31 \n(.f", to be set back
+     after an entry in a font of its own. The C means to do it for a
+     row with such an entry, but tests the font names' addresses, never
+     0, so it does it for every row with an entry. Here only a row that
+     writes "\f\n(31" does it (decision of 2026-11-23).
+   - A text block in a column of rules: the C reports it as "Data
+     ignored", and then writes it (or crashes first, as heirloom's
+     does): ".nr 37 " unended, as the column has no format letter, the
+     next request on the same line, and the block over the next
+     column. Here it is ignored as reported, as an entry that isn't a
+     block is, and as GNU tbl does (decision of 2026-11-23).
    - A font whose name begins with a byte from 128 up isn't changed
      back after an entry or a text block (the C tests the first byte,
      a signed char, for > 0). Here it is. *)
@@ -131,6 +143,21 @@ END Bar;
 (* funnies: the text blocks of row lin, in the format of row stl, each
    put in its place after the row, and the vertical lines drawn down to
    the lowest of them *)
+(* Ignored: whether PutLine, writing row nl (line i) of the table,
+   reports column c's entry as "Data ignored", being in a column of
+   rules. It follows PutLine's column loop, which see. A text block
+   there is dropped too: the C wrote it, after the message, with an
+   unended ".nr 37 " and over the next column, if it didn't crash. *)
+PROCEDURE Ignored(i, nl, c: INTEGER): BOOLEAN;
+  VAR vforml, lf, ct: INTEGER;
+BEGIN
+  IF (T.rightl # 0) & (c + 1 = T.ncol) THEN RETURN FALSE END;
+  vforml := i; lf := T.Prev(nl);
+  WHILE (lf >= 0) & T.Vspen(T.Col(lf, c)) DO vforml := lf; lf := T.Prev(lf) END;
+  ct := T.Ctype(vforml, c);
+  RETURN ((ct = ORD("-")) OR (ct = ORD("="))) & T.Real(T.Col(nl, c))
+END Ignored;
+
 PROCEDURE Funnies(stl, lin: INTEGER);
   VAR c, pl, lwid, dv, lf, ct: INTEGER; s: T.Entry; fn: S.String;
 BEGIN
@@ -139,7 +166,7 @@ BEGIN
   Str(".nr "); Int(T.S1); Str(" \n(##"); Ln;  (* the lowest so far *)
   FOR c := 0 TO T.ncol - 1 DO
     s := T.Col(lin, c);
-    IF T.IsText(s) THEN
+    IF T.IsText(s) & ~Ignored(stl, lin, c) THEN
       Str(".sp |\n(##u-1v"); Ln;
       Str(".nr "); Int(T.SInd); RoffOut.Char(" ");
       pl := stl;
@@ -221,7 +248,7 @@ BEGIN
 END Raise;
 
 (* Needs: .ne for the text blocks of row nl, and whether it has any *)
-PROCEDURE Needs(nl: INTEGER; VAR ip: INTEGER; VAR watchout: BOOLEAN);
+PROCEDURE Needs(i, nl: INTEGER; VAR ip: INTEGER; VAR watchout: BOOLEAN);
   VAR c, nx: INTEGER; s: T.Entry;
 BEGIN
   FOR c := 0 TO T.ncol - 1 DO
@@ -244,7 +271,7 @@ BEGIN
       IF T.IsText(s) THEN
         Str(".ne "); Tr.Nreg(s.tex, "|"); Str("u+\n(.Vu"); Ln
       END
-    ELSIF T.IsText(s) THEN
+    ELSIF T.IsText(s) & ~Ignored(i, nl, c) THEN
       Str(".ne "); Tr.Nreg(s.tex, "|"); Str("u+\n(.Vu"); Ln;
       watchout := TRUE
     END
@@ -253,6 +280,34 @@ END Needs;
 
 (* putline: row nl of the table, in the format of row i (the same, but
    for the rows that repeat at the top of each page) *)
+(* Restores: whether PutLine, writing row nl (line i) of the table,
+   writes column c's entry with PutText in a font of its own, and so
+   "\f\n(31" after it, to set back the font saved in register 31. It
+   follows PutLine's column loop, which see. *)
+PROCEDURE Restores(i, nl, c: INTEGER): BOOLEAN;
+  VAR vforml, lf, ct: INTEGER; s: T.Entry; fn: S.String;
+BEGIN
+  IF (T.rightl # 0) & (c + 1 = T.ncol) THEN RETURN FALSE END;
+  vforml := i; lf := T.Prev(nl);
+  WHILE (lf >= 0) & T.Vspen(T.Col(lf, c)) DO vforml := lf; lf := T.Prev(lf) END;
+  fn := T.Font(T.Stynum(vforml), c);
+  IF fn[0] = 0X THEN RETURN FALSE END;
+  s := T.Col(nl, c);
+  ct := T.Ctype(vforml, c);
+  IF ((ct = ORD("n")) OR (ct = ORD("a"))) & (T.Rcol(nl, c) # NIL) THEN
+    (* a number split at its point: its left part, then its right *)
+    IF (T.lused[c] # 0) & T.Point(s) THEN RETURN TRUE END;
+    s := T.Rcol(nl, c);
+    IF T.rused[c] = 0 THEN RETURN FALSE END
+  ELSIF (ct = ORD("n")) OR (ct = ORD("a")) OR (ct = ORD("c"))
+      OR (ct = ORD("r")) OR (ct = ORD("l")) THEN
+    IF T.used[c] = 0 THEN RETURN FALSE END
+  ELSE
+    RETURN FALSE
+  END;
+  RETURN (Ifline(s) = 0) & ~W.Filler(s) & ~T.Vspen(s) & T.Point(s)
+END Restores;
+
 PROCEDURE PutLine*(i, nl: INTEGER);
   VAR c, lf, ct, form, lwid, ip, vct, vforml, rule: INTEGER;
     watchout, vspf, exvspen, cmidx, chfont, split, skip: BOOLEAN;
@@ -265,9 +320,12 @@ BEGIN
   IF (i = 0) & (T.allflg OR T.boxflg OR T.dboxflg) THEN
     IF T.dboxflg THEN L.FullWide(0, ORD("=")) ELSE L.FullWide(0, ORD("-")) END
   END;
-  IF ~T.Instead(nl) & (T.Fullbot(nl) = 0) THEN Needs(nl, ip, watchout) END;
+  IF ~T.Instead(nl) & (T.Fullbot(nl) = 0) THEN Needs(i, nl, ip, watchout) END;
   IF T.Linestop(nl) # 0 THEN
-    Str(".mk #"); Ch(T.Linestop(nl) + ORD("a") - 1); Ln
+    Str(".mk #"); Ch(T.Linestop(nl) + ORD("a") - 1); Ln;
+    IF ~T.Atop(nl) THEN  (* the line has begun (TblRun.DefTail) *)
+      Str(".nr &"); Ch(T.Linestop(nl) + ORD("a") - 1); Str(" 1"); Ln
+    END
   END;
   lf := T.Prev(nl);
   IF T.Instead(nl) THEN Str(T.instead[nl]^); Ln; RETURN END;
@@ -285,13 +343,16 @@ BEGIN
     Str(".nr #- \n(#^"); Ln  (* where the row is, from the bottom *)
   END;
   vspf := FALSE;
+  (* The C ors in the font names' addresses, never 0, so it saved the
+     font for every row; only a row that sets it back needs it. *)
   chfont := FALSE;
+  FOR c := 0 TO T.ncol - 1 DO
+    IF Restores(i, nl, c) THEN chfont := TRUE END
+  END;
   FOR c := 0 TO T.ncol - 1 DO
     s := T.Col(nl, c);
     IF s # NIL THEN
-      (* the C ors in the font's address, never 0 *)
-      chfont := TRUE;
-      IF T.IsText(s) THEN
+      IF T.IsText(s) & ~Ignored(i, nl, c) THEN
         lf := T.Prev(nl);
         Tr.WarnOff;
         IF (lf >= 0) & T.Vspen(T.Col(lf, c)) THEN
@@ -352,6 +413,9 @@ BEGIN
       fn := T.Font(T.Stynum(vforml), c);
       size := T.Csize(T.Stynum(vforml), c);
       ct := T.Ctype(vforml, c);
+      (* The C sets cmidx only where it writes a whole entry, so a split
+         number's move up to its span used the last column's. *)
+      cmidx := T.Ctop(T.Stynum(nl), c) = 0;
       form := 0;
       IF ((ct = ORD("n")) OR (ct = ORD("a"))) & (T.Rcol(nl, c) # NIL) THEN
         IF T.lused[c] # 0 THEN
@@ -370,9 +434,11 @@ BEGIN
       ELSIF ct = ORD("l") THEN form := 1
       ELSIF (ct = ORD("-")) OR (ct = ORD("=")) THEN
         IF T.Real(T.Col(nl, c)) THEN
+          (* the entry's own line; the C named .TE's, and the row's
+             index among the table's lines, rules and requests too *)
           RoffDiag.Start; RoffDiag.String(In.ifile^); RoffDiag.String(": line ");
-          RoffDiag.Int(In.iline - 1); RoffDiag.String(": Data ignored on table line ");
-          RoffDiag.Int(i + 1); RoffDiag.Ln; RoffDiag.End
+          RoffDiag.Int(T.srcline[nl]); RoffDiag.String(": Data ignored in column ");
+          RoffDiag.Int(c + 1); RoffDiag.Ln; RoffDiag.End
         END;
         L.MakeLine(i, c, ct)
       END;
@@ -391,7 +457,6 @@ BEGIN
             RoffOut.Char("'"); skip := TRUE
           ELSE
             ip := T.Prev(nl);
-            cmidx := T.Ctop(T.Stynum(nl), c) = 0;
             IF (ip >= 0) & T.Vspen(T.Col(ip, c)) & ~exvspen THEN
               Raise("-", c, cmidx); INC(vct)
             END;

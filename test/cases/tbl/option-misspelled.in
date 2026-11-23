@@ -1,0 +1,7 @@
+Some text.
+More text.
+.TS
+boxx;
+l.
+x
+.TE

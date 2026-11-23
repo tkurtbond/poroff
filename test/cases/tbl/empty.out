@@ -83,3 +83,10 @@
 .if \(ts\n(.z\(ts\(ts .ds #d nl
 .fc
 .nr 33 \n(.s
+.35
+.lf 5 empty.in
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-1
+.if \n(.X>0 .do warn \n(w.
+.lf 6 empty.in
