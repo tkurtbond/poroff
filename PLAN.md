@@ -627,7 +627,7 @@ AGENTS.md, "Testing on the BSD hosts", says how to run there.
   signed `char` (Phase 3.3), as intended: poroff's rule doesn't
   depend on the host.
 
-## Phase 4: tbl
+## Phase 4: tbl [done]
 
 ### Phase 4.1: Reading tables
 

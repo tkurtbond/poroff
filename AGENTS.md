@@ -28,11 +28,11 @@ exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
 the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
 and checknr are ported, and their tests pass on all six BSD hosts
-(3.4): Phase 3 is done. Phase 4, tbl, is written (`src/tbl.Mod`,
-`src/Tbl*.Mod`) and matches the reference on its cases and corpus on
-atla, and its odd behaviours are settled with the user (PLAN.md,
-Phase 4.3), and its tests pass on the six BSD hosts with those
-changes.
+(3.4): Phase 3 is done. Phase 4, tbl (`src/tbl.Mod`,
+`src/Tbl*.Mod`), is done: it matches the reference on its cases and
+corpus on atla, apart from the differences the user agreed to
+(PLAN.md, Phase 4.3), and its tests pass on the six BSD hosts.
+Phase 5, the fonts, is next and not begun.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All eleven decisions are made (PLAN.md).
 Decision 11: memory bugs in the C (reads or writes past a buffer,

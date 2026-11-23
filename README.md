@@ -8,7 +8,8 @@ eqn, pic, grap and refer. It reads what the heirloom tools read, uses
 their macro packages, fonts and hyphenation patterns, and writes what
 they write.
 
-**Status:** planning. No code yet. The research is in
+**Status:** soelim, col, checknr and tbl are ported and tested
+(Phases 1 to 4); the fonts (Phase 5) are next. The research is in
 [docs/developer/heirloom-doctools-port.md](docs/developer/heirloom-doctools-port.md),
 and the plan, phase by phase, in [PLAN.md](PLAN.md).
 
