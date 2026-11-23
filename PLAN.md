@@ -680,6 +680,9 @@ the user one at a time.
 `gmake test` passed on alerik, rackhir, artos, yishana, jherek and
 cymoril on 2026-11-23 (poc 0.15.0), with the 25 tbl cases: make's
 status 0, no `FAIL` or `assertion failed` line.
+Again after the odd behaviours were settled (aa4bd17), on all six on
+2026-11-23 (poc 0.15.0): status 0, no `FAIL` or `assertion failed`
+line, tbl 52 of 52 cases (checknr 26, col 24, soelim 13).
 
 Upstream bugs found, which poroff fixes (decision 11; those whose
 output shows it are in `docs/user/differences.md`, with their cases):
