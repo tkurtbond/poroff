@@ -1,0 +1,513 @@
+# Plan
+
+poroff is a port of the Heirloom Documentation Tools (troff, nroff,
+dpost, tbl, eqn, pic, grap, refer and their companions) to idiomatic
+Oberon-2, built with poc, the Peaseblossom Oberon Compiler. It reads
+what heirloom's tools read, uses their macro packages, fonts and
+hyphenation patterns unchanged, and writes what they write.
+
+The research behind this plan, and the reasons for its choices, are in
+[docs/developer/heirloom-doctools-port.md](docs/developer/heirloom-doctools-port.md)
+(called "the research" below). Its open questions are listed under
+"Decisions" until the user settles them.
+
+Each phase ends with its tests passing on atla, under valgrind where
+the phase says so, and with a commit when the user asks for one. A
+phase is marked `[done]` in its heading when it is done, with what was
+verified written under it.
+
+## Goal and scope
+
+- **In scope** (the research, "Scope"): troff and nroff as one program
+  with two devices; dpost; tbl; eqn, neqn and checkeq; pic; grap;
+  refer, addbib, lookbib, sortbib, indxbib and roffbib; soelim; col;
+  checknr. Also the data they need, taken from upstream unchanged:
+  macro packages, device and font files, PostScript prologues,
+  terminal tables, hyphenation patterns.
+- **The reference** is heirloom-doctools at 2e9b0c6, built on atla in
+  `/usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6` (the
+  research, "The reference"). Output is compared with it byte for byte,
+  stage by stage (decision 2).
+- **Later** (Phase 16): ptx, vgrind, picpack, mpm (C++ upstream),
+  dhtml, `ta`, otfdump and otf_info, and a direct ditroff-to-PDF writer.
+- **Out**: devaps and daps (the APS-5 phototypesetter), `makedev`'s
+  binary fonts, EUC and locales other than UTF-8 (decision 3).
+
+## Decisions
+
+The research's open questions. The user settled all six on 2026-11-23. Do not settle an
+open one silently: ask the user, then record the answer here, dated.
+
+1. **Licence** (2026-11-23). Each translated module keeps the licence
+   of the C it came from (CDDL, BSD, Lucent Public License, Caldera,
+   LGPL), with that licence's header in its first comment. New code
+   (the harness, the build, modules with no C original) is BSD
+   3-Clause. `LICENSE` lists every licence and which modules it covers,
+   with the licence texts in `LICENSE.d/` as upstream has them.
+2. **Exactness** (2026-11-23). Output is byte-identical to the
+   reference's, after the normalizing in "Testing". Each deliberate
+   difference is listed in `docs/user/differences.md` with a test
+   showing it, and the user agrees to it first.
+3. **UTF-8 only** (2026-11-23). Input and output are UTF-8 whatever
+   the locale. EUC and other locales are dropped, and `.lc_ctype`
+   accepts only UTF-8 locales (a difference to list under 2).
+4. **Names** (2026-11-23). The commands keep upstream's names (troff,
+   nroff, dpost, tbl, eqn, neqn, pic, grap, refer, soelim, col, checknr,
+   addbib, lookbib, sortbib, indxbib) and are installed in poroff's own
+   directory, `$(PREFIX)/bin`, with `PREFIX` defaulting to
+   `~/.local/poroff`, never in `~/.local/bin` or `/usr/bin`, where groff
+   and util-linux have the same names. Users choose poroff by `PATH`
+   order, as with heirloom's packages. refer's helpers (deliv, hunt and
+   the rest) keep their names in `$(PREFIX)/lib/poroff` and are run by
+   full path. Modules are prefixed by tool (`Troff`, `Tbl`, `Eqn`, `Pic`,
+   `Grap`, `Refer`, `Dpost`, `Col`, `Soelim`, `Checknr`), and modules
+   shared between tools by `Roff` (`RoffAfm`, `RoffHyphen`, ...),
+   renamed only if one is later made a library.
+5. **Size model** (2026-11-23). `-OC` only: `INTEGER` is 32 bits, as
+   C's `int`, and `LONGINT` 64. The libraries used must be installed
+   for `-OC`.
+6. **Order** (2026-11-23). podoc's needs (troff, tbl, eqn, dpost, the
+   ms macros) come before pic, grap and refer, as the phases below are
+   ordered.
+
+## Design
+
+What follows is the design the research recommends. Phase 1.3 tries
+it on a skeleton before troff is ported. Record what changes, and why,
+here.
+
+- **Layers, not C files.** troff's C files call one another in one
+  cycle (the research, "The call graph"). poroff's troff is layered,
+  bottom to top: characters (`tchar`), diagnostics, names and
+  registers, macro storage, fonts and widths, environments, the input
+  stack and escapes, the line builder, the page, the device, the
+  requests. Calls that must go up go through procedure variables in one
+  hooks module, set by the top module at start-up.
+- **`tchar` stays a packed `HUGEINT`** behind one module that alone
+  knows the bit layout (the research, "The character type").
+- **Each macro, string and diversion has its own array of `tchar`.**
+  Environments are records. No raw offsets into a shared buffer
+  (the research, "Macro storage and environments").
+- **One formatter, two devices**: an abstract `Device` with type-bound
+  procedures, a typesetter device writing ditroff, and a terminal
+  device writing characters. `troff` and `nroff` are the same program
+  (the research, "nroff and troff from one source").
+- **No `longjmp`**: an explicit abandon state that every input loop
+  checks (the research, "Leaving deep recursion").
+- **Requests are a table of procedure variables**, filled by the
+  module that owns each request's state.
+- **Parsers are hand-written** (recursive descent and precedence
+  climbing), derived rule by rule from upstream's `.y` files.
+- **Data is upstream's, unchanged**, installed under poroff's own data
+  directory.
+- **Command lines are parsed by hand**, to each C tool's rules.
+
+## Halt codes
+
+poroff is an application, so its codes start at 100, as in the other
+Oberon projects: the runtime uses 10..20 and the po* libraries 61..99.
+A halt is a bug in poroff, never a reaction to bad input. Bad input
+gets a diagnostic, as in the C. The table is kept in AGENTS.md as codes
+are assigned.
+
+## Testing
+
+- **Case tests.** Each `test/cases/<tool>/<name>.<ext>` input is run
+  through poroff's tool, with the arguments in `<name>.args` if there
+  is one. The output is compared with the committed expected output
+  beside it (`<name>.out`, and `<name>.err` for standard error, empty
+  if absent). Expected files are made by the reference
+  (`tools/mkcase`) and committed, so `make test` needs no reference
+  and runs on every host.
+- **Normalizing.** Before comparing: the font directory in ditroff's
+  `x font` lines becomes a fixed token, and dpost's `%%CreationDate`
+  line is removed. Nothing else is normalized.
+- **Unit tests** for modules with logic worth testing alone (`tchar`
+  accessors, hyphenation, font parsing, number formats):
+  `test/<Name>Test.Mod`, printing `ok   - ` and `FAIL - ` lines, as in
+  the sibling projects.
+- **`make compare`** (on atla only, where the reference is) runs poroff
+  and the reference side by side over a corpus too large to commit as
+  expected files: upstream's `test/` and `doc/` documents, the man
+  pages in the upstream tree, and podoc's ms output for the user's
+  documents.
+- **`make valgrind`** runs the case tests under memcheck with the
+  sibling projects' `poc-gc.supp`.
+- **The BSD hosts** run `gmake test` at the end of each phase from
+  Phase 3 on (AGENTS.md, "Testing on the BSD hosts").
+
+## Phase 1: The repository, the harness and the spikes
+
+### Phase 1.1: Repository files and the build
+
+- `README.md`, `AGENTS.md`, `PLAN.md`, the research (done 2026-11-23).
+- `LICENSE` and `LICENSE.d/` as decision 1 says; `.gitignore`
+  (`build/`).
+- `GNUmakefile` on the sibling projects' model: `make` builds every
+  tool in `build/`, `make test`, `make clean`, `POC` from `PATH`,
+  `.NOTPARALLEL`, `POC_LIBRARY_PATH` unexported. A tool is a list of
+  modules in import order.
+- Check that the libraries used (pounicode, pounix) are installed for
+  the chosen size model, and record in AGENTS.md how to install them.
+
+### Phase 1.2: The reference and the comparison harness
+
+- `REFERENCE` (default the atla build's `ucb/`) and `REFLIB` (its
+  `ucblib/doctools`) in the makefile.
+- `tools/mkcase`: make a case's expected output with the reference.
+- `tools/runcases`: run case tests for one tool or all, normalize,
+  compare, print `ok`/`FAIL` with a diff, and exit non-zero on failure.
+- `tools/compare`: the corpus comparison behind `make compare`.
+- Prove the harness on a tool that already exists: run the reference
+  against its own expected files.
+
+### Phase 1.3: Spikes for the risks
+
+Small throwaway programs, each answering one question from the
+research's risk table. Record the answers under "Design".
+
+- **Layering**: stub modules for troff's layers with a hooks module,
+  each upward call going through a procedure variable. Does it compile
+  without cycles? Is calling through a hook measurably slower?
+- **`tchar`**: the accessors on `HUGEINT`, including the sign bit
+  (`ZBIT`, bit 63), checked on atla, on an i386 host and on rackhir
+  (arm64).
+- **Speed**: a loop shaped like `getch` and the line builder (read a
+  packed character, test flags, look up a width, append to an array)
+  over 10^8 characters, compared with the same loop in C. This sets
+  how much the port can afford.
+- **Abandoning**: the explicit abandon state through three levels of
+  recursion, as `.ex` inside a macro inside `.so` needs.
+- **poc's limits**: a module of 5,000 lines and a `CASE` with 300
+  labels, the sizes troff's largest modules will reach.
+
+## Phase 2: Shared foundations
+
+### Phase 2.1: Diagnostics
+
+- A module for messages to standard error, built in pieces (`Begin`,
+  `String`, `Int`, `Char`, `End`) since there are no varargs, and
+  carrying the program's name, file and line from the input stack, in
+  the C tools' formats.
+- Warnings with classes, as troff's `.warn` uses them.
+
+### Phase 2.2: Reading files
+
+- Files read as UTF-8 through pounicode, with line numbers, standard
+  input as `-`, and the `.so` search rules the tools share.
+- Finding data: the font, macro, terminal-table and hyphenation
+  directories, by default under the installed prefix, overridden as the
+  C tools allow (`-F`, `-M`, environment).
+
+### Phase 2.3: Command lines
+
+- A small shared module for the old-style options the tools take
+  (flags glued to their values, `-` as standard input, `--`), each
+  tool's rules in its own main module.
+
+## Phase 3: The small filters
+
+The first tools ported. Each sets the conventions (module layout,
+messages, tests, BSD runs) on a small program.
+
+### Phase 3.1: soelim
+
+- `soelim` (151 lines of C): `.so` expansion with the same search and
+  messages.
+
+### Phase 3.2: col
+
+- `col` (654 lines): reverse and half-line feeds for nroff output, its
+  options, and wide characters.
+
+### Phase 3.3: checknr
+
+- `checknr` (637 lines): macro and font/size pairing checks, its `-a`,
+  `-c`, `-s`, `-f` options.
+
+### Phase 3.4: The first run on the BSD hosts
+
+- `gmake test` on all six hosts. Write down in AGENTS.md how to run
+  there, with anything specific to poroff.
+
+## Phase 4: tbl
+
+### Phase 4.1: Reading tables
+
+- Options, the format section, data lines, `T{ … T}` text blocks,
+  continuation of formats (`.T&`).
+
+### Phase 4.2: Writing troff
+
+- Column widths, spans, rules and boxes, `allbox`, `expand`, numeric
+  alignment, the registers and diversions tbl's output uses.
+
+### Phase 4.3: The tbl corpus
+
+- Upstream's `test/tbl` cases and `tbl.doc`, as case tests.
+- The output checked through the reference troff and dpost too, since
+  tbl's output is only correct if troff renders it.
+
+## Phase 5: Fonts
+
+The fonts that troff and dpost share, as library modules usable by
+both.
+
+### Phase 5.1: Device descriptions and text font files
+
+- `DESC` and the text font files of `devps`, `devpost` and `devhtml`:
+  resolution, sizes, font positions, character tables, ligatures,
+  kerning pairs.
+
+### Phase 5.2: AFM
+
+- `afm.c`: Adobe Font Metrics, the format devps uses for every
+  standard font.
+
+### Phase 5.3: OpenType, TrueType and CFF
+
+- `otf.c`: the tables heirloom reads (`cmap`, `hmtx`, `kern`, `GPOS`
+  pair kerning, `CFF `, `post`, `name`, `OS/2`), with errors returned
+  up each level instead of `longjmp`.
+- Unit tests on the fonts in `/usr/share/fonts` that the reference
+  loads, comparing the metrics troff prints (`.fp` then `.tm` of
+  widths).
+
+### Phase 5.4: Glyph names and Unicode
+
+- `unimap.c` and `fontmap.c`: glyph names to code points and back,
+  and the font name map.
+
+## Phase 6: dpost
+
+dpost reads ditroff, which the reference troff makes, so it can be
+ported and tested before poroff's troff exists.
+
+### Phase 6.1: Reading ditroff
+
+- A ditroff reader as a module of its own (later used by other
+  postprocessors): commands, `x` device controls, drawing commands,
+  with the reference's tolerance for spacing.
+
+### Phase 6.2: Writing PostScript
+
+- Prologues, the DSC comments, pages, fonts and their encodings,
+  downloading Type 1 and OpenType fonts as the C does.
+
+### Phase 6.3: Drawing and the rest
+
+- `D` commands, color, `pdfmark`, included PostScript and pictures
+  (`ps_include.c`, `pictures.c`).
+
+### Phase 6.4: The dpost corpus
+
+- Every corpus document through the reference troff, then through
+  both dpost programs, compared. The case tests keep the ditroff
+  input committed beside the expected PostScript.
+
+## Phase 7: troff, the core
+
+What every document needs, written to the layering in "Design". At the
+end of this phase troff formats ms and man documents identically to
+the reference.
+
+### Phase 7.1: Characters, names and registers
+
+- The `tchar` module, the name table, number registers (formats,
+  auto-increment, the read-only and built-in registers), strings.
+
+### Phase 7.2: Macro storage and environments
+
+- Macros, strings and diversions as their own `tchar` arrays, with
+  `.de`, `.am`, `.ds`, `.as`, `.rn`, `.rm`, `.als`, `.chop`,
+  `.substring` specified from the C before they are written, including
+  removing or renaming a macro while it is being read.
+- Environments as records: `.ev`, the push-down list, copying
+  (`.evc`).
+
+### Phase 7.3: Input and escapes
+
+- The input stack (files, macros with arguments, strings, diversions
+  read back), `getch` and its escapes, copy mode, the escape
+  character, `\n`, `\*`, `\$`, `\w`, `\h`, `\v`, `\f`, `\s`, conditional
+  input, and the abandon state for `.ex`, `.nx` and errors.
+
+### Phase 7.4: Requests and control flow
+
+- The request table, `.if`, `.ie`, `.el`, `.while`, `.break`,
+  `.continue`, `.return`, `.so`, `.nx`, `.ex`, `.tm`, `.ab`, `.ig`.
+
+### Phase 7.5: Filling and adjusting
+
+- `n7.c`'s line builder: fill and no-fill, adjust modes, breaks,
+  spaces, tabs, leaders and fields, centring, underlining, `.ti`,
+  `.in`, `.ll`, and the classic (suffix-table) hyphenation.
+
+### Phase 7.6: Pages
+
+- Traps, diversions and their traps, `.bp`, `.ne`, `.sv`, `.os`,
+  `.pl`, `.po`, `.tl`, the page number, end of input.
+
+### Phase 7.7: The typesetter device
+
+- `t6.c` and `t10.c` on the font modules of Phase 5: widths, sizes,
+  fonts and mounting, ligatures, `\N`, `\(xx`, `\[name]`, special
+  fonts, and ditroff output.
+
+### Phase 7.8: The core corpus
+
+- `-ms` and `-man` documents, tbl output (Phase 4) and the upstream
+  `doc/quickstart` document, compared with the reference. podoc's
+  ms output goes through `make compare` from here on.
+- `make valgrind` on the troff cases.
+
+## Phase 8: troff, heirloom's extensions
+
+### Phase 8.1: Hyphenation with patterns
+
+- libhnj's Liang hyphenation with upstream's pattern files, `.hylang`,
+  `.hypp` and the penalties.
+
+### Phase 8.2: Microtypography
+
+- Kerning (`.kern`, AFM and OpenType pairs), letter spacing and
+  tracking, hanging punctuation, character protrusion, the adjustment
+  limits.
+
+### Phase 8.3: Paragraph-at-once adjustment
+
+- The paragraph-at-once formatter (`.padj`) and its penalties.
+
+### Phase 8.4: The other requests
+
+- The long-named requests in `n3.c`'s table that the core left out,
+  `.char` and friends, colour, `.pi`, `.sy`, `.open`, `.write`,
+  `.close` (through pounix), `.lc_ctype` as decision 3 says.
+
+### Phase 8.5: The macro packages and manuals
+
+- me, mm, mdoc, and upstream's `doc/` documents (fonts, just, troff),
+  the largest real documents in the corpus.
+
+## Phase 9: nroff
+
+### Phase 9.1: The terminal device
+
+- The terminal tables (`nroff.d/terms.d`), character-cell output,
+  overstriking, `n6.c` and `n10.c`, and each `#ifdef NROFF` of the C as
+  a property or procedure of the device.
+
+### Phase 9.2: The nroff corpus
+
+- Man pages and `-ms` documents through `nroff`, then `col`, compared
+  with the reference.
+
+## Phase 10: eqn and neqn
+
+### Phase 10.1: The grammar
+
+- The lexer (`define`, `delim`, `include`), and the grammar from
+  `e.y` with each precedence declaration as a test.
+
+### Phase 10.2: Layout and output
+
+- Boxes, sizes, `over`, `sqrt`, `sub` and `sup`, piles, matrices,
+  `mark` and `lineup`, the output for troff, then neqn and checkeq.
+- Upstream's `test/eqn` and the ms `.EQ`/`.EN` corpus.
+
+## Phase 11: pic
+
+### Phase 11.1: Input
+
+- The lexer from `picl.l`: `define`, macros with arguments, `copy`,
+  `for` and `if`, `sh`.
+
+### Phase 11.2: The grammar and objects
+
+- `picy.y` and the object generators (box, circle, ellipse, arc, line,
+  arrow, spline, move, text, blocks), positions and corners.
+
+### Phase 11.3: Output
+
+- `pltroff.c`: drawing commands for troff, and upstream's `test/pic`.
+
+## Phase 12: grap
+
+### Phase 12.1: The grammar
+
+- `grapl.l` and `grap.y`: frames, coordinates, ticks, labels, `plot`,
+  `draw`, `iterate`, macros, `copy` with data files.
+
+### Phase 12.2: Output
+
+- pic output, checked through poroff's pic and the reference's;
+  upstream's `test/grap`.
+
+## Phase 13: refer
+
+### Phase 13.1: refer
+
+- Citations, the reference database, `-e`, `-s`, `-l` and the other
+  options, through upstream's `test/refer` cases.
+
+### Phase 13.2: The index and the companions
+
+- `indxbib` and the inverted index files (readable by the C tools, and
+  the reverse), `hunt`, `lookbib`, `sortbib`, `addbib`, `roffbib`.
+
+## Phase 14: Portability and speed
+
+### Phase 14.1: The BSD hosts
+
+- `gmake test` passing on all six hosts, and any portability findings
+  recorded here.
+
+### Phase 14.2: Speed
+
+- The corpus timed against the reference on atla and on an i386 host.
+  Profile `getch`, the line builder and dpost's output, and fix what
+  is out of line with Phase 1.3's measurements.
+
+### Phase 14.3: Memory
+
+- `make valgrind` over every case test; the collector's heap on the
+  largest documents.
+
+## Phase 15: Installing and documenting
+
+### Phase 15.1: Installing
+
+- `make install` and `uninstall` under `PREFIX` (default
+  `~/.local/poroff`, decision 4): the commands in `bin` under
+  upstream's names, refer's helpers in `lib/poroff`, the data
+  directory with upstream's macro packages, fonts, prologues, terminal
+  tables and patterns, and the man pages.
+  Checked by formatting a document from an installed copy outside the
+  repository, on atla and a BSD host.
+
+### Phase 15.2: The documentation
+
+- `docs/user/`: how to build, install and use poroff, and
+  `differences.md`.
+- The developer documentation of the module layering, kept in step
+  with the source.
+
+### Phase 15.3: podoc
+
+- podoc's `-t ms` output through poroff to PDF, with podoc's makefile
+  variables naming poroff's commands.
+
+## Phase 16: Later tools
+
+Each only when the user asks for it.
+
+### Phase 16.1: ptx and vgrind
+
+### Phase 16.2: picpack, mpm and dhtml
+
+### Phase 16.3: ta, otfdump and otf_info
+
+### Phase 16.4: A ditroff-to-PDF writer
+
+- On Phase 6.1's ditroff reader and Phase 5's fonts, retiring
+  `ps2pdf` from the pipeline.
