@@ -1,0 +1,24 @@
+#!/bin/sh
+# mkcase REFDIR TOOL CASE
+#
+# Makes a case's expected output with the reference, whose commands are
+# in REFDIR: runs CASE.in as tools/runcase does and writes CASE.out,
+# CASE.err (only if it is not empty) and CASE.status (only if it is not
+# 0) beside it. Check what it wrote before committing it: the reference
+# is what poroff must match, but a case should show what it was made to.
+
+if [ $# -ne 3 ]; then
+  echo "usage: mkcase REFDIR TOOL CASE" >&2
+  exit 2
+fi
+here=$(cd "$(dirname "$0")" && pwd) || exit 2
+case=$3
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkcase.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+"$here/runcase" "$1" "$2" "$case" "$tmp/case" || exit 2
+cp "$tmp/case.out" "$case.out"
+rm -f "$case.err" "$case.status"
+[ -s "$tmp/case.err" ] && cp "$tmp/case.err" "$case.err"
+[ "$(cat "$tmp/case.status")" = 0 ] || cp "$tmp/case.status" "$case.status"
+echo "mkcase: $case.out$([ -f "$case.err" ] && echo " $case.err")$([ -f "$case.status" ] && echo " $case.status")"

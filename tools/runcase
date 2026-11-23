@@ -1,0 +1,41 @@
+#!/bin/sh
+# runcase BINDIR TOOL CASE OUTBASE
+#
+# Runs one case: in CASE's directory, with BINDIR first on PATH, runs
+#
+#     TOOL [the words of CASE.args] CASE.in
+#
+# by its bare name, so that a diagnostic's program name is the same
+# whichever build ran it, with standard input from /dev/null. Writes its
+# standard output to OUTBASE.out, its standard error to OUTBASE.err, both
+# normalized (tools/normalize), and its exit status to OUTBASE.status.
+# Used by mkcase, with the reference, and runcases, with poroff, so both
+# run a case the same way.
+
+if [ $# -ne 4 ]; then
+  echo "usage: runcase BINDIR TOOL CASE OUTBASE" >&2
+  exit 2
+fi
+bindir=$1
+tool=$2
+case=$3
+outbase=$4
+
+here=$(cd "$(dirname "$0")" && pwd) || exit 2
+case $bindir in /*) ;; *) bindir=$(pwd)/$bindir ;; esac
+case $outbase in /*) ;; *) outbase=$(pwd)/$outbase ;; esac
+[ -x "$bindir/$tool" ] || { echo "runcase: no $bindir/$tool" >&2; exit 2; }
+cd "$(dirname "$case")" || exit 2
+name=$(basename "$case")
+[ -f "$name.in" ] || { echo "runcase: no $case.in" >&2; exit 2; }
+args=
+[ -f "$name.args" ] && args=$(cat "$name.args")
+
+# $args is split into words on purpose
+# shellcheck disable=SC2086
+PATH=$bindir:$PATH "$tool" $args "$name.in" < /dev/null \
+  > "$outbase.raw" 2> "$outbase.rawerr"
+echo $? > "$outbase.status"
+"$here/normalize" < "$outbase.raw" > "$outbase.out" || exit 2
+"$here/normalize" < "$outbase.rawerr" > "$outbase.err" || exit 2
+rm -f "$outbase.raw" "$outbase.rawerr"

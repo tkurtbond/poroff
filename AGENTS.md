@@ -24,9 +24,11 @@ translated from the C keeps that C's licence and its header (decision
 ## Status
 
 As of 2026-11-23: the research, PLAN.md, this file and README.md
-exist; no code yet. The reference is built on atla, and the BSD hosts
-have the packages testing needs (below). All six decisions are made
-(PLAN.md). Next: Phase 1.
+exist, and so do the build and the test harness (Phases 1.1 and 1.2).
+The Phase 1.3 spikes are done (PLAN.md, "Design"); no tool is ported
+yet. The reference is built on atla, and the BSD hosts have the
+packages testing needs (below). All six decisions are made (PLAN.md).
+Next: Phase 2.
 
 ## Sibling projects
 
@@ -72,22 +74,39 @@ then `make` and `make install` again. Remove the build directory after.
 
 ## Build
 
-Not written yet (Phase 1.1). It will follow podoc and pounix:
-`GNUmakefile`, `make`, `make test`, `make compare` (atla only),
-`make valgrind`, `make clean`, `make install`; `POC` from `PATH`; output
-under `build/`; `.NOTPARALLEL`; `POC_LIBRARY_PATH` unexported. The size
-model is `-OC` only (decision 5). `make install` puts the commands in
+`GNUmakefile`, on podoc's and pounix's model (its header comment
+documents it): `make` builds each tool, one per lowercase main module
+`src/<tool>.Mod`, into `build/bin` (poc finds the other modules from
+the imports); `make test`, `make compare` (atla only), `make case`,
+`make clean`, `make install`, `make uninstall`. `make valgrind` is still
+to come. `POC` from `PATH`; output under `build/`; `.NOTPARALLEL`;
+`POC_LIBRARY_PATH` unexported; the libraries from `POCLIBDIR`
+(`~/.local/lib/poc`). Tools are built with `-lto`, and with `-opt 2`
+on 32-bit x86, where poc's default is 0 (PLAN.md, Phase 1.3). The size
+model is `-OC` only (decision 5), so
+pounicode and pounix must be installed for OC, as `make install` in
+each does (their model is `-OC` too). `make install` puts the commands in
 `$(PREFIX)/bin`, `PREFIX` defaulting to `~/.local/poroff` (decision 4).
 
 ## Test
 
-Planned in PLAN.md, "Testing": case tests whose expected outputs the
-reference made (`tools/mkcase`), so `make test` runs anywhere without
-the reference, with `x font` paths and `%%CreationDate` normalized and
-nothing else; unit tests printing `ok   - `/`FAIL - `; `make compare`
-over the large corpus on atla. A difference from the reference is a
-bug until the user agrees it is deliberate, and then it is listed in
-`docs/user/differences.md` with its test.
+PLAN.md, "Testing", has the details. In short:
+
+- `make test` runs the unit tests (`test/<Name>Test.Mod`, printing
+  `ok   - `/`FAIL - `) and the case tests (`test/cases/<tool>/<name>.in`
+  with `.args`, `.out`, `.err`, `.status`) through `tools/runcases`.
+  It needs no reference and runs on every host.
+- `make case TOOL=tbl NAME=box` makes a case's expected files with the
+  reference (`tools/mkcase`), from a `.in` (and `.args`) already there.
+- `make compare` runs poroff and the reference over `test/corpus.txt`
+  (`tools/compare`), keeping outputs and diffs in `build/compare`.
+- Everything runs under `LC_ALL=C.UTF-8`, by bare command name, and
+  `tools/normalize` changes only font-directory paths and dpost's
+  dates, in standard output and standard error.
+
+A difference from the reference is a bug until the user agrees it is
+deliberate, and then it is listed in `docs/user/differences.md` with
+its test.
 
 ## The machines
 

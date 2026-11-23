@@ -1,0 +1,122 @@
+# GNUmakefile - poroff: the tools and their tests.
+#
+# A tool is the program built from src/<tool>.Mod, a module whose name is
+# the command's (troff, tbl, ...), all lower case; every other module in
+# src/ starts with a capital and a tool's prefix (Troff, Tbl, ..., Roff
+# for what they share: PLAN.md, decision 4). poc finds a tool's modules
+# from its imports. `make` builds every tool as build/bin/<tool>, under
+# -OC only (decision 5: 32-bit INTEGER, 64-bit LONGINT).
+#
+# `make test` builds each unit test, test/<Name>Test.Mod, runs it and
+# compares its output with test/<Name>Test.expected and its standard
+# error with test/<Name>Test.errors (empty if there is no such file);
+# then it runs each tool's case tests, test/cases/<tool>/ (tools/runcases).
+# None of it needs the reference.
+#
+# `make compare` (atla) runs poroff and the reference side by side over
+# the corpus (tools/compare). `make case TOOL=<tool> NAME=<name>` makes a
+# case's expected output with the reference (tools/mkcase). The
+# reference is heirloom-doctools built from source: $(REFERENCE) holds its
+# commands, $(REFLIB) its data.
+#
+# `make install` puts the tools in $(BINDIR), under $(PREFIX),
+# ~/.local/poroff by default (decision 4: the commands have upstream's
+# names, which groff and util-linux use too, so they live apart and are
+# chosen by PATH), or $(DESTDIR)$(PREFIX) for a package; `make uninstall`
+# removes them. `make clean` removes build/.
+#
+# The libraries poroff uses (pounicode, pounix) are found in $(POCLIBDIR),
+# ~/.local/lib/poc by default, where their own makefiles install them. It
+# does not follow PREFIX.
+
+POC ?= poc
+PREFIX ?= $(HOME)/.local/poroff
+POCLIBDIR ?= $(HOME)/.local/lib/poc
+BINDIR ?= $(PREFIX)/bin
+REFERENCE ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucb
+REFLIB ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/doctools
+BUILD := build
+# -trap-heap-exhausted: a NEW that finds no memory stops the tool with
+# "heap exhausted" (trap 11), not a NIL pointer met later.
+# -lto: tchar's accessors are small procedures in their own module, and
+# inlining them across modules saved about 20% of troff's inner loop
+# (PLAN.md, "What the spikes showed").
+# -opt 2 on 32-bit x86, where poc's default is 0: 2.3 times as fast there.
+POCFLAGS ?= -OC -trap-heap-exhausted -lto $(OPTFLAGS)
+MACHINE := $(shell uname -m)
+ifneq ($(filter i386 i486 i586 i686,$(MACHINE)),)
+OPTFLAGS ?= -opt 2
+endif
+
+# An installed library on POC_LIBRARY_PATH would be taken in place of the
+# one in $(POCLIBDIR).
+unexport POC_LIBRARY_PATH
+
+# Every case runs in this locale, the reference's too: troff writes the
+# locale's name into its output (x X LC_CTYPE), and C.UTF-8 is on every
+# host (checked 2026-11-23).
+export LC_ALL := C.UTF-8
+
+SRCS := $(wildcard src/*.Mod)
+TOOLS := $(patsubst src/%.Mod,%,$(wildcard src/[a-z]*.Mod))
+TESTS := $(patsubst test/%.Mod,%,$(wildcard test/*Test.Mod))
+
+.PHONY: all test compare case install uninstall clean FORCE
+.NOTPARALLEL:
+.SECONDEXPANSION:
+
+all: $(TOOLS:%=$(BUILD)/bin/%)
+
+# what poc -version says, rewritten only when it changes, so that what is
+# built depends on the compiler
+POC_STAMP := $(BUILD)/poc-version
+
+$(POC_STAMP): FORCE
+	@mkdir -p $(BUILD)
+	@$(POC) -version > $@.new
+	@if cmp -s $@.new $@; then rm -f $@.new; else mv $@.new $@; fi
+
+$(BUILD)/bin/%: src/%.Mod $(SRCS) $(POC_STAMP)
+	mkdir -p $(BUILD)/obj $(BUILD)/bin
+	$(POC) $(POCFLAGS) -library-path $(POCLIBDIR) -import-path src \
+	  -output-dir $(BUILD)/obj -o $@ $<
+
+test: $(TESTS:%=$(BUILD)/test/%.passed) $(TOOLS:%=$(BUILD)/cases/%.passed)
+
+$(BUILD)/test/%.passed: test/%.Mod test/%.expected $$(wildcard test/$$*.errors) \
+  $(SRCS) $(POC_STAMP)
+	mkdir -p $(BUILD)/test
+	$(POC) $(POCFLAGS) -library-path $(POCLIBDIR) -import-path src \
+	  -import-path test -output-dir $(BUILD)/test -o $(BUILD)/test/$* $<
+	cd $(BUILD)/test && ./$* > $*.out 2> $*.err
+	diff -u test/$*.expected $(BUILD)/test/$*.out
+	diff -u $(or $(wildcard test/$*.errors),/dev/null) $(BUILD)/test/$*.err
+	touch $@
+
+$(BUILD)/cases/%.passed: $(BUILD)/bin/% $$(wildcard test/cases/$$*/*) \
+  tools/runcases tools/normalize
+	tools/runcases $(BUILD)/bin $* $(BUILD)/cases/$*
+	touch $@
+
+compare: all
+	tools/compare $(REFERENCE) $(BUILD)/bin $(BUILD)/compare
+
+# make case TOOL=tbl NAME=spans: test/cases/tbl/spans.out and .err (and
+# .status, if not 0) from the reference, for test/cases/tbl/spans.in
+case:
+	@test -n "$(TOOL)" -a -n "$(NAME)" || \
+	  { echo "usage: make case TOOL=<tool> NAME=<name>" >&2; exit 2; }
+	tools/mkcase $(REFERENCE) $(TOOL) test/cases/$(TOOL)/$(NAME)
+
+install: all
+	install -d $(DESTDIR)$(BINDIR)
+	for t in $(TOOLS); do \
+	  install -m 755 $(BUILD)/bin/$$t $(DESTDIR)$(BINDIR)/$$t || exit 1; \
+	done
+
+uninstall:
+	for t in $(TOOLS); do rm -f $(DESTDIR)$(BINDIR)/$$t; done
+	-rmdir $(DESTDIR)$(BINDIR) $(DESTDIR)$(PREFIX)
+
+clean:
+	rm -rf $(BUILD)

@@ -8,8 +8,8 @@ hyphenation patterns unchanged, and writes what they write.
 
 The research behind this plan, and the reasons for its choices, are in
 [docs/developer/heirloom-doctools-port.md](docs/developer/heirloom-doctools-port.md)
-(called "the research" below). Its open questions are listed under
-"Decisions" until the user settles them.
+(called "the research" below). Its open questions, and the user's
+answers, are under "Decisions".
 
 Each phase ends with its tests passing on atla, under valgrind where
 the phase says so, and with a commit when the user asks for one. A
@@ -102,6 +102,54 @@ here.
   directory.
 - **Command lines are parsed by hand**, to each C tool's rules.
 
+### What the spikes showed (Phase 1.3, 2026-11-23, poc 0.15.0)
+
+The spikes were throwaway programs and are not kept; what they showed:
+
+- **`tchar` works as designed**, as a `HUGEINT` read and written through
+  `SYSTEM.VAL(SYSTEM.SET64, t)`: masks are `SET64` constants
+  (`{40..62}` for the size), fields come out by `SYSTEM.LSH(t, -n)`,
+  which shifts zeros in, and flags are tested by `IN`, so bit 63 needs no
+  special case. A `Tchars` module with tdef.h's accessors (`sbits`,
+  `fbits`, `sfbits`, `cbits`, the `set…bits`, `ismot`, `isvmot`,
+  `isnmot`, `iszbit`, `isadjmot`, `absmot`, `sabsmot`) gave output
+  identical to the C macros over 100,000 pseudo-random words, a quarter
+  with bit 63 forced, on atla (x86-64), yishana (NetBSD i386) and
+  rackhir (FreeBSD arm64). Two details of tdef.h the port must keep:
+  `cbits` takes 22 bits (so includes `MOT`, bit 21) while `setcbits`
+  clears only 21; and bits 28 to 31 carry several flags each
+  (`COPYBIT`, `ADJBIT` and `TRANBIT` are all bit 30; `AUTOLIG`,
+  `TAILBIT` and `SENTSP` all bit 29), told apart by context.
+- **Layering compiles.** Stub layers (abandon state, hooks, input,
+  requests, main) where the input layer calls requests only through a
+  procedure variable in the hooks module, set by the main module, build
+  and run. An import cycle is refused, but poc reports it as "unknown
+  imported module: CycA", not as a cycle: that message, for a module
+  that exists, means a layer imported upward.
+- **Abandoning works.** `.so` → macro → `.ex`, three levels of the input
+  loop active through the hook: each loop tests the abandon state after
+  every line and returns; nothing after `.ex` ran at any level, and the
+  main module then did the exit actions.
+- **Speed.** A loop shaped like troff's (getch from another module,
+  flag tests, a width lookup by font and code, appending to the line),
+  10^8 characters, same checksum as C (`cc -O2`) in every build. On
+  atla: C 0.43 s; poroff 0.67 s (1.55×) with `Tchars` in its own
+  module; 0.70 s calling getch through a hook procedure variable (+4%);
+  0.56 s with the accessors in the loop's own module, and 0.57 s with
+  `-lto` (1.3×). On yishana (i386), where poc's default is `-opt 0`: C
+  0.72 s, poroff 2.78 s at the default and 1.19 s with `-opt 2` (1.65×).
+  So: hooks are cheap enough to use freely; cross-module calls to tiny
+  accessors cost about 20%, which `-lto` recovers; and on 32-bit x86 the
+  build should pass `-opt 2` (to be checked for correctness there in
+  Phase 3.4, since poc chose 0 for that target).
+- **poc's limits are not near.** A generated module of 5,254 lines,
+  with 520 procedures, a `CASE` of 300 `INTEGER` labels and one of all
+  256 `CHAR` labels, compiled in 0.4 s (88 MB) and gave the expected
+  results.
+- **A C file beside a module is linked with it.** poc takes
+  `<Module>.c` in a module's directory as that module's C part, so no
+  C file in `src/` may share a module's name.
+
 ## Halt codes
 
 poroff is an application, so its codes start at 100, as in the other
@@ -112,16 +160,25 @@ are assigned.
 
 ## Testing
 
-- **Case tests.** Each `test/cases/<tool>/<name>.<ext>` input is run
-  through poroff's tool, with the arguments in `<name>.args` if there
-  is one. The output is compared with the committed expected output
-  beside it (`<name>.out`, and `<name>.err` for standard error, empty
-  if absent). Expected files are made by the reference
-  (`tools/mkcase`) and committed, so `make test` needs no reference
-  and runs on every host.
-- **Normalizing.** Before comparing: the font directory in ditroff's
-  `x font` lines becomes a fixed token, and dpost's `%%CreationDate`
-  line is removed. Nothing else is normalized.
+- **Case tests.** Each `test/cases/<tool>/<name>.in` is run through
+  poroff's tool in its own directory, as `<tool> [<name>.args] <name>.in`
+  with standard input from `/dev/null` (`tools/runcase`). Its
+  normalized standard output, standard error and exit status are
+  compared with the committed `<name>.out`, `<name>.err` (empty if
+  absent) and `<name>.status` (0 if absent). Expected files are made by
+  the reference with the same `tools/runcase` (`tools/mkcase`, or
+  `make case TOOL=<tool> NAME=<name>`) and committed, so `make test`
+  needs no reference and runs on every host.
+- **Locale and names.** Every test runs with `LC_ALL=C.UTF-8` (troff
+  writes the locale into its output, `x X LC_CTYPE`), which exists on
+  atla and all six BSD hosts (checked 2026-11-23). Both poroff and the
+  reference are run by bare name from `PATH`, so a diagnostic's program
+  name is the same.
+- **Normalizing** (`tools/normalize`), applied to standard output and
+  standard error alike: an absolute path's directories before
+  `/font/dev<name>` (ditroff's `x font` lines, troff's "Can't load
+  font") become `@LIB@`, and dpost's `%%CreationDate:` and pdfmark
+  `/CreationDate` dates become `@DATE@`. Nothing else is normalized.
 - **Unit tests** for modules with logic worth testing alone (`tchar`
   accessors, hyphenation, font parsing, number formats):
   `test/<Name>Test.Mod`, printing `ok   - ` and `FAIL - ` lines, as in
@@ -130,7 +187,11 @@ are assigned.
   and the reference side by side over a corpus too large to commit as
   expected files: upstream's `test/` and `doc/` documents, the man
   pages in the upstream tree, and podoc's ms output for the user's
-  documents.
+  documents. `test/corpus.txt` has a line `<tool> <dir> <command>` for
+  each run, `@SRC@` standing for a fresh copy of upstream's tree made
+  for each comparison (refer writes beside its input). The stages
+  before the last always run with the reference, so only `<tool>`
+  differs; lines for tools poroff hasn't got yet are skipped.
 - **`make valgrind`** runs the case tests under memcheck with the
   sibling projects' `poc-gc.supp`.
 - **The BSD hosts** run `gmake test` at the end of each phase from
@@ -138,19 +199,27 @@ are assigned.
 
 ## Phase 1: The repository, the harness and the spikes
 
-### Phase 1.1: Repository files and the build
+### Phase 1.1: Repository files and the build [done]
 
 - `README.md`, `AGENTS.md`, `PLAN.md`, the research (done 2026-11-23).
 - `LICENSE` and `LICENSE.d/` as decision 1 says; `.gitignore`
   (`build/`).
 - `GNUmakefile` on the sibling projects' model: `make` builds every
   tool in `build/`, `make test`, `make clean`, `POC` from `PATH`,
-  `.NOTPARALLEL`, `POC_LIBRARY_PATH` unexported. A tool is a list of
-  modules in import order.
+  `.NOTPARALLEL`, `POC_LIBRARY_PATH` unexported. A tool is its lowercase
+  main module `src/<tool>.Mod`; poc finds the rest from its imports.
 - Check that the libraries used (pounicode, pounix) are installed for
   the chosen size model, and record in AGENTS.md how to install them.
 
-### Phase 1.2: The reference and the comparison harness
+Verified 2026-11-23 on atla with poc 0.15.0: pounicode and pounix are
+installed for `-OC` in `~/.local/lib/poc/x86_64-redhat-linux-gnu/OC`.
+In a scratch copy, a toy tool, a toy shared module and a unit test
+built and passed under `-OC` (`SIZE(INTEGER) = 4`); a changed expected
+file made `make test` fail; `make install` and `make uninstall` to a
+scratch `PREFIX` left nothing behind. With no tools yet, `make`,
+`make test` and `make clean` succeed.
+
+### Phase 1.2: The reference and the comparison harness [done]
 
 - `REFERENCE` (default the atla build's `ucb/`) and `REFLIB` (its
   `ucblib/doctools`) in the makefile.
@@ -161,10 +230,41 @@ are assigned.
 - Prove the harness on a tool that already exists: run the reference
   against its own expected files.
 
-### Phase 1.3: Spikes for the risks
+Verified 2026-11-23 on atla: `tools/compare` with the reference on
+both sides: 49 of 49 corpus runs the same; with a fake build (a tbl that
+appends a line, a col that exits 3) every one of the 25 runs it covered
+differed and it exited 1. `tools/mkcase` made two tbl cases (one with
+`.args`, one with a diagnostic and `.err`); `tools/runcases` passed both
+with the reference and failed both, exiting 1, with the fake.
+
+Findings:
+
+- **Fonts for upstream's manuals.** `doc/troff` needs TeX Gyre Termes
+  (in `/usr/share/fonts/tex-gyre` on atla, found through `TROFFONTS`).
+  `doc/quickstart` and `doc/just` need Linux Libertine's OpenType fonts
+  (or Adobe Myriad and Garamond), and `doc/fonts` Garamond Premier Pro
+  or Libertine; each `.so`'s a `fonts.tmac` that upstream's makefile
+  generates (`.nr LinLibertine 1`), which the corpus line writes. All
+  three mount `LinLibertine_M`, which Fedora packages apart, in
+  `linux-libertine-mono-fonts`. With `linux-libertine-fonts` installed
+  (2026-11-23) and the mono package not yet, compare ran 57 of 57 the
+  same, the reference reporting "Can't load font …LinLibertine_M".
+- **tbl after "tbl quits"** (upstream, kept): on an illegal option tbl
+  prints the error and "tbl quits", then goes on and exits 0. poroff
+  reproduces this (Phase 4).
+- **CDDL version.** The 209 CDDL headers say "Version 1.0 only", while
+  upstream's top-level `LICENSE` is CDDL 1.1; poroff's `LICENSE` follows
+  the headers.
+
+### Phase 1.3: Spikes for the risks [done]
 
 Small throwaway programs, each answering one question from the
-research's risk table. Record the answers under "Design".
+research's risk table. Record the answers under "Design". Done
+2026-11-23: every question answered, in "What the spikes showed".
+From them the user decided (2026-11-23) to build with `-lto`, and with
+`-opt 2` on 32-bit x86 (the makefile tests `uname -m`). A toy tool
+built so passed `gmake test` on all six BSD hosts and on atla that day,
+`-opt 2` being used on yishana and cymoril only.
 
 - **Layering**: stub modules for troff's layers with a hooks module,
   each upward call going through a procedure variable. Does it compile

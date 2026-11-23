@@ -1,0 +1,19 @@
+#!/bin/sh
+# normalize < output > normalized
+#
+# What poroff's output and the reference's may differ in and still be
+# the same (PLAN.md, "Testing"), replaced by fixed tokens so that line
+# numbers stay as they were. Applied to standard output and standard
+# error alike:
+#
+# - where the fonts were installed: an absolute path's directories before
+#   ".../font/dev<name>", as in ditroff's "x font" lines and troff's
+#   "Can't load font" message, become @LIB@;
+# - dpost's dates, "%%CreationDate:" and the pdfmark's "/CreationDate".
+#
+# Nothing else.
+
+LC_ALL=C exec sed \
+  -e 's|/[^ ;:]*/font/dev|@LIB@/font/dev|g' \
+  -e 's|^%%CreationDate: .*|%%CreationDate: @DATE@|' \
+  -e 's|^\[ /CreationDate (D:[^)]*)|[ /CreationDate (D:@DATE@)|'

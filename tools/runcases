@@ -1,0 +1,50 @@
+#!/bin/sh
+# runcases BINDIR TOOL OUTDIR [CASEDIR]
+#
+# Runs TOOL's case tests: each CASEDIR/<name>.in (test/cases/TOOL by
+# default) is run with BINDIR's TOOL as tools/runcase does, and its
+# normalized standard output is compared with <name>.out, its standard
+# error with <name>.err (nothing if there is none), and its exit status
+# with <name>.status (0 if there is none). Results go in OUTDIR. Prints
+# an "ok   - " or "FAIL - " line for each, with the differences, and exits
+# 1 if any failed.
+
+if [ $# -lt 3 ]; then
+  echo "usage: runcases BINDIR TOOL OUTDIR [CASEDIR]" >&2
+  exit 2
+fi
+here=$(cd "$(dirname "$0")" && pwd) || exit 2
+bindir=$1
+tool=$2
+outdir=$3
+casedir=${4:-test/cases/$tool}
+mkdir -p "$outdir" || exit 2
+
+failed=0
+total=0
+for in in "$casedir"/*.in; do
+  [ -f "$in" ] || continue
+  name=$(basename "$in" .in)
+  case=$casedir/$name
+  out=$outdir/$name
+  total=$((total + 1))
+  "$here/runcase" "$bindir" "$tool" "$case" "$out" || exit 2
+  err=/dev/null
+  [ -f "$case.err" ] && err=$case.err
+  want=0
+  [ -f "$case.status" ] && want=$(cat "$case.status")
+  got=$(cat "$out.status")
+  {
+    diff -u "$case.out" "$out.out"
+    diff -u "$err" "$out.err"
+  } > "$out.diff"
+  if [ "$got" = "$want" ] && [ ! -s "$out.diff" ]; then
+    echo "ok   - $tool/$name"
+  else
+    echo "FAIL - $tool/$name (status $got, expected $want)"
+    cat "$out.diff"
+    failed=$((failed + 1))
+  fi
+done
+echo "$tool: $((total - failed)) of $total case tests passed"
+[ $failed -eq 0 ]
