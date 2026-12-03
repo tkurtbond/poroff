@@ -44,13 +44,13 @@ LIBDIR ?= $(PREFIX)/lib/poroff
 REFERENCE ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucb
 REFLIB ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/doctools
 BUILD := build
-# -trap-heap-exhausted: a NEW that finds no memory stops the tool with
-# "heap exhausted" (trap 11), not a NIL pointer met later.
+# A NEW that finds no memory stops the tool with "heap exhausted" (trap
+# 11): always, since poc 0.16.0, which removed -trap-heap-exhausted.
 # -lto: tchar's accessors are small procedures in their own module, and
 # inlining them across modules saved about 20% of troff's inner loop
 # (PLAN.md, "What the spikes showed").
 # -opt 2 on 32-bit x86, where poc's default is 0: 2.3 times as fast there.
-POCFLAGS ?= -OC -trap-heap-exhausted -lto $(OPTFLAGS)
+POCFLAGS ?= -OC -lto $(OPTFLAGS)
 MACHINE := $(shell uname -m)
 ifneq ($(filter i386 i486 i586 i686,$(MACHINE)),)
 OPTFLAGS ?= -opt 2
