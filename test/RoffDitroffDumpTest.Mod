@@ -13,7 +13,8 @@ MODULE RoffDitroffDumpTest;
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
-IMPORT Out, Strings, UnixErrors, RoffDiag, RoffInput, D := RoffDitroff;
+IMPORT Out, Strings, UnixErrors, RoffDiag, RoffInput, D := RoffDitroff,
+  S := RoffStrings;
 
 CONST
   Tests = "../../test/ditroff/";
@@ -76,6 +77,45 @@ BEGIN
   END
 END Draw;
 
+(* x as ditdump prints it *)
+PROCEDURE Control(c: D.Command);
+  VAR i: LONGINT;
+BEGIN
+  CASE c.sub OF
+  | "i": Out.String("init"); Out.Ln
+  | "T": Out.String("T "); Out.String(c.arg^); Out.Ln
+  | "t": Out.String("trailer"); Out.Ln
+  | "p", "s": Out.String("reset "); Out.Char(c.sub); Out.Ln
+  | "r": Line("res", c.n)
+  | "f":
+    Out.String("font "); Out.Int(c.n, 0); Out.Char(" "); Out.String(c.arg^);
+    Out.Char(" "); Out.String(c.file^); Out.Char(" "); Out.Int(c.flag, 0);
+    Out.Ln
+  | "H":
+    Out.String("charht "); Out.Int(c.n, 0); Out.Char(" ");
+    IF c.n = D.FractSize THEN Fixed(c.f) ELSE Out.String("0.000") END;
+    Out.Ln
+  | "S": Line("slant", c.n)
+  | "X":
+    IF S.Equal(c.arg^, "InlinePicture") THEN
+      (* as ditdump's inlinepic; dpost's picture is a byte on (PLAN.md,
+         Phase 6.1, chunk 3), so only bad ones are here *)
+      Out.String("picture "); Out.String(c.file^); Out.Char(" ");
+      Out.Int(c.ndata, 0);
+      FOR i := 0 TO c.ndata - 1 DO Out.Char(" "); Out.Int(ORD(c.data[i]), 0) END;
+      Out.Ln; RETURN
+    END;
+    Out.String("X "); Out.String(c.arg^); Out.Char("|");
+    i := 0;
+    WHILE c.text[i] # 0X DO
+      IF c.text[i] = 0AX THEN Out.String("\n") ELSE Out.Char(c.text[i]) END;
+      INC(i)
+    END;
+    Out.Ln
+  ELSE
+  END
+END Control;
+
 PROCEDURE Dump(name: ARRAY OF CHAR);
   VAR r: RoffInput.Reader; err: UnixErrors.Error; d: D.Reader;
     c: D.Command; path: ARRAY 256 OF CHAR; hpos, vpos: LONGINT;
@@ -114,6 +154,7 @@ BEGIN
     | "w": Out.String("wordspace"); Out.Ln
     | "n": Out.String("newline"); Out.Ln
     | "D": Draw(c, hpos, vpos)
+    | "x": Control(c)
     END
   END;
   RoffInput.Close(r)
@@ -122,5 +163,6 @@ END Dump;
 BEGIN
   RoffDiag.SetName("ditdump");
   Dump("text"); Dump("badchar"); Dump("tab"); Dump("high");
-  Dump("draw"); Dump("drawbad"); Dump("drawnl")
+  Dump("draw"); Dump("drawbad"); Dump("drawnl"); Dump("xcmds");
+  Dump("xpicbad")
 END RoffDitroffDumpTest.

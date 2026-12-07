@@ -24,7 +24,10 @@
  * built, on atla only, by tools/mkditdump, around conv, which
  * mkditdump takes unchanged from upstream's
  * troff/troff.d/dpost.d/dpost.c (but for "wordspace++", made a call
- * here so it can be seen) into conv.c, and sget, taken from misc.c.
+ * here so it can be seen) into conv.c, and devcntrl into devcntrl.c
+ * (but for a call to t_res after "x res" is read, and one to t_X before
+ * "x X" is acted on, and PS's and PSSetup's copying the text out, which
+ * t_X prints instead), and sget, taken from misc.c.
  * Everything conv calls to act on a command is replaced here by a
  * function that prints what it was given, in the form
  * test/RoffDitroffDumpTest.Mod prints RoffDitroff's commands, so the
@@ -135,16 +138,106 @@ drawspline(FILE *fp, int flag)
 	putchar('\n');
 }
 
-/* The device controls: chunk 3; for now, skipped to the line's end */
-static void
-devcntrl(FILE *fp)
-{
-	int c;
+/* What devcntrl calls */
+#define	FALSE	0
+#define	TRUE	1
+static char	devname[20] = "";
+static char	*realdev = "post";
+static struct { int afmfonts; } dev;
+static int	res;
+static int	tracked;
+static int	linkborderstyle, ulinkborderstyle;
+static int	trimat, bleedat, cropat;
 
-	while ((c = getc(fp)) != '\n' && c != EOF)
-		;
+static void
+n_strcpy(char *d, const char *s, size_t n)
+{
+	snprintf(d, n, "%s", s);
 }
 
+static void t_init(void) { printf("init\n"); }
+static void getdevmap(void) { printf("T %s\n", devname); }
+static void t_trailer(void) { printf("trailer\n"); }
+static void t_reset(int c) { printf("reset %c\n", c); }
+static void t_res(void) { printf("res %d\n", res); }
+static char *mapdevfont(char *s) { return s; }
+static void
+loadfont(int n, char *s, char *file, int x, int flag)
+{
+	(void)x;
+	printf("font %d %s %s %d\n", n, s, file, flag);
+}
+static void
+t_charht(int n, float f)
+{
+	printf("charht %d %.3f\n", n, f);
+}
+static void t_slant(int n) { printf("slant %d\n", n); }
+
+/*
+ * x X's name and text, the text's newlines as \n; InlinePicture's are
+ * left to inlinepic, which may find them wrong
+ */
+static void
+t_X(char *name, char *buf)
+{
+	if (strcmp(name, "InlinePicture") == 0)
+		return;
+	printf("X %s|", name);
+	for (; *buf; buf++)
+		if (*buf == '\n')
+			printf("\\n");
+		else
+			putchar(*buf);
+	putchar('\n');
+}
+
+/*
+ * pictures.c's inlinepic, without the file it copies the picture to:
+ * it prints the file, the size, and each byte it copies, as a number.
+ */
+static void
+inlinepic(FILE *fp, char *buf)
+{
+	char name[4096];
+	long total, i;
+
+	if (sscanf(buf, "%s %ld", name, &total) != 2)
+		error(FATAL, "in-line picture error");
+	printf("picture %s %ld", name, total);
+	getc(fp);
+	for (i = 0; i < total; i++)
+		printf(" %d", getc(fp));
+	putchar('\n');
+	ungetc('\n', fp);
+}
+
+static void picture(char *b) { (void)b; }
+static void t_supply(char *b) { (void)b; }
+static void t_papersize(char *b) { (void)b; }
+static void t_cutat(const char *s, int *p, char *b) { (void)s; (void)p; (void)b; }
+static void t_track(char *b) { (void)b; }
+static void t_pdfmark(char *b) { (void)b; }
+static void t_locale(char *b) { (void)b; }
+static void t_anchor(char *b) { (void)b; }
+static void t_link(char *b) { (void)b; }
+static void t_linkcolor(char *b) { (void)b; }
+static void t_linkborder(char *b) { (void)b; }
+static int t_linkborderstyle(char *b) { (void)b; return 0; }
+static void t_ulink(char *b) { (void)b; }
+static void t_ulinkcolor(char *b) { (void)b; }
+static void t_ulinkborder(char *b) { (void)b; }
+static void sethorscale(char *b) { (void)b; }
+static void beginpath(char *b, int f) { (void)b; (void)f; }
+static void drawpath(char *b, int f) { (void)b; (void)f; }
+static void newbaseline(char *b) { (void)b; }
+static void drawtext(char *b) { (void)b; }
+static void settext(char *b) { (void)b; }
+static void newcolor(char *b) { (void)b; }
+static void setcolor(void) { }
+static void xymove(int x, int y) { (void)x; (void)y; }
+
+#include "devcntrl.c"
 #include "conv.c"
 
 int

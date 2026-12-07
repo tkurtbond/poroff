@@ -1689,8 +1689,36 @@ what it is given. `test/RoffDitroffDumpTest` compares with it on
   `fgets` stops at 4095 bytes and dpost reads the rest as commands.
   The oracle's `drawspline` is a stub that reads as upstream's does.
   `make test` passes on atla, and valgrind is clean on both tests.
-- Chunk 3: the `x` commands, `x X` with its `+` lines, and inline
-  pictures (`inlinepic`, pictures.c).
+- Chunk 3 [done], 2026-12-07: the `x` commands, as devcntrl reads
+  them: `sub` is the first letter of `x`'s word, which is all dpost
+  looks at, so `x foo` is `x font`. `x font`'s rest of the line gives
+  `file` and `flag` as its `sscanf("%s %d")` does; `x T`'s name is cut
+  to 19 bytes (`devname[20]`). `x X` gives the name (to a blank or a
+  `:`, which is dropped) and the text, with each following line that
+  begins with `+`, less the `+`; the text is read whole, where `fgets`
+  stops at 4095 bytes and dpost reads the rest as commands, as for
+  `DF`. Under choice 1, `x res`, `x font`, `x Height` and `x Slant`
+  with no number are Errors, where dpost uses whatever was left in
+  its variable (for `x font`, an uninitialised local). Where `x X` or
+  `x font` ends the input, dpost parses a buffer `fgets` never
+  filled; poroff gives "" (decision 11). The oracle is upstream's
+  devcntrl, extracted by `tools/mkditdump`, with calls to print `x res`
+  and `x X` added and PS's copying out taken away.
+  Upstream bug found: dpost can't read an inline picture (picpack's
+  `x X InlinePicture file size`). inlinepic drops one byte before
+  copying size bytes, which was right when the line was read without
+  its newline, but devcntrl now reads the line with `fgets`. So the
+  picture loses its first byte and takes the first byte after it, and
+  what follows is misread: the reference's `picpack | troff | dpost`
+  stops with "font 0 not loaded" (checked 2026-12-07, and through
+  ditdump). poroff gives the size bytes after the line, and an Error
+  ("error copying in-line picture file") if the input ends first, where
+  dpost copies EOF as byte 255. The user agreed to both on 2026-12-07
+  (choices 1b, 2b). Choice 3b, the same day: `x`'s word and the names
+  after `x T`, `x font n` and `x X` must be on `x`'s line, as grops
+  reads them, or there is an Error, "missing argument", left before the
+  newline; dpost reads the next line's first word.
+  `make test` passes on atla, and valgrind is clean on both tests.
 - Chunk 4: the corpus's ditroff from the reference troff; the BSD
   hosts.
 

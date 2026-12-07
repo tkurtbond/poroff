@@ -74,6 +74,22 @@ MODULE RoffDitroff;
              isn't a number
        Dt w n         the line's thickness (dpost moves right by w)
        DF ..., Df ... colors, ignored: the rest of the line, in name
+     x...  device control: op "x", name its word, sub the word's first
+           letter, which is all dpost looks at (devcntrl):
+       x init, x trailer, x pause, x stop   sub i, t, p, s
+       x T name       the device: arg, kept to 19 bytes, as devname
+       x res n ...    the resolution: n; the rest of the line is skipped
+       x font n name [file [flag]]  mount a font: n, arg, file, flag (0
+             if it isn't there)
+       x Height n, x Slant n  n; x H FractSize f, f
+       x X name[:] text, with lines after it that begin with "+": arg the
+             name, text the rest of the line, its newline with it, and
+             of each "+" line, less the "+"
+       x X InlinePicture file size, then size bytes: the picture, in
+             data[0 .. ndata-1], and file its name
+     Any other x is skipped, as dpost skips it. x's word, and the names
+     after x T, x font and x X, must be on x's line, as grops has them,
+     or there is an Error (PLAN.md, Phase 6.1, chunk 3, choice 3).
    Blanks, newlines and 0 bytes between commands are skipped. *)
 
 IMPORT RoffInput, Scan := RoffScan, S := RoffStrings;
@@ -89,9 +105,14 @@ CONST
   NoDigit* = 4;  (* "digit expected": nnc with one digit *)
   NoChar* = 5;  (* "character expected": nnc, c or D at the end *)
   BadDraw* = 6;  (* "unknown drawing function %c" *)
+  BadPicture* = 7;  (* "in-line picture error": no file and size *)
+  ShortPicture* = 8;  (* "error copying in-line picture file": the input
+    ends in the picture *)
+  MissingArg* = 9;  (* "missing argument": an x name not on x's line *)
 
   FractSize* = -23;  (* s FractSize f: the size is f, fractional *)
   NameSize = 4096;  (* conv's str[], sget's bound for C and f *)
+  DevSize = 20;  (* devcntrl's devname[], sget's bound for x T *)
 
 TYPE
   Numbers* = POINTER TO ARRAY OF INTEGER;
@@ -108,6 +129,13 @@ TYPE
     v-: Numbers;  (* D's numbers, v[0 .. nv-1]; a list's in x, y pairs *)
     nv-: LONGINT;
     mark-: CHAR;  (* Dl's third argument, 0X if there is none *)
+    sub-: CHAR;  (* x's letter, the first of its word in name, or 0X *)
+    arg-: S.String;  (* x T's device, x font's name, x X's name *)
+    text-: S.String;  (* x X's text *)
+    file-: S.String;  (* x font's file, InlinePicture's file *)
+    flag-: INTEGER;  (* x font's flag *)
+    data-: S.String;  (* InlinePicture's bytes, data[0 .. ndata-1] *)
+    ndata-: LONGINT;
     error-: INTEGER;  (* an Error's kind *)
     msg-: S.String  (* an Error's message, as dpost words it *)
   END;
@@ -218,13 +246,161 @@ BEGIN
   END
 END Draw;
 
+(* s, in a string twice as long, of which s[0 .. n-1] are kept *)
+PROCEDURE Grow(s: S.String; n: LONGINT): S.String;
+  VAR t: S.String; i: LONGINT;
+BEGIN
+  NEW(t, 2 * LEN(s^));
+  FOR i := 0 TO n - 1 DO t[i] := s[i] END;
+  RETURN t
+END Grow;
+
+(* sscanf's %s in t from i: blanks, then the bytes to the next blank or
+   the end; "" if there are none. i is left after them. *)
+PROCEDURE ScanWord(t: S.String; VAR i: LONGINT): S.String;
+  VAR start: LONGINT;
+BEGIN
+  WHILE S.IsSpace(t[i]) DO INC(i) END;
+  start := i;
+  WHILE (t[i] # 0X) & ~S.IsSpace(t[i]) DO INC(i) END;
+  RETURN S.Sub(t^, start, i - start)
+END ScanWord;
+
+(* sscanf's %ld in t from i, in v, kept to MAX(LONGINT) and MIN(LONGINT)
+   as strtol keeps it; FALSE if there are no digits *)
+PROCEDURE ScanLong(t: S.String; VAR i: LONGINT; VAR v: LONGINT): BOOLEAN;
+  VAR neg: BOOLEAN; d: LONGINT;
+BEGIN
+  WHILE S.IsSpace(t[i]) DO INC(i) END;
+  neg := t[i] = "-";
+  IF (t[i] = "-") OR (t[i] = "+") THEN INC(i) END;
+  IF (t[i] < "0") OR (t[i] > "9") THEN RETURN FALSE END;
+  v := 0;
+  WHILE (t[i] >= "0") & (t[i] <= "9") DO
+    d := ORD(t[i]) - ORD("0");
+    (* v is kept negative, so MIN(LONGINT) fits *)
+    IF v < (MIN(LONGINT) + d) DIV 10 THEN v := MIN(LONGINT) ELSE v := v * 10 - d END;
+    INC(i)
+  END;
+  IF ~neg THEN
+    IF v = MIN(LONGINT) THEN v := MAX(LONGINT) ELSE v := -v END
+  END;
+  RETURN TRUE
+END ScanLong;
+
+(* InlinePicture's file and size, from c.text, then the picture: size
+   bytes, from the byte after the x line's newline. dpost reads and drops
+   that byte first, which it once had to, when it read the line without
+   its newline (PLAN.md, Phase 6.1, chunk 3), and so reads one byte past
+   each picture; poroff doesn't. Where the input ends in a picture, dpost
+   copies EOF as byte 255 to the size; poroff gives an Error. *)
+PROCEDURE Picture(d: Reader; VAR c: Command);
+  VAR i, size, k: LONGINT; b: INTEGER;
+BEGIN
+  i := 0; c.file := ScanWord(c.text, i);
+  IF (c.file[0] = 0X) OR ~ScanLong(c.text, i, size) THEN
+    Fail(c, BadPicture, "in-line picture error"); RETURN
+  END;
+  IF size < 0 THEN size := 0 END;
+  c.ndata := 0; NEW(c.data, 64);
+  WHILE c.ndata < size DO
+    b := Scan.Get(d.s);
+    IF b = Scan.Eof THEN
+      Fail(c, ShortPicture, "error copying in-line picture file"); RETURN
+    END;
+    IF c.ndata + 1 >= LEN(c.data^) THEN
+      c.data := Grow(c.data, c.ndata)
+    END;
+    c.data[c.ndata] := CHR(b); INC(c.ndata)
+  END;
+  c.data[c.ndata] := 0X
+END Picture;
+
+(* Whether a name follows on x's line: blanks other than a newline are
+   skipped, and a newline or the end gives an Error, left unread, as in
+   grops; dpost reads the next line's first word (PLAN.md, Phase 6.1,
+   chunk 3, choice 3) *)
+PROCEDURE OnLine(d: Reader; VAR c: Command): BOOLEAN;
+  VAR b: INTEGER;
+BEGIN
+  REPEAT b := Scan.Get(d.s) UNTIL ~Scan.IsSpace(b) OR (b = 0AH);
+  Scan.Unget(d.s, b);
+  IF (b = 0AH) OR (b = Scan.Eof) THEN
+    Fail(c, MissingArg, "missing argument"); RETURN FALSE
+  END;
+  RETURN TRUE
+END OnLine;
+
+(* x X: the name, up to a blank or ":", which is dropped, then the rest
+   of the line, and each line after it that begins with "+", less the
+   "+". dpost reads a line in pieces of 4096 bytes, and the second piece
+   on as commands; poroff reads it whole, as grops does. *)
+PROCEDURE Special(d: Reader; VAR c: Command);
+  VAR b: INTEGER; name, more: S.String; n, len: LONGINT; got: BOOLEAN;
+BEGIN
+  IF ~OnLine(d, c) THEN RETURN END;
+  b := Scan.Get(d.s);
+  NEW(name, 64); n := 0; name[0] := 0X;
+  WHILE (b # Scan.Eof) & ~Scan.IsSpace(b) & (b # ORD(":")) DO
+    IF n + 1 < NameSize THEN
+      IF n + 1 >= LEN(name^) THEN name := Grow(name, n) END;
+      name[n] := CHR(b); INC(n); name[n] := 0X
+    END;
+    b := Scan.Get(d.s)
+  END;
+  IF b # ORD(":") THEN Scan.Unget(d.s, b) END;
+  c.arg := name;
+  got := Scan.Line(d.s, c.text, len);  (* "" at the end, where dpost
+    reads a buffer it never filled: "x X :" *)
+  LOOP
+    b := Scan.Get(d.s);
+    IF b # ORD("+") THEN Scan.Unget(d.s, b); EXIT END;
+    got := Scan.Line(d.s, more, n);
+    c.text := S.Concat(c.text^, more^)
+  END;
+  IF S.Equal(c.arg^, "InlinePicture") THEN Picture(d, c) END
+END Special;
+
+(* What follows x *)
+PROCEDURE Control(d: Reader; VAR c: Command);
+  VAR len, i: LONGINT; got: BOOLEAN;
+BEGIN
+  IF ~OnLine(d, c) THEN RETURN END;
+  Scan.Word(d.s, NameSize, c.name); c.sub := c.name[0];
+  CASE c.sub OF
+  | "T": IF OnLine(d, c) THEN Scan.Word(d.s, DevSize, c.arg) END
+  | "r", "S": Int(d, c)
+  | "f":
+    Int(d, c);
+    IF (c.op = "x") & OnLine(d, c) THEN
+      Scan.Word(d.s, NameSize, c.arg);
+      (* the rest of the line, which dpost reads with fgets, where the C
+         reads a buffer it never filled at the end *)
+      got := Scan.Line(d.s, c.text, len);
+      (* sscanf's "%s %d": no number leaves the flag 0 *)
+      i := 0; c.file := ScanWord(c.text, i); c.flag := S.Strtol(c.text^, i);
+      c.text := NIL;
+      RETURN
+    END
+  | "H":
+    Int(d, c);
+    IF (c.op = "x") & (c.n = FractSize) & ~Scan.Real(d.s, c.f) THEN
+      Fail(c, NoReal, "real argument expected")
+    END
+  | "X": Special(d, c); RETURN
+  ELSE
+  END;
+  IF c.op = "x" THEN Scan.SkipLine(d.s) END
+END Control;
+
 (* The next command in c; End at the end, and at every call after it *)
 PROCEDURE Next*(d: Reader; VAR c: Command);
   VAR b, b2: INTEGER;
 BEGIN
   c.move := FALSE; c.ch := 0X; c.n := 0; c.f := 0; c.name := NIL;
   c.error := 0; c.msg := NIL; c.fn := 0X; c.v := NIL; c.nv := 0;
-  c.mark := 0X;
+  c.mark := 0X; c.sub := 0X; c.arg := NIL; c.text := NIL; c.file := NIL;
+  c.flag := 0; c.data := NIL; c.ndata := 0;
   LOOP
     REPEAT b := Scan.Get(d.s)
     UNTIL (b # 0AH) & (b # ORD(" ")) & (b # 0);
@@ -265,9 +441,7 @@ BEGIN
   | "w":
   | "n": Scan.SkipLine(d.s)
   | "D": Draw(d, c)
-  (* to come: x, device control (Phase 6.1, chunk 3). Until then it is
-     skipped to the end of its line. *)
-  | "x": Scan.SkipLine(d.s)
+  | "x": Control(d, c)
   ELSE BadByte(c, b)
   END
 END Next;

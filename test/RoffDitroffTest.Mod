@@ -64,6 +64,13 @@ BEGIN
   RETURN (n = i + 2) & (c[i].op = D.End) & (c[i + 1].op = D.End)
 END Ends;
 
+(* Whether c[i] is x X name, with the text text *)
+PROCEDURE Special(i: INTEGER; name, text: ARRAY OF CHAR): BOOLEAN;
+BEGIN
+  RETURN (i < n) & (c[i].op = "x") & (c[i].sub = "X")
+    & S.Equal(c[i].arg^, name) & S.Equal(c[i].text^, text)
+END Special;
+
 PROCEDURE Run;
   VAR nl: S.String;
 BEGIN
@@ -136,6 +143,52 @@ BEGIN
   Report((c[0].op = "D") & (c[0].fn = "F") & S.Equal(c[0].name^, nl^)
     & Is(1, "H", 5) & Ends(2),
     "DF's line is read, its newline with it");
+  Read("xpic");
+  Report((c[0].op = "x") & (c[0].sub = "X")
+    & S.Equal(c[0].arg^, "InlinePicture") & S.Equal(c[0].file^, "pic.ps")
+    & (c[0].ndata = 11) & (c[0].data[0] = "%") & (c[0].data[4] = 0AX)
+    & (c[0].data[5] = "l") & (c[0].data[10] = 0AX)
+    & Is(1, "V", 0) & Is(2, "p", 1) & Ends(3),
+    "an inline picture's bytes begin after its line (dpost drops one)");
+  Read("xpicshort");
+  Report(Fails(0, D.ShortPicture, 1, "error copying in-line picture file")
+    & Ends(1),
+    "an inline picture cut short by the end");
+  Read("xresnone");
+  Report(Fails(0, D.NoInt, 1, "integer argument expected") & Is(1, "H", 5)
+    & Ends(2),
+    "x res with no number");
+  Read("xfnone");
+  Report(Fails(0, D.NoInt, 1, "integer argument expected") & Is(1, "H", 5)
+    & Ends(2),
+    "x font with no number");
+  Read("xhnoreal");
+  Report(Fails(0, D.NoReal, 1, "real argument expected") & Ends(1),
+    "x Height -23 with no size after it");
+  Read("xXeof");
+  Report(Special(0, "PS", " foo") & Ends(1),
+    "x X's last line with no newline");
+  Read("xXbare");
+  Report(Special(0, "", "") & Ends(1),
+    "x X : at the end, where dpost reads a buffer it never filled");
+  Read("xnames");
+  Report(Fails(0, D.MissingArg, 1, "missing argument") & Is(1, "H", 1)
+    & Fails(2, D.MissingArg, 3, "missing argument") & Is(3, "H", 2)
+    & Fails(4, D.MissingArg, 5, "missing argument") & Is(5, "H", 3)
+    & Fails(6, D.MissingArg, 7, "missing argument") & Is(7, "H", 4)
+    & Ends(8),
+    "x, x T, x font n and x X with no name on their line, as in grops");
+  Read("xfeof");
+  Report((c[0].op = "x") & (c[0].sub = "f") & (c[0].n = 1)
+    & S.Equal(c[0].arg^, "R") & S.Equal(c[0].file^, "") & (c[0].flag = 0)
+    & Ends(1),
+    "x font at the end, where dpost reads a buffer it never filled");
+  Read("xlong");
+  Report((c[0].op = "x") & (c[0].sub = "T")
+    & S.Equal(c[0].arg^, "averyveryverylongde")
+    & (c[1].op = "x") & S.Equal(c[1].arg^, "PS")
+    & (S.Length(c[1].text^) = 5002) & Is(2, "h", 5) & Ends(3),
+    "x T's name is cut to 19 bytes; x X's line is read whole");
   IF failures # 0 THEN Out.Int(failures, 0); Out.String(" failed"); Out.Ln END
 END Run;
 

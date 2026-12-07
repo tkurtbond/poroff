@@ -17,3 +17,13 @@ ok   - D at the end
 ok   - Dl with one number
 ok   - Dt's line is counted once (dpost says line 3)
 ok   - DF's line is read, its newline with it
+ok   - an inline picture's bytes begin after its line (dpost drops one)
+ok   - an inline picture cut short by the end
+ok   - x res with no number
+ok   - x font with no number
+ok   - x Height -23 with no size after it
+ok   - x X's last line with no newline
+ok   - x X : at the end, where dpost reads a buffer it never filled
+ok   - x, x T, x font n and x X with no name on their line, as in grops
+ok   - x font at the end, where dpost reads a buffer it never filled
+ok   - x T's name is cut to 19 bytes; x X's line is read whole

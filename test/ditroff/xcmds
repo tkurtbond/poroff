@@ -1,0 +1,24 @@
+x T post
+x res 720 1 1
+x init
+x font 1 R
+x font 2 I /some/file 3
+x font 3 B file
+x font 4 BI file x
+x Height 12
+x Height -23 10.5
+x Slant -10
+V0
+p1
+x X PS: 1 2 moveto
+x X LC_CTYPE en_US.UTF-8
+x X PSSetup a
++b
++ c
+H5
+x X Sync
+x X	 Tab	x
+x zap bar
+x pause
+x trailer
+x stop

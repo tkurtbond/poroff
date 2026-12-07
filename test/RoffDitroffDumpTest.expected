@@ -97,3 +97,31 @@ status 1
 file drawnl
 page 1
 status 1
+file xcmds
+T post
+res 720
+init
+font 1 R  0
+font 2 I /some/file 3
+font 3 B file 0
+font 4 BI file 0
+charht 12 0.000
+charht -23 10.500
+slant -10
+vgoto 0
+page 1
+X PS| 1 2 moveto\n
+X LC_CTYPE| en_US.UTF-8\n
+X PSSetup| a\nb\n c\n
+hgoto 5
+X Sync|\n
+X Tab|	x\n
+reset p
+trailer
+reset s
+page -1
+status 0
+file xpicbad
+hgoto 1
+hgoto 2
+status 1
