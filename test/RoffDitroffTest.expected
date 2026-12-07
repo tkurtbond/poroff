@@ -1,0 +1,12 @@
+ok   - H with no number: an Error on H's line, not the next
+ok   - a sign with no digits is no number
+ok   - s-23 with no size after it
+ok   - nnc with one digit
+ok   - nnc with no character
+ok   - c with no character
+ok   - a number read across a newline counts it (dpost says line 2)
+ok   - c's newline counts as a line (dpost says line 1)
+ok   - C's name is cut to 4095 bytes, as sget cuts it, and the rest read
+ok   - the commands after an Error are read
+ok   - an e with no exponent is given back, with its sign
+ok   - an exponent is read

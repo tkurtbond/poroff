@@ -1,0 +1,49 @@
+#!/bin/sh
+# mkditdump SRC: makes test/RoffDitroffDumpTest.expected and .errors
+# with tools/ditdump, the C oracle for RoffDitroff, built from
+# upstream's source in SRC (on atla,
+# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools): conv is taken
+# from dpost.c and sget from misc.c, as they are, but for conv's
+# "wordspace++", made a call to t_wordspace so it can be printed. It
+# runs ditdump on each of test/ditroff's files that the test reads, in
+# the same order, from build/test as the test runs; "file NAME" begins
+# each, and "status N" after it gives ditdump's exit status. Run it from
+# the top of the tree; check what it wrote before committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE). ditdump.c is CDDL.
+
+if [ $# -ne 1 ]; then
+  echo "usage: mkditdump SRC" >&2
+  exit 2
+fi
+src=$1
+top=$(pwd)
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkditdump.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+d=$src/troff/troff.d/dpost.d
+sed -n '/^conv($/,/^}   \/\* End of conv \*\//p' "$d/dpost.c" |
+  sed 's/wordspace++;/t_wordspace();/' > "$tmp/conv.c"
+grep -q t_wordspace "$tmp/conv.c" || { echo "mkditdump: no conv" >&2; exit 2; }
+sed -i '1s/^/void\n/' "$tmp/conv.c"
+sed -n '/^sget(/,/^}/p' "$d/misc.c" > "$tmp/sget.c"
+sed -i '1s/^/static int\n/' "$tmp/sget.c"
+cc -O2 -w -I"$tmp" -I"$d" -o "$tmp/ditdump" tools/ditdump.c \
+  "$d/asciitype.c" || exit 2
+mkdir -p build/test
+cd build/test || exit 2
+
+# the files, as test/RoffDitroffDumpTest.Mod reads them
+files="text badchar tab high"
+{
+  for f in $files; do
+    echo "file $f"
+    "$tmp/ditdump" ../../test/ditroff/$f
+    echo "status $?"
+  done
+} > "$top/test/RoffDitroffDumpTest.expected" 2> "$tmp/errors"
+if [ -s "$tmp/errors" ]; then
+  cp "$tmp/errors" "$top/test/RoffDitroffDumpTest.errors"
+else
+  rm -f "$top/test/RoffDitroffDumpTest.errors"
+fi

@@ -1,0 +1,56 @@
+file text
+page 1
+setsize 10 0.000
+setfont 1
+hgoto 720
+vgoto 1000
+put1 72
+hmot 50
+put1 101
+hmot 39
+put1 108
+hmot 26
+put1 108
+wordspace
+hmot 55
+put1 111
+newline
+put1s em
+oput 65
+vmot -120
+hgoto 720
+setfont 2
+setsize -23 10.500
+setsize -23 12.250
+page 2
+put1s bu
+hmot 12
+hmot 7
+vgoto 0
+setfont 0
+setfont 3
+oput 1215752191
+put1 32
+put1 10
+hmot 0
+put1 97
+hmot 12
+put1 32
+hmot 13
+put1 98
+put1s fi
+put1s fl
+wordspace
+page -1
+status 0
+file badchar
+page 1
+hgoto 10
+status 1
+file tab
+page 1
+status 1
+file high
+page 1
+vgoto 12
+status 1

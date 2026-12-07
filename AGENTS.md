@@ -236,3 +236,4 @@ by hand. Put their directory first on `PATH`.
 | 102 | RoffArgs | `Get` of an argument that isn't there |
 | 103 | RoffInput | a `Read` or `Close` of a closed `Reader` |
 | 104 | RoffUnimap | `Add` or `AddUni` of a code outside 0..FFFF |
+| 105 | RoffScan | `Unget` with no room left |

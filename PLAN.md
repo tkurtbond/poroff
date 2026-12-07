@@ -1637,6 +1637,53 @@ ported and tested before poroff's troff exists.
   postprocessors): commands, `x` device controls, drawing commands,
   with the reference's tolerance for spacing.
 
+The user's choices (2026-12-07), from what dpost.c's `conv` and
+`devcntrl` do and what grops (groff 1.25.0) does:
+
+1. **A number that isn't there** (`H` alone, `s-23` with no size):
+   dpost's `fscanf` leaves its variable as an earlier command left it,
+   and acts on that. grops says "error: missing argument" and stops,
+   "fatal error: integer argument expected", status 3. Choice: **c**,
+   stop with an error, as grops does. poroff's messages are dpost's
+   form, "dpost: integer argument expected (line N)"; the reader gives
+   "real argument expected" for `s-23`'s size, "digit expected" for
+   `nnc` with one digit, and "character expected" for `nnc` or `c` at
+   the end, where dpost calls `put1(EOF)`.
+2. **Line numbers in messages**: dpost's `lineno` counts commands that
+   end lines, so it misses newlines read inside a number (`H\n10`) or
+   as `c`'s character, and counts `Dt`'s line twice. grops counts real
+   lines. Choice: **b**, real lines; the line given is the one the
+   command begins on. Cases that show the difference are marked
+   `.differs` and listed in `docs/user/differences.md`.
+3. **`Dl dx dy`'s third argument**: dpost reads `"%d %d %c"`, whose
+   blank skips the newline, so it eats the next command's first letter
+   when troff writes no third argument (heirloom's troff writes `Dl dx
+   dy .`; others write two numbers). Choice: **b**, a third argument
+   only on the same line.
+
+The reader, `src/RoffDitroff.Mod` (CDDL, as dpost.c), gives a command
+at a time, and bad input as an `Error` command in its place, so dpost
+can act on all before it, as the C has, and go on after it with `-I`.
+`src/RoffScan.Mod` reads as `getc`, `ungetc`, `fscanf`'s `%d` and
+`%f`, `fgets` and `sget` do, and counts lines. Words keep `sget`'s
+bound (4095 bytes for `C` and `f`). The oracle is `tools/ditdump.c`,
+built by `tools/mkditdump` around `conv` and `sget` taken unchanged
+from upstream (but for `wordspace++`), with each action printing
+what it is given. `test/RoffDitroffDumpTest` compares with it on
+`test/ditroff`'s files where poroff and the C agree;
+`test/RoffDitroffTest` checks the choices above by hand.
+
+- Chunk 1 [done], 2026-12-07: `RoffScan`; the text, motion and state
+  commands (`nnc`, `c`, `C`, `N`, `s`, `f`, `H`, `h`, `V`, `v`, `p`,
+  `w`, `n`, `#`) and unknown bytes. `make test` passes on atla (poc
+  0.17.0), and valgrind is clean on both new tests. Until chunks 2
+  and 3, `D` and `x` are skipped to the end of their line.
+- Chunk 2: the `D` commands, with `drawspline`'s reading (draw.c).
+- Chunk 3: the `x` commands, `x X` with its `+` lines, and inline
+  pictures (`inlinepic`, pictures.c).
+- Chunk 4: the corpus's ditroff from the reference troff; the BSD
+  hosts.
+
 ### Phase 6.2: Writing PostScript
 
 - Prologues, the DSC comments, pages, fonts and their encodings,
