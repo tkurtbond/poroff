@@ -1156,12 +1156,12 @@ both.
   resolution, sizes, font positions, character tables, ligatures,
   kerning pairs.
 
-Begun 2026-12-07. `RoffDev`, from `makedev.c` (`readdesc`,
-`readfont`, `getlig` and the `mfile` readers) and `dev.h`, CDDL. It
-reads into records, where the C packs a byte block for troff's
-`ptinit` and dpost to cast. A font file whose `name` ends in `.afm`
-(every one of devps's) is left to the AFM reader (5.2), as `ptinit`
-leaves it to `loadafm`.
+Done 2026-12-07 (poc 0.17.0, atla and the six BSD hosts).
+`RoffDev`, from `makedev.c` (`readdesc`, `readfont`, `getlig` and the
+`mfile` readers) and `dev.h`, CDDL. It reads into records, where the C
+packs a byte block for troff's `ptinit` and dpost to cast. A font file
+whose `name` ends in `.afm` (every one of devps's) is left to the AFM
+reader (5.2), as `ptinit` leaves it to `loadafm`.
 
 Tested against the C itself. `tools/devdump.c` (CDDL) includes
 upstream's `makedev.c` whole and prints what `readdesc` and `readfont`

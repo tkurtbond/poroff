@@ -23,7 +23,7 @@ translated from the C keeps that C's licence and its header (decision
 
 ## Status
 
-As of 2026-11-23: the research, PLAN.md, this file and README.md
+As of 2026-12-07: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
 the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
@@ -32,7 +32,10 @@ and checknr are ported, and their tests pass on all six BSD hosts
 `src/Tbl*.Mod`), is done: it matches the reference on its cases and
 corpus on atla, apart from the differences the user agreed to
 (PLAN.md, Phase 4.3), and its tests pass on the six BSD hosts.
-Phase 5, the fonts, is next and not begun.
+Of Phase 5, the fonts, 5.1 is done (2026-12-07): `src/RoffDev.Mod`
+reads `DESC` and the text font files, matching upstream's `makedev.c`
+through `tools/devdump.c` apart from the differences the user agreed
+to, and its tests pass on the six BSD hosts. 5.2, AFM, is next.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
