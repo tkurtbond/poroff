@@ -1,0 +1,43 @@
+#!/bin/sh
+# mkdevdump SRC: makes test/RoffDevDumpTest.expected and .errors with
+# tools/devdump, the C oracle for RoffDev, built from upstream's source
+# in SRC (on atla, /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools)
+# and run as RoffDevDumpTest runs, in build/test, on what it reads, in
+# the same order. Run it from the top of the tree, after `make test` has
+# made build/lib/poroff; check what it wrote before committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE). devdump.c is CDDL.
+
+if [ $# -ne 1 ]; then
+  echo "usage: mkdevdump SRC" >&2
+  exit 2
+fi
+src=$1
+top=$(pwd)
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkdevdump.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+cc -O2 -w -I"$src/include" -I"$src/troff/troff.d" -o "$tmp/devdump" \
+  tools/devdump.c || exit 2
+[ -d build/lib/poroff ] || { echo "mkdevdump: no build/lib/poroff" >&2; exit 2; }
+mkdir -p build/test
+cd build/test || exit 2
+
+d=../lib/poroff/doctools/font
+t=../../test/dev
+{
+  "$tmp/devdump" $d/devpost/DESC 1 10
+  "$tmp/devdump" $d/devps/DESC 1
+  "$tmp/devdump" $d/devpslow/DESC
+  "$tmp/devdump" $d/devpsmed/DESC
+  "$tmp/devdump" $d/devhtml/DESC 1
+  "$tmp/devdump" $t/devt/DESC 1 2 3
+  "$tmp/devdump" -f $t/devt/DESC $t/devt/R $t/devt/S
+  "$tmp/devdump" $t/devm/DESC
+  "$tmp/devdump" $t/none/DESC
+} > "$top/test/RoffDevDumpTest.expected" 2> "$tmp/errors" || exit 2
+if [ -s "$tmp/errors" ]; then
+  cp "$tmp/errors" "$top/test/RoffDevDumpTest.errors"
+else
+  rm -f "$top/test/RoffDevDumpTest.errors"
+fi

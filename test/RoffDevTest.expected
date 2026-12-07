@@ -1,0 +1,19 @@
+ok   - devt, with 7 messages
+ok   - BIG: nwfont 302, not 302 & 0377
+ok   - BIG: 300 characters, widths and codes over 255, whole
+ok   - BIG: x at 301, code 0x1234
+ok   - BIG: c1 ... c300 not in charset, and too big: 301 messages
+ok   - BIG: long names, whole
+ok   - devl: 70 fonts, each LongFontName
+ok   - EOF1: blank lines end the charset, with no message
+ok   - EOF2: a line cut short, kern and code 0
+ok   - HIGH: names of 351X and 01X kept in the tables, not in fitab
+ok   - EOF1, read after R, has no internal name
+ok   - an AFM font needs no charset
+ok   - no name, or no charset: not read, not reported without warn
+ok   - no name: reported with warn
+ok   - no charset: reported with warn
+ok   - a missing font, not reported without warn
+ok   - a missing DESC, reported
+ok   - a directory is a font that can't be read
+ok   - and that is reported with warn

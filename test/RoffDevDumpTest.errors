@@ -1,0 +1,29 @@
+devdump: Unknown command 14 in ../../test/dev/devt/DESC
+devdump: Unknown command bogus in ../../test/dev/devt/DESC
+devdump: Unknown command 7 in ../../test/dev/devt/DESC
+devdump: Unknown command x10 in ../../test/dev/devt/DESC
+devdump: illegal ligature fj
+
+devdump: font ../../test/dev/devt/R: zz not in charset
+
+devdump: font ../../test/dev/devt/R too big
+
+devdump: Unknown command 14 in ../../test/dev/devt/DESC
+devdump: Unknown command bogus in ../../test/dev/devt/DESC
+devdump: Unknown command 7 in ../../test/dev/devt/DESC
+devdump: Unknown command x10 in ../../test/dev/devt/DESC
+devdump: illegal ligature fj
+
+devdump: font ../../test/dev/devt/R: zz not in charset
+
+devdump: font ../../test/dev/devt/R too big
+
+devdump: illegal ligature fj
+
+devdump: font ../../test/dev/devt/R: zz not in charset
+
+devdump: font ../../test/dev/devt/R too big
+
+devdump: Unknown command  in ../../test/dev/devm/DESC
+devdump: Can't load font ../../test/dev/devm/Q
+devdump: can't open tables for ../../test/dev/none/DESC

@@ -1156,6 +1156,85 @@ both.
   resolution, sizes, font positions, character tables, ligatures,
   kerning pairs.
 
+Begun 2026-12-07. `RoffDev`, from `makedev.c` (`readdesc`,
+`readfont`, `getlig` and the `mfile` readers) and `dev.h`, CDDL. It
+reads into records, where the C packs a byte block for troff's
+`ptinit` and dpost to cast. A font file whose `name` ends in `.afm`
+(every one of devps's) is left to the AFM reader (5.2), as `ptinit`
+leaves it to `loadafm`.
+
+Tested against the C itself. `tools/devdump.c` (CDDL) includes
+upstream's `makedev.c` whole and prints what `readdesc` and `readfont`
+build. `RoffDevDumpTest` prints RoffDev's tables in the same form,
+naming itself `devdump` in its messages. Values are printed `& 0377`
+and names whole, so the two agree wherever #1 and #2 below don't
+apply. `tools/mkdevdump SRC` builds devdump from upstream's source (on
+atla only) and writes `test/RoffDevDumpTest.expected` and `.errors`.
+It runs over devpost, devps, devpslow, devpsmed and devhtml as
+installed (`build/lib/poroff`), and over small devices in `test/dev`
+that try each command, the messages, and broken files.
+`RoffDevTest` checks what devdump can't show: the agreed differences,
+the memory-bug fixes and the reports.
+
+Memory bugs fixed (decision 11). These are writes past a fixed array:
+more than 60 `fonts` in `DESC` (`fname[NFONT]`), more than 100
+`sizes`, more than 512 charset names (`chtab[NCH]`) or 2560 bytes of
+them, and a font of 255 characters or more (`width`, `kern`, `code`).
+A one-byte character name outside ASCII indexed `fitab` below its
+start; it is passed over. These are reads past the buffer or of stale
+data:
+- `skipline` read past the buffer's end when a file ended in a word
+  with no newline. It now stops at the end.
+- A character line cut short by the end of the file took its missing
+  kern and code from an earlier line. They are now 0.
+- White space after a font's charset made an empty last word. The C
+  took that as a character with no name, with "not in charset" and
+  stale values. It now ends the charset.
+
+Also not as the C, and invisible against the reference:
+- A directory named as a font can't be read on any host. On Linux
+  (atla) the C's `read` fails, but on NetBSD it reads the directory's
+  bytes, so RoffDev checks for a directory first
+  (`RoffInput.IsDirectory`).
+- Each `ReadDesc` forgets the fonts read before. The C's static `Font`
+  starts empty in each process, and troff reads one `DESC`.
+
+Verified 2026-12-07, poc 0.17.0: `RoffDevDumpTest`'s output and
+messages are devdump's, byte for byte (1254 lines and 29 messages),
+and `RoffDevTest`'s 19 checks pass on atla. `make test` passes on
+atla and on all six BSD hosts.
+
+The odd behaviours, settled by the user (2026-12-07):
+
+1. **Values over 255** (#1b). The C keeps each width, kern and code in
+   a `char`, read back with `& 0377`, so 300 is 44. No shipped font
+   has one (the largest is devpost's `S`, `LH` at 210). poroff keeps
+   the whole value, as GNU troff does (`groff_font(5)`: an `int`).
+2. **Names of 9 bytes** (#2b). `DESC`'s font names, a font's `name`
+   and its `internalname` are cut to 9 bytes, so a font named
+   `NewCenturyBold` is looked for as `NewCentur`. poroff takes them
+   whole, as GNU troff does.
+3. **A blank line after three warnings** (#3a). "font %s: %s not in
+   charset", "font %s too big" and "illegal ligature %s" end in `\n`,
+   and `errprint` adds another. Kept, so standard error is the
+   reference's.
+
+4. **A font with no `name`, `internalname` or charset** (#4, option
+   2 of 3). The C's `Font` is static and never cleared, so such a font
+   keeps the name, internal name or `nwfont` of the font read before
+   it. That shows in troff's `x font` line and in the PostScript font
+   dpost picks. GNU troff refuses a font with no `name` ("font
+   description 'name' directive missing") or no charset, and leaves
+   the internal name empty. poroff does the same: "font PATH: name
+   missing" or "font PATH: charset missing", the font isn't read, and
+   so neither is its `DESC`. A font whose name holds `.afm` needs no
+   charset, since `ptinit` (`t10.c`) takes its metrics from the AFM
+   file: devps's fonts are only `name R.afm`. No shipped font shows
+   the difference. Every devpost font has all three lines, and no
+   devhtml font has an `internalname`, so those have none either way.
+
+Items 1, 2 and 4 go in `docs/user/differences.md` with their tests.
+
 ### Phase 5.2: AFM
 
 - `afm.c`: Adobe Font Metrics, the format devps uses for every

@@ -1,0 +1,47 @@
+#!/bin/sh
+# installdata DATA DEST: copy poroff's data (DATA, the repository's
+# data/) into DEST (build/lib/poroff, or $(LIBDIR) for `make install`),
+# and make the links upstream's install makes (PLAN.md, decision 7),
+# so that DEST is laid out as upstream's LIBDIR:
+#
+# - devpost's G, HM, HK and HL are H, and GI is HI;
+# - devpslow and devpsmed have only their own DESC: every other file is
+#   devps's.
+#
+# Upstream makes these links in troff/troff.d/font/Makefile.mk. They are
+# made here rather than kept in the repository, so that data/ holds
+# only plain files.
+#
+# Part of poroff's build: BSD 3-Clause (LICENSE).
+
+set -e
+case $# in
+2) ;;
+*) echo "usage: installdata DATA DEST" >&2; exit 2 ;;
+esac
+data=$1
+dest=$2
+
+mkdir -p "$dest"
+# tar keeps modes and copies directories whole on every host
+(cd "$data" && tar -cf - .) | (cd "$dest" && tar -xf -)
+
+font=$dest/doctools/font
+if [ -d "$font/devpost" ]; then
+  for f in G HM HK HL; do
+    rm -f "$font/devpost/$f"
+    ln -s H "$font/devpost/$f"
+  done
+  rm -f "$font/devpost/GI"
+  ln -s HI "$font/devpost/GI"
+fi
+for d in devpslow devpsmed; do
+  [ -d "$font/$d" ] && [ -d "$font/devps" ] || continue
+  for f in "$font"/devps/*; do
+    f=${f##*/}
+    [ "$f" = DESC ] && continue
+    rm -f "$font/$d/$f"
+    ln -s "../devps/$f" "$font/$d/$f"
+  done
+done
+exit 0

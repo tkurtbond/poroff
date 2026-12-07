@@ -1,0 +1,15 @@
+# roman: too big for biggestfont, with a bad ligature and a name
+# not in the charset
+name R
+internalname 1
+ligatures fi ff fj 0
+spacewidth 25
+charset
+a	50	0	97
+b	50	2	0x62
+c	44	0	0143
+hy	33	0	45
+-	"
+bu	60	1	0267
+zz	10	0	1
+---	20	0	2

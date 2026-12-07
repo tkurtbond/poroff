@@ -1,0 +1,15 @@
+# devt: a small device for RoffDevTest
+res 720
+hor 1
+vert 1
+unitwidth 10
+biggestfont 6
+sizes 6 8 10
+12 0 14
+paperwidth 6120
+fonts 3 R S X
+bogus 7
+encoding 0x10
+lc_ctype
+charset
+hy em bu ff fi

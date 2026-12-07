@@ -126,6 +126,17 @@ BEGIN
   RETURN len > 0
 END ReadLine;
 
+(* Whether r is a directory. Some systems read a directory's bytes
+   (NetBSD), others fail (Linux, EISDIR); a caller that must treat a
+   directory the same everywhere asks this first. Halts (103) for a
+   Reader that is closed. *)
+PROCEDURE IsDirectory*(r: Reader): BOOLEAN;
+  VAR kind: INTEGER; err: UnixErrors.Error;
+BEGIN
+  ASSERT(r.open, Closed);
+  RETURN UnixFiles.KindOf(r.fd, kind, err) & (kind = UnixFiles.directory)
+END IsDirectory;
+
 (* Closes r; standard input stays open, as the C tools leave it *)
 PROCEDURE Close*(r: Reader);
 BEGIN

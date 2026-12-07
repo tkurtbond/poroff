@@ -1,0 +1,3 @@
+# no charset: not loaded, as GNU troff does (#4)
+name NOCHARSET
+spacewidth 30

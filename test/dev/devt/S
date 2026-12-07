@@ -1,0 +1,7 @@
+# special: in the dump, so it has its own internalname
+name S
+internalname 2
+special
+charset
+em	100	0	208
+ff	"

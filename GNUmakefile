@@ -32,6 +32,10 @@
 # names $(LIBDIR), $(PREFIX)/lib/poroff, and `make install` installs tools
 # built with it, in $(BUILD)/install.
 #
+# The data is kept in data/, laid out as it is installed, but for the
+# links upstream's install makes, which tools/installdata makes when it
+# copies data/ into $(BUILD)/lib/poroff and $(DESTDIR)$(LIBDIR).
+#
 # The libraries poroff uses (pounicode, pounix, Ropes) are found in
 # $(POCLIBDIR), ~/.local/lib/poc by default, where their own makefiles
 # install them. It does not follow PREFIX.
@@ -69,11 +73,20 @@ SRCS := $(wildcard src/*.Mod)
 TOOLS := $(patsubst src/%.Mod,%,$(wildcard src/[a-z]*.Mod))
 TESTS := $(patsubst test/%.Mod,%,$(wildcard test/*Test.Mod))
 
+# the build tree's data directory, made afresh when data/ changes
+DATA := $(shell find data -type f)
+DATA_STAMP := $(BUILD)/lib/poroff.stamp
+
 .PHONY: all test compare case install uninstall clean FORCE
 .NOTPARALLEL:
 .SECONDEXPANSION:
 
-all: $(TOOLS:%=$(BUILD)/bin/%)
+all: $(TOOLS:%=$(BUILD)/bin/%) $(DATA_STAMP)
+
+$(DATA_STAMP): $(DATA) tools/installdata
+	rm -rf $(BUILD)/lib/poroff
+	tools/installdata data $(BUILD)/lib/poroff
+	touch $@
 
 # RoffConfig for the build tree and for the installation, each rewritten
 # only when what it says changes, so a tool is rebuilt only then
@@ -113,7 +126,7 @@ $(BUILD)/install/bin/%: src/%.Mod $(SRCS) $(INSTALL_CONFIG) $(POC_STAMP)
 test: $(TESTS:%=$(BUILD)/test/%.passed) $(TOOLS:%=$(BUILD)/cases/%.passed)
 
 $(BUILD)/test/%.passed: test/%.Mod test/%.expected $$(wildcard test/$$*.errors) \
-  $(SRCS) $(CONFIG) $(POC_STAMP)
+  $(SRCS) $(CONFIG) $(POC_STAMP) $(DATA_STAMP) $$(shell find test/dev -type f)
 	mkdir -p $(BUILD)/test
 	$(POC) $(POCFLAGS) -library-path $(POCLIBDIR) -import-path src \
 	  -import-path $(BUILD)/gen -import-path test -output-dir $(BUILD)/test \
@@ -127,7 +140,7 @@ $(BUILD)/test/%.passed: test/%.Mod test/%.expected $$(wildcard test/$$*.errors) 
 $(BUILD)/test/RoffArgsTest.passed: export ROFFARGS_TEST := $(shell printf '%0300d' 7)
 
 $(BUILD)/cases/%.passed: $(BUILD)/bin/% $$(wildcard test/cases/$$*/*) \
-  tools/runcases tools/normalize
+  tools/runcases tools/normalize $(DATA_STAMP)
 	tools/runcases $(BUILD)/bin $* $(BUILD)/cases/$*
 	touch $@
 
@@ -146,10 +159,13 @@ install: $(TOOLS:%=$(BUILD)/install/bin/%)
 	for t in $(TOOLS); do \
 	  install -m 755 $(BUILD)/install/bin/$$t $(DESTDIR)$(BINDIR)/$$t || exit 1; \
 	done
+	rm -rf $(DESTDIR)$(LIBDIR)
+	tools/installdata data $(DESTDIR)$(LIBDIR)
 
 uninstall:
 	for t in $(TOOLS); do rm -f $(DESTDIR)$(BINDIR)/$$t; done
-	-rmdir $(DESTDIR)$(BINDIR) $(DESTDIR)$(PREFIX)
+	rm -rf $(DESTDIR)$(LIBDIR)
+	-rmdir $(DESTDIR)$(BINDIR) $(DESTDIR)$(PREFIX)/lib $(DESTDIR)$(PREFIX)
 
 clean:
 	rm -rf $(BUILD)

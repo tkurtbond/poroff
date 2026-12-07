@@ -438,3 +438,48 @@ is the same each time, the tests make it in the reference's output
 (`tools/reffix`) rather than mark cases.
 Test: `tbl/span-even`, `tbl/box-center`, `tbl/stdin`, and the
 `dbox-expand` cases.
+
+## Device descriptions and font files (troff, dpost)
+
+These differences are in RoffDev, which reads `DESC` and the text font
+files for troff and dpost. Until those tools are ported they are
+tested by its unit test, `test/RoffDevTest.Mod`, rather than by cases.
+
+### Widths, kerns and codes over 255 (PLAN.md, Phase 5.1, #1)
+
+heirloom keeps each character's width, kern and code in a byte, so 300
+is read as 44. It also keeps a font's count of table entries in a
+byte, so a font of 255 characters or more writes past its tables.
+poroff keeps each value whole, and a font may have any number of
+characters, as in GNU troff. No font that comes with heirloom has a
+value over 255.
+
+Test: `RoffDevTest`, "BIG".
+
+### Names longer than 9 bytes (PLAN.md, Phase 5.1, #2)
+
+heirloom keeps only the first 9 bytes of a font's `name`, of its
+`internalname`, and of each name on `DESC`'s `fonts` line. So a font
+called `NewCenturyBold` is looked for as `NewCentur`. poroff takes
+each name whole, as GNU troff does.
+
+Tests: `RoffDevTest`, "BIG: long names" and "devl".
+
+### A font with no `name`, `internalname` or charset (PLAN.md, Phase 5.1, #4)
+
+heirloom never clears what it read from the font before. So a font
+file with no `name` line, no `internalname` or no charset keeps the
+name, internal name or table size of the font read before it. That
+shows in troff's `x font` line and in the PostScript font dpost
+chooses. poroff does what GNU troff does:
+- A font with no `name` is reported ("font PATH: name missing") and
+  not loaded.
+- So is one with no charset ("font PATH: charset missing"), unless
+  its name contains `.afm`, which means its metrics are in an AFM
+  file, as devps's are.
+- A font with no `internalname` has an empty one.
+
+No font that comes with heirloom shows this difference.
+
+Tests: `RoffDevTest`, "no name", "no charset", "an AFM font needs no
+charset", and "EOF1, read after R".
