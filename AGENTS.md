@@ -44,7 +44,12 @@ and its tests pass on the six BSD hosts. 5.3, OpenType, is done
 fonts through pofonts' `OpenType`, matching upstream's `otf.c`
 through `tools/mkotfdump` on every font on atla apart from the
 differences the user agreed to, and its tests pass on the six BSD
-hosts. Its test fonts are made by `tools/mkotftests`.
+hosts. Its test fonts are made by `tools/mkotftests`. 5.4 is done
+(2026-12-07): `src/RoffUnimap.Mod`, glyph names and Unicode codes,
+and `src/RoffFontMap.Mod`, a device's `FONTMAP`, match upstream's
+`unimap.c` and `fontmap.c` through `tools/mapdump.c`
+(`tools/mkmapdump`) apart from the difference the user agreed to, and
+their tests pass on the six BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -230,3 +235,4 @@ by hand. Put their directory first on `PATH`.
 | 101 | RoffDiag | `End` with no message open, or `Exit` with one unfinished |
 | 102 | RoffArgs | `Get` of an argument that isn't there |
 | 103 | RoffInput | a `Read` or `Close` of a closed `Reader` |
+| 104 | RoffUnimap | `Add` or `AddUni` of a code outside 0..FFFF |

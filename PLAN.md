@@ -1570,10 +1570,61 @@ and `N name; B ...` loses it, as in the C.
      two glyphs of one name kern as the same troff characters, in the
      C as here; chunk 6 adds no other way to share a name.
 
-### Phase 5.4: Glyph names and Unicode
+### Phase 5.4: Glyph names and Unicode [done]
 
 - `unimap.c` and `fontmap.c`: glyph names to code points and back,
   and the font name map.
+- Choices made at the start (2026-12-07). groff has neither file (it
+  takes Unicode from its own glyph-name rules, and has no font name
+  map), so each was the C's way against what looks right:
+  1. #1a: the table is compiled into `RoffUnimap`, as heirloom's is,
+     made from `unimap.c` by `tools/mkunimap` and checked entry by
+     entry by the oracle; not a data file read at run time (#1b).
+  2. #2a: a map's words are read in pairs, as the C reads them, so a
+     line may hold several pairs and a line of three words is a
+     syntax error; not one pair per line (#2b).
+  3. #3b: a carriage return is a blank, so a map with CR LF line ends
+     reads as one with LF ones; the C keeps the CR in a name (#3a).
+     Listed in `docs/user/differences.md`.
+  4. #4a: a name mapped twice is fatal, as in the C; not the first
+     (#4b) or the last (#4c) kept quietly.
+- What was made (2026-12-07):
+  - `src/RoffUnimap.Mod` (CDDL, as `unimap.c`): the 845-entry table,
+    each code's names (uninit, in the module's body), `Add` and
+    `AddUni` (unadd), and `Code`, tr2un's search of the table, first
+    entry first, through an index by name. Four names have two codes
+    (mu, Delta, Omega, fraction): `Code` gives the first, as tr2un
+    does. A name added for a code outside 0..FFFF halts (104): the C
+    writes past its arrays, but its one caller adds only codes in
+    range.
+  - `src/RoffFontMap.Mod` (BSD 2-Clause, as `fontmap.c`): `Read`
+    (rdftmap, getword) and `Get` (mapft), in a hash table where the
+    C has its AVL tree (`stuff/bst`). A fatal error gives the C's
+    message, bst's "bst_add: Key does already exist" before a
+    duplicate's, and `Read` gives FALSE: troff and dpost are to exit
+    with status 1, as the C does. A directory is "Can't read font map
+    file X: Is a directory" on every system. The C's fstat failure
+    can't happen: the file is read without its size.
+  - `data/doctools/font/devps/FONTMAP` and `devpost/FONTMAP`,
+    upstream's; `tools/installdata` links devpslow's and devpsmed's to
+    devps's, as upstream's install does.
+  - The oracle, `tools/mapdump.c` (CDDL), built by `tools/mkmapdump`
+    with upstream's `unimap.c`, `fontmap.c` and `bst.c`: every code's
+    names, the table and `Code` for each name and some others, names
+    added later; and 16 maps (devps's, devpost's, 13 in
+    `test/fontmap`, a directory) with each one's result for 15 names.
+    `RoffUnimapDumpTest` and `RoffFontMapDumpTest` match it byte for
+    byte on atla (2026-12-07); `RoffFontMapTest` checks #3b. All
+    three are clean under valgrind on atla, and `gmake test` passes
+    on the six BSD hosts (2026-12-07).
+- Upstream bug found and fixed (decision 11): getword writes a 0 one
+  byte past its copy of the file (fontmap.c:142, shown by valgrind on
+  atla, 2026-12-07) when the file ends in a name with no newline;
+  poroff doesn't.
+- Not yet: troff's and dpost's use of the two modules comes with them
+  (Phases 6 and 7): `Read` before DESC, `Get` when a font is loaded,
+  the names tried for a code with no character, `AddUni` for
+  `\[uniXXXX]`.
 
 ## Phase 6: dpost
 

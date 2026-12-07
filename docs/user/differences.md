@@ -742,3 +742,27 @@ Tests: `RoffOtfDumpTest`, `layliganeg.ttf`, `laygsub.ttf` and
 `laygpos.ttf`, and `layindex.ttf` for the indexes; `RoffOtfTest`,
 "past the end of" GSUB and GPOS for `laygsubcut.ttf` and
 `laygposcut.ttf`.
+
+## Font maps (troff, dpost)
+
+### A font map with CR LF line ends (PLAN.md, Phase 5.4, #3b)
+
+A device's `FONTMAP` names the font file to load for a font name.
+heirloom treats a carriage return as part of a name, so in a map saved
+with CR LF line ends, each line's last name ends in CR: the font it
+names fails to load, by a file name ending in CR, and a blank before
+the CR makes the CR a name with no pair, a syntax error. poroff treats
+a carriage return as a blank, as space and tab are, so such a map
+reads as one with LF line ends.
+
+Test: `RoffFontMapTest`, `test/fontmap/crlf`.
+
+### A font map that ends in a name (decision 11)
+
+When a font map ends in a name with no newline after it, heirloom
+writes a byte one past its copy of the file, and then puts back the
+byte that was there. poroff writes nothing past its copy. The map
+read is the same.
+
+Test: `RoffFontMapDumpTest`, `test/fontmap/ok`, `endname` and
+`endblank`, under valgrind.

@@ -1,0 +1,4 @@
+ok   - a map with CR LF line ends is read
+ok   - a pair's last name has no CR
+ok   - nor one with a blank before the CR
+ok   - and an unmapped name maps to nothing

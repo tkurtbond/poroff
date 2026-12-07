@@ -1,0 +1,10 @@
+mapdump: Syntax error in font map file ../../test/fontmap/odd
+mapdump: Syntax error in font map file ../../test/fontmap/lone
+mapdump: Unexpected end of font map file ../../test/fontmap/endname
+mapdump: Unexpected end of font map file ../../test/fontmap/endblank
+mapdump: Syntax error in font map file ../../test/fontmap/valhash
+mapdump: Syntax error in font map file ../../test/fontmap/keyhash
+bst_add: Key does already exist
+mapdump: Error while adding font mapping A -> E
+mapdump: Can't open font map file ../../test/fontmap/ok/FONTMAP: Not a directory
+mapdump: Can't read font map file ../../test/fontmap: Is a directory

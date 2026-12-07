@@ -1,0 +1,48 @@
+#!/bin/sh
+# mkmapdump SRC: makes test/RoffUnimapDumpTest.expected, and
+# test/RoffFontMapDumpTest.expected and .errors, with tools/mapdump, the
+# C oracle for RoffUnimap and RoffFontMap, built from upstream's source
+# in SRC (on atla, /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools)
+# and run as the tests run, in build/test, on what they read, in the same
+# order. After each map, "status N" gives mapdump's exit status, which
+# the test gives as Read's result. Run it from the top of the tree, after
+# `make test` has made build/lib/poroff; check what it wrote before
+# committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE). mapdump.c is CDDL.
+
+if [ $# -ne 1 ]; then
+  echo "usage: mkmapdump SRC" >&2
+  exit 2
+fi
+src=$1
+top=$(pwd)
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkmapdump.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+t=$src/troff/troff.d
+cc -O2 -w -I"$t" -I"$src/stuff/bst" -o "$tmp/mapdump" tools/mapdump.c \
+  "$t/unimap.c" "$t/fontmap.c" "$src/stuff/bst/bst.c" || exit 2
+[ -d build/lib/poroff ] || { echo "mkmapdump: no build/lib/poroff" >&2; exit 2; }
+mkdir -p build/test
+cd build/test || exit 2
+
+"$tmp/mapdump" -u > "$top/test/RoffUnimapDumpTest.expected" || exit 2
+
+d=../lib/poroff/doctools/font
+f=../../test/fontmap
+# the names each map is asked for: as test/RoffFontMapDumpTest.Mod's
+names="TR HR A B C D CR CW Z R ABI ZCMI PR nosuch"
+{
+  for m in $d/devps/FONTMAP $d/devpost/FONTMAP $f/ok $f/empty $f/comments \
+      $f/odd $f/lone $f/endname $f/endblank $f/valhash $f/keyhash $f/dup \
+      $f/nul $f/none $f/ok/FONTMAP $f; do
+    "$tmp/mapdump" -m $m $names ""
+    echo "status $?"
+  done
+} > "$top/test/RoffFontMapDumpTest.expected" 2> "$tmp/errors"
+if [ -s "$tmp/errors" ]; then
+  cp "$tmp/errors" "$top/test/RoffFontMapDumpTest.errors"
+else
+  rm -f "$top/test/RoffFontMapDumpTest.errors"
+fi

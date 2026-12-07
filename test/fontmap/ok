@@ -1,0 +1,9 @@
+# A map for RoffFontMap's tests
+	
+TR R   HR H	# two pairs, then a comment
+A B
+B C
+  CW	CR#a comment glued on
+
+# and a last pair with no newline after it
+Z W
