@@ -1326,7 +1326,7 @@ RoffAfm passes over it, but counts the entry in `fitab` as `nchtab`
 does. An `N name;B ...` field (no blank after the `;`) keeps the box,
 and `N name; B ...` loses it, as in the C.
 
-### Phase 5.3: OpenType, TrueType and CFF
+### Phase 5.3: OpenType, TrueType and CFF [done]
 
 - `otf.c`: the tables heirloom reads (`cmap`, `hmtx`, `kern`, `GPOS`
   pair kerning, `CFF `, `post`, `name`, `OS/2`), with errors returned
@@ -1471,6 +1471,12 @@ and `N name; B ...` loses it, as in the C.
      `RoffOtfTest` checks the reads past the end of the file and a
      feature tag with a space on `test/otf/hand/lay*.ttf`. `make test`
      passes on atla (2026-12-07, poc 0.17.0).
+  7. The BSD hosts: `gmake test` passes on all six (2026-12-07, poc
+     0.17.0, pofonts 9bc2a0b), `RoffOtfTest` and `RoffOtfDumpTest`
+     among them, and both run clean under valgrind on atla. Nothing
+     else was left: the comparison of every font on atla with the
+     oracle (A1) stands in for the `.tm` tests planned above, which
+     wait for troff, and `otfcff` and `otft42` are dpost's (Phase 6).
 - Choices made at chunk 6 (2026-12-07):
   - #2a: a Script table whose DefaultLangSys offset is 0 (none, in the
     specification) is read as the C reads it: the Script table itself
