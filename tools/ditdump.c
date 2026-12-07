@@ -107,7 +107,6 @@ setsize(int n, float f)
 
 static void setfont(int n) { printf("setfont %d\n", n); }
 
-/* The drawing functions: chunk 2 */
 static void drawline(int dx, int dy) { printf("Dl %d %d\n", dx, dy); }
 static void drawcirc(int d, int c) { printf("D%c %d\n", c, d); }
 static void
@@ -120,7 +119,21 @@ drawarc(int a, int b, int c, int d, int e)
 {
 	printf("D%c %d %d %d %d\n", e, a, b, c, d);
 }
-static void drawspline(FILE *fp, int flag) { (void)fp; (void)flag; }
+/*
+ * drawspline's reading (draw.c): "%d %d" pairs to the first that fails.
+ * It reads them 97 at a time, drawing each batch before the next, but
+ * reads them all, as here.
+ */
+static void
+drawspline(FILE *fp, int flag)
+{
+	int x, y;
+
+	printf("D%c", flag == 1 ? 'q' : '~');
+	while (fscanf(fp, "%d %d", &x, &y) == 2)
+		printf(" %d %d", x, y);
+	putchar('\n');
+}
 
 /* The device controls: chunk 3; for now, skipped to the line's end */
 static void

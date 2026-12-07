@@ -65,6 +65,7 @@ BEGIN
 END Ends;
 
 PROCEDURE Run;
+  VAR nl: S.String;
 BEGIN
   failures := 0;
   Read("noint");
@@ -110,6 +111,31 @@ BEGIN
   Report((c[4].op = "s") & (c[4].f = 15.0)
     & (c[5].op = "s") & (ABS(c[5].f - 0.025) < 1.0E-6) & Ends(6),
     "an exponent is read");
+  Read("dlnomark");
+  Report((c[0].op = "D") & (c[0].fn = "l") & (c[0].nv = 2)
+    & (c[0].v[0] = 10) & (c[0].v[1] = 20) & (c[0].mark = 0X)
+    & Is(1, "H", 5) & Ends(2),
+    "Dl dx dy: no third argument, and the next line's H is read");
+  Read("dlmark");
+  Report((c[0].op = "D") & (c[0].mark = ".") & Ends(1),
+    "Dl dx dy, a tab, then .: . is the third argument");
+  Read("dpodd");
+  Report(Fails(0, D.NoInt, 1, "integer argument expected") & Is(1, "H", 5),
+    "a path's x with no y, where dpost drops it");
+  Read("dnone");
+  Report(Fails(0, D.NoChar, 1, "character expected") & Ends(1),
+    "D at the end");
+  Read("dlshort");
+  Report(Fails(0, D.NoInt, 1, "integer argument expected") & Ends(1),
+    "Dl with one number");
+  Read("dtlines");
+  Report((c[0].op = "D") & (c[0].fn = "t")
+    & Fails(1, D.BadChar, 2, "unknown input character 121 Q"),
+    "Dt's line is counted once (dpost says line 3)");
+  Read("dfline"); nl := S.Concat(" r 1 2", 0AX);
+  Report((c[0].op = "D") & (c[0].fn = "F") & S.Equal(c[0].name^, nl^)
+    & Is(1, "H", 5) & Ends(2),
+    "DF's line is read, its newline with it");
   IF failures # 0 THEN Out.Int(failures, 0); Out.String(" failed"); Out.Ln END
 END Run;
 

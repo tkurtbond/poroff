@@ -34,10 +34,53 @@ BEGIN
   Out.String(name); Out.Char(" "); Out.Int(n, 0); Out.Ln
 END Line;
 
+(* D as ditdump prints it; DP and Dt print as conv does, with hpos and
+   vpos, which only DP changes there, as its stubs don't move *)
+PROCEDURE Draw(c: D.Command; VAR hpos, vpos: LONGINT);
+  VAR i: LONGINT;
+
+  PROCEDURE Numbers(first: LONGINT);
+    VAR i: LONGINT;
+  BEGIN
+    Out.String("D"); Out.Char(c.fn);
+    FOR i := first TO c.nv - 1 DO Out.Char(" "); Out.Int(c.v[i], 0) END;
+    Out.Ln
+  END Numbers;
+
+  PROCEDURE Point(x, y: LONGINT; what: ARRAY OF CHAR);
+  BEGIN
+    Out.Int(x, 0); Out.Char(" "); Out.Int(y, 0); Out.String(" neg ");
+    Out.String(what); Out.Ln
+  END Point;
+
+BEGIN
+  CASE c.fn OF
+  | "l": Numbers(0)
+  | "p":
+    i := 0;
+    WHILE i < c.nv DO
+      Out.String("Dl "); Out.Int(c.v[i], 0); Out.Char(" ");
+      Out.Int(c.v[i + 1], 0); Out.Ln; INC(i, 2)
+    END
+  | "P":
+    Out.String("newpath "); Point(hpos, vpos, "moveto");
+    i := 0;
+    WHILE i < c.nv DO
+      INC(hpos, c.v[i]); INC(vpos, c.v[i + 1]);
+      Point(hpos, vpos, "lineto"); INC(i, 2)
+    END;
+    Out.String("closepath fill"); Out.Ln
+  | "c", "C", "e", "E", "a", "A", "~", "q": Numbers(0)
+  | "t": Line("hgoto", hpos + c.v[0])
+  | "F", "f":
+  END
+END Draw;
+
 PROCEDURE Dump(name: ARRAY OF CHAR);
   VAR r: RoffInput.Reader; err: UnixErrors.Error; d: D.Reader;
-    c: D.Command; path: ARRAY 256 OF CHAR;
+    c: D.Command; path: ARRAY 256 OF CHAR; hpos, vpos: LONGINT;
 BEGIN
+  hpos := 0; vpos := 0;
   Out.String("file "); Out.String(name); Out.Ln;
   path := Tests; Strings.Append(name, path);
   IF ~RoffInput.Open(path, r, err) THEN
@@ -70,6 +113,7 @@ BEGIN
     | "p": Line("page", c.n)
     | "w": Out.String("wordspace"); Out.Ln
     | "n": Out.String("newline"); Out.Ln
+    | "D": Draw(c, hpos, vpos)
     END
   END;
   RoffInput.Close(r)
@@ -77,5 +121,6 @@ END Dump;
 
 BEGIN
   RoffDiag.SetName("ditdump");
-  Dump("text"); Dump("badchar"); Dump("tab"); Dump("high")
+  Dump("text"); Dump("badchar"); Dump("tab"); Dump("high");
+  Dump("draw"); Dump("drawbad"); Dump("drawnl")
 END RoffDitroffDumpTest.

@@ -10,3 +10,10 @@ ok   - C's name is cut to 4095 bytes, as sget cuts it, and the rest read
 ok   - the commands after an Error are read
 ok   - an e with no exponent is given back, with its sign
 ok   - an exponent is read
+ok   - Dl dx dy: no third argument, and the next line's H is read
+ok   - Dl dx dy, a tab, then .: . is the third argument
+ok   - a path's x with no y, where dpost drops it
+ok   - D at the end
+ok   - Dl with one number
+ok   - Dt's line is counted once (dpost says line 3)
+ok   - DF's line is read, its newline with it

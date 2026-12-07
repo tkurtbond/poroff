@@ -54,3 +54,46 @@ file high
 page 1
 vgoto 12
 status 1
+file draw
+page 1
+vgoto 100
+hgoto 200
+Dl 72000 0
+put1 49
+Dl 10 20
+D~ 72000 72000 72000 0
+put1 51
+Dq 1 2 3 4 5 6
+Dl 72000 0
+Dl 0 72000
+put1 52
+Dl 1 2
+Dl 3 4
+hgoto 5
+newpath 0 0 neg moveto
+10 20 neg lineto
+40 60 neg lineto
+closepath fill
+newpath 40 60 neg moveto
+35 55 neg lineto
+closepath fill
+hgoto 135
+Dc 50
+DC 60
+De 10 20
+DE 30 40
+Da 1 2 3 4
+DA -1 -2 -3 -4
+hmot 7
+D~
+hgoto 9
+vgoto 3
+page -1
+status 0
+file drawbad
+page 1
+hgoto 10
+status 1
+file drawnl
+page 1
+status 1

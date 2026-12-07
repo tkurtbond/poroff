@@ -63,6 +63,17 @@ MODULE RoffDitroff;
      w     a word space
      n b a the end of a line: op "n"
      #...  a comment, skipped
+     D...  drawing: op "D", fn the function, v and nv its numbers
+       Dl dx dy [c]  a line; c, which troff writes as ".", only if it
+             is on the same line (PLAN.md, Phase 6.1, choice 3): mark
+       Dc d, DC d     a circle, a filled one
+       De a b, DE a b an ellipse, a filled one
+       Da dx1 dy1 dx2 dy2, DA ...  an arc, counter-clockwise, clockwise
+       Dp dx dy ..., DP ..., D~ ..., Dq ...  a path, a filled polygon,
+             a spline, one without its ends: pairs, to the first that
+             isn't a number
+       Dt w n         the line's thickness (dpost moves right by w)
+       DF ..., Df ... colors, ignored: the rest of the line, in name
    Blanks, newlines and 0 bytes between commands are skipped. *)
 
 IMPORT RoffInput, Scan := RoffScan, S := RoffStrings;
@@ -76,12 +87,15 @@ CONST
   NoInt* = 2;  (* "integer argument expected": a number isn't there *)
   NoReal* = 3;  (* "real argument expected": s-23 with no size after it *)
   NoDigit* = 4;  (* "digit expected": nnc with one digit *)
-  NoChar* = 5;  (* "character expected": nnc or c at the end *)
+  NoChar* = 5;  (* "character expected": nnc, c or D at the end *)
+  BadDraw* = 6;  (* "unknown drawing function %c" *)
 
   FractSize* = -23;  (* s FractSize f: the size is f, fractional *)
   NameSize = 4096;  (* conv's str[], sget's bound for C and f *)
 
 TYPE
+  Numbers* = POINTER TO ARRAY OF INTEGER;
+
   Command* = RECORD
     op-: CHAR;  (* the command's letter, or End or Error *)
     line-: LONGINT;  (* the line the command begins on *)
@@ -89,7 +103,11 @@ TYPE
     ch-: CHAR;  (* c's character *)
     n-: INTEGER;  (* the number: N s f H h V v p, nnc's nn *)
     f-: REAL;  (* s FractSize's size *)
-    name-: S.String;  (* C's and f's word *)
+    name-: S.String;  (* C's and f's word; DF's and Df's line *)
+    fn-: CHAR;  (* D's drawing function *)
+    v-: Numbers;  (* D's numbers, v[0 .. nv-1]; a list's in x, y pairs *)
+    nv-: LONGINT;
+    mark-: CHAR;  (* Dl's third argument, 0X if there is none *)
     error-: INTEGER;  (* an Error's kind *)
     msg-: S.String  (* an Error's message, as dpost words it *)
   END;
@@ -139,12 +157,74 @@ BEGIN
   END
 END Int;
 
+(* Count numbers after D, in c.v[c.nv ..], or an Error *)
+PROCEDURE Ints(d: Reader; VAR c: Command; count: INTEGER);
+BEGIN
+  WHILE (count > 0) & (c.op = "D") DO
+    IF Scan.Int(d.s, c.v[c.nv]) THEN INC(c.nv)
+    ELSE Fail(c, NoInt, "integer argument expected")
+    END;
+    DEC(count)
+  END
+END Ints;
+
+(* x, y pairs after D, in c.v, to the first pair that doesn't begin with
+   a number; a pair with no y is an Error, where dpost drops its x *)
+PROCEDURE Pairs(d: Reader; VAR c: Command);
+  VAR x: INTEGER; w: Numbers; i: LONGINT;
+BEGIN
+  WHILE (c.op = "D") & Scan.Int(d.s, x) DO
+    IF c.nv + 2 > LEN(c.v^) THEN
+      NEW(w, 2 * LEN(c.v^));
+      FOR i := 0 TO c.nv - 1 DO w[i] := c.v[i] END;
+      c.v := w
+    END;
+    c.v[c.nv] := x; INC(c.nv);
+    Ints(d, c, 1)
+  END
+END Pairs;
+
+(* Dl's third argument, from the bytes after dy up to the newline: the
+   C's " %c" would read on past the newline, and take the first letter
+   of the next command *)
+PROCEDURE Mark(d: Reader; VAR c: Command);
+  VAR b: INTEGER;
+BEGIN
+  REPEAT b := Scan.Get(d.s) UNTIL ~Scan.IsSpace(b) OR (b = 0AH);
+  IF (b = 0AH) OR (b = Scan.Eof) THEN Scan.Unget(d.s, b)
+  ELSE c.mark := CHR(b)
+  END
+END Mark;
+
+(* What follows D *)
+PROCEDURE Draw(d: Reader; VAR c: Command);
+  CONST Text = "unknown drawing function ";
+  VAR b: INTEGER; len: LONGINT; m: ARRAY 30 OF CHAR; got: BOOLEAN;
+BEGIN
+  b := Scan.Get(d.s);
+  IF b = Scan.Eof THEN Fail(c, NoChar, "character expected"); RETURN END;
+  c.fn := CHR(b); NEW(c.v, 8); c.nv := 0;
+  CASE c.fn OF
+  | "l": Ints(d, c, 2); IF c.op = "D" THEN Mark(d, c) END
+  | "c", "C": Ints(d, c, 1)
+  | "e", "E", "t": Ints(d, c, 2)
+  | "a", "A": Ints(d, c, 4)
+  | "p", "P", "~", "q": Pairs(d, c)
+  | "F", "f": got := Scan.Line(d.s, c.name, len)  (* "" at the end *)
+  ELSE
+    m := Text; len := 0; WHILE m[len] # 0X DO INC(len) END;
+    m[len] := c.fn; m[len + 1] := 0X;
+    Fail(c, BadDraw, m)
+  END
+END Draw;
+
 (* The next command in c; End at the end, and at every call after it *)
 PROCEDURE Next*(d: Reader; VAR c: Command);
   VAR b, b2: INTEGER;
 BEGIN
   c.move := FALSE; c.ch := 0X; c.n := 0; c.f := 0; c.name := NIL;
-  c.error := 0; c.msg := NIL;
+  c.error := 0; c.msg := NIL; c.fn := 0X; c.v := NIL; c.nv := 0;
+  c.mark := 0X;
   LOOP
     REPEAT b := Scan.Get(d.s)
     UNTIL (b # 0AH) & (b # ORD(" ")) & (b # 0);
@@ -184,9 +264,10 @@ BEGIN
     Scan.Word(d.s, NameSize, c.name); c.n := S.Atoi(c.name^, 0)
   | "w":
   | "n": Scan.SkipLine(d.s)
-  (* to come: D, drawing (Phase 6.1, chunk 2); x, device control
-     (chunk 3). Until then each is skipped to the end of its line. *)
-  | "D", "x": Scan.SkipLine(d.s)
+  | "D": Draw(d, c)
+  (* to come: x, device control (Phase 6.1, chunk 3). Until then it is
+     skipped to the end of its line. *)
+  | "x": Scan.SkipLine(d.s)
   ELSE BadByte(c, b)
   END
 END Next;

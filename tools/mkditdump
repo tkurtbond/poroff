@@ -34,7 +34,7 @@ mkdir -p build/test
 cd build/test || exit 2
 
 # the files, as test/RoffDitroffDumpTest.Mod reads them
-files="text badchar tab high"
+files="text badchar tab high draw drawbad drawnl"
 {
   for f in $files; do
     echo "file $f"

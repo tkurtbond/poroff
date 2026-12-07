@@ -1676,9 +1676,19 @@ what it is given. `test/RoffDitroffDumpTest` compares with it on
 - Chunk 1 [done], 2026-12-07: `RoffScan`; the text, motion and state
   commands (`nnc`, `c`, `C`, `N`, `s`, `f`, `H`, `h`, `V`, `v`, `p`,
   `w`, `n`, `#`) and unknown bytes. `make test` passes on atla (poc
-  0.17.0), and valgrind is clean on both new tests. Until chunks 2
-  and 3, `D` and `x` are skipped to the end of their line.
-- Chunk 2: the `D` commands, with `drawspline`'s reading (draw.c).
+  0.17.0), and valgrind is clean on both new tests.
+- Chunk 2 [done], 2026-12-07: the `D` commands, their numbers in
+  `v`, and `drawspline`'s reading (draw.c), whose 97-pair batches
+  are dpost's drawing, not its reading. Point lists (`Dp`, `DP`,
+  `D~`, `Dq`) end at the first pair that doesn't begin with a number,
+  across newlines, as `fscanf` reads them; the reference troff writes
+  `c`, never `nnc`, after a `D` line, so no digit command is taken for
+  a point. Under choice 1, a pair with an x and no y is an Error,
+  where dpost drops the x, and so is `D` at the end ("character
+  expected"). `DF` and `Df` read the rest of their line whole, where
+  `fgets` stops at 4095 bytes and dpost reads the rest as commands.
+  The oracle's `drawspline` is a stub that reads as upstream's does.
+  `make test` passes on atla, and valgrind is clean on both tests.
 - Chunk 3: the `x` commands, `x X` with its `+` lines, and inline
   pictures (`inlinepic`, pictures.c).
 - Chunk 4: the corpus's ditroff from the reference troff; the BSD
