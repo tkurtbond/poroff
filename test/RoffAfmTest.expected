@@ -31,3 +31,13 @@ ok   - XHeight's number on the next line
 ok   - base: the last part, less .afm
 ok   - S is a font of symbols
 ok   - S1, with allpunct
+ok   - gid2tr: an ASCII character
+ok   - gid2tr: a troff character
+ok   - gid2tr: a name Remap places, as troff codes it
+ok   - gid2tr: space
+ok   - AddFeature: to the first space, each once, in order
+ok   - AddPair: in order, past the first block
+ok   - unitab
+ok   - unimap: one
+ok   - unimap: in order, to FFFF
+ok   - unitab and unimap: troff's only

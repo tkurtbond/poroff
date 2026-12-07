@@ -1,0 +1,95 @@
+afmdump.patch: the differences from upstream's afm.c and otf.c (at
+2e9b0c6) that the user agreed to for RoffOtf (PLAN.md, Phase 5.3), and
+the memory bugs fixed (decision 11), made in the copies tools/mkafmdump
+builds the -DOTF oracle from, so the rest of its output compares with
+RoffOtf exactly. Apply in a directory holding the copies, with
+patch -p1. Patches to CDDL files: CDDL (LICENSE.d/OPENSOLARIS.LICENSE).
+
+--- a/afm.c	2026-12-07 05:25:29.474108812 -0500
++++ b/afm.c	2026-12-07 05:25:38.099284445 -0500
+@@ -549,6 +549,8 @@
+ 		else
+ 			c += h;
+ 		n++;
++		while (c < 0)
++			c += a->nameprime;
+ 		while (c >= a->nameprime)
+ 			c -= a->nameprime;
+ 		np = &a->namecache[c];
+--- a/otf.c	2026-12-07 05:25:29.474108812 -0500
++++ b/otf.c	2026-12-07 05:25:46.385263789 -0500
+@@ -1610,7 +1610,7 @@
+ 		for (;;) {
+ 			if (i == sizeof buf - 2)
+ 				error("floating point operand too long");
+-			c = (contents[*op+n]&0377) >> (s ? 8 : 0) & 0xf;
++			c = (contents[*op+n]&0377) >> (s ? 0 : 4) & 0xf;
+ 			if (c >= 0 && c <= 9)
+ 				buf[i++] = c + '0';
+ 			else if (c == 0xa)
+@@ -1627,8 +1627,7 @@
+ 				buf[i++] = '-';
+ 			else if (c == 0xf) {
+ 				buf[i++] = 0;
+-				if (s == 0)
+-					n++;
++				n++;
+ 				break;
+ 			}
+ 			if ((s = !s) == 0)
+@@ -1673,7 +1672,7 @@
+ 	for (i = 0; tables[i].pos; i++)
+ 		*tables[i].pos = -1;
+ 	for (i = 0; i < numTables; i++) {
+-		if (o + 16 >= size)
++		if (o + 16 > size)
+ 			error("cannot get %dth table directory", i);
+ 		memcpy(buf, &contents[o], 16);
+ 		for (j = 0; tables[j].name; j++)
+@@ -1736,13 +1735,22 @@
+ static void
+ get_bb(int gid, int B[4])
+ {
+-	int	k, o;
++	long	k, k1, o;
+ 
+ 	if (pos_loca < 0 || pos_glyf < 0)
+ 		return;
++	/* poroff: F2, an empty glyph's box is 0 0 0 0; and the box is
++	 * read only from inside loca and glyf (decision 11) */
+ 	o = table_directories[pos_loca].offset;
++	if ((gid + 2) * (indexToLocFormat ? 4 : 2) >
++			table_directories[pos_loca].length)
++		return;
+ 	k = indexToLocFormat ? pbe32(&contents[o+4*gid]) :
+ 		pbe16(&contents[o+2*gid]) * 2;
++	k1 = indexToLocFormat ? pbe32(&contents[o+4*gid+4]) :
++		pbe16(&contents[o+2*gid+2]) * 2;
++	if (k1 - k < 10 || k1 > table_directories[pos_glyf].length)
++		return;
+ 	o = table_directories[pos_glyf].offset;
+ 	B[0] = (int16_t)pbe16(&contents[o+k+2]);
+ 	B[1] = (int16_t)pbe16(&contents[o+k+4]);
+@@ -2502,10 +2510,10 @@
+ 				_unitconv((int16_t)pbe16(&contents[o + 70]));
+ 		}
+ 	}
+-	if (table_directories[pos_OS_2].length >= 92) {
++	if (table_directories[pos_OS_2].length >= 90) {
+ 		if (a) {
+-			a->xheight = _unitconv(pbe16(&contents[o + 88]));
+-			a->capheight = _unitconv(pbe16(&contents[o + 90]));
++			a->xheight = _unitconv(pbe16(&contents[o + 86]));
++			a->capheight = _unitconv(pbe16(&contents[o + 88]));
+ 		}
+ 
+ 	} else {
+@@ -3108,7 +3116,7 @@
+ 	DeltaGlyphID = pbe16(&contents[o+4]);
+ 	fp = add_feature(name);
+ 	while ((c = get_cov(cp)) >= 0)
+-		if ((d = c + DeltaGlyphID) < nc)
++		if ((d = (c + DeltaGlyphID) & 0xffff) < nc)
+ 			add_substitution_pair(fp, c, d);
+ 	free_cov(cp);
+ }

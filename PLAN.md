@@ -1363,6 +1363,40 @@ and `N name; B ...` loses it, as in the C.
 - Unit tests on the fonts in `/usr/share/fonts` that the reference
   loads, comparing the metrics troff prints (`.fp` then `.tm` of
   widths).
+- Choices made on reading `otf.c` (2026-12-07):
+  - A1: `make test` reads small fonts committed with the tests, on
+    every host; all of `/usr/share/fonts` is compared with the C
+    oracle (afmdump built with `otf.c`) on atla only, as `make
+    compare` is. (The other choice: hashes for a fixed list of system
+    fonts, skipped where a host lacks one.)
+  - B2: `OS/2`'s sxHeight and sCapHeight are read at 86 and 88, as
+    the specification places them, when the table has them; the C
+    reads 88 and 90, in a table of at least 92 bytes (Comfortaa-Bold
+    gets xheight 781, capheight 0).
+  - C2: a CFF real operand's nibbles are read high then low; the C's
+    `cffoper` reads each byte's low nibble then 0, so a valid `1E5`
+    fails as "invalid floating point operand <E0>".
+  - D2: SingleSubst format 1's DeltaGlyphID is added modulo 65536;
+    the C reads it unsigned and keeps only a result below the glyph
+    count, dropping negative deltas.
+  - F2: an empty glyph's box is 0 0 0 0; the C's `get_bb` reads the
+    next glyph's, and past the end of the file for an empty last
+    glyph at the file's end (valgrind, NotoSerifSinhala[wght].ttf and
+    NotoSerifTamil-Italic[wght].ttf).
+  - E2: a directory entry that ends at the file's end is read; the
+    C's `get_table_directories` tests `o + 16 >= size`, one short. No
+    font that loads can show it: the tables of such a file are empty
+    or overlap the directory, so it fails later, with another
+    message.
+  - Memory bugs fixed (decision 11): `get_bb`'s read past the file;
+    `get_Ligature`'s null name and its components read when
+    CompCount is 0; `head`, `maxp`, `name` and `cmap` read with no
+    check of their lengths. The oracle builds on a copy of `afm.c`
+    whose `afmnamelook` probe is kept from going below the table
+    (fixed in RoffAfm already), which crashed on
+    DroidSansFallbackFull.ttf.
+  - Left for dpost's phase: `otfcff` and `otft42`, which write
+    dpost's embedded fonts.
 
 ### Phase 5.4: Glyph names and Unicode
 

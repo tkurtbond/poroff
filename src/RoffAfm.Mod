@@ -9,9 +9,13 @@ MODULE RoffAfm;
    asciiequiv, thisword, unitconv, afmaddchar, addcharlib, addmetrics,
    afmalloc, afmget, afmaddkernpair, addkernpair, sortkernpairs,
    afmgetkern, afmencodepath, unhex, xdigit and afmdecodepath) and
-   afm.h (struct afmtab, struct namecache, enum spec, _unitconv), with
-   troff's ps2cc (troff/troff.d/t6.c), at 2e9b0c6, under their licence,
-   the CDDL (LICENSE.d/OPENSOLARIS.LICENSE). afm.c's headers:
+   afm.h (struct afmtab, struct namecache, struct charpair, struct
+   feature, enum spec, _unitconv), with troff's ps2cc
+   (troff/troff.d/t6.c), the tables otf.c fills (its add_feature,
+   add_substitution_pair1, addunitab and addunimap) and unimap.h's
+   struct unimap, at 2e9b0c6, under their licence, the CDDL
+   (LICENSE.d/OPENSOLARIS.LICENSE). afm.c's headers, which otf.c's and
+   unimap.h's match but for their Sccsid lines:
 
 	CDDL HEADER START
 
@@ -36,6 +40,8 @@ MODULE RoffAfm;
 	Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
 
 	Sccsid @(#)afm.c	1.65 (gritter) 1/14/10
+	Sccsid @(#)otf.c	1.68 (gritter) 3/17/10
+	Sccsid @(#)unimap.h	1.3 (gritter) 11/2/06
 
    The C is compiled twice, once for troff and once for dpost (with
    DPOST defined), and the two differ in two things. troff reads the
@@ -131,6 +137,31 @@ TYPE
   END;
   PairTab = POINTER TO ARRAY OF Pairs;
 
+  (* A glyph's places as troff characters, or a pair of troff
+     characters (struct charpair); 0 for none *)
+  CharPair* = RECORD ch1*, ch2*: INTEGER END;
+  CharPairs* = POINTER TO ARRAY OF CharPair;
+
+  (* An OpenType feature's substitutions, each of one troff character
+     by another (struct feature) *)
+  Feature* = POINTER TO FeatureDesc;
+  FeatureDesc* = RECORD
+    name-: String;  (* the feature's tag, to its first space *)
+    npairs-: INTEGER;
+    pairs-: CharPairs;  (* npairs of them, in the order added *)
+    next-: Feature
+  END;
+
+  (* The troff characters a Unicode character is, in the order added:
+     struct unimap *)
+  UniChar* = POINTER TO UniCharDesc;
+  UniCharDesc* = RECORD
+    code-: INTEGER;
+    next-: UniChar
+  END;
+  UniRow = POINTER TO ARRAY 256 OF UniChar;
+  UniMap = POINTER TO ARRAY 256 OF UniRow;
+
   (* A font: struct afmtab. The tables by character hold nchars
      entries from 0 (width[0] is a space's) and may be longer; fitab is
      by code - 32 (ASCII), or RoffDev.Ascii + a name's place in the
@@ -159,6 +190,21 @@ TYPE
     codes: Codes;  (* troff's, or NIL for dpost's way *)
     nametab: NameTab;
     pairs: PairTab;
+    (* For OpenType and TrueType fonts only. gid2tr: each glyph's
+       troff characters, as an ASCII character or by its PostScript
+       name (ch1; from Remap, fitab's place + 32 + nchtab + 128, as
+       troff codes such names) and as a troff name (ch2; its place in
+       fitab + 32). AddChar and Remap set it once
+       RoffOtf has made it, and RoffOtf drops it when done. features:
+       from GSUB, in the order first added. unitab: the Unicode
+       character of each troff character, from 0 to nunitab - 1, 0 for
+       none; unimap the other way. These two are troff's only (Codes
+       given to New), as in the C. *)
+    gid2tr*: CharPairs;
+    features-: Feature;
+    unitab: Ints;
+    nunitab-: INTEGER;
+    unimap: UniMap
   END;
 
   Entry = RECORD code: INTEGER; tr, ps: ARRAY 16 OF CHAR END;
@@ -450,6 +496,16 @@ BEGIN
   END
 END SetFitab;
 
+(* Sets glyph gid's troff characters in gid2tr, each unless -1, if
+   there is a gid2tr and gid is one of its glyphs *)
+PROCEDURE SetGid(a: Font; gid, ch1, ch2: INTEGER);
+BEGIN
+  IF (gid > 0) & (a.gid2tr # NIL) & (gid < LEN(a.gid2tr^)) THEN
+    IF ch1 # -1 THEN a.gid2tr[gid].ch1 := ch1 END;
+    IF ch2 # -1 THEN a.gid2tr[gid].ch2 := ch2 END
+  END
+END SetGid;
+
 (* Room in the tables by character for entry n *)
 PROCEDURE Room(a: Font; n: LONGINT);
   VAR b: Boxes; m: RoffDev.Names; i: LONGINT;
@@ -504,12 +560,14 @@ BEGIN
   END;
   IF (C > 32) & (C < 127) & (Fitab(a, C - 32) = 0) THEN
     SetFitab(a, C - 32, n);
+    SetGid(a, gid, C, -1);
     IF np # NIL THEN np.fival[0] := C - 32 END
   ELSIF (C = 32) & (np # NIL) THEN
     np.fival[0] := 0
   END;
   IF tp # 0 THEN
     SetFitab(a, tp - 32, n);
+    SetGid(a, gid, -1, tp);
     IF np # NIL THEN np.fival[1] := tp - 32 END
   END;
   a.names[n] := N;
@@ -587,7 +645,11 @@ BEGIN
       SetFitab(a, j, i);
       np := Enter(a, a.names[i]^);
       np.afpos := i; np.fival[0] := j;
-      IF a.names[i]^ = "space" THEN np.fival[1] := 0 END
+      (* nchtab is the device's names and the entry that ends them *)
+      SetGid(a, np.gid, j + 32 + a.dev.nnames + 1 + 128, -1);
+      IF a.names[i]^ = "space" THEN
+        np.fival[1] := 0; SetGid(a, np.gid, -1, 32)
+      END
     END
   END
 END Remap;
@@ -661,6 +723,89 @@ BEGIN
   END;
   RETURN 0
 END Kern;
+
+(* The feature of a named name, to its first space, made if new, after
+   the others: add_feature *)
+PROCEDURE AddFeature*(a: Font; name-: ARRAY OF CHAR): Feature;
+  VAR f, last: Feature; n: ARRAY 256 OF CHAR; i: INTEGER;
+BEGIN
+  i := 0;
+  WHILE (i < LEN(name)) & (name[i] # 0X) & (name[i] # " ")
+    & (i < LEN(n) - 1)
+  DO
+    n[i] := name[i]; INC(i)
+  END;
+  n[i] := 0X;
+  f := a.features; last := NIL;
+  WHILE (f # NIL) & ~RoffStrings.Equal(f.name^, n) DO
+    last := f; f := f.next
+  END;
+  IF f = NIL THEN
+    NEW(f); f.name := RoffStrings.New(n); f.npairs := 0; NEW(f.pairs, 8);
+    f.next := NIL;
+    IF last = NIL THEN a.features := f ELSE last.next := f END
+  END;
+  RETURN f
+END AddFeature;
+
+(* Adds to f the substitution of troff character ch1 by ch2:
+   add_substitution_pair1 *)
+PROCEDURE AddPair*(f: Feature; ch1, ch2: INTEGER);
+  VAR p: CharPairs; i: INTEGER;
+BEGIN
+  IF f.npairs = LEN(f.pairs^) THEN
+    NEW(p, 2 * f.npairs);
+    FOR i := 0 TO f.npairs - 1 DO p[i] := f.pairs[i] END;
+    f.pairs := p
+  END;
+  f.pairs[f.npairs].ch1 := ch1; f.pairs[f.npairs].ch2 := ch2;
+  INC(f.npairs)
+END AddPair;
+
+(* Records that troff character c is Unicode character u, if a is read
+   troff's way: addunitab and addunimap. As in the C, c may be 0 (a
+   glyph with no troff name), which unimap lists too; a u of 0 or past
+   FFFF is left out of unimap. *)
+PROCEDURE AddUnitab*(a: Font; c, u: INTEGER);
+  VAR x, y: INTEGER; p, q: UniChar;
+BEGIN
+  IF (a.codes = NIL) OR (c < 0) THEN RETURN END;
+  IF c >= a.nunitab THEN
+    a.unitab := GrowInts(a.unitab, c + 1, 0); a.nunitab := c + 1
+  END;
+  a.unitab[c] := u;
+  IF (u > 0) & (u <= 0FFFFH) THEN
+    IF a.unimap = NIL THEN NEW(a.unimap) END;  (* rows all NIL *)
+    x := u DIV 256; y := u MOD 256;
+    IF a.unimap[x] = NIL THEN NEW(a.unimap[x]) END;
+    NEW(p); p.code := c; p.next := NIL;
+    IF a.unimap[x][y] = NIL THEN a.unimap[x][y] := p
+    ELSE
+      q := a.unimap[x][y];
+      WHILE q.next # NIL DO q := q.next END;
+      q.next := p
+    END
+  END
+END AddUnitab;
+
+(* troff character c's Unicode character, from unitab, or 0 *)
+PROCEDURE Unicode*(a: Font; c: INTEGER): INTEGER;
+BEGIN
+  IF (c >= 0) & (c < a.nunitab) THEN RETURN a.unitab[c] END;
+  RETURN 0
+END Unicode;
+
+(* The troff characters that Unicode character u is, from unimap, in
+   the order added, or NIL *)
+PROCEDURE UniChars*(a: Font; u: INTEGER): UniChar;
+BEGIN
+  IF (a.unimap # NIL) & (u >= 0) & (u <= 0FFFFH)
+    & (a.unimap[u DIV 256] # NIL)
+  THEN
+    RETURN a.unimap[u DIV 256][u MOD 256]
+  END;
+  RETURN NIL
+END UniChars;
 
 (* buf[i], or 0X from size on *)
 PROCEDURE At(VAR buf: ARRAY OF CHAR; size, i: LONGINT): CHAR;

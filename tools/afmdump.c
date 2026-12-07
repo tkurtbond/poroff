@@ -39,9 +39,18 @@
  * nwfont is printed as the C keeps it, at most 255; RoffAfm keeps it
  * whole (PLAN.md, Phase 5.2, #1b), and the test prints it so capped.
  *
+ * Built with -DOTF, it is the oracle for RoffOtf too (Phase 5.3):
+ * upstream's otf.c is #included in place of the stub otfget, so
+ * OpenType and TrueType files are read as troff and dpost read them,
+ * and for those it prints more: the font's type, and in troff's build
+ * the substitution features and the Unicode tables (unitab, unimap).
+ * The otf.c and afm.c it includes are copies with the differences the
+ * user agreed to (tools/afmdump.patch), so the rest compares exactly.
+ *
  * Build (tools/mkafmdump does this): cc -O2 -w -I$SRC/include
- * -I$SRC/troff/troff.d [-DDPOST] -o afmdump afmdump.c makedev.o, with
- * $SRC upstream's source and makedev.o built from its makedev.c.
+ * -I$SRC/troff/troff.d [-DDPOST] [-DOTF] -o afmdump afmdump.c
+ * makedev.o, with $SRC upstream's source and makedev.o built from its
+ * makedev.c, and for -DOTF -IDIR first, DIR holding the patched copies.
  */
 
 #include <stdarg.h>
@@ -60,7 +69,9 @@ struct dev	dev;
 char	*chname;
 short	*chtab;
 int	nchtab;
-unsigned short	unitsPerEm;
+#ifndef	OTF
+unsigned short	unitsPerEm;	/* otf.c's, if it is included */
+#endif
 
 /* for makefont, which isn't called */
 unsigned short	**fitab;
@@ -102,12 +113,25 @@ ps2cc(const char *name)
 }
 #endif	/* !DPOST */
 
+#ifdef	OTF
+void
+verrprint(const char *fmt, va_list ap)
+{
+	fflush(stdout);
+	fprintf(stderr, "afmdump: ");
+	vfprintf(stderr, fmt, ap);
+	fprintf(stderr, "\n");
+}
+
+#include "otf.c"
+#else	/* !OTF */
 int
 otfget(struct afmtab *a, char *contents, size_t size)
 {
 	errprint("%s is OpenType or TrueType", a->path);
 	return -1;
 }
+#endif	/* !OTF */
 
 void
 errprint(const char *fmt, ...)
@@ -188,6 +212,40 @@ kerns(struct afmtab *a, int ch1)
 }
 #endif	/* !DPOST */
 
+#if defined (OTF) && !defined (DPOST)
+/* the substitution features, in the order made, and unitab and unimap */
+static void
+otfextra(struct afmtab *a)
+{
+	struct unimap	***up, *u;
+	char	buf[1024];
+	size_t	l;
+	int	i, j;
+
+	for (i = 0; a->features && a->features[i]; i++) {
+		line("feature %s %d", a->features[i]->name,
+		    a->features[i]->npairs);
+		for (j = 0; j < a->features[i]->npairs; j++)
+			line("subst %d %d", a->features[i]->pairs[j].ch1,
+			    a->features[i]->pairs[j].ch2);
+	}
+	for (i = 0; i < a->nunitab; i++)
+		if (a->unitab[i])
+			line("unitab %d %d", i, a->unitab[i]);
+	if ((up = a->unimap) != NULL)
+		for (i = 0; i < 65536; i++) {
+			if (up[i>>8] == NULL || up[i>>8][i&0377] == NULL)
+				continue;
+			l = snprintf(buf, sizeof buf, "unimap %d", i);
+			for (u = up[i>>8][i&0377]; u; u = u->next)
+				if (l < sizeof buf)
+					l += snprintf(&buf[l], sizeof buf - l,
+					    " %d", u->u.code);
+			line("%s", buf);
+		}
+}
+#endif
+
 static void
 dump(const char *path, int spec)
 {
@@ -221,6 +279,8 @@ dump(const char *path, int spec)
 	hash = 0;
 	lines = 0;
 	line("fontname %s", a->fontname);
+	if (a->type != TYPE_AFM)
+		line("type %d", (int)a->type);
 	line("spec %d nchars %d fichars %d nwfont %d ligfont %d",
 	    (int)a->spec, a->nchars, a->fichars, a->Font.nwfont & 0377,
 	    a->Font.ligfont);
@@ -257,6 +317,10 @@ dump(const char *path, int spec)
 		for (i = 0; i < a->fichars; i++)
 			kerns(a, i);
 	line("psmaxcode %d", psmaxcode);
+#ifdef	OTF
+	if (a->type != TYPE_AFM)
+		otfextra(a);
+#endif
 #endif
 	if (!full)
 		printf("lines %ld hash %u\n", lines, hash);

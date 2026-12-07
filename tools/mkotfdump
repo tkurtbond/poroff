@@ -1,0 +1,63 @@
+#!/bin/sh
+# mkotfdump [-o DIR] SRC: builds the C oracle for RoffOtf (PLAN.md,
+# Phase 5.3) from upstream's source in SRC (on atla,
+# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools): tools/afmdump.c
+# with -DOTF, which #includes otf.c and afm.c, from copies patched with
+# tools/afmdump.patch (the differences the user agreed to), twice:
+# afmdump-otf as troff reads fonts, afmdump-otf-dpost as dpost does.
+#
+# With -o DIR it puts the two in DIR and stops, for comparing by hand
+# or over /usr/share/fonts. Without it, it runs them over test/otf's
+# fonts, as RoffOtfDumpTest runs, in build/test, and writes
+# test/RoffOtfDumpTest.expected and .errors. Run it from the top of the
+# tree, after `make test` has made build/lib/poroff; check what it
+# wrote before committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE). afmdump.c and the
+# patch are CDDL.
+
+out=
+if [ "$1" = -o ] && [ $# -eq 3 ]; then
+  out=$2
+  shift 2
+fi
+if [ $# -ne 1 ]; then
+  echo "usage: mkotfdump [-o DIR] SRC" >&2
+  exit 2
+fi
+src=$1
+top=$(pwd)
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkotfdump.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+mkdir "$tmp/inc" &&
+cp "$src/troff/troff.d/otf.c" "$src/troff/troff.d/afm.c" "$tmp/inc" &&
+(cd "$tmp/inc" && patch -s -p1) < tools/afmdump.patch || exit 2
+inc="-I$tmp/inc -I$src/include -I$src/troff/troff.d"
+cc -O2 -w $inc -c -o "$tmp/makedev.o" "$src/troff/troff.d/makedev.c" &&
+cc -O2 -w $inc -DOTF -o "$tmp/afmdump-otf" tools/afmdump.c \
+  "$tmp/makedev.o" &&
+cc -O2 -w $inc -DOTF -DDPOST -o "$tmp/afmdump-otf-dpost" tools/afmdump.c \
+  "$tmp/makedev.o" || exit 2
+if [ -n "$out" ]; then
+  mkdir -p "$out" &&
+  cp "$tmp/afmdump-otf" "$tmp/afmdump-otf-dpost" "$out" || exit 2
+  exit 0
+fi
+
+[ -d build/lib/poroff ] || { echo "mkotfdump: no build/lib/poroff" >&2; exit 2; }
+mkdir -p build/test
+cd build/test || exit 2
+d=../lib/poroff/doctools/font
+fonts=$(ls ../../test/otf/*.otf ../../test/otf/*.ttf 2>/dev/null |
+  sed 's/^/-f /')
+[ -n "$fonts" ] || { echo "mkotfdump: no fonts in test/otf" >&2; exit 2; }
+{
+  "$tmp/afmdump-otf" $d/devps/DESC $fonts
+  "$tmp/afmdump-otf-dpost" $d/devps/DESC $fonts
+} > "$top/test/RoffOtfDumpTest.expected" 2> "$tmp/errors" || exit 2
+if [ -s "$tmp/errors" ]; then
+  cp "$tmp/errors" "$top/test/RoffOtfDumpTest.errors"
+else
+  rm -f "$top/test/RoffOtfDumpTest.errors"
+fi

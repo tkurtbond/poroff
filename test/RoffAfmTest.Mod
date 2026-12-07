@@ -285,6 +285,61 @@ BEGIN
     "S1, with allpunct")
 END Other;
 
+(* The tables RoffOtf fills: gid2tr, features, unitab and unimap *)
+PROCEDURE OtfTables;
+  VAR a: Afm.Font; codes: Afm.Codes; f, g: Afm.Feature; u: Afm.UniChar;
+    nchtab, j: INTEGER;
+BEGIN
+  codes := Afm.NewCodes();
+  a := Afm.New("t.otf", "t.otf", 0, ps, codes);
+  Afm.Alloc(a, 4);
+  NEW(a.gid2tr, 5);
+  Afm.AddChar(a, 65, 0, 0, 600, NIL, S.New("A"), 0, 1);
+  Afm.AddChar(a, Afm.NoCode, 128 + 5, 0, 500, NIL, S.New("bullet"), 0, 2);
+  Afm.AddChar(a, Afm.NoCode, 0, 0, 400, NIL, S.New("uni2603"), 0, 3);
+  Afm.AddChar(a, 32, 0, 0, 250, NIL, S.New("space"), 0, 4);
+  Afm.Remap(a);
+  nchtab := ps.nnames + 1;
+  j := Afm.CodeOf(codes, "uni2603") + Dev.Ascii + nchtab;
+  Report((a.gid2tr[1].ch1 = 65) & (a.gid2tr[1].ch2 = 0),
+    "gid2tr: an ASCII character");
+  Report((a.gid2tr[2].ch1 = 0) & (a.gid2tr[2].ch2 = 133),
+    "gid2tr: a troff character");
+  Report((a.gid2tr[3].ch1 = j + 32 + nchtab + 128) & (a.gid2tr[3].ch2 = 0),
+    "gid2tr: a name Remap places, as troff codes it");
+  Report(a.gid2tr[4].ch2 = 32, "gid2tr: space");
+  (* features: names to a space, found again, in order *)
+  f := Afm.AddFeature(a, "liga");
+  g := Afm.AddFeature(a, "smcp extra");
+  Report((g.name^ = "smcp") & (Afm.AddFeature(a, "smcp") = g)
+    & (Afm.AddFeature(a, "liga") = f) & (a.features = f) & (f.next = g)
+    & (g.next = NIL), "AddFeature: to the first space, each once, in order");
+  FOR j := 1 TO 20 DO Afm.AddPair(f, j, 100 + j) END;
+  Report((f.npairs = 20) & (f.pairs[0].ch1 = 1) & (f.pairs[19].ch2 = 120)
+    & (g.npairs = 0), "AddPair: in order, past the first block");
+  (* unitab and unimap, with c 0 listed as the C lists it *)
+  Afm.AddUnitab(a, 65, 41H);
+  Afm.AddUnitab(a, 300, 2603H);
+  Afm.AddUnitab(a, 0, 2603H);
+  Afm.AddUnitab(a, 301, 10000H);
+  Report((a.nunitab = 302) & (Afm.Unicode(a, 65) = 41H)
+    & (Afm.Unicode(a, 300) = 2603H) & (Afm.Unicode(a, 0) = 2603H)
+    & (Afm.Unicode(a, 301) = 10000H) & (Afm.Unicode(a, 302) = 0)
+    & (Afm.Unicode(a, 66) = 0), "unitab");
+  u := Afm.UniChars(a, 41H);
+  Report((u # NIL) & (u.code = 65) & (u.next = NIL), "unimap: one");
+  u := Afm.UniChars(a, 2603H);
+  Report((u # NIL) & (u.code = 300) & (u.next # NIL) & (u.next.code = 0)
+    & (u.next.next = NIL)
+    & (Afm.UniChars(a, 10000H) = NIL) & (Afm.UniChars(a, 42H) = NIL),
+    "unimap: in order, to FFFF");
+  (* dpost's way keeps neither *)
+  a := Afm.New("t.otf", "t.otf", 0, ps, NIL);
+  Afm.AddUnitab(a, 65, 41H);
+  Report((a.nunitab = 0) & (Afm.UniChars(a, 41H) = NIL),
+    "unitab and unimap: troff's only")
+END OtfTables;
+
 BEGIN
   failures := 0;
   Afm.report := Count;
@@ -295,5 +350,6 @@ BEGIN
   Paths;
   OpenType;
   Other;
+  OtfTables;
   IF failures # 0 THEN Out.Int(failures, 0); Out.String(" failed"); Out.Ln END
 END RoffAfmTest.
