@@ -2054,6 +2054,38 @@ Phase 6.2 is done.
 - `D` commands, color, `pdfmark`, included PostScript and pictures
   (`ps_include.c`, `pictures.c`).
 
+In chunks (planned 2026-12-07):
+
+- Chunk 1: the paper: `x X PaperSize`, `TrimAt`, `BleedAt` and
+  `CropAt` (`t_papersize`, `t_cutat`, `boxcmp`, `pdfbox`), with
+  `%%DocumentMedia`, the boxes and the page's size in the setup.
+- Chunk 2: the PDF marks: `PDFMark` (the document's information and
+  the bookmarks, `orderbookmarks`), `LC_CTYPE` (`mbs2pdf`), `Anchor`,
+  `Link`, `ULink` and their colors, borders and border styles.
+- Chunk 3: drawing (`draw.c`): the `D` commands, `BeginPath`,
+  `DrawPath`, `BeginObject`, `EndObject`, and text along a baseline
+  (`NewBaseline`, `DrawText`, `SetText`; encoding 7).
+- Chunk 4: color (`color.c`): `SetColor`, and reverse video
+  (encoding 6).
+- Chunk 5: pictures (`pictures.c`, `ps_include.c`): `PI`,
+  `PictureInclusion` and `InlinePicture`.
+- Chunk 6: valgrind and the six BSD hosts.
+
+Chunk 1 is done (2026-12-07, poc 0.17.0, on atla): dpost's
+`TPaperSize`, `TCutAt`, `BoxCmp` and `PdfBox`. Its 11 new cases (131
+in all), `paper-*`, match the reference but one (below). They cover
+the media set and not, the three boxes with and without a paper size,
+a box or the paper changed (the warning, with its page), too few
+numbers, signs and junk, ints past 32 bits (strtol's, then cut to an
+int) and sums that wrap, and a paper size and box before `x res`.
+There the C works out the page's length with the resolution then, 0,
+and writes `inf` in the box. The user chose (#1b, 2026-12-07) to work
+it out at the end, with the final resolution, as the other numbers
+are, so the box comes out right; `paper-before-res` is marked
+`.differs`. `make compare`: 27 of 31 runs the same, as before, and the
+media size is gone from the differences of runs 5 to 8, which are now
+chunk 2's pdfmarks and the encoding vectors' G2 glyphs.
+
 ### Phase 6.4: The dpost corpus
 
 - Every corpus document through the reference troff, then through

@@ -1,0 +1,18 @@
+x T ps
+x X PaperSize 612000 792000 1
+x X TrimAt 1 2 3 4
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V12000
+cA
+h7220cB
+n12000 0
+x trailer
+V792000
+x stop

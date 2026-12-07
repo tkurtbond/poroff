@@ -1,0 +1,20 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+x X PaperSize 595000 842000 1
+x X TrimAt 36000 36000 523000 770000
+x X BleedAt 18000 18000 559000 806000
+x X CropAt 0 0 595000 842000
+s10
+f1
+H72000
+V12000
+cA
+h7220cB
+n12000 0
+x trailer
+V792000
+x stop

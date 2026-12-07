@@ -1054,6 +1054,18 @@ supplies, leaves the font's resource empty and goes on.
 
 Test: `supply-ttf-upem0`.
 
+### A paper size before `x res` (PLAN.md, Phase 6.3, chunk 1, #1b)
+
+heirloom's dpost works out the page's length, which `x X TrimAt`,
+`BleedAt` and `CropAt` measure their boxes down from, when it reads
+`x X PaperSize`, with the resolution it has then. Before `x res` that
+is 0, and the box's lower and upper edges come out as `inf`. poroff
+works the length out when it writes the boxes, with the resolution
+then, so the box is right. troff always writes `x res` first, so only
+ditroff written by hand shows this.
+
+Test: `paper-before-res`.
+
 ### TrueType data read past the end of the file in a Type 42 font (decision 11)
 
 heirloom's dpost sums a table's checksum in words of 4 bytes, so it

@@ -69,9 +69,11 @@ MODULE dpost;
    fonts S and S1, the encodings of -e (and the code for 6 and 7,
    reverse video and a baseline, which only Phase 6.3's commands set),
    and charlib. Chunk 4 adds x X SupplyFont, t_supply and
-   %%LanguageLevel, its fonts supplied by DpostSupply. Drawing, color
-   and the other x X commands (Phase 6.3) are read and, for now,
-   passed over.
+   %%LanguageLevel, its fonts supplied by DpostSupply. Phase 6.3,
+   chunk 1, adds t_papersize, t_cutat, boxcmp and pdfbox: x X
+   PaperSize, TrimAt, BleedAt and CropAt. Drawing, color and the other
+   x X commands (the rest of Phase 6.3) are read and, for now, passed
+   over.
 
    Differences from the C (docs/user/differences.md; PLAN.md, Phase
    6.2):
@@ -105,6 +107,9 @@ MODULE dpost;
      is 0 is an error, where the C divides by 0 (#3b).
    - With -I, an unknown character is passed over after its message,
      where the C writes the trailer there and goes on (#2b).
+   - The page's length, for the boxes of TrimAt, BleedAt and CropAt,
+     is worked out with the resolution at the end, where the C's is
+     inf for an x X PaperSize before x res (Phase 6.3, chunk 1, #1b).
    - As RoffDitroff reads them (Phase 6.1), a number that isn't there
      is an error, and lines are counted as they are. *)
 
@@ -127,6 +132,9 @@ CONST
   (* -M's marks: Mflag *)
   Cut = 0; Star = 1; Reg = 2; Col = 3;
 
+  (* a Box's flags *)
+  Set = 0; Media = 1;
+
 TYPE
   Pairs = POINTER TO ARRAY OF INTEGER;
 
@@ -136,6 +144,15 @@ TYPE
     dx: INTEGER;  (* the width of a space in it *)
     spaces: INTEGER;  (* its spaces *)
     start, width: INTEGER  (* its place and width *)
+  END;
+
+  (* x X PaperSize's media, and TrimAt's, BleedAt's and CropAt's boxes:
+     struct box. val is the left, top, width and height, in the
+     input's units; flag has Set if a command set it, and Media if
+     PaperSize asked for the media to be set too. *)
+  Box = RECORD
+    flag: SET;
+    val: ARRAY 4 OF INTEGER
   END;
 
   (* the fonts in %%DocumentFonts *)
@@ -188,6 +205,9 @@ VAR
   lines: ARRAY MaxStack + 3 OF KeptLine;
   spacecount: INTEGER;
   put1sIndex: INTEGER;  (* put1s's i *)
+
+  (* x X PaperSize's and the cut boxes *)
+  mediasize, trimat, bleedat, cropat: Box;
 
   (* x X Track's: tracked is 1 if the printer has it, -1 if it is to be
      written *)
@@ -670,6 +690,76 @@ BEGIN
   END;
   track := t
 END TTrack;
+
+(* The paper and the boxes it is cut at *)
+
+(* The sum of two C ints, wrapped as the C's is in practice *)
+PROCEDURE Sum(a, b: INTEGER): INTEGER;
+  VAR v: LONGINT;
+BEGIN
+  v := (LONG(a) + b) MOD 100000000H;
+  IF v >= 80000000H THEN v := v - 100000000H END;
+  RETURN SHORT(v)
+END Sum;
+
+(* sscanf's "%d %d ...": the first n ints of text in v, and how many
+   there were before one that isn't *)
+PROCEDURE ScanInts(text-: ARRAY OF CHAR; VAR v: ARRAY OF INTEGER): INTEGER;
+  VAR i, j: LONGINT; k: INTEGER;
+BEGIN
+  i := 0; k := 0;
+  WHILE k < LEN(v) DO
+    j := i; v[k] := S.Strtol(text, i);
+    IF i = j THEN RETURN k END;
+    INC(k)
+  END;
+  RETURN k
+END ScanInts;
+
+(* A warning if box b, set before, is set to something else: boxcmp *)
+PROCEDURE BoxCmp(name-: ARRAY OF CHAR; VAR b: Box; v-: ARRAY OF INTEGER);
+BEGIN
+  IF (Set IN b.flag) & ((v[0] # b.val[0]) OR (v[1] # b.val[1])
+      OR (v[2] # b.val[2]) OR (v[3] # b.val[3])) THEN
+    RoffDiag.Begin; RoffDiag.String(name);
+    RoffDiag.String(" has changed, using new values"); Fail(FALSE)
+  END
+END BoxCmp;
+
+(* x X PaperSize: the width and height, and whether to set the media:
+   t_papersize *)
+PROCEDURE TPaperSize(text-: ARRAY OF CHAR);
+  VAR v: ARRAY 3 OF INTEGER; b: ARRAY 4 OF INTEGER;
+BEGIN
+  v[2] := 0;
+  IF ScanInts(text, v) < 2 THEN RETURN END;
+  b[0] := 0; b[1] := 0; b[2] := v[0]; b[3] := v[1];
+  BoxCmp("Media size", mediasize, b);
+  mediasize.val[2] := v[0]; mediasize.val[3] := v[1];
+  INCL(mediasize.flag, Set);
+  IF v[2] # 0 THEN INCL(mediasize.flag, Media) END
+END TPaperSize;
+
+(* The page's length in points: the paper's, or 792. The C works it
+   out at x X PaperSize, with the resolution then, which is 0 (and the
+   length inf) if no x res has come yet; poroff works it out when it is
+   needed (#1b). *)
+PROCEDURE PageLength(): LONGREAL;
+BEGIN
+  IF Set IN mediasize.flag THEN RETURN mediasize.val[3] * 72.0D0 / res
+  ELSE RETURN 792
+  END
+END PageLength;
+
+(* x X TrimAt, BleedAt or CropAt, the box called name: t_cutat *)
+PROCEDURE TCutAt(name-: ARRAY OF CHAR; VAR b: Box; text-: ARRAY OF CHAR);
+  VAR v: ARRAY 4 OF INTEGER; i: INTEGER;
+BEGIN
+  IF ScanInts(text, v) < 4 THEN RETURN END;
+  BoxCmp(name, b, v);
+  FOR i := 0 TO 3 DO b.val[i] := v[i] END;
+  INCL(b.flag, Set)
+END TCutAt;
 
 (* Writes the tracking: t_strack *)
 PROCEDURE TStrack;
@@ -1504,6 +1594,10 @@ BEGIN
       subfont := 0; TSf(TRUE); XyMove(hpos, vpos)
     ELSIF S.Equal(c.arg^, "PSSetup") THEN Out.String(gf, c.text^)
     ELSIF S.Equal(c.arg^, "SupplyFont") THEN Supply.Add(c.text^)
+    ELSIF S.Equal(c.arg^, "PaperSize") THEN TPaperSize(c.text^)
+    ELSIF S.Equal(c.arg^, "TrimAt") THEN TCutAt("Trim size", trimat, c.text^)
+    ELSIF S.Equal(c.arg^, "BleedAt") THEN TCutAt("Bleed size", bleedat, c.text^)
+    ELSIF S.Equal(c.arg^, "CropAt") THEN TCutAt("Crop size", cropat, c.text^)
     ELSIF S.Equal(c.arg^, "PS") OR S.Equal(c.arg^, "PostScript") THEN
       EndText; Out.String(tf, c.text^)
     END
@@ -1583,10 +1677,44 @@ BEGIN
   RoffOut.String(s); RoffOut.Ln
 END Line;
 
+(* Writes x to standard output as %g *)
+PROCEDURE OutG(x: LONGREAL);
+  VAR t: ARRAY 32 OF CHAR;
+BEGIN
+  Reals.G(x, t); RoffOut.String(t)
+END OutG;
+
+(* Box b, if set, called name, defined in the global data, and set for
+   each page in the custom page setup, or for all at once there:
+   pdfbox *)
+PROCEDURE PdfBox(name-: ARRAY OF CHAR; VAR b: Box; perpage: BOOLEAN);
+BEGIN
+  IF Set IN b.flag THEN
+    Out.String(gf, "/_"); Out.String(gf, name); Out.String(gf, " [");
+    G(gf, b.val[0] * 72.0D0 / res); Out.Char(gf, " ");
+    G(gf, PageLength() - Sum(b.val[1], b.val[3]) * 72.0D0 / res); Out.Char(gf, " ");
+    G(gf, Sum(b.val[0], b.val[2]) * 72.0D0 / res); Out.Char(gf, " ");
+    G(gf, PageLength() - b.val[1] * 72.0D0 / res); Out.String(gf, "] def");
+    Out.Ln(gf);
+    IF perpage THEN
+      RoffOut.String("[ {ThisPage} 1 dict dup /"); RoffOut.String(name);
+      RoffOut.String(" _"); RoffOut.String(name); Line(" put /PUT pdfmark")
+    ELSE
+      Out.String(gf, "[ /"); Out.String(gf, name); Out.String(gf, " _");
+      Out.String(gf, name); Out.String(gf, " /PAGES pdfmark"); Out.Ln(gf)
+    END
+  END
+END PdfBox;
+
 (* The DSC comments, prologue and setup, then the streams: header *)
 PROCEDURE Header;
   VAR d: Date.Date; msg: S.String; text: ARRAY 64 OF CHAR; s: Out.Stream;
+    x, y: LONGREAL;
 BEGIN
+  x := 0; y := 0;
+  IF mediasize.flag # {} THEN
+    x := mediasize.val[2] * 72.0D0 / res; y := mediasize.val[3] * 72.0D0 / res
+  END;
   Line("%!PS-Adobe-3.0");
   RoffOut.String("%%Creator: "); Line(Creator);
   RoffOut.String("%%CreationDate: ");
@@ -1603,7 +1731,10 @@ BEGIN
   IF binary > 0 THEN Line("%%DocumentData: Binary") END;
   IF docfonts > 0 THEN Out.Write(df); RoffOut.Ln END;
   RoffOut.String("%%Pages: "); RoffOut.Int(printed); RoffOut.Ln;
-  (* %%DocumentMedia: Phase 6.3 *)
+  IF Media IN mediasize.flag THEN
+    RoffOut.String("%%DocumentMedia: x"); OutG(x); RoffOut.String("y"); OutG(y);
+    RoffOut.Char(" "); OutG(x); RoffOut.Char(" "); OutG(y); Line(" 0 () ()")
+  END;
   Out.Write(nf); Out.Write(sf);
   Line("%%EndComments");
 
@@ -1622,7 +1753,9 @@ BEGIN
   (* /Author, /Title, /Subject, /Keywords, the bookmarks: Phase 6.3 *)
   Line("/DOCINFO pdfmark");
   Line("/_custompagesetup {");
-  (* the TrimBox, BleedBox and CropBox: Phase 6.3 *)
+  PdfBox("TrimBox", trimat, TRUE);
+  PdfBox("BleedBox", bleedat, TRUE);
+  PdfBox("CropBox", cropat, FALSE);
   Out.Write(pf);
   Line("} def");
   Line("/_marks {");
@@ -1632,7 +1765,15 @@ BEGIN
   IF Col IN marks THEN Line("_colorbars") END;
   Line("} def");
   Out.Write(gf);
-  (* the media's size: Phase 6.3 *)
+  IF mediasize.flag # {} THEN
+    RoffOut.String("/pagebbox [0 0 "); OutG(x); RoffOut.Char(" "); OutG(y);
+    Line("] def");
+    Line("userdict /gotpagebbox true put");
+    IF Media IN mediasize.flag THEN
+      RoffOut.String("/setpagedevice where {pop 1 dict dup /PageSize [");
+      OutG(x); RoffOut.Char(" "); OutG(y); Line("] put setpagedevice} if")
+    END
+  END;
   Line("mark");
   Out.Write(body);
   Line("%%EOF")
@@ -1707,6 +1848,9 @@ BEGIN
   eflag := FALSE; sflag := FALSE; ignore := FALSE; picflag := TRUE;
   initialized := FALSE; seenpage := FALSE;
   marks := {}; lineno := 0; acct := -1;
+  mediasize.flag := {}; mediasize.val[0] := 0; mediasize.val[1] := 0;
+  trimat.flag := {}; bleedat.flag := {};
+  cropat.flag := {};
   NEW(olist, 16); nolist := 0;
   font := 0; subfont := 0; size := 1; nsizes := 1; unitwidth := 0;
   fractsize := 0; horscale := 1; pstab := NIL;
