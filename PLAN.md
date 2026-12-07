@@ -1114,6 +1114,15 @@ what was decided:
   Phase 7 (troff):** `\U` must take hex digits in either case, as
   setuc does.
 
+Rechecked 2026-12-07 on atla with poc 0.17.0 (5927bcaa), after `make
+clean`: `make test` exits 0, every unit test `ok` and all 115 case
+tests passed (soelim 13, col 24, checknr 26, tbl 52), no `FAIL` or
+`assertion failed`; `make compare` 25 of 25 the same, 9 of them when
+set, as under 0.15.0. The same day, `gmake test` on the six BSD hosts
+(alerik, rackhir, artos, yishana, jherek, cymoril), each with poc
+0.17.0 (5927bcaa): make's status 0 on each, no `FAIL` or `assertion
+failed`, all 115 case tests passed on each.
+
 ## Phase 5: Fonts
 
 The fonts that troff and dpost share, as library modules usable by
