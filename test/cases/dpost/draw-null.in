@@ -1,0 +1,21 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V12000
+x X BeginPath
+Dl 100 0 .
+x X DrawPath fill gray
+x X BeginPath
+x X DrawPath color
+x X BeginPath
+x X DrawPath stroke line
+n12000 0
+x trailer
+V792000
+x stop

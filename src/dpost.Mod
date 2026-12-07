@@ -75,9 +75,13 @@ MODULE dpost;
    mbs2pdf, orderbookmarks, t_anchor, pref, t_link, t_ulink,
    t_linkcolor, t_linkborder and t_linkborderstyle: x X PDFMark (the
    document's information and its bookmarks), Anchor, Link and ULink,
-   with their colors, borders and border styles. Drawing, color and
-   the other x X commands (the rest of Phase 6.3) are read and, for
-   now, passed over.
+   with their colors, borders and border styles. Chunk 3 adds conv's
+   D, getdraw, getbaseline, drawline, drawellip, drawarc, drawspline,
+   beginpath, drawpath, parsebuf, newbaseline, drawtext and settext:
+   the drawing functions, x X BeginPath, DrawPath, BeginObject,
+   EndObject, NewBaseline, DrawText and SetText. Color and the other
+   x X commands (the rest of Phase 6.3) are read and, for now, passed
+   over.
 
    Differences from the C (docs/user/differences.md; PLAN.md, Phase
    6.2):
@@ -123,6 +127,9 @@ MODULE dpost;
      C's have a newline in them (Phase 6.3, chunk 2, #1b); a byte below
      10H in an anchor's name is written "$0n", where the C writes
      "$ n" (#2b); and ULink's URI has "(", ")" and "\" escaped (#3b).
+   - Under decision 11, DrawPath's gray, color and line with no value
+     after them write nothing and a warning, where the C writes a null
+     pointer.
    - As RoffDitroff reads them (Phase 6.1), a number that isn't there
      is an error, and lines are counted as they are. *)
 
@@ -201,6 +208,9 @@ VAR
     res, printed, lastpg, slop, rvslop: INTEGER;
   pointslop, widthfac: REAL;
   eflag, sflag, ignore, picflag, initialized, seenpage: BOOLEAN;
+  (* draw.c's and color.c's: the drawing, baseline and color procedures
+     are in the resources; a path is being built *)
+  gotdraw, gotbaseline, gotcolor, inpath: BOOLEAN;
   marks: SET;
   lineno: LONGINT;
   acct: LONGINT;  (* the accounting file, or -1 *)
@@ -1821,6 +1831,349 @@ END Put1s;
 PROCEDURE SetColor;
 END SetColor;
 
+(* Drawing: draw.c *)
+
+(* The printer's position is to be set again: resetpos *)
+PROCEDURE ResetPos;
+BEGIN
+  lastx := -(slop + 1); savey := -1; lasty := -1
+END ResetPos;
+
+(* Adds the file at path to the resources once, if it can be read:
+   getdraw, getbaseline and getcolor. got is set on a page printed, as
+   the C sets it when tf is stdout, whether or not the file was read. *)
+PROCEDURE GetGlobal(path-: ARRAY OF CHAR; VAR got: BOOLEAN);
+BEGIN
+  IF ~got & F.Readable(path) & DoGlobal(path) THEN END;
+  IF tf = body THEN got := TRUE END
+END GetGlobal;
+
+(* Writes n and a blank *)
+PROCEDURE Num(n: INTEGER);
+BEGIN
+  Out.Int(tf, n); Out.Char(tf, " ")
+END Num;
+
+(* An ellipse, filled if c is "E", with axes a and b, its left side
+   here; then moves to its right side: drawellip *)
+PROCEDURE DrawEllip(a, b: INTEGER; c: CHAR);
+BEGIN
+  IF (a # 0) OR (b # 0) THEN
+    Num(hpos); Num(vpos); Num(a); Num(b);
+    Out.Char(tf, "D"); Out.Char(tf, c); Out.Ln(tf);
+    hpos := Sum(hpos, a);
+    ResetPos
+  END
+END DrawEllip;
+
+(* A line to (hpos+dx, vpos+dy), which it moves to; a line of no length
+   is a circle of diameter 1, which moves right 1: drawline *)
+PROCEDURE DrawLine(dx, dy: INTEGER);
+BEGIN
+  IF (dx = 0) & (dy = 0) THEN DrawEllip(1, 1, "e")
+  ELSE
+    Num(Sum(hpos, dx)); Num(Sum(vpos, dy)); Num(hpos); Out.Int(tf, vpos);
+    Out.String(tf, " Dl"); Out.Ln(tf)
+  END;
+  hpos := Sum(hpos, dx); vpos := Sum(vpos, dy);
+  ResetPos
+END DrawLine;
+
+(* An arc, counter-clockwise, or clockwise if c is "A", from here, with
+   its center at (dx1, dy1) from here and its end at (dx2, dy2) from
+   that, which it moves to: drawarc. One with either vector 0 is not
+   drawn. *)
+PROCEDURE DrawArc(dx1, dy1, dx2, dy2: INTEGER; c: CHAR);
+BEGIN
+  IF ((dx1 # 0) OR (dy1 # 0)) & ((dx2 # 0) OR (dy2 # 0)) THEN
+    Num(hpos); Num(vpos); Num(dx1); Num(dy1); Num(dx2); Num(dy2);
+    Out.Char(tf, "D"); Out.Char(tf, c); Out.Ln(tf)
+  END;
+  hpos := Sum(Sum(hpos, dx1), dx2); vpos := Sum(Sum(vpos, dy1), dy2);
+  ResetPos
+END DrawArc;
+
+(* A spline through the points v[0 .. nv-1], steps from here in x, y
+   pairs, from its first point to its last if flag is 2 (D~), and
+   between their middles if it is 1 (Dq), each piece a Ds: drawspline.
+   The C reads the points 97 at a time, into x[100] and y[100], and
+   draws each 97 as a spline of its own, begun where the last ended;
+   so does this. *)
+PROCEDURE DrawSpline(v-: ARRAY OF INTEGER; nv: LONGINT; flag: INTEGER);
+  CONST Max = 99;  (* sizeof(x)/sizeof(x[0])-1 *)
+  VAR x, y: ARRAY Max + 1 OF INTEGER; n, i, lo, hi, j: LONGINT;
+BEGIN
+  j := 0;
+  LOOP
+    n := 2;
+    WHILE (n < Max) & (j + 1 < nv) DO
+      x[n] := v[j]; y[n] := v[j + 1]; INC(j, 2); INC(n)
+    END;
+    x[0] := hpos; x[1] := hpos; y[0] := vpos; y[1] := vpos;
+    FOR i := 1 TO n - 2 DO
+      x[i + 1] := Sum(x[i + 1], x[i]); y[i + 1] := Sum(y[i + 1], y[i])
+    END;
+    x[n] := x[n - 1]; y[n] := y[n - 1];
+    IF flag # 1 THEN lo := 0; hi := n - 1 ELSE lo := 1; hi := n - 2 END;
+    FOR i := lo TO hi - 1 DO
+      Num(x[i]); Num(y[i]); Num(x[i + 1]); Num(y[i + 1]); Num(x[i + 2]);
+      Out.Int(tf, y[i + 2]); Out.String(tf, " Ds"); Out.Ln(tf)
+    END;
+    hpos := x[n]; vpos := y[n];
+    IF n < Max THEN EXIT END
+  END;
+  ResetPos
+END DrawSpline;
+
+(* A filled polygon, from here through the steps v[0 .. nv-1], in x, y
+   pairs, which leaves the position at its last point: conv's DP *)
+PROCEDURE DrawPolygon(v-: ARRAY OF INTEGER; nv: LONGINT);
+  VAR i: LONGINT;
+BEGIN
+  Out.String(tf, "newpath "); Num(hpos); Out.Int(tf, vpos);
+  Out.String(tf, " neg moveto"); Out.Ln(tf);
+  i := 0;
+  WHILE i + 1 < nv DO
+    hpos := Sum(hpos, v[i]); vpos := Sum(vpos, v[i + 1]);
+    Num(hpos); Out.Int(tf, vpos); Out.String(tf, " neg lineto"); Out.Ln(tf);
+    INC(i, 2)
+  END;
+  Out.String(tf, "closepath fill"); Out.Ln(tf)
+END DrawPolygon;
+
+(* D: conv's drawing functions. The drawing procedures are added to the
+   resources, and the size set if it has changed. *)
+PROCEDURE Draw(VAR c: D.Command);
+  VAR i: LONGINT;
+BEGIN
+  EndText;
+  GetGlobal(drawfile^, gotdraw);
+  IF (size # lastsize) OR (size = FractSize) & (fractsize # lastfractsize)
+      OR (horscale # lasthorscale) THEN
+    subfont := 0; TSf(FALSE)
+  END;
+  CASE c.fn OF
+  | "p":
+    i := 0;
+    WHILE i + 1 < c.nv DO DrawLine(c.v[i], c.v[i + 1]); INC(i, 2) END
+  | "P": DrawPolygon(c.v^, c.nv)
+  | "l": DrawLine(c.v[0], c.v[1])
+  | "c": DrawEllip(c.v[0], c.v[0], "e")
+  | "C": DrawEllip(c.v[0], c.v[0], "E")
+  | "e", "E": DrawEllip(c.v[0], c.v[1], c.fn)
+  | "a", "A": DrawArc(c.v[0], c.v[1], c.v[2], c.v[3], c.fn)
+  | "q": DrawSpline(c.v^, c.nv, 1)
+  | "~": DrawSpline(c.v^, c.nv, 2)
+  | "t": hpos := Sum(hpos, c.v[0])  (* the thickness is ignored *)
+  | "F", "f":  (* colors, ignored *)
+  END
+END Draw;
+
+(* x X BeginPath, or BeginObject if copy, whose text is copied: a path
+   to be built of the drawing that follows, begun here: beginpath *)
+PROCEDURE BeginPath(text-: ARRAY OF CHAR; copy: BOOLEAN);
+BEGIN
+  IF ~inpath THEN
+    EndText;
+    GetGlobal(drawfile^, gotdraw); GetGlobal(colorfile^, gotcolor);
+    Out.String(tf, "gsave"); Out.Ln(tf);
+    Out.String(tf, "newpath"); Out.Ln(tf);
+    Num(hpos); Out.Int(tf, vpos); Out.String(tf, " m"); Out.Ln(tf);
+    Out.String(tf, "/inpath true def"); Out.Ln(tf);
+    IF copy THEN Out.String(tf, text) END;
+    inpath := TRUE
+  END
+END BeginPath;
+
+(* What follows x X DrawPath, done to the path: parsebuf. Its words,
+   split as strtok splits them at blanks and newlines: "stroke",
+   "openstroke", "fill", "wfill" and "sfill" draw the path, and a word
+   beginning "gray", "color" or "line" sets what the next word gives;
+   "reverse..." reverses the path; a word beginning with a quote, and
+   the text after it to the next quote or newline, is copied. Other
+   words are passed over. Where the next word isn't there, the C writes
+   a null pointer with %s, glibc's "(null)", and so does the copied text
+   when the quote ends the line; that is left out, with a warning
+   (decision 11). *)
+PROCEDURE ParseBuf(text-: ARRAY OF CHAR);
+  VAR b: S.String; pend, save, p, q: LONGINT; level: INTEGER;
+
+  (* whether ch ends a word: a blank or newline, or with quote a quote
+     or newline *)
+  PROCEDURE Delim(ch: CHAR; quote: BOOLEAN): BOOLEAN;
+  BEGIN
+    RETURN (ch = 0AX) OR quote & (ch = '"') OR ~quote & (ch = " ")
+  END Delim;
+
+  (* strtok: the next word, from b[from ..], or from where the last
+     ended if from < 0; -1 if there is none *)
+  PROCEDURE Tok(from: LONGINT; quote: BOOLEAN): LONGINT;
+    VAR i, start: LONGINT;
+  BEGIN
+    IF from < 0 THEN i := save ELSE i := from END;
+    WHILE (b[i] # 0X) & Delim(b[i], quote) DO INC(i) END;
+    IF b[i] = 0X THEN save := i; RETURN -1 END;
+    start := i;
+    WHILE (b[i] # 0X) & ~Delim(b[i], quote) DO INC(i) END;
+    IF b[i] # 0X THEN b[i] := 0X; save := i + 1 ELSE save := i END;
+    RETURN start
+  END Tok;
+
+  (* whether the word at p is word, or with prefix, begins with it *)
+  PROCEDURE Is(word-: ARRAY OF CHAR; prefix: BOOLEAN): BOOLEAN;
+    VAR i: LONGINT;
+  BEGIN
+    i := 0;
+    WHILE (word[i] # 0X) & (b[p + i] = word[i]) DO INC(i) END;
+    RETURN (word[i] = 0X) & (prefix OR (b[p + i] = 0X))
+  END Is;
+
+  (* writes the word at i *)
+  PROCEDURE Word(i: LONGINT);
+  BEGIN
+    WHILE b[i] # 0X DO Out.Char(tf, b[i]); INC(i) END
+  END Word;
+
+  (* the next word, the value of the word at p, written between before
+     and after; a warning if there is none *)
+  PROCEDURE Arg(before, after: ARRAY OF CHAR);
+    VAR a: LONGINT;
+  BEGIN
+    a := Tok(-1, FALSE);
+    IF a >= 0 THEN
+      Out.String(tf, before); Word(a); Out.String(tf, after); Out.Ln(tf)
+    ELSE
+      RoffDiag.Begin; RoffDiag.String("missing value for DrawPath ");
+      WHILE b[p] # 0X DO RoffDiag.Char(b[p]); INC(p) END;
+      Fail(FALSE)
+    END
+  END Arg;
+
+  PROCEDURE Line(t: ARRAY OF CHAR);
+  BEGIN
+    Out.String(tf, t); Out.Ln(tf)
+  END Line;
+
+BEGIN
+  pend := 0;
+  WHILE text[pend] # 0X DO INC(pend) END;
+  NEW(b, pend + 1);
+  FOR p := 0 TO pend DO b[p] := text[p] END;
+  save := 0; level := 0;
+  p := Tok(0, FALSE);
+  WHILE p >= 0 DO
+    IF level = 0 THEN Line("gsave"); INC(level) END;
+    IF Is("stroke", FALSE) THEN
+      Line("closepath stroke"); Line("grestore"); DEC(level)
+    ELSIF Is("openstroke", FALSE) THEN
+      Line("stroke"); Line("grestore"); DEC(level)
+    ELSIF Is("fill", FALSE) THEN
+      Line("eofill"); Line("grestore"); DEC(level)
+    ELSIF Is("wfill", FALSE) THEN
+      Line("fill"); Line("grestore"); DEC(level)
+    ELSIF Is("sfill", FALSE) THEN
+      Line("eofill"); Line("grestore"); Line("gsave"); Line("stroke");
+      Line("grestore"); DEC(level)
+    ELSIF Is("gray", TRUE) THEN Arg("", " setgray")
+    ELSIF Is("color", TRUE) THEN Arg("/", " _setcolor")
+    ELSIF Is("line", TRUE) THEN Arg("", " resolution mul 2 div setlinewidth")
+    ELSIF Is("reverse", TRUE) THEN Line("reversepath")
+    ELSIF b[p] = '"' THEN
+      WHILE level > 0 DO Line("grestore"); DEC(level) END;
+      (* the word's end, cut by strtok, is a blank again, so the text
+         runs to the next quote or newline *)
+      q := p;
+      WHILE b[q] # 0X DO INC(q) END;
+      IF q < pend THEN b[q] := " " END;
+      p := Tok(p, TRUE);
+      IF p >= 0 THEN Word(p); Out.Ln(tf) END
+    END;
+    p := Tok(-1, FALSE)
+  END;
+  WHILE level > 0 DO Line("grestore"); DEC(level) END
+END ParseBuf;
+
+(* x X DrawPath, or EndObject if copy, whose text is copied: the path
+   begun by BeginPath is drawn as the text says: drawpath *)
+PROCEDURE DrawPath(text-: ARRAY OF CHAR; copy: BOOLEAN);
+BEGIN
+  IF inpath THEN
+    IF copy THEN Out.String(tf, text) ELSE ParseBuf(text) END;
+    Out.String(tf, "grestore"); Out.Ln(tf);
+    Out.String(tf, "/inpath false def"); Out.Ln(tf);
+    Reset;
+    inpath := FALSE
+  END
+END DrawPath;
+
+(* Writes text[i ..] to its end or a newline *)
+PROCEDURE ToLine(text-: ARRAY OF CHAR; i: LONGINT);
+BEGIN
+  WHILE (text[i] # 0X) & (text[i] # 0AX) DO Out.Char(tf, text[i]); INC(i) END
+END ToLine;
+
+(* Where the text of x X NewBaseline or DrawText begins, past blanks
+   and colons; at its end or newline if it is empty *)
+PROCEDURE BaselineText(text-: ARRAY OF CHAR): LONGINT;
+  VAR i: LONGINT;
+BEGIN
+  i := 0;
+  WHILE (text[i] = " ") OR (text[i] = ":") DO INC(i) END;
+  RETURN i
+END BaselineText;
+
+(* x X NewBaseline: the baseline that DrawText's text follows, four
+   PostScript procedures: newbaseline *)
+PROCEDURE NewBaseline(text-: ARRAY OF CHAR);
+  VAR i: LONGINT;
+BEGIN
+  i := BaselineText(text);
+  IF (text[i] # 0X) & (text[i] # 0AX) THEN
+    EndText;
+    GetGlobal(baselinefile^, gotbaseline);
+    Out.String(tf, "mark resolution "); ToLine(text, i);
+    Out.String(tf, " newbaseline"); Out.Ln(tf);
+    TSf(TRUE);
+    ResetPos
+  END
+END NewBaseline;
+
+(* x X DrawText: a PostScript string, its justification and where on
+   the baseline it begins, set along the baseline: drawtext *)
+PROCEDURE DrawText(text-: ARRAY OF CHAR);
+  VAR i: LONGINT;
+BEGIN
+  i := BaselineText(text);
+  IF (text[i] # 0X) & (text[i] # 0AX) THEN
+    EndText;
+    GetGlobal(baselinefile^, gotbaseline);
+    XyMove(hpos, vpos);
+    Out.String(tf, "mark "); ToLine(text, i);
+    Out.String(tf, " drawfunnytext"); Out.Ln(tf);
+    ResetPos
+  END
+END DrawText;
+
+(* x X SetText: the text that follows is set along the baseline the
+   text gives, in encoding 7, or, if it gives none, as before: settext.
+   The text is written as it is, blanks and newline with it. *)
+PROCEDURE SetText(text-: ARRAY OF CHAR);
+  VAR i: LONGINT;
+BEGIN
+  EndText;
+  GetGlobal(baselinefile^, gotbaseline);
+  i := 0;
+  WHILE text[i] = " " DO INC(i) END;
+  IF (text[i] # 0X) & (text[i] # 0AX) THEN
+    encoding := MaxEncoding + 2;
+    Out.String(tf, "mark resolution "); Out.String(tf, text);
+    Out.String(tf, " newbaseline"); Out.Ln(tf)
+  ELSE encoding := realencoding
+  END;
+  Out.Int(tf, encoding); Out.String(tf, " setdecoding"); Out.Ln(tf);
+  ResetPos
+END SetText;
+
 (* The options *)
 
 (* -L's "name:file", or "file", the prologue: setpaths. The name is
@@ -2082,6 +2435,13 @@ BEGIN
     ELSIF S.Equal(c.arg^, "TrimAt") THEN TCutAt("Trim size", trimat, c.text^)
     ELSIF S.Equal(c.arg^, "BleedAt") THEN TCutAt("Bleed size", bleedat, c.text^)
     ELSIF S.Equal(c.arg^, "CropAt") THEN TCutAt("Crop size", cropat, c.text^)
+    ELSIF S.Equal(c.arg^, "BeginPath") THEN BeginPath(c.text^, FALSE)
+    ELSIF S.Equal(c.arg^, "DrawPath") THEN DrawPath(c.text^, FALSE)
+    ELSIF S.Equal(c.arg^, "BeginObject") THEN BeginPath(c.text^, TRUE)
+    ELSIF S.Equal(c.arg^, "EndObject") THEN DrawPath(c.text^, TRUE)
+    ELSIF S.Equal(c.arg^, "NewBaseline") THEN NewBaseline(c.text^)
+    ELSIF S.Equal(c.arg^, "DrawText") THEN DrawText(c.text^)
+    ELSIF S.Equal(c.arg^, "SetText") THEN SetText(c.text^)
     ELSIF S.Equal(c.arg^, "PDFMark") THEN TPdfMark(c.text^)
     ELSIF S.Equal(c.arg^, "LC_CTYPE") THEN
       (* UTF-8 whatever the locale (decision 3) *)
@@ -2127,13 +2487,7 @@ BEGIN
       Put1(ORD(c.ch))
     | "C": Put1s(c.name^)
     | "N": EndText; Oput(c.n); EndText
-    | "D":
-      EndText;
-      (* the drawing: Phase 6.3 *)
-      IF (size # lastsize) OR (size = FractSize) & (fractsize # lastfractsize)
-          OR (horscale # lasthorscale) THEN
-        subfont := 0; TSf(FALSE)
-      END
+    | "D": Draw(c)
     | "s":
       IF c.n # FractSize THEN SetSize(TSize(c.n), 0)
       ELSE SetSize(FractSize, c.f)
@@ -2365,6 +2719,7 @@ BEGIN
   slop := 0; rvslop := 0; pointslop := Slop; widthfac := 0;
   eflag := FALSE; sflag := FALSE; ignore := FALSE; picflag := TRUE;
   initialized := FALSE; seenpage := FALSE;
+  gotdraw := FALSE; gotbaseline := FALSE; gotcolor := FALSE; inpath := FALSE;
   marks := {}; lineno := 0; acct := -1;
   mediasize.flag := {}; mediasize.val[0] := 0; mediasize.val[1] := 0;
   trimat.flag := {}; bleedat.flag := {};

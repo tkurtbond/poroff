@@ -2135,6 +2135,42 @@ Findings in chunk 2 (2026-12-07):
   Runs 7 and 8 differ only in the encoding vectors' G2 glyphs, and
   run 5 in those and the drawing (chunk 3).
 
+Chunk 3 is done (2026-12-07, poc 0.17.0, on atla): dpost's drawing,
+from draw.c and conv's `D`: `Draw`, `GetGlobal` (getdraw and
+getbaseline), `DrawLine`, `DrawEllip`, `DrawArc`, `DrawSpline`,
+`DrawPolygon`, `BeginPath`, `DrawPath`, `ParseBuf`, `NewBaseline`,
+`DrawText` and `SetText`. Its 7 new cases (145 in all) match the
+reference but one, `.differs`. `draw-lines` covers every drawing
+function, lines and ellipses of no length, arcs with a vector of no
+length, `Dt`, `DF` and `Df`, and a size change before a drawing.
+`draw-splines` covers splines of exactly 97 points, which the C draws
+as a spline of 97 and one of none, and of 150 and 194. `draw-paths`
+covers `BeginPath` within a path and `DrawPath` with none, every word
+of `DrawPath`, unknown ones, quoted text ended by a quote, by a
+newline and by nothing, and `BeginObject` and `EndObject`.
+`draw-baseline` covers `NewBaseline`, `DrawText` and `SetText`, with
+text and with none. `draw-pages` and `draw-pages-o` (with `-o2`)
+cover the drawing procedures added to the resources on the first
+printed page that draws, continuation lines and encoding 7 on a
+page. The `.differs` case is `draw-null` (decision 11: `gray`,
+`color` and `line` with no value, where the C writes a null pointer
+with `%s`, glibc's `(null)`; poroff writes nothing and, as the user
+asked on 2026-12-07, a warning, "missing value for DrawPath gray"). All 7 are clean under valgrind.
+
+Findings in chunk 3 (2026-12-07):
+
+- `Dl` reads a third word with `%c`, `.` in troff's output; a `Dl`
+  without it takes the next line's first character, as RoffDitroff
+  already does (Phase 6.1).
+- `parsebuf` turns the end of a word beginning with a quote back into
+  a blank, so the copied text runs to the next quote or newline; a
+  quote alone at the end of the text copies a blank. Neither the
+  baseline nor the color procedures are needed by `BeginPath`'s
+  output, but it adds color.ps to the resources, as the C does.
+- `make compare`: 28 of 31 runs the same. Run 5's drawing now
+  matches, and runs 5, 7 and 8 differ only in the encoding vectors'
+  G2 glyphs.
+
 ### Phase 6.4: The dpost corpus
 
 - Every corpus document through the reference troff, then through

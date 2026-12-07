@@ -1,0 +1,33 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V12000
+x X BeginPath
+Dl 1000 0 .
+Dl 0 1000 .
+x X BeginPath ignored
+x X DrawPath gray .5 fill line 2 stroke
+x X DrawPath again
+x X BeginPath
+Dl 1000 1000 .
+x X DrawPath color red sfill reverse wfill openstroke junk "1 0 0 setrgbcolor" stroke
+x X BeginObject /foo def
+Dc 100
+x X EndObject stroke
+x X BeginPath
+x X DrawPath fill "abc
+x X BeginPath
+x X BeginPath
+x X DrawPath "a b c" "d e
+x X BeginPath
+x X DrawPath fill "
+n12000 0
+x trailer
+V792000
+x stop

@@ -1127,3 +1127,14 @@ so an unbalanced `(` or `)` in it breaks the string. poroff escapes
 for heirloom's dpost has its escapes doubled.
 
 Test: `link`.
+
+### `x X DrawPath`'s `gray`, `color` and `line` with no value (decision 11)
+
+In `x X DrawPath`'s text, `gray`, `color` and `line` take the word
+that follows as their value. heirloom's dpost writes the null pointer
+it finds when the text ends first with `%s`, which glibc prints as
+`(null)`, giving `(null) setgray` and the like, and other C libraries
+may not print at all. poroff writes nothing for them, and warns, as in
+`dpost: missing value for DrawPath gray (line 13)`.
+
+Test: `draw-null`.
