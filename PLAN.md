@@ -1427,41 +1427,76 @@ and `N name; B ...` loses it, as in the C.
      errors), troff's way and dpost's; `RoffOtfTest` checks the
      memory fixes on `test/otf/hand/cff*.otf`. `make test` passes on
      atla (2026-12-07, poc 0.17.0).
-- Found in the C, and kept (invisible): `build_string` tests a UCS-2
-  character's 80H bit alone and keeps its low byte, so U+0141 is `A`
-  and U+0100 ends the string. Only a PostScript name (nameID 6) shows
-  in troff, and the specification limits it to printable ASCII. The
-  copyright and notice are dpost's (`otfcff`, `otft42`). `get_OS_2`
-  leaves `WeightClass` and `fsType` from the font read before when
-  it takes the defaults; only dpost's embedding reads them, and
-  RoffOtf starts each font at 0.
-- Memory bugs in CFF, fixed (decision 11; `docs/user/differences.md`):
-  `get_CFF` copies the name with a negative length when the Name
-  INDEX's offsets decrease (poroff: ""); nothing checks that Name or
-  String data or a charset lies in the file (poroff: "table CFF
-  extends past end of file"); `get_CFF_Charset` reads the Expert and
-  ExpertSubset tables past their ends for a font with more glyphs;
-  `cffoper` tests its buffer for `i == 98`, which an `E-` can step
-  over. The oracle's patch fixes the last two the same way.
-- Choices made at chunk 4 (2026-12-07):
-  - G2: a glyph past `hhea`'s numberOfHMetrics gets the last long
-    metric's width, as the specification says; numberOfHMetrics is
-    taken as `hmtx`'s length / 4 when there is no `hhea`, or it is 0,
-    or more than that. `onechar` reads every width at `hmtx`'s
-    4*gid, so such a glyph got a left side bearing as its width
-    (65529 for -7) or, past the table's end, was left out. 10 of
-    atla's 129 CFF fonts that aren't fixed pitch have such glyphs:
-    LinLibertine_DR (19), the eight STIXTwoText (1 each) and
-    FontAwesome (13). TrueType's glyphs go through `onechar` too
-    (chunk 5). (The other choice: keep the C's.)
-  - H2: a CID-keyed CFF font (its Top DICT's first operator `ROS`)
-    has CIDs in its charset, which the C looks up as SIDs, giving
-    its glyphs standard names, or none; poroff names CID n
-    `cid%05d`, as fontTools does (`cid00001`), CID 0 staying
-    `.notdef`. None of atla's 129 CFF fonts is CID-keyed (the CJK
-    ones are collections, which heirloom doesn't read).
-  The oracle's patch makes both, so RoffOtfDumpTest compares them
-  with it: `cffhmtx*.otf` and `cffcid.otf`.
+  5. TrueType's glyphs: `post`'s names (versions 1.0, 2.0, 2.5 and
+     3.0, with the Macintosh and WGL names), `get_bb` with F2, and
+     `cmap` (formats 4 and 12), with the memory fixes below. `cmap`'s
+     second use, filling troff's `unitab` (`get_cmap(0)`), planned for
+     chunk 7, is done here too: every TrueType font has a `cmap`, so
+     none could be compared with the oracle until it was read. The
+     oracle's dump shows `unitab` and `unimap`, so they are compared
+     with the C as well. Arrays sized by a font take one spare entry,
+     since poc allocates no empty array. Tests: `RoffOtfDumpTest`
+     matches the oracle on 27 more fonts in `test/otf` (`ttf*.ttf`:
+     each `post` version, both `loca` formats, boxes and their
+     absence, fixed pitch, G2, the subtables heirloom chooses, both
+     formats, uni and index names, codes past FFFF, and each of the
+     errors), troff's way and dpost's; `RoffOtfTest` checks `cmap`'s
+     reads past the end of the file on `test/otf/hand/cmap*.ttf`.
+     `make test` passes on atla (2026-12-07, poc 0.17.0).
+- Memory bugs in TrueType, fixed (decision 11;
+  `docs/user/differences.md`): `getSID` indexes ExtraStrings below 0
+  for a `post` 2.5 offset below glyph 0 (poroff: no name);
+  `get_ms_unicode_cmap12` marks glyphs below 0 in `got_gid`, and
+  loops forever when a group ends at 7FFFFFFF (poroff maps only the
+  font's glyphs); nothing checks that `cmap`'s subtables lie in the
+  file (poroff: "table cmap extends past end of file");
+  `get_ttf_post_3_0` writes `.notdef` into an array of none for a
+  font of no glyphs (poroff: one spare entry). The oracle's patch
+  fixes all but the third the same way.
+- Choice made at chunk 5 (2026-12-07): #2: a glyph that `post` 3.0
+  names from `cmap`, for a code past FFFF, is named as the Adobe Glyph
+  List names it, `u` and five or six hexadecimal digits (`u1F600`),
+  as fontTools and groff do; the C's `unichar` gives `uni` and the
+  digits for every code (`uni1F600`), cut at 9 characters. A code past
+  10FFFF, which is no Unicode character, is left out of both of
+  `cmap`'s uses, so a glyph mapped only from one is named as unmapped
+  (`index0x05`); the C names it, cut so that several glyphs can share
+  a name. (The other choice: keep the C's.) The oracle's patch makes
+  both: `ttf30c12.ttf`, `ttf30c12clamp.ttf`.
+- To check later: things found in TrueType at chunk 5 and kept as the
+  C does them, since no document on atla could show them (2026-12-07,
+  a scan of the 346 `.ttf` fonts in `/usr/share/fonts`). Look at each
+  again when what it notes changes.
+  1. A `cmap` that maps U+0000 to a glyph other than 0 loses the
+     glyph in a `post` 3.0 font: WGL's first name, for U+0000, is
+     `.notdef`, which `onechar` refuses for any glyph but 0, and the
+     glyph is marked as named, so it gets no `index0x` name either.
+     48 of atla's 55 `post` 3.0 fonts do this (Lato, most of the
+     variable Noto fonts, Carlito, DroidSansFallbackFull); the glyph
+     has no width in all but DroidSansFallbackFull's (256, empty),
+     and is empty in all but Carlito's. troff can't reach it, by name
+     or by code. Check again at chunk 6: a GSUB rule that makes the
+     glyph would be dropped.
+  2. Filling `unitab`, `got_mapping` adds the code for both of the
+     glyph's troff characters, the second 0 for a glyph that is one:
+     `unitab[0]` gets the font's last code, and each code's `unimap`
+     list gets a 0 after the character. troff's `tr2un` returns -1
+     below 32 before it reads `unitab`, and `ufmap` takes only the
+     first of a list, which is 0 only when the glyph isn't in troff's
+     font, where 0 means "not found" as no list does. Check again when
+     troff's `tr2un` and `ufmap` are ported (Phase 7).
+  3. `gid2sid` holds 16 bits (`sid MOD 10000H`). Only `post` 3.0's
+     names can pass 65535 (642 and the names it makes), in a font of
+     more than 64894 glyphs not named by WGL; atla's largest `post`
+     3.0 font, DroidSansFallbackFull, has 49382. It changes nothing in
+     chunk 5. Check again at chunk 6, which looks names up through
+     it: a glyph past it would take another's name, and its
+     ligatures and kerning pairs with it.
+  4. Several glyphs with one name: `unichar`'s names, cut at 9
+     characters, gave every code past FFFFFF the same name. #2 ends
+     it for `cmap`'s codes; check again for any other way two glyphs
+     could get one name (chunk 6's names come through `gid2sid`, as
+     in 3).
 
 ### Phase 5.4: Glyph names and Unicode
 

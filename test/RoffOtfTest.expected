@@ -23,3 +23,7 @@ ok   - cffnamedec: Name's offsets decrease: the name is empty
 ok   - cffnameneg.otf: past the end of CFF 
 ok   - cffcscut.otf: past the end of CFF 
 ok   - cffrealover: a real filled by E-: too long
+ok   - cmap4cut.ttf: past the end of cmap
+ok   - cmap12cut.ttf: past the end of cmap
+ok   - cmapoff.ttf: past the end of cmap
+ok   - cmapcut10.ttf: past the end of cmap

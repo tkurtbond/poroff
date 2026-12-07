@@ -236,7 +236,19 @@ BEGIN
   Test("headtwice.otf"); Test("headv2.ttf"); Test("nocff.otf");
   Test("nohead.otf"); Test("nomaxp.ttf"); Test("nopost.ttf");
   Test("post4.ttf"); Test("postneg.ttf"); Test("short.ttf");
-  Test("toolarge.ttf"); Test("truenohead.ttf")
+  Test("toolarge.ttf"); Test("truenohead.ttf"); Test("ttf10.ttf");
+  Test("ttf10fixed.ttf"); Test("ttf10glyfcut.ttf");
+  Test("ttf10hmtx.ttf"); Test("ttf10loc1.ttf");
+  Test("ttf10locacut.ttf"); Test("ttf10many.ttf");
+  Test("ttf10nobox.ttf"); Test("ttf10nohmtx.ttf"); Test("ttf20.ttf");
+  Test("ttf20big.ttf"); Test("ttf20cut.ttf"); Test("ttf20short.ttf");
+  Test("ttf25.ttf"); Test("ttf25big.ttf"); Test("ttf30.ttf");
+  Test("ttf30c12.ttf"); Test("ttf30c12clamp.ttf");
+  Test("ttf30cmapsmall.ttf");
+  Test("ttf30cmapv1.ttf"); Test("ttf30empty.ttf");
+  Test("ttf30fmt6.ttf"); Test("ttf30nocmap.ttf");
+  Test("ttf30nosub.ttf"); Test("ttf30p0.ttf"); Test("ttf30plat0.ttf");
+  Test("ttf30zero.ttf")
 END Tested;
 
 BEGIN

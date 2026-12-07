@@ -1791,6 +1791,1397 @@ afm ../../test/otf/toolarge.ttf
 afmget failed
 afm ../../test/otf/truenohead.ttf
 afmget failed
+afm ../../test/otf/ttf10.ttf
+fontname ttf10.TTF
+type 2
+spec 4 nchars 11 fichars 420 nwfont 11 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 2 - 0 0 500 700 .notdef
+char 5 307 0 - 0 0 0 0 .null
+char 6 314 3 - 10 -10 300 551 nonmarkingreturn
+char 7 321 0 - 10 -9 300 550 space
+char 8 328 3 33 -20 -300 600 900 exclam
+char 9 335 0 166 0 0 0 0 quotedbl
+char 10 342 0 35 1 2 3 4 numbersign
+fitab 1 8
+fitab 2 9
+fitab 3 10
+fitab 134 9
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 269 7
+fitab 396 5
+fitab 397 6
+name .notdef 4 268 -
+name .null 5 396 -
+name nonmarkingreturn 6 397 -
+name space 7 269 0
+name exclam 8 1 -
+name quotedbl 9 2 134
+name numbersign 10 3 -
+psmaxcode 130
+afm ../../test/otf/ttf10fixed.ttf
+fontname ttf10fixed.TTF
+type 2
+spec 4 nchars 8 fichars 419 nwfont 8 ligfont 0
+xheight 500 capheight 700 ascender 0 descender 0 fixed 1 space 600
+char 0 600 0 0 - -
+char 1 488 2 1 0 0 0 701 -
+char 2 488 2 1 0 0 0 701 -
+char 3 732 0 1 0 0 0 0 -
+char 4 600 0 - 0 0 0 0 .notdef
+char 5 600 0 - 0 0 0 0 .null
+char 6 600 0 - 0 0 0 0 nonmarkingreturn
+char 7 600 0 - 0 0 0 0 space
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 269 7
+fitab 396 5
+fitab 397 6
+name .notdef 4 268 -
+name .null 5 396 -
+name nonmarkingreturn 6 397 -
+name space 7 269 0
+psmaxcode 130
+afm ../../test/otf/ttf10glyfcut.ttf
+fontname ttf10glyfcut.TTF
+type 2
+spec 4 nchars 11 fichars 422 nwfont 11 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 2 - 0 0 500 700 .notdef
+char 5 307 0 - 0 0 0 0 .null
+char 6 314 3 - 10 -10 300 551 nonmarkingreturn
+char 7 321 0 - 0 0 0 0 space
+char 8 328 0 33 0 0 0 0 exclam
+char 9 335 0 166 0 0 0 0 quotedbl
+char 10 342 0 35 0 0 0 0 numbersign
+fitab 1 8
+fitab 2 9
+fitab 3 10
+fitab 134 9
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 269 7
+fitab 396 5
+fitab 397 6
+name .notdef 4 268 -
+name .null 5 396 -
+name nonmarkingreturn 6 397 -
+name space 7 269 0
+name exclam 8 1 -
+name quotedbl 9 2 134
+name numbersign 10 3 -
+psmaxcode 130
+afm ../../test/otf/ttf10hmtx.ttf
+fontname ttf10hmtx.TTF
+type 2
+spec 4 nchars 10 fichars 421 nwfont 10 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 520
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 500 0 - 0 0 0 0 .notdef
+char 5 510 0 - 0 0 0 0 .null
+char 6 520 0 - 0 0 0 0 nonmarkingreturn
+char 7 520 0 - 0 0 0 0 space
+char 8 520 0 33 0 0 0 0 exclam
+char 9 520 0 166 0 0 0 0 quotedbl
+fitab 1 8
+fitab 2 9
+fitab 134 9
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 269 7
+fitab 396 5
+fitab 397 6
+name .notdef 4 268 -
+name .null 5 396 -
+name nonmarkingreturn 6 397 -
+name space 7 269 0
+name exclam 8 1 -
+name quotedbl 9 2 134
+psmaxcode 130
+afm ../../test/otf/ttf10loc1.ttf
+fontname ttf10loc1.TTF
+type 2
+spec 4 nchars 11 fichars 422 nwfont 11 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 2 - 0 0 500 700 .notdef
+char 5 307 0 - 0 0 0 0 .null
+char 6 314 3 - 10 -10 300 551 nonmarkingreturn
+char 7 321 0 - 10 -9 300 550 space
+char 8 328 3 33 -20 -300 600 900 exclam
+char 9 335 0 166 0 0 0 0 quotedbl
+char 10 342 0 35 1 2 3 4 numbersign
+fitab 1 8
+fitab 2 9
+fitab 3 10
+fitab 134 9
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 269 7
+fitab 396 5
+fitab 397 6
+name .notdef 4 268 -
+name .null 5 396 -
+name nonmarkingreturn 6 397 -
+name space 7 269 0
+name exclam 8 1 -
+name quotedbl 9 2 134
+name numbersign 10 3 -
+psmaxcode 130
+afm ../../test/otf/ttf10locacut.ttf
+fontname ttf10locacut.TTF
+type 2
+spec 4 nchars 11 fichars 422 nwfont 11 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 2 - 0 0 500 700 .notdef
+char 5 307 0 - 0 0 0 0 .null
+char 6 314 3 - 10 -10 300 551 nonmarkingreturn
+char 7 321 0 - 0 0 0 0 space
+char 8 328 0 33 0 0 0 0 exclam
+char 9 335 0 166 0 0 0 0 quotedbl
+char 10 342 0 35 0 0 0 0 numbersign
+fitab 1 8
+fitab 2 9
+fitab 3 10
+fitab 134 9
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 269 7
+fitab 396 5
+fitab 397 6
+name .notdef 4 268 -
+name .null 5 396 -
+name nonmarkingreturn 6 397 -
+name space 7 269 0
+name exclam 8 1 -
+name quotedbl 9 2 134
+name numbersign 10 3 -
+psmaxcode 130
+afm ../../test/otf/ttf10many.ttf
+fontname ttf10many.TTF
+type 2
+spec 4 nchars 266 fichars 677 nwfont 255 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 - 0 0 0 0 .null
+char 6 314 0 - 0 0 0 0 nonmarkingreturn
+char 7 321 0 - 0 0 0 0 space
+char 8 328 0 33 0 0 0 0 exclam
+char 9 335 0 166 0 0 0 0 quotedbl
+char 10 342 0 35 0 0 0 0 numbersign
+char 11 349 0 36 0 0 0 0 dollar
+char 12 356 0 37 0 0 0 0 percent
+char 13 363 0 38 0 0 0 0 ampersand
+char 14 370 0 295 0 0 0 0 quotesingle
+char 15 377 0 40 0 0 0 0 parenleft
+char 16 384 0 41 0 0 0 0 parenright
+char 17 391 0 42 0 0 0 0 asterisk
+char 18 398 0 43 0 0 0 0 plus
+char 19 405 0 44 0 0 0 0 comma
+char 20 412 0 128 0 0 0 0 hyphen
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 47 0 0 0 0 slash
+char 23 433 0 48 0 0 0 0 zero
+char 24 440 0 49 0 0 0 0 one
+char 25 447 0 50 0 0 0 0 two
+char 26 454 0 51 0 0 0 0 three
+char 27 461 0 52 0 0 0 0 four
+char 28 468 0 53 0 0 0 0 five
+char 29 475 0 54 0 0 0 0 six
+char 30 482 0 55 0 0 0 0 seven
+char 31 489 0 56 0 0 0 0 eight
+char 32 496 0 57 0 0 0 0 nine
+char 33 503 0 58 0 0 0 0 colon
+char 34 510 0 59 0 0 0 0 semicolon
+char 35 517 0 60 0 0 0 0 less
+char 36 524 0 61 0 0 0 0 equal
+char 37 531 0 62 0 0 0 0 greater
+char 38 538 0 63 0 0 0 0 question
+char 39 545 0 64 0 0 0 0 at
+char 40 552 0 65 0 0 0 0 A
+char 41 559 0 66 0 0 0 0 B
+char 42 566 0 67 0 0 0 0 C
+char 43 573 0 68 0 0 0 0 D
+char 44 580 0 69 0 0 0 0 E
+char 45 587 0 70 0 0 0 0 F
+char 46 594 0 71 0 0 0 0 G
+char 47 601 0 72 0 0 0 0 H
+char 48 608 0 73 0 0 0 0 I
+char 49 615 0 74 0 0 0 0 J
+char 50 622 0 75 0 0 0 0 K
+char 51 629 0 76 0 0 0 0 L
+char 52 636 0 77 0 0 0 0 M
+char 53 643 0 78 0 0 0 0 N
+char 54 650 0 79 0 0 0 0 O
+char 55 657 0 80 0 0 0 0 P
+char 56 664 0 81 0 0 0 0 Q
+char 57 671 0 82 0 0 0 0 R
+char 58 678 0 83 0 0 0 0 S
+char 59 685 0 84 0 0 0 0 T
+char 60 692 0 85 0 0 0 0 U
+char 61 699 0 86 0 0 0 0 V
+char 62 706 0 87 0 0 0 0 W
+char 63 713 0 88 0 0 0 0 X
+char 64 720 0 89 0 0 0 0 Y
+char 65 727 0 90 0 0 0 0 Z
+char 66 734 0 91 0 0 0 0 bracketleft
+char 67 741 0 165 0 0 0 0 backslash
+char 68 748 0 93 0 0 0 0 bracketright
+char 69 755 0 94 0 0 0 0 asciicircum
+char 70 762 0 95 0 0 0 0 underscore
+char 71 769 0 145 0 0 0 0 grave
+char 72 776 0 97 0 0 0 0 a
+char 73 783 0 98 0 0 0 0 b
+char 74 790 0 99 0 0 0 0 c
+char 75 797 0 100 0 0 0 0 d
+char 76 804 0 101 0 0 0 0 e
+char 77 811 0 102 0 0 0 0 f
+char 78 818 0 103 0 0 0 0 g
+char 79 825 0 104 0 0 0 0 h
+char 80 832 0 105 0 0 0 0 i
+char 81 839 0 106 0 0 0 0 j
+char 82 846 0 107 0 0 0 0 k
+char 83 853 0 108 0 0 0 0 l
+char 84 860 0 109 0 0 0 0 m
+char 85 867 0 110 0 0 0 0 n
+char 86 874 0 111 0 0 0 0 o
+char 87 881 0 112 0 0 0 0 p
+char 88 888 0 113 0 0 0 0 q
+char 89 895 0 114 0 0 0 0 r
+char 90 902 0 115 0 0 0 0 s
+char 91 909 0 116 0 0 0 0 t
+char 92 916 0 117 0 0 0 0 u
+char 93 923 0 118 0 0 0 0 v
+char 94 930 0 119 0 0 0 0 w
+char 95 937 0 120 0 0 0 0 x
+char 96 944 0 121 0 0 0 0 y
+char 97 951 0 122 0 0 0 0 z
+char 98 958 0 123 0 0 0 0 braceleft
+char 99 965 0 270 0 0 0 0 bar
+char 100 972 0 125 0 0 0 0 braceright
+char 101 979 0 126 0 0 0 0 asciitilde
+char 102 986 0 - 0 0 0 0 Adieresis
+char 103 993 0 - 0 0 0 0 Aring
+char 104 1000 0 - 0 0 0 0 Ccedilla
+char 105 1007 0 - 0 0 0 0 Eacute
+char 106 1014 0 - 0 0 0 0 Ntilde
+char 107 1021 0 - 0 0 0 0 Odieresis
+char 108 1028 0 - 0 0 0 0 Udieresis
+char 109 1035 0 - 0 0 0 0 aacute
+char 110 1042 0 - 0 0 0 0 agrave
+char 111 1049 0 - 0 0 0 0 acircumflex
+char 112 1056 0 - 0 0 0 0 adieresis
+char 113 1063 0 - 0 0 0 0 atilde
+char 114 1070 0 - 0 0 0 0 aring
+char 115 1077 0 - 0 0 0 0 ccedilla
+char 116 1084 0 - 0 0 0 0 eacute
+char 117 1091 0 - 0 0 0 0 egrave
+char 118 1098 0 - 0 0 0 0 ecircumflex
+char 119 1105 0 - 0 0 0 0 edieresis
+char 120 1112 0 - 0 0 0 0 iacute
+char 121 1119 0 - 0 0 0 0 igrave
+char 122 1126 0 - 0 0 0 0 icircumflex
+char 123 1133 0 - 0 0 0 0 idieresis
+char 124 1140 0 - 0 0 0 0 ntilde
+char 125 1147 0 - 0 0 0 0 oacute
+char 126 1154 0 - 0 0 0 0 ograve
+char 127 1161 0 - 0 0 0 0 ocircumflex
+char 128 1168 0 - 0 0 0 0 odieresis
+char 129 1175 0 - 0 0 0 0 otilde
+char 130 1182 0 - 0 0 0 0 uacute
+char 131 1189 0 - 0 0 0 0 ugrave
+char 132 1196 0 - 0 0 0 0 ucircumflex
+char 133 1203 0 - 0 0 0 0 udieresis
+char 134 1210 0 135 0 0 0 0 dagger
+char 135 1217 0 - 0 0 0 0 degree
+char 136 1224 0 129 0 0 0 0 cent
+char 137 1231 0 - 0 0 0 0 sterling
+char 138 1238 0 147 0 0 0 0 section
+char 139 1245 0 247 0 0 0 0 bullet
+char 140 1252 0 - 0 0 0 0 paragraph
+char 141 1259 0 - 0 0 0 0 germandbls
+char 142 1266 0 - 0 0 0 0 registered
+char 143 1273 0 - 0 0 0 0 copyright
+char 144 1280 0 - 0 0 0 0 trademark
+char 145 1287 0 143 0 0 0 0 acute
+char 146 1294 0 - 0 0 0 0 dieresis
+char 147 1301 0 - 0 0 0 0 notequal
+char 148 1308 0 - 0 0 0 0 AE
+char 149 1315 0 - 0 0 0 0 Oslash
+char 150 1322 0 - 0 0 0 0 infinity
+char 151 1329 0 - 0 0 0 0 plusminus
+char 152 1336 0 - 0 0 0 0 lessequal
+char 153 1343 0 - 0 0 0 0 greaterequal
+char 154 1350 0 - 0 0 0 0 yen
+char 155 1357 0 - 0 0 0 0 mu
+char 156 1364 0 - 0 0 0 0 partialdiff
+char 157 1371 0 - 0 0 0 0 summation
+char 158 1378 0 - 0 0 0 0 product
+char 159 1385 0 - 0 0 0 0 pi
+char 160 1392 0 - 0 0 0 0 integral
+char 161 1399 0 - 0 0 0 0 ordfeminine
+char 162 1406 0 - 0 0 0 0 ordmasculine
+char 163 1413 0 - 0 0 0 0 Omega
+char 164 1420 0 - 0 0 0 0 ae
+char 165 1427 0 - 0 0 0 0 oslash
+char 166 1434 0 - 0 0 0 0 questiondown
+char 167 1441 0 - 0 0 0 0 exclamdown
+char 168 1448 0 - 0 0 0 0 logicalnot
+char 169 1455 0 - 0 0 0 0 radical
+char 170 1462 0 - 0 0 0 0 florin
+char 171 1469 0 - 0 0 0 0 approxequal
+char 172 1476 0 - 0 0 0 0 Delta
+char 173 1483 0 - 0 0 0 0 guillemotleft
+char 174 1490 0 - 0 0 0 0 guillemotright
+char 175 1497 0 - 0 0 0 0 ellipsis
+char 176 1504 0 - 0 0 0 0 nonbreakingspace
+char 177 1511 0 - 0 0 0 0 Agrave
+char 178 1518 0 - 0 0 0 0 Atilde
+char 179 1525 0 - 0 0 0 0 Otilde
+char 180 1532 0 - 0 0 0 0 OE
+char 181 1539 0 - 0 0 0 0 oe
+char 182 1546 0 140 0 0 0 0 endash
+char 183 1553 0 136 0 0 0 0 emdash
+char 184 1560 0 291 0 0 0 0 quotedblleft
+char 185 1567 0 292 0 0 0 0 quotedblright
+char 186 1574 0 296 0 0 0 0 quoteleft
+char 187 1581 0 297 0 0 0 0 quoteright
+char 188 1588 0 - 0 0 0 0 divide
+char 189 1595 0 - 0 0 0 0 lozenge
+char 190 1602 0 - 0 0 0 0 ydieresis
+char 191 1609 0 - 0 0 0 0 Ydieresis
+char 192 1616 0 - 0 0 0 0 fraction
+char 193 1623 0 - 0 0 0 0 currency
+char 194 1630 0 - 0 0 0 0 guilsinglleft
+char 195 1637 0 - 0 0 0 0 guilsinglright
+char 196 1644 0 130 0 0 0 0 fi
+char 197 1651 0 131 0 0 0 0 fl
+char 198 1658 0 148 0 0 0 0 daggerdbl
+char 199 1665 0 - 0 0 0 0 periodcentered
+char 200 1672 0 - 0 0 0 0 quotesinglbase
+char 201 1679 0 - 0 0 0 0 quotedblbase
+char 202 1686 0 - 0 0 0 0 perthousand
+char 203 1693 0 - 0 0 0 0 Acircumflex
+char 204 1700 0 - 0 0 0 0 Ecircumflex
+char 205 1707 0 - 0 0 0 0 Aacute
+char 206 1714 0 - 0 0 0 0 Edieresis
+char 207 1721 0 - 0 0 0 0 Egrave
+char 208 1728 0 - 0 0 0 0 Iacute
+char 209 1735 0 - 0 0 0 0 Icircumflex
+char 210 1742 0 - 0 0 0 0 Idieresis
+char 211 1749 0 - 0 0 0 0 Igrave
+char 212 1756 0 - 0 0 0 0 Oacute
+char 213 1763 0 - 0 0 0 0 Ocircumflex
+char 214 1770 0 - 0 0 0 0 apple
+char 215 1777 0 - 0 0 0 0 Ograve
+char 216 1784 0 - 0 0 0 0 Uacute
+char 217 1791 0 - 0 0 0 0 Ucircumflex
+char 218 1798 0 - 0 0 0 0 Ugrave
+char 219 1805 0 - 0 0 0 0 dotlessi
+char 220 1812 0 - 0 0 0 0 circumflex
+char 221 1819 0 - 0 0 0 0 tilde
+char 222 1826 0 - 0 0 0 0 macron
+char 223 1833 0 - 0 0 0 0 breve
+char 224 1840 0 - 0 0 0 0 dotaccent
+char 225 1847 0 241 0 0 0 0 ring
+char 226 1854 0 - 0 0 0 0 cedilla
+char 227 1861 0 - 0 0 0 0 hungarumlaut
+char 228 1868 0 - 0 0 0 0 ogonek
+char 229 1875 0 - 0 0 0 0 caron
+char 230 1882 0 - 0 0 0 0 Lslash
+char 231 1889 0 - 0 0 0 0 lslash
+char 232 1896 0 - 0 0 0 0 Scaron
+char 233 1903 0 - 0 0 0 0 scaron
+char 234 1910 0 - 0 0 0 0 Zcaron
+char 235 1917 0 - 0 0 0 0 zcaron
+char 236 1924 0 - 0 0 0 0 brokenbar
+char 237 1931 0 - 0 0 0 0 Eth
+char 238 1938 0 - 0 0 0 0 eth
+char 239 1945 0 - 0 0 0 0 Yacute
+char 240 1952 0 - 0 0 0 0 yacute
+char 241 1959 0 - 0 0 0 0 Thorn
+char 242 1966 0 - 0 0 0 0 thorn
+char 243 1973 0 - 0 0 0 0 minus
+char 244 1980 0 - 0 0 0 0 multiply
+char 245 1987 0 - 0 0 0 0 onesuperior
+char 246 1994 0 - 0 0 0 0 twosuperior
+char 247 2001 0 - 0 0 0 0 threesuperior
+char 248 2008 0 139 0 0 0 0 onehalf
+char 249 2015 0 137 0 0 0 0 onequarter
+char 250 2022 0 138 0 0 0 0 threequarters
+char 251 2029 0 - 0 0 0 0 franc
+char 252 2036 0 - 0 0 0 0 Gbreve
+char 253 2043 0 - 0 0 0 0 gbreve
+char 254 2050 0 - 0 0 0 0 Idotaccent
+char 255 2057 0 - 0 0 0 0 Scedilla
+char 256 2064 0 - 0 0 0 0 scedilla
+char 257 2071 0 - 0 0 0 0 Cacute
+char 258 2078 0 - 0 0 0 0 cacute
+char 259 2085 0 - 0 0 0 0 Ccaron
+char 260 2092 0 - 0 0 0 0 ccaron
+char 261 2099 0 - 0 0 0 0 dcroat
+char 262 2106 0 - 0 0 0 0 -
+char 263 2113 0 - 0 0 0 0 -
+char 264 2120 0 - 0 0 0 0 -
+char 265 2127 0 - 0 0 0 0 -
+fitab 1 8
+fitab 2 9
+fitab 3 10
+fitab 4 11
+fitab 5 12
+fitab 6 13
+fitab 7 187
+fitab 8 15
+fitab 9 16
+fitab 10 17
+fitab 11 18
+fitab 12 19
+fitab 13 20
+fitab 14 21
+fitab 15 22
+fitab 16 23
+fitab 17 24
+fitab 18 25
+fitab 19 26
+fitab 20 27
+fitab 21 28
+fitab 22 29
+fitab 23 30
+fitab 24 31
+fitab 25 32
+fitab 26 33
+fitab 27 34
+fitab 28 35
+fitab 29 36
+fitab 30 37
+fitab 31 38
+fitab 32 39
+fitab 33 40
+fitab 34 41
+fitab 35 42
+fitab 36 43
+fitab 37 44
+fitab 38 45
+fitab 39 46
+fitab 40 47
+fitab 41 48
+fitab 42 49
+fitab 43 50
+fitab 44 51
+fitab 45 52
+fitab 46 53
+fitab 47 54
+fitab 48 55
+fitab 49 56
+fitab 50 57
+fitab 51 58
+fitab 52 59
+fitab 53 60
+fitab 54 61
+fitab 55 62
+fitab 56 63
+fitab 57 64
+fitab 58 65
+fitab 59 66
+fitab 60 67
+fitab 61 68
+fitab 62 69
+fitab 63 70
+fitab 64 186
+fitab 65 72
+fitab 66 73
+fitab 67 74
+fitab 68 75
+fitab 69 76
+fitab 70 77
+fitab 71 78
+fitab 72 79
+fitab 73 80
+fitab 74 81
+fitab 75 82
+fitab 76 83
+fitab 77 84
+fitab 78 85
+fitab 79 86
+fitab 80 87
+fitab 81 88
+fitab 82 89
+fitab 83 90
+fitab 84 91
+fitab 85 92
+fitab 86 93
+fitab 87 94
+fitab 88 95
+fitab 89 96
+fitab 90 97
+fitab 91 98
+fitab 92 99
+fitab 93 100
+fitab 94 101
+fitab 96 20
+fitab 97 136
+fitab 98 196
+fitab 99 197
+fitab 103 134
+fitab 104 183
+fitab 105 249
+fitab 106 250
+fitab 107 248
+fitab 108 182
+fitab 111 145
+fitab 113 71
+fitab 115 138
+fitab 116 198
+fitab 133 67
+fitab 134 9
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 209 225
+fitab 215 139
+fitab 238 99
+fitab 259 184
+fitab 260 185
+fitab 263 14
+fitab 264 186
+fitab 265 187
+fitab 268 4
+fitab 269 7
+fitab 289 192
+fitab 339 245
+fitab 340 246
+fitab 341 247
+fitab 396 5
+fitab 397 6
+fitab 398 102
+fitab 399 103
+fitab 400 104
+fitab 401 105
+fitab 402 106
+fitab 403 107
+fitab 404 108
+fitab 405 109
+fitab 406 110
+fitab 407 111
+fitab 408 112
+fitab 409 113
+fitab 410 114
+fitab 411 115
+fitab 412 116
+fitab 413 117
+fitab 414 118
+fitab 415 119
+fitab 416 120
+fitab 417 121
+fitab 418 122
+fitab 419 123
+fitab 420 124
+fitab 421 125
+fitab 422 126
+fitab 423 127
+fitab 424 128
+fitab 425 129
+fitab 426 130
+fitab 427 131
+fitab 428 132
+fitab 429 133
+fitab 430 135
+fitab 431 137
+fitab 432 140
+fitab 433 141
+fitab 434 142
+fitab 435 143
+fitab 436 144
+fitab 437 146
+fitab 438 147
+fitab 439 148
+fitab 440 149
+fitab 441 150
+fitab 442 151
+fitab 443 152
+fitab 444 153
+fitab 445 154
+fitab 446 155
+fitab 447 156
+fitab 448 157
+fitab 449 158
+fitab 450 159
+fitab 451 160
+fitab 452 161
+fitab 453 162
+fitab 454 163
+fitab 455 164
+fitab 456 165
+fitab 457 166
+fitab 458 167
+fitab 459 168
+fitab 460 169
+fitab 461 170
+fitab 462 171
+fitab 463 172
+fitab 464 173
+fitab 465 174
+fitab 466 175
+fitab 467 176
+fitab 468 177
+fitab 469 178
+fitab 470 179
+fitab 471 180
+fitab 472 181
+fitab 473 188
+fitab 474 189
+fitab 475 190
+fitab 476 191
+fitab 477 193
+fitab 478 194
+fitab 479 195
+fitab 480 199
+fitab 481 200
+fitab 482 201
+fitab 483 202
+fitab 484 203
+fitab 485 204
+fitab 486 205
+fitab 487 206
+fitab 488 207
+fitab 489 208
+fitab 490 209
+fitab 491 210
+fitab 492 211
+fitab 493 212
+fitab 494 213
+fitab 495 214
+fitab 496 215
+fitab 497 216
+fitab 498 217
+fitab 499 218
+fitab 500 219
+fitab 501 220
+fitab 502 221
+fitab 503 222
+fitab 504 223
+fitab 505 224
+fitab 506 226
+fitab 507 227
+fitab 508 228
+fitab 509 229
+fitab 510 230
+fitab 511 231
+fitab 512 232
+fitab 513 233
+fitab 514 234
+fitab 515 235
+fitab 516 236
+fitab 517 237
+fitab 518 238
+fitab 519 239
+fitab 520 240
+fitab 521 241
+fitab 522 242
+fitab 523 243
+fitab 524 244
+fitab 525 251
+fitab 526 252
+fitab 527 253
+fitab 528 254
+fitab 529 255
+fitab 530 256
+fitab 531 257
+fitab 532 258
+fitab 533 259
+fitab 534 260
+fitab 535 261
+name .notdef 4 268 -
+name .null 5 396 -
+name nonmarkingreturn 6 397 -
+name space 7 269 0
+name exclam 8 1 -
+name quotedbl 9 2 134
+name numbersign 10 3 -
+name dollar 11 4 -
+name percent 12 5 -
+name ampersand 13 6 -
+name quotesingle 14 - 263
+name parenleft 15 8 -
+name parenright 16 9 -
+name asterisk 17 10 -
+name plus 18 11 -
+name comma 19 12 -
+name hyphen 20 13 96
+name period 21 14 -
+name slash 22 15 -
+name zero 23 16 -
+name one 24 17 -
+name two 25 18 -
+name three 26 19 -
+name four 27 20 -
+name five 28 21 -
+name six 29 22 -
+name seven 30 23 -
+name eight 31 24 -
+name nine 32 25 -
+name colon 33 26 -
+name semicolon 34 27 -
+name less 35 28 -
+name equal 36 29 -
+name greater 37 30 -
+name question 38 31 -
+name at 39 32 -
+name A 40 33 -
+name B 41 34 -
+name C 42 35 -
+name D 43 36 -
+name E 44 37 -
+name F 45 38 -
+name G 46 39 -
+name H 47 40 -
+name I 48 41 -
+name J 49 42 -
+name K 50 43 -
+name L 51 44 -
+name M 52 45 -
+name N 53 46 -
+name O 54 47 -
+name P 55 48 -
+name Q 56 49 -
+name R 57 50 -
+name S 58 51 -
+name T 59 52 -
+name U 60 53 -
+name V 61 54 -
+name W 62 55 -
+name X 63 56 -
+name Y 64 57 -
+name Z 65 58 -
+name bracketleft 66 59 -
+name backslash 67 60 133
+name bracketright 68 61 -
+name asciicircum 69 62 -
+name underscore 70 63 -
+name grave 71 - 113
+name a 72 65 -
+name b 73 66 -
+name c 74 67 -
+name d 75 68 -
+name e 76 69 -
+name f 77 70 -
+name g 78 71 -
+name h 79 72 -
+name i 80 73 -
+name j 81 74 -
+name k 82 75 -
+name l 83 76 -
+name m 84 77 -
+name n 85 78 -
+name o 86 79 -
+name p 87 80 -
+name q 88 81 -
+name r 89 82 -
+name s 90 83 -
+name t 91 84 -
+name u 92 85 -
+name v 93 86 -
+name w 94 87 -
+name x 95 88 -
+name y 96 89 -
+name z 97 90 -
+name braceleft 98 91 -
+name bar 99 92 238
+name braceright 100 93 -
+name asciitilde 101 94 -
+name Adieresis 102 398 -
+name Aring 103 399 -
+name Ccedilla 104 400 -
+name Eacute 105 401 -
+name Ntilde 106 402 -
+name Odieresis 107 403 -
+name Udieresis 108 404 -
+name aacute 109 405 -
+name agrave 110 406 -
+name acircumflex 111 407 -
+name adieresis 112 408 -
+name atilde 113 409 -
+name aring 114 410 -
+name ccedilla 115 411 -
+name eacute 116 412 -
+name egrave 117 413 -
+name ecircumflex 118 414 -
+name edieresis 119 415 -
+name iacute 120 416 -
+name igrave 121 417 -
+name icircumflex 122 418 -
+name idieresis 123 419 -
+name ntilde 124 420 -
+name oacute 125 421 -
+name ograve 126 422 -
+name ocircumflex 127 423 -
+name odieresis 128 424 -
+name otilde 129 425 -
+name uacute 130 426 -
+name ugrave 131 427 -
+name ucircumflex 132 428 -
+name udieresis 133 429 -
+name dagger 134 - 103
+name degree 135 430 -
+name cent 136 - 97
+name sterling 137 431 -
+name section 138 - 115
+name bullet 139 - 215
+name paragraph 140 432 -
+name germandbls 141 433 -
+name registered 142 434 -
+name copyright 143 435 -
+name trademark 144 436 -
+name acute 145 - 111
+name dieresis 146 437 -
+name notequal 147 438 -
+name AE 148 439 -
+name Oslash 149 440 -
+name infinity 150 441 -
+name plusminus 151 442 -
+name lessequal 152 443 -
+name greaterequal 153 444 -
+name yen 154 445 -
+name mu 155 446 -
+name partialdiff 156 447 -
+name summation 157 448 -
+name product 158 449 -
+name pi 159 450 -
+name integral 160 451 -
+name ordfeminine 161 452 -
+name ordmasculine 162 453 -
+name Omega 163 454 -
+name ae 164 455 -
+name oslash 165 456 -
+name questiondown 166 457 -
+name exclamdown 167 458 -
+name logicalnot 168 459 -
+name radical 169 460 -
+name florin 170 461 -
+name approxequal 171 462 -
+name Delta 172 463 -
+name guillemotleft 173 464 -
+name guillemotright 174 465 -
+name ellipsis 175 466 -
+name nonbreakingspace 176 467 -
+name Agrave 177 468 -
+name Atilde 178 469 -
+name Otilde 179 470 -
+name OE 180 471 -
+name oe 181 472 -
+name endash 182 - 108
+name emdash 183 - 104
+name quotedblleft 184 - 259
+name quotedblright 185 - 260
+name quoteleft 186 64 264
+name quoteright 187 7 265
+name divide 188 473 -
+name lozenge 189 474 -
+name ydieresis 190 475 -
+name Ydieresis 191 476 -
+name fraction 192 289 -
+name currency 193 477 -
+name guilsinglleft 194 478 -
+name guilsinglright 195 479 -
+name fi 196 - 98
+name fl 197 - 99
+name daggerdbl 198 - 116
+name periodcentered 199 480 -
+name quotesinglbase 200 481 -
+name quotedblbase 201 482 -
+name perthousand 202 483 -
+name Acircumflex 203 484 -
+name Ecircumflex 204 485 -
+name Aacute 205 486 -
+name Edieresis 206 487 -
+name Egrave 207 488 -
+name Iacute 208 489 -
+name Icircumflex 209 490 -
+name Idieresis 210 491 -
+name Igrave 211 492 -
+name Oacute 212 493 -
+name Ocircumflex 213 494 -
+name apple 214 495 -
+name Ograve 215 496 -
+name Uacute 216 497 -
+name Ucircumflex 217 498 -
+name Ugrave 218 499 -
+name dotlessi 219 500 -
+name circumflex 220 501 -
+name tilde 221 502 -
+name macron 222 503 -
+name breve 223 504 -
+name dotaccent 224 505 -
+name ring 225 - 209
+name cedilla 226 506 -
+name hungarumlaut 227 507 -
+name ogonek 228 508 -
+name caron 229 509 -
+name Lslash 230 510 -
+name lslash 231 511 -
+name Scaron 232 512 -
+name scaron 233 513 -
+name Zcaron 234 514 -
+name zcaron 235 515 -
+name brokenbar 236 516 -
+name Eth 237 517 -
+name eth 238 518 -
+name Yacute 239 519 -
+name yacute 240 520 -
+name Thorn 241 521 -
+name thorn 242 522 -
+name minus 243 523 -
+name multiply 244 524 -
+name onesuperior 245 339 -
+name twosuperior 246 340 -
+name threesuperior 247 341 -
+name onehalf 248 - 107
+name onequarter 249 - 105
+name threequarters 250 - 106
+name franc 251 525 -
+name Gbreve 252 526 -
+name gbreve 253 527 -
+name Idotaccent 254 528 -
+name Scedilla 255 529 -
+name scedilla 256 530 -
+name Cacute 257 531 -
+name cacute 258 532 -
+name Ccaron 259 533 -
+name ccaron 260 534 -
+name dcroat 261 535 -
+psmaxcode 268
+afm ../../test/otf/ttf10nobox.ttf
+fontname ttf10nobox.TTF
+type 2
+spec 4 nchars 8 fichars 557 nwfont 8 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 - 0 0 0 0 .null
+char 6 314 0 - 0 0 0 0 nonmarkingreturn
+char 7 321 0 - 0 0 0 0 space
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 269 7
+fitab 396 5
+fitab 397 6
+name .notdef 4 268 -
+name .null 5 396 -
+name nonmarkingreturn 6 397 -
+name space 7 269 0
+psmaxcode 268
+afm ../../test/otf/ttf10nohmtx.ttf
+afmget failed
+afm ../../test/otf/ttf20.ttf
+fontname ttf20.TTF
+type 2
+spec 4 nchars 13 fichars 563 nwfont 13 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 356
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 2 - 0 0 500 700 .notdef
+char 5 307 0 65 0 0 0 0 A
+char 6 314 3 - 10 -10 300 551 alpha
+char 7 321 0 - 10 -9 300 550 beta.alt
+char 8 328 3 - -20 -300 600 900 
+char 9 335 0 - 0 0 0 0 -
+char 10 342 0 - 1 2 3 4 A
+char 11 356 0 - 0 0 0 0 space
+char 12 363 0 - 0 0 0 0 gamma
+fitab 33 5
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 269 11
+fitab 277 10
+fitab 394 8
+fitab 536 6
+fitab 537 7
+fitab 538 12
+name .notdef 4 268 -
+name A 10 277 -
+name alpha 6 536 -
+name beta.alt 7 537 -
+name  8 394 -
+name A 10 277 -
+name space 11 269 0
+name gamma 12 538 -
+psmaxcode 271
+afm ../../test/otf/ttf20big.ttf
+afmget failed
+afm ../../test/otf/ttf20cut.ttf
+fontname ttf20cut.TTF
+type 2
+spec 4 nchars 7 fichars 559 nwfont 7 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 49 0 0 0 0 one
+char 6 314 0 - 0 0 0 0 -
+fitab 17 5
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+name .notdef 4 268 -
+name one 5 17 -
+psmaxcode 271
+afm ../../test/otf/ttf20short.ttf
+afmget failed
+afm ../../test/otf/ttf25.ttf
+fontname ttf25.TTF
+type 2
+spec 4 nchars 10 fichars 562 nwfont 10 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 - 0 0 0 0 -
+char 6 314 0 66 0 0 0 0 B
+char 7 321 0 166 0 0 0 0 quotedbl
+char 8 328 0 - 0 0 0 0 Udieresis
+char 9 335 0 - 0 0 0 0 .null
+fitab 2 7
+fitab 34 6
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 9
+fitab 404 8
+name .notdef 4 268 -
+name B 6 34 -
+name quotedbl 7 2 134
+name Udieresis 8 404 -
+name .null 9 396 -
+psmaxcode 271
+afm ../../test/otf/ttf25big.ttf
+afmget failed
+afm ../../test/otf/ttf30.ttf
+fontname ttf30.TTF
+type 2
+spec 4 nchars 14 fichars 568 nwfont 14 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 314
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 314 3 - 10 -10 300 551 space
+char 5 321 0 65 10 -9 300 550 A
+char 6 328 3 66 -20 -300 600 900 B
+char 7 335 0 67 0 0 0 0 C
+char 8 342 0 - 1 2 3 4 uni4E00
+char 9 349 0 - 0 0 0 0 uni4E01
+char 10 356 0 - 0 0 0 0 Abreve
+char 11 363 0 - 0 0 0 0 index0x09
+char 12 370 0 - 0 0 0 0 index0x0A
+char 13 377 0 - 0 0 0 0 index0x0B
+fitab 33 5
+fitab 34 6
+fitab 35 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 269 4
+fitab 539 8
+fitab 540 9
+fitab 541 10
+fitab 542 11
+fitab 543 12
+fitab 544 13
+name space 4 269 0
+name A 5 33 -
+name B 6 34 -
+name C 7 35 -
+name uni4E00 8 539 -
+name uni4E01 9 540 -
+name Abreve 10 541 -
+name index0x09 11 542 -
+name index0x0A 12 543 -
+name index0x0B 13 544 -
+psmaxcode 277
+unitab 0 258
+unitab 32 32
+unitab 65 97
+unitab 66 66
+unitab 67 67
+unitab 600 32
+unitab 870 19968
+unitab 871 256
+unitab 872 258
+unimap 32 600 32
+unimap 65 65 0
+unimap 66 66 0
+unimap 67 67 0
+unimap 97 65 0
+unimap 256 871 0
+unimap 258 872 0
+unimap 19968 870 0
+unimap 19969 871 0
+afm ../../test/otf/ttf30c12.ttf
+fontname ttf30c12.TTF
+type 2
+spec 4 nchars 10 fichars 569 nwfont 10 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 307 0 65 0 0 0 0 A
+char 5 314 0 66 0 0 0 0 B
+char 6 321 0 - 0 0 0 0 u1F600
+char 7 328 0 - 0 0 0 0 u1F601
+char 8 335 0 - 0 0 0 0 index0x05
+char 9 342 0 - 0 0 0 0 index0x06
+fitab 33 4
+fitab 34 5
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 545 6
+fitab 546 7
+fitab 547 8
+fitab 548 9
+name A 4 33 -
+name B 5 34 -
+name u1F600 6 545 -
+name u1F601 7 546 -
+name index0x05 8 547 -
+name index0x06 9 548 -
+psmaxcode 281
+unitab 0 128513
+unitab 65 65
+unitab 66 66
+unitab 876 128512
+unitab 877 128513
+unimap 65 65 0
+unimap 66 66 0
+afm ../../test/otf/ttf30c12clamp.ttf
+fontname ttf30c12clamp.TTF
+type 2
+spec 4 nchars 9 fichars 572 nwfont 9 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 307 0 68 0 0 0 0 D
+char 5 314 0 - 0 0 0 0 index0x02
+char 6 321 0 - 0 0 0 0 index0x03
+char 7 328 0 - 0 0 0 0 index0x04
+char 8 335 0 - 0 0 0 0 index0x05
+fitab 36 4
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 547 8
+fitab 549 5
+fitab 550 6
+fitab 551 7
+name D 4 36 -
+name index0x02 5 549 -
+name index0x03 6 550 -
+name index0x04 7 551 -
+name index0x05 8 547 -
+psmaxcode 284
+unitab 0 68
+unitab 68 68
+unimap 67 0 0
+unimap 68 68 0
+afm ../../test/otf/ttf30cmapsmall.ttf
+afmget failed
+afm ../../test/otf/ttf30cmapv1.ttf
+afmget failed
+afm ../../test/otf/ttf30empty.ttf
+fontname ttf30empty.TTF
+type 2
+spec 4 nchars 7 fichars 573 nwfont 7 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 307 0 - 0 0 0 0 index0x01
+char 5 314 0 - 0 0 0 0 index0x02
+char 6 321 0 - 0 0 0 0 index0x03
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 549 5
+fitab 550 6
+fitab 552 4
+name index0x01 4 552 -
+name index0x02 5 549 -
+name index0x03 6 550 -
+psmaxcode 285
+afm ../../test/otf/ttf30fmt6.ttf
+fontname ttf30fmt6.TTF
+type 2
+spec 4 nchars 8 fichars 574 nwfont 8 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 - 0 0 0 0 index0x01
+char 6 314 0 - 0 0 0 0 index0x02
+char 7 321 0 - 0 0 0 0 index0x03
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 549 6
+fitab 550 7
+fitab 552 5
+name .notdef 4 268 -
+name index0x01 5 552 -
+name index0x02 6 549 -
+name index0x03 7 550 -
+psmaxcode 285
+afm ../../test/otf/ttf30nocmap.ttf
+afmget failed
+afm ../../test/otf/ttf30nosub.ttf
+fontname ttf30nosub.TTF
+type 2
+spec 4 nchars 8 fichars 574 nwfont 8 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 - 0 0 0 0 index0x01
+char 6 314 0 - 0 0 0 0 index0x02
+char 7 321 0 - 0 0 0 0 index0x03
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 549 6
+fitab 550 7
+fitab 552 5
+name .notdef 4 268 -
+name index0x01 5 552 -
+name index0x02 6 549 -
+name index0x03 7 550 -
+psmaxcode 285
+afm ../../test/otf/ttf30p0.ttf
+fontname ttf30p0.TTF
+type 2
+spec 4 nchars 7 fichars 574 nwfont 7 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 307 0 - 0 0 0 0 uniF041
+char 5 314 0 - 0 0 0 0 uniF042
+char 6 321 0 - 0 0 0 0 index0x03
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 550 6
+fitab 553 4
+fitab 554 5
+name uniF041 4 553 -
+name uniF042 5 554 -
+name index0x03 6 550 -
+psmaxcode 287
+unitab 0 61506
+unitab 884 61505
+unitab 885 61506
+unimap 61505 884 0
+unimap 61506 885 0
+afm ../../test/otf/ttf30plat0.ttf
+fontname ttf30plat0.TTF
+type 2
+spec 4 nchars 7 fichars 576 nwfont 7 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 314 0 65 0 0 0 0 A
+char 5 321 0 66 0 0 0 0 B
+char 6 307 0 - 0 0 0 0 index0x01
+fitab 33 4
+fitab 34 5
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 552 6
+name A 4 33 -
+name B 5 34 -
+name index0x01 6 552 -
+psmaxcode 287
+unitab 0 66
+unitab 65 65
+unitab 66 66
+unimap 65 65 0
+unimap 66 66 0
+afm ../../test/otf/ttf30zero.ttf
+fontname ttf30zero.TTF
+type 2
+spec 4 nchars 4 fichars 572 nwfont 4 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+fitab 135 1
+fitab 136 2
+fitab 137 3
+psmaxcode 287
 device ../lib/poroff/doctools/font/devps/DESC nchtab 171
 afm ../../test/otf/cff.otf
 fontname TestCFF
@@ -3569,3 +4960,1335 @@ afm ../../test/otf/toolarge.ttf
 afmget failed
 afm ../../test/otf/truenohead.ttf
 afmget failed
+afm ../../test/otf/ttf10.ttf
+fontname ttf10.TTF
+type 2
+spec 4 nchars 11 fichars 291 nwfont 11 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 2 - 0 0 500 700 .notdef
+char 5 307 0 - 0 0 0 0 .null
+char 6 314 3 - 10 -10 300 551 nonmarkingreturn
+char 7 321 0 - 10 -9 300 550 space
+char 8 328 3 33 -20 -300 600 900 exclam
+char 9 335 0 166 0 0 0 0 quotedbl
+char 10 342 0 35 1 2 3 4 numbersign
+fitab 1 8
+fitab 2 9
+fitab 3 10
+fitab 134 9
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+name .notdef 4 267 -
+name .null 5 268 -
+name nonmarkingreturn 6 269 -
+name space 7 270 0
+name exclam 8 1 -
+name quotedbl 9 2 134
+name numbersign 10 3 -
+afm ../../test/otf/ttf10fixed.ttf
+fontname ttf10fixed.TTF
+type 2
+spec 4 nchars 8 fichars 288 nwfont 8 ligfont 0
+xheight 500 capheight 700 ascender 0 descender 0 fixed 1 space 600
+char 0 600 0 0 - -
+char 1 488 2 1 0 0 0 701 -
+char 2 488 2 1 0 0 0 701 -
+char 3 732 0 1 0 0 0 0 -
+char 4 600 0 - 0 0 0 0 .notdef
+char 5 600 0 - 0 0 0 0 .null
+char 6 600 0 - 0 0 0 0 nonmarkingreturn
+char 7 600 0 - 0 0 0 0 space
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+name .notdef 4 267 -
+name .null 5 268 -
+name nonmarkingreturn 6 269 -
+name space 7 270 0
+afm ../../test/otf/ttf10glyfcut.ttf
+fontname ttf10glyfcut.TTF
+type 2
+spec 4 nchars 11 fichars 291 nwfont 11 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 2 - 0 0 500 700 .notdef
+char 5 307 0 - 0 0 0 0 .null
+char 6 314 3 - 10 -10 300 551 nonmarkingreturn
+char 7 321 0 - 0 0 0 0 space
+char 8 328 0 33 0 0 0 0 exclam
+char 9 335 0 166 0 0 0 0 quotedbl
+char 10 342 0 35 0 0 0 0 numbersign
+fitab 1 8
+fitab 2 9
+fitab 3 10
+fitab 134 9
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+name .notdef 4 267 -
+name .null 5 268 -
+name nonmarkingreturn 6 269 -
+name space 7 270 0
+name exclam 8 1 -
+name quotedbl 9 2 134
+name numbersign 10 3 -
+afm ../../test/otf/ttf10hmtx.ttf
+fontname ttf10hmtx.TTF
+type 2
+spec 4 nchars 10 fichars 290 nwfont 10 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 520
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 500 0 - 0 0 0 0 .notdef
+char 5 510 0 - 0 0 0 0 .null
+char 6 520 0 - 0 0 0 0 nonmarkingreturn
+char 7 520 0 - 0 0 0 0 space
+char 8 520 0 33 0 0 0 0 exclam
+char 9 520 0 166 0 0 0 0 quotedbl
+fitab 1 8
+fitab 2 9
+fitab 134 9
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+name .notdef 4 267 -
+name .null 5 268 -
+name nonmarkingreturn 6 269 -
+name space 7 270 0
+name exclam 8 1 -
+name quotedbl 9 2 134
+afm ../../test/otf/ttf10loc1.ttf
+fontname ttf10loc1.TTF
+type 2
+spec 4 nchars 11 fichars 291 nwfont 11 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 2 - 0 0 500 700 .notdef
+char 5 307 0 - 0 0 0 0 .null
+char 6 314 3 - 10 -10 300 551 nonmarkingreturn
+char 7 321 0 - 10 -9 300 550 space
+char 8 328 3 33 -20 -300 600 900 exclam
+char 9 335 0 166 0 0 0 0 quotedbl
+char 10 342 0 35 1 2 3 4 numbersign
+fitab 1 8
+fitab 2 9
+fitab 3 10
+fitab 134 9
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+name .notdef 4 267 -
+name .null 5 268 -
+name nonmarkingreturn 6 269 -
+name space 7 270 0
+name exclam 8 1 -
+name quotedbl 9 2 134
+name numbersign 10 3 -
+afm ../../test/otf/ttf10locacut.ttf
+fontname ttf10locacut.TTF
+type 2
+spec 4 nchars 11 fichars 291 nwfont 11 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 2 - 0 0 500 700 .notdef
+char 5 307 0 - 0 0 0 0 .null
+char 6 314 3 - 10 -10 300 551 nonmarkingreturn
+char 7 321 0 - 0 0 0 0 space
+char 8 328 0 33 0 0 0 0 exclam
+char 9 335 0 166 0 0 0 0 quotedbl
+char 10 342 0 35 0 0 0 0 numbersign
+fitab 1 8
+fitab 2 9
+fitab 3 10
+fitab 134 9
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+name .notdef 4 267 -
+name .null 5 268 -
+name nonmarkingreturn 6 269 -
+name space 7 270 0
+name exclam 8 1 -
+name quotedbl 9 2 134
+name numbersign 10 3 -
+afm ../../test/otf/ttf10many.ttf
+fontname ttf10many.TTF
+type 2
+spec 4 nchars 266 fichars 546 nwfont 255 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 - 0 0 0 0 .null
+char 6 314 0 - 0 0 0 0 nonmarkingreturn
+char 7 321 0 - 0 0 0 0 space
+char 8 328 0 33 0 0 0 0 exclam
+char 9 335 0 166 0 0 0 0 quotedbl
+char 10 342 0 35 0 0 0 0 numbersign
+char 11 349 0 36 0 0 0 0 dollar
+char 12 356 0 37 0 0 0 0 percent
+char 13 363 0 38 0 0 0 0 ampersand
+char 14 370 0 295 0 0 0 0 quotesingle
+char 15 377 0 40 0 0 0 0 parenleft
+char 16 384 0 41 0 0 0 0 parenright
+char 17 391 0 42 0 0 0 0 asterisk
+char 18 398 0 43 0 0 0 0 plus
+char 19 405 0 44 0 0 0 0 comma
+char 20 412 0 128 0 0 0 0 hyphen
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 47 0 0 0 0 slash
+char 23 433 0 48 0 0 0 0 zero
+char 24 440 0 49 0 0 0 0 one
+char 25 447 0 50 0 0 0 0 two
+char 26 454 0 51 0 0 0 0 three
+char 27 461 0 52 0 0 0 0 four
+char 28 468 0 53 0 0 0 0 five
+char 29 475 0 54 0 0 0 0 six
+char 30 482 0 55 0 0 0 0 seven
+char 31 489 0 56 0 0 0 0 eight
+char 32 496 0 57 0 0 0 0 nine
+char 33 503 0 58 0 0 0 0 colon
+char 34 510 0 59 0 0 0 0 semicolon
+char 35 517 0 60 0 0 0 0 less
+char 36 524 0 61 0 0 0 0 equal
+char 37 531 0 62 0 0 0 0 greater
+char 38 538 0 63 0 0 0 0 question
+char 39 545 0 64 0 0 0 0 at
+char 40 552 0 65 0 0 0 0 A
+char 41 559 0 66 0 0 0 0 B
+char 42 566 0 67 0 0 0 0 C
+char 43 573 0 68 0 0 0 0 D
+char 44 580 0 69 0 0 0 0 E
+char 45 587 0 70 0 0 0 0 F
+char 46 594 0 71 0 0 0 0 G
+char 47 601 0 72 0 0 0 0 H
+char 48 608 0 73 0 0 0 0 I
+char 49 615 0 74 0 0 0 0 J
+char 50 622 0 75 0 0 0 0 K
+char 51 629 0 76 0 0 0 0 L
+char 52 636 0 77 0 0 0 0 M
+char 53 643 0 78 0 0 0 0 N
+char 54 650 0 79 0 0 0 0 O
+char 55 657 0 80 0 0 0 0 P
+char 56 664 0 81 0 0 0 0 Q
+char 57 671 0 82 0 0 0 0 R
+char 58 678 0 83 0 0 0 0 S
+char 59 685 0 84 0 0 0 0 T
+char 60 692 0 85 0 0 0 0 U
+char 61 699 0 86 0 0 0 0 V
+char 62 706 0 87 0 0 0 0 W
+char 63 713 0 88 0 0 0 0 X
+char 64 720 0 89 0 0 0 0 Y
+char 65 727 0 90 0 0 0 0 Z
+char 66 734 0 91 0 0 0 0 bracketleft
+char 67 741 0 165 0 0 0 0 backslash
+char 68 748 0 93 0 0 0 0 bracketright
+char 69 755 0 94 0 0 0 0 asciicircum
+char 70 762 0 95 0 0 0 0 underscore
+char 71 769 0 145 0 0 0 0 grave
+char 72 776 0 97 0 0 0 0 a
+char 73 783 0 98 0 0 0 0 b
+char 74 790 0 99 0 0 0 0 c
+char 75 797 0 100 0 0 0 0 d
+char 76 804 0 101 0 0 0 0 e
+char 77 811 0 102 0 0 0 0 f
+char 78 818 0 103 0 0 0 0 g
+char 79 825 0 104 0 0 0 0 h
+char 80 832 0 105 0 0 0 0 i
+char 81 839 0 106 0 0 0 0 j
+char 82 846 0 107 0 0 0 0 k
+char 83 853 0 108 0 0 0 0 l
+char 84 860 0 109 0 0 0 0 m
+char 85 867 0 110 0 0 0 0 n
+char 86 874 0 111 0 0 0 0 o
+char 87 881 0 112 0 0 0 0 p
+char 88 888 0 113 0 0 0 0 q
+char 89 895 0 114 0 0 0 0 r
+char 90 902 0 115 0 0 0 0 s
+char 91 909 0 116 0 0 0 0 t
+char 92 916 0 117 0 0 0 0 u
+char 93 923 0 118 0 0 0 0 v
+char 94 930 0 119 0 0 0 0 w
+char 95 937 0 120 0 0 0 0 x
+char 96 944 0 121 0 0 0 0 y
+char 97 951 0 122 0 0 0 0 z
+char 98 958 0 123 0 0 0 0 braceleft
+char 99 965 0 270 0 0 0 0 bar
+char 100 972 0 125 0 0 0 0 braceright
+char 101 979 0 126 0 0 0 0 asciitilde
+char 102 986 0 - 0 0 0 0 Adieresis
+char 103 993 0 - 0 0 0 0 Aring
+char 104 1000 0 - 0 0 0 0 Ccedilla
+char 105 1007 0 - 0 0 0 0 Eacute
+char 106 1014 0 - 0 0 0 0 Ntilde
+char 107 1021 0 - 0 0 0 0 Odieresis
+char 108 1028 0 - 0 0 0 0 Udieresis
+char 109 1035 0 - 0 0 0 0 aacute
+char 110 1042 0 - 0 0 0 0 agrave
+char 111 1049 0 - 0 0 0 0 acircumflex
+char 112 1056 0 - 0 0 0 0 adieresis
+char 113 1063 0 - 0 0 0 0 atilde
+char 114 1070 0 - 0 0 0 0 aring
+char 115 1077 0 - 0 0 0 0 ccedilla
+char 116 1084 0 - 0 0 0 0 eacute
+char 117 1091 0 - 0 0 0 0 egrave
+char 118 1098 0 - 0 0 0 0 ecircumflex
+char 119 1105 0 - 0 0 0 0 edieresis
+char 120 1112 0 - 0 0 0 0 iacute
+char 121 1119 0 - 0 0 0 0 igrave
+char 122 1126 0 - 0 0 0 0 icircumflex
+char 123 1133 0 - 0 0 0 0 idieresis
+char 124 1140 0 - 0 0 0 0 ntilde
+char 125 1147 0 - 0 0 0 0 oacute
+char 126 1154 0 - 0 0 0 0 ograve
+char 127 1161 0 - 0 0 0 0 ocircumflex
+char 128 1168 0 - 0 0 0 0 odieresis
+char 129 1175 0 - 0 0 0 0 otilde
+char 130 1182 0 - 0 0 0 0 uacute
+char 131 1189 0 - 0 0 0 0 ugrave
+char 132 1196 0 - 0 0 0 0 ucircumflex
+char 133 1203 0 - 0 0 0 0 udieresis
+char 134 1210 0 135 0 0 0 0 dagger
+char 135 1217 0 - 0 0 0 0 degree
+char 136 1224 0 129 0 0 0 0 cent
+char 137 1231 0 - 0 0 0 0 sterling
+char 138 1238 0 147 0 0 0 0 section
+char 139 1245 0 247 0 0 0 0 bullet
+char 140 1252 0 - 0 0 0 0 paragraph
+char 141 1259 0 - 0 0 0 0 germandbls
+char 142 1266 0 - 0 0 0 0 registered
+char 143 1273 0 - 0 0 0 0 copyright
+char 144 1280 0 - 0 0 0 0 trademark
+char 145 1287 0 143 0 0 0 0 acute
+char 146 1294 0 - 0 0 0 0 dieresis
+char 147 1301 0 - 0 0 0 0 notequal
+char 148 1308 0 - 0 0 0 0 AE
+char 149 1315 0 - 0 0 0 0 Oslash
+char 150 1322 0 - 0 0 0 0 infinity
+char 151 1329 0 - 0 0 0 0 plusminus
+char 152 1336 0 - 0 0 0 0 lessequal
+char 153 1343 0 - 0 0 0 0 greaterequal
+char 154 1350 0 - 0 0 0 0 yen
+char 155 1357 0 - 0 0 0 0 mu
+char 156 1364 0 - 0 0 0 0 partialdiff
+char 157 1371 0 - 0 0 0 0 summation
+char 158 1378 0 - 0 0 0 0 product
+char 159 1385 0 - 0 0 0 0 pi
+char 160 1392 0 - 0 0 0 0 integral
+char 161 1399 0 - 0 0 0 0 ordfeminine
+char 162 1406 0 - 0 0 0 0 ordmasculine
+char 163 1413 0 - 0 0 0 0 Omega
+char 164 1420 0 - 0 0 0 0 ae
+char 165 1427 0 - 0 0 0 0 oslash
+char 166 1434 0 - 0 0 0 0 questiondown
+char 167 1441 0 - 0 0 0 0 exclamdown
+char 168 1448 0 - 0 0 0 0 logicalnot
+char 169 1455 0 - 0 0 0 0 radical
+char 170 1462 0 - 0 0 0 0 florin
+char 171 1469 0 - 0 0 0 0 approxequal
+char 172 1476 0 - 0 0 0 0 Delta
+char 173 1483 0 - 0 0 0 0 guillemotleft
+char 174 1490 0 - 0 0 0 0 guillemotright
+char 175 1497 0 - 0 0 0 0 ellipsis
+char 176 1504 0 - 0 0 0 0 nonbreakingspace
+char 177 1511 0 - 0 0 0 0 Agrave
+char 178 1518 0 - 0 0 0 0 Atilde
+char 179 1525 0 - 0 0 0 0 Otilde
+char 180 1532 0 - 0 0 0 0 OE
+char 181 1539 0 - 0 0 0 0 oe
+char 182 1546 0 140 0 0 0 0 endash
+char 183 1553 0 136 0 0 0 0 emdash
+char 184 1560 0 291 0 0 0 0 quotedblleft
+char 185 1567 0 292 0 0 0 0 quotedblright
+char 186 1574 0 296 0 0 0 0 quoteleft
+char 187 1581 0 297 0 0 0 0 quoteright
+char 188 1588 0 - 0 0 0 0 divide
+char 189 1595 0 - 0 0 0 0 lozenge
+char 190 1602 0 - 0 0 0 0 ydieresis
+char 191 1609 0 - 0 0 0 0 Ydieresis
+char 192 1616 0 - 0 0 0 0 fraction
+char 193 1623 0 - 0 0 0 0 currency
+char 194 1630 0 - 0 0 0 0 guilsinglleft
+char 195 1637 0 - 0 0 0 0 guilsinglright
+char 196 1644 0 130 0 0 0 0 fi
+char 197 1651 0 131 0 0 0 0 fl
+char 198 1658 0 148 0 0 0 0 daggerdbl
+char 199 1665 0 - 0 0 0 0 periodcentered
+char 200 1672 0 - 0 0 0 0 quotesinglbase
+char 201 1679 0 - 0 0 0 0 quotedblbase
+char 202 1686 0 - 0 0 0 0 perthousand
+char 203 1693 0 - 0 0 0 0 Acircumflex
+char 204 1700 0 - 0 0 0 0 Ecircumflex
+char 205 1707 0 - 0 0 0 0 Aacute
+char 206 1714 0 - 0 0 0 0 Edieresis
+char 207 1721 0 - 0 0 0 0 Egrave
+char 208 1728 0 - 0 0 0 0 Iacute
+char 209 1735 0 - 0 0 0 0 Icircumflex
+char 210 1742 0 - 0 0 0 0 Idieresis
+char 211 1749 0 - 0 0 0 0 Igrave
+char 212 1756 0 - 0 0 0 0 Oacute
+char 213 1763 0 - 0 0 0 0 Ocircumflex
+char 214 1770 0 - 0 0 0 0 apple
+char 215 1777 0 - 0 0 0 0 Ograve
+char 216 1784 0 - 0 0 0 0 Uacute
+char 217 1791 0 - 0 0 0 0 Ucircumflex
+char 218 1798 0 - 0 0 0 0 Ugrave
+char 219 1805 0 - 0 0 0 0 dotlessi
+char 220 1812 0 - 0 0 0 0 circumflex
+char 221 1819 0 - 0 0 0 0 tilde
+char 222 1826 0 - 0 0 0 0 macron
+char 223 1833 0 - 0 0 0 0 breve
+char 224 1840 0 - 0 0 0 0 dotaccent
+char 225 1847 0 241 0 0 0 0 ring
+char 226 1854 0 - 0 0 0 0 cedilla
+char 227 1861 0 - 0 0 0 0 hungarumlaut
+char 228 1868 0 - 0 0 0 0 ogonek
+char 229 1875 0 - 0 0 0 0 caron
+char 230 1882 0 - 0 0 0 0 Lslash
+char 231 1889 0 - 0 0 0 0 lslash
+char 232 1896 0 - 0 0 0 0 Scaron
+char 233 1903 0 - 0 0 0 0 scaron
+char 234 1910 0 - 0 0 0 0 Zcaron
+char 235 1917 0 - 0 0 0 0 zcaron
+char 236 1924 0 - 0 0 0 0 brokenbar
+char 237 1931 0 - 0 0 0 0 Eth
+char 238 1938 0 - 0 0 0 0 eth
+char 239 1945 0 - 0 0 0 0 Yacute
+char 240 1952 0 - 0 0 0 0 yacute
+char 241 1959 0 - 0 0 0 0 Thorn
+char 242 1966 0 - 0 0 0 0 thorn
+char 243 1973 0 - 0 0 0 0 minus
+char 244 1980 0 - 0 0 0 0 multiply
+char 245 1987 0 - 0 0 0 0 onesuperior
+char 246 1994 0 - 0 0 0 0 twosuperior
+char 247 2001 0 - 0 0 0 0 threesuperior
+char 248 2008 0 139 0 0 0 0 onehalf
+char 249 2015 0 137 0 0 0 0 onequarter
+char 250 2022 0 138 0 0 0 0 threequarters
+char 251 2029 0 - 0 0 0 0 franc
+char 252 2036 0 - 0 0 0 0 Gbreve
+char 253 2043 0 - 0 0 0 0 gbreve
+char 254 2050 0 - 0 0 0 0 Idotaccent
+char 255 2057 0 - 0 0 0 0 Scedilla
+char 256 2064 0 - 0 0 0 0 scedilla
+char 257 2071 0 - 0 0 0 0 Cacute
+char 258 2078 0 - 0 0 0 0 cacute
+char 259 2085 0 - 0 0 0 0 Ccaron
+char 260 2092 0 - 0 0 0 0 ccaron
+char 261 2099 0 - 0 0 0 0 dcroat
+char 262 2106 0 - 0 0 0 0 -
+char 263 2113 0 - 0 0 0 0 -
+char 264 2120 0 - 0 0 0 0 -
+char 265 2127 0 - 0 0 0 0 -
+fitab 1 8
+fitab 2 9
+fitab 3 10
+fitab 4 11
+fitab 5 12
+fitab 6 13
+fitab 7 187
+fitab 8 15
+fitab 9 16
+fitab 10 17
+fitab 11 18
+fitab 12 19
+fitab 13 20
+fitab 14 21
+fitab 15 22
+fitab 16 23
+fitab 17 24
+fitab 18 25
+fitab 19 26
+fitab 20 27
+fitab 21 28
+fitab 22 29
+fitab 23 30
+fitab 24 31
+fitab 25 32
+fitab 26 33
+fitab 27 34
+fitab 28 35
+fitab 29 36
+fitab 30 37
+fitab 31 38
+fitab 32 39
+fitab 33 40
+fitab 34 41
+fitab 35 42
+fitab 36 43
+fitab 37 44
+fitab 38 45
+fitab 39 46
+fitab 40 47
+fitab 41 48
+fitab 42 49
+fitab 43 50
+fitab 44 51
+fitab 45 52
+fitab 46 53
+fitab 47 54
+fitab 48 55
+fitab 49 56
+fitab 50 57
+fitab 51 58
+fitab 52 59
+fitab 53 60
+fitab 54 61
+fitab 55 62
+fitab 56 63
+fitab 57 64
+fitab 58 65
+fitab 59 66
+fitab 60 67
+fitab 61 68
+fitab 62 69
+fitab 63 70
+fitab 64 186
+fitab 65 72
+fitab 66 73
+fitab 67 74
+fitab 68 75
+fitab 69 76
+fitab 70 77
+fitab 71 78
+fitab 72 79
+fitab 73 80
+fitab 74 81
+fitab 75 82
+fitab 76 83
+fitab 77 84
+fitab 78 85
+fitab 79 86
+fitab 80 87
+fitab 81 88
+fitab 82 89
+fitab 83 90
+fitab 84 91
+fitab 85 92
+fitab 86 93
+fitab 87 94
+fitab 88 95
+fitab 89 96
+fitab 90 97
+fitab 91 98
+fitab 92 99
+fitab 93 100
+fitab 94 101
+fitab 96 20
+fitab 97 136
+fitab 98 196
+fitab 99 197
+fitab 103 134
+fitab 104 183
+fitab 105 249
+fitab 106 250
+fitab 107 248
+fitab 108 182
+fitab 111 145
+fitab 113 71
+fitab 115 138
+fitab 116 198
+fitab 133 67
+fitab 134 9
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 209 225
+fitab 215 139
+fitab 238 99
+fitab 259 184
+fitab 260 185
+fitab 263 14
+fitab 264 186
+fitab 265 187
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+fitab 271 102
+fitab 272 103
+fitab 273 104
+fitab 274 105
+fitab 275 106
+fitab 276 107
+fitab 277 108
+fitab 278 109
+fitab 279 110
+fitab 280 111
+fitab 281 112
+fitab 282 113
+fitab 283 114
+fitab 284 115
+fitab 285 116
+fitab 286 117
+fitab 287 118
+fitab 288 119
+fitab 289 120
+fitab 290 121
+fitab 291 122
+fitab 292 123
+fitab 293 124
+fitab 294 125
+fitab 295 126
+fitab 296 127
+fitab 297 128
+fitab 298 129
+fitab 299 130
+fitab 300 131
+fitab 301 132
+fitab 302 133
+fitab 303 135
+fitab 304 137
+fitab 305 140
+fitab 306 141
+fitab 307 142
+fitab 308 143
+fitab 309 144
+fitab 310 146
+fitab 311 147
+fitab 312 148
+fitab 313 149
+fitab 314 150
+fitab 315 151
+fitab 316 152
+fitab 317 153
+fitab 318 154
+fitab 319 155
+fitab 320 156
+fitab 321 157
+fitab 322 158
+fitab 323 159
+fitab 324 160
+fitab 325 161
+fitab 326 162
+fitab 327 163
+fitab 328 164
+fitab 329 165
+fitab 330 166
+fitab 331 167
+fitab 332 168
+fitab 333 169
+fitab 334 170
+fitab 335 171
+fitab 336 172
+fitab 337 173
+fitab 338 174
+fitab 339 175
+fitab 340 176
+fitab 341 177
+fitab 342 178
+fitab 343 179
+fitab 344 180
+fitab 345 181
+fitab 346 188
+fitab 347 189
+fitab 348 190
+fitab 349 191
+fitab 350 192
+fitab 351 193
+fitab 352 194
+fitab 353 195
+fitab 354 199
+fitab 355 200
+fitab 356 201
+fitab 357 202
+fitab 358 203
+fitab 359 204
+fitab 360 205
+fitab 361 206
+fitab 362 207
+fitab 363 208
+fitab 364 209
+fitab 365 210
+fitab 366 211
+fitab 367 212
+fitab 368 213
+fitab 369 214
+fitab 370 215
+fitab 371 216
+fitab 372 217
+fitab 373 218
+fitab 374 219
+fitab 375 220
+fitab 376 221
+fitab 377 222
+fitab 378 223
+fitab 379 224
+fitab 380 226
+fitab 381 227
+fitab 382 228
+fitab 383 229
+fitab 384 230
+fitab 385 231
+fitab 386 232
+fitab 387 233
+fitab 388 234
+fitab 389 235
+fitab 390 236
+fitab 391 237
+fitab 392 238
+fitab 393 239
+fitab 394 240
+fitab 395 241
+fitab 396 242
+fitab 397 243
+fitab 398 244
+fitab 399 245
+fitab 400 246
+fitab 401 247
+fitab 402 251
+fitab 403 252
+fitab 404 253
+fitab 405 254
+fitab 406 255
+fitab 407 256
+fitab 408 257
+fitab 409 258
+fitab 410 259
+fitab 411 260
+fitab 412 261
+name .notdef 4 267 -
+name .null 5 268 -
+name nonmarkingreturn 6 269 -
+name space 7 270 0
+name exclam 8 1 -
+name quotedbl 9 2 134
+name numbersign 10 3 -
+name dollar 11 4 -
+name percent 12 5 -
+name ampersand 13 6 -
+name quotesingle 14 - 263
+name parenleft 15 8 -
+name parenright 16 9 -
+name asterisk 17 10 -
+name plus 18 11 -
+name comma 19 12 -
+name hyphen 20 13 96
+name period 21 14 -
+name slash 22 15 -
+name zero 23 16 -
+name one 24 17 -
+name two 25 18 -
+name three 26 19 -
+name four 27 20 -
+name five 28 21 -
+name six 29 22 -
+name seven 30 23 -
+name eight 31 24 -
+name nine 32 25 -
+name colon 33 26 -
+name semicolon 34 27 -
+name less 35 28 -
+name equal 36 29 -
+name greater 37 30 -
+name question 38 31 -
+name at 39 32 -
+name A 40 33 -
+name B 41 34 -
+name C 42 35 -
+name D 43 36 -
+name E 44 37 -
+name F 45 38 -
+name G 46 39 -
+name H 47 40 -
+name I 48 41 -
+name J 49 42 -
+name K 50 43 -
+name L 51 44 -
+name M 52 45 -
+name N 53 46 -
+name O 54 47 -
+name P 55 48 -
+name Q 56 49 -
+name R 57 50 -
+name S 58 51 -
+name T 59 52 -
+name U 60 53 -
+name V 61 54 -
+name W 62 55 -
+name X 63 56 -
+name Y 64 57 -
+name Z 65 58 -
+name bracketleft 66 59 -
+name backslash 67 60 133
+name bracketright 68 61 -
+name asciicircum 69 62 -
+name underscore 70 63 -
+name grave 71 - 113
+name a 72 65 -
+name b 73 66 -
+name c 74 67 -
+name d 75 68 -
+name e 76 69 -
+name f 77 70 -
+name g 78 71 -
+name h 79 72 -
+name i 80 73 -
+name j 81 74 -
+name k 82 75 -
+name l 83 76 -
+name m 84 77 -
+name n 85 78 -
+name o 86 79 -
+name p 87 80 -
+name q 88 81 -
+name r 89 82 -
+name s 90 83 -
+name t 91 84 -
+name u 92 85 -
+name v 93 86 -
+name w 94 87 -
+name x 95 88 -
+name y 96 89 -
+name z 97 90 -
+name braceleft 98 91 -
+name bar 99 92 238
+name braceright 100 93 -
+name asciitilde 101 94 -
+name Adieresis 102 271 -
+name Aring 103 272 -
+name Ccedilla 104 273 -
+name Eacute 105 274 -
+name Ntilde 106 275 -
+name Odieresis 107 276 -
+name Udieresis 108 277 -
+name aacute 109 278 -
+name agrave 110 279 -
+name acircumflex 111 280 -
+name adieresis 112 281 -
+name atilde 113 282 -
+name aring 114 283 -
+name ccedilla 115 284 -
+name eacute 116 285 -
+name egrave 117 286 -
+name ecircumflex 118 287 -
+name edieresis 119 288 -
+name iacute 120 289 -
+name igrave 121 290 -
+name icircumflex 122 291 -
+name idieresis 123 292 -
+name ntilde 124 293 -
+name oacute 125 294 -
+name ograve 126 295 -
+name ocircumflex 127 296 -
+name odieresis 128 297 -
+name otilde 129 298 -
+name uacute 130 299 -
+name ugrave 131 300 -
+name ucircumflex 132 301 -
+name udieresis 133 302 -
+name dagger 134 - 103
+name degree 135 303 -
+name cent 136 - 97
+name sterling 137 304 -
+name section 138 - 115
+name bullet 139 - 215
+name paragraph 140 305 -
+name germandbls 141 306 -
+name registered 142 307 -
+name copyright 143 308 -
+name trademark 144 309 -
+name acute 145 - 111
+name dieresis 146 310 -
+name notequal 147 311 -
+name AE 148 312 -
+name Oslash 149 313 -
+name infinity 150 314 -
+name plusminus 151 315 -
+name lessequal 152 316 -
+name greaterequal 153 317 -
+name yen 154 318 -
+name mu 155 319 -
+name partialdiff 156 320 -
+name summation 157 321 -
+name product 158 322 -
+name pi 159 323 -
+name integral 160 324 -
+name ordfeminine 161 325 -
+name ordmasculine 162 326 -
+name Omega 163 327 -
+name ae 164 328 -
+name oslash 165 329 -
+name questiondown 166 330 -
+name exclamdown 167 331 -
+name logicalnot 168 332 -
+name radical 169 333 -
+name florin 170 334 -
+name approxequal 171 335 -
+name Delta 172 336 -
+name guillemotleft 173 337 -
+name guillemotright 174 338 -
+name ellipsis 175 339 -
+name nonbreakingspace 176 340 -
+name Agrave 177 341 -
+name Atilde 178 342 -
+name Otilde 179 343 -
+name OE 180 344 -
+name oe 181 345 -
+name endash 182 - 108
+name emdash 183 - 104
+name quotedblleft 184 - 259
+name quotedblright 185 - 260
+name quoteleft 186 64 264
+name quoteright 187 7 265
+name divide 188 346 -
+name lozenge 189 347 -
+name ydieresis 190 348 -
+name Ydieresis 191 349 -
+name fraction 192 350 -
+name currency 193 351 -
+name guilsinglleft 194 352 -
+name guilsinglright 195 353 -
+name fi 196 - 98
+name fl 197 - 99
+name daggerdbl 198 - 116
+name periodcentered 199 354 -
+name quotesinglbase 200 355 -
+name quotedblbase 201 356 -
+name perthousand 202 357 -
+name Acircumflex 203 358 -
+name Ecircumflex 204 359 -
+name Aacute 205 360 -
+name Edieresis 206 361 -
+name Egrave 207 362 -
+name Iacute 208 363 -
+name Icircumflex 209 364 -
+name Idieresis 210 365 -
+name Igrave 211 366 -
+name Oacute 212 367 -
+name Ocircumflex 213 368 -
+name apple 214 369 -
+name Ograve 215 370 -
+name Uacute 216 371 -
+name Ucircumflex 217 372 -
+name Ugrave 218 373 -
+name dotlessi 219 374 -
+name circumflex 220 375 -
+name tilde 221 376 -
+name macron 222 377 -
+name breve 223 378 -
+name dotaccent 224 379 -
+name ring 225 - 209
+name cedilla 226 380 -
+name hungarumlaut 227 381 -
+name ogonek 228 382 -
+name caron 229 383 -
+name Lslash 230 384 -
+name lslash 231 385 -
+name Scaron 232 386 -
+name scaron 233 387 -
+name Zcaron 234 388 -
+name zcaron 235 389 -
+name brokenbar 236 390 -
+name Eth 237 391 -
+name eth 238 392 -
+name Yacute 239 393 -
+name yacute 240 394 -
+name Thorn 241 395 -
+name thorn 242 396 -
+name minus 243 397 -
+name multiply 244 398 -
+name onesuperior 245 399 -
+name twosuperior 246 400 -
+name threesuperior 247 401 -
+name onehalf 248 - 107
+name onequarter 249 - 105
+name threequarters 250 - 106
+name franc 251 402 -
+name Gbreve 252 403 -
+name gbreve 253 404 -
+name Idotaccent 254 405 -
+name Scedilla 255 406 -
+name scedilla 256 407 -
+name Cacute 257 408 -
+name cacute 258 409 -
+name Ccaron 259 410 -
+name ccaron 260 411 -
+name dcroat 261 412 -
+afm ../../test/otf/ttf10nobox.ttf
+fontname ttf10nobox.TTF
+type 2
+spec 4 nchars 8 fichars 288 nwfont 8 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 - 0 0 0 0 .null
+char 6 314 0 - 0 0 0 0 nonmarkingreturn
+char 7 321 0 - 0 0 0 0 space
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+name .notdef 4 267 -
+name .null 5 268 -
+name nonmarkingreturn 6 269 -
+name space 7 270 0
+afm ../../test/otf/ttf10nohmtx.ttf
+afmget failed
+afm ../../test/otf/ttf20.ttf
+fontname ttf20.TTF
+type 2
+spec 4 nchars 13 fichars 294 nwfont 13 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 356
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 2 - 0 0 500 700 .notdef
+char 5 307 0 65 0 0 0 0 A
+char 6 314 3 - 10 -10 300 551 alpha
+char 7 321 0 - 10 -9 300 550 beta.alt
+char 8 328 3 - -20 -300 600 900 
+char 9 335 0 - 0 0 0 0 -
+char 10 342 0 - 1 2 3 4 A
+char 11 356 0 - 0 0 0 0 space
+char 12 363 0 - 0 0 0 0 gamma
+fitab 33 5
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 6
+fitab 269 7
+fitab 270 8
+fitab 271 10
+fitab 272 11
+fitab 273 12
+name .notdef 4 267 -
+name A 10 271 -
+name alpha 6 268 -
+name beta.alt 7 269 -
+name  8 270 -
+name A 10 271 -
+name space 11 272 0
+name gamma 12 273 -
+afm ../../test/otf/ttf20big.ttf
+afmget failed
+afm ../../test/otf/ttf20cut.ttf
+fontname ttf20cut.TTF
+type 2
+spec 4 nchars 7 fichars 287 nwfont 7 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 49 0 0 0 0 one
+char 6 314 0 - 0 0 0 0 -
+fitab 17 5
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+name .notdef 4 267 -
+name one 5 17 -
+afm ../../test/otf/ttf20short.ttf
+afmget failed
+afm ../../test/otf/ttf25.ttf
+fontname ttf25.TTF
+type 2
+spec 4 nchars 10 fichars 290 nwfont 10 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 - 0 0 0 0 -
+char 6 314 0 66 0 0 0 0 B
+char 7 321 0 166 0 0 0 0 quotedbl
+char 8 328 0 - 0 0 0 0 Udieresis
+char 9 335 0 - 0 0 0 0 .null
+fitab 2 7
+fitab 34 6
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 8
+fitab 269 9
+name .notdef 4 267 -
+name B 6 34 -
+name quotedbl 7 2 134
+name Udieresis 8 268 -
+name .null 9 269 -
+afm ../../test/otf/ttf25big.ttf
+afmget failed
+afm ../../test/otf/ttf30.ttf
+fontname ttf30.TTF
+type 2
+spec 4 nchars 14 fichars 296 nwfont 14 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 314
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 314 3 - 10 -10 300 551 space
+char 5 321 0 65 10 -9 300 550 A
+char 6 328 3 66 -20 -300 600 900 B
+char 7 335 0 67 0 0 0 0 C
+char 8 342 0 - 1 2 3 4 uni4E00
+char 9 349 0 - 0 0 0 0 uni4E01
+char 10 356 0 - 0 0 0 0 Abreve
+char 11 363 0 - 0 0 0 0 index0x09
+char 12 370 0 - 0 0 0 0 index0x0A
+char 13 377 0 - 0 0 0 0 index0x0B
+fitab 33 5
+fitab 34 6
+fitab 35 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 8
+fitab 269 9
+fitab 270 10
+fitab 271 11
+fitab 272 12
+fitab 273 13
+name space 4 267 0
+name A 5 33 -
+name B 6 34 -
+name C 7 35 -
+name uni4E00 8 268 -
+name uni4E01 9 269 -
+name Abreve 10 270 -
+name index0x09 11 271 -
+name index0x0A 12 272 -
+name index0x0B 13 273 -
+afm ../../test/otf/ttf30c12.ttf
+fontname ttf30c12.TTF
+type 2
+spec 4 nchars 10 fichars 291 nwfont 10 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 307 0 65 0 0 0 0 A
+char 5 314 0 66 0 0 0 0 B
+char 6 321 0 - 0 0 0 0 u1F600
+char 7 328 0 - 0 0 0 0 u1F601
+char 8 335 0 - 0 0 0 0 index0x05
+char 9 342 0 - 0 0 0 0 index0x06
+fitab 33 4
+fitab 34 5
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 6
+fitab 268 7
+fitab 269 8
+fitab 270 9
+name A 4 33 -
+name B 5 34 -
+name u1F600 6 267 -
+name u1F601 7 268 -
+name index0x05 8 269 -
+name index0x06 9 270 -
+afm ../../test/otf/ttf30c12clamp.ttf
+fontname ttf30c12clamp.TTF
+type 2
+spec 4 nchars 9 fichars 290 nwfont 9 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 307 0 68 0 0 0 0 D
+char 5 314 0 - 0 0 0 0 index0x02
+char 6 321 0 - 0 0 0 0 index0x03
+char 7 328 0 - 0 0 0 0 index0x04
+char 8 335 0 - 0 0 0 0 index0x05
+fitab 36 4
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 5
+fitab 268 6
+fitab 269 7
+fitab 270 8
+name D 4 36 -
+name index0x02 5 267 -
+name index0x03 6 268 -
+name index0x04 7 269 -
+name index0x05 8 270 -
+afm ../../test/otf/ttf30cmapsmall.ttf
+afmget failed
+afm ../../test/otf/ttf30cmapv1.ttf
+afmget failed
+afm ../../test/otf/ttf30empty.ttf
+fontname ttf30empty.TTF
+type 2
+spec 4 nchars 7 fichars 288 nwfont 7 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 307 0 - 0 0 0 0 index0x01
+char 5 314 0 - 0 0 0 0 index0x02
+char 6 321 0 - 0 0 0 0 index0x03
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+name index0x01 4 267 -
+name index0x02 5 268 -
+name index0x03 6 269 -
+afm ../../test/otf/ttf30fmt6.ttf
+fontname ttf30fmt6.TTF
+type 2
+spec 4 nchars 8 fichars 288 nwfont 8 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 - 0 0 0 0 index0x01
+char 6 314 0 - 0 0 0 0 index0x02
+char 7 321 0 - 0 0 0 0 index0x03
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+name .notdef 4 267 -
+name index0x01 5 268 -
+name index0x02 6 269 -
+name index0x03 7 270 -
+afm ../../test/otf/ttf30nocmap.ttf
+afmget failed
+afm ../../test/otf/ttf30nosub.ttf
+fontname ttf30nosub.TTF
+type 2
+spec 4 nchars 8 fichars 288 nwfont 8 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 - 0 0 0 0 index0x01
+char 6 314 0 - 0 0 0 0 index0x02
+char 7 321 0 - 0 0 0 0 index0x03
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+name .notdef 4 267 -
+name index0x01 5 268 -
+name index0x02 6 269 -
+name index0x03 7 270 -
+afm ../../test/otf/ttf30p0.ttf
+fontname ttf30p0.TTF
+type 2
+spec 4 nchars 7 fichars 288 nwfont 7 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 307 0 - 0 0 0 0 uniF041
+char 5 314 0 - 0 0 0 0 uniF042
+char 6 321 0 - 0 0 0 0 index0x03
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+name uniF041 4 267 -
+name uniF042 5 268 -
+name index0x03 6 269 -
+afm ../../test/otf/ttf30plat0.ttf
+fontname ttf30plat0.TTF
+type 2
+spec 4 nchars 7 fichars 288 nwfont 7 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 314 0 65 0 0 0 0 A
+char 5 321 0 66 0 0 0 0 B
+char 6 307 0 - 0 0 0 0 index0x01
+fitab 33 4
+fitab 34 5
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 6
+name A 4 33 -
+name B 5 34 -
+name index0x01 6 267 -
+afm ../../test/otf/ttf30zero.ttf
+fontname ttf30zero.TTF
+type 2
+spec 4 nchars 4 fichars 284 nwfont 4 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+fitab 135 1
+fitab 136 2
+fitab 137 3

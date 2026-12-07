@@ -175,6 +175,10 @@ BEGIN
   PastEnd("maxpcut.ttf", "maxp");
   PastEnd("namecut.ttf", "name");
   Cff;
+  PastEnd("cmap4cut.ttf", "cmap");
+  PastEnd("cmap12cut.ttf", "cmap");
+  PastEnd("cmapoff.ttf", "cmap");
+  PastEnd("cmapcut10.ttf", "cmap");
   IF failures > 0 THEN
     Out.Int(failures, 0); Out.String(" failed"); Out.Ln
   END

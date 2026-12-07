@@ -191,6 +191,90 @@ def ws(n, base=300):
     return hmtx([base + 7 * i for i in range(n)])
 
 
+def glyf(boxes, loc=0):
+    """loca and glyf for glyphs of boxes, None for an empty glyph; loc:
+    head's indexToLocFormat"""
+    g = b""
+    offs = []
+    for b in boxes:
+        offs.append(len(g))
+        if b is not None:
+            g += struct.pack(">hhhhhH", 1, *b, 0)
+    offs.append(len(g))
+    if loc:
+        return b"".join(struct.pack(">I", o) for o in offs), g
+    return b"".join(struct.pack(">H", o // 2) for o in offs), g
+
+
+def post2(indexes, names):
+    """post 2.0: each glyph's index, and the Pascal strings"""
+    return (post(0x20000) + struct.pack(">H", len(indexes))
+            + b"".join(struct.pack(">H", i) for i in indexes)
+            + b"".join(bytes([len(n)]) + n for n in names))
+
+
+def post25(offsets):
+    """post 2.5: each glyph's offset"""
+    return (post(0x25000) + struct.pack(">H", len(offsets))
+            + struct.pack(">%db" % len(offsets), *offsets))
+
+
+def cmap(subtables, version=0):
+    """cmap of subtables, each (platform, encoding, data)"""
+    off = 4 + 8 * len(subtables)
+    recs = b""
+    body = b""
+    for p, e, data in subtables:
+        recs += struct.pack(">HHI", p, e, off + len(body))
+        body += data
+    return struct.pack(">HH", version, len(subtables)) + recs + body
+
+
+def cmap4(segments):
+    """a format 4 subtable of segments, each (start, end, delta) or
+    (start, end, delta, glyphs): glyphs through idRangeOffset; and the
+    last segment, 0xFFFF"""
+    segments = list(segments) + [(0xFFFF, 0xFFFF, 1)]
+    n = len(segments)
+    ends = b"".join(struct.pack(">H", t[1]) for t in segments)
+    starts = b"".join(struct.pack(">H", t[0]) for t in segments)
+    deltas = b"".join(struct.pack(">H", t[2] & 0xFFFF) for t in segments)
+    ranges = b""
+    ids = b""
+    for i, t in enumerate(segments):
+        if len(t) > 3:
+            ranges += struct.pack(">H", 2 * (n - i) + len(ids))
+            ids += b"".join(struct.pack(">H", g) for g in t[3])
+        else:
+            ranges += struct.pack(">H", 0)
+    body = (struct.pack(">HHHH", 2 * n, 0, 0, 0) + ends + b"\0\0" + starts
+            + deltas + ranges + ids)
+    return struct.pack(">HHH", 4, 6 + len(body), 0) + body
+
+
+def cmap12(groups, n=None):
+    """a format 12 subtable of groups, each (start, end, first glyph);
+    n: the count of groups, if not theirs"""
+    body = b"".join(struct.pack(">III", *(v & 0xFFFFFFFF for v in g))
+                    for g in groups)
+    return struct.pack(">HHIII", 12, 0, 16 + len(body), 0,
+                       len(groups) if n is None else n) + body
+
+
+def ttf(postt, n, widths=None, boxes=None, loc=0, cm=None, fixed=None,
+        extra=()):
+    """A TrueType font of post table postt, n glyphs, hmtx of widths,
+    glyphs of boxes, cmap cm"""
+    t = [(b"head", head(loc=loc)), (b"OS/2", os2()), (b"post", postt),
+         (b"maxp", maxp(n)), (b"hmtx", ws(n) if widths is None else widths)]
+    if boxes is not None:
+        lo, g = glyf(boxes, loc)
+        t += [(b"loca", lo), (b"glyf", g)]
+    if cm is not None:
+        t.append((b"cmap", cm))
+    return sfnt(TTF, t + list(extra))
+
+
 def write(path, data):
     with open(path, "wb") as f:
         f.write(data)
@@ -342,7 +426,123 @@ def oracle_cff(d):
                   + b"\x11"), ws(5)))
 
 
+def oracle_ttf(d):
+    # boxes: empty glyphs (F2), and the kern heuristic's: a descender
+    # to -10 and an ascender over (450 + 650) / 2
+    bx = [(0, 0, 500, 700), None, (10, -10, 300, 551), (10, -9, 300, 550),
+          (-20, -300, 600, 900), None, (1, 2, 3, 4)]
+    # post 1.0: Macintosh's names in order
+    write(d + "/ttf10.ttf", ttf(post(0x10000), 7, boxes=bx))
+    write(d + "/ttf10loc1.ttf", ttf(post(0x10000), 7, boxes=bx, loc=1))
+    # no loca or glyf: boxes of 0
+    write(d + "/ttf10nobox.ttf", ttf(post(0x10000), 4))
+    # loca too short for the last glyphs: their boxes are 0
+    lo, g = glyf(bx)
+    write(d + "/ttf10locacut.ttf",
+          ttf(post(0x10000), 7, extra=[(b"loca", lo[:8]), (b"glyf", g)]))
+    # a glyph whose box would lie past glyf: 0
+    write(d + "/ttf10glyfcut.ttf",
+          ttf(post(0x10000), 7, extra=[(b"loca", lo), (b"glyf", g[:30])]))
+    write(d + "/ttf10fixed.ttf",
+          sfnt(TTF, [(b"head", head()), (b"post", post(0x10000, fixed=1)),
+                     (b"maxp", maxp(4)), (b"hmtx", ws(4, 600))]))
+    # hmtx shorter than the glyphs, by hhea (G2)
+    write(d + "/ttf10hmtx.ttf",
+          ttf(post(0x10000), 6, widths=hmtx([500, 510, 520], 3),
+              extra=[(b"hhea", hhea(3))]))
+    # more glyphs than Macintosh's 258: those past it have no name
+    write(d + "/ttf10many.ttf", ttf(post(0x10000), 262))
+    write(d + "/ttf10nohmtx.ttf",
+          sfnt(TTF, [(b"head", head()), (b"post", post(0x10000)),
+                     (b"maxp", maxp(4))]))
+    # post 2.0: Macintosh's names and the font's own; an index past the
+    # strings, an empty string, a name twice, .notdef's index at
+    # another glyph, a string whose bytes run past the table
+    write(d + "/ttf20.ttf",
+          ttf(post2([0, 36, 258, 259, 260, 263, 36, 0, 3, 261],
+                    [b"alpha", b"beta.alt", b"", b"gamma"]), 10, boxes=bx))
+    write(d + "/ttf20cut.ttf",
+          ttf(post2([0, 258, 259], [b"one"]) + b"\x05ab", 3))
+    write(d + "/ttf20big.ttf",
+          ttf(post2([0, 1, 2], [])[:36], 3))
+    write(d + "/ttf20short.ttf", ttf(post(0x20000)[:30] + b"\0\0", 3))
+    # post 2.5: offsets to Macintosh's names; one past them, no name;
+    # one before 0 (the C reads ExtraStrings, NULL; decision 11)
+    write(d + "/ttf25.ttf", ttf(post25([0, -3, 35, 2, 100, -4]), 6))
+    write(d + "/ttf25big.ttf", ttf(post25([0, 1, 2])[:36], 3))
+    # post 3.0, named by cmap: WGL4's names, uni names, U+0000 at glyph
+    # 1 (.notdef's index, so left out), two characters at one glyph
+    # (the first names it), a glyph past the font's, unmapped glyphs
+    # (index0x), a segment through idRangeOffset, with a 0 there
+    c4 = cmap4([(0, 0, 1), (0x20, 0x20, -0x20 + 2), (0x41, 0x43, -0x41 + 3),
+                (0x61, 0x61, -0x61 + 3), (0x4E00, 0x4E01, -0x4E00 + 6),
+                (0x100, 0x103, 0, [7, 0, 8, 40])])
+    write(d + "/ttf30.ttf",
+          ttf(post(0x30000), 12, boxes=bx + [None] * 5,
+              cm=cmap([(1, 0, b"\0" * 6), (3, 1, c4)])))
+    # (3, 10) first, in format 12, past the BMP (u names, #2); and a
+    # code past Unicode's, left out (index0x), where the C names it
+    # uni and the digits, cut at 9 characters
+    c12 = cmap12([(0x41, 0x42, 1), (0x1F600, 0x1F601, 3),
+                  (0x1234567, 0x1234567, 5), (0x30, 0x40, 100)])
+    write(d + "/ttf30c12.ttf",
+          ttf(post(0x30000), 7,
+              cm=cmap([(3, 1, cmap4([(0x41, 0x46, -0x41 + 1)])),
+                       (3, 10, c12)])))
+    # platform 0, after a (3, 0) that is taken first
+    write(d + "/ttf30p0.ttf",
+          ttf(post(0x30000), 4,
+              cm=cmap([(3, 0, cmap4([(0xF041, 0xF042, -0xF041 + 1)])),
+                       (0, 3, cmap4([(0x41, 0x42, -0x41 + 2)]))])))
+    write(d + "/ttf30plat0.ttf",
+          ttf(post(0x30000), 4,
+              cm=cmap([(0, 3, cmap4([(0x41, 0x42, -0x41 + 2)]))])))
+    # no subtable heirloom reads, or one in format 6: index0x names
+    write(d + "/ttf30nosub.ttf",
+          ttf(post(0x30000), 4, cm=cmap([(1, 0, b"\0" * 6)])))
+    write(d + "/ttf30fmt6.ttf",
+          ttf(post(0x30000), 4, cm=cmap([(3, 1, b"\0\6" + b"\0" * 8)])))
+    # a cmap that maps nothing: no .notdef, each glyph index0x
+    write(d + "/ttf30empty.ttf",
+          ttf(post(0x30000), 4, cm=cmap([(3, 1, cmap4([]))])))
+    write(d + "/ttf30nocmap.ttf", ttf(post(0x30000), 4))
+    # format 12's groups: one before glyph 0, one running to INT_MAX
+    # (left out, as past Unicode's codes, #2)
+    # (the C maps glyphs below 0, and its c overflows; decision 11),
+    # one ending before it starts
+    write(d + "/ttf30c12clamp.ttf",
+          ttf(post(0x30000), 6,
+              cm=cmap([(3, 10, cmap12([(0x41, 0x44, -2),
+                                        (0x7FFFFFFC, 0x7FFFFFFF, 3),
+                                        (0x60, 0x50, 1)]))])))
+    # no glyphs, named as if by no cmap: the C writes .notdef's name
+    # into an array of none (decision 11)
+    write(d + "/ttf30zero.ttf",
+          ttf(post(0x30000), 0, cm=cmap([(1, 0, b"\0" * 6)])))
+    write(d + "/ttf30cmapv1.ttf",
+          ttf(post(0x30000), 4, cm=cmap([], version=1)))
+    write(d + "/ttf30cmapsmall.ttf",
+          ttf(post(0x30000), 4, cm=cmap([(3, 1, cmap4([]))])[:10]))
+
+
 def hand(d):
+    # cmap's reads past the end of the file, which the C makes
+    # (decision 11): format 4's segments, format 12's groups, and a
+    # subtable's offset; cmap is the last table in each
+    write(d + "/cmap4cut.ttf",
+          ttf(post(0x30000), 4,
+              cm=cmap([(3, 1, struct.pack(">HHHH", 4, 14, 0, 2000)
+                        + b"\0" * 6)])))
+    write(d + "/cmap12cut.ttf",
+          ttf(post(0x30000), 4,
+              cm=cmap([(3, 10, cmap12([(0x41, 0x42, 1)], n=100))])))
+    write(d + "/cmapoff.ttf",
+          ttf(post(0x30000), 4,
+              cm=struct.pack(">HHHHI", 0, 1, 3, 1, 0x10000)))
+    # the same, in post 1.0's font, read for unitab only, in troff mode
+    write(d + "/cmapcut10.ttf",
+          ttf(post(0x10000), 4,
+              cm=cmap([(3, 10, cmap12([(0x41, 0x42, 1)], n=100))])))
     # OpenType with the metrics chunk 3 reads, fixed pitch
     write(d + "/metrics.otf",
           sfnt(b"OTTO", [(b"head", head(upem=2048)),
@@ -423,6 +623,7 @@ def main():
     os.makedirs("test/otf/hand", exist_ok=True)
     oracle("test/otf")
     oracle_cff("test/otf")
+    oracle_ttf("test/otf")
     hand("test/otf/hand")
 
 

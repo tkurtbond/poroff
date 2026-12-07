@@ -630,3 +630,51 @@ Tests: `RoffOtfDumpTest`, `cffcid.otf`.
 Tests: `RoffOtfTest`, `cffnamedec`, `cffnameneg.otf`,
 `cffcscut.otf` and `cffrealover`; `RoffOtfDumpTest`,
 `cffexpert.otf` and `cffsubset.otf`.
+
+### The box of an empty TrueType glyph (PLAN.md, Phase 5.3, F2)
+
+A TrueType glyph with no outline, such as a space, has no data in
+`glyf`, and so no box. heirloom reads its box from the next glyph's
+data, or, for the last glyph of a font that ends in `glyf`, past the
+end of the file. The box decides whether troff takes the glyph as
+having an ascender or a descender. poroff gives such a glyph the box
+0 0 0 0, as it does a glyph whose data `loca` or `glyf` cuts short.
+
+Tests: `RoffOtfDumpTest`, `ttf10.ttf`, `ttf10loc1.ttf`,
+`ttf10locacut.ttf` and `ttf10glyfcut.ttf`.
+
+### Names of TrueType glyphs past U+FFFF (PLAN.md, Phase 5.3, chunk 5, #2)
+
+A TrueType font whose `post` table has no glyph names (version 3.0)
+gets them from its `cmap`. heirloom names a glyph it has no standard
+name for `uni` and the character's code in hexadecimal, for every
+code, so U+1F600 is `uni1F600`, and it cuts the name at 9 characters,
+so every code past FFFFFF, which is no Unicode character, gives a
+name that others share. poroff names a glyph past FFFF as the Adobe
+Glyph List does, `u` and five or six digits (`u1F600`), as fontTools
+and groff do, and leaves codes past 10FFFF out of the `cmap`, so a
+glyph mapped only from one is named as an unmapped glyph is,
+`index0x` and its number.
+
+Tests: `RoffOtfDumpTest`, `ttf30c12.ttf` and `ttf30c12clamp.ttf`.
+
+### TrueType data that heirloom reads outside the file or its own arrays (decision 11)
+
+- A `post` table of version 2.5 whose offset takes a glyph's index
+  below 0 makes heirloom index its array of the font's own names,
+  which it doesn't have, below 0, and crash. poroff gives the glyph no
+  name.
+- A format 12 `cmap` subtable that maps characters to glyphs below 0
+  makes heirloom mark them in an array below its start; one that runs
+  to the last character code, 7FFFFFFF, never ends. poroff maps only
+  the font's glyphs.
+- A `cmap` table whose subtables, or their offsets, lie outside the
+  file is read by heirloom from wherever they point. poroff stops
+  with `PATH: table cmap extends past end of file`.
+- A font of no glyphs with a `post` table of version 3.0 and no
+  `cmap` subtable heirloom reads makes heirloom write the name
+  `.notdef` into an array of none. poroff keeps the name.
+
+Tests: `RoffOtfDumpTest`, `ttf25.ttf`, `ttf30c12clamp.ttf` and
+`ttf30zero.ttf`; `RoffOtfTest`, "past the end of cmap" for
+`cmap4cut.ttf`, `cmap12cut.ttf`, `cmapoff.ttf` and `cmapcut10.ttf`.

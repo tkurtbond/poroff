@@ -34,6 +34,13 @@ afmdump: ../../test/otf/postneg.ttf: cannot handle TrueType fonts with version -
 afmdump: ../../test/otf/short.ttf: no offset table
 afmdump: ../../test/otf/toolarge.ttf: invalid table directory, size for entry maxp too large
 afmdump: ../../test/otf/truenohead.ttf: no head table
+afmdump: ../../test/otf/ttf10nohmtx.ttf: no hmtx table
+afmdump: ../../test/otf/ttf20big.ttf: numberOfGlyphs value in post table too large
+afmdump: ../../test/otf/ttf20short.ttf: numberOfGlyphs value in post table too large
+afmdump: ../../test/otf/ttf25big.ttf: numberOfGlyphs value in post table too large
+afmdump: ../../test/otf/ttf30cmapsmall.ttf: cmap table too small for values inside
+afmdump: ../../test/otf/ttf30cmapv1.ttf: can only handle version 0 cmap tables
+afmdump: ../../test/otf/ttf30nocmap.ttf: no cmap table
 afmdump: ../../test/otf/cffb0255.otf: invalid operand b0 range 255
 afmdump: ../../test/otf/cffb031.otf: invalid operand b0 range 31
 afmdump: ../../test/otf/cffcsfmt200.otf: unknown Charset table format -56
@@ -70,3 +77,10 @@ afmdump: ../../test/otf/postneg.ttf: cannot handle TrueType fonts with version -
 afmdump: ../../test/otf/short.ttf: no offset table
 afmdump: ../../test/otf/toolarge.ttf: invalid table directory, size for entry maxp too large
 afmdump: ../../test/otf/truenohead.ttf: no head table
+afmdump: ../../test/otf/ttf10nohmtx.ttf: no hmtx table
+afmdump: ../../test/otf/ttf20big.ttf: numberOfGlyphs value in post table too large
+afmdump: ../../test/otf/ttf20short.ttf: numberOfGlyphs value in post table too large
+afmdump: ../../test/otf/ttf25big.ttf: numberOfGlyphs value in post table too large
+afmdump: ../../test/otf/ttf30cmapsmall.ttf: cmap table too small for values inside
+afmdump: ../../test/otf/ttf30cmapv1.ttf: can only handle version 0 cmap tables
+afmdump: ../../test/otf/ttf30nocmap.ttf: no cmap table
