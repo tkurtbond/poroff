@@ -1,0 +1,26 @@
+afmdump: ../../test/otf/dircut.ttf: cannot get 1th table directory
+afmdump: ../../test/otf/e2.ttf: no head table
+afmdump: ../../test/otf/headtwice.otf: can only handle version 1.0 head tables
+afmdump: ../../test/otf/headv2.ttf: can only handle version 1.0 head tables
+afmdump: ../../test/otf/nocff.otf: no CFF table
+afmdump: ../../test/otf/nohead.otf: no head table
+afmdump: ../../test/otf/nomaxp.ttf: no maxp table
+afmdump: ../../test/otf/nopost.ttf: no post table
+afmdump: ../../test/otf/post4.ttf: cannot handle TrueType fonts with version 4.0 post table
+afmdump: ../../test/otf/postneg.ttf: cannot handle TrueType fonts with version -32768.1 post table
+afmdump: ../../test/otf/short.ttf: no offset table
+afmdump: ../../test/otf/toolarge.ttf: invalid table directory, size for entry maxp too large
+afmdump: ../../test/otf/truenohead.ttf: no head table
+afmdump: ../../test/otf/dircut.ttf: cannot get 1th table directory
+afmdump: ../../test/otf/e2.ttf: no head table
+afmdump: ../../test/otf/headtwice.otf: can only handle version 1.0 head tables
+afmdump: ../../test/otf/headv2.ttf: can only handle version 1.0 head tables
+afmdump: ../../test/otf/nocff.otf: no CFF table
+afmdump: ../../test/otf/nohead.otf: no head table
+afmdump: ../../test/otf/nomaxp.ttf: no maxp table
+afmdump: ../../test/otf/nopost.ttf: no post table
+afmdump: ../../test/otf/post4.ttf: cannot handle TrueType fonts with version 4.0 post table
+afmdump: ../../test/otf/postneg.ttf: cannot handle TrueType fonts with version -32768.1 post table
+afmdump: ../../test/otf/short.ttf: no offset table
+afmdump: ../../test/otf/toolarge.ttf: invalid table directory, size for entry maxp too large
+afmdump: ../../test/otf/truenohead.ttf: no head table

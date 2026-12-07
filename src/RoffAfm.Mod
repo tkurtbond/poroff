@@ -172,6 +172,7 @@ TYPE
   FontDesc* = RECORD
     path*, file*: String;  (* where it was read; the name it was given *)
     base*: String;  (* file's last part, less any .suffix *)
+    namefont*: String;  (* troff's name for the font, or NIL: namefont *)
     fontname*: String;  (* FontName, or NIL *)
     type*: INTEGER;  (* Afm, Otf or Ttf *)
     spec*: INTEGER;  (* of Math .. S *)
@@ -461,8 +462,9 @@ BEGIN
   RETURN i
 END Unitconv;
 
-(* _unitconv *)
-PROCEDURE Conv(a: Font; i: INTEGER): INTEGER;
+(* i in the device's units, unless the font's units per em are the
+   device's resolution at 72 points: _unitconv *)
+PROCEDURE Conv*(a: Font; i: INTEGER): INTEGER;
 BEGIN
   IF LONG(a.unitsPerEm) * 72 # a.dev.res THEN i := Unitconv(a, i) END;
   RETURN i

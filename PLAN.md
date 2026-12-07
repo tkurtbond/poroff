@@ -1397,6 +1397,31 @@ and `N name; B ...` loses it, as in the C.
     DroidSansFallbackFull.ttf.
   - Left for dpost's phase: `otfcff` and `otft42`, which write
     dpost's embedded fonts.
+- Progress, in chunks (2026-12-07, poc 0.17.0, atla):
+  1. The oracle: `tools/mkotfdump` builds `tools/afmdump.c` with
+     `otf.c`, patched (`tools/afmdump.patch`) with the choices above.
+  2. RoffAfm's tables that `otf.c` fills: `gid2tr`, the features,
+     `unitab` and `unimap`.
+  3. `src/RoffOtf.Mod`: the offset table, the directory (a tag named
+     twice is the last, as in the C; pofonts' `Table` gives the
+     first, so RoffOtf keeps its own), `head`, `OS/2`, `post`, `maxp`
+     and `name`, and `ttfname`, with `otf.c`'s messages. A font that
+     gets past them fails for now ("CFF is not read yet", "TrueType
+     glyphs are not read yet"). RoffAfm gains `namefont` (troff's
+     name for the font, which `ttfname` uses) and exports `Conv`.
+     Tests: `RoffOtfDumpTest` matches the oracle on the 13 fonts in
+     `test/otf` (each stops at one of `otf.c`'s errors), troff's way
+     and dpost's; `RoffOtfTest` checks by hand what the oracle can't
+     show, on `test/otf/hand`. The fonts are made by
+     `tools/mkotftests`. `make test` passes on atla.
+- Found in the C, and kept (invisible): `build_string` tests a UCS-2
+  character's 80H bit alone and keeps its low byte, so U+0141 is `A`
+  and U+0100 ends the string. Only a PostScript name (nameID 6) shows
+  in troff, and the specification limits it to printable ASCII. The
+  copyright and notice are dpost's (`otfcff`, `otft42`). `get_OS_2`
+  leaves `WeightClass` and `fsType` from the font read before when
+  it takes the defaults; only dpost's embedding reads them, and
+  RoffOtf starts each font at 0.
 
 ### Phase 5.4: Glyph names and Unicode
 

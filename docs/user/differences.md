@@ -538,3 +538,41 @@ path comes back as it went. heirloom's own dpost decodes `%25`
 correctly. troff's output changes only for a path holding `%`.
 
 Tests: `RoffAfmTest`, "EncodePath" and "DecodePath".
+
+## OpenType and TrueType fonts (troff, dpost)
+
+These differences are in RoffOtf, which reads OpenType and TrueType
+fonts for troff and dpost. Until those tools are ported they are
+tested by its unit test, `test/RoffOtfTest.Mod`, rather than by cases.
+
+### A font's x-height and cap height (PLAN.md, Phase 5.3, B2)
+
+heirloom reads a font's x-height and cap height from its `OS/2` table
+at bytes 88 and 90, one field past where the OpenType specification
+puts them, and only from a table at least 92 bytes long. So
+Comfortaa-Bold gets an x-height of 781 and a cap height of 0. poroff
+reads them at 86 and 88, from a table at least 90 bytes long, so
+fonts with a version 2 to 5 `OS/2` table get the heights they give.
+A shorter table gives 500 and 700, as in heirloom.
+
+Tests: `RoffOtfTest`, "OS/2 of 89 bytes" and "OS/2 of 90 bytes".
+
+### A table directory that ends at the end of the file (PLAN.md, Phase 5.3, E2)
+
+heirloom reports `cannot get Nth table directory` for an entry of the
+table directory that ends at the end of the file, one byte short of
+where it needs to. poroff reads the entry. No font that loads can
+show it: the tables of such a file are empty or overlap the
+directory, so it fails later, with another message.
+
+Tests: `RoffOtfDumpTest`, `e2.ttf`.
+
+### A table that ends past the end of the file (decision 11)
+
+heirloom reads the `head`, `maxp`, `name` and `post` tables, and the
+version of `OS/2`, with no check that they are as long as the fields
+it reads, so it reads past the end of a font cut short. poroff stops
+with `PATH: table TAG extends past end of file`.
+
+Tests: `RoffOtfTest`, "past the end of" each of `head`, `OS/2`,
+`post`, `maxp` and `name`.

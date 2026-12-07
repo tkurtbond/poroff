@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+# mkotftests: writes the small OpenType and TrueType fonts RoffOtf's
+# tests read (PLAN.md, Phase 5.3, A1). Run from the top of the tree;
+# its output is committed, so it is run only to change the fonts.
+#
+# test/otf/*.otf, *.ttf: fonts the C oracle reads too (tools/mkotfdump,
+# test/RoffOtfDumpTest), each made to stop at one of otf.c's errors, or
+# to pass the check that RoffOtf makes differently (E2).
+#
+# test/otf/hand/: fonts for test/RoffOtfTest, checked by hand: what the
+# oracle can't show (a font it can't load in full yet; the memory bugs
+# fixed, which it reads past its buffer).
+#
+# Only the fields that RoffOtf reads are filled in; checksums are 0.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE).
+
+import os
+import struct
+
+TTF = b"\0\1\0\0"
+
+
+def sfnt(magic, tables, num=None, cut=None):
+    """A font of tables, each (tag, data) or (tag, data, length): the
+    directory's length for it, if not its data's. num: the directory's
+    count, if not the number of tables. cut: the length to cut it to."""
+    n = len(tables)
+    hdr = magic + struct.pack(">HHHH", n if num is None else num, 0, 0, 0)
+    off = 12 + 16 * n
+    dirs = b""
+    body = b""
+    for k, t in enumerate(tables):
+        tag, data = t[0], t[1]
+        length = t[2] if len(t) > 2 else len(data)
+        dirs += tag + struct.pack(">III", 0, off + len(body), length)
+        body += data
+        if k < n - 1:  # the last is not padded, so a font can end in it
+            body += b"\0" * (-len(data) % 4)
+    out = hdr + dirs + body
+    return out if cut is None else out[:cut]
+
+
+def head(version=0x10000, upem=1000, box=(-50, -200, 1000, 900), loc=0):
+    return (struct.pack(">IIIIHH", version, 0x10000, 0, 0x5F0F3CF5, 0, upem)
+            + b"\0" * 16
+            + struct.pack(">hhhhHHhhh", *box, 0, 8, 2, loc, 0))
+
+
+def os2(version=4, weight=400, fstype=0, asc=800, desc=-200, xh=450,
+        ch=650, length=96):
+    b = bytearray(96)
+    struct.pack_into(">HhH", b, 0, version, 500, weight)
+    struct.pack_into(">H", b, 8, fstype)
+    struct.pack_into(">hh", b, 68, asc, desc)
+    struct.pack_into(">HH", b, 86, xh, ch)
+    return bytes(b[:length])
+
+
+def post(version=0x30000, fixed=0):
+    return struct.pack(">IIhhIIIII", version, 0, -100, 50, fixed, 0, 0, 0, 0)
+
+
+def maxp(n=1):
+    return struct.pack(">IH", 0x5000, n)
+
+
+def name(records):
+    """records: (platform, encoding, language, nameID, bytes)"""
+    strings = b""
+    recs = b""
+    for p, e, l, i, s in records:
+        recs += struct.pack(">HHHHHH", p, e, l, i, len(s), len(strings))
+        strings += s
+    return struct.pack(">HHH", 0, len(records), 6 + 12 * len(records)) \
+        + recs + strings
+
+
+def mac(i, s):
+    return (1, 0, 0, i, s.encode("latin-1"))
+
+
+def win(i, s):
+    return (3, 1, 0x409, i, s.encode("utf-16-be"))
+
+
+def write(path, data):
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+def oracle(d):
+    # fewer than 12 bytes
+    write(d + "/short.ttf", TTF + b"\0\1\0\0")
+    # two tables named, one there
+    write(d + "/dircut.ttf",
+          sfnt(TTF, [(b"abcd", b"", 0)], num=2, cut=12 + 16))
+    # a table past the end of the file
+    write(d + "/toolarge.ttf",
+          sfnt(TTF, [(b"head", head()), (b"maxp", maxp(), 100)]))
+    # E2: a directory entry that ends at the file's end, and no head
+    write(d + "/e2.ttf", sfnt(TTF, [(b"abcd", b"", 0)], cut=12 + 16))
+    write(d + "/nohead.otf", sfnt(b"OTTO", [(b"post", post())]))
+    write(d + "/truenohead.ttf", sfnt(b"true", [(b"post", post())]))
+    write(d + "/headv2.ttf", sfnt(TTF, [(b"head", head(version=0x20000))]))
+    # head named twice: the last is read
+    write(d + "/headtwice.otf",
+          sfnt(b"OTTO", [(b"head", head()),
+                         (b"head", head(version=0x20000))]))
+    write(d + "/nocff.otf",
+          sfnt(b"OTTO", [(b"head", head()), (b"OS/2", os2()),
+                         (b"post", post())]))
+    write(d + "/nomaxp.ttf",
+          sfnt(TTF, [(b"head", head()), (b"post", post(0x20000))]))
+    write(d + "/nopost.ttf",
+          sfnt(TTF, [(b"head", head()), (b"maxp", maxp())]))
+    write(d + "/post4.ttf",
+          sfnt(TTF, [(b"head", head()), (b"maxp", maxp()),
+                     (b"post", post(0x40000))]))
+    # a version the C's int makes negative: -32768.1
+    write(d + "/postneg.ttf",
+          sfnt(TTF, [(b"head", head()), (b"maxp", maxp()),
+                     (b"post", post(0x80001000))]))
+
+
+def hand(d):
+    # OpenType with the metrics chunk 3 reads, fixed pitch
+    write(d + "/metrics.otf",
+          sfnt(b"OTTO", [(b"head", head(upem=2048)),
+                         (b"OS/2", os2(asc=1638, desc=-410, xh=1000,
+                                       ch=1400)),
+                         (b"post", post(fixed=1))]))
+    # OS/2 72 bytes long: the ascender, not the heights
+    write(d + "/os2len72.otf",
+          sfnt(b"OTTO", [(b"head", head()), (b"OS/2", os2(length=72)),
+                         (b"post", post())]))
+    # OS/2 89 and 90 bytes long: B2 reads the heights from 90
+    write(d + "/os2len89.otf",
+          sfnt(b"OTTO", [(b"head", head()), (b"OS/2", os2(length=89)),
+                         (b"post", post())]))
+    write(d + "/os2len90.otf",
+          sfnt(b"OTTO", [(b"head", head()), (b"OS/2", os2(length=90)),
+                         (b"post", post())]))
+    # OS/2 version 6: none of it
+    write(d + "/os2v6.otf",
+          sfnt(b"OTTO", [(b"head", head()), (b"OS/2", os2(version=6)),
+                         (b"post", post(fixed=1))]))
+    # post version 4: no fixed pitch
+    write(d + "/post4.otf",
+          sfnt(b"OTTO", [(b"head", head()), (b"post", post(0x40000, 1))]))
+    # the PostScript name: Windows' first; escapes, the copyright sign,
+    # U+0141 as "A", and U+00E9 dropped
+    write(d + "/psname.ttf",
+          sfnt(TTF, [(b"head", head()), (b"maxp", maxp()),
+                     (b"name", name([win(1, "Family"),
+                                     win(6, "AŁ(x)\\©éz"),
+                                     mac(6, "Mac-Name")])),
+                     (b"post", post(0x20000))]))
+    write(d + "/macname.ttf",
+          sfnt(TTF, [(b"head", head()), (b"maxp", maxp()),
+                     (b"name", name([mac(6, "Mac-Name"),
+                                     win(6, "Win-Name")])),
+                     (b"post", post(0x20000))]))
+    # a name with a space, and none: the file's name and .TTF
+    write(d + "/space.ttf",
+          sfnt(TTF, [(b"head", head()), (b"maxp", maxp()),
+                     (b"name", name([mac(6, "Has Space")])),
+                     (b"post", post(0x20000))]))
+    write(d + "/noname.ttf",
+          sfnt(TTF, [(b"head", head()), (b"maxp", maxp()),
+                     (b"post", post(0x30000))]))
+    # reads past the end of the file (decision 11): head, OS/2, post and
+    # maxp at the end, too short; a name whose string is past the end
+    write(d + "/headcut.ttf", sfnt(TTF, [(b"head", head()[:8])]))
+    write(d + "/os2cut.otf",
+          sfnt(b"OTTO", [(b"head", head()), (b"OS/2", b"\0")]))
+    write(d + "/postcut.otf",
+          sfnt(b"OTTO", [(b"head", head()), (b"post", b"\0\3")]))
+    write(d + "/maxpcut.ttf",
+          sfnt(TTF, [(b"head", head()), (b"post", post(0x20000)),
+                     (b"maxp", b"\0\0\x50\0")]))
+    n = bytearray(name([mac(6, "Cut")]))
+    struct.pack_into(">H", n, 6 + 10, 200)
+    write(d + "/namecut.ttf",
+          sfnt(TTF, [(b"head", head()), (b"maxp", maxp()),
+                     (b"post", post(0x20000)), (b"name", bytes(n))]))
+
+
+def main():
+    os.makedirs("test/otf/hand", exist_ok=True)
+    oracle("test/otf")
+    hand("test/otf/hand")
+
+
+main()

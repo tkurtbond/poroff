@@ -1,0 +1,21 @@
+ok   - metrics: OpenType
+ok   - metrics: head's units per em
+ok   - metrics: OS/2's heights, scaled
+ok   - metrics: post's fixed pitch
+ok   - OS/2 of 72 bytes: ascender, not the heights
+ok   - OS/2 of 89 bytes: not the heights (B2)
+ok   - OS/2 of 90 bytes: the heights, at 86 and 88 (B2)
+ok   - OS/2 version 6: none of it
+ok   - OS/2 version 6: post read
+ok   - post version 4: no fixed pitch
+ok   - psname: TrueType
+ok   - psname: Windows' name first, as build_string makes it
+ok   - macname: Macintosh's name first
+ok   - space: a name with a space: the file's
+ok   - space: troff's name for it, if it has one
+ok   - noname: no name table: the file's
+ok   - headcut.ttf: past the end of head
+ok   - os2cut.otf: past the end of OS/2
+ok   - postcut.otf: past the end of post
+ok   - maxpcut.ttf: past the end of maxp
+ok   - namecut.ttf: past the end of name

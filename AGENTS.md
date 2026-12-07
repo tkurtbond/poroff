@@ -39,7 +39,10 @@ to, and its tests pass on the six BSD hosts. 5.2, AFM, is done
 (2026-12-07): `src/RoffAfm.Mod` reads AFM files, troff's way and
 dpost's, matching upstream's `afm.c` through `tools/afmdump.c`
 (`tools/mkafmdump`) apart from the differences the user agreed to,
-and its tests pass on the six BSD hosts. 5.3, OpenType, is next.
+and its tests pass on the six BSD hosts. 5.3, OpenType, is under
+way in `src/RoffOtf.Mod` (its progress, by chunks, is in PLAN.md);
+its oracle is `tools/mkotfdump`, and its test fonts are made by
+`tools/mkotftests`.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
