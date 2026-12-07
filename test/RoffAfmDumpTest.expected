@@ -1,0 +1,3024 @@
+device ../lib/poroff/doctools/font/devps/DESC nchtab 171
+afm ../lib/poroff/doctools/font/devps/R.afm
+fontname Times-Roman
+spec 4 nchars 233 fichars 514 nwfont 233 ligfont 6
+xheight 450 capheight 662 ascender 683 descender -217 fixed 0 space 250
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 663 -
+char 2 488 2 1 0 0 0 663 -
+char 3 732 0 1 0 0 0 0 -
+char 4 250 0 - 0 0 0 0 space
+char 5 333 2 33 130 -9 238 676 exclam
+char 6 408 2 166 77 431 331 676 quotedbl
+char 7 500 2 35 5 0 496 662 numbersign
+char 8 500 3 36 44 -87 457 727 dollar
+char 9 833 3 37 61 -13 772 676 percent
+char 10 778 3 38 42 -13 750 676 ampersand
+char 11 333 2 297 79 433 218 676 quoteright
+char 12 333 3 40 48 -177 304 676 parenleft
+char 13 333 3 41 29 -177 285 676 parenright
+char 14 500 2 42 69 265 432 676 asterisk
+char 15 564 0 43 30 0 534 506 plus
+char 16 250 1 44 56 -141 195 102 comma
+char 17 333 0 128 39 194 285 257 hyphen
+char 18 250 1 46 70 -11 181 100 period
+char 19 278 3 47 -9 -14 287 676 slash
+char 20 500 3 48 24 -14 476 676 zero
+char 21 500 2 49 111 0 394 676 one
+char 22 500 2 50 30 0 475 676 two
+char 23 500 3 51 43 -14 431 676 three
+char 24 500 2 52 12 0 472 676 four
+char 25 500 3 53 32 -14 438 688 five
+char 26 500 3 54 34 -14 468 684 six
+char 27 500 2 55 20 -8 449 662 seven
+char 28 500 3 56 56 -14 445 676 eight
+char 29 500 3 57 30 -22 459 676 nine
+char 30 278 1 58 81 -11 192 459 colon
+char 31 278 1 59 80 -141 219 459 semicolon
+char 32 564 0 60 28 -8 536 514 less
+char 33 564 0 61 30 120 534 386 equal
+char 34 564 0 62 28 -8 536 514 greater
+char 35 444 2 63 68 -8 414 676 question
+char 36 921 3 64 116 -14 809 676 at
+char 37 722 2 65 15 0 706 674 A
+char 38 667 2 66 17 0 593 662 B
+char 39 667 3 67 28 -14 633 676 C
+char 40 722 2 68 16 0 685 662 D
+char 41 611 2 69 12 0 597 662 E
+char 42 556 2 70 12 0 546 662 F
+char 43 722 3 71 32 -14 709 676 G
+char 44 722 2 72 19 0 702 662 H
+char 45 333 2 73 18 0 315 662 I
+char 46 389 3 74 10 -14 370 662 J
+char 47 722 2 75 34 0 723 662 K
+char 48 611 2 76 12 0 598 662 L
+char 49 889 2 77 12 0 863 662 M
+char 50 722 3 78 12 -11 707 662 N
+char 51 722 3 79 34 -14 688 676 O
+char 52 556 2 80 16 0 542 662 P
+char 53 722 3 81 34 -178 701 676 Q
+char 54 667 2 82 17 0 659 662 R
+char 55 556 3 83 42 -14 491 676 S
+char 56 611 2 84 17 0 593 662 T
+char 57 722 3 85 14 -14 705 662 U
+char 58 722 3 86 16 -11 697 662 V
+char 59 944 3 87 5 -11 932 662 W
+char 60 722 2 88 10 0 704 662 X
+char 61 722 2 89 22 0 703 662 Y
+char 62 611 2 90 9 0 597 662 Z
+char 63 333 3 91 88 -156 299 662 bracketleft
+char 64 278 3 165 -9 -14 287 676 backslash
+char 65 333 3 93 34 -156 245 662 bracketright
+char 66 469 2 94 24 297 446 662 asciicircum
+char 67 500 1 95 0 -125 500 -75 underscore
+char 68 333 2 296 115 433 254 676 quoteleft
+char 69 444 1 97 37 -10 442 460 a
+char 70 500 3 98 3 -10 468 683 b
+char 71 444 1 99 25 -10 412 460 c
+char 72 500 3 100 27 -10 491 683 d
+char 73 444 1 101 25 -10 424 460 e
+char 74 333 2 102 20 0 383 683 f
+char 75 500 1 103 28 -218 470 460 g
+char 76 500 2 104 9 0 487 683 h
+char 77 278 2 105 16 0 253 683 i
+char 78 278 3 106 -70 -218 194 683 j
+char 79 500 2 107 7 0 505 683 k
+char 80 278 2 108 19 0 257 683 l
+char 81 778 0 109 16 0 775 460 m
+char 82 500 0 110 16 0 485 460 n
+char 83 500 1 111 29 -10 470 460 o
+char 84 500 1 112 5 -217 470 460 p
+char 85 500 1 113 24 -217 488 460 q
+char 86 333 0 114 5 0 335 460 r
+char 87 389 1 115 51 -10 348 460 s
+char 88 278 3 116 13 -10 279 579 t
+char 89 500 1 117 9 -10 479 450 u
+char 90 500 1 118 19 -14 477 450 v
+char 91 722 1 119 21 -14 694 450 w
+char 92 500 0 120 17 0 479 450 x
+char 93 500 1 121 14 -218 475 450 y
+char 94 444 0 122 27 0 418 450 z
+char 95 480 3 123 100 -181 350 680 braceleft
+char 96 200 3 270 67 -218 133 782 bar
+char 97 480 3 125 130 -181 380 680 braceright
+char 98 541 0 126 40 183 502 323 asciitilde
+char 99 333 1 - 97 -218 205 467 exclamdown
+char 100 500 3 129 53 -138 448 579 cent
+char 101 500 2 - 12 -8 490 676 sterling
+char 102 167 3 - -168 -14 331 676 fraction
+char 103 500 2 - -53 0 512 662 yen
+char 104 500 3 - 7 -189 490 676 florin
+char 105 500 3 147 70 -148 426 676 section
+char 106 500 2 - -22 58 522 602 currency
+char 107 180 2 295 48 431 133 676 quotesingle
+char 108 444 2 291 43 433 414 676 quotedblleft
+char 109 500 0 - 42 33 456 416 guillemotleft
+char 110 333 0 - 63 33 285 416 guilsinglleft
+char 111 333 0 - 48 33 270 416 guilsinglright
+char 112 556 2 130 31 0 521 683 fi
+char 113 556 2 131 32 0 521 683 fl
+char 114 500 0 140 0 201 500 250 endash
+char 115 500 3 135 59 -149 442 676 dagger
+char 116 500 3 148 58 -153 442 676 daggerdbl
+char 117 250 0 - 70 199 181 310 periodcentered
+char 118 453 3 - -22 -154 450 662 paragraph
+char 119 350 0 247 40 196 310 466 bullet
+char 120 333 1 - 79 -141 218 102 quotesinglbase
+char 121 444 1 - 45 -141 416 102 quotedblbase
+char 122 444 2 292 30 433 401 676 quotedblright
+char 123 500 0 - 44 33 458 416 guillemotright
+char 124 1000 1 - 111 -11 888 100 ellipsis
+char 125 1000 3 - 7 -19 994 706 perthousand
+char 126 444 1 - 30 -218 376 466 questiondown
+char 127 333 2 145 19 507 242 678 grave
+char 128 333 2 143 93 507 317 678 acute
+char 129 333 2 - 11 507 322 674 circumflex
+char 130 333 2 - 1 532 331 638 tilde
+char 131 333 2 - 11 547 322 601 macron
+char 132 333 2 - 26 507 307 664 breve
+char 133 333 2 - 118 581 216 681 dotaccent
+char 134 333 2 - 18 581 315 681 dieresis
+char 135 333 2 241 67 512 266 711 ring
+char 136 333 1 - 52 -215 261 0 cedilla
+char 137 333 2 - -3 507 377 678 hungarumlaut
+char 138 333 1 - 62 -165 243 0 ogonek
+char 139 333 2 - 11 507 322 674 caron
+char 140 1000 0 136 0 201 1000 250 emdash
+char 141 889 2 - 0 0 863 662 AE
+char 142 276 2 - 4 394 270 676 ordfeminine
+char 143 611 2 - 12 0 598 662 Lslash
+char 144 722 3 - 34 -80 688 734 Oslash
+char 145 889 2 - 30 -6 885 668 OE
+char 146 310 2 - 6 394 304 676 ordmasculine
+char 147 667 1 - 38 -10 632 460 ae
+char 148 278 0 - 16 0 253 460 dotlessi
+char 149 278 2 - 19 0 259 683 lslash
+char 150 500 1 - 29 -112 470 551 oslash
+char 151 722 1 - 30 -10 690 460 oe
+char 152 500 2 - 12 -9 468 683 germandbls
+char 153 333 2 - 18 0 315 835 Idieresis
+char 154 444 3 - 25 -10 424 678 eacute
+char 155 722 2 - 22 0 703 835 Ydieresis
+char 156 564 1 - 30 -10 534 516 divide
+char 157 722 2 - 22 0 703 890 Yacute
+char 158 722 2 - 15 0 706 886 Acircumflex
+char 159 444 3 - 37 -10 442 678 aacute
+char 160 722 3 - 14 -14 705 886 Ucircumflex
+char 161 500 3 - 14 -218 475 678 yacute
+char 162 444 3 - 25 -10 424 674 ecircumflex
+char 163 722 3 - 14 -14 705 835 Udieresis
+char 164 722 3 - 14 -14 705 890 Uacute
+char 165 611 2 - 12 0 597 835 Edieresis
+char 166 760 3 - 38 -14 722 676 copyright
+char 167 444 3 - 37 -10 442 711 aring
+char 168 444 3 - 37 -10 442 678 agrave
+char 169 444 3 - 37 -10 442 638 atilde
+char 170 389 3 - 39 -10 350 674 scaron
+char 171 278 2 - 16 0 290 678 iacute
+char 172 500 3 - 9 -10 479 674 ucircumflex
+char 173 444 3 - 37 -10 442 674 acircumflex
+char 174 444 1 - 25 -215 412 460 ccedilla
+char 175 556 2 - 16 0 542 662 Thorn
+char 176 300 2 - 15 262 291 676 threesuperior
+char 177 722 3 - 34 -14 688 890 Ograve
+char 178 722 2 - 15 0 706 890 Agrave
+char 179 564 0 - 38 8 527 497 multiply
+char 180 500 3 - 9 -10 479 678 uacute
+char 181 500 3 - 14 -218 475 623 ydieresis
+char 182 278 2 - -16 0 295 674 icircumflex
+char 183 611 2 - 12 0 597 886 Ecircumflex
+char 184 444 3 - 37 -10 442 623 adieresis
+char 185 444 3 - 25 -10 424 623 edieresis
+char 186 333 2 - 18 0 317 890 Iacute
+char 187 564 0 - 30 0 534 506 plusminus
+char 188 200 3 - 67 -143 133 707 brokenbar
+char 189 760 3 - 38 -14 722 676 registered
+char 190 611 2 - 12 0 597 890 Egrave
+char 191 611 2 - 9 0 597 886 Zcaron
+char 192 722 2 - 16 0 685 662 Eth
+char 193 667 3 - 28 -215 633 676 Ccedilla
+char 194 722 2 - 15 0 706 890 Aacute
+char 195 722 2 - 15 0 706 835 Adieresis
+char 196 444 3 - 25 -10 424 678 egrave
+char 197 722 3 - 34 -14 688 890 Oacute
+char 198 500 3 - 29 -10 470 678 oacute
+char 199 278 2 - -9 0 288 623 idieresis
+char 200 722 3 - 34 -14 688 886 Ocircumflex
+char 201 722 3 - 14 -14 705 890 Ugrave
+char 202 500 3 - 5 -217 470 683 thorn
+char 203 300 2 - 1 270 296 676 twosuperior
+char 204 722 3 - 34 -14 688 835 Odieresis
+char 205 500 1 - 36 -218 512 450 mu
+char 206 278 2 - -8 0 253 678 igrave
+char 207 750 3 138 15 -14 718 676 threequarters
+char 208 980 2 - 30 256 957 662 trademark
+char 209 333 2 - 18 0 315 890 Igrave
+char 210 750 3 139 31 -14 746 676 onehalf
+char 211 500 3 - 29 -10 470 674 ocircumflex
+char 212 500 2 - 16 0 485 638 ntilde
+char 213 611 2 - 12 0 597 890 Eacute
+char 214 750 3 137 37 -14 718 676 onequarter
+char 215 556 3 - 42 -14 491 886 Scaron
+char 216 400 2 - 57 390 343 676 degree
+char 217 500 3 - 29 -10 470 678 ograve
+char 218 500 3 - 9 -10 479 678 ugrave
+char 219 722 3 - 12 -11 707 850 Ntilde
+char 220 500 3 - 29 -10 470 638 otilde
+char 221 722 2 - 15 0 706 850 Atilde
+char 222 722 2 - 15 0 706 898 Aring
+char 223 722 3 - 34 -14 688 850 Otilde
+char 224 564 0 - 30 220 534 286 minus
+char 225 333 2 - 11 0 322 886 Icircumflex
+char 226 564 0 - 30 108 534 386 logicalnot
+char 227 500 3 - 29 -10 470 623 odieresis
+char 228 500 3 - 9 -10 479 623 udieresis
+char 229 500 3 - 29 -10 471 686 eth
+char 230 444 2 - 27 0 418 674 zcaron
+char 231 300 2 - 57 270 248 676 onesuperior
+char 232 500 0 - 0 0 0 0 Euro
+fitab 1 5
+fitab 2 6
+fitab 3 7
+fitab 4 8
+fitab 5 9
+fitab 6 10
+fitab 7 11
+fitab 8 12
+fitab 9 13
+fitab 10 14
+fitab 11 15
+fitab 12 16
+fitab 13 17
+fitab 14 18
+fitab 15 19
+fitab 16 20
+fitab 17 21
+fitab 18 22
+fitab 19 23
+fitab 20 24
+fitab 21 25
+fitab 22 26
+fitab 23 27
+fitab 24 28
+fitab 25 29
+fitab 26 30
+fitab 27 31
+fitab 28 32
+fitab 29 33
+fitab 30 34
+fitab 31 35
+fitab 32 36
+fitab 33 37
+fitab 34 38
+fitab 35 39
+fitab 36 40
+fitab 37 41
+fitab 38 42
+fitab 39 43
+fitab 40 44
+fitab 41 45
+fitab 42 46
+fitab 43 47
+fitab 44 48
+fitab 45 49
+fitab 46 50
+fitab 47 51
+fitab 48 52
+fitab 49 53
+fitab 50 54
+fitab 51 55
+fitab 52 56
+fitab 53 57
+fitab 54 58
+fitab 55 59
+fitab 56 60
+fitab 57 61
+fitab 58 62
+fitab 59 63
+fitab 60 64
+fitab 61 65
+fitab 62 66
+fitab 63 67
+fitab 64 68
+fitab 65 69
+fitab 66 70
+fitab 67 71
+fitab 68 72
+fitab 69 73
+fitab 70 74
+fitab 71 75
+fitab 72 76
+fitab 73 77
+fitab 74 78
+fitab 75 79
+fitab 76 80
+fitab 77 81
+fitab 78 82
+fitab 79 83
+fitab 80 84
+fitab 81 85
+fitab 82 86
+fitab 83 87
+fitab 84 88
+fitab 85 89
+fitab 86 90
+fitab 87 91
+fitab 88 92
+fitab 89 93
+fitab 90 94
+fitab 91 95
+fitab 92 96
+fitab 93 97
+fitab 94 98
+fitab 96 17
+fitab 97 100
+fitab 98 112
+fitab 99 113
+fitab 103 115
+fitab 104 140
+fitab 105 214
+fitab 106 207
+fitab 107 210
+fitab 108 114
+fitab 111 128
+fitab 113 127
+fitab 115 105
+fitab 116 116
+fitab 133 64
+fitab 134 6
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 209 135
+fitab 215 119
+fitab 238 96
+fitab 259 108
+fitab 260 122
+fitab 263 107
+fitab 264 68
+fitab 265 11
+fitab 268 4
+fitab 269 99
+fitab 270 101
+fitab 271 102
+fitab 272 103
+fitab 273 104
+fitab 274 106
+fitab 275 109
+fitab 276 110
+fitab 277 111
+fitab 278 117
+fitab 279 118
+fitab 280 120
+fitab 281 121
+fitab 282 123
+fitab 283 124
+fitab 284 125
+fitab 285 126
+fitab 286 129
+fitab 287 130
+fitab 288 131
+fitab 289 132
+fitab 290 133
+fitab 291 134
+fitab 292 136
+fitab 293 137
+fitab 294 138
+fitab 295 139
+fitab 296 141
+fitab 297 142
+fitab 298 143
+fitab 299 144
+fitab 300 145
+fitab 301 146
+fitab 302 147
+fitab 303 148
+fitab 304 149
+fitab 305 150
+fitab 306 151
+fitab 307 152
+fitab 308 153
+fitab 309 154
+fitab 310 155
+fitab 311 156
+fitab 312 157
+fitab 313 158
+fitab 314 159
+fitab 315 160
+fitab 316 161
+fitab 317 162
+fitab 318 163
+fitab 319 164
+fitab 320 165
+fitab 321 166
+fitab 322 167
+fitab 323 168
+fitab 324 169
+fitab 325 170
+fitab 326 171
+fitab 327 172
+fitab 328 173
+fitab 329 174
+fitab 330 175
+fitab 331 176
+fitab 332 177
+fitab 333 178
+fitab 334 179
+fitab 335 180
+fitab 336 181
+fitab 337 182
+fitab 338 183
+fitab 339 184
+fitab 340 185
+fitab 341 186
+fitab 342 187
+fitab 343 188
+fitab 344 189
+fitab 345 190
+fitab 346 191
+fitab 347 192
+fitab 348 193
+fitab 349 194
+fitab 350 195
+fitab 351 196
+fitab 352 197
+fitab 353 198
+fitab 354 199
+fitab 355 200
+fitab 356 201
+fitab 357 202
+fitab 358 203
+fitab 359 204
+fitab 360 205
+fitab 361 206
+fitab 362 208
+fitab 363 209
+fitab 364 211
+fitab 365 212
+fitab 366 213
+fitab 367 215
+fitab 368 216
+fitab 369 217
+fitab 370 218
+fitab 371 219
+fitab 372 220
+fitab 373 221
+fitab 374 222
+fitab 375 223
+fitab 376 224
+fitab 377 225
+fitab 378 226
+fitab 379 227
+fitab 380 228
+fitab 381 229
+fitab 382 230
+fitab 383 231
+fitab 384 232
+name space 4 268 0
+name exclam 5 1 -
+name quotedbl 6 2 134
+name numbersign 7 3 -
+name dollar 8 4 -
+name percent 9 5 -
+name ampersand 10 6 -
+name quoteright 11 7 265
+name parenleft 12 8 -
+name parenright 13 9 -
+name asterisk 14 10 -
+name plus 15 11 -
+name comma 16 12 -
+name hyphen 17 13 96
+name period 18 14 -
+name slash 19 15 -
+name zero 20 16 -
+name one 21 17 -
+name two 22 18 -
+name three 23 19 -
+name four 24 20 -
+name five 25 21 -
+name six 26 22 -
+name seven 27 23 -
+name eight 28 24 -
+name nine 29 25 -
+name colon 30 26 -
+name semicolon 31 27 -
+name less 32 28 -
+name equal 33 29 -
+name greater 34 30 -
+name question 35 31 -
+name at 36 32 -
+name A 37 33 -
+name B 38 34 -
+name C 39 35 -
+name D 40 36 -
+name E 41 37 -
+name F 42 38 -
+name G 43 39 -
+name H 44 40 -
+name I 45 41 -
+name J 46 42 -
+name K 47 43 -
+name L 48 44 -
+name M 49 45 -
+name N 50 46 -
+name O 51 47 -
+name P 52 48 -
+name Q 53 49 -
+name R 54 50 -
+name S 55 51 -
+name T 56 52 -
+name U 57 53 -
+name V 58 54 -
+name W 59 55 -
+name X 60 56 -
+name Y 61 57 -
+name Z 62 58 -
+name bracketleft 63 59 -
+name backslash 64 60 133
+name bracketright 65 61 -
+name asciicircum 66 62 -
+name underscore 67 63 -
+name quoteleft 68 64 264
+name a 69 65 -
+name b 70 66 -
+name c 71 67 -
+name d 72 68 -
+name e 73 69 -
+name f 74 70 -
+name g 75 71 -
+name h 76 72 -
+name i 77 73 -
+name j 78 74 -
+name k 79 75 -
+name l 80 76 -
+name m 81 77 -
+name n 82 78 -
+name o 83 79 -
+name p 84 80 -
+name q 85 81 -
+name r 86 82 -
+name s 87 83 -
+name t 88 84 -
+name u 89 85 -
+name v 90 86 -
+name w 91 87 -
+name x 92 88 -
+name y 93 89 -
+name z 94 90 -
+name braceleft 95 91 -
+name bar 96 92 238
+name braceright 97 93 -
+name asciitilde 98 94 -
+name exclamdown 99 269 -
+name cent 100 - 97
+name sterling 101 270 -
+name fraction 102 271 -
+name yen 103 272 -
+name florin 104 273 -
+name section 105 - 115
+name currency 106 274 -
+name quotesingle 107 - 263
+name quotedblleft 108 - 259
+name guillemotleft 109 275 -
+name guilsinglleft 110 276 -
+name guilsinglright 111 277 -
+name fi 112 - 98
+name fl 113 - 99
+name endash 114 - 108
+name dagger 115 - 103
+name daggerdbl 116 - 116
+name periodcentered 117 278 -
+name paragraph 118 279 -
+name bullet 119 - 215
+name quotesinglbase 120 280 -
+name quotedblbase 121 281 -
+name quotedblright 122 - 260
+name guillemotright 123 282 -
+name ellipsis 124 283 -
+name perthousand 125 284 -
+name questiondown 126 285 -
+name grave 127 - 113
+name acute 128 - 111
+name circumflex 129 286 -
+name tilde 130 287 -
+name macron 131 288 -
+name breve 132 289 -
+name dotaccent 133 290 -
+name dieresis 134 291 -
+name ring 135 - 209
+name cedilla 136 292 -
+name hungarumlaut 137 293 -
+name ogonek 138 294 -
+name caron 139 295 -
+name emdash 140 - 104
+name AE 141 296 -
+name ordfeminine 142 297 -
+name Lslash 143 298 -
+name Oslash 144 299 -
+name OE 145 300 -
+name ordmasculine 146 301 -
+name ae 147 302 -
+name dotlessi 148 303 -
+name lslash 149 304 -
+name oslash 150 305 -
+name oe 151 306 -
+name germandbls 152 307 -
+name Idieresis 153 308 -
+name eacute 154 309 -
+name Ydieresis 155 310 -
+name divide 156 311 -
+name Yacute 157 312 -
+name Acircumflex 158 313 -
+name aacute 159 314 -
+name Ucircumflex 160 315 -
+name yacute 161 316 -
+name ecircumflex 162 317 -
+name Udieresis 163 318 -
+name Uacute 164 319 -
+name Edieresis 165 320 -
+name copyright 166 321 -
+name aring 167 322 -
+name agrave 168 323 -
+name atilde 169 324 -
+name scaron 170 325 -
+name iacute 171 326 -
+name ucircumflex 172 327 -
+name acircumflex 173 328 -
+name ccedilla 174 329 -
+name Thorn 175 330 -
+name threesuperior 176 331 -
+name Ograve 177 332 -
+name Agrave 178 333 -
+name multiply 179 334 -
+name uacute 180 335 -
+name ydieresis 181 336 -
+name icircumflex 182 337 -
+name Ecircumflex 183 338 -
+name adieresis 184 339 -
+name edieresis 185 340 -
+name Iacute 186 341 -
+name plusminus 187 342 -
+name brokenbar 188 343 -
+name registered 189 344 -
+name Egrave 190 345 -
+name Zcaron 191 346 -
+name Eth 192 347 -
+name Ccedilla 193 348 -
+name Aacute 194 349 -
+name Adieresis 195 350 -
+name egrave 196 351 -
+name Oacute 197 352 -
+name oacute 198 353 -
+name idieresis 199 354 -
+name Ocircumflex 200 355 -
+name Ugrave 201 356 -
+name thorn 202 357 -
+name twosuperior 203 358 -
+name Odieresis 204 359 -
+name mu 205 360 -
+name igrave 206 361 -
+name threequarters 207 - 106
+name trademark 208 362 -
+name Igrave 209 363 -
+name onehalf 210 - 107
+name ocircumflex 211 364 -
+name ntilde 212 365 -
+name Eacute 213 366 -
+name onequarter 214 - 105
+name Scaron 215 367 -
+name degree 216 368 -
+name ograve 217 369 -
+name ugrave 218 370 -
+name Ntilde 219 371 -
+name otilde 220 372 -
+name Atilde 221 373 -
+name Aring 222 374 -
+name Otilde 223 375 -
+name minus 224 376 -
+name Icircumflex 225 377 -
+name logicalnot 226 378 -
+name odieresis 227 379 -
+name udieresis 228 380 -
+name eth 229 381 -
+name zcaron 230 382 -
+name onesuperior 231 383 -
+name Euro 232 384 -
+kern 0 33 -55
+kern 0 52 -18
+kern 0 54 -50
+kern 0 55 -30
+kern 0 57 -90
+kern 0 310 -90
+kern 0 312 -90
+kern 0 313 -55
+kern 0 333 -55
+kern 0 349 -55
+kern 0 350 -55
+kern 0 373 -55
+kern 0 374 -55
+kern 7 0 -74
+kern 7 7 -74
+kern 7 68 -50
+kern 7 76 -10
+kern 7 82 -50
+kern 7 83 -55
+kern 7 84 -18
+kern 7 86 -50
+kern 7 265 -74
+kern 7 268 -74
+kern 7 304 -10
+kern 7 325 -55
+kern 12 7 -70
+kern 12 260 -70
+kern 12 265 -70
+kern 14 7 -70
+kern 14 260 -70
+kern 14 265 -70
+kern 33 7 -111
+kern 33 35 -40
+kern 33 39 -40
+kern 33 47 -55
+kern 33 49 -55
+kern 33 52 -111
+kern 33 53 -55
+kern 33 54 -135
+kern 33 55 -90
+kern 33 57 -105
+kern 33 86 -74
+kern 33 87 -92
+kern 33 89 -92
+kern 33 265 -111
+kern 33 299 -55
+kern 33 310 -105
+kern 33 312 -105
+kern 33 315 -55
+kern 33 316 -92
+kern 33 318 -55
+kern 33 319 -55
+kern 33 332 -55
+kern 33 336 -92
+kern 33 348 -40
+kern 33 352 -55
+kern 33 355 -55
+kern 33 356 -55
+kern 33 359 -55
+kern 33 375 -55
+kern 34 33 -35
+kern 34 53 -10
+kern 34 313 -35
+kern 34 315 -10
+kern 34 318 -10
+kern 34 319 -10
+kern 34 333 -35
+kern 34 349 -35
+kern 34 350 -35
+kern 34 356 -10
+kern 34 373 -35
+kern 34 374 -35
+kern 36 33 -40
+kern 36 54 -40
+kern 36 55 -30
+kern 36 57 -55
+kern 36 310 -55
+kern 36 312 -55
+kern 36 313 -40
+kern 36 333 -40
+kern 36 349 -40
+kern 36 350 -40
+kern 36 373 -40
+kern 36 374 -40
+kern 38 12 -80
+kern 38 14 -80
+kern 38 33 -74
+kern 38 65 -15
+kern 38 79 -15
+kern 38 305 -15
+kern 38 313 -74
+kern 38 314 -15
+kern 38 322 -15
+kern 38 323 -15
+kern 38 324 -15
+kern 38 328 -15
+kern 38 333 -74
+kern 38 339 -15
+kern 38 349 -74
+kern 38 350 -74
+kern 38 353 -15
+kern 38 364 -15
+kern 38 369 -15
+kern 38 372 -15
+kern 38 373 -74
+kern 38 374 -74
+kern 38 379 -15
+kern 42 33 -60
+kern 42 313 -60
+kern 42 333 -60
+kern 42 349 -60
+kern 42 350 -60
+kern 42 373 -60
+kern 42 374 -60
+kern 43 47 -30
+kern 43 69 -25
+kern 43 79 -35
+kern 43 85 -15
+kern 43 89 -25
+kern 43 299 -30
+kern 43 305 -35
+kern 43 309 -25
+kern 43 316 -25
+kern 43 317 -25
+kern 43 327 -15
+kern 43 332 -30
+kern 43 335 -15
+kern 43 336 -25
+kern 43 340 -25
+kern 43 351 -25
+kern 43 352 -30
+kern 43 353 -35
+kern 43 355 -30
+kern 43 359 -30
+kern 43 364 -35
+kern 43 369 -35
+kern 43 370 -15
+kern 43 372 -35
+kern 43 375 -30
+kern 43 379 -35
+kern 43 380 -15
+kern 44 7 -92
+kern 44 52 -92
+kern 44 54 -100
+kern 44 55 -74
+kern 44 57 -100
+kern 44 89 -55
+kern 44 265 -92
+kern 44 310 -100
+kern 44 312 -100
+kern 44 316 -55
+kern 44 336 -55
+kern 46 33 -35
+kern 46 313 -35
+kern 46 333 -35
+kern 46 349 -35
+kern 46 350 -35
+kern 46 373 -35
+kern 46 374 -35
+kern 47 33 -35
+kern 47 52 -40
+kern 47 54 -50
+kern 47 55 -35
+kern 47 56 -40
+kern 47 57 -50
+kern 47 310 -50
+kern 47 312 -50
+kern 47 313 -35
+kern 47 333 -35
+kern 47 349 -35
+kern 47 350 -35
+kern 47 373 -35
+kern 47 374 -35
+kern 48 12 -111
+kern 48 14 -111
+kern 48 33 -92
+kern 48 65 -15
+kern 48 313 -92
+kern 48 314 -15
+kern 48 322 -15
+kern 48 323 -15
+kern 48 324 -15
+kern 48 328 -15
+kern 48 333 -92
+kern 48 339 -15
+kern 48 349 -92
+kern 48 350 -92
+kern 48 373 -92
+kern 48 374 -92
+kern 49 53 -10
+kern 49 315 -10
+kern 49 318 -10
+kern 49 319 -10
+kern 49 356 -10
+kern 50 47 -40
+kern 50 52 -60
+kern 50 53 -40
+kern 50 54 -80
+kern 50 55 -55
+kern 50 57 -65
+kern 50 299 -40
+kern 50 310 -65
+kern 50 312 -65
+kern 50 315 -40
+kern 50 318 -40
+kern 50 319 -40
+kern 50 332 -40
+kern 50 352 -40
+kern 50 355 -40
+kern 50 356 -40
+kern 50 359 -40
+kern 50 375 -40
+kern 52 12 -74
+kern 52 13 -92
+kern 52 14 -74
+kern 52 26 -50
+kern 52 27 -55
+kern 52 33 -93
+kern 52 47 -18
+kern 52 65 -80
+kern 52 69 -70
+kern 52 73 -35
+kern 52 79 -80
+kern 52 82 -35
+kern 52 85 -45
+kern 52 87 -80
+kern 52 89 -80
+kern 52 96 -92
+kern 52 299 -18
+kern 52 305 -80
+kern 52 309 -70
+kern 52 313 -93
+kern 52 314 -80
+kern 52 316 -80
+kern 52 317 -70
+kern 52 322 -80
+kern 52 323 -40
+kern 52 324 -40
+kern 52 326 -35
+kern 52 327 -45
+kern 52 328 -80
+kern 52 332 -18
+kern 52 333 -93
+kern 52 335 -45
+kern 52 336 -80
+kern 52 339 -40
+kern 52 340 -30
+kern 52 349 -93
+kern 52 350 -93
+kern 52 351 -70
+kern 52 352 -18
+kern 52 353 -80
+kern 52 355 -18
+kern 52 359 -18
+kern 52 364 -80
+kern 52 369 -80
+kern 52 370 -45
+kern 52 372 -80
+kern 52 373 -93
+kern 52 374 -93
+kern 52 375 -18
+kern 52 379 -80
+kern 52 380 -45
+kern 53 33 -40
+kern 53 313 -40
+kern 53 333 -40
+kern 53 349 -40
+kern 53 350 -40
+kern 53 373 -40
+kern 53 374 -40
+kern 54 12 -129
+kern 54 13 -100
+kern 54 14 -129
+kern 54 26 -74
+kern 54 27 -74
+kern 54 33 -135
+kern 54 39 -15
+kern 54 47 -40
+kern 54 65 -111
+kern 54 69 -111
+kern 54 73 -60
+kern 54 79 -129
+kern 54 85 -75
+kern 54 96 -100
+kern 54 299 -40
+kern 54 305 -129
+kern 54 309 -111
+kern 54 313 -135
+kern 54 314 -111
+kern 54 317 -71
+kern 54 322 -111
+kern 54 323 -71
+kern 54 324 -71
+kern 54 326 -60
+kern 54 327 -75
+kern 54 328 -71
+kern 54 332 -40
+kern 54 333 -135
+kern 54 335 -75
+kern 54 337 -20
+kern 54 339 -71
+kern 54 340 -71
+kern 54 349 -135
+kern 54 350 -135
+kern 54 351 -71
+kern 54 352 -40
+kern 54 353 -129
+kern 54 354 -20
+kern 54 355 -40
+kern 54 359 -40
+kern 54 361 -20
+kern 54 364 -129
+kern 54 369 -89
+kern 54 370 -75
+kern 54 372 -89
+kern 54 373 -135
+kern 54 374 -135
+kern 54 375 -40
+kern 54 379 -89
+kern 54 380 -75
+kern 55 12 -92
+kern 55 13 -65
+kern 55 14 -92
+kern 55 26 -37
+kern 55 27 -37
+kern 55 33 -120
+kern 55 47 -10
+kern 55 65 -80
+kern 55 69 -80
+kern 55 73 -40
+kern 55 79 -80
+kern 55 85 -50
+kern 55 89 -73
+kern 55 96 -65
+kern 55 299 -10
+kern 55 305 -80
+kern 55 309 -80
+kern 55 313 -120
+kern 55 314 -80
+kern 55 316 -73
+kern 55 317 -80
+kern 55 322 -80
+kern 55 323 -80
+kern 55 324 -80
+kern 55 326 -40
+kern 55 327 -50
+kern 55 328 -80
+kern 55 332 -10
+kern 55 333 -120
+kern 55 335 -50
+kern 55 336 -73
+kern 55 339 -80
+kern 55 340 -40
+kern 55 349 -120
+kern 55 350 -120
+kern 55 351 -40
+kern 55 352 -10
+kern 55 353 -80
+kern 55 355 -10
+kern 55 359 -10
+kern 55 364 -80
+kern 55 369 -80
+kern 55 370 -50
+kern 55 372 -80
+kern 55 373 -120
+kern 55 374 -120
+kern 55 375 -10
+kern 55 379 -80
+kern 55 380 -50
+kern 57 12 -129
+kern 57 13 -111
+kern 57 14 -129
+kern 57 26 -92
+kern 57 27 -92
+kern 57 33 -120
+kern 57 47 -30
+kern 57 65 -100
+kern 57 69 -100
+kern 57 73 -55
+kern 57 79 -110
+kern 57 85 -111
+kern 57 96 -111
+kern 57 299 -30
+kern 57 305 -110
+kern 57 309 -100
+kern 57 313 -120
+kern 57 314 -100
+kern 57 317 -100
+kern 57 322 -100
+kern 57 323 -60
+kern 57 324 -60
+kern 57 326 -55
+kern 57 327 -111
+kern 57 328 -100
+kern 57 332 -30
+kern 57 333 -120
+kern 57 335 -111
+kern 57 339 -60
+kern 57 340 -60
+kern 57 349 -120
+kern 57 350 -120
+kern 57 351 -60
+kern 57 352 -30
+kern 57 353 -110
+kern 57 355 -30
+kern 57 359 -30
+kern 57 364 -110
+kern 57 369 -70
+kern 57 370 -71
+kern 57 372 -70
+kern 57 373 -120
+kern 57 374 -120
+kern 57 375 -30
+kern 57 379 -70
+kern 57 380 -71
+kern 64 33 -80
+kern 64 64 -74
+kern 64 264 -74
+kern 64 313 -80
+kern 64 333 -80
+kern 64 349 -80
+kern 64 350 -80
+kern 64 373 -80
+kern 64 374 -80
+kern 65 86 -20
+kern 65 87 -15
+kern 66 14 -40
+kern 66 85 -20
+kern 66 86 -15
+kern 66 327 -20
+kern 66 335 -20
+kern 66 370 -20
+kern 66 380 -20
+kern 67 89 -15
+kern 67 316 -15
+kern 67 336 -15
+kern 69 71 -15
+kern 69 86 -25
+kern 69 87 -25
+kern 69 88 -15
+kern 69 89 -15
+kern 69 316 -15
+kern 69 336 -15
+kern 70 7 55
+kern 70 65 -10
+kern 70 70 -25
+kern 70 73 -20
+kern 70 265 55
+kern 70 303 -50
+kern 70 314 -10
+kern 70 322 -10
+kern 70 323 -10
+kern 70 324 -10
+kern 70 326 -20
+kern 70 328 -10
+kern 70 339 -10
+kern 71 65 -5
+kern 71 314 -5
+kern 71 322 -5
+kern 71 323 -5
+kern 71 324 -5
+kern 71 328 -5
+kern 71 339 -5
+kern 72 89 -5
+kern 72 316 -5
+kern 72 336 -5
+kern 73 86 -25
+kern 75 69 -10
+kern 75 79 -10
+kern 75 89 -15
+kern 75 305 -10
+kern 75 309 -10
+kern 75 316 -15
+kern 75 317 -10
+kern 75 336 -15
+kern 75 340 -10
+kern 75 351 -10
+kern 75 353 -10
+kern 75 364 -10
+kern 75 369 -10
+kern 75 372 -10
+kern 75 379 -10
+kern 76 87 -10
+kern 78 86 -40
+kern 78 89 -15
+kern 78 316 -15
+kern 78 336 -15
+kern 79 86 -15
+kern 79 87 -25
+kern 79 89 -10
+kern 79 316 -10
+kern 79 336 -10
+kern 80 89 -10
+kern 80 316 -10
+kern 80 336 -10
+kern 82 12 -40
+kern 82 13 -20
+kern 82 14 -55
+kern 82 71 -18
+kern 82 96 -20
+kern 86 12 -65
+kern 86 14 -65
+kern 86 65 -25
+kern 86 69 -15
+kern 86 79 -20
+kern 86 305 -20
+kern 86 309 -15
+kern 86 314 -25
+kern 86 317 -15
+kern 86 322 -25
+kern 86 323 -25
+kern 86 324 -25
+kern 86 328 -25
+kern 86 339 -25
+kern 86 340 -15
+kern 86 351 -15
+kern 86 353 -20
+kern 86 364 -20
+kern 86 369 -20
+kern 86 372 -20
+kern 86 379 -20
+kern 87 12 -65
+kern 87 14 -65
+kern 87 65 -10
+kern 87 79 -10
+kern 87 305 -10
+kern 87 314 -10
+kern 87 322 -10
+kern 87 323 -10
+kern 87 324 -10
+kern 87 328 -10
+kern 87 339 -10
+kern 87 353 -10
+kern 87 364 -10
+kern 87 369 -10
+kern 87 372 -10
+kern 87 379 -10
+kern 88 69 -15
+kern 88 309 -15
+kern 88 317 -15
+kern 88 340 -15
+kern 88 351 -15
+kern 89 12 -65
+kern 89 14 -65
+kern 259 33 -80
+kern 259 313 -80
+kern 259 333 -80
+kern 259 349 -80
+kern 259 350 -80
+kern 259 373 -80
+kern 259 374 -80
+kern 264 33 -80
+kern 264 64 -74
+kern 264 264 -74
+kern 264 313 -80
+kern 264 333 -80
+kern 264 349 -80
+kern 264 350 -80
+kern 264 373 -80
+kern 264 374 -80
+kern 265 0 -74
+kern 265 7 -74
+kern 265 68 -50
+kern 265 76 -10
+kern 265 82 -50
+kern 265 83 -55
+kern 265 84 -18
+kern 265 86 -50
+kern 265 265 -74
+kern 265 268 -74
+kern 265 304 -10
+kern 265 325 -55
+kern 268 33 -55
+kern 268 52 -18
+kern 268 54 -50
+kern 268 55 -30
+kern 268 57 -90
+kern 268 310 -90
+kern 268 312 -90
+kern 268 313 -55
+kern 268 333 -55
+kern 268 349 -55
+kern 268 350 -55
+kern 268 373 -55
+kern 268 374 -55
+kern 298 7 -92
+kern 298 52 -92
+kern 298 54 -100
+kern 298 55 -74
+kern 298 57 -100
+kern 298 89 -55
+kern 298 265 -92
+kern 298 310 -100
+kern 298 312 -100
+kern 298 316 -55
+kern 298 336 -55
+kern 299 33 -35
+kern 299 52 -40
+kern 299 54 -50
+kern 299 55 -35
+kern 299 56 -40
+kern 299 57 -50
+kern 299 310 -50
+kern 299 312 -50
+kern 299 313 -35
+kern 299 333 -35
+kern 299 349 -35
+kern 299 350 -35
+kern 299 373 -35
+kern 299 374 -35
+kern 304 87 -10
+kern 305 86 -15
+kern 305 87 -25
+kern 305 89 -10
+kern 305 316 -10
+kern 305 336 -10
+kern 309 71 -15
+kern 309 86 -25
+kern 309 87 -25
+kern 309 88 -15
+kern 309 89 -15
+kern 309 316 -15
+kern 309 336 -15
+kern 310 12 -129
+kern 310 13 -111
+kern 310 14 -129
+kern 310 26 -92
+kern 310 27 -92
+kern 310 33 -120
+kern 310 47 -30
+kern 310 65 -100
+kern 310 69 -100
+kern 310 73 -55
+kern 310 79 -110
+kern 310 85 -111
+kern 310 96 -111
+kern 310 299 -30
+kern 310 305 -110
+kern 310 309 -100
+kern 310 313 -120
+kern 310 314 -100
+kern 310 317 -100
+kern 310 322 -100
+kern 310 323 -60
+kern 310 324 -100
+kern 310 326 -55
+kern 310 327 -111
+kern 310 328 -100
+kern 310 332 -30
+kern 310 333 -120
+kern 310 335 -111
+kern 310 339 -60
+kern 310 340 -60
+kern 310 349 -120
+kern 310 350 -120
+kern 310 351 -60
+kern 310 352 -30
+kern 310 353 -110
+kern 310 355 -30
+kern 310 359 -30
+kern 310 364 -110
+kern 310 369 -70
+kern 310 370 -71
+kern 310 372 -70
+kern 310 373 -120
+kern 310 374 -120
+kern 310 375 -30
+kern 310 379 -70
+kern 310 380 -71
+kern 312 12 -129
+kern 312 13 -111
+kern 312 14 -129
+kern 312 26 -92
+kern 312 27 -92
+kern 312 33 -120
+kern 312 47 -30
+kern 312 65 -100
+kern 312 69 -100
+kern 312 73 -55
+kern 312 79 -110
+kern 312 85 -111
+kern 312 96 -111
+kern 312 299 -30
+kern 312 305 -110
+kern 312 309 -100
+kern 312 313 -120
+kern 312 314 -100
+kern 312 317 -100
+kern 312 322 -100
+kern 312 323 -60
+kern 312 324 -60
+kern 312 326 -55
+kern 312 327 -111
+kern 312 328 -100
+kern 312 332 -30
+kern 312 333 -120
+kern 312 335 -111
+kern 312 339 -60
+kern 312 340 -60
+kern 312 349 -120
+kern 312 350 -120
+kern 312 351 -60
+kern 312 352 -30
+kern 312 353 -110
+kern 312 355 -30
+kern 312 359 -30
+kern 312 364 -110
+kern 312 369 -70
+kern 312 370 -71
+kern 312 372 -70
+kern 312 373 -120
+kern 312 374 -120
+kern 312 375 -30
+kern 312 379 -70
+kern 312 380 -71
+kern 313 7 -111
+kern 313 35 -40
+kern 313 39 -40
+kern 313 47 -55
+kern 313 49 -55
+kern 313 52 -111
+kern 313 53 -55
+kern 313 54 -135
+kern 313 55 -90
+kern 313 57 -105
+kern 313 86 -74
+kern 313 87 -92
+kern 313 89 -92
+kern 313 265 -111
+kern 313 299 -55
+kern 313 310 -105
+kern 313 312 -105
+kern 313 315 -55
+kern 313 316 -92
+kern 313 318 -55
+kern 313 319 -55
+kern 313 332 -55
+kern 313 336 -92
+kern 313 348 -40
+kern 313 352 -55
+kern 313 355 -55
+kern 313 356 -55
+kern 313 359 -55
+kern 313 375 -55
+kern 314 86 -20
+kern 314 87 -15
+kern 315 33 -40
+kern 315 313 -40
+kern 315 333 -40
+kern 315 349 -40
+kern 315 350 -40
+kern 315 373 -40
+kern 315 374 -40
+kern 316 12 -65
+kern 316 14 -65
+kern 317 71 -15
+kern 317 86 -25
+kern 317 87 -25
+kern 317 88 -15
+kern 317 89 -15
+kern 317 316 -15
+kern 317 336 -15
+kern 318 33 -40
+kern 318 313 -40
+kern 318 333 -40
+kern 318 349 -40
+kern 318 350 -40
+kern 318 373 -40
+kern 318 374 -40
+kern 319 33 -40
+kern 319 313 -40
+kern 319 333 -40
+kern 319 349 -40
+kern 319 350 -40
+kern 319 373 -40
+kern 319 374 -40
+kern 322 86 -20
+kern 322 87 -15
+kern 323 86 -20
+kern 323 87 -15
+kern 324 86 -20
+kern 324 87 -15
+kern 326 86 -25
+kern 328 86 -20
+kern 328 87 -15
+kern 329 89 -15
+kern 329 316 -15
+kern 329 336 -15
+kern 332 33 -35
+kern 332 52 -40
+kern 332 54 -50
+kern 332 55 -35
+kern 332 56 -40
+kern 332 57 -50
+kern 332 310 -50
+kern 332 312 -50
+kern 332 313 -35
+kern 332 333 -35
+kern 332 349 -35
+kern 332 350 -35
+kern 332 373 -35
+kern 332 374 -35
+kern 333 7 -111
+kern 333 35 -40
+kern 333 39 -40
+kern 333 47 -55
+kern 333 49 -55
+kern 333 52 -111
+kern 333 53 -55
+kern 333 54 -135
+kern 333 55 -90
+kern 333 57 -105
+kern 333 86 -74
+kern 333 87 -92
+kern 333 89 -92
+kern 333 265 -111
+kern 333 299 -55
+kern 333 310 -105
+kern 333 312 -105
+kern 333 315 -55
+kern 333 316 -92
+kern 333 318 -55
+kern 333 319 -55
+kern 333 332 -55
+kern 333 336 -92
+kern 333 348 -40
+kern 333 352 -55
+kern 333 355 -55
+kern 333 356 -55
+kern 333 359 -55
+kern 333 375 -55
+kern 336 12 -65
+kern 336 14 -65
+kern 337 86 -25
+kern 339 86 -20
+kern 339 87 -15
+kern 340 71 -15
+kern 340 86 -25
+kern 340 87 -25
+kern 340 88 -15
+kern 340 89 -15
+kern 340 316 -15
+kern 340 336 -15
+kern 349 7 -111
+kern 349 35 -40
+kern 349 39 -40
+kern 349 47 -55
+kern 349 49 -55
+kern 349 52 -111
+kern 349 53 -55
+kern 349 54 -135
+kern 349 55 -90
+kern 349 57 -105
+kern 349 86 -74
+kern 349 87 -92
+kern 349 89 -92
+kern 349 265 -111
+kern 349 299 -55
+kern 349 310 -105
+kern 349 312 -105
+kern 349 315 -55
+kern 349 316 -92
+kern 349 318 -55
+kern 349 319 -55
+kern 349 332 -55
+kern 349 336 -92
+kern 349 348 -40
+kern 349 352 -55
+kern 349 355 -55
+kern 349 356 -55
+kern 349 359 -55
+kern 349 375 -55
+kern 350 7 -111
+kern 350 35 -40
+kern 350 39 -40
+kern 350 47 -55
+kern 350 49 -55
+kern 350 52 -111
+kern 350 53 -55
+kern 350 54 -135
+kern 350 55 -90
+kern 350 57 -105
+kern 350 86 -74
+kern 350 87 -92
+kern 350 89 -92
+kern 350 265 -111
+kern 350 299 -55
+kern 350 310 -105
+kern 350 312 -105
+kern 350 315 -55
+kern 350 316 -92
+kern 350 318 -55
+kern 350 319 -55
+kern 350 332 -55
+kern 350 336 -92
+kern 350 348 -40
+kern 350 352 -55
+kern 350 355 -55
+kern 350 356 -55
+kern 350 359 -55
+kern 350 375 -55
+kern 351 71 -15
+kern 351 86 -25
+kern 351 87 -25
+kern 351 88 -15
+kern 351 89 -15
+kern 351 316 -15
+kern 351 336 -15
+kern 352 33 -35
+kern 352 52 -40
+kern 352 54 -50
+kern 352 55 -35
+kern 352 56 -40
+kern 352 57 -50
+kern 352 310 -50
+kern 352 312 -50
+kern 352 313 -35
+kern 352 333 -35
+kern 352 349 -35
+kern 352 350 -35
+kern 352 373 -35
+kern 352 374 -35
+kern 353 86 -15
+kern 353 87 -25
+kern 353 89 -10
+kern 353 316 -10
+kern 353 336 -10
+kern 354 86 -25
+kern 355 33 -35
+kern 355 52 -40
+kern 355 54 -50
+kern 355 55 -35
+kern 355 56 -40
+kern 355 57 -50
+kern 355 310 -50
+kern 355 312 -50
+kern 355 313 -35
+kern 355 333 -35
+kern 355 349 -35
+kern 355 350 -35
+kern 355 373 -35
+kern 355 374 -35
+kern 356 33 -40
+kern 356 313 -40
+kern 356 333 -40
+kern 356 349 -40
+kern 356 350 -40
+kern 356 373 -40
+kern 356 374 -40
+kern 359 33 -35
+kern 359 52 -40
+kern 359 54 -50
+kern 359 55 -35
+kern 359 56 -40
+kern 359 57 -50
+kern 359 310 -50
+kern 359 312 -50
+kern 359 313 -35
+kern 359 333 -35
+kern 359 349 -35
+kern 359 350 -35
+kern 359 373 -35
+kern 359 374 -35
+kern 361 86 -25
+kern 364 86 -15
+kern 364 87 -25
+kern 364 89 -10
+kern 364 316 -10
+kern 364 336 -10
+kern 365 86 -40
+kern 365 89 -15
+kern 365 316 -15
+kern 365 336 -15
+kern 369 86 -15
+kern 369 87 -25
+kern 369 89 -10
+kern 369 316 -10
+kern 369 336 -10
+kern 371 33 -35
+kern 371 313 -35
+kern 371 333 -35
+kern 371 349 -35
+kern 371 350 -35
+kern 371 373 -35
+kern 371 374 -35
+kern 372 86 -15
+kern 372 87 -25
+kern 372 89 -10
+kern 372 316 -10
+kern 372 336 -10
+kern 373 7 -111
+kern 373 35 -40
+kern 373 39 -40
+kern 373 47 -55
+kern 373 49 -55
+kern 373 52 -111
+kern 373 53 -55
+kern 373 54 -135
+kern 373 55 -90
+kern 373 57 -105
+kern 373 86 -74
+kern 373 87 -92
+kern 373 89 -92
+kern 373 265 -111
+kern 373 299 -55
+kern 373 310 -105
+kern 373 312 -105
+kern 373 315 -55
+kern 373 316 -92
+kern 373 318 -55
+kern 373 319 -55
+kern 373 332 -55
+kern 373 336 -92
+kern 373 348 -40
+kern 373 352 -55
+kern 373 355 -55
+kern 373 356 -55
+kern 373 359 -55
+kern 373 375 -55
+kern 374 7 -111
+kern 374 35 -40
+kern 374 39 -40
+kern 374 47 -55
+kern 374 49 -55
+kern 374 52 -111
+kern 374 53 -55
+kern 374 54 -135
+kern 374 55 -90
+kern 374 57 -105
+kern 374 86 -74
+kern 374 87 -92
+kern 374 89 -92
+kern 374 265 -111
+kern 374 299 -55
+kern 374 310 -105
+kern 374 312 -105
+kern 374 315 -55
+kern 374 316 -92
+kern 374 318 -55
+kern 374 319 -55
+kern 374 332 -55
+kern 374 336 -92
+kern 374 348 -40
+kern 374 352 -55
+kern 374 355 -55
+kern 374 356 -55
+kern 374 359 -55
+kern 374 375 -55
+kern 375 33 -35
+kern 375 52 -40
+kern 375 54 -50
+kern 375 55 -35
+kern 375 56 -40
+kern 375 57 -50
+kern 375 310 -50
+kern 375 312 -50
+kern 375 313 -35
+kern 375 333 -35
+kern 375 349 -35
+kern 375 350 -35
+kern 375 373 -35
+kern 375 374 -35
+kern 379 86 -15
+kern 379 87 -25
+kern 379 89 -10
+kern 379 316 -10
+kern 379 336 -10
+psmaxcode 117
+afm ../lib/poroff/doctools/font/devps/I.afm
+lines 1789 hash 4006725822
+afm ../lib/poroff/doctools/font/devps/B.afm
+lines 1828 hash 338466912
+afm ../lib/poroff/doctools/font/devps/BI.afm
+lines 1753 hash 3714307741
+afm ../lib/poroff/doctools/font/devps/H.afm
+lines 2040 hash 3226596594
+afm ../lib/poroff/doctools/font/devps/HI.afm
+lines 2040 hash 3409597258
+afm ../lib/poroff/doctools/font/devps/HB.afm
+lines 1925 hash 2680275890
+afm ../lib/poroff/doctools/font/devps/HX.afm
+lines 1925 hash 4021749392
+afm ../lib/poroff/doctools/font/devps/CW.afm
+lines 704 hash 3714497868
+afm ../lib/poroff/doctools/font/devps/CI.afm
+lines 704 hash 3841528814
+afm ../lib/poroff/doctools/font/devps/CB.afm
+lines 704 hash 1330601629
+afm ../lib/poroff/doctools/font/devps/CX.afm
+lines 704 hash 475182157
+afm ../lib/poroff/doctools/font/devps/S.afm
+lines 607 hash 2058867389
+afm ../lib/poroff/doctools/font/devps/S1.afm
+lines 84 hash 1875230542
+afm ../lib/poroff/doctools/font/devps/ZD.afm
+lines 617 hash 460938551
+afm ../lib/poroff/doctools/font/devps/R.afm
+lines 1772 hash 3445709134
+afm ../lib/poroff/doctools/font/devps/S.afm
+lines 607 hash 765351722
+afm ../lib/poroff/doctools/font/devps/ZD.afm
+lines 637 hash 3430870710
+afm ../../test/afm/odd.afm
+fontname Odd-Roman
+spec 4 nchars 25 fichars 674 nwfont 25 ligfont 6
+xheight 450 capheight 650 ascender 700 descender -200 fixed 1 space 250
+char 0 250 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 250 0 - 0 0 0 0 space
+char 5 700 2 65 10 0 690 650 A
+char 6 300 2 102 5 0 300 700 f
+char 7 280 2 105 20 0 260 680 i
+char 8 280 2 108 20 0 260 700 l
+char 9 550 2 130 5 0 520 700 fi
+char 10 550 2 131 5 0 520 700 fl
+char 11 600 0 132 -1 -1 -1 -1 ff
+char 12 820 2 133 5 0 800 700 ffi
+char 13 650 0 66 1 2 3 4 B
+char 14 660 0 68 -1 -1 -1 -1 D
+char 15 640 3 67 1 -20 600 660 C
+char 16 500 0 - 0 0 0 0 uni2002
+char 17 333 1 - 0 -10 300 500 alpha
+char 18 333 0 128 40 200 290 260 hyphen
+char 19 584 0 - 40 230 540 280 minus
+char 20 200 3 270 70 -200 130 700 bar
+char 21 180 2 295 50 400 130 700 quotesingle
+char 22 333 2 145 20 500 200 700 grave
+char 23 720 0 - 1 1 1 1 AVeryLongGlyphNameIndeed
+char 24 610 2 90 20 0 600 650 Z
+fitab 13 18
+fitab 33 5
+fitab 34 13
+fitab 35 15
+fitab 36 14
+fitab 58 24
+fitab 70 6
+fitab 73 7
+fitab 76 8
+fitab 92 20
+fitab 96 18
+fitab 98 9
+fitab 99 10
+fitab 100 11
+fitab 101 12
+fitab 113 22
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 238 20
+fitab 263 21
+fitab 268 4
+fitab 376 19
+fitab 635 16
+fitab 636 17
+fitab 637 23
+name space 4 268 0
+name A 5 33 -
+name f 6 70 -
+name i 7 73 -
+name l 8 76 -
+name fi 9 - 98
+name fl 10 - 99
+name ff 11 - 100
+name ffi 12 - 101
+name B 13 34 -
+name D 14 36 -
+name C 15 35 -
+name uni2002 16 635 -
+name alpha 17 636 -
+name hyphen 18 13 96
+name minus 19 376 -
+name bar 20 92 238
+name quotesingle 21 - 263
+name grave 22 - 113
+name AVeryLongGlyphNameIndeed 23 637 -
+name Z 24 58 -
+psmaxcode 370
+afm ../../test/afm/odd.afm
+fontname Odd-Roman
+spec 15 nchars 25 fichars 677 nwfont 25 ligfont 6
+xheight 450 capheight 650 ascender 700 descender -200 fixed 1 space 250
+char 0 250 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 250 0 - 0 0 0 0 space
+char 5 700 2 65 10 0 690 650 A
+char 6 300 2 102 5 0 300 700 f
+char 7 280 2 105 20 0 260 680 i
+char 8 280 2 108 20 0 260 700 l
+char 9 550 2 130 5 0 520 700 fi
+char 10 550 2 131 5 0 520 700 fl
+char 11 600 0 132 -1 -1 -1 -1 ff
+char 12 820 2 133 5 0 800 700 ffi
+char 13 650 0 66 1 2 3 4 B
+char 14 660 0 68 -1 -1 -1 -1 D
+char 15 640 3 67 1 -20 600 660 C
+char 16 500 0 - 0 0 0 0 uni2002
+char 17 333 1 206 0 -10 300 500 alpha
+char 18 333 0 128 40 200 290 260 hyphen
+char 19 584 0 174 40 230 540 280 minus
+char 20 200 3 270 70 -200 130 700 bar
+char 21 180 2 295 50 400 130 700 quotesingle
+char 22 333 2 145 20 500 200 700 grave
+char 23 720 0 - 1 1 1 1 AVeryLongGlyphNameIndeed
+char 24 610 2 90 20 0 600 650 Z
+fitab 13 18
+fitab 33 5
+fitab 34 13
+fitab 35 15
+fitab 36 14
+fitab 58 24
+fitab 70 6
+fitab 73 7
+fitab 76 8
+fitab 92 20
+fitab 96 18
+fitab 98 9
+fitab 99 10
+fitab 100 11
+fitab 101 12
+fitab 113 22
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 142 19
+fitab 174 17
+fitab 238 20
+fitab 263 21
+fitab 268 4
+fitab 635 16
+fitab 637 23
+name space 4 268 0
+name A 5 33 -
+name f 6 70 -
+name i 7 73 -
+name l 8 76 -
+name fi 9 - 98
+name fl 10 - 99
+name ff 11 - 100
+name ffi 12 - 101
+name B 13 34 -
+name D 14 36 -
+name C 15 35 -
+name uni2002 16 635 -
+name alpha 17 - 174
+name hyphen 18 13 96
+name minus 19 - 142
+name bar 20 92 238
+name quotesingle 21 - 263
+name grave 22 - 113
+name AVeryLongGlyphNameIndeed 23 637 -
+name Z 24 58 -
+psmaxcode 370
+afm ../../test/afm/kern.afm
+fontname Kern-Roman
+spec 4 nchars 12 fichars 663 nwfont 12 ligfont 0
+xheight 500 capheight 700 ascender 0 descender 0 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 701 -
+char 2 488 2 1 0 0 0 701 -
+char 3 732 0 1 0 0 0 0 -
+char 4 700 2 65 10 0 690 650 A
+char 5 610 2 84 20 0 590 650 T
+char 6 700 2 86 10 0 690 650 V
+char 7 900 2 87 10 0 890 650 W
+char 8 500 1 111 30 -10 470 460 o
+char 9 250 1 46 70 -10 180 100 period
+char 10 333 0 128 40 200 290 260 hyphen
+char 11 333 0 140 0 200 333 250 endash
+fitab 13 10
+fitab 14 9
+fitab 33 4
+fitab 52 5
+fitab 54 6
+fitab 55 7
+fitab 79 8
+fitab 96 10
+fitab 108 11
+fitab 135 1
+fitab 136 2
+fitab 137 3
+name A 4 33 -
+name T 5 52 -
+name V 6 54 -
+name W 7 55 -
+name o 8 79 -
+name period 9 14 -
+name hyphen 10 13 96
+name endash 11 - 108
+kern 13 52 -20
+kern 33 54 -80
+kern 33 55 -60
+kern 52 13 -25
+kern 52 96 -25
+kern 54 14 -120
+kern 54 79 -65
+kern 55 79 -40
+kern 96 52 -20
+kern 108 54 -15
+psmaxcode 370
+afm ../../test/afm/crlf.afm
+fontname Crlf-Roman
+spec 4 nchars 7 fichars 658 nwfont 7 ligfont 0
+xheight 480 capheight 700 ascender 0 descender 0 fixed 0 space 300
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 701 -
+char 2 488 2 1 0 0 0 701 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 space
+char 5 500 0 120 10 0 490 480 x
+char 6 500 1 121 10 -200 490 480 y
+fitab 88 5
+fitab 89 6
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+name space 4 268 0
+name x 5 88 -
+name y 6 89 -
+kern 88 89 -10
+psmaxcode 370
+afm ../../test/afm/S.afm
+fontname Symbolic
+spec 1028 nchars 23 fichars 664 nwfont 23 ligfont 0
+xheight 500 capheight 700 ascender 0 descender 0 fixed 0 space 250
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 701 -
+char 2 488 2 1 0 0 0 701 -
+char 3 488 2 1 0 0 0 701 -
+char 4 732 0 1 0 0 0 0 -
+char 5 537 0 1 0 0 0 0 -
+char 6 976 0 2 0 0 0 0 -
+char 7 976 0 2 0 0 0 0 -
+char 8 1074 3 2 0 -11 0 701 -
+char 9 2050 1 2 0 -11 0 0 -
+char 10 2050 1 2 0 -11 0 0 -
+char 11 1074 1 2 0 -11 0 0 -
+char 12 1074 1 2 0 -11 0 0 -
+char 13 371 0 1 0 0 0 0 -
+char 14 250 0 - 0 0 0 0 space
+char 15 631 1 206 41 -18 622 500 alpha
+char 16 549 3 207 61 -223 515 741 beta
+char 17 549 0 174 11 233 535 288 minus
+char 18 549 0 173 10 0 539 533 plus
+char 19 200 3 270 65 -293 135 707 bar
+char 20 713 2 170 31 0 681 705 universal
+char 21 439 1 - 48 -17 414 500 suchthat
+char 22 549 3 267 10 -38 515 917 radical
+fitab 11 18
+fitab 13 17
+fitab 92 19
+fitab 120 1
+fitab 135 2
+fitab 136 3
+fitab 137 4
+fitab 138 20
+fitab 141 18
+fitab 142 17
+fitab 146 5
+fitab 174 15
+fitab 175 16
+fitab 235 22
+fitab 238 19
+fitab 252 6
+fitab 253 7
+fitab 254 8
+fitab 255 9
+fitab 256 10
+fitab 257 11
+fitab 258 12
+fitab 261 13
+fitab 268 14
+fitab 385 21
+name space 14 268 0
+name alpha 15 - 174
+name beta 16 - 175
+name minus 17 13 142
+name plus 18 11 141
+name bar 19 92 238
+name universal 20 - 138
+name suchthat 21 385 -
+name radical 22 - 235
+psmaxcode 370
+afm ../../test/afm/nofont.afm
+afmget failed
+afm ../../test/afm/none.afm
+can't open
+device ../lib/poroff/doctools/font/devpost/DESC nchtab 171
+afm ../lib/poroff/doctools/font/devps/R.afm
+lines 1758 hash 3371065544
+afm ../lib/poroff/doctools/font/devps/I.afm
+lines 1786 hash 887190082
+afm ../lib/poroff/doctools/font/devps/B.afm
+lines 1825 hash 2866871699
+afm ../lib/poroff/doctools/font/devps/BI.afm
+lines 1750 hash 229752048
+afm ../lib/poroff/doctools/font/devps/H.afm
+lines 2037 hash 1640491734
+afm ../lib/poroff/doctools/font/devps/HI.afm
+lines 2037 hash 2977441356
+afm ../lib/poroff/doctools/font/devps/HB.afm
+lines 1922 hash 1412762851
+afm ../lib/poroff/doctools/font/devps/HX.afm
+lines 1922 hash 490266841
+afm ../lib/poroff/doctools/font/devps/CW.afm
+lines 701 hash 3717572610
+afm ../lib/poroff/doctools/font/devps/CI.afm
+lines 701 hash 296178047
+afm ../lib/poroff/doctools/font/devps/CB.afm
+lines 701 hash 3108515699
+afm ../lib/poroff/doctools/font/devps/CX.afm
+lines 701 hash 3256269574
+afm ../lib/poroff/doctools/font/devps/S.afm
+lines 607 hash 234666824
+afm ../lib/poroff/doctools/font/devps/S1.afm
+lines 84 hash 2639731206
+afm ../lib/poroff/doctools/font/devps/ZD.afm
+lines 617 hash 3799278750
+afm ../../test/afm/odd.afm
+fontname Odd-Roman
+spec 0 nchars 25 fichars 684 nwfont 25 ligfont 6
+xheight 450 capheight 650 ascender 700 descender -200 fixed 1 space 25
+char 0 25 0 0 - -
+char 1 48 2 1 0 0 0 65 -
+char 2 48 2 1 0 0 0 65 -
+char 3 73 0 1 0 0 0 0 -
+char 4 25 0 - 0 0 0 0 space
+char 5 70 2 65 1 0 69 65 A
+char 6 30 2 102 0 0 30 70 f
+char 7 28 2 105 2 0 26 68 i
+char 8 28 2 108 2 0 26 70 l
+char 9 55 2 130 0 0 52 70 fi
+char 10 55 2 131 0 0 52 70 fl
+char 11 60 0 132 0 0 0 0 ff
+char 12 82 2 133 0 0 80 70 ffi
+char 13 65 0 66 0 0 0 0 B
+char 14 66 0 68 0 0 0 0 D
+char 15 64 3 67 0 -2 60 66 C
+char 16 50 0 - 0 0 0 0 uni2002
+char 17 33 1 - 0 -1 30 50 alpha
+char 18 33 0 128 4 20 29 26 hyphen
+char 19 58 0 - 4 23 54 28 minus
+char 20 20 3 124 7 -20 13 70 bar
+char 21 18 2 295 5 40 13 70 quotesingle
+char 22 33 2 - 2 50 20 70 grave
+char 23 72 0 - 0 0 0 0 AVeryLongGlyphNameIndeed
+char 24 61 2 90 2 0 60 65 Z
+fitab 13 18
+fitab 33 5
+fitab 34 13
+fitab 35 15
+fitab 36 14
+fitab 58 24
+fitab 70 6
+fitab 73 7
+fitab 76 8
+fitab 92 20
+fitab 96 18
+fitab 98 9
+fitab 99 10
+fitab 100 11
+fitab 101 12
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 263 21
+fitab 268 4
+fitab 294 22
+fitab 386 19
+fitab 645 16
+fitab 646 17
+fitab 647 23
+name space 4 268 0
+name A 5 33 -
+name f 6 70 -
+name i 7 73 -
+name l 8 76 -
+name fi 9 - 98
+name fl 10 - 99
+name ff 11 - 100
+name ffi 12 - 101
+name B 13 34 -
+name D 14 36 -
+name C 15 35 -
+name uni2002 16 645 -
+name alpha 17 646 -
+name hyphen 18 13 96
+name minus 19 386 -
+name bar 20 92 -
+name quotesingle 21 - 263
+name grave 22 294 -
+name AVeryLongGlyphNameIndeed 23 647 -
+name Z 24 58 -
+psmaxcode 380
+afm ../../test/afm/odd.afm
+fontname Odd-Roman
+spec 15 nchars 25 fichars 687 nwfont 25 ligfont 6
+xheight 450 capheight 650 ascender 700 descender -200 fixed 1 space 25
+char 0 25 0 0 - -
+char 1 48 2 1 0 0 0 65 -
+char 2 48 2 1 0 0 0 65 -
+char 3 73 0 1 0 0 0 0 -
+char 4 25 0 - 0 0 0 0 space
+char 5 70 2 65 1 0 69 65 A
+char 6 30 2 102 0 0 30 70 f
+char 7 28 2 105 2 0 26 68 i
+char 8 28 2 108 2 0 26 70 l
+char 9 55 2 130 0 0 52 70 fi
+char 10 55 2 131 0 0 52 70 fl
+char 11 60 0 132 0 0 0 0 ff
+char 12 82 2 133 0 0 80 70 ffi
+char 13 65 0 66 0 0 0 0 B
+char 14 66 0 68 0 0 0 0 D
+char 15 64 3 67 0 -2 60 66 C
+char 16 50 0 - 0 0 0 0 uni2002
+char 17 33 1 206 0 -1 30 50 alpha
+char 18 33 0 128 4 20 29 26 hyphen
+char 19 58 0 174 4 23 54 28 minus
+char 20 20 3 270 7 -20 13 70 bar
+char 21 18 2 295 5 40 13 70 quotesingle
+char 22 33 2 145 2 50 20 70 grave
+char 23 72 0 - 0 0 0 0 AVeryLongGlyphNameIndeed
+char 24 61 2 90 2 0 60 65 Z
+fitab 13 18
+fitab 33 5
+fitab 34 13
+fitab 35 15
+fitab 36 14
+fitab 58 24
+fitab 70 6
+fitab 73 7
+fitab 76 8
+fitab 92 20
+fitab 96 18
+fitab 98 9
+fitab 99 10
+fitab 100 11
+fitab 101 12
+fitab 113 22
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 142 19
+fitab 174 17
+fitab 238 20
+fitab 263 21
+fitab 268 4
+fitab 645 16
+fitab 647 23
+name space 4 268 0
+name A 5 33 -
+name f 6 70 -
+name i 7 73 -
+name l 8 76 -
+name fi 9 - 98
+name fl 10 - 99
+name ff 11 - 100
+name ffi 12 - 101
+name B 13 34 -
+name D 14 36 -
+name C 15 35 -
+name uni2002 16 645 -
+name alpha 17 - 174
+name hyphen 18 13 96
+name minus 19 - 142
+name bar 20 92 238
+name quotesingle 21 - 263
+name grave 22 - 113
+name AVeryLongGlyphNameIndeed 23 647 -
+name Z 24 58 -
+psmaxcode 380
+afm ../../test/afm/kern.afm
+fontname Kern-Roman
+spec 0 nchars 12 fichars 673 nwfont 12 ligfont 0
+xheight 500 capheight 700 ascender 0 descender 0 fixed 0 space 33
+char 0 33 0 0 - -
+char 1 48 2 1 0 0 0 70 -
+char 2 48 2 1 0 0 0 70 -
+char 3 73 0 1 0 0 0 0 -
+char 4 70 2 65 1 0 69 65 A
+char 5 61 2 84 2 0 59 65 T
+char 6 70 2 86 1 0 69 65 V
+char 7 90 2 87 1 0 89 65 W
+char 8 50 1 111 3 -1 47 46 o
+char 9 25 1 46 7 -1 18 10 period
+char 10 33 0 128 4 20 29 26 hyphen
+char 11 33 0 141 0 20 33 25 endash
+fitab 13 10
+fitab 14 9
+fitab 33 4
+fitab 52 5
+fitab 54 6
+fitab 55 7
+fitab 79 8
+fitab 96 10
+fitab 109 11
+fitab 135 1
+fitab 136 2
+fitab 137 3
+name A 4 33 -
+name T 5 52 -
+name V 6 54 -
+name W 7 55 -
+name o 8 79 -
+name period 9 14 -
+name hyphen 10 13 96
+name endash 11 - 109
+kern 13 52 -2
+kern 33 54 -8
+kern 33 55 -6
+kern 52 13 -2
+kern 52 96 -2
+kern 54 14 -12
+kern 54 79 -6
+kern 55 79 -4
+kern 96 52 -2
+kern 109 54 -1
+psmaxcode 380
+afm ../../test/afm/crlf.afm
+fontname Crlf-Roman
+spec 0 nchars 7 fichars 668 nwfont 7 ligfont 0
+xheight 480 capheight 700 ascender 0 descender 0 fixed 0 space 30
+char 0 33 0 0 - -
+char 1 48 2 1 0 0 0 70 -
+char 2 48 2 1 0 0 0 70 -
+char 3 73 0 1 0 0 0 0 -
+char 4 30 0 - 0 0 0 0 space
+char 5 50 0 120 1 0 49 48 x
+char 6 50 1 121 1 -20 49 48 y
+fitab 88 5
+fitab 89 6
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+name space 4 268 0
+name x 5 88 -
+name y 6 89 -
+kern 88 89 -1
+psmaxcode 380
+afm ../../test/afm/S.afm
+fontname Symbolic
+spec 1024 nchars 23 fichars 674 nwfont 23 ligfont 0
+xheight 500 capheight 700 ascender 0 descender 0 fixed 0 space 25
+char 0 33 0 0 - -
+char 1 48 2 1 0 0 0 70 -
+char 2 48 2 1 0 0 0 70 -
+char 3 48 2 1 0 0 0 70 -
+char 4 73 0 1 0 0 0 0 -
+char 5 53 0 1 0 0 0 0 -
+char 6 97 0 2 0 0 0 0 -
+char 7 97 0 2 0 0 0 0 -
+char 8 107 3 2 0 -1 0 70 -
+char 9 205 1 2 0 -1 0 0 -
+char 10 205 1 2 0 -1 0 0 -
+char 11 107 1 2 0 -1 0 0 -
+char 12 107 1 2 0 -1 0 0 -
+char 13 37 0 1 0 0 0 0 -
+char 14 25 0 - 0 0 0 0 space
+char 15 63 1 206 4 -1 62 50 alpha
+char 16 54 3 207 6 -22 51 74 beta
+char 17 54 0 174 1 23 53 28 minus
+char 18 54 0 173 1 0 53 53 plus
+char 19 20 3 270 6 -29 13 70 bar
+char 20 71 2 170 3 0 68 70 universal
+char 21 43 1 - 4 -1 41 50 suchthat
+char 22 54 3 267 1 -3 51 91 radical
+fitab 11 18
+fitab 13 17
+fitab 92 19
+fitab 120 1
+fitab 135 2
+fitab 136 3
+fitab 137 4
+fitab 138 20
+fitab 141 18
+fitab 142 17
+fitab 146 5
+fitab 174 15
+fitab 175 16
+fitab 235 22
+fitab 238 19
+fitab 252 6
+fitab 253 7
+fitab 254 8
+fitab 255 9
+fitab 256 10
+fitab 257 11
+fitab 258 12
+fitab 261 13
+fitab 268 14
+fitab 395 21
+name space 14 268 0
+name alpha 15 - 174
+name beta 16 - 175
+name minus 17 13 142
+name plus 18 11 141
+name bar 19 92 238
+name universal 20 - 138
+name suchthat 21 395 -
+name radical 22 - 235
+psmaxcode 380
+afm ../../test/afm/nofont.afm
+afmget failed
+afm ../../test/afm/none.afm
+can't open
+device ../lib/poroff/doctools/font/devps/DESC nchtab 171
+afm ../lib/poroff/doctools/font/devps/R.afm
+lines 703 hash 899600145
+afm ../lib/poroff/doctools/font/devps/I.afm
+lines 703 hash 4203403631
+afm ../lib/poroff/doctools/font/devps/B.afm
+lines 703 hash 4019490105
+afm ../lib/poroff/doctools/font/devps/BI.afm
+lines 703 hash 4275938792
+afm ../lib/poroff/doctools/font/devps/H.afm
+lines 703 hash 2154916045
+afm ../lib/poroff/doctools/font/devps/HI.afm
+lines 703 hash 2830041663
+afm ../lib/poroff/doctools/font/devps/HB.afm
+lines 703 hash 3972435377
+afm ../lib/poroff/doctools/font/devps/HX.afm
+lines 703 hash 2875665909
+afm ../lib/poroff/doctools/font/devps/CW.afm
+lines 703 hash 1622047542
+afm ../lib/poroff/doctools/font/devps/CI.afm
+lines 703 hash 3648369650
+afm ../lib/poroff/doctools/font/devps/CB.afm
+lines 703 hash 428163847
+afm ../lib/poroff/doctools/font/devps/CX.afm
+lines 703 hash 1364708791
+afm ../lib/poroff/doctools/font/devps/S.afm
+lines 606 hash 2342359867
+afm ../lib/poroff/doctools/font/devps/S1.afm
+lines 83 hash 1874557620
+afm ../lib/poroff/doctools/font/devps/ZD.afm
+lines 616 hash 206031017
+afm ../lib/poroff/doctools/font/devps/S.afm
+lines 606 hash 3645086755
+afm ../../test/afm/odd.afm
+fontname Odd-Roman
+spec 4 nchars 25 fichars 306 nwfont 25 ligfont 6
+xheight 450 capheight 650 ascender 700 descender -200 fixed 1 space 250
+char 0 250 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 250 0 - 0 0 0 0 space
+char 5 700 2 65 10 0 690 650 A
+char 6 300 2 102 5 0 300 700 f
+char 7 280 2 105 20 0 260 680 i
+char 8 280 2 108 20 0 260 700 l
+char 9 550 2 130 5 0 520 700 fi
+char 10 550 2 131 5 0 520 700 fl
+char 11 600 0 132 -1 -1 -1 -1 ff
+char 12 820 2 133 5 0 800 700 ffi
+char 13 650 0 66 1 2 3 4 B
+char 14 660 0 68 -1 -1 -1 -1 D
+char 15 640 3 67 1 -20 600 660 C
+char 16 500 0 - 0 0 0 0 uni2002
+char 17 333 1 - 0 -10 300 500 alpha
+char 18 333 0 128 40 200 290 260 hyphen
+char 19 584 0 - 40 230 540 280 minus
+char 20 200 3 270 70 -200 130 700 bar
+char 21 180 2 295 50 400 130 700 quotesingle
+char 22 333 2 145 20 500 200 700 grave
+char 23 720 0 - 1 1 1 1 AVeryLongGlyphNameIndeed
+char 24 610 2 90 20 0 600 650 Z
+fitab 13 18
+fitab 33 5
+fitab 34 13
+fitab 35 15
+fitab 36 14
+fitab 58 24
+fitab 70 6
+fitab 73 7
+fitab 76 8
+fitab 92 20
+fitab 96 18
+fitab 98 9
+fitab 99 10
+fitab 100 11
+fitab 101 12
+fitab 113 22
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 238 20
+fitab 263 21
+fitab 267 4
+fitab 268 16
+fitab 269 17
+fitab 270 19
+fitab 271 23
+name space 4 267 0
+name A 5 33 -
+name f 6 70 -
+name i 7 73 -
+name l 8 76 -
+name fi 9 - 98
+name fl 10 - 99
+name ff 11 - 100
+name ffi 12 - 101
+name B 13 34 -
+name D 14 36 -
+name C 15 35 -
+name uni2002 16 268 -
+name alpha 17 269 -
+name hyphen 18 13 96
+name minus 19 270 -
+name bar 20 92 238
+name quotesingle 21 - 263
+name grave 22 - 113
+name AVeryLongGlyphNameIndeed 23 271 -
+name Z 24 58 -
+afm ../../test/afm/odd.afm
+fontname Odd-Roman
+spec 15 nchars 25 fichars 306 nwfont 25 ligfont 6
+xheight 450 capheight 650 ascender 700 descender -200 fixed 1 space 250
+char 0 250 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 250 0 - 0 0 0 0 space
+char 5 700 2 65 10 0 690 650 A
+char 6 300 2 102 5 0 300 700 f
+char 7 280 2 105 20 0 260 680 i
+char 8 280 2 108 20 0 260 700 l
+char 9 550 2 130 5 0 520 700 fi
+char 10 550 2 131 5 0 520 700 fl
+char 11 600 0 132 -1 -1 -1 -1 ff
+char 12 820 2 133 5 0 800 700 ffi
+char 13 650 0 66 1 2 3 4 B
+char 14 660 0 68 -1 -1 -1 -1 D
+char 15 640 3 67 1 -20 600 660 C
+char 16 500 0 - 0 0 0 0 uni2002
+char 17 333 1 206 0 -10 300 500 alpha
+char 18 333 0 128 40 200 290 260 hyphen
+char 19 584 0 174 40 230 540 280 minus
+char 20 200 3 270 70 -200 130 700 bar
+char 21 180 2 295 50 400 130 700 quotesingle
+char 22 333 2 145 20 500 200 700 grave
+char 23 720 0 - 1 1 1 1 AVeryLongGlyphNameIndeed
+char 24 610 2 90 20 0 600 650 Z
+fitab 13 18
+fitab 33 5
+fitab 34 13
+fitab 35 15
+fitab 36 14
+fitab 58 24
+fitab 70 6
+fitab 73 7
+fitab 76 8
+fitab 92 20
+fitab 96 18
+fitab 98 9
+fitab 99 10
+fitab 100 11
+fitab 101 12
+fitab 113 22
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 142 19
+fitab 174 17
+fitab 238 20
+fitab 263 21
+fitab 267 4
+fitab 268 16
+fitab 269 23
+name space 4 267 0
+name A 5 33 -
+name f 6 70 -
+name i 7 73 -
+name l 8 76 -
+name fi 9 - 98
+name fl 10 - 99
+name ff 11 - 100
+name ffi 12 - 101
+name B 13 34 -
+name D 14 36 -
+name C 15 35 -
+name uni2002 16 268 -
+name alpha 17 - 174
+name hyphen 18 13 96
+name minus 19 - 142
+name bar 20 92 238
+name quotesingle 21 - 263
+name grave 22 - 113
+name AVeryLongGlyphNameIndeed 23 269 -
+name Z 24 58 -
+afm ../../test/afm/kern.afm
+fontname Kern-Roman
+spec 4 nchars 12 fichars 292 nwfont 12 ligfont 0
+xheight 500 capheight 700 ascender 0 descender 0 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 701 -
+char 2 488 2 1 0 0 0 701 -
+char 3 732 0 1 0 0 0 0 -
+char 4 700 2 65 10 0 690 650 A
+char 5 610 2 84 20 0 590 650 T
+char 6 700 2 86 10 0 690 650 V
+char 7 900 2 87 10 0 890 650 W
+char 8 500 1 111 30 -10 470 460 o
+char 9 250 1 46 70 -10 180 100 period
+char 10 333 0 128 40 200 290 260 hyphen
+char 11 333 0 140 0 200 333 250 endash
+fitab 13 10
+fitab 14 9
+fitab 33 4
+fitab 52 5
+fitab 54 6
+fitab 55 7
+fitab 79 8
+fitab 96 10
+fitab 108 11
+fitab 135 1
+fitab 136 2
+fitab 137 3
+name A 4 33 -
+name T 5 52 -
+name V 6 54 -
+name W 7 55 -
+name o 8 79 -
+name period 9 14 -
+name hyphen 10 13 96
+name endash 11 - 108
+afm ../../test/afm/crlf.afm
+fontname Crlf-Roman
+spec 4 nchars 7 fichars 287 nwfont 7 ligfont 0
+xheight 480 capheight 700 ascender 0 descender 0 fixed 0 space 300
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 701 -
+char 2 488 2 1 0 0 0 701 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 space
+char 5 500 0 120 10 0 490 480 x
+char 6 500 1 121 10 -200 490 480 y
+fitab 88 5
+fitab 89 6
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+name space 4 267 0
+name x 5 88 -
+name y 6 89 -
+afm ../../test/afm/S.afm
+fontname Symbolic
+spec 1028 nchars 23 fichars 293 nwfont 23 ligfont 0
+xheight 500 capheight 700 ascender 0 descender 0 fixed 0 space 250
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 701 -
+char 2 488 2 1 0 0 0 701 -
+char 3 488 2 1 0 0 0 701 -
+char 4 732 0 1 0 0 0 0 -
+char 5 537 0 1 0 0 0 0 -
+char 6 976 0 2 0 0 0 0 -
+char 7 976 0 2 0 0 0 0 -
+char 8 1074 3 2 0 -11 0 701 -
+char 9 2050 1 2 0 -11 0 0 -
+char 10 2050 1 2 0 -11 0 0 -
+char 11 1074 1 2 0 -11 0 0 -
+char 12 1074 1 2 0 -11 0 0 -
+char 13 371 0 1 0 0 0 0 -
+char 14 250 0 - 0 0 0 0 space
+char 15 631 1 206 41 -18 622 500 alpha
+char 16 549 3 207 61 -223 515 741 beta
+char 17 549 0 174 11 233 535 288 minus
+char 18 549 0 173 10 0 539 533 plus
+char 19 200 3 270 65 -293 135 707 bar
+char 20 713 2 170 31 0 681 705 universal
+char 21 439 1 - 48 -17 414 500 suchthat
+char 22 549 3 267 10 -38 515 917 radical
+fitab 11 18
+fitab 13 17
+fitab 92 19
+fitab 120 1
+fitab 135 2
+fitab 136 3
+fitab 137 4
+fitab 138 20
+fitab 141 18
+fitab 142 17
+fitab 146 5
+fitab 174 15
+fitab 175 16
+fitab 235 22
+fitab 238 19
+fitab 252 6
+fitab 253 7
+fitab 254 8
+fitab 255 9
+fitab 256 10
+fitab 257 11
+fitab 258 12
+fitab 261 13
+fitab 267 14
+fitab 268 21
+name space 14 267 0
+name alpha 15 - 174
+name beta 16 - 175
+name minus 17 13 142
+name plus 18 11 141
+name bar 19 92 238
+name universal 20 - 138
+name suchthat 21 268 -
+name radical 22 - 235
+afm ../../test/afm/nofont.afm
+afmget failed
+afm ../../test/afm/none.afm
+can't open
+device ../lib/poroff/doctools/font/devpost/DESC nchtab 171
+afm ../lib/poroff/doctools/font/devps/R.afm
+lines 700 hash 3795845437
+afm ../lib/poroff/doctools/font/devps/I.afm
+lines 700 hash 2119062446
+afm ../lib/poroff/doctools/font/devps/B.afm
+lines 700 hash 3670944028
+afm ../lib/poroff/doctools/font/devps/BI.afm
+lines 700 hash 2899230057
+afm ../lib/poroff/doctools/font/devps/H.afm
+lines 700 hash 1649967123
+afm ../lib/poroff/doctools/font/devps/HI.afm
+lines 700 hash 223152393
+afm ../lib/poroff/doctools/font/devps/HB.afm
+lines 700 hash 358616159
+afm ../lib/poroff/doctools/font/devps/HX.afm
+lines 700 hash 2844783713
+afm ../lib/poroff/doctools/font/devps/CW.afm
+lines 700 hash 503596328
+afm ../lib/poroff/doctools/font/devps/CI.afm
+lines 700 hash 2762201629
+afm ../lib/poroff/doctools/font/devps/CB.afm
+lines 700 hash 417749593
+afm ../lib/poroff/doctools/font/devps/CX.afm
+lines 700 hash 4182365484
+afm ../lib/poroff/doctools/font/devps/S.afm
+lines 606 hash 110585229
+afm ../lib/poroff/doctools/font/devps/S1.afm
+lines 83 hash 1623178522
+afm ../lib/poroff/doctools/font/devps/ZD.afm
+lines 616 hash 340746004
+afm ../../test/afm/odd.afm
+fontname Odd-Roman
+spec 0 nchars 25 fichars 306 nwfont 25 ligfont 6
+xheight 450 capheight 650 ascender 700 descender -200 fixed 1 space 25
+char 0 25 0 0 - -
+char 1 48 2 1 0 0 0 65 -
+char 2 48 2 1 0 0 0 65 -
+char 3 73 0 1 0 0 0 0 -
+char 4 25 0 - 0 0 0 0 space
+char 5 70 2 65 1 0 69 65 A
+char 6 30 2 102 0 0 30 70 f
+char 7 28 2 105 2 0 26 68 i
+char 8 28 2 108 2 0 26 70 l
+char 9 55 2 130 0 0 52 70 fi
+char 10 55 2 131 0 0 52 70 fl
+char 11 60 0 132 0 0 0 0 ff
+char 12 82 2 133 0 0 80 70 ffi
+char 13 65 0 66 0 0 0 0 B
+char 14 66 0 68 0 0 0 0 D
+char 15 64 3 67 0 -2 60 66 C
+char 16 50 0 - 0 0 0 0 uni2002
+char 17 33 1 - 0 -1 30 50 alpha
+char 18 33 0 128 4 20 29 26 hyphen
+char 19 58 0 - 4 23 54 28 minus
+char 20 20 3 124 7 -20 13 70 bar
+char 21 18 2 295 5 40 13 70 quotesingle
+char 22 33 2 - 2 50 20 70 grave
+char 23 72 0 - 0 0 0 0 AVeryLongGlyphNameIndeed
+char 24 61 2 90 2 0 60 65 Z
+fitab 13 18
+fitab 33 5
+fitab 34 13
+fitab 35 15
+fitab 36 14
+fitab 58 24
+fitab 70 6
+fitab 73 7
+fitab 76 8
+fitab 92 20
+fitab 96 18
+fitab 98 9
+fitab 99 10
+fitab 100 11
+fitab 101 12
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 263 21
+fitab 267 4
+fitab 268 16
+fitab 269 17
+fitab 270 19
+fitab 271 22
+fitab 272 23
+name space 4 267 0
+name A 5 33 -
+name f 6 70 -
+name i 7 73 -
+name l 8 76 -
+name fi 9 - 98
+name fl 10 - 99
+name ff 11 - 100
+name ffi 12 - 101
+name B 13 34 -
+name D 14 36 -
+name C 15 35 -
+name uni2002 16 268 -
+name alpha 17 269 -
+name hyphen 18 13 96
+name minus 19 270 -
+name bar 20 92 -
+name quotesingle 21 - 263
+name grave 22 271 -
+name AVeryLongGlyphNameIndeed 23 272 -
+name Z 24 58 -
+afm ../../test/afm/odd.afm
+fontname Odd-Roman
+spec 15 nchars 25 fichars 306 nwfont 25 ligfont 6
+xheight 450 capheight 650 ascender 700 descender -200 fixed 1 space 25
+char 0 25 0 0 - -
+char 1 48 2 1 0 0 0 65 -
+char 2 48 2 1 0 0 0 65 -
+char 3 73 0 1 0 0 0 0 -
+char 4 25 0 - 0 0 0 0 space
+char 5 70 2 65 1 0 69 65 A
+char 6 30 2 102 0 0 30 70 f
+char 7 28 2 105 2 0 26 68 i
+char 8 28 2 108 2 0 26 70 l
+char 9 55 2 130 0 0 52 70 fi
+char 10 55 2 131 0 0 52 70 fl
+char 11 60 0 132 0 0 0 0 ff
+char 12 82 2 133 0 0 80 70 ffi
+char 13 65 0 66 0 0 0 0 B
+char 14 66 0 68 0 0 0 0 D
+char 15 64 3 67 0 -2 60 66 C
+char 16 50 0 - 0 0 0 0 uni2002
+char 17 33 1 206 0 -1 30 50 alpha
+char 18 33 0 128 4 20 29 26 hyphen
+char 19 58 0 174 4 23 54 28 minus
+char 20 20 3 270 7 -20 13 70 bar
+char 21 18 2 295 5 40 13 70 quotesingle
+char 22 33 2 145 2 50 20 70 grave
+char 23 72 0 - 0 0 0 0 AVeryLongGlyphNameIndeed
+char 24 61 2 90 2 0 60 65 Z
+fitab 13 18
+fitab 33 5
+fitab 34 13
+fitab 35 15
+fitab 36 14
+fitab 58 24
+fitab 70 6
+fitab 73 7
+fitab 76 8
+fitab 92 20
+fitab 96 18
+fitab 98 9
+fitab 99 10
+fitab 100 11
+fitab 101 12
+fitab 113 22
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 142 19
+fitab 174 17
+fitab 238 20
+fitab 263 21
+fitab 267 4
+fitab 268 16
+fitab 269 23
+name space 4 267 0
+name A 5 33 -
+name f 6 70 -
+name i 7 73 -
+name l 8 76 -
+name fi 9 - 98
+name fl 10 - 99
+name ff 11 - 100
+name ffi 12 - 101
+name B 13 34 -
+name D 14 36 -
+name C 15 35 -
+name uni2002 16 268 -
+name alpha 17 - 174
+name hyphen 18 13 96
+name minus 19 - 142
+name bar 20 92 238
+name quotesingle 21 - 263
+name grave 22 - 113
+name AVeryLongGlyphNameIndeed 23 269 -
+name Z 24 58 -
+afm ../../test/afm/kern.afm
+fontname Kern-Roman
+spec 0 nchars 12 fichars 292 nwfont 12 ligfont 0
+xheight 500 capheight 700 ascender 0 descender 0 fixed 0 space 33
+char 0 33 0 0 - -
+char 1 48 2 1 0 0 0 70 -
+char 2 48 2 1 0 0 0 70 -
+char 3 73 0 1 0 0 0 0 -
+char 4 70 2 65 1 0 69 65 A
+char 5 61 2 84 2 0 59 65 T
+char 6 70 2 86 1 0 69 65 V
+char 7 90 2 87 1 0 89 65 W
+char 8 50 1 111 3 -1 47 46 o
+char 9 25 1 46 7 -1 18 10 period
+char 10 33 0 128 4 20 29 26 hyphen
+char 11 33 0 141 0 20 33 25 endash
+fitab 13 10
+fitab 14 9
+fitab 33 4
+fitab 52 5
+fitab 54 6
+fitab 55 7
+fitab 79 8
+fitab 96 10
+fitab 109 11
+fitab 135 1
+fitab 136 2
+fitab 137 3
+name A 4 33 -
+name T 5 52 -
+name V 6 54 -
+name W 7 55 -
+name o 8 79 -
+name period 9 14 -
+name hyphen 10 13 96
+name endash 11 - 109
+afm ../../test/afm/crlf.afm
+fontname Crlf-Roman
+spec 0 nchars 7 fichars 287 nwfont 7 ligfont 0
+xheight 480 capheight 700 ascender 0 descender 0 fixed 0 space 30
+char 0 33 0 0 - -
+char 1 48 2 1 0 0 0 70 -
+char 2 48 2 1 0 0 0 70 -
+char 3 73 0 1 0 0 0 0 -
+char 4 30 0 - 0 0 0 0 space
+char 5 50 0 120 1 0 49 48 x
+char 6 50 1 121 1 -20 49 48 y
+fitab 88 5
+fitab 89 6
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+name space 4 267 0
+name x 5 88 -
+name y 6 89 -
+afm ../../test/afm/S.afm
+fontname Symbolic
+spec 1024 nchars 23 fichars 293 nwfont 23 ligfont 0
+xheight 500 capheight 700 ascender 0 descender 0 fixed 0 space 25
+char 0 33 0 0 - -
+char 1 48 2 1 0 0 0 70 -
+char 2 48 2 1 0 0 0 70 -
+char 3 48 2 1 0 0 0 70 -
+char 4 73 0 1 0 0 0 0 -
+char 5 53 0 1 0 0 0 0 -
+char 6 97 0 2 0 0 0 0 -
+char 7 97 0 2 0 0 0 0 -
+char 8 107 3 2 0 -1 0 70 -
+char 9 205 1 2 0 -1 0 0 -
+char 10 205 1 2 0 -1 0 0 -
+char 11 107 1 2 0 -1 0 0 -
+char 12 107 1 2 0 -1 0 0 -
+char 13 37 0 1 0 0 0 0 -
+char 14 25 0 - 0 0 0 0 space
+char 15 63 1 206 4 -1 62 50 alpha
+char 16 54 3 207 6 -22 51 74 beta
+char 17 54 0 174 1 23 53 28 minus
+char 18 54 0 173 1 0 53 53 plus
+char 19 20 3 270 6 -29 13 70 bar
+char 20 71 2 170 3 0 68 70 universal
+char 21 43 1 - 4 -1 41 50 suchthat
+char 22 54 3 267 1 -3 51 91 radical
+fitab 11 18
+fitab 13 17
+fitab 92 19
+fitab 120 1
+fitab 135 2
+fitab 136 3
+fitab 137 4
+fitab 138 20
+fitab 141 18
+fitab 142 17
+fitab 146 5
+fitab 174 15
+fitab 175 16
+fitab 235 22
+fitab 238 19
+fitab 252 6
+fitab 253 7
+fitab 254 8
+fitab 255 9
+fitab 256 10
+fitab 257 11
+fitab 258 12
+fitab 261 13
+fitab 267 14
+fitab 268 21
+name space 14 267 0
+name alpha 15 - 174
+name beta 16 - 175
+name minus 17 13 142
+name plus 18 11 141
+name bar 19 92 238
+name universal 20 - 138
+name suchthat 21 268 -
+name radical 22 - 235
+afm ../../test/afm/nofont.afm
+afmget failed
+afm ../../test/afm/none.afm
+can't open

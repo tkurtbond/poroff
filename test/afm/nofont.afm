@@ -1,0 +1,6 @@
+StartFontMetrics 4.1
+Comment No FontName, for RoffAfmDumpTest
+StartCharMetrics 1
+C 65 ; WX 700 ; N A ; B 10 0 690 650 ;
+EndCharMetrics
+EndFontMetrics

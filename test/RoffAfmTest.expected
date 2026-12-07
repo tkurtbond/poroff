@@ -1,0 +1,33 @@
+ok   - big: read
+ok   - big: nwfont over 255, whole
+ok   - big: widths and boxes beyond 16 bits, whole; no code is -1
+ok   - big: kerning beyond 16 bits, whole
+ok   - big: fitab's entries past 255
+ok   - devpost: 1000000 units is 100000, not overflowed
+ok   - Unitconv: the ends of an int, worked in 64 bits
+ok   - Unitconv: held at an int's limits
+ok   - a name ends its line, and the next is read
+ok   - a box before the name at the end of its line
+ok   - a name at the end of the file
+ok   - no StartCharMetrics: read, with a message
+ok   - no StartCharMetrics: charlib's characters only
+ok   - no StartCharMetrics: the kerning pairs passed over
+ok   - no StartCharMetrics: names can be entered
+ok   - no StartCharMetrics, dpost's way
+ok   - EncodePath encodes %, high bytes and blanks
+ok   - DecodePath(EncodePath(p)) is p
+ok   - DecodePath decodes A to F as 10 to 15
+ok   - DecodePath leaves a bad % as it is
+ok   - OpenType, with no reader: not read, reported
+ok   - TrueType (true)
+ok   - TrueType (0 1 0 0)
+ok   - OpenType, read by the reader set
+ok   - a file of 2 bytes: no magic number, no FontName
+ok   - an empty file
+ok   - StartCharMetrics -5: no characters read
+ok   - StartCharMetrics 2000000000: taken as the file's size
+ok   - StartCharMetrics 1: the second character passed over
+ok   - XHeight's number on the next line
+ok   - base: the last part, less .afm
+ok   - S is a font of symbols
+ok   - S1, with allpunct

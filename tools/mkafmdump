@@ -1,0 +1,50 @@
+#!/bin/sh
+# mkafmdump SRC: makes test/RoffAfmDumpTest.expected and .errors with
+# tools/afmdump, the C oracle for RoffAfm, built from upstream's source
+# in SRC (on atla, /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools)
+# twice: afmdump as troff reads AFM files, afmdump-dpost as dpost does.
+# They are run as RoffAfmDumpTest runs, in build/test, on what it reads,
+# in the same order. Run it from the top of the tree, after `make test`
+# has made build/lib/poroff; check what it wrote before committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE). afmdump.c is CDDL.
+
+if [ $# -ne 1 ]; then
+  echo "usage: mkafmdump SRC" >&2
+  exit 2
+fi
+src=$1
+top=$(pwd)
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkafmdump.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+inc="-I$src/include -I$src/troff/troff.d"
+cc -O2 -w $inc -c -o "$tmp/makedev.o" "$src/troff/troff.d/makedev.c" &&
+cc -O2 -w $inc -o "$tmp/afmdump" tools/afmdump.c "$tmp/makedev.o" &&
+cc -O2 -w $inc -DDPOST -o "$tmp/afmdump-dpost" tools/afmdump.c \
+  "$tmp/makedev.o" || exit 2
+[ -d build/lib/poroff ] || { echo "mkafmdump: no build/lib/poroff" >&2; exit 2; }
+mkdir -p build/test
+cd build/test || exit 2
+
+d=../lib/poroff/doctools/font
+t=../../test/afm
+# all devps's AFM fonts, R first, in full if $1 is -f
+all() {
+  echo $1 $d/devps/R.afm
+  for f in I B BI H HI HB HX CW CI CB CX S S1 ZD; do echo $d/devps/$f.afm; done
+}
+tested="-f $t/odd.afm -s 15 -f $t/odd.afm -f $t/kern.afm -f $t/crlf.afm
+  -f $t/S.afm -f $t/nofont.afm -f $t/none.afm"
+{
+  "$tmp/afmdump" $d/devps/DESC $(all -f) -s 15 $d/devps/R.afm \
+    -s 3 $d/devps/S.afm -s 1032 $d/devps/ZD.afm $tested
+  "$tmp/afmdump" $d/devpost/DESC $(all) $tested
+  "$tmp/afmdump-dpost" $d/devps/DESC $(all) -s 3 $d/devps/S.afm $tested
+  "$tmp/afmdump-dpost" $d/devpost/DESC $(all) $tested
+} > "$top/test/RoffAfmDumpTest.expected" 2> "$tmp/errors" || exit 2
+if [ -s "$tmp/errors" ]; then
+  cp "$tmp/errors" "$top/test/RoffAfmDumpTest.errors"
+else
+  rm -f "$top/test/RoffAfmDumpTest.errors"
+fi

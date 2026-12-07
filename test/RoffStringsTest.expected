@@ -25,6 +25,12 @@ ok   - Atoi of [99999999999999999999]
 ok   - Atoi of [-99999999999999999999]
 ok   - Atoi from an index
 ok   - Atoi from the end
+ok   - Strtol: the end after the number
+ok   - Strtol: and on from there
+ok   - Strtol: no digits, the end unchanged
+ok   - Strtol stops at a newline after digits
+ok   - Strtol skips newlines, stops at the array's end
+ok   - Strtol past the end
 ok   - Basename of []
 ok   - Basename of [/]
 ok   - Basename of [///]

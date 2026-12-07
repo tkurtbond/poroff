@@ -1150,7 +1150,7 @@ failed`, all 115 case tests passed on each.
 The fonts that troff and dpost share, as library modules usable by
 both.
 
-### Phase 5.1: Device descriptions and text font files
+### Phase 5.1: Device descriptions and text font files [done]
 
 - `DESC` and the text font files of `devps`, `devpost` and `devhtml`:
   resolution, sizes, font positions, character tables, ligatures,
@@ -1235,10 +1235,96 @@ The odd behaviours, settled by the user (2026-12-07):
 
 Items 1, 2 and 4 go in `docs/user/differences.md` with their tests.
 
-### Phase 5.2: AFM
+### Phase 5.2: AFM [done]
 
 - `afm.c`: Adobe Font Metrics, the format devps uses for every
   standard font.
+
+Begun 2026-12-07. devps's `*.afm` (Adobe's Core 14, with Ritter's
+changes) are in `data/doctools/font/devps`, with Adobe's
+`MustRead.html`, which their terms say must go with them (LICENSE).
+
+The design. `RoffAfm`, from `afm.c` and `afm.h`, CDDL. The C is
+built twice, for troff and for dpost (`-DDPOST`), and differs in two
+things, which are here the caller's choice: whether kerning pairs are
+read (troff reads them, dpost doesn't), and where a character with no
+troff name goes in `fitab` (troff: by `ps2cc`, a table of PostScript
+names shared by every font troff loads; dpost: the first free entry).
+`afmget` hands an OpenType or TrueType file to `otfget` (5.3), and
+`otf.c` calls back into `afm.c`, so RoffAfm has a procedure variable
+that RoffOtf sets. `makefont`, which fills troff's and dpost's own
+tables, is ported with them. The oracle, `tools/afmdump.c` (CDDL),
+includes `afm.c` and is built once as troff and once as dpost.
+
+The odd behaviours, settled by the user (2026-12-07). GNU troff reads
+no AFM file: `afmtodit` makes a groff font of one beforehand, so GNU's
+behaviour is afmtodit's.
+
+1. **Limits** (#1b). The C caps `nwfont` at 255 (so troff's `\N'n'`
+   misses the characters after the 255th), keeps bounding boxes and
+   kerning amounts in 16 bits, character numbers and table positions
+   in 16 bits unsigned, and can overflow an `int` in `unitconv`.
+   poroff keeps every value whole, as in RoffDev (5.1, #1b). No
+   shipped font shows it (the largest has 229 characters and the 16
+   of `charlib`).
+2. **A character line ending in its name** (#2b). With `N name` last
+   on a line and no `;` after it, the C overwrites the newline and
+   reads the next line as part of the same character, which is lost.
+   poroff ends the name at the end of its line, as afmtodit does.
+   (At the end of the file the C also read past its buffer: a memory
+   bug, fixed under decision 11.)
+3. **No `StartCharMetrics`** (#3a, with a warning). The C divides by
+   zero at troff's first name lookup in such a font, or at a kerning
+   pair before the characters. poroff reads it as a font with only
+   `charlib`'s characters, as afmtodit makes an empty font, and warns:
+   `Missing "StartCharMetrics" in PATH`, in the form of the C's
+   `Missing "FontName" in PATH`.
+4. **Decoding paths** (#4b). `afmdecodepath`'s `unhex` gives `A`–`F`
+   as 0–5, so a path with a byte outside ASCII, DEL or a control
+   character reaches dpost wrong. poroff decodes hex correctly.
+   troff's output doesn't change.
+5. **`%` in a path** (#5b). `afmencodepath` doesn't encode `%`, so a
+   path holding `%41` is decoded as `A`. poroff encodes `%` as `%25`,
+   which the reference's dpost decodes correctly.
+6. **Ligatures** (#6a). Only fi and fl are recorded, from `L` entries
+   on the line of the character with code 102, matching the first
+   letter of the successor's name. Kept; recording ff, ffi and ffl as
+   afmtodit does is a candidate for the enhancement phases.
+
+Items 1 to 5 go in `docs/user/differences.md` with their tests.
+
+Done 2026-12-07 (poc 0.17.0 on atla). `src/RoffAfm.Mod` reads AFM
+files as `afmget` does, troff's way or dpost's, and leaves `makefont`
+to troff and dpost. `RoffStrings.Strtol` is `strtol` for its numbers,
+reading past newlines as the C's does. Tests:
+
+- `RoffAfmDumpTest` prints, as `tools/afmdump.c` and
+  `tools/mkafmdump` do, every one of devps's 15 AFM files and the
+  fonts in `test/afm` (odd lines, kerning pairs, CR LF, a font called
+  `S`, no `FontName`, a missing file), troff's way and dpost's, with
+  devps's `DESC` and devpost's, under several specs. It matches the
+  reference's `afm.c` byte for byte: 3024 lines, 1089 kerning pairs.
+- `RoffAfmTest` checks the differences (#1b to #5b) and what afmdump
+  can't show: OpenType and TrueType with and without a reader set,
+  files too short for a magic number, counts below zero or past the
+  file's size, the base name and spec.
+
+Both pass on atla and on the six BSD hosts (2026-12-07).
+
+Memory bugs in the C, fixed (decision 11), each noted in RoffAfm's
+first comment: `afmnamelook`'s probe could go below its table;
+`thisword` read past a word that ended the text; a name at the end of
+the file, a negative `StartCharMetrics` count, or more characters than
+the count (from `charlib`) ran past the C's arrays; and the first 4
+bytes were compared for a magic number in a shorter file.
+
+Found in the C, and kept: `addchar` reads the device's names to one
+past the last, the terminator, which points at the first name. That
+looks for `charlib`'s characters there again, which changes nothing
+for a device whose first name isn't one of them (devps's is `hy`), so
+RoffAfm passes over it, but counts the entry in `fitab` as `nchtab`
+does. An `N name;B ...` field (no blank after the `;`) keeps the box,
+and `N name; B ...` loses it, as in the C.
 
 ### Phase 5.3: OpenType, TrueType and CFF
 

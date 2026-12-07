@@ -1,0 +1,15 @@
+StartFontMetrics 4.1
+Comment A font called S, of symbols, for RoffAfmDumpTest
+FontName Symbolic
+StartCharMetrics 9
+C 32 ; WX 250 ; N space ; B 0 0 0 0 ;
+C 97 ; WX 631 ; N alpha ; B 41 -18 622 500 ;
+C 98 ; WX 549 ; N beta ; B 61 -223 515 741 ;
+C 45 ; WX 549 ; N minus ; B 11 233 535 288 ;
+C 43 ; WX 549 ; N plus ; B 10 0 539 533 ;
+C 124 ; WX 200 ; N bar ; B 65 -293 135 707 ;
+C 34 ; WX 713 ; N universal ; B 31 0 681 705 ;
+C 39 ; WX 439 ; N suchthat ; B 48 -17 414 500 ;
+C 214 ; WX 549 ; N radical ; B 10 -38 515 917 ;
+EndCharMetrics
+EndFontMetrics

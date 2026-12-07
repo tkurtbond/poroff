@@ -77,6 +77,44 @@ BEGIN
   RETURN (ch = " ") OR (ch >= 09X) & (ch <= 0DX)
 END IsSpace;
 
+(* The int that strtol(&s[i], &end, 10) gives, as Atoi says below,
+   with i then made end: it is left after the number, or unchanged if
+   there are no digits. Unlike Atoi it looks no further than the
+   number, so it can read through a long buffer. *)
+PROCEDURE Strtol*(s-: ARRAY OF CHAR; VAR i: LONGINT): INTEGER;
+  CONST
+    Limit = -922337203685477580; (* MIN(HUGEINT) DIV 10, rounded up *)
+  VAR v: HUGEINT; d, last: INTEGER; neg, over: BOOLEAN; j, start: LONGINT;
+BEGIN
+  j := i;
+  WHILE (j < LEN(s)) & IsSpace(s[j]) DO INC(j) END;
+  neg := FALSE;
+  IF (j < LEN(s)) & ((s[j] = "-") OR (s[j] = "+")) THEN
+    neg := s[j] = "-"; INC(j)
+  END;
+  (* v is minus the magnitude, so MIN(HUGEINT) fits; its last digit may
+     be 8 below Limit * 10 for a negative number, 7 for a positive one *)
+  IF neg THEN last := 8 ELSE last := 7 END;
+  v := 0; over := FALSE; start := j;
+  WHILE (j < LEN(s)) & (s[j] >= "0") & (s[j] <= "9") DO
+    d := ORD(s[j]) - ORD("0");
+    IF ~over THEN
+      IF (v < Limit) OR (v = Limit) & (d > last) THEN over := TRUE
+      ELSE v := v * 10 - d
+      END
+    END;
+    INC(j)
+  END;
+  IF j > start THEN i := j END;
+  IF over THEN
+    IF neg THEN v := MIN(HUGEINT) ELSE v := MAX(HUGEINT) END
+  ELSIF ~neg THEN v := -v
+  END;
+  v := v MOD 100000000H;
+  IF v >= 80000000H THEN v := v - 100000000H END;
+  RETURN SHORT(v)
+END Strtol;
+
 (* The int that C's atoi gives for the string at s[i]: (int)strtol(s,
    NULL, 10), as glibc and the BSDs on a 64-bit system do it. White
    space is skipped, then an optional sign and decimal digits are read;
@@ -87,36 +125,8 @@ END IsSpace;
    at the 32-bit limits instead; poroff does as the 64-bit reference
    does everywhere. *)
 PROCEDURE Atoi*(s-: ARRAY OF CHAR; i: LONGINT): INTEGER;
-  CONST
-    Limit = -922337203685477580; (* MIN(HUGEINT) DIV 10, rounded up *)
-  VAR v: HUGEINT; d, last: INTEGER; neg, over: BOOLEAN; n: LONGINT;
 BEGIN
-  n := Length(s);
-  WHILE (i < n) & IsSpace(s[i]) DO INC(i) END;
-  neg := FALSE;
-  IF (i < n) & ((s[i] = "-") OR (s[i] = "+")) THEN
-    neg := s[i] = "-"; INC(i)
-  END;
-  (* v is minus the magnitude, so MIN(HUGEINT) fits; its last digit may
-     be 8 below Limit * 10 for a negative number, 7 for a positive one *)
-  IF neg THEN last := 8 ELSE last := 7 END;
-  v := 0; over := FALSE;
-  WHILE (i < n) & (s[i] >= "0") & (s[i] <= "9") DO
-    d := ORD(s[i]) - ORD("0");
-    IF ~over THEN
-      IF (v < Limit) OR (v = Limit) & (d > last) THEN over := TRUE
-      ELSE v := v * 10 - d
-      END
-    END;
-    INC(i)
-  END;
-  IF over THEN
-    IF neg THEN v := MIN(HUGEINT) ELSE v := MAX(HUGEINT) END
-  ELSIF ~neg THEN v := -v
-  END;
-  v := v MOD 100000000H;
-  IF v >= 80000000H THEN v := v - 100000000H END;
-  RETURN SHORT(v)
+  RETURN Strtol(s, i)
 END Atoi;
 
 (* The last part of path, as POSIX basename (libgen.h) gives it:

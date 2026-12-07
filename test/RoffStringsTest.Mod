@@ -64,6 +64,26 @@ BEGIN
   Report(S.Atoi("-s", 2) = 0, "Atoi from the end")
 END TestAtoi;
 
+(* strtol's end, as glibc gives it *)
+PROCEDURE TestStrtol;
+  VAR i: LONGINT; v: INTEGER; a: ARRAY 8 OF CHAR;
+BEGIN
+  i := 1; v := S.Strtol("B -12 3", i);
+  Report((v = -12) & (i = 5), "Strtol: the end after the number");
+  v := S.Strtol("B -12 3", i);
+  Report((v = 3) & (i = 7), "Strtol: and on from there");
+  i := 0; v := S.Strtol(" -x", i);
+  Report((v = 0) & (i = 0), "Strtol: no digits, the end unchanged");
+  a := " 7?8"; a[2] := 0AX;
+  i := 0; v := S.Strtol(a, i);
+  Report((v = 7) & (i = 2), "Strtol stops at a newline after digits");
+  a := " ?  42"; a[1] := 0AX; a[6] := "5"; a[7] := "6";  (* no 0X *)
+  i := 0; v := S.Strtol(a, i);
+  Report((v = 4256) & (i = 8), "Strtol skips newlines, stops at the array's end");
+  i := 3; v := S.Strtol("12", i);
+  Report((v = 0) & (i = 3), "Strtol past the end")
+END TestStrtol;
+
 PROCEDURE TestBasename;
 BEGIN
   Basename("", "."); Basename("/", "/"); Basename("///", "/");
@@ -92,6 +112,6 @@ END TestStrings;
 
 BEGIN
   failures := 0;
-  TestAtoi; TestBasename; TestStrings;
+  TestAtoi; TestStrtol; TestBasename; TestStrings;
   IF failures # 0 THEN Out.Int(failures, 0); Out.String(" failed"); Out.Ln END
 END RoffStringsTest.

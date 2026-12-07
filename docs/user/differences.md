@@ -483,3 +483,58 @@ No font that comes with heirloom shows this difference.
 
 Tests: `RoffDevTest`, "no name", "no charset", "an AFM font needs no
 charset", and "EOF1, read after R".
+
+## AFM files (troff, dpost)
+
+These differences are in RoffAfm, which reads the AFM (Adobe Font
+Metrics) files that devps's fonts name, for troff and dpost. Until
+those tools are ported they are tested by its unit test,
+`test/RoffAfmTest.Mod`, rather than by cases. GNU troff reads no AFM
+file (`afmtodit` makes a groff font of one first), so GNU's behaviour
+here is afmtodit's.
+
+### Values over 255, or over 16 bits (PLAN.md, Phase 5.2, #1)
+
+heirloom keeps an AFM font's count of characters in a byte, so troff's
+`\N'n'` can't reach characters after the 255th. It keeps bounding
+boxes and kerning amounts in 16 bits, character codes and table
+positions in 16 bits unsigned, and can overflow an `int` converting
+units for a device such as devpost. poroff keeps each value whole, and
+converts in 64 bits, holding a result beyond an `int` at its limits.
+No font that comes with heirloom shows this difference: the largest
+has 229 characters.
+
+Tests: `RoffAfmTest`, "big" and "devpost: 1000000 units", and
+"Unitconv".
+
+### A character whose line ends in its name (PLAN.md, Phase 5.2, #2)
+
+With `N name` last on a character's line and no `;` after it,
+heirloom reads the next line as part of the same character, and that
+character is lost. poroff ends the name at the end of its line, as
+afmtodit does. No AFM file that comes with heirloom has such a line.
+
+Tests: `RoffAfmTest`, "a name ends its line" and "a name at the end
+of the file".
+
+### An AFM file with no `StartCharMetrics` (PLAN.md, Phase 5.2, #3)
+
+heirloom divides by zero, and stops, when troff first looks for a
+character in such a font, or at a kerning pair before the characters.
+poroff reads it as a font of only the characters troff draws itself
+(`charlib`), passes over the kerning pairs, and warns:
+`Missing "StartCharMetrics" in PATH`.
+
+Tests: `RoffAfmTest`, "no StartCharMetrics".
+
+### Font paths holding `%` or bytes outside ASCII's graphics (PLAN.md, Phase 5.2, #4 and #5)
+
+troff passes an AFM font's path to dpost with each byte outside
+ASCII's graphics written as `%XX`. heirloom's dpost decodes the hex
+digits `A` to `F` as 0 to 5, so such a path reaches it wrong, and
+troff doesn't encode `%` itself, so a path holding `%41` reaches dpost
+as `A`. poroff decodes hex correctly and encodes `%` as `%25`, so a
+path comes back as it went. heirloom's own dpost decodes `%25`
+correctly. troff's output changes only for a path holding `%`.
+
+Tests: `RoffAfmTest`, "EncodePath" and "DecodePath".

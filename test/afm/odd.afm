@@ -1,0 +1,36 @@
+StartFontMetrics 4.1
+Comment Odd lines that a font's AFM may hold, for RoffAfmDumpTest
+FontName Odd-Roman
+FullName Odd Roman
+IsFixedPitch true
+XHeight 450
+CapHeight 650
+Ascender 700
+Descender -200
+
+StartCharMetrics 22
+C 32 ; WX 250 ; N space ; B 0 0 0 0 ;
+C 65 ; WX 700 ; N A ; B 10 0 690 650 ;
+C 102 ; WX 300 ; N f ; B 5 0 300 700 ; L i fi ; L l fl ; L f ff ;
+C 105 ; WX 280 ; N i ; B 20 0 260 680 ;
+C 108 ; WX 280 ; N l ; B 20 0 260 700 ;
+C -1 ; WX 550 ; N fi ; B 5 0 520 700 ;
+C -1 ; WX 550 ; N fl ; B 5 0 520 700 ;
+C -1 ; WX 600 ; N ff ;
+C -1 ; WX 820 ; N ffi ; B 5 0 800 700 ;
+C 66 ; WX 650 ; N B;B 1 2 3 4 ;
+C 68 ; WX 660 ; N D; B 5 6 7 8 ;
+	C 67	;	WX 640 ; N C ; B 1 -20 600 660 ;
+C -1 ; WX 500 ; N uni2002 ; B 0 0 0 0 ;
+C 200 ; WX 333 ; N alpha ; B 0 -10 300 500 ;
+C 45 ; WX 333 ; N hyphen ; B 40 200 290 260 ;
+C -1 ; WX 584 ; N minus ; B 40 230 540 280 ;
+C 124 ; WX 200 ; N bar ; B 70 -200 130 700 ;
+C 39 ; WX 180 ; N quotesingle ; B 50 400 130 700 ;
+C 96 ; WX 333 ; N grave ; B 20 500 200 700 ;
+C 70 ; WX 610 ;
+C -1 ; WX 720 ; N AVeryLongGlyphNameIndeed ; B 1 1 1 1 ;
+C 90 ; WX 610 ; N Z ; B 20 0 600 650 ;
+C 91 ; WX 300 ; N bracketleft ; B 0 0 0 0 ;
+EndCharMetrics
+EndFontMetrics

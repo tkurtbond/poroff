@@ -1,0 +1,30 @@
+StartFontMetrics 4.1
+Comment Kerning pairs, for RoffAfmDumpTest
+FontName Kern-Roman
+StartCharMetrics 8
+C 65 ; WX 700 ; N A ; B 10 0 690 650 ;
+C 84 ; WX 610 ; N T ; B 20 0 590 650 ;
+C 86 ; WX 700 ; N V ; B 10 0 690 650 ;
+C 87 ; WX 900 ; N W ; B 10 0 890 650 ;
+C 111 ; WX 500 ; N o ; B 30 -10 470 460 ;
+C 46 ; WX 250 ; N period ; B 70 -10 180 100 ;
+C 45 ; WX 333 ; N hyphen ; B 40 200 290 260 ;
+C -1 ; WX 333 ; N endash ; B 0 200 333 250 ;
+EndCharMetrics
+StartKernData
+StartKernPairs 11
+KPX A V -80
+KPX A V -50
+KP A W -60 0
+KPX T o 0
+KPX Q A -10
+KPX hyphen T -20
+KPX T hyphen -25
+KPX endash V -15
+	KPX	V	period	-120
+KPX V o -65
+KPX W o -40
+KPX o V -30
+EndKernPairs
+EndKernData
+EndFontMetrics

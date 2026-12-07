@@ -1,0 +1,15 @@
+StartFontMetrics 4.1
+FontName Crlf-Roman
+IsFixedPitch false
+XHeight 480
+StartCharMetrics 3
+C 32 ; WX 300 ; N space ; B 0 0 0 0 ;
+C 120 ; WX 500 ; N x ; B 10 0 490 480 ;
+C 121 ; WX 500 ; N y ; B 10 -200 490 480 ;
+EndCharMetrics
+StartKernData
+StartKernPairs 1
+KPX x y -10
+EndKernPairs
+EndKernData
+EndFontMetrics

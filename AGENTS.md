@@ -35,7 +35,11 @@ corpus on atla, apart from the differences the user agreed to
 Of Phase 5, the fonts, 5.1 is done (2026-12-07): `src/RoffDev.Mod`
 reads `DESC` and the text font files, matching upstream's `makedev.c`
 through `tools/devdump.c` apart from the differences the user agreed
-to, and its tests pass on the six BSD hosts. 5.2, AFM, is next.
+to, and its tests pass on the six BSD hosts. 5.2, AFM, is done
+(2026-12-07): `src/RoffAfm.Mod` reads AFM files, troff's way and
+dpost's, matching upstream's `afm.c` through `tools/afmdump.c`
+(`tools/mkafmdump`) apart from the differences the user agreed to,
+and its tests pass on the six BSD hosts. 5.3, OpenType, is next.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
