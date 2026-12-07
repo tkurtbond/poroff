@@ -1,0 +1,7 @@
+@foo
+/one 1 def
+@foo2
+/two 2 def
+@other
+%xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx@foo a piece of a comment
+/three 3 def

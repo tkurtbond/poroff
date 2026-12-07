@@ -1,0 +1,13 @@
+x T post
+x res 720 1 1
+x init
+p1
+x X PS 1 2 moveto
+x X PSSetup /foo 1 def
+p2
+x X PostScript (hi)
++more
+p3
+p4
+x trailer
+x stop

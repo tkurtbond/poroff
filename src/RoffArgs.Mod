@@ -5,7 +5,8 @@ MODULE RoffArgs;
    fetched into a String large enough for it.
 
    Each tool parses its own options, by its own rules (PLAN.md, Phase
-   2.3); none takes "--".
+   2.3); only dpost, which the C has call getopt, takes "--", through
+   RoffGetopt.
 
    Halts (AGENTS.md, "Halt codes"): 102, an argument asked for that is
    not there.

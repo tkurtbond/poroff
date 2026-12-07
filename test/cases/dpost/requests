@@ -1,0 +1,10 @@
+@foo
+% a comment
+# another
+/foo 1 def
+@bar
+/bar 2 def
+@foobar
+/foobar 3 def
+@baz
+/baz 4 def

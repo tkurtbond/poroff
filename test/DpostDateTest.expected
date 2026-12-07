@@ -1,0 +1,19 @@
+ok   - Epoch: digits
+ok   - Epoch: blanks and a plus
+ok   - Epoch: a minus
+ok   - Epoch: the least, 0001-01-02
+ok   - Epoch: the most, 9999-12-30
+ok   - Epoch: no digits
+ok   - Epoch: empty
+ok   - Epoch: a sign alone
+ok   - Epoch: trailing garbage
+ok   - Epoch: a blank after
+ok   - Epoch: after 9999-12-30
+ok   - Epoch: before 0001-01-02
+ok   - Epoch: past 64 bits
+ok   - At: 1970, UTC
+ok   - At: the year 1, UTC
+ok   - At: the year 9999, UTC
+ok   - At: St. John's in winter, -03:30
+ok   - At: St. John's in summer, -02:30
+ok   - Get: SOURCE_DATE_EPOCH, in UTC

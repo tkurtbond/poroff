@@ -9,11 +9,15 @@
 # - where the fonts were installed: an absolute path's directories before
 #   ".../font/dev<name>", as in ditroff's "x font" lines and troff's
 #   "Can't load font" message, become @LIB@;
-# - dpost's dates, "%%CreationDate:" and the pdfmark's "/CreationDate".
+# - dpost's dates, "%%CreationDate:" and the pdfmark's "/CreationDate";
+# - dpost's name for itself, "%%Creator:" and the pdfmark's "/Creator"
+#   (PLAN.md, Phase 6.2, choice 2).
 #
 # Nothing else.
 
 LC_ALL=C exec sed \
   -e 's|/[^ ;:]*/font/dev|@LIB@/font/dev|g' \
   -e 's|^%%CreationDate: .*|%%CreationDate: @DATE@|' \
-  -e 's|^\[ /CreationDate (D:[^)]*)|[ /CreationDate (D:@DATE@)|'
+  -e 's|^\[ /CreationDate (D:[^)]*)|[ /CreationDate (D:@DATE@)|' \
+  -e 's|^%%Creator: .*|%%Creator: @CREATOR@|' \
+  -e 's|^  /Creator (.*)$|  /Creator (@CREATOR@)|'

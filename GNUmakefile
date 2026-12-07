@@ -139,6 +139,11 @@ $(BUILD)/test/%.passed: test/%.Mod test/%.expected $$(wildcard test/$$*.errors) 
 # RoffArgsTest reads a value longer than RoffArgs' first buffer
 $(BUILD)/test/RoffArgsTest.passed: export ROFFARGS_TEST := $(shell printf '%0300d' 7)
 
+# DpostDateTest's zone has minutes in its offset, and daylight saving
+# time; its SOURCE_DATE_EPOCH is 1970-01-02, UTC
+$(BUILD)/test/DpostDateTest.passed: export TZ := America/St_Johns
+$(BUILD)/test/DpostDateTest.passed: export SOURCE_DATE_EPOCH := 86400
+
 $(BUILD)/cases/%.passed: $(BUILD)/bin/% $$(wildcard test/cases/$$*/*) \
   tools/runcases tools/normalize $(DATA_STAMP)
 	tools/runcases $(BUILD)/bin $* $(BUILD)/cases/$*

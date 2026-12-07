@@ -1741,6 +1741,125 @@ Phase 6.1 is done.
 - Prologues, the DSC comments, pages, fonts and their encodings,
   downloading Type 1 and OpenType fonts as the C does.
 
+dpost (dpost.c, misc.c, request.c; CDDL) acts on RoffDitroff's
+commands as `conv` and `devcntrl` call it. It writes the pages to one
+stream and the document's global data, resources, supplied and needed
+resources and page setup to five others, and at the end writes the
+header (the DSC comments, `%%DocumentFonts`, `%%Pages`, the resources,
+the prologue `dpost.ps`, the setup and pdfmarks) and then each stream
+in its place, so a fatal error leaves standard output empty. Its data
+is upstream's, in `data/doctools/font/devpost/postscript` (the
+prologues and `ps.requests`) and `devpost/charlib`, with devps's
+`postscript` and `charlib` linked to devpost's, as upstream installs
+them (decision 7).
+
+The modules, each CDDL as its C is:
+
+- `src/dpost.Mod`: the options, the input files, the commands' actions
+  (devcntrl's dispatch, pages, `-o`'s page list), the header and the
+  accounting file;
+- `src/DpostOut.Mod`: the output streams, and the numbers as `printf`
+  writes them (`%d`, `%g`, `%.3f`);
+- `src/DpostFont.Mod`: the fonts (`fontinit`, `loadfont`, `mapfont`,
+  `getdevmap`, the special fonts, `t_sf`, `%%DocumentFonts`, the AFM
+  fonts' encoding vectors);
+- `src/DpostText.Mod`: characters and strings (`put1`, `put1s`,
+  `oput`, the encodings of `-e`, `charlib`);
+- `src/DpostSupply.Mod`: `SupplyFont` (PFB, PostScript, OpenType's CFF
+  and TrueType as Type 42, through RoffOtf and pofonts);
+- `src/DpostRequest.Mod`: `-R` and `ps.requests` (request.c).
+
+Case tests are in `test/cases/dpost`: each `.in` is ditroff (most
+from the reference troff, committed), and `make case` makes the
+expected PostScript with the reference dpost; `tools/normalize`
+already makes both sides' dates the same.
+
+The user's choices (2026-12-07):
+
+1. **Temporary files** (#1a). dpost writes the pages and five other
+   streams to six unlinked files in `/var/tmp`, and `%%DocumentFonts`
+   to one in `/tmp`, and stops with status 2 if it can't make them;
+   grops keeps its pages in a file in `TMPDIR`. poroff keeps them in
+   memory. The output is the same.
+2. **`%%Creator`** (#2b). The C writes "Heirloom Documentation Tools -
+   dpost 8.77 (gritter) 6/19/11" in `%%Creator` and the pdfmark's
+   `/Creator`; grops names itself ("groff version 1.25.0"). poroff
+   names its own dpost, "poroff dpost (from Heirloom Documentation
+   Tools dpost 8.77)", and `tools/normalize` makes both sides'
+   `@CREATOR@`.
+3. **The date** (#3c). The C writes the time now, local, in
+   `%%CreationDate` (`ctime`) and the pdfmark (`D:` and the offset
+   from UTC); west of UTC with half hours it writes the offset wrong
+   (`-03'-30'` for `TZ=America/St_Johns`, checked 2026-12-07). grops
+   gives `SOURCE_DATE_EPOCH`'s time, in UTC, if it is set. poroff
+   writes the offset right (`-03'30'`) and, as grops, gives
+   `SOURCE_DATE_EPOCH`'s time in UTC if it is set.
+   A value that isn't a number stops grops with "fatal error:
+   $SOURCE_DATE_EPOCH: no digits found: 'ab'" and status 3; poroff
+   gives the same words and stops with dpost's status, 1 (`DpostDate`,
+   `-I` going on with the time now).
+
+Upstream bug, fixed under decision 11: `supplypfb`'s "invalid header
+type %d in %s" is given its arguments swapped.
+
+- Chunk 1: the data; the options, the streams, the header, the setup,
+  pages and `-o`, `-R`, the trailer, errors and the exit status; cases
+  with no text.
+- Chunk 2: the fonts from `DESC` and their text in the default
+  encoding: `x font`, `FONTMAP` and the device map, `f`, `s`, `t_sf`,
+  `%%DocumentFonts` and the needed resources, `c`, `C`, `N`, the
+  motions, `x Height`, `x Slant`, `Track` and `HorScale`.
+- Chunk 3: devps's AFM fonts and their encoding vectors, the special
+  fonts, `-e`'s encodings 1 to 6, and charlib.
+- Chunk 4: `SupplyFont`: PostScript, PFB, CFF and Type 42, and the
+  language level they need.
+- Chunk 5: valgrind and the six BSD hosts.
+
+Chunk 1 is done (2026-12-07, poc 0.17.0, on atla): `src/dpost.Mod`,
+`src/DpostOut.Mod`, `src/DpostRequest.Mod`, `src/DpostDate.Mod` (the
+date, through poDateTime) and `src/RoffGetopt.Mod` (glibc's `getopt`,
+which permutes, for the options). The data is installed. Its 43 cases
+in `test/cases/dpost` (44 with `R-lines`, after the choices below),
+ditroff with no text, cover the options,
+`-o`, `-R` (with a request file of the case's own), `-M`, `-C`, `-L`,
+`-e`, `x X PS` and `PSSetup`, a file from standard input, and the
+errors, with and without `-I`; all but five match the reference:
+three where the reference crashes (decision 11: `missing-file-I`,
+`T-missing-I`, `R-separators`), and two the user's choices below
+change (`R-lines`, `badchar-I`). `DpostDateTest`
+covers the date. `-A`'s accounting file matched the reference's by
+hand, and so did its error.
+
+Findings in chunk 1 (2026-12-07):
+
+- The C's `-o` list holds 255 ranges and writes past them (decision
+  11; poroff takes any number; `o-many` has 301, which the reference
+  gets right by luck).
+- A DESC that can't be read: the C prints "can't open tables for"
+  twice, once from readdesc and once, with the line, from dpost;
+  poroff does too. With `-I` the C then crashes; poroff stops.
+- An unknown character with `-I`: the C goes on to `done`, writing
+  `%%Trailer` and `done` in the middle of the pages, goes on, and
+  exits 0.
+- `-R`'s file: the C reads it with `fgets` in pieces of 100 bytes,
+  taking each piece of a longer line for a line, and doesn't look at
+  the `@` line that ends a section to see whether it begins the next.
+- A prologue that can't be read (`-L`) is found only when the header
+  is written, at the end, so its message names the last line and page
+  (`L-prologue`); poroff does the same.
+- `-o` takes the next word as its argument even when it is the file
+  (getopt), so `dpost -o file` reads standard input (`o-next-word`).
+
+The user's choices on them (2026-12-07):
+
+1. **`-R`'s file** (#1b). poroff reads it in whole lines and looks at
+   every `@` line (`R-lines`).
+2. **An unknown character with `-I`** (#2b). poroff gives the C's
+   message as a warning and passes over the character, as grops does,
+   with no trailer in the pages (`badchar-I`).
+3. **A bad `SOURCE_DATE_EPOCH`** (#3a). Its message keeps the line and
+   page every dpost message has, and dpost's status, 1.
+
 ### Phase 6.3: Drawing and the rest
 
 - `D` commands, color, `pdfmark`, included PostScript and pictures

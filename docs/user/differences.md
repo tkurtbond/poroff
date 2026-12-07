@@ -842,3 +842,82 @@ name, heirloom reads a buffer it never filled. poroff reads the text
 as empty.
 
 Tests: `RoffDitroffTest`, `xXbare`, `xfeof`, under valgrind.
+
+## dpost
+
+The differences in writing PostScript (PLAN.md, Phase 6.2).
+
+### `%%Creator` (PLAN.md, Phase 6.2, #2b)
+
+heirloom's dpost writes "Heirloom Documentation Tools - dpost 8.77
+(gritter) 6/19/11" in `%%Creator` and in the pdfmark's `/Creator`.
+poroff writes "poroff dpost (from Heirloom Documentation Tools dpost
+8.77)", as grops names itself.
+
+Tests: every dpost case, through `tools/normalize`.
+
+### The date (PLAN.md, Phase 6.2, #3c)
+
+heirloom's dpost writes the time now, local. In the pdfmark's
+`/CreationDate`, its offset from UTC is the zone's standard one plus
+an hour in daylight saving time, and west of UTC the minutes are
+written negative: `-03'-30'` in St. John's. poroff writes the offset
+in force, `-03'30'`. As grops does, poroff gives the time
+`SOURCE_DATE_EPOCH` names, if it is set, in UTC, with the offset
+`+00'00'`. A value that isn't a number, or is outside the years 1 to
+9999, stops dpost with grops' message ("$SOURCE_DATE_EPOCH: no digits
+found: 'ab'") and status 1, after the start of the header. With `-I`
+dpost goes on, with the time now.
+
+Tests: `DpostDateTest`.
+
+### A file that can't be opened, with `-I` (decision 11)
+
+With `-I`, heirloom's dpost says it can't open a file and then reads
+it through a null pointer, and crashes. poroff passes over the file,
+as it does with standard input in its place, and goes on.
+
+Test: `missing-file-I`.
+
+### A `DESC` that can't be read, with `-I` (decision 11)
+
+With `-I`, heirloom's dpost goes on after saying it can't read the
+device's `DESC`, and copies the device from a null pointer. poroff
+stops, as it does without `-I`.
+
+Test: `T-missing-I`.
+
+### More than 255 page ranges in `-o` (decision 11)
+
+heirloom's dpost keeps `-o`'s ranges in a list of 255, and writes
+past it if there are more. poroff takes any number.
+
+Test: `o-many` (heirloom gives the same output there, by luck).
+
+### A `-R` request of separators alone (decision 11)
+
+heirloom's dpost keeps a `-R` argument of nothing but `:` and blanks
+as a null pointer, and reads through it when it writes the requests.
+poroff drops it.
+
+Test: `R-separators`.
+
+### `-R`'s file (PLAN.md, Phase 6.2, chunk 1, #1b)
+
+heirloom's dpost reads the request file in pieces of 100 bytes, and
+takes each piece of a longer line for a line, so a piece that begins
+with `@` begins a section. And it doesn't look at the line that ends
+a section to see whether it begins another, so of two sections in a
+row that a request names, it writes only the first. poroff reads
+whole lines, and looks at every line that begins with `@`.
+
+Test: `R-lines`.
+
+### An unknown character, with `-I` (PLAN.md, Phase 6.2, chunk 1, #2b)
+
+With `-I`, heirloom's dpost says "unknown input character", writes
+the trailer (`%%Trailer` and `done`) there, in the middle of the
+pages, and goes on. poroff says the same, as a warning, and passes
+over the character, as grops does.
+
+Test: `badchar-I`.

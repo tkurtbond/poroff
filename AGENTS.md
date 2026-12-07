@@ -54,7 +54,11 @@ Of Phase 6, dpost, 6.1 is done (2026-12-07): `src/RoffDitroff.Mod`
 and `src/RoffScan.Mod` read ditroff, matching upstream's `conv` and
 `devcntrl` through `tools/ditdump.c` (`tools/mkditdump`) on its tests
 and the corpus's ditroff, apart from the differences the user agreed
-to, and its tests pass on the six BSD hosts.
+to, and its tests pass on the six BSD hosts. Of 6.2, chunk 1 is done
+(2026-12-07, on atla): `src/dpost.Mod` writes the header, setup,
+pages and trailer of ditroff with no text, with its options and
+errors, matching the reference on its cases apart from the
+differences the user agreed to.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -80,6 +84,8 @@ they already settled:
 - **pounicode**: `Utf8`, `Unicode`, `Utf8Strings`, `Utf8Files`.
 - **pofonts**: `OpenType` and its kin, the font library shared with
   polout (decision 12), which RoffOtf reads fonts through.
+- **poDateTime**: `Calendar`, `Clocks`, `Instants`, `TimeZones`, for
+  dpost's dates (`DpostDate`).
 - **polibtls**: the fullest notes on testing on the BSD hosts.
 
 ## Reference material
@@ -124,7 +130,7 @@ built apart in `build/install` (decision 7). `POC` from `PATH`; output under `bu
 (`~/.local/lib/poc`). Tools are built with `-lto`, and with `-opt 2`
 on 32-bit x86, where poc's default is 0 (PLAN.md, Phase 1.3). The size
 model is `-OC` only (decision 5), so
-pounicode, pounix and pofonts must be installed for OC, as `make install` in
+pounicode, pounix, pofonts and poDateTime must be installed for OC, as `make install` in
 each does (their model is `-OC` too). `make install` puts the commands in
 `$(PREFIX)/bin`, `PREFIX` defaulting to `~/.local/poroff` (decision 4).
 
@@ -203,8 +209,10 @@ work in a checkout on a host. From atla, all six at once:
     done; wait
 
 with T a session directory under `/usr/local/sw/tmp`. Each host needs
-pounicode, Ropes, pounix and pofonts installed for `-OC` in
-`~/.local/lib/poc`; pofonts was there at its 9bc2a0b on 2026-12-07;
+pounicode, Ropes, pounix, pofonts and poDateTime installed for `-OC`
+in `~/.local/lib/poc`; pofonts was there at its 9bc2a0b on 2026-12-07,
+and poDateTime's `Calendar` and `TimeZones` were there for `-OC` on all
+six on 2026-12-07 (which version is still to be checked);
 pounix was installed on all six on 2026-11-23 (from a `git archive` of
 its HEAD, fd77666, after its `gmake test` passed there), and must be
 reinstalled there when poroff needs a newer one. Exact comparisons are made on atla

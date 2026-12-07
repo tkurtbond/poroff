@@ -5,6 +5,7 @@
 # so that DEST is laid out as upstream's LIBDIR:
 #
 # - devpost's G, HM, HK and HL are H, and GI is HI;
+# - devps's postscript and charlib are devpost's;
 # - devpslow and devpsmed have only their own DESC: every other file is
 #   devps's.
 #
@@ -34,6 +35,12 @@ if [ -d "$font/devpost" ]; then
   done
   rm -f "$font/devpost/GI"
   ln -s HI "$font/devpost/GI"
+fi
+if [ -d "$font/devpost" ] && [ -d "$font/devps" ]; then
+  for f in postscript charlib; do
+    rm -f "$font/devps/$f"
+    ln -s "../devpost/$f" "$font/devps/$f"
+  done
 fi
 for d in devpslow devpsmed; do
   [ -d "$font/$d" ] && [ -d "$font/devps" ] || continue
