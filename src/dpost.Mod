@@ -63,10 +63,13 @@ MODULE dpost;
    t_strack, needresource, documentfont and documentfonts: the fonts
    of DESC and their text in encoding 0, the motions, x Height,
    x Slant, Track, HorScale and Sync, %%DocumentFonts and the needed
-   resources; the fonts' positions are DpostFont's. The AFM fonts and
-   the other encodings, charlib (chunk 3), SupplyFont (4), drawing,
-   color and the other x X commands (Phase 6.3) are read and, for now,
-   passed over.
+   resources; the fonts' positions are DpostFont's. Chunk 3 adds
+   printencvector, endvec, printencsep, fprintenc and charlib: devps's
+   AFM (and OpenType) fonts, with their encoding vectors, the special
+   fonts S and S1, the encodings of -e (and the code for 6 and 7,
+   reverse video and a baseline, which only Phase 6.3's commands set),
+   and charlib. SupplyFont (chunk 4), drawing, color and the other x X
+   commands (Phase 6.3) are read and, for now, passed over.
 
    Differences from the C (docs/user/differences.md; PLAN.md, Phase
    6.2):
@@ -83,8 +86,12 @@ MODULE dpost;
      copies the device from a null pointer; with -I, an illegal font
      keeps the font that was set, where the C reads the tables of font
      -1; before x init, s and x H are passed over and f is a font not
-     mounted, where the C reads tables it hasn't made; and the code of
-     a character is checked against its font's tables.
+     mounted, where the C reads tables it hasn't made; the code of
+     a character is checked against its font's tables; the strings
+     encodings 2, 3 and 5 keep grow as they need to, where the C
+     writes past its 2000 bytes (and crashes, under 2 and 3); and
+     charlib passes over a character of an AFM font's own, past the
+     device's names, which the C looks for in chtab[] past its end.
    - With -I, an unknown character is passed over after its message,
      where the C writes the trailer there and goes on (#2b).
    - As RoffDitroff reads them (Phase 6.1), a number that isn't there
@@ -93,7 +100,7 @@ MODULE dpost;
 IMPORT UnixErrors, UnixFiles, RoffArgs, RoffData, RoffDev, RoffDiag,
   RoffFontMap, RoffInput, RoffOut, D := RoffDitroff, Getopt := RoffGetopt,
   Reals := RoffReals, Date := DpostDate, F := DpostFont, Out := DpostOut,
-  Request := DpostRequest, S := RoffStrings;
+  Request := DpostRequest, S := RoffStrings, RoffAfm;
 
 CONST
   Creator = "poroff dpost (from Heirloom Documentation Tools dpost 8.77)";
@@ -111,6 +118,14 @@ CONST
 
 TYPE
   Pairs = POINTER TO ARRAY OF INTEGER;
+
+  (* a string of a line kept, in encodings 2 and 3: Line *)
+  KeptLine = RECORD
+    str: LONGINT;  (* where in strings it begins *)
+    dx: INTEGER;  (* the width of a space in it *)
+    spaces: INTEGER;  (* its spaces *)
+    start, width: INTEGER  (* its place and width *)
+  END;
 
   (* the fonts in %%DocumentFonts *)
   Names = POINTER TO NameDesc;
@@ -153,6 +168,14 @@ VAR
   (* the strings of text being written *)
   textcount, charcount, stringstart, laststrstart, lastend, wordspace: INTEGER;
   lastAdded: CHAR;  (* addchar's lastc *)
+  lastc: INTEGER;  (* the character put1 was given last, for Charlib *)
+  downloaded: POINTER TO ARRAY OF BOOLEAN;  (* by character: charlib's *)
+  (* encodings 2, 3 and 5's strings, from 0 to strptr-1; 2 and 3's
+     strings of the line, from 1 to textcount, and the spaces in them *)
+  strings: S.String;
+  strptr: LONGINT;
+  lines: ARRAY MaxStack + 3 OF KeptLine;
+  spacecount: INTEGER;
   put1sIndex: INTEGER;  (* put1s's i *)
 
   (* x X Track's: tracked is 1 if the printer has it, -1 if it is to be
@@ -354,52 +377,270 @@ BEGIN
   Reals.G(x, t); Out.String(s, t)
 END G;
 
-(* The text: encoding 0's; the others are chunk 3's *)
+(* The text. In encoding 0 (and 6 and 7) each string is written as it
+   is made, followed by its place; 1 adds the line's place; 4 gives
+   each string's place as a step from the last; 5 is 4 in PostScript's
+   binary tokens; 2 and 3 keep a line's strings, split where a space's
+   width changes, and write them together at its end. 6, in reverse
+   video, and 7, along a baseline, are set by Phase 6.3's commands. *)
+
+(* strings[strptr] := ch, the strings kept growing as they need to:
+   the C's strings[] is fixed, and written past (decision 11) *)
+PROCEDURE Store(ch: CHAR);
+  VAR t: S.String; i: LONGINT;
+BEGIN
+  IF strptr >= LEN(strings^) THEN
+    t := strings; NEW(strings, 2 * LEN(t^));
+    FOR i := 0 TO LEN(t^) - 1 DO strings[i] := t[i] END
+  END;
+  strings[strptr] := ch
+END Store;
+
+(* *strptr++ = ch *)
+PROCEDURE Add(ch: CHAR);
+BEGIN
+  Store(ch); INC(strptr)
+END Add;
+
+(* The bytes %d writes for n *)
+PROCEDURE IntLen(n: INTEGER): INTEGER;
+  VAR k: INTEGER; m: HUGEINT;
+BEGIN
+  k := 1; m := n;
+  IF m < 0 THEN INC(k); m := -m END;
+  WHILE m >= 10 DO INC(k); m := m DIV 10 END;
+  RETURN k
+END IntLen;
+
+(* The string kept from strings[i], to its 0X: its length *)
+PROCEDURE StrLen(i: LONGINT): INTEGER;
+  VAR k: LONGINT;
+BEGIN
+  k := i;
+  WHILE strings[k] # 0X DO INC(k) END;
+  RETURN SHORT(k - i)
+END StrLen;
+
+(* Writes the string kept from strings[i] *)
+PROCEDURE PutStr(i: LONGINT);
+BEGIN
+  WHILE strings[i] # 0X DO Out.Char(tf, strings[i]); INC(i) END
+END PutStr;
+
+(* Writes n as a binary token, and gives the bytes written: putint *)
+PROCEDURE BinInt(n: INTEGER): INTEGER;
+  VAR m: HUGEINT;
+BEGIN
+  IF (n >= -128) & (n <= 127) THEN
+    Out.Char(tf, CHR(136)); Out.Char(tf, CHR(n MOD 256));
+    RETURN 2
+  ELSIF (n >= -32768) & (n <= 32767) THEN
+    Out.Char(tf, CHR(134)); Out.Char(tf, CHR(n DIV 256 MOD 256));
+    Out.Char(tf, CHR(n MOD 256));
+    RETURN 3
+  ELSE
+    m := n;
+    Out.Char(tf, CHR(132)); Out.Char(tf, CHR(SHORT(m DIV 1000000H MOD 256)));
+    Out.Char(tf, CHR(SHORT(m DIV 10000H MOD 256)));
+    Out.Char(tf, CHR(SHORT(m DIV 100H MOD 256))); Out.Char(tf, CHR(SHORT(m MOD 256)));
+    RETURN 5
+  END
+END BinInt;
+
+(* Writes strings[0 .. n-1] as binary tokens of at most 250 bytes, one
+   if n is 0: putstring *)
+PROCEDURE BinString(n: LONGINT);
+  VAR i, j, m: LONGINT;
+BEGIN
+  i := 0;
+  REPEAT
+    IF n > 250 THEN m := 250 ELSE m := n END;
+    Out.Char(tf, CHR(142)); Out.Char(tf, CHR(m));
+    FOR j := i TO i + m - 1 DO Out.Char(tf, strings[j]) END;
+    INC(i, m); DEC(n, m)
+  UNTIL n <= 0
+END BinString;
+
+(* Writes c as \ and its octal digits, at least 3, and gives the bytes
+   written: "\\%03o" *)
+PROCEDURE Octal(c: INTEGER; VAR t: ARRAY OF CHAR): INTEGER;
+  VAR d: ARRAY 12 OF CHAR; k, i: INTEGER;
+BEGIN
+  k := 0;
+  REPEAT d[k] := CHR(ORD("0") + c MOD 8); c := c DIV 8; INC(k) UNTIL c = 0;
+  WHILE k < 3 DO d[k] := "0"; INC(k) END;
+  t[0] := "\"; i := 1;
+  WHILE k > 0 DO DEC(k); t[i] := d[k]; INC(i) END;
+  t[i] := 0X;
+  RETURN i
+END Octal;
 
 (* Begins a string, if none is begun: starttext *)
 PROCEDURE StartText;
 BEGIN
   IF textcount < 1 THEN
-    IF encoding = 0 THEN Out.Char(tf, "("); charcount := 1 END;
+    CASE encoding OF
+    | 0, 1, 4, MaxEncoding + 2: Out.Char(tf, "("); charcount := 1
+    | 5: strptr := 0
+    | 2, 3:
+      strptr := 0; spacecount := 0;
+      lines[1].str := strptr; lines[1].dx := 0; lines[1].spaces := 0;
+      lines[1].start := hpos; lines[1].width := 0;
+      charcount := 0
+    | MaxEncoding + 1:
+      IF lastend = -1 THEN lastend := hpos END;
+      Out.Char(tf, "("); charcount := 1
+    END;
     textcount := 1;
     stringstart := hpos; lastx := hpos;
     laststrstart := MIN(INTEGER)
   END
 END StartText;
 
+(* Writes the strings of encodings 2 and 3, kept for the line *)
+PROCEDURE EndLineStrings;
+  VAR i, n, m: INTEGER;
+BEGIN
+  IF (spacecount # 0) OR (textcount # 1) THEN
+    n := 0;
+    FOR i := textcount TO 1 BY -1 DO
+      (* "(%s)%d %d" or "(%s)%d" *)
+      m := 2 + StrLen(lines[i].str);
+      IF encoding = 2 THEN m := m + IntLen(lines[i].spaces) + 1 + IntLen(lines[i].width)
+      ELSE m := m + IntLen(lines[i].dx)
+      END;
+      IF (i < textcount) & (n + m >= 80) THEN Out.Ln(tf); n := 0 END;
+      Out.Char(tf, "("); PutStr(lines[i].str); Out.Char(tf, ")");
+      IF encoding = 2 THEN
+        Out.Int(tf, lines[i].spaces); Out.Char(tf, " "); Out.Int(tf, lines[i].width)
+      ELSE Out.Int(tf, lines[i].dx)
+      END;
+      n := n + m
+    END;
+    Out.Char(tf, " ");
+    IF lasty # savey THEN
+      Out.Int(tf, textcount); Out.Char(tf, " "); Out.Int(tf, stringstart);
+      Out.Char(tf, " "); Out.Int(tf, lasty); Out.String(tf, " t")
+    ELSE
+      Out.Int(tf, textcount); Out.Char(tf, " "); Out.Int(tf, stringstart);
+      Out.String(tf, " u")
+    END
+  ELSE
+    Out.Char(tf, "("); PutStr(lines[1].str); Out.Char(tf, ")");
+    Out.Int(tf, stringstart);
+    IF lasty # savey THEN
+      Out.Char(tf, " "); Out.Int(tf, lasty); Out.String(tf, " w")
+    ELSE Out.String(tf, " v")
+    END
+  END;
+  Out.Ln(tf);
+  savey := lasty
+END EndLineStrings;
+
 (* Writes the strings begun, if any: endtext *)
 PROCEDURE EndText;
+  VAR k: INTEGER;
 BEGIN
   IF textcount > 0 THEN
-    IF encoding = 0 THEN
+    CASE encoding OF
+    | 0:
       Out.Char(tf, ")"); Out.Int(tf, stringstart); Out.String(tf, " t");
       Out.Ln(tf)
+    | 4:
+      Out.Char(tf, ")");
+      IF laststrstart # MIN(INTEGER) THEN
+        Out.Int(tf, stringstart - laststrstart); Out.Char(tf, " ")
+      END;
+      Out.Int(tf, stringstart); Out.String(tf, " t"); Out.Ln(tf)
+    | 5:
+      BinString(strptr); strptr := 0;
+      IF laststrstart # MIN(INTEGER) THEN k := BinInt(stringstart - laststrstart) END;
+      k := BinInt(stringstart);
+      Out.Char(tf, "t"); Out.Ln(tf)
+    | 1, MaxEncoding + 2:
+      Out.Char(tf, ")"); Out.Int(tf, stringstart); Out.Char(tf, " ");
+      Out.Int(tf, lasty); Out.String(tf, " t"); Out.Ln(tf)
+    | 2, 3:
+      Store(0X);
+      IF encoding = 2 THEN
+        lines[textcount].width := Trunc(lastx - lines[textcount].start)
+      END;
+      EndLineStrings
+    | MaxEncoding + 1:
+      Out.Char(tf, ")"); Out.Int(tf, stringstart); Out.Char(tf, " ");
+      Out.Int(tf, lastend - rvslop); Out.Char(tf, " ");
+      Out.Int(tf, Trunc(lastx + 0.5D0) + rvslop); Out.String(tf, " drawrvbox t");
+      Out.Ln(tf);
+      lastend := Trunc(lastx + 0.5D0 + 2 * rvslop)
     END;
     charcount := 0
   END;
   textcount := 0
 END EndText;
 
-(* Ends a string, and begins another where the text is now: endstring *)
+(* Ends a string, and begins another where the text is now; in
+   encodings 2 and 3, after a word space, a space is kept in the string
+   if it is as wide as the last: endstring *)
 PROCEDURE EndString;
+  VAR dx: INTEGER;
 BEGIN
-  IF encoding = 0 THEN
-    Out.Char(tf, ")"); INC(charcount, 1 + IntCount(stringstart));
+  CASE encoding OF
+  | 0, 1, 4, MaxEncoding + 1:
+    IF encoding # 4 THEN
+      Out.Char(tf, ")"); INC(charcount, 1 + IntCount(stringstart))
+    ELSIF laststrstart # MIN(INTEGER) THEN
+      Out.Char(tf, ")"); INC(charcount, 1 + IntCount(stringstart - laststrstart))
+    ELSE
+      Out.Char(tf, ")"); INC(charcount)
+    END;
+    IF encoding = 4 THEN laststrstart := stringstart END;
     IF charcount >= 60 THEN Out.Ln(tf); charcount := 0 END;
     Out.Char(tf, "("); INC(charcount);
     INC(textcount);
     stringstart := hpos; lastx := hpos
+  | 5:
+    BinString(strptr); strptr := 0;
+    INC(charcount);
+    IF laststrstart # MIN(INTEGER) THEN
+      INC(charcount, BinInt(stringstart - laststrstart))
+    END;
+    laststrstart := stringstart;
+    INC(textcount);
+    stringstart := hpos; lastx := hpos
+  | 2, 3:
+    IF wordspace = 0 THEN EndText; StartText
+    ELSE
+      dx := Trunc(hpos - lastx);
+      IF spacecount = 0 THEN lines[textcount].dx := dx END;
+      INC(spacecount);
+      IF lines[textcount].dx # dx THEN
+        Add(0X);
+        lines[textcount].width := Trunc(lastx - lines[textcount].start);
+        INC(textcount); lines[textcount].str := strptr;
+        Add(" ");
+        lines[textcount].dx := dx; lines[textcount].start := Trunc(lastx);
+        lines[textcount].width := 0; lines[textcount].spaces := 1;
+        charcount := 1
+      ELSE
+        Add(" "); INC(lines[textcount].spaces); INC(charcount)
+      END;
+      lastx := lastx + dx
+    END
+  | MaxEncoding + 2: EndText; StartText
   END
 END EndString;
 
 (* Moves to the text's line: endline *)
 PROCEDURE EndLine;
+  VAR k: INTEGER;
 BEGIN
   EndText;
-  IF encoding = 0 THEN
+  IF (encoding = 0) OR (encoding = 4) OR (encoding = MaxEncoding + 1) THEN
     Out.Int(tf, hpos); Out.Char(tf, " "); Out.Int(tf, vpos);
     Out.String(tf, " m"); Out.Ln(tf);
     savey := vpos
+  ELSIF encoding = 5 THEN
+    k := BinInt(hpos); k := BinInt(vpos); Out.Char(tf, "m"); Out.Ln(tf)
   END;
   lastx := hpos; stringstart := hpos; lastend := hpos;
   lasty := vpos
@@ -464,17 +705,172 @@ BEGIN
   END
 END DocumentFont;
 
-(* The font's PostScript name, from its .name file, the first time it is
-   used: documentfonts *)
+(* The font's PostScript name, from its .name file or its AFM file, the
+   first time it is used: documentfonts *)
 PROCEDURE DocumentFonts;
   VAR path, word, rd: S.String;
 BEGIN
+  IF F.mounts[font].afm # NIL THEN
+    DocumentFont(F.mounts[font].afm.font.fontname); RETURN
+  END;
   rd := RealDev();
   path := S.Concat3(fontdir^, "/dev", rd^);
   path := S.Concat3(path^, "/", F.mounts[font].name^);
   path := S.Concat(path^, ".name");
   IF F.FirstWord(path^, word) THEN DocumentFont(word) END
 END DocumentFonts;
+
+(* AFM fonts' encoding vectors *)
+
+(* Writes "/" and the PostScript name, or "(" name ") cvn" if it holds
+   a blank, to gf, and gives the bytes written: otf.c's fprintenc *)
+PROCEDURE PrintEnc(name-: ARRAY OF CHAR): INTEGER;
+  VAR i: LONGINT;
+BEGIN
+  i := 0;
+  WHILE (name[i] # 0X) & ~S.IsSpace(name[i]) DO INC(i) END;
+  IF name[i] # 0X THEN
+    Out.Char(gf, "("); Out.String(gf, name); Out.String(gf, ") cvn");
+    RETURN SHORT(S.Length(name)) + 6
+  END;
+  Out.Char(gf, "/"); Out.String(gf, name);
+  RETURN SHORT(S.Length(name)) + 1
+END PrintEnc;
+
+(* After a name of an encoding vector, a newline if the line has 60
+   bytes, else a blank: printencsep *)
+PROCEDURE PrintEncSep(VAR col: INTEGER);
+BEGIN
+  IF col >= 60 THEN Out.Ln(gf); col := 0 ELSE Out.Char(gf, " "); INC(col) END
+END PrintEncSep;
+
+(* "@" intname, and "@" n if n isn't 0 *)
+PROCEDURE PutAt(e: F.Afm; n: INTEGER);
+BEGIN
+  Out.Char(gf, "@"); Out.String(gf, e.intname^);
+  IF n # 0 THEN Out.Char(gf, "@"); Out.Int(gf, n) END
+END PutAt;
+
+(* "/" fontname "-tmp-@" intname, and "@" n if n isn't 0 *)
+PROCEDURE PutTmp(e: F.Afm; n: INTEGER);
+BEGIN
+  Out.Char(gf, "/"); Out.String(gf, e.font.fontname^); Out.String(gf, "-tmp-");
+  PutAt(e, n)
+END PutTmp;
+
+(* Ends encoding vector n of e, and defines its font, @intname@n, with
+   &intname@n to set it; a special font's characters are adjusted by
+   Sdefs or S1defs (in the prologue): endvec *)
+PROCEDURE EndVec(e: F.Afm; n: INTEGER);
+BEGIN
+  Out.String(gf, "] def"); Out.Ln(gf);
+  Out.Char(gf, "/"); Out.String(gf, e.font.fontname^); Out.String(gf, " findfont");
+  Out.Ln(gf);
+  Out.String(gf, "dup length dict begin"); Out.Ln(gf);
+  Out.String(gf, "  {1 index /FID ne {def} {pop pop} ifelse} forall"); Out.Ln(gf);
+  Out.String(gf, "  /Encoding Encoding-@"); Out.String(gf, e.intname^);
+  Out.Char(gf, "@"); Out.Int(gf, n); Out.String(gf, " def"); Out.Ln(gf);
+  Out.String(gf, "  currentdict"); Out.Ln(gf);
+  Out.String(gf, "end"); Out.Ln(gf);
+  IF ODD(e.font.spec DIV RoffAfm.S) OR ODD(e.font.spec DIV RoffAfm.S1) THEN
+    PutTmp(e, n); Out.String(gf, " exch definefont pop"); Out.Ln(gf);
+    IF ODD(e.font.spec DIV RoffAfm.S) THEN Out.String(gf, "_Sdefsadj"); Out.Ln(gf) END;
+    PutTmp(e, n); Out.String(gf, " /"); Out.String(gf, e.font.fontname^);
+    Out.Char(gf, "-"); PutAt(e, n);
+    IF ODD(e.font.spec DIV RoffAfm.S) THEN Out.String(gf, " Sdefs cf")
+    ELSE Out.String(gf, " S1defs cf")
+    END;
+    Out.Ln(gf);
+    PutTmp(e, n); Out.String(gf, " undefinefont"); Out.Ln(gf)
+  ELSE
+    Out.Char(gf, "/"); Out.String(gf, e.font.fontname^); Out.Char(gf, "-");
+    PutAt(e, n); Out.String(gf, " exch definefont pop"); Out.Ln(gf)
+  END;
+  Out.Char(gf, "/"); PutAt(e, n); Out.String(gf, " /");
+  Out.String(gf, e.font.fontname^); Out.Char(gf, "-"); PutAt(e, n);
+  Out.String(gf, " def"); Out.Ln(gf);
+  Out.Char(gf, "/"); Out.Char(gf, "&"); Out.String(gf, e.intname^);
+  IF n # 0 THEN Out.Char(gf, "@"); Out.Int(gf, n) END;
+  Out.String(gf, " {"); PutAt(e, n); Out.String(gf, " F} bind def"); Out.Ln(gf)
+END EndVec;
+
+(* Writes e's encoding vectors to the global data, and sets its encmap:
+   printencvector. The first vector holds the font's ASCII characters
+   at their codes, and its other characters, by their place in fitab,
+   in the codes from 1 to 31 and those with no ASCII character; each
+   vector after it holds the next 256. *)
+PROCEDURE PrintEncVector(e: F.Afm);
+  VAR a: RoffAfm.Font; i, j, n, col, s, limit: INTEGER; map: RoffDev.Ints;
+    name: S.String;
+
+  (* the name of a's character k, or NIL *)
+  PROCEDURE Name(k: INTEGER): S.String;
+  BEGIN
+    IF (k <= 0) OR (k >= a.nchars) OR (a.names = NIL) OR (k >= LEN(a.names^)) THEN
+      RETURN NIL
+    END;
+    RETURN a.names[k]
+  END Name;
+
+  (* Writes the next character after the ASCII ones, at code, or
+     .notdef if there is none left *)
+  PROCEDURE Next(code: INTEGER);
+    VAR name: S.String;
+  BEGIN
+    name := NIL;
+    WHILE (s < limit) & (name = NIL) DO
+      name := Name(RoffAfm.Fitab(a, s));
+      IF name = NIL THEN INC(s) END
+    END;
+    IF name # NIL THEN
+      map[s - 128 + 32] := code;
+      col := col + PrintEnc(name^); PrintEncSep(col);
+      INC(s)
+    ELSE
+      col := col + 8; Out.String(gf, "/.notdef"); PrintEncSep(col)
+    END
+  END Next;
+
+BEGIN
+  a := e.font;
+  limit := a.nchars + 128 - 32 + F.dev.nnames;
+  NEW(map, 256 + F.dev.nnames + a.nchars);
+  FOR i := 0 TO SHORT(LEN(map^)) - 1 DO map[i] := 0 END;
+  Out.String(gf, "/Encoding-@"); Out.String(gf, e.intname^); Out.String(gf, "@0 [");
+  Out.Ln(gf);
+  s := 128 - 32;
+  col := 8; Out.String(gf, "/.notdef"); PrintEncSep(col);
+  FOR j := 1 TO 31 DO Next(j) END;
+  col := col + 6; Out.String(gf, "/space"); PrintEncSep(col);
+  i := 1;
+  WHILE (i < limit) & (i < 256 - 32) DO
+    IF i < 128 - 32 THEN name := Name(RoffAfm.Fitab(a, i)) ELSE name := NIL END;
+    IF name # NIL THEN col := col + PrintEnc(name^); PrintEncSep(col)
+    ELSE Next(i + 32)
+    END;
+    INC(i)
+  END;
+  EndVec(e, 0);
+  n := 1;
+  WHILE s < limit DO
+    Out.String(gf, "/Encoding-@"); Out.String(gf, e.intname^); Out.Char(gf, "@");
+    Out.Int(gf, n); Out.String(gf, " ["); Out.Ln(gf);
+    col := 0;
+    FOR i := 0 TO 255 DO Next(i + n * 256) END;
+    EndVec(e, n); INC(n)
+  END;
+  e.encmap := map
+END PrintEncVector;
+
+(* Copies the file at path to the resources, on a page printed, and
+   gives whether it was copied: doglobal *)
+PROCEDURE DoGlobal(path-: ARRAY OF CHAR): BOOLEAN;
+  VAR ok: BOOLEAN;
+BEGIN
+  ok := FALSE;
+  IF tf = body THEN ok := Out.CopyFile(path, rf); Reset END;
+  RETURN ok
+END DoGlobal;
 
 (* Sets the font and size: t_sf. "f" sets both, "s" the size, "F" the
    font; "h" both, scaled. A forced flush sets both. *)
@@ -488,10 +884,7 @@ BEGIN
   IF (fnum > MaxInternal) OR (fnum < 0) THEN fnum := 0 END;
   IF (fnum > 0) & ~seenfonts[fnum] & (hostfontdir # NIL) THEN
     path := S.Concat3(hostfontdir^, "/", m.name^);
-    IF F.Readable(path^) & (tf = body) THEN  (* doglobal *)
-      IF Out.CopyFile(path^, rf) THEN END;
-      Reset
-    END
+    IF F.Readable(path^) & DoGlobal(path^) THEN END
   END;
   cmd := "f";
   IF ~forceflush THEN
@@ -504,19 +897,29 @@ BEGIN
     lastfont := font; lastsubfont := subfont; lastsize := size;
     lastfractsize := fractsize; lasthorscale := horscale;
     IF ~seenfonts[fnum] THEN DocumentFonts END;
-    (* the AFM font's encoding vector: chunk 3 *)
+    IF (m.afm # NIL) & (m.afm.encmap = NIL) THEN PrintEncVector(m.afm) END;
     seenfonts[fnum] := TRUE
   END;
   IF (cmd = "f") OR (cmd = "s") OR (cmd = "h") THEN
     IF size # FractSize THEN Out.Int(tf, pstab[size - 1]) ELSE G(tf, fractsize) END;
     Out.Char(tf, " ")
   END;
-  (* an AFM font's "&name" and "@name": chunk 3 *)
-  IF (cmd = "f") OR (cmd = "F") OR (cmd = "h") THEN
-    Out.String(tf, m.name^); Out.Char(tf, " ")
+  IF (m.afm # NIL) & (cmd = "F") THEN
+    (* "&name", which sets the font, for an AFM font's "@name F" *)
+    Out.Char(tf, "&"); Out.String(tf, m.afm.intname^);
+    IF subfont # 0 THEN Out.Char(tf, "@"); Out.Int(tf, subfont) END;
+    Out.Ln(tf);
+    cmd := 0X
+  ELSIF (cmd = "f") OR (cmd = "F") OR (cmd = "h") THEN
+    IF m.afm # NIL THEN
+      Out.Char(tf, "@"); Out.String(tf, m.afm.intname^);
+      IF subfont # 0 THEN Out.Char(tf, "@"); Out.Int(tf, subfont) END
+    ELSE Out.String(tf, m.name^)
+    END;
+    Out.Char(tf, " ")
   END;
   IF cmd = "h" THEN G(tf, horscale); Out.Char(tf, " ") END;
-  Out.Char(tf, cmd); Out.Ln(tf);
+  IF cmd # 0X THEN Out.Char(tf, cmd); Out.Ln(tf) END;
   IF (m.height # 0) OR (m.slant # 0) THEN
     Out.Int(tf, m.slant); Out.Char(tf, " ");
     IF m.height # 0 THEN G(tf, m.height)
@@ -639,37 +1042,96 @@ END Oprep;
 
 (* Adds ch to the string: addchar *)
 PROCEDURE AddChar(ch: CHAR);
+  VAR old: INTEGER;
 BEGIN
   subfont := 0;
   IF lastAdded # "\" THEN Oprep(TRUE) END;
   lastAdded := ch;
-  IF encoding = 0 THEN
-    Out.Char(tf, ch);
-    INC(charcount);
-    IF (charcount > 72) & (ch # "\") THEN
-      Out.Char(tf, "\"); Out.Ln(tf); charcount := 0
-    END
+  old := charcount;
+  CASE encoding OF
+  | 5: Add(ch)
+  | 2, 3:
+    Add(ch); INC(charcount);
+    IF (old >= 72) & (ch # "\") THEN Add("\"); Add(0AX); charcount := 0 END
+  ELSE
+    Out.Char(tf, ch); INC(charcount);
+    IF (old >= 72) & (ch # "\") THEN Out.Char(tf, "\"); Out.Ln(tf); charcount := 0 END
   END
 END AddChar;
 
-(* Adds code c, not printable ASCII, to the string as an octal escape:
-   addoctal *)
+(* Adds code c, not printable ASCII, to the string as an octal escape;
+   a code of an AFM font's past 127 by its place in the font's encoding
+   vectors, which also sets the vector (subfont): addoctal *)
 PROCEDURE AddOctal(c: INTEGER);
-  VAR d: ARRAY 12 OF CHAR; k: INTEGER;
+  VAR t: ARRAY 16 OF CHAR; n, i: INTEGER; e: F.Afm;
 BEGIN
   Oprep(FALSE);
-  subfont := 0;  (* an AFM font's encoding map: chunk 3 *)
+  e := F.mounts[font].afm;
+  IF (c >= 128) & (e # NIL) & (e.encmap # NIL) THEN
+    IF c - 128 < LEN(e.encmap^) THEN c := e.encmap[c - 128] ELSE c := 0 END;
+    subfont := c DIV 256; c := c MOD 256
+  ELSE subfont := 0
+  END;
   Oprep(TRUE);
-  IF encoding = 0 THEN
-    (* "\\%03o" *)
-    k := 0;
-    REPEAT d[k] := CHR(ORD("0") + c MOD 8); c := c DIV 8; INC(k) UNTIL c = 0;
-    WHILE k < 3 DO d[k] := "0"; INC(k) END;
-    Out.Char(tf, "\"); INC(charcount, k + 1);
-    WHILE k > 0 DO DEC(k); Out.Char(tf, d[k]) END;
+  n := Octal(c, t);
+  CASE encoding OF
+  | 5: Add(CHR(c MOD 256))
+  | 2, 3:
+    FOR i := 0 TO n - 1 DO Add(t[i]) END;
+    INC(charcount, n);
+    IF charcount >= 72 THEN Add("\"); Add(0AX); charcount := 0 END
+  ELSE
+    Out.String(tf, t); INC(charcount, n);
     IF charcount >= 72 THEN Out.Char(tf, "\"); Out.Ln(tf); charcount := 0 END
   END
 END AddOctal;
+
+(* Character lastc, given a code below 33 (code): from the PostScript
+   procedure for it in the device's charlib, the file named by the
+   character (by its code in 3 octal digits, if it is ASCII), copied to
+   the resources the first time; with code 2 or more, its .map file is
+   written after it. With no file, only the text is ended. charlib *)
+PROCEDURE Charlib(code: INTEGER);
+  VAR name, file, dir, path: S.String; d: RoffDev.Device; t: ARRAY 16 OF CHAR;
+    k: INTEGER; ok: BOOLEAN;
+BEGIN
+  subfont := 0;
+  Oprep(TRUE);
+  EndText;
+  d := F.dev;
+  IF lastc < 128 THEN
+    k := Octal(lastc, t); name := S.New(t); name := S.Sub(name^, 1, k - 1)
+  ELSIF lastc - 128 < d.nnames THEN name := d.names[lastc - 128]
+  ELSE RETURN  (* an AFM font's own character: decision 11 *)
+  END;
+  IF (downloaded = NIL) OR (LEN(downloaded^) < d.nnames + 128) THEN
+    NEW(downloaded, d.nnames + 128);
+    FOR k := 0 TO SHORT(LEN(downloaded^)) - 1 DO downloaded[k] := FALSE END
+  END;
+  (* "only one file exists which needs a name mapping" *)
+  IF S.Equal(name^, "LH") THEN file := S.New("LH_uc") ELSE file := name END;
+  dir := RealDev(); dir := S.Concat3(fontdir^, "/dev", dir^);
+  dir := S.Concat(dir^, "/charlib/");
+  IF ~downloaded[lastc] THEN
+    path := S.Concat(dir^, file^);
+    IF F.Readable(path^) & DoGlobal(path^) THEN
+      downloaded[lastc] := TRUE; TSf(FALSE)
+    END
+  END;
+  IF downloaded[lastc] THEN
+    XyMove(hpos, vpos);
+    Out.Int(tf, Trunc(lastw)); Out.String(tf, " build_"); Out.String(tf, name^);
+    Out.Ln(tf);
+    IF code # 1 THEN
+      path := S.Concat3(dir^, name^, ".map");
+      IF F.Readable(path^) & (tf = body) THEN ok := Out.CopyFile(path^, tf) END
+    END;
+    stringstart := Trunc(hpos + lastw);
+    Out.Int(tf, stringstart); Out.Char(tf, " "); Out.Int(tf, vpos);
+    Out.String(tf, " m"); Out.Ln(tf);
+    savey := vpos
+  END
+END Charlib;
 
 (* Code c of the font: oput *)
 PROCEDURE Oput(c: INTEGER);
@@ -680,26 +1142,29 @@ BEGIN
     END;
     AddChar(CHR(c))
   ELSIF c > 32 THEN AddOctal(c)
-  ELSE  (* charlib: chunk 3 *)
+  ELSE Charlib(c)
   END;
   lastx := lastx + lastw
 END Oput;
 
 (* The index of character c - 32 in font position k's tables, or 0 *)
 PROCEDURE Fit(k, c: INTEGER): INTEGER;
-  VAR f: RoffDev.Font;
+  VAR t: RoffDev.Ints;
 BEGIN
-  f := F.mounts[k].font;
-  IF (f = NIL) OR (f.fitab = NIL) OR (c >= LEN(f.fitab^)) THEN RETURN 0 END;
-  RETURN f.fitab[c]
+  t := F.mounts[k].fitab;
+  IF (t = NIL) OR (c >= LEN(t^)) THEN RETURN 0 END;
+  RETURN t[c]
 END Fit;
 
 (* Character c: in the font set, or else in the first special font that
    has it, from smnt on; with its width: put1. As the C does, a
-   character from a special font sets horscale back to 1. *)
+   character from a special font sets horscale back to 1. An AFM font's
+   character with no code is given its place in fitab, plus 32, which
+   AddOctal finds in its encoding vectors. *)
 PROCEDURE Put1(c: INTEGER);
-  VAR i, j, k, ofont, code, n: INTEGER; f: RoffDev.Font; x: REAL;
+  VAR i, j, k, ofont, code, n: INTEGER; m: F.Mount; x: REAL;
 BEGIN
+  lastc := c;  (* Charlib needs the character, not its code *)
   DEC(c, 32);
   IF c <= 0 THEN RETURN END;
   k := font; ofont := font;
@@ -717,31 +1182,42 @@ BEGIN
   END;
   lastw := 0;
   IF i # 0 THEN
-    f := F.mounts[k].font;
-    IF (i < LEN(f.code^)) & (f.code[i] # 0) THEN
-      code := f.code[i];
+    m := F.mounts[k];
+    IF (i < LEN(m.code^)) & (m.code[i] # 0) THEN
+      code := m.code[i];
       x := horscale * widthfac;
       IF size # FractSize THEN
-        n := (f.width[i] * pstab[size - 1] + unitwidth DIV 2) DIV unitwidth
+        n := (m.width[i] * pstab[size - 1] + unitwidth DIV 2) DIV unitwidth
       ELSE
-        lastw := f.width[i] * fractsize; lastw := lastw + unitwidth DIV 2;
+        lastw := m.width[i] * fractsize; lastw := lastw + unitwidth DIV 2;
         lastw := lastw / unitwidth; n := Trunc(lastw)
       END;
       lastw := x * n;
       IF widthfac = 1 THEN lastw := Trunc(lastw) END;
       IF (track # 0) & (encoding # MaxEncoding + 2) THEN lastw := lastw + track END;
-      (* an AFM font's character with no code: chunk 3 *)
+      IF (code = RoffAfm.NoCode) & (m.afm # NIL) THEN code := c + 32 END;
       Oput(code)
     END
   END;
   IF font # ofont THEN SetFont(ofont) END
 END Put1;
 
-(* The character named s: put1s. The last found is tried first. *)
+(* The character named s: put1s. "PS" and a PostScript name is the
+   name's character in an AFM font. The last found is tried first. *)
 PROCEDURE Put1s(s-: ARRAY OF CHAR);
-  VAR d: RoffDev.Device;
+  VAR d: RoffDev.Device; e: F.Afm; np: RoffAfm.Name; m: INTEGER; ps: S.String;
 BEGIN
-  (* a "PS" name in an AFM font: chunk 3 *)
+  IF (s[0] = "P") & (s[1] = "S") & (s[2] # 0X) THEN
+    e := F.mounts[font].afm;
+    IF e # NIL THEN
+      ps := S.Sub(s, 2, S.Length(s) - 2); np := RoffAfm.Find(e.font, ps^);
+      IF np # NIL THEN
+        m := np.fival[0];
+        IF m = RoffAfm.NoCode THEN m := np.fival[1] END;
+        IF m # RoffAfm.NoCode THEN Put1(m + 32); RETURN END
+      END
+    END
+  END;
   d := F.dev;
   IF d = NIL THEN RETURN END;  (* before x init: decision 11 *)
   IF (put1sIndex >= d.nnames) OR ~S.Equal(s, d.names[put1sIndex]^) THEN
@@ -1222,7 +1698,8 @@ BEGIN
   lastx := -1; lastw := 0; lastfractsize := -1; lasthorscale := 1;
   textcount := 0; charcount := 0; stringstart := 0;
   laststrstart := MIN(INTEGER); lastend := 0; wordspace := 0;
-  lastAdded := 0X; put1sIndex := 0;
+  lastAdded := 0X; put1sIndex := 0; lastc := 0; downloaded := NIL;
+  NEW(strings, 2000); strptr := 0; spacecount := 0;
   track := 0; lasttrack := 0; tracked := 0;
   FOR i := 0 TO MaxInternal DO seenfonts[i] := FALSE END;
   df := Out.New(); docfonts := 0; docpos := 0; nfcount := 0; docnames := NIL;

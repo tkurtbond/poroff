@@ -1,0 +1,2479 @@
+%!PS-Adobe-3.0
+%%Creator: @CREATOR@
+%%CreationDate: @DATE@
+%%DocumentFonts: Big-Roman
+%%Pages: 1
+%%DocumentNeededResources: font Big-Roman
+%%EndComments
+%%BeginProlog
+%%BeginResource: procset dpost 4.19 0
+%
+% Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
+% Use is subject to license terms.
+%
+% CDDL HEADER START
+%
+% The contents of this file are subject to the terms of the
+% Common Development and Distribution License, Version 1.0 only
+% (the "License").  You may not use this file except in compliance
+% with the License.
+%
+% You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+% or http://www.opensolaris.org/os/licensing.
+% See the License for the specific language governing permissions
+% and limitations under the License.
+%
+% When distributing Covered Code, include this CDDL HEADER in each
+% file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+% If applicable, add the following below this CDDL HEADER, with the
+% fields enclosed by brackets "[]" replaced with your own identifying
+% information: Portions Copyright [yyyy] [name of copyright owner]
+%
+% CDDL HEADER END
+%
+% from OpenSolaris "dpost.ps	1.7	05/06/08 SMI"
+%
+% Portions Copyright 2005 Gunnar Ritter, Freiburg i. Br, Germany
+%
+% Sccsid @(#)dpost.ps	4.19 (gritter) 2/7/10
+%
+
+/#copies 1 store
+/aspectratio 1 def
+/formsperpage 1 def
+/landscape false def
+/linewidth .3 def
+/magnification 1 def
+/margin 0 def
+/orientation 0 def
+/resolution 720 def
+/xoffset 0 def
+/yoffset 0 def
+
+/roundpage true def
+/useclippath true def
+/pagebbox [0 0 612 792] def
+
+/R  /Times-Roman def
+/I  /Times-Italic def
+/B  /Times-Bold def
+/BI /Times-BoldItalic def
+/H  /Helvetica def
+/HI /Helvetica-Oblique def
+/HB /Helvetica-Bold def
+/HX /Helvetica-BoldOblique def
+/CW /Courier def
+/CO /Courier def
+/CI /Courier-Oblique def
+/CB /Courier-Bold def
+/CX /Courier-BoldOblique def
+/PA /Palatino-Roman def
+/PI /Palatino-Italic def
+/PB /Palatino-Bold def
+/PX /Palatino-BoldItalic def
+/Hr /Helvetica-Narrow def
+/Hi /Helvetica-Narrow-Oblique def
+/Hb /Helvetica-Narrow-Bold def
+/Hx /Helvetica-Narrow-BoldOblique def
+/KR /Bookman-Light def
+/KI /Bookman-LightItalic def
+/KB /Bookman-Demi def
+/KX /Bookman-DemiItalic def
+/AR /AvantGarde-Book def
+/AI /AvantGarde-BookOblique def
+/AB /AvantGarde-Demi def
+/AX /AvantGarde-DemiOblique def
+/NR /NewCenturySchlbk-Roman def
+/NI /NewCenturySchlbk-Italic def
+/NB /NewCenturySchlbk-Bold def
+/NX /NewCenturySchlbk-BoldItalic def
+/ZD /ZapfDingbats def
+/ZI /ZapfChancery-MediumItalic def
+/VR /Varitimes#Roman def
+/VI /Varitimes#Italic def
+/VB /Varitimes#Bold def
+/VX /Varitimes#BoldItalic def
+/S  /S def
+/S1 /S1 def
+/GR /Symbol def
+
+/inch {72 mul} bind def
+/min {2 copy gt {exch} if pop} bind def
+
+/track 0 def
+/horscale 1.0 def
+
+/setup {
+	counttomark 2 idiv {def} repeat pop
+
+	landscape {/orientation 90 orientation add def} if
+	/scaling 72 resolution div def
+	linewidth setlinewidth
+	1 setlinecap
+
+	pagedimensions
+	xcenter ycenter translate
+	orientation neg rotate
+	width 2 div neg height 2 div translate
+	xoffset inch yoffset inch translate
+	margin 2 div dup neg translate
+	magnification dup aspectratio mul scale
+	scaling scaling scale
+
+	/Symbol /S Sdefs cf
+	/Times-Roman /S1 S1defs cf
+	0 0 moveto
+} def
+
+/pagedimensions {
+	useclippath userdict /gotpagebbox known not and {
+		/pagebbox [clippath pathbbox newpath] def
+		roundpage currentdict /roundpagebbox known and {roundpagebbox} if
+	} if
+	pagebbox aload pop
+	4 -1 roll exch 4 1 roll 4 copy
+	landscape {4 2 roll} if
+	sub /width exch def
+	sub /height exch def
+	add 2 div /xcenter exch def
+	add 2 div /ycenter exch def
+	userdict /gotpagebbox true put
+} def
+
+/pagesetup {
+	/page exch def
+	currentdict /pagedict known currentdict page known and {
+		page load pagedict exch get cvx exec
+	} if
+	/Dsetup where {pop Dsetup} if
+	_custompagesetup
+} def
+
+/decodingdefs [
+	{counttomark 2 idiv {y moveto track 0 3 -1 roll ashow} repeat}
+	{neg /y exch def counttomark 2 idiv {y moveto track 0 3 -1 roll ashow} repeat}
+	{neg dup /y exch def moveto {2 index dup length track mul exch stringwidth pop add sub exch div 0 32 track 0 6 -1 roll awidthshow} repeat}
+	{neg dup /y exch def moveto {spacewidth sub track sub 0.0 32 track 0 6 -1 roll awidthshow} repeat}
+	{/x exch def counttomark 2 idiv 1 add {x y moveto counttomark 1 gt {x exch sub /x exch def} if track 0 3 -1 roll ashow} repeat}
+	{/x exch def counttomark 2 idiv 1 add {x y moveto counttomark 1 gt {x exch sub /x exch def} if track 0 3 -1 roll ashow} repeat}
+	{counttomark 2 idiv {y moveto track 0 3 -1 roll ashow} repeat}
+	{neg setfunnytext}
+] def
+
+/setdecoding {/t decodingdefs 3 -1 roll get def} bind def
+
+/T {/track exch def} bind def
+
+/w {neg dup /y exch def moveto track 0 3 -1 roll ashow} bind def
+/v {y moveto track 0 3 -1 roll ashow} bind def
+/u {y neg t} bind def
+/m {neg dup /y exch def moveto} bind def
+/done {/lastpage where {pop lastpage} if} def
+
+/f {
+	dup /font exch def exch
+	dup /ptsize exch def scaling div dup /size exch def
+	horscale 1.0 ne {horscale mul [exch 0 0 size 0 0]} if SF
+	linewidth ptsize mul scaling 10 mul div setlinewidth
+	/spacewidth ( ) stringwidth pop def
+	/horscale 1.0 def
+} bind def
+/F {ptsize exch f} bind def
+/s {font f} bind def
+/h {/horscale exch def f} bind def
+
+/changefont {
+	/fontheight exch def
+	/fontslant exch def
+	currentfont [
+		1 0
+		fontheight ptsize div fontslant sin mul fontslant cos div
+		fontheight ptsize div
+		0 0
+	] makefont setfont
+} bind def
+
+/sf {f} bind def
+
+/cf {
+	dup length 2 idiv
+	/entries exch def
+	/chtab exch def
+	/newfont exch def
+
+	findfont dup length 1 add dict
+	/newdict exch def
+	{1 index /FID ne {newdict 3 1 roll put} {pop pop} ifelse} forall
+
+	newdict /Metrics entries dict put
+	newdict /Metrics get
+	begin
+		chtab aload pop
+		1 1 entries {pop def} for
+		newfont newdict definefont pop
+	end
+} bind def
+
+%
+% A few arrays used to adjust reference points and character widths in some
+% of the printer resident fonts. If square roots are too high try changing
+% the lines describing /radical and /radicalex to,
+%
+%	/radical	[0 -75 550 0]
+%	/radicalex	[-50 -75 500 0]
+%
+
+/Sdefs [
+	/underscore		[0 0 500 0]
+	/radical		[0 0 550 0]
+	% NeWSprint's \(br is too low, compensate
+	statusdict /product get (NeWS Server) eq {
+		/radicalex		[-50 100 500 0]
+		/parenleftex		[-20 100 0 0]
+
+	} {
+		/radicalex		[-50 0 500.001 0]
+	} ifelse
+	/integral		[100 -50 500 0]
+	/infinity		[10 -75 730 0]
+] def
+
+%
+% This adjusts the y left bearing of the underscore character in the
+% Symbol font to the position expected by troff, depending on the
+% font variant actually in use with the current document.
+%
+/_Sdefsadj {
+	gsave
+	/Symbol findfont 1000 scalefont setfont
+	0 0 moveto
+	(\137) false charpath flattenpath pathbbox pop pop exch pop
+	grestore
+	252 add neg
+	Sdefs 1 [0 5 -1 roll 500 0] put
+} def
+
+/S1defs [
+	/underscore		[0 80 500.001 0]
+	/endash			[7 90 650 0]
+] def
+
+% from Adobe's PostScript Language Reference Manual, 2nd ed. 1990, pp. 588-589
+/*SF {					% Complete selectfont emulation
+	exch findfont exch
+	dup type /arraytype eq {makefont}{scalefont} ifelse setfont
+} bind def
+/languagelevel where			% Determine language level
+	{pop languagelevel} {1} ifelse	% of implementation
+	2 lt {				% ifelse
+		/SF /*SF load def	% Level 1 interpreter present, so
+	} {				% else
+		/SF /selectfont load def% Level 2 interpreter present, so
+	}
+ifelse
+
+% from Adobe's pdfmark Reference Manual for Acrobat 7.0, 11/30/04, p. 10
+/pdfmark where				% Is pdfmark already available?
+	{pop}				% Yes: do nothing (use that definition)
+	{				% No: define pdfmark as follows:
+	/globaldict where		% globaldict is preferred because
+		{pop globaldict}	% globaldict is always visible; else,
+		{userdict}		% use userdict otherwise.
+	ifelse
+	/pdfmark /cleartomark load put
+	}				% Define pdfmark to remove all objects
+ifelse					% up to and including the mark object.
+%%EndResource
+%%EndProlog
+%%BeginSetup
+[ /CreationDate (D:@DATE@)
+  /Creator (@CREATOR@)
+/DOCINFO pdfmark
+/_custompagesetup {
+} def
+/_marks {
+} def
+/Encoding-@12@0 [
+/.notdef /hyphen /fi /emdash /endash /backslash /quotedbl /bar
+/quoteleft /quoteright /lowone /lowtwenty /space /uniE000 /uniE001
+/uniE002 /uniE003 /uniE004 /uniE005 /uniE006 /uniE007 /uniE008
+/uniE009 /uniE00A /uniE00B /uniE00C /uniE00D /uniE00E /uniE00F
+/uniE010 /uniE011 /uniE012 /space /exclam /quotedbl /numbersign
+/dollar /percent /ampersand /quoteright /parenleft /parenright
+/asterisk /plus /comma /hyphen /period /slash /zero /one /two
+/three /four /five /six /seven /eight /nine /colon /semicolon
+/less /equal /greater /question /at /A /B /C /D /E /F /G /H /I
+/J /K /L /M /N /O /P /Q /R /S /T /U /V /W /X /Y /Z /bracketleft
+/backslash /bracketright /asciicircum /underscore /quoteleft
+/a /b /c /d /e /f /g /h /i /j /k /l /m /n /o /p /q /r /s /t /u
+/v /w /x /y /z /braceleft /bar /braceright /asciitilde /uniE013
+/uniE014 /uniE015 /uniE016 /uniE017 /uniE018 /uniE019 /uniE01A
+/uniE01B /uniE01C /uniE01D /uniE01E /uniE01F /uniE020 /uniE021
+/uniE022 /uniE023 /uniE024 /uniE025 /uniE026 /uniE027 /uniE028
+/uniE029 /uniE02A /uniE02B /uniE02C /uniE02D /uniE02E /uniE02F
+/uniE030 /uniE031 /uniE032 /uniE033 /uniE034 /uniE035 /uniE036
+/uniE037 /uniE038 /uniE039 /uniE03A /uniE03B /uniE03C /uniE03D
+/uniE03E /uniE03F /uniE040 /uniE041 /uniE042 /uniE043 /uniE044
+/uniE045 /uniE046 /uniE047 /uniE048 /uniE049 /uniE04A /uniE04B
+/uniE04C /uniE04D /uniE04E /uniE04F /uniE050 /uniE051 /uniE052
+/uniE053 /uniE054 /uniE055 /uniE056 /uniE057 /uniE058 /uniE059
+/uniE05A /uniE05B /uniE05C /uniE05D /uniE05E /uniE05F /uniE060
+/uniE061 /uniE062 /uniE063 /uniE064 /uniE065 /uniE066 /uniE067
+/uniE068 /uniE069 /uniE06A /uniE06B /uniE06C /uniE06D /uniE06E
+/uniE06F /uniE070 /uniE071 /uniE072 /uniE073 /uniE074 /uniE075
+/uniE076 /uniE077 /uniE078 /uniE079 /uniE07A /uniE07B /uniE07C
+/uniE07D /uniE07E /uniE07F /uniE080 /uniE081 /uniE082 /uniE083
+/uniE084 /uniE085 /uniE086 /uniE087 /uniE088 /uniE089 /uniE08A
+/uniE08B /uniE08C /uniE08D /uniE08E /uniE08F /uniE090 /uniE091
+/uniE092 /uniE093 ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@12@0 def
+  currentdict
+end
+/Big-Roman-@12 exch definefont pop
+/@12 /Big-Roman-@12 def
+/&12 {@12 F} bind def
+/Encoding-@12@1 [
+/uniE094 /uniE095 /uniE096 /uniE097 /uniE098 /uniE099 /uniE09A
+/uniE09B /uniE09C /uniE09D /uniE09E /uniE09F /uniE0A0 /uniE0A1
+/uniE0A2 /uniE0A3 /uniE0A4 /uniE0A5 /uniE0A6 /uniE0A7 /uniE0A8
+/uniE0A9 /uniE0AA /uniE0AB /uniE0AC /uniE0AD /uniE0AE /uniE0AF
+/uniE0B0 /uniE0B1 /uniE0B2 /uniE0B3 /uniE0B4 /uniE0B5 /uniE0B6
+/uniE0B7 /uniE0B8 /uniE0B9 /uniE0BA /uniE0BB /uniE0BC /uniE0BD
+/uniE0BE /uniE0BF /uniE0C0 /uniE0C1 /uniE0C2 /uniE0C3 /uniE0C4
+/uniE0C5 /uniE0C6 /uniE0C7 /uniE0C8 /uniE0C9 /uniE0CA /uniE0CB
+/uniE0CC /uniE0CD /uniE0CE /uniE0CF /uniE0D0 /uniE0D1 /uniE0D2
+/uniE0D3 /uniE0D4 /uniE0D5 /uniE0D6 /uniE0D7 /uniE0D8 /uniE0D9
+/uniE0DA /uniE0DB /uniE0DC /uniE0DD /uniE0DE /uniE0DF /uniE0E0
+/uniE0E1 /uniE0E2 /uniE0E3 /uniE0E4 /uniE0E5 /uniE0E6 /uniE0E7
+/uniE0E8 /uniE0E9 /uniE0EA /uniE0EB /uniE0EC /uniE0ED /uniE0EE
+/uniE0EF /uniE0F0 /uniE0F1 /uniE0F2 /uniE0F3 /uniE0F4 /uniE0F5
+/uniE0F6 /uniE0F7 /uniE0F8 /uniE0F9 /uniE0FA /uniE0FB /uniE0FC
+/uniE0FD /uniE0FE /uniE0FF /uniE100 /uniE101 /uniE102 /uniE103
+/uniE104 /uniE105 /uniE106 /uniE107 /uniE108 /uniE109 /uniE10A
+/uniE10B /uniE10C /uniE10D /uniE10E /uniE10F /uniE110 /uniE111
+/uniE112 /uniE113 /uniE114 /uniE115 /uniE116 /uniE117 /uniE118
+/uniE119 /uniE11A /uniE11B /uniE11C /uniE11D /uniE11E /uniE11F
+/uniE120 /uniE121 /uniE122 /uniE123 /uniE124 /uniE125 /uniE126
+/uniE127 /uniE128 /uniE129 /uniE12A /uniE12B /uniE12C /uniE12D
+/uniE12E /uniE12F /uniE130 /uniE131 /uniE132 /uniE133 /uniE134
+/uniE135 /uniE136 /uniE137 /uniE138 /uniE139 /uniE13A /uniE13B
+/uniE13C /uniE13D /uniE13E /uniE13F /uniE140 /uniE141 /uniE142
+/uniE143 /uniE144 /uniE145 /uniE146 /uniE147 /uniE148 /uniE149
+/uniE14A /uniE14B /uniE14C /uniE14D /uniE14E /uniE14F /uniE150
+/uniE151 /uniE152 /uniE153 /uniE154 /uniE155 /uniE156 /uniE157
+/uniE158 /uniE159 /uniE15A /uniE15B /uniE15C /uniE15D /uniE15E
+/uniE15F /uniE160 /uniE161 /uniE162 /uniE163 /uniE164 /uniE165
+/uniE166 /uniE167 /uniE168 /uniE169 /uniE16A /uniE16B /uniE16C
+/uniE16D /uniE16E /uniE16F /uniE170 /uniE171 /uniE172 /uniE173
+/uniE174 /uniE175 /uniE176 /uniE177 /uniE178 /uniE179 /uniE17A
+/uniE17B /uniE17C /uniE17D /uniE17E /uniE17F /uniE180 /uniE181
+/uniE182 /uniE183 /uniE184 /uniE185 /uniE186 /uniE187 /uniE188
+/uniE189 /uniE18A /uniE18B /uniE18C /uniE18D /uniE18E /uniE18F
+/uniE190 /uniE191 /uniE192 /uniE193 ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@12@1 def
+  currentdict
+end
+/Big-Roman-@12@1 exch definefont pop
+/@12@1 /Big-Roman-@12@1 def
+/&12@1 {@12@1 F} bind def
+/Encoding-@12@2 [
+/uniE194 /uniE195 /uniE196 /uniE197 /uniE198 /uniE199 /uniE19A
+/uniE19B /uniE19C /uniE19D /uniE19E /uniE19F /uniE1A0 /uniE1A1
+/uniE1A2 /uniE1A3 /uniE1A4 /uniE1A5 /uniE1A6 /uniE1A7 /uniE1A8
+/uniE1A9 /uniE1AA /uniE1AB /uniE1AC /uniE1AD /uniE1AE /uniE1AF
+/uniE1B0 /uniE1B1 /uniE1B2 /uniE1B3 /uniE1B4 /uniE1B5 /uniE1B6
+/uniE1B7 /uniE1B8 /uniE1B9 /uniE1BA /uniE1BB /uniE1BC /uniE1BD
+/uniE1BE /uniE1BF /uniE1C0 /uniE1C1 /uniE1C2 /uniE1C3 /uniE1C4
+/uniE1C5 /uniE1C6 /uniE1C7 /uniE1C8 /uniE1C9 /uniE1CA /uniE1CB
+/uniE1CC /uniE1CD /uniE1CE /uniE1CF /uniE1D0 /uniE1D1 /uniE1D2
+/uniE1D3 /uniE1D4 /uniE1D5 /uniE1D6 /uniE1D7 /uniE1D8 /uniE1D9
+/uniE1DA /uniE1DB /uniE1DC /uniE1DD /uniE1DE /uniE1DF /uniE1E0
+/uniE1E1 /uniE1E2 /uniE1E3 /uniE1E4 /uniE1E5 /uniE1E6 /uniE1E7
+/uniE1E8 /uniE1E9 /uniE1EA /uniE1EB /uniE1EC /uniE1ED /uniE1EE
+/uniE1EF /uniE1F0 /uniE1F1 /uniE1F2 /uniE1F3 /uniE1F4 /uniE1F5
+/uniE1F6 /uniE1F7 /uniE1F8 /uniE1F9 /uniE1FA /uniE1FB /uniE1FC
+/uniE1FD /uniE1FE /uniE1FF /uniE200 /uniE201 /uniE202 /uniE203
+/uniE204 /uniE205 /uniE206 /uniE207 /uniE208 /uniE209 /uniE20A
+/uniE20B /uniE20C /uniE20D /uniE20E /uniE20F /uniE210 /uniE211
+/uniE212 /uniE213 /uniE214 /uniE215 /uniE216 /uniE217 /uniE218
+/uniE219 /uniE21A /uniE21B /uniE21C /uniE21D /uniE21E /uniE21F
+/uniE220 /uniE221 /uniE222 /uniE223 /uniE224 /uniE225 /uniE226
+/uniE227 /uniE228 /uniE229 /uniE22A /uniE22B /uniE22C /uniE22D
+/uniE22E /uniE22F /uniE230 /uniE231 /uniE232 /uniE233 /uniE234
+/uniE235 /uniE236 /uniE237 /uniE238 /uniE239 /uniE23A /uniE23B
+/uniE23C /uniE23D /uniE23E /uniE23F /uniE240 /uniE241 /uniE242
+/uniE243 /uniE244 /uniE245 /uniE246 /uniE247 /uniE248 /uniE249
+/uniE24A /uniE24B /uniE24C /uniE24D /uniE24E /uniE24F /uniE250
+/uniE251 /uniE252 /uniE253 /uniE254 /uniE255 /uniE256 /uniE257
+/uniE258 /uniE259 /uniE25A /uniE25B /uniE25C /uniE25D /uniE25E
+/uniE25F /uniE260 /uniE261 /uniE262 /uniE263 /uniE264 /uniE265
+/uniE266 /uniE267 /uniE268 /uniE269 /uniE26A /uniE26B /uniE26C
+/uniE26D /uniE26E /uniE26F /uniE270 /uniE271 /uniE272 /uniE273
+/uniE274 /uniE275 /uniE276 /uniE277 /uniE278 /uniE279 /uniE27A
+/uniE27B /uniE27C /uniE27D /uniE27E /uniE27F /uniE280 /uniE281
+/uniE282 /uniE283 /uniE284 /uniE285 /uniE286 /uniE287 /uniE288
+/uniE289 /uniE28A /uniE28B /uniE28C /uniE28D /uniE28E /uniE28F
+/uniE290 /uniE291 /uniE292 /uniE293 ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@12@2 def
+  currentdict
+end
+/Big-Roman-@12@2 exch definefont pop
+/@12@2 /Big-Roman-@12@2 def
+/&12@2 {@12@2 F} bind def
+/Encoding-@12@3 [
+/uniE294 /uniE295 /uniE296 /uniE297 /uniE298 /uniE299 /uniE29A
+/uniE29B /uniE29C /uniE29D /uniE29E /uniE29F /uniE2A0 /uniE2A1
+/uniE2A2 /uniE2A3 /uniE2A4 /uniE2A5 /uniE2A6 /uniE2A7 /uniE2A8
+/uniE2A9 /uniE2AA /uniE2AB /uniE2AC /uniE2AD /uniE2AE /uniE2AF
+/uniE2B0 /uniE2B1 /uniE2B2 /uniE2B3 /uniE2B4 /uniE2B5 /uniE2B6
+/uniE2B7 /uniE2B8 /uniE2B9 /uniE2BA /uniE2BB /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@12@3 def
+  currentdict
+end
+/Big-Roman-@12@3 exch definefont pop
+/@12@3 /Big-Roman-@12@3 def
+/&12@3 {@12@3 F} bind def
+/Encoding-@13@0 [
+/.notdef /hyphen /fi /emdash /endash /underscore /backslash /quotedbl
+/bar /quoteleft /quoteright /lowone /lowtwenty /space /uniE000
+/uniE001 /uniE002 /uniE003 /uniE004 /uniE005 /uniE006 /uniE007
+/uniE008 /uniE009 /uniE00A /uniE00B /uniE00C /uniE00D /uniE00E
+/uniE00F /uniE010 /uniE011 /space /exclam /quotedbl /numbersign
+/dollar /percent /ampersand /quoteright /parenleft /parenright
+/asterisk /plus /comma /hyphen /period /slash /zero /one /two
+/three /four /five /six /seven /eight /nine /colon /semicolon
+/less /equal /greater /question /at /A /B /C /D /E /F /G /H /I
+/J /K /L /M /N /O /P /Q /R /S /T /U /V /W /X /Y /Z /bracketleft
+/backslash /bracketright /asciicircum /underscore /quoteleft
+/a /b /c /d /e /f /g /h /i /j /k /l /m /n /o /p /q /r /s /t /u
+/v /w /x /y /z /braceleft /bar /braceright /asciitilde /uniE012
+/uniE013 /uniE014 /uniE015 /uniE016 /uniE017 /uniE018 /uniE019
+/uniE01A /uniE01B /uniE01C /uniE01D /uniE01E /uniE01F /uniE020
+/uniE021 /uniE022 /uniE023 /uniE024 /uniE025 /uniE026 /uniE027
+/uniE028 /uniE029 /uniE02A /uniE02B /uniE02C /uniE02D /uniE02E
+/uniE02F /uniE030 /uniE031 /uniE032 /uniE033 /uniE034 /uniE035
+/uniE036 /uniE037 /uniE038 /uniE039 /uniE03A /uniE03B /uniE03C
+/uniE03D /uniE03E /uniE03F /uniE040 /uniE041 /uniE042 /uniE043
+/uniE044 /uniE045 /uniE046 /uniE047 /uniE048 /uniE049 /uniE04A
+/uniE04B /uniE04C /uniE04D /uniE04E /uniE04F /uniE050 /uniE051
+/uniE052 /uniE053 /uniE054 /uniE055 /uniE056 /uniE057 /uniE058
+/uniE059 /uniE05A /uniE05B /uniE05C /uniE05D /uniE05E /uniE05F
+/uniE060 /uniE061 /uniE062 /uniE063 /uniE064 /uniE065 /uniE066
+/uniE067 /uniE068 /uniE069 /uniE06A /uniE06B /uniE06C /uniE06D
+/uniE06E /uniE06F /uniE070 /uniE071 /uniE072 /uniE073 /uniE074
+/uniE075 /uniE076 /uniE077 /uniE078 /uniE079 /uniE07A /uniE07B
+/uniE07C /uniE07D /uniE07E /uniE07F /uniE080 /uniE081 /uniE082
+/uniE083 /uniE084 /uniE085 /uniE086 /uniE087 /uniE088 /uniE089
+/uniE08A /uniE08B /uniE08C /uniE08D /uniE08E /uniE08F /uniE090
+/uniE091 /uniE092 ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@13@0 def
+  currentdict
+end
+/Big-Roman-tmp-@13 exch definefont pop
+/Big-Roman-tmp-@13 /Big-Roman-@13 S1defs cf
+/Big-Roman-tmp-@13 undefinefont
+/@13 /Big-Roman-@13 def
+/&13 {@13 F} bind def
+/Encoding-@13@1 [
+/uniE093 /uniE094 /uniE095 /uniE096 /uniE097 /uniE098 /uniE099
+/uniE09A /uniE09B /uniE09C /uniE09D /uniE09E /uniE09F /uniE0A0
+/uniE0A1 /uniE0A2 /uniE0A3 /uniE0A4 /uniE0A5 /uniE0A6 /uniE0A7
+/uniE0A8 /uniE0A9 /uniE0AA /uniE0AB /uniE0AC /uniE0AD /uniE0AE
+/uniE0AF /uniE0B0 /uniE0B1 /uniE0B2 /uniE0B3 /uniE0B4 /uniE0B5
+/uniE0B6 /uniE0B7 /uniE0B8 /uniE0B9 /uniE0BA /uniE0BB /uniE0BC
+/uniE0BD /uniE0BE /uniE0BF /uniE0C0 /uniE0C1 /uniE0C2 /uniE0C3
+/uniE0C4 /uniE0C5 /uniE0C6 /uniE0C7 /uniE0C8 /uniE0C9 /uniE0CA
+/uniE0CB /uniE0CC /uniE0CD /uniE0CE /uniE0CF /uniE0D0 /uniE0D1
+/uniE0D2 /uniE0D3 /uniE0D4 /uniE0D5 /uniE0D6 /uniE0D7 /uniE0D8
+/uniE0D9 /uniE0DA /uniE0DB /uniE0DC /uniE0DD /uniE0DE /uniE0DF
+/uniE0E0 /uniE0E1 /uniE0E2 /uniE0E3 /uniE0E4 /uniE0E5 /uniE0E6
+/uniE0E7 /uniE0E8 /uniE0E9 /uniE0EA /uniE0EB /uniE0EC /uniE0ED
+/uniE0EE /uniE0EF /uniE0F0 /uniE0F1 /uniE0F2 /uniE0F3 /uniE0F4
+/uniE0F5 /uniE0F6 /uniE0F7 /uniE0F8 /uniE0F9 /uniE0FA /uniE0FB
+/uniE0FC /uniE0FD /uniE0FE /uniE0FF /uniE100 /uniE101 /uniE102
+/uniE103 /uniE104 /uniE105 /uniE106 /uniE107 /uniE108 /uniE109
+/uniE10A /uniE10B /uniE10C /uniE10D /uniE10E /uniE10F /uniE110
+/uniE111 /uniE112 /uniE113 /uniE114 /uniE115 /uniE116 /uniE117
+/uniE118 /uniE119 /uniE11A /uniE11B /uniE11C /uniE11D /uniE11E
+/uniE11F /uniE120 /uniE121 /uniE122 /uniE123 /uniE124 /uniE125
+/uniE126 /uniE127 /uniE128 /uniE129 /uniE12A /uniE12B /uniE12C
+/uniE12D /uniE12E /uniE12F /uniE130 /uniE131 /uniE132 /uniE133
+/uniE134 /uniE135 /uniE136 /uniE137 /uniE138 /uniE139 /uniE13A
+/uniE13B /uniE13C /uniE13D /uniE13E /uniE13F /uniE140 /uniE141
+/uniE142 /uniE143 /uniE144 /uniE145 /uniE146 /uniE147 /uniE148
+/uniE149 /uniE14A /uniE14B /uniE14C /uniE14D /uniE14E /uniE14F
+/uniE150 /uniE151 /uniE152 /uniE153 /uniE154 /uniE155 /uniE156
+/uniE157 /uniE158 /uniE159 /uniE15A /uniE15B /uniE15C /uniE15D
+/uniE15E /uniE15F /uniE160 /uniE161 /uniE162 /uniE163 /uniE164
+/uniE165 /uniE166 /uniE167 /uniE168 /uniE169 /uniE16A /uniE16B
+/uniE16C /uniE16D /uniE16E /uniE16F /uniE170 /uniE171 /uniE172
+/uniE173 /uniE174 /uniE175 /uniE176 /uniE177 /uniE178 /uniE179
+/uniE17A /uniE17B /uniE17C /uniE17D /uniE17E /uniE17F /uniE180
+/uniE181 /uniE182 /uniE183 /uniE184 /uniE185 /uniE186 /uniE187
+/uniE188 /uniE189 /uniE18A /uniE18B /uniE18C /uniE18D /uniE18E
+/uniE18F /uniE190 /uniE191 /uniE192 ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@13@1 def
+  currentdict
+end
+/Big-Roman-tmp-@13@1 exch definefont pop
+/Big-Roman-tmp-@13@1 /Big-Roman-@13@1 S1defs cf
+/Big-Roman-tmp-@13@1 undefinefont
+/@13@1 /Big-Roman-@13@1 def
+/&13@1 {@13@1 F} bind def
+/Encoding-@13@2 [
+/uniE193 /uniE194 /uniE195 /uniE196 /uniE197 /uniE198 /uniE199
+/uniE19A /uniE19B /uniE19C /uniE19D /uniE19E /uniE19F /uniE1A0
+/uniE1A1 /uniE1A2 /uniE1A3 /uniE1A4 /uniE1A5 /uniE1A6 /uniE1A7
+/uniE1A8 /uniE1A9 /uniE1AA /uniE1AB /uniE1AC /uniE1AD /uniE1AE
+/uniE1AF /uniE1B0 /uniE1B1 /uniE1B2 /uniE1B3 /uniE1B4 /uniE1B5
+/uniE1B6 /uniE1B7 /uniE1B8 /uniE1B9 /uniE1BA /uniE1BB /uniE1BC
+/uniE1BD /uniE1BE /uniE1BF /uniE1C0 /uniE1C1 /uniE1C2 /uniE1C3
+/uniE1C4 /uniE1C5 /uniE1C6 /uniE1C7 /uniE1C8 /uniE1C9 /uniE1CA
+/uniE1CB /uniE1CC /uniE1CD /uniE1CE /uniE1CF /uniE1D0 /uniE1D1
+/uniE1D2 /uniE1D3 /uniE1D4 /uniE1D5 /uniE1D6 /uniE1D7 /uniE1D8
+/uniE1D9 /uniE1DA /uniE1DB /uniE1DC /uniE1DD /uniE1DE /uniE1DF
+/uniE1E0 /uniE1E1 /uniE1E2 /uniE1E3 /uniE1E4 /uniE1E5 /uniE1E6
+/uniE1E7 /uniE1E8 /uniE1E9 /uniE1EA /uniE1EB /uniE1EC /uniE1ED
+/uniE1EE /uniE1EF /uniE1F0 /uniE1F1 /uniE1F2 /uniE1F3 /uniE1F4
+/uniE1F5 /uniE1F6 /uniE1F7 /uniE1F8 /uniE1F9 /uniE1FA /uniE1FB
+/uniE1FC /uniE1FD /uniE1FE /uniE1FF /uniE200 /uniE201 /uniE202
+/uniE203 /uniE204 /uniE205 /uniE206 /uniE207 /uniE208 /uniE209
+/uniE20A /uniE20B /uniE20C /uniE20D /uniE20E /uniE20F /uniE210
+/uniE211 /uniE212 /uniE213 /uniE214 /uniE215 /uniE216 /uniE217
+/uniE218 /uniE219 /uniE21A /uniE21B /uniE21C /uniE21D /uniE21E
+/uniE21F /uniE220 /uniE221 /uniE222 /uniE223 /uniE224 /uniE225
+/uniE226 /uniE227 /uniE228 /uniE229 /uniE22A /uniE22B /uniE22C
+/uniE22D /uniE22E /uniE22F /uniE230 /uniE231 /uniE232 /uniE233
+/uniE234 /uniE235 /uniE236 /uniE237 /uniE238 /uniE239 /uniE23A
+/uniE23B /uniE23C /uniE23D /uniE23E /uniE23F /uniE240 /uniE241
+/uniE242 /uniE243 /uniE244 /uniE245 /uniE246 /uniE247 /uniE248
+/uniE249 /uniE24A /uniE24B /uniE24C /uniE24D /uniE24E /uniE24F
+/uniE250 /uniE251 /uniE252 /uniE253 /uniE254 /uniE255 /uniE256
+/uniE257 /uniE258 /uniE259 /uniE25A /uniE25B /uniE25C /uniE25D
+/uniE25E /uniE25F /uniE260 /uniE261 /uniE262 /uniE263 /uniE264
+/uniE265 /uniE266 /uniE267 /uniE268 /uniE269 /uniE26A /uniE26B
+/uniE26C /uniE26D /uniE26E /uniE26F /uniE270 /uniE271 /uniE272
+/uniE273 /uniE274 /uniE275 /uniE276 /uniE277 /uniE278 /uniE279
+/uniE27A /uniE27B /uniE27C /uniE27D /uniE27E /uniE27F /uniE280
+/uniE281 /uniE282 /uniE283 /uniE284 /uniE285 /uniE286 /uniE287
+/uniE288 /uniE289 /uniE28A /uniE28B /uniE28C /uniE28D /uniE28E
+/uniE28F /uniE290 /uniE291 /uniE292 ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@13@2 def
+  currentdict
+end
+/Big-Roman-tmp-@13@2 exch definefont pop
+/Big-Roman-tmp-@13@2 /Big-Roman-@13@2 S1defs cf
+/Big-Roman-tmp-@13@2 undefinefont
+/@13@2 /Big-Roman-@13@2 def
+/&13@2 {@13@2 F} bind def
+/Encoding-@13@3 [
+/uniE293 /uniE294 /uniE295 /uniE296 /uniE297 /uniE298 /uniE299
+/uniE29A /uniE29B /uniE29C /uniE29D /uniE29E /uniE29F /uniE2A0
+/uniE2A1 /uniE2A2 /uniE2A3 /uniE2A4 /uniE2A5 /uniE2A6 /uniE2A7
+/uniE2A8 /uniE2A9 /uniE2AA /uniE2AB /uniE2AC /uniE2AD /uniE2AE
+/uniE2AF /uniE2B0 /uniE2B1 /uniE2B2 /uniE2B3 /uniE2B4 /uniE2B5
+/uniE2B6 /uniE2B7 /uniE2B8 /uniE2B9 /uniE2BA /uniE2BB /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@13@3 def
+  currentdict
+end
+/Big-Roman-tmp-@13@3 exch definefont pop
+/Big-Roman-tmp-@13@3 /Big-Roman-@13@3 S1defs cf
+/Big-Roman-tmp-@13@3 undefinefont
+/@13@3 /Big-Roman-@13@3 def
+/&13@3 {@13@3 F} bind def
+/Encoding-@14@0 [
+/.notdef /hyphen /fi /emdash /endash /backslash /quotedbl /plus
+/equal /underscore /bar /quoteleft /quoteright /lowone /lowtwenty
+/space /uniE000 /uniE001 /uniE002 /uniE003 /uniE004 /uniE005
+/uniE006 /uniE007 /uniE008 /uniE009 /uniE00A /uniE00B /uniE00C
+/uniE00D /uniE00E /uniE00F /space /exclam /quotedbl /numbersign
+/dollar /percent /ampersand /quoteright /parenleft /parenright
+/asterisk /plus /comma /hyphen /period /slash /zero /one /two
+/three /four /five /six /seven /eight /nine /colon /semicolon
+/less /equal /greater /question /at /A /B /C /D /E /F /G /H /I
+/J /K /L /M /N /O /P /Q /R /S /T /U /V /W /X /Y /Z /bracketleft
+/backslash /bracketright /asciicircum /underscore /quoteleft
+/a /b /c /d /e /f /g /h /i /j /k /l /m /n /o /p /q /r /s /t /u
+/v /w /x /y /z /braceleft /bar /braceright /asciitilde /uniE010
+/uniE011 /uniE012 /uniE013 /uniE014 /uniE015 /uniE016 /uniE017
+/uniE018 /uniE019 /uniE01A /uniE01B /uniE01C /uniE01D /uniE01E
+/uniE01F /uniE020 /uniE021 /uniE022 /uniE023 /uniE024 /uniE025
+/uniE026 /uniE027 /uniE028 /uniE029 /uniE02A /uniE02B /uniE02C
+/uniE02D /uniE02E /uniE02F /uniE030 /uniE031 /uniE032 /uniE033
+/uniE034 /uniE035 /uniE036 /uniE037 /uniE038 /uniE039 /uniE03A
+/uniE03B /uniE03C /uniE03D /uniE03E /uniE03F /uniE040 /uniE041
+/uniE042 /uniE043 /uniE044 /uniE045 /uniE046 /uniE047 /uniE048
+/uniE049 /uniE04A /uniE04B /uniE04C /uniE04D /uniE04E /uniE04F
+/uniE050 /uniE051 /uniE052 /uniE053 /uniE054 /uniE055 /uniE056
+/uniE057 /uniE058 /uniE059 /uniE05A /uniE05B /uniE05C /uniE05D
+/uniE05E /uniE05F /uniE060 /uniE061 /uniE062 /uniE063 /uniE064
+/uniE065 /uniE066 /uniE067 /uniE068 /uniE069 /uniE06A /uniE06B
+/uniE06C /uniE06D /uniE06E /uniE06F /uniE070 /uniE071 /uniE072
+/uniE073 /uniE074 /uniE075 /uniE076 /uniE077 /uniE078 /uniE079
+/uniE07A /uniE07B /uniE07C /uniE07D /uniE07E /uniE07F /uniE080
+/uniE081 /uniE082 /uniE083 /uniE084 /uniE085 /uniE086 /uniE087
+/uniE088 /uniE089 /uniE08A /uniE08B /uniE08C /uniE08D /uniE08E
+/uniE08F /uniE090 ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@14@0 def
+  currentdict
+end
+/Big-Roman-tmp-@14 exch definefont pop
+_Sdefsadj
+/Big-Roman-tmp-@14 /Big-Roman-@14 Sdefs cf
+/Big-Roman-tmp-@14 undefinefont
+/@14 /Big-Roman-@14 def
+/&14 {@14 F} bind def
+/Encoding-@14@1 [
+/uniE091 /uniE092 /uniE093 /uniE094 /uniE095 /uniE096 /uniE097
+/uniE098 /uniE099 /uniE09A /uniE09B /uniE09C /uniE09D /uniE09E
+/uniE09F /uniE0A0 /uniE0A1 /uniE0A2 /uniE0A3 /uniE0A4 /uniE0A5
+/uniE0A6 /uniE0A7 /uniE0A8 /uniE0A9 /uniE0AA /uniE0AB /uniE0AC
+/uniE0AD /uniE0AE /uniE0AF /uniE0B0 /uniE0B1 /uniE0B2 /uniE0B3
+/uniE0B4 /uniE0B5 /uniE0B6 /uniE0B7 /uniE0B8 /uniE0B9 /uniE0BA
+/uniE0BB /uniE0BC /uniE0BD /uniE0BE /uniE0BF /uniE0C0 /uniE0C1
+/uniE0C2 /uniE0C3 /uniE0C4 /uniE0C5 /uniE0C6 /uniE0C7 /uniE0C8
+/uniE0C9 /uniE0CA /uniE0CB /uniE0CC /uniE0CD /uniE0CE /uniE0CF
+/uniE0D0 /uniE0D1 /uniE0D2 /uniE0D3 /uniE0D4 /uniE0D5 /uniE0D6
+/uniE0D7 /uniE0D8 /uniE0D9 /uniE0DA /uniE0DB /uniE0DC /uniE0DD
+/uniE0DE /uniE0DF /uniE0E0 /uniE0E1 /uniE0E2 /uniE0E3 /uniE0E4
+/uniE0E5 /uniE0E6 /uniE0E7 /uniE0E8 /uniE0E9 /uniE0EA /uniE0EB
+/uniE0EC /uniE0ED /uniE0EE /uniE0EF /uniE0F0 /uniE0F1 /uniE0F2
+/uniE0F3 /uniE0F4 /uniE0F5 /uniE0F6 /uniE0F7 /uniE0F8 /uniE0F9
+/uniE0FA /uniE0FB /uniE0FC /uniE0FD /uniE0FE /uniE0FF /uniE100
+/uniE101 /uniE102 /uniE103 /uniE104 /uniE105 /uniE106 /uniE107
+/uniE108 /uniE109 /uniE10A /uniE10B /uniE10C /uniE10D /uniE10E
+/uniE10F /uniE110 /uniE111 /uniE112 /uniE113 /uniE114 /uniE115
+/uniE116 /uniE117 /uniE118 /uniE119 /uniE11A /uniE11B /uniE11C
+/uniE11D /uniE11E /uniE11F /uniE120 /uniE121 /uniE122 /uniE123
+/uniE124 /uniE125 /uniE126 /uniE127 /uniE128 /uniE129 /uniE12A
+/uniE12B /uniE12C /uniE12D /uniE12E /uniE12F /uniE130 /uniE131
+/uniE132 /uniE133 /uniE134 /uniE135 /uniE136 /uniE137 /uniE138
+/uniE139 /uniE13A /uniE13B /uniE13C /uniE13D /uniE13E /uniE13F
+/uniE140 /uniE141 /uniE142 /uniE143 /uniE144 /uniE145 /uniE146
+/uniE147 /uniE148 /uniE149 /uniE14A /uniE14B /uniE14C /uniE14D
+/uniE14E /uniE14F /uniE150 /uniE151 /uniE152 /uniE153 /uniE154
+/uniE155 /uniE156 /uniE157 /uniE158 /uniE159 /uniE15A /uniE15B
+/uniE15C /uniE15D /uniE15E /uniE15F /uniE160 /uniE161 /uniE162
+/uniE163 /uniE164 /uniE165 /uniE166 /uniE167 /uniE168 /uniE169
+/uniE16A /uniE16B /uniE16C /uniE16D /uniE16E /uniE16F /uniE170
+/uniE171 /uniE172 /uniE173 /uniE174 /uniE175 /uniE176 /uniE177
+/uniE178 /uniE179 /uniE17A /uniE17B /uniE17C /uniE17D /uniE17E
+/uniE17F /uniE180 /uniE181 /uniE182 /uniE183 /uniE184 /uniE185
+/uniE186 /uniE187 /uniE188 /uniE189 /uniE18A /uniE18B /uniE18C
+/uniE18D /uniE18E /uniE18F /uniE190 ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@14@1 def
+  currentdict
+end
+/Big-Roman-tmp-@14@1 exch definefont pop
+_Sdefsadj
+/Big-Roman-tmp-@14@1 /Big-Roman-@14@1 Sdefs cf
+/Big-Roman-tmp-@14@1 undefinefont
+/@14@1 /Big-Roman-@14@1 def
+/&14@1 {@14@1 F} bind def
+/Encoding-@14@2 [
+/uniE191 /uniE192 /uniE193 /uniE194 /uniE195 /uniE196 /uniE197
+/uniE198 /uniE199 /uniE19A /uniE19B /uniE19C /uniE19D /uniE19E
+/uniE19F /uniE1A0 /uniE1A1 /uniE1A2 /uniE1A3 /uniE1A4 /uniE1A5
+/uniE1A6 /uniE1A7 /uniE1A8 /uniE1A9 /uniE1AA /uniE1AB /uniE1AC
+/uniE1AD /uniE1AE /uniE1AF /uniE1B0 /uniE1B1 /uniE1B2 /uniE1B3
+/uniE1B4 /uniE1B5 /uniE1B6 /uniE1B7 /uniE1B8 /uniE1B9 /uniE1BA
+/uniE1BB /uniE1BC /uniE1BD /uniE1BE /uniE1BF /uniE1C0 /uniE1C1
+/uniE1C2 /uniE1C3 /uniE1C4 /uniE1C5 /uniE1C6 /uniE1C7 /uniE1C8
+/uniE1C9 /uniE1CA /uniE1CB /uniE1CC /uniE1CD /uniE1CE /uniE1CF
+/uniE1D0 /uniE1D1 /uniE1D2 /uniE1D3 /uniE1D4 /uniE1D5 /uniE1D6
+/uniE1D7 /uniE1D8 /uniE1D9 /uniE1DA /uniE1DB /uniE1DC /uniE1DD
+/uniE1DE /uniE1DF /uniE1E0 /uniE1E1 /uniE1E2 /uniE1E3 /uniE1E4
+/uniE1E5 /uniE1E6 /uniE1E7 /uniE1E8 /uniE1E9 /uniE1EA /uniE1EB
+/uniE1EC /uniE1ED /uniE1EE /uniE1EF /uniE1F0 /uniE1F1 /uniE1F2
+/uniE1F3 /uniE1F4 /uniE1F5 /uniE1F6 /uniE1F7 /uniE1F8 /uniE1F9
+/uniE1FA /uniE1FB /uniE1FC /uniE1FD /uniE1FE /uniE1FF /uniE200
+/uniE201 /uniE202 /uniE203 /uniE204 /uniE205 /uniE206 /uniE207
+/uniE208 /uniE209 /uniE20A /uniE20B /uniE20C /uniE20D /uniE20E
+/uniE20F /uniE210 /uniE211 /uniE212 /uniE213 /uniE214 /uniE215
+/uniE216 /uniE217 /uniE218 /uniE219 /uniE21A /uniE21B /uniE21C
+/uniE21D /uniE21E /uniE21F /uniE220 /uniE221 /uniE222 /uniE223
+/uniE224 /uniE225 /uniE226 /uniE227 /uniE228 /uniE229 /uniE22A
+/uniE22B /uniE22C /uniE22D /uniE22E /uniE22F /uniE230 /uniE231
+/uniE232 /uniE233 /uniE234 /uniE235 /uniE236 /uniE237 /uniE238
+/uniE239 /uniE23A /uniE23B /uniE23C /uniE23D /uniE23E /uniE23F
+/uniE240 /uniE241 /uniE242 /uniE243 /uniE244 /uniE245 /uniE246
+/uniE247 /uniE248 /uniE249 /uniE24A /uniE24B /uniE24C /uniE24D
+/uniE24E /uniE24F /uniE250 /uniE251 /uniE252 /uniE253 /uniE254
+/uniE255 /uniE256 /uniE257 /uniE258 /uniE259 /uniE25A /uniE25B
+/uniE25C /uniE25D /uniE25E /uniE25F /uniE260 /uniE261 /uniE262
+/uniE263 /uniE264 /uniE265 /uniE266 /uniE267 /uniE268 /uniE269
+/uniE26A /uniE26B /uniE26C /uniE26D /uniE26E /uniE26F /uniE270
+/uniE271 /uniE272 /uniE273 /uniE274 /uniE275 /uniE276 /uniE277
+/uniE278 /uniE279 /uniE27A /uniE27B /uniE27C /uniE27D /uniE27E
+/uniE27F /uniE280 /uniE281 /uniE282 /uniE283 /uniE284 /uniE285
+/uniE286 /uniE287 /uniE288 /uniE289 /uniE28A /uniE28B /uniE28C
+/uniE28D /uniE28E /uniE28F /uniE290 ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@14@2 def
+  currentdict
+end
+/Big-Roman-tmp-@14@2 exch definefont pop
+_Sdefsadj
+/Big-Roman-tmp-@14@2 /Big-Roman-@14@2 Sdefs cf
+/Big-Roman-tmp-@14@2 undefinefont
+/@14@2 /Big-Roman-@14@2 def
+/&14@2 {@14@2 F} bind def
+/Encoding-@14@3 [
+/uniE291 /uniE292 /uniE293 /uniE294 /uniE295 /uniE296 /uniE297
+/uniE298 /uniE299 /uniE29A /uniE29B /uniE29C /uniE29D /uniE29E
+/uniE29F /uniE2A0 /uniE2A1 /uniE2A2 /uniE2A3 /uniE2A4 /uniE2A5
+/uniE2A6 /uniE2A7 /uniE2A8 /uniE2A9 /uniE2AA /uniE2AB /uniE2AC
+/uniE2AD /uniE2AE /uniE2AF /uniE2B0 /uniE2B1 /uniE2B2 /uniE2B3
+/uniE2B4 /uniE2B5 /uniE2B6 /uniE2B7 /uniE2B8 /uniE2B9 /uniE2BA
+/uniE2BB /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@14@3 def
+  currentdict
+end
+/Big-Roman-tmp-@14@3 exch definefont pop
+_Sdefsadj
+/Big-Roman-tmp-@14@3 /Big-Roman-@14@3 Sdefs cf
+/Big-Roman-tmp-@14@3 undefinefont
+/@14@3 /Big-Roman-@14@3 def
+/&14@3 {@14@3 F} bind def
+/Encoding-@15@0 [
+/.notdef /hyphen /fi /emdash /endash /backslash /quotedbl /bar
+/quoteleft /quoteright /lowone /lowtwenty /space /uniE000 /uniE001
+/uniE002 /uniE003 /uniE004 /uniE005 /uniE006 /uniE007 /uniE008
+/uniE009 /uniE00A /uniE00B /uniE00C /uniE00D /uniE00E /uniE00F
+/uniE010 /uniE011 /uniE012 /space /exclam /quotedbl /numbersign
+/dollar /percent /ampersand /quoteright /parenleft /parenright
+/asterisk /plus /comma /hyphen /period /slash /zero /one /two
+/three /four /five /six /seven /eight /nine /colon /semicolon
+/less /equal /greater /question /at /A /B /C /D /E /F /G /H /I
+/J /K /L /M /N /O /P /Q /R /S /T /U /V /W /X /Y /Z /bracketleft
+/backslash /bracketright /asciicircum /underscore /quoteleft
+/a /b /c /d /e /f /g /h /i /j /k /l /m /n /o /p /q /r /s /t /u
+/v /w /x /y /z /braceleft /bar /braceright /asciitilde /uniE013
+/uniE014 /uniE015 /uniE016 /uniE017 /uniE018 /uniE019 /uniE01A
+/uniE01B /uniE01C /uniE01D /uniE01E /uniE01F /uniE020 /uniE021
+/uniE022 /uniE023 /uniE024 /uniE025 /uniE026 /uniE027 /uniE028
+/uniE029 /uniE02A /uniE02B /uniE02C /uniE02D /uniE02E /uniE02F
+/uniE030 /uniE031 /uniE032 /uniE033 /uniE034 /uniE035 /uniE036
+/uniE037 /uniE038 /uniE039 /uniE03A /uniE03B /uniE03C /uniE03D
+/uniE03E /uniE03F /uniE040 /uniE041 /uniE042 /uniE043 /uniE044
+/uniE045 /uniE046 /uniE047 /uniE048 /uniE049 /uniE04A /uniE04B
+/uniE04C /uniE04D /uniE04E /uniE04F /uniE050 /uniE051 /uniE052
+/uniE053 /uniE054 /uniE055 /uniE056 /uniE057 /uniE058 /uniE059
+/uniE05A /uniE05B /uniE05C /uniE05D /uniE05E /uniE05F /uniE060
+/uniE061 /uniE062 /uniE063 /uniE064 /uniE065 /uniE066 /uniE067
+/uniE068 /uniE069 /uniE06A /uniE06B /uniE06C /uniE06D /uniE06E
+/uniE06F /uniE070 /uniE071 /uniE072 /uniE073 /uniE074 /uniE075
+/uniE076 /uniE077 /uniE078 /uniE079 /uniE07A /uniE07B /uniE07C
+/uniE07D /uniE07E /uniE07F /uniE080 /uniE081 /uniE082 /uniE083
+/uniE084 /uniE085 /uniE086 /uniE087 /uniE088 /uniE089 /uniE08A
+/uniE08B /uniE08C /uniE08D /uniE08E /uniE08F /uniE090 /uniE091
+/uniE092 /uniE093 ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@15@0 def
+  currentdict
+end
+/Big-Roman-@15 exch definefont pop
+/@15 /Big-Roman-@15 def
+/&15 {@15 F} bind def
+/Encoding-@15@1 [
+/uniE094 /uniE095 /uniE096 /uniE097 /uniE098 /uniE099 /uniE09A
+/uniE09B /uniE09C /uniE09D /uniE09E /uniE09F /uniE0A0 /uniE0A1
+/uniE0A2 /uniE0A3 /uniE0A4 /uniE0A5 /uniE0A6 /uniE0A7 /uniE0A8
+/uniE0A9 /uniE0AA /uniE0AB /uniE0AC /uniE0AD /uniE0AE /uniE0AF
+/uniE0B0 /uniE0B1 /uniE0B2 /uniE0B3 /uniE0B4 /uniE0B5 /uniE0B6
+/uniE0B7 /uniE0B8 /uniE0B9 /uniE0BA /uniE0BB /uniE0BC /uniE0BD
+/uniE0BE /uniE0BF /uniE0C0 /uniE0C1 /uniE0C2 /uniE0C3 /uniE0C4
+/uniE0C5 /uniE0C6 /uniE0C7 /uniE0C8 /uniE0C9 /uniE0CA /uniE0CB
+/uniE0CC /uniE0CD /uniE0CE /uniE0CF /uniE0D0 /uniE0D1 /uniE0D2
+/uniE0D3 /uniE0D4 /uniE0D5 /uniE0D6 /uniE0D7 /uniE0D8 /uniE0D9
+/uniE0DA /uniE0DB /uniE0DC /uniE0DD /uniE0DE /uniE0DF /uniE0E0
+/uniE0E1 /uniE0E2 /uniE0E3 /uniE0E4 /uniE0E5 /uniE0E6 /uniE0E7
+/uniE0E8 /uniE0E9 /uniE0EA /uniE0EB /uniE0EC /uniE0ED /uniE0EE
+/uniE0EF /uniE0F0 /uniE0F1 /uniE0F2 /uniE0F3 /uniE0F4 /uniE0F5
+/uniE0F6 /uniE0F7 /uniE0F8 /uniE0F9 /uniE0FA /uniE0FB /uniE0FC
+/uniE0FD /uniE0FE /uniE0FF /uniE100 /uniE101 /uniE102 /uniE103
+/uniE104 /uniE105 /uniE106 /uniE107 /uniE108 /uniE109 /uniE10A
+/uniE10B /uniE10C /uniE10D /uniE10E /uniE10F /uniE110 /uniE111
+/uniE112 /uniE113 /uniE114 /uniE115 /uniE116 /uniE117 /uniE118
+/uniE119 /uniE11A /uniE11B /uniE11C /uniE11D /uniE11E /uniE11F
+/uniE120 /uniE121 /uniE122 /uniE123 /uniE124 /uniE125 /uniE126
+/uniE127 /uniE128 /uniE129 /uniE12A /uniE12B /uniE12C /uniE12D
+/uniE12E /uniE12F /uniE130 /uniE131 /uniE132 /uniE133 /uniE134
+/uniE135 /uniE136 /uniE137 /uniE138 /uniE139 /uniE13A /uniE13B
+/uniE13C /uniE13D /uniE13E /uniE13F /uniE140 /uniE141 /uniE142
+/uniE143 /uniE144 /uniE145 /uniE146 /uniE147 /uniE148 /uniE149
+/uniE14A /uniE14B /uniE14C /uniE14D /uniE14E /uniE14F /uniE150
+/uniE151 /uniE152 /uniE153 /uniE154 /uniE155 /uniE156 /uniE157
+/uniE158 /uniE159 /uniE15A /uniE15B /uniE15C /uniE15D /uniE15E
+/uniE15F /uniE160 /uniE161 /uniE162 /uniE163 /uniE164 /uniE165
+/uniE166 /uniE167 /uniE168 /uniE169 /uniE16A /uniE16B /uniE16C
+/uniE16D /uniE16E /uniE16F /uniE170 /uniE171 /uniE172 /uniE173
+/uniE174 /uniE175 /uniE176 /uniE177 /uniE178 /uniE179 /uniE17A
+/uniE17B /uniE17C /uniE17D /uniE17E /uniE17F /uniE180 /uniE181
+/uniE182 /uniE183 /uniE184 /uniE185 /uniE186 /uniE187 /uniE188
+/uniE189 /uniE18A /uniE18B /uniE18C /uniE18D /uniE18E /uniE18F
+/uniE190 /uniE191 /uniE192 /uniE193 ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@15@1 def
+  currentdict
+end
+/Big-Roman-@15@1 exch definefont pop
+/@15@1 /Big-Roman-@15@1 def
+/&15@1 {@15@1 F} bind def
+/Encoding-@15@2 [
+/uniE194 /uniE195 /uniE196 /uniE197 /uniE198 /uniE199 /uniE19A
+/uniE19B /uniE19C /uniE19D /uniE19E /uniE19F /uniE1A0 /uniE1A1
+/uniE1A2 /uniE1A3 /uniE1A4 /uniE1A5 /uniE1A6 /uniE1A7 /uniE1A8
+/uniE1A9 /uniE1AA /uniE1AB /uniE1AC /uniE1AD /uniE1AE /uniE1AF
+/uniE1B0 /uniE1B1 /uniE1B2 /uniE1B3 /uniE1B4 /uniE1B5 /uniE1B6
+/uniE1B7 /uniE1B8 /uniE1B9 /uniE1BA /uniE1BB /uniE1BC /uniE1BD
+/uniE1BE /uniE1BF /uniE1C0 /uniE1C1 /uniE1C2 /uniE1C3 /uniE1C4
+/uniE1C5 /uniE1C6 /uniE1C7 /uniE1C8 /uniE1C9 /uniE1CA /uniE1CB
+/uniE1CC /uniE1CD /uniE1CE /uniE1CF /uniE1D0 /uniE1D1 /uniE1D2
+/uniE1D3 /uniE1D4 /uniE1D5 /uniE1D6 /uniE1D7 /uniE1D8 /uniE1D9
+/uniE1DA /uniE1DB /uniE1DC /uniE1DD /uniE1DE /uniE1DF /uniE1E0
+/uniE1E1 /uniE1E2 /uniE1E3 /uniE1E4 /uniE1E5 /uniE1E6 /uniE1E7
+/uniE1E8 /uniE1E9 /uniE1EA /uniE1EB /uniE1EC /uniE1ED /uniE1EE
+/uniE1EF /uniE1F0 /uniE1F1 /uniE1F2 /uniE1F3 /uniE1F4 /uniE1F5
+/uniE1F6 /uniE1F7 /uniE1F8 /uniE1F9 /uniE1FA /uniE1FB /uniE1FC
+/uniE1FD /uniE1FE /uniE1FF /uniE200 /uniE201 /uniE202 /uniE203
+/uniE204 /uniE205 /uniE206 /uniE207 /uniE208 /uniE209 /uniE20A
+/uniE20B /uniE20C /uniE20D /uniE20E /uniE20F /uniE210 /uniE211
+/uniE212 /uniE213 /uniE214 /uniE215 /uniE216 /uniE217 /uniE218
+/uniE219 /uniE21A /uniE21B /uniE21C /uniE21D /uniE21E /uniE21F
+/uniE220 /uniE221 /uniE222 /uniE223 /uniE224 /uniE225 /uniE226
+/uniE227 /uniE228 /uniE229 /uniE22A /uniE22B /uniE22C /uniE22D
+/uniE22E /uniE22F /uniE230 /uniE231 /uniE232 /uniE233 /uniE234
+/uniE235 /uniE236 /uniE237 /uniE238 /uniE239 /uniE23A /uniE23B
+/uniE23C /uniE23D /uniE23E /uniE23F /uniE240 /uniE241 /uniE242
+/uniE243 /uniE244 /uniE245 /uniE246 /uniE247 /uniE248 /uniE249
+/uniE24A /uniE24B /uniE24C /uniE24D /uniE24E /uniE24F /uniE250
+/uniE251 /uniE252 /uniE253 /uniE254 /uniE255 /uniE256 /uniE257
+/uniE258 /uniE259 /uniE25A /uniE25B /uniE25C /uniE25D /uniE25E
+/uniE25F /uniE260 /uniE261 /uniE262 /uniE263 /uniE264 /uniE265
+/uniE266 /uniE267 /uniE268 /uniE269 /uniE26A /uniE26B /uniE26C
+/uniE26D /uniE26E /uniE26F /uniE270 /uniE271 /uniE272 /uniE273
+/uniE274 /uniE275 /uniE276 /uniE277 /uniE278 /uniE279 /uniE27A
+/uniE27B /uniE27C /uniE27D /uniE27E /uniE27F /uniE280 /uniE281
+/uniE282 /uniE283 /uniE284 /uniE285 /uniE286 /uniE287 /uniE288
+/uniE289 /uniE28A /uniE28B /uniE28C /uniE28D /uniE28E /uniE28F
+/uniE290 /uniE291 /uniE292 /uniE293 ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@15@2 def
+  currentdict
+end
+/Big-Roman-@15@2 exch definefont pop
+/@15@2 /Big-Roman-@15@2 def
+/&15@2 {@15@2 F} bind def
+/Encoding-@15@3 [
+/uniE294 /uniE295 /uniE296 /uniE297 /uniE298 /uniE299 /uniE29A
+/uniE29B /uniE29C /uniE29D /uniE29E /uniE29F /uniE2A0 /uniE2A1
+/uniE2A2 /uniE2A3 /uniE2A4 /uniE2A5 /uniE2A6 /uniE2A7 /uniE2A8
+/uniE2A9 /uniE2AA /uniE2AB /uniE2AC /uniE2AD /uniE2AE /uniE2AF
+/uniE2B0 /uniE2B1 /uniE2B2 /uniE2B3 /uniE2B4 /uniE2B5 /uniE2B6
+/uniE2B7 /uniE2B8 /uniE2B9 /uniE2BA /uniE2BB /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef ] def
+/Big-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@15@3 def
+  currentdict
+end
+/Big-Roman-@15@3 exch definefont pop
+/@15@3 /Big-Roman-@15@3 def
+/&15@3 {@15@3 F} bind def
+mark
+/resolution 72000 def
+setup
+3 setdecoding
+%%EndSetup
+%%Page: 1 1
+save
+mark
+1 pagesetup
+10 @12 f
+()720 2000 w
+()720 2100 w
+()5720 v
+()10720 v
+()15720 v
+()20720 v
+()25720 v
+()30720 v
+()35720 v
+()40720 v
+()45720 v
+(")50720 v
+(%)55720 v
+(\()60720 v
+(+)65720 v
+(.)70720 v
+(1)75720 v
+(4)80720 v
+(7)85720 v
+(:)90720 v
+(=)95720 v
+(@)720 8100 w
+(C)5720 v
+(F)10720 v
+(I)15720 v
+(L)20720 v
+(O)25720 v
+(R)30720 v
+(U)35720 v
+(X)40720 v
+([)45720 v
+(^)50720 v
+(a)55720 v
+(d)60720 v
+(g)65720 v
+(j)70720 v
+(m)75720 v
+(p)80720 v
+(s)85720 v
+(v)90720 v
+(y)95720 v
+(|)720 14100 w
+(\177)5720 v
+(\002)10720 v
+(\000)15720 v
+(\003)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\006)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\000)95720 v
+(\000)720 20100 w
+(\000)5720 v
+(\000)10720 v
+(\000)15720 v
+(\000)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\000)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\000)95720 v
+(\000)720 26100 w
+(\000)5720 v
+(\000)10720 v
+(\000)15720 v
+(\000)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\000)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\014)95720 v
+(\017)720 32100 w
+(\022)5720 v
+(\025)10720 v
+(\030)15720 v
+(\033)20720 v
+(\036)25720 v
+(\200)30720 v
+(\203)35720 v
+(\206)40720 v
+(\211)45720 v
+(\214)50720 v
+(\217)55720 v
+(\222)60720 v
+(\225)65720 v
+(\230)70720 v
+(\233)75720 v
+(\236)80720 v
+(\241)85720 v
+(\244)90720 v
+(\247)95720 v
+(\252)720 38100 w
+(\255)5720 v
+(\260)10720 v
+(\263)15720 v
+(\266)20720 v
+(\271)25720 v
+(\274)30720 v
+(\277)35720 v
+(\302)40720 v
+(\305)45720 v
+(\310)50720 v
+(\313)55720 v
+(\316)60720 v
+(\321)65720 v
+(\324)70720 v
+(\327)75720 v
+(\332)80720 v
+(\335)85720 v
+(\340)90720 v
+(\343)95720 v
+(\346)720 44100 w
+(\351)5720 v
+(\354)10720 v
+(\357)15720 v
+(\362)20720 v
+(\365)25720 v
+(\370)30720 v
+(\373)35720 v
+(\376)40720 v
+&12@1
+(\001)45720 v
+(\004)50720 v
+(\007)55720 v
+(\012)60720 v
+(\015)65720 v
+(\020)70720 v
+(\023)75720 v
+(\026)80720 v
+(\031)85720 v
+(\034)90720 v
+(\037)95720 v
+(\042)720 50100 w
+(\045)5720 v
+(\050)10720 v
+(\053)15720 v
+(\056)20720 v
+(\061)25720 v
+(\064)30720 v
+(\067)35720 v
+(\072)40720 v
+(\075)45720 v
+(\100)50720 v
+(\103)55720 v
+(\106)60720 v
+(\111)65720 v
+(\114)70720 v
+(\117)75720 v
+(\122)80720 v
+(\125)85720 v
+(\130)90720 v
+(\133)95720 v
+(\136)720 56100 w
+(\141)5720 v
+(\144)10720 v
+(\147)15720 v
+(\152)20720 v
+(\155)25720 v
+(\160)30720 v
+(\163)35720 v
+(\166)40720 v
+(\171)45720 v
+(\174)50720 v
+(\177)55720 v
+(\202)60720 v
+(\205)65720 v
+(\210)70720 v
+(\213)75720 v
+(\216)80720 v
+(\221)85720 v
+(\224)90720 v
+(\227)95720 v
+(\232)720 62100 w
+(\235)5720 v
+(\240)10720 v
+(\243)15720 v
+(\246)20720 v
+(\251)25720 v
+(\254)30720 v
+(\257)35720 v
+(\262)40720 v
+(\265)45720 v
+(\270)50720 v
+(\273)55720 v
+(\276)60720 v
+(\301)65720 v
+(\304)70720 v
+(\307)75720 v
+(\312)80720 v
+(\315)85720 v
+(\320)90720 v
+(\323)95720 v
+(\326)720 68100 w
+(\331)5720 v
+(\334)10720 v
+(\337)15720 v
+(\342)20720 v
+(\345)25720 v
+(\350)30720 v
+(\353)35720 v
+(\356)40720 v
+(\361)45720 v
+(\364)50720 v
+(\367)55720 v
+(\372)60720 v
+(\375)65720 v
+&12@2
+(\000)70720 v
+(\003)75720 v
+(\006)80720 v
+(\011)85720 v
+(\014)90720 v
+(\017)95720 v
+(\022)720 74100 w
+(\025)5720 v
+(\030)10720 v
+(\033)15720 v
+(\036)20720 v
+(\041)25720 v
+(\044)30720 v
+(\047)35720 v
+(\052)40720 v
+(\055)45720 v
+(\060)50720 v
+(\063)55720 v
+(\066)60720 v
+(\071)65720 v
+(\074)70720 v
+(\077)75720 v
+(\102)80720 v
+(\105)85720 v
+(\110)90720 v
+(\113)95720 v
+(\116)720 80100 w
+(\121)5720 v
+(\124)10720 v
+(\127)15720 v
+(\132)20720 v
+(\135)25720 v
+(\140)30720 v
+(\143)35720 v
+(\146)40720 v
+(\151)45720 v
+(\154)50720 v
+(\157)55720 v
+&12@3
+(\014)60720 v
+&12
+(\003)65720 v
+(\002)70720 v
+(\003)80720 v
+(a)85720 v
+&13
+()720 3000 w
+()720 3100 w
+()5720 v
+()10720 v
+()15720 v
+()20720 v
+()25720 v
+()30720 v
+()35720 v
+()40720 v
+()45720 v
+(")50720 v
+(%)55720 v
+(\()60720 v
+(+)65720 v
+(.)70720 v
+(1)75720 v
+(4)80720 v
+(7)85720 v
+(:)90720 v
+(=)95720 v
+(@)720 9100 w
+(C)5720 v
+(F)10720 v
+(I)15720 v
+(L)20720 v
+(O)25720 v
+(R)30720 v
+(U)35720 v
+(X)40720 v
+([)45720 v
+(^)50720 v
+(a)55720 v
+(d)60720 v
+(g)65720 v
+(j)70720 v
+(m)75720 v
+(p)80720 v
+(s)85720 v
+(v)90720 v
+(y)95720 v
+(|)720 15100 w
+(\177)5720 v
+(\002)10720 v
+(\000)15720 v
+(\003)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\007)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\000)95720 v
+(\000)720 21100 w
+(\000)5720 v
+(\000)10720 v
+(\000)15720 v
+(\000)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\000)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\000)95720 v
+(\000)720 27100 w
+(\000)5720 v
+(\000)10720 v
+(\000)15720 v
+(\000)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\000)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\015)95720 v
+(\020)720 33100 w
+(\023)5720 v
+(\026)10720 v
+(\031)15720 v
+(\034)20720 v
+(\037)25720 v
+(\201)30720 v
+(\204)35720 v
+(\207)40720 v
+(\212)45720 v
+(\215)50720 v
+(\220)55720 v
+(\223)60720 v
+(\226)65720 v
+(\231)70720 v
+(\234)75720 v
+(\237)80720 v
+(\242)85720 v
+(\245)90720 v
+(\250)95720 v
+(\253)720 39100 w
+(\256)5720 v
+(\261)10720 v
+(\264)15720 v
+(\267)20720 v
+(\272)25720 v
+(\275)30720 v
+(\300)35720 v
+(\303)40720 v
+(\306)45720 v
+(\311)50720 v
+(\314)55720 v
+(\317)60720 v
+(\322)65720 v
+(\325)70720 v
+(\330)75720 v
+(\333)80720 v
+(\336)85720 v
+(\341)90720 v
+(\344)95720 v
+(\347)720 45100 w
+(\352)5720 v
+(\355)10720 v
+(\360)15720 v
+(\363)20720 v
+(\366)25720 v
+(\371)30720 v
+(\374)35720 v
+(\377)40720 v
+&13@1
+(\002)45720 v
+(\005)50720 v
+(\010)55720 v
+(\013)60720 v
+(\016)65720 v
+(\021)70720 v
+(\024)75720 v
+(\027)80720 v
+(\032)85720 v
+(\035)90720 v
+(\040)95720 v
+(\043)720 51100 w
+(\046)5720 v
+(\051)10720 v
+(\054)15720 v
+(\057)20720 v
+(\062)25720 v
+(\065)30720 v
+(\070)35720 v
+(\073)40720 v
+(\076)45720 v
+(\101)50720 v
+(\104)55720 v
+(\107)60720 v
+(\112)65720 v
+(\115)70720 v
+(\120)75720 v
+(\123)80720 v
+(\126)85720 v
+(\131)90720 v
+(\134)95720 v
+(\137)720 57100 w
+(\142)5720 v
+(\145)10720 v
+(\150)15720 v
+(\153)20720 v
+(\156)25720 v
+(\161)30720 v
+(\164)35720 v
+(\167)40720 v
+(\172)45720 v
+(\175)50720 v
+(\200)55720 v
+(\203)60720 v
+(\206)65720 v
+(\211)70720 v
+(\214)75720 v
+(\217)80720 v
+(\222)85720 v
+(\225)90720 v
+(\230)95720 v
+(\233)720 63100 w
+(\236)5720 v
+(\241)10720 v
+(\244)15720 v
+(\247)20720 v
+(\252)25720 v
+(\255)30720 v
+(\260)35720 v
+(\263)40720 v
+(\266)45720 v
+(\271)50720 v
+(\274)55720 v
+(\277)60720 v
+(\302)65720 v
+(\305)70720 v
+(\310)75720 v
+(\313)80720 v
+(\316)85720 v
+(\321)90720 v
+(\324)95720 v
+(\327)720 69100 w
+(\332)5720 v
+(\335)10720 v
+(\340)15720 v
+(\343)20720 v
+(\346)25720 v
+(\351)30720 v
+(\354)35720 v
+(\357)40720 v
+(\362)45720 v
+(\365)50720 v
+(\370)55720 v
+(\373)60720 v
+(\376)65720 v
+&13@2
+(\001)70720 v
+(\004)75720 v
+(\007)80720 v
+(\012)85720 v
+(\015)90720 v
+(\020)95720 v
+(\023)720 75100 w
+(\026)5720 v
+(\031)10720 v
+(\034)15720 v
+(\037)20720 v
+(\042)25720 v
+(\045)30720 v
+(\050)35720 v
+(\053)40720 v
+(\056)45720 v
+(\061)50720 v
+(\064)55720 v
+(\067)60720 v
+(\072)65720 v
+(\075)70720 v
+(\100)75720 v
+(\103)80720 v
+(\106)85720 v
+(\111)90720 v
+(\114)95720 v
+(\117)720 81100 w
+(\122)5720 v
+(\125)10720 v
+(\130)15720 v
+(\133)20720 v
+(\136)25720 v
+(\141)30720 v
+(\144)35720 v
+(\147)40720 v
+(\152)45720 v
+(\155)50720 v
+(\160)55720 v
+&13@3
+(\015)60720 v
+&13
+(\003)65720 v
+(\002)70720 v
+(\003)80720 v
+(a)85720 v
+&14
+()720 4000 w
+()720 4100 w
+()5720 v
+()10720 v
+()15720 v
+()20720 v
+()25720 v
+()30720 v
+()35720 v
+()40720 v
+()45720 v
+(")50720 v
+(%)55720 v
+(\()60720 v
+(+)65720 v
+(.)70720 v
+(1)75720 v
+(4)80720 v
+(7)85720 v
+(:)90720 v
+(=)95720 v
+(@)720 10100 w
+(C)5720 v
+(F)10720 v
+(I)15720 v
+(L)20720 v
+(O)25720 v
+(R)30720 v
+(U)35720 v
+(X)40720 v
+([)45720 v
+(^)50720 v
+(a)55720 v
+(d)60720 v
+(g)65720 v
+(j)70720 v
+(m)75720 v
+(p)80720 v
+(s)85720 v
+(v)90720 v
+(y)95720 v
+(|)720 16100 w
+(\177)5720 v
+(\002)10720 v
+(\000)15720 v
+(\003)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\006)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\000)95720 v
+(\000)720 22100 w
+(\000)5720 v
+(\000)10720 v
+(\000)15720 v
+(\000)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\000)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\000)95720 v
+(\000)720 28100 w
+(\000)5720 v
+(\000)10720 v
+(\000)15720 v
+(\000)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\000)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\017)95720 v
+(\022)720 34100 w
+(\025)5720 v
+(\030)10720 v
+(\033)15720 v
+(\036)20720 v
+(\200)25720 v
+(\203)30720 v
+(\206)35720 v
+(\211)40720 v
+(\214)45720 v
+(\217)50720 v
+(\222)55720 v
+(\225)60720 v
+(\230)65720 v
+(\233)70720 v
+(\236)75720 v
+(\241)80720 v
+(\244)85720 v
+(\247)90720 v
+(\252)95720 v
+(\255)720 40100 w
+(\260)5720 v
+(\263)10720 v
+(\266)15720 v
+(\271)20720 v
+(\274)25720 v
+(\277)30720 v
+(\302)35720 v
+(\305)40720 v
+(\310)45720 v
+(\313)50720 v
+(\316)55720 v
+(\321)60720 v
+(\324)65720 v
+(\327)70720 v
+(\332)75720 v
+(\335)80720 v
+(\340)85720 v
+(\343)90720 v
+(\346)95720 v
+(\351)720 46100 w
+(\354)5720 v
+(\357)10720 v
+(\362)15720 v
+(\365)20720 v
+(\370)25720 v
+(\373)30720 v
+(\376)35720 v
+&14@1
+(\001)40720 v
+(\004)45720 v
+(\007)50720 v
+(\012)55720 v
+(\015)60720 v
+(\020)65720 v
+(\023)70720 v
+(\026)75720 v
+(\031)80720 v
+(\034)85720 v
+(\037)90720 v
+(\042)95720 v
+(\045)720 52100 w
+(\050)5720 v
+(\053)10720 v
+(\056)15720 v
+(\061)20720 v
+(\064)25720 v
+(\067)30720 v
+(\072)35720 v
+(\075)40720 v
+(\100)45720 v
+(\103)50720 v
+(\106)55720 v
+(\111)60720 v
+(\114)65720 v
+(\117)70720 v
+(\122)75720 v
+(\125)80720 v
+(\130)85720 v
+(\133)90720 v
+(\136)95720 v
+(\141)720 58100 w
+(\144)5720 v
+(\147)10720 v
+(\152)15720 v
+(\155)20720 v
+(\160)25720 v
+(\163)30720 v
+(\166)35720 v
+(\171)40720 v
+(\174)45720 v
+(\177)50720 v
+(\202)55720 v
+(\205)60720 v
+(\210)65720 v
+(\213)70720 v
+(\216)75720 v
+(\221)80720 v
+(\224)85720 v
+(\227)90720 v
+(\232)95720 v
+(\235)720 64100 w
+(\240)5720 v
+(\243)10720 v
+(\246)15720 v
+(\251)20720 v
+(\254)25720 v
+(\257)30720 v
+(\262)35720 v
+(\265)40720 v
+(\270)45720 v
+(\273)50720 v
+(\276)55720 v
+(\301)60720 v
+(\304)65720 v
+(\307)70720 v
+(\312)75720 v
+(\315)80720 v
+(\320)85720 v
+(\323)90720 v
+(\326)95720 v
+(\331)720 70100 w
+(\334)5720 v
+(\337)10720 v
+(\342)15720 v
+(\345)20720 v
+(\350)25720 v
+(\353)30720 v
+(\356)35720 v
+(\361)40720 v
+(\364)45720 v
+(\367)50720 v
+(\372)55720 v
+(\375)60720 v
+&14@2
+(\000)65720 v
+(\003)70720 v
+(\006)75720 v
+(\011)80720 v
+(\014)85720 v
+(\017)90720 v
+(\022)95720 v
+(\025)720 76100 w
+(\030)5720 v
+(\033)10720 v
+(\036)15720 v
+(\041)20720 v
+(\044)25720 v
+(\047)30720 v
+(\052)35720 v
+(\055)40720 v
+(\060)45720 v
+(\063)50720 v
+(\066)55720 v
+(\071)60720 v
+(\074)65720 v
+(\077)70720 v
+(\102)75720 v
+(\105)80720 v
+(\110)85720 v
+(\113)90720 v
+(\116)95720 v
+(\121)720 82100 w
+(\124)5720 v
+(\127)10720 v
+(\132)15720 v
+(\135)20720 v
+(\140)25720 v
+(\143)30720 v
+(\146)35720 v
+(\151)40720 v
+(\154)45720 v
+(\157)50720 v
+(\162)55720 v
+&14@3
+(\017)60720 v
+&14
+(\003)65720 v
+(\002)70720 v
+(\003)80720 v
+(a)85720 v
+&15
+()720 5000 w
+()720 5100 w
+()5720 v
+()10720 v
+()15720 v
+()20720 v
+()25720 v
+()30720 v
+()35720 v
+()40720 v
+()45720 v
+(")50720 v
+(%)55720 v
+(\()60720 v
+(+)65720 v
+(.)70720 v
+(1)75720 v
+(4)80720 v
+(7)85720 v
+(:)90720 v
+(=)95720 v
+(@)720 11100 w
+(C)5720 v
+(F)10720 v
+(I)15720 v
+(L)20720 v
+(O)25720 v
+(R)30720 v
+(U)35720 v
+(X)40720 v
+([)45720 v
+(^)50720 v
+(a)55720 v
+(d)60720 v
+(g)65720 v
+(j)70720 v
+(m)75720 v
+(p)80720 v
+(s)85720 v
+(v)90720 v
+(y)95720 v
+(|)720 17100 w
+(\177)5720 v
+(\002)10720 v
+(\000)15720 v
+(\003)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\006)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\000)95720 v
+(\000)720 23100 w
+(\000)5720 v
+(\000)10720 v
+(\000)15720 v
+(\000)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\000)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\000)95720 v
+(\000)720 29100 w
+(\000)5720 v
+(\000)10720 v
+(\000)15720 v
+(\000)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\000)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\014)95720 v
+(\017)720 35100 w
+(\022)5720 v
+(\025)10720 v
+(\030)15720 v
+(\033)20720 v
+(\036)25720 v
+(\200)30720 v
+(\203)35720 v
+(\206)40720 v
+(\211)45720 v
+(\214)50720 v
+(\217)55720 v
+(\222)60720 v
+(\225)65720 v
+(\230)70720 v
+(\233)75720 v
+(\236)80720 v
+(\241)85720 v
+(\244)90720 v
+(\247)95720 v
+(\252)720 41100 w
+(\255)5720 v
+(\260)10720 v
+(\263)15720 v
+(\266)20720 v
+(\271)25720 v
+(\274)30720 v
+(\277)35720 v
+(\302)40720 v
+(\305)45720 v
+(\310)50720 v
+(\313)55720 v
+(\316)60720 v
+(\321)65720 v
+(\324)70720 v
+(\327)75720 v
+(\332)80720 v
+(\335)85720 v
+(\340)90720 v
+(\343)95720 v
+(\346)720 47100 w
+(\351)5720 v
+(\354)10720 v
+(\357)15720 v
+(\362)20720 v
+(\365)25720 v
+(\370)30720 v
+(\373)35720 v
+(\376)40720 v
+&15@1
+(\001)45720 v
+(\004)50720 v
+(\007)55720 v
+(\012)60720 v
+(\015)65720 v
+(\020)70720 v
+(\023)75720 v
+(\026)80720 v
+(\031)85720 v
+(\034)90720 v
+(\037)95720 v
+(\042)720 53100 w
+(\045)5720 v
+(\050)10720 v
+(\053)15720 v
+(\056)20720 v
+(\061)25720 v
+(\064)30720 v
+(\067)35720 v
+(\072)40720 v
+(\075)45720 v
+(\100)50720 v
+(\103)55720 v
+(\106)60720 v
+(\111)65720 v
+(\114)70720 v
+(\117)75720 v
+(\122)80720 v
+(\125)85720 v
+(\130)90720 v
+(\133)95720 v
+(\136)720 59100 w
+(\141)5720 v
+(\144)10720 v
+(\147)15720 v
+(\152)20720 v
+(\155)25720 v
+(\160)30720 v
+(\163)35720 v
+(\166)40720 v
+(\171)45720 v
+(\174)50720 v
+(\177)55720 v
+(\202)60720 v
+(\205)65720 v
+(\210)70720 v
+(\213)75720 v
+(\216)80720 v
+(\221)85720 v
+(\224)90720 v
+(\227)95720 v
+(\232)720 65100 w
+(\235)5720 v
+(\240)10720 v
+(\243)15720 v
+(\246)20720 v
+(\251)25720 v
+(\254)30720 v
+(\257)35720 v
+(\262)40720 v
+(\265)45720 v
+(\270)50720 v
+(\273)55720 v
+(\276)60720 v
+(\301)65720 v
+(\304)70720 v
+(\307)75720 v
+(\312)80720 v
+(\315)85720 v
+(\320)90720 v
+(\323)95720 v
+(\326)720 71100 w
+(\331)5720 v
+(\334)10720 v
+(\337)15720 v
+(\342)20720 v
+(\345)25720 v
+(\350)30720 v
+(\353)35720 v
+(\356)40720 v
+(\361)45720 v
+(\364)50720 v
+(\367)55720 v
+(\372)60720 v
+(\375)65720 v
+&15@2
+(\000)70720 v
+(\003)75720 v
+(\006)80720 v
+(\011)85720 v
+(\014)90720 v
+(\017)95720 v
+(\022)720 77100 w
+(\025)5720 v
+(\030)10720 v
+(\033)15720 v
+(\036)20720 v
+(\041)25720 v
+(\044)30720 v
+(\047)35720 v
+(\052)40720 v
+(\055)45720 v
+(\060)50720 v
+(\063)55720 v
+(\066)60720 v
+(\071)65720 v
+(\074)70720 v
+(\077)75720 v
+(\102)80720 v
+(\105)85720 v
+(\110)90720 v
+(\113)95720 v
+(\116)720 83100 w
+(\121)5720 v
+(\124)10720 v
+(\127)15720 v
+(\132)20720 v
+(\135)25720 v
+(\140)30720 v
+(\143)35720 v
+(\146)40720 v
+(\151)45720 v
+(\154)50720 v
+(\157)55720 v
+&15@3
+(\014)60720 v
+&15
+(\003)65720 v
+(\002)70720 v
+(\003)80720 v
+(a)85720 v
+&12
+()720 2000 w
+()720 2100 w
+()5720 v
+()10720 v
+()15720 v
+()20720 v
+()25720 v
+()30720 v
+()35720 v
+()40720 v
+()45720 v
+(")50720 v
+(%)55720 v
+(\()60720 v
+(+)65720 v
+(.)70720 v
+(1)75720 v
+(4)80720 v
+(7)85720 v
+(:)90720 v
+(=)95720 v
+(@)720 8100 w
+(C)5720 v
+(F)10720 v
+(I)15720 v
+(L)20720 v
+(O)25720 v
+(R)30720 v
+(U)35720 v
+(X)40720 v
+([)45720 v
+(^)50720 v
+(a)55720 v
+(d)60720 v
+(g)65720 v
+(j)70720 v
+(m)75720 v
+(p)80720 v
+(s)85720 v
+(v)90720 v
+(y)95720 v
+(|)720 14100 w
+(\177)5720 v
+(\002)10720 v
+(\000)15720 v
+(\003)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\006)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\000)95720 v
+(\000)720 20100 w
+(\000)5720 v
+(\000)10720 v
+(\000)15720 v
+(\000)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\000)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\000)95720 v
+(\000)720 26100 w
+(\000)5720 v
+(\000)10720 v
+(\000)15720 v
+(\000)20720 v
+(\000)25720 v
+(\000)30720 v
+(\000)35720 v
+(\000)40720 v
+(\000)45720 v
+(\000)50720 v
+(\000)55720 v
+(\000)60720 v
+(\000)65720 v
+(\000)70720 v
+(\000)75720 v
+(\000)80720 v
+(\000)85720 v
+(\000)90720 v
+(\014)95720 v
+(\017)720 32100 w
+(\022)5720 v
+(\025)10720 v
+(\030)15720 v
+(\033)20720 v
+(\036)25720 v
+(\200)30720 v
+(\203)35720 v
+(\206)40720 v
+(\211)45720 v
+(\214)50720 v
+(\217)55720 v
+(\222)60720 v
+(\225)65720 v
+(\230)70720 v
+(\233)75720 v
+(\236)80720 v
+(\241)85720 v
+(\244)90720 v
+(\247)95720 v
+(\252)720 38100 w
+(\255)5720 v
+(\260)10720 v
+(\263)15720 v
+(\266)20720 v
+(\271)25720 v
+(\274)30720 v
+(\277)35720 v
+(\302)40720 v
+(\305)45720 v
+(\310)50720 v
+(\313)55720 v
+(\316)60720 v
+(\321)65720 v
+(\324)70720 v
+(\327)75720 v
+(\332)80720 v
+(\335)85720 v
+(\340)90720 v
+(\343)95720 v
+(\346)720 44100 w
+(\351)5720 v
+(\354)10720 v
+(\357)15720 v
+(\362)20720 v
+(\365)25720 v
+(\370)30720 v
+(\373)35720 v
+(\376)40720 v
+&12@1
+(\001)45720 v
+(\004)50720 v
+(\007)55720 v
+(\012)60720 v
+(\015)65720 v
+(\020)70720 v
+(\023)75720 v
+(\026)80720 v
+(\031)85720 v
+(\034)90720 v
+(\037)95720 v
+(\042)720 50100 w
+(\045)5720 v
+(\050)10720 v
+(\053)15720 v
+(\056)20720 v
+(\061)25720 v
+(\064)30720 v
+(\067)35720 v
+(\072)40720 v
+(\075)45720 v
+(\100)50720 v
+(\103)55720 v
+(\106)60720 v
+(\111)65720 v
+(\114)70720 v
+(\117)75720 v
+(\122)80720 v
+(\125)85720 v
+(\130)90720 v
+(\133)95720 v
+(\136)720 56100 w
+(\141)5720 v
+(\144)10720 v
+(\147)15720 v
+(\152)20720 v
+(\155)25720 v
+(\160)30720 v
+(\163)35720 v
+(\166)40720 v
+(\171)45720 v
+(\174)50720 v
+(\177)55720 v
+(\202)60720 v
+(\205)65720 v
+(\210)70720 v
+(\213)75720 v
+(\216)80720 v
+(\221)85720 v
+(\224)90720 v
+(\227)95720 v
+(\232)720 62100 w
+(\235)5720 v
+(\240)10720 v
+(\243)15720 v
+(\246)20720 v
+(\251)25720 v
+(\254)30720 v
+(\257)35720 v
+(\262)40720 v
+(\265)45720 v
+(\270)50720 v
+(\273)55720 v
+(\276)60720 v
+(\301)65720 v
+(\304)70720 v
+(\307)75720 v
+(\312)80720 v
+(\315)85720 v
+(\320)90720 v
+(\323)95720 v
+(\326)720 68100 w
+(\331)5720 v
+(\334)10720 v
+(\337)15720 v
+(\342)20720 v
+(\345)25720 v
+(\350)30720 v
+(\353)35720 v
+(\356)40720 v
+(\361)45720 v
+(\364)50720 v
+(\367)55720 v
+(\372)60720 v
+(\375)65720 v
+&12@2
+(\000)70720 v
+(\003)75720 v
+(\006)80720 v
+(\011)85720 v
+(\014)90720 v
+(\017)95720 v
+(\022)720 74100 w
+(\025)5720 v
+(\030)10720 v
+(\033)15720 v
+(\036)20720 v
+(\041)25720 v
+(\044)30720 v
+(\047)35720 v
+(\052)40720 v
+(\055)45720 v
+(\060)50720 v
+(\063)55720 v
+(\066)60720 v
+(\071)65720 v
+(\074)70720 v
+(\077)75720 v
+(\102)80720 v
+(\105)85720 v
+(\110)90720 v
+(\113)95720 v
+(\116)720 80100 w
+(\121)5720 v
+(\124)10720 v
+(\127)15720 v
+(\132)20720 v
+(\135)25720 v
+(\140)30720 v
+(\143)35720 v
+(\146)40720 v
+(\151)45720 v
+(\154)50720 v
+(\157)55720 v
+&12@3
+(\014)60720 v
+&12
+(\003)65720 v
+(\002)70720 v
+(\003)80720 v
+(a)85720 v
+_marks
+cleartomark
+showpage
+restore
+%%EndPage: 1 1
+%%Trailer
+done
+%%EOF

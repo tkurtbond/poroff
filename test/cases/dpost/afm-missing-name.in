@@ -1,0 +1,12 @@
+x T ps
+x res 72000 1 1
+x init
+x font 1 R R.afm 4
+V0
+p1
+x font 5 NoSuch
+f5
+s10
+ca
+x trailer
+x stop

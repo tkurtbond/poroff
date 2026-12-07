@@ -1815,7 +1815,7 @@ type %d in %s" is given its arguments swapped.
   `%%DocumentFonts` and the needed resources, `c`, `C`, `N`, the
   motions, `x Height`, `x Slant`, `Track` and `HorScale`.
 - Chunk 3: devps's AFM fonts and their encoding vectors, the special
-  fonts, `-e`'s encodings 1 to 6, and charlib.
+  fonts, `-e`'s encodings 1 to 5, and charlib.
 - Chunk 4: `SupplyFont`: PostScript, PFB, CFF and Type 42, and the
   language level they need.
 - Chunk 5: valgrind and the six BSD hosts.
@@ -1913,6 +1913,61 @@ The user's choice on them (2026-12-07):
    whose first word begins with `#` a comment, any other line passed
    over; and it takes a `.name` file's name of one letter
    (`map-one`).
+
+Chunk 3 is done (2026-12-07, poc 0.17.0, on atla): in `src/dpost.Mod`
+(1718 lines, so the text stays there) `printencvector`, `endvec`,
+`printencsep`, `fprintenc` and `charlib`; in `src/DpostFont.Mod`,
+OpenType, TrueType and CFF fonts named in `x font`, read through
+RoffOtf as `otfget` reads them for dpost (RoffAfm's dpost way, with no
+kerning, ligatures or substitutions). Its 14 new cases (75 in all):
+`afm-text` and `afm-e1` to `afm-e5` (devps's fonts, from the
+reference troff, in each encoding); `afm-vectors`, with
+`test/afm/big.afm` (800 made-up characters, so four vectors, mounted
+plain, as S1 and as S, and once more to share the first);
+`afm-lowcode` (AFM characters with codes 1 and 20); `afm-missing` and
+`afm-missing-name`; `charlib` and `charlib-codes` (devpost's charlib,
+with its `build_` procedures and `.map` files); and `long-e2` and
+`long-e3`. All match the reference but `long-e2` and `long-e3`, where
+the C crashes (decision 11). By hand, every encoding matched the
+reference on devps and devpost text, and so did URW's C059 AFM (with
+more than 256 characters, as plain, S1 and S), and `-e 6` and up,
+which the C and poroff both take as 0. `make compare`: 27 of 31 runs
+the same (16 and 31 now are). Runs 5 to 8, troff `-Tps` with OpenType
+fonts, differ only in what chunk 4 and Phase 6.3 add (the fonts'
+data, from `SupplyFont`, and the media size, `/pagebbox` and
+`setpagedevice`'s `PageSize`) and in glyphs the encoding vectors name
+where the reference writes `/.notdef`. Those glyphs come from the
+agreed RoffOtf difference G2 (Phase 5.3), which keeps the glyphs past
+the end of `hmtx` that heirloom leaves out: poroff reads
+LinLibertine_DR as 2244 characters, the reference as 2234, and TeX
+Gyre Termes as one or two more. They will be looked at again after chunk 4.
+
+Findings in chunk 3 (2026-12-07):
+
+- Encodings 2, 3 and 5 keep a line's strings in `strings[2000]`, and
+  nothing checks its end; only the number of strings is (`MAXSTACK`,
+  50). A line of 1100 `(`, each written `\(`, crashes the C under
+  `-e 2` and `-e 3` (`long-e2`, `long-e3`); poroff grows the buffer
+  (decision 11). Under `-e 5` the C gets it right.
+- `charlib` takes `lastc`, if it is 128 or more, for one of the
+  device's names, and reads `chtab[]` past its end for an AFM font's
+  own character. No case reaches it: an AFM font's characters go
+  through its encoding vector, which puts its low codes (`afm-lowcode`)
+  above 32. poroff passes over such a character (decision 11).
+- A font file with no charset (devps's `R` is `name R.afm` alone) is
+  loaded when its AFM file can't be found (`afm-missing`); the C's
+  `makefont` then reads its space width from an empty table, which
+  valgrind shows. dpost never uses the space width, so the output is
+  the same. poroff loads the font with no characters (decision 11).
+- `printencvector` reads `nametab[k]` before it checks `k < nchars`,
+  but every `k` in `fitab` is less, so it never reads past it.
+- Encodings 6 and 7, `MAXENCODING` + 1 and + 2, are reverse video
+  (color.c) and a baseline (draw.c), set only by Phase 6.3's commands.
+  `-e` takes no more than 5; `-e 6` is taken as 0. poroff has their
+  text code already.
+- The reference troff crashes (segmentation fault) on `\N'6'` next to
+  another character (`a\N'6'b`), and on `\N'16'`, `\N'23'`, 594 to
+  602 and 605 (devps): Phase 7.
 
 ### Phase 6.3: Drawing and the rest
 

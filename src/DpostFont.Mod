@@ -42,14 +42,22 @@ MODULE DpostFont;
 (* DpostFont: dpost's font positions, and the loading of fonts into
    them. From heirloom-doctools' troff/troff.d/dpost.d/dpost.c: loadfont,
    loadspecial, loaddefault, mapfont, getdevmap, mapdevfont and t_fp,
-   with the fontname[] table; and misc.c's sget; CDDL, as they are.
+   with the fontname[], fontbase[], fitab[], fontab[], codetab[] and
+   afmfonts[] tables; and misc.c's sget; CDDL, as they are. RoffAfm
+   reads the AFM fonts, as dpost does.
 
    dpost sets fontdir, devname, dev and fontmap as it learns them, and
    the two hooks: fatal, for a fatal error, which returns with -I, and
    mounted, called when a font is put in a position, as t_fp tells the
    rest of dpost that its font has changed.
 
-   AFM fonts are chunk 3's: for now a font is read from its font file.
+   A font is read from its AFM file, if there is one (a font of devps,
+   or one troff names by its path), else from its font file. An AFM
+   file is read once for each map (spec) it is read with, and the
+   positions it is put in share it. A path in x font may name an
+   OpenType, TrueType or CFF font too, read through RoffOtf, as the
+   C's otfget reads it for dpost (with no kerning, ligatures or
+   substitutions).
 
    Memory bugs in the C, fixed (PLAN.md, decision 11):
    - A position beyond NFont, with -I, is passed over, where the C
@@ -62,19 +70,41 @@ MODULE DpostFont;
      the byte after its end.
    - "can't open font table" names the path tried, where for a path in
      x font the C names what temp[] was left holding, the last font
-     file it made a path for. *)
+     file it made a path for.
+   - A font file with no charset (devps's R is "name R.afm" alone,
+     read when R.afm can't be found) is loaded with no characters,
+     where the C's makefont reads its space width from an empty
+     table. *)
 
-IMPORT UnixErrors, UnixFiles, RoffDev, RoffFontMap, RoffInput,
-  S := RoffStrings;
+IMPORT UnixErrors, UnixFiles, RoffAfm, RoffDev, RoffFontMap, RoffInput,
+  S := RoffStrings,
+  RoffOtf;  (* not called: it makes itself RoffAfm's OpenType reader *)
 
 CONST
   NFont* = 300;  (* the last position *)
   MapSize = 3;  (* devfontmap's name[] and use[] *)
 
 TYPE
-  (* A position's font: fontname[] *)
+  (* An AFM font read: struct afmtab, with the parts of its struct Font
+     that dpost uses *)
+  Afm* = POINTER TO AfmDesc;
+  AfmDesc* = RECORD
+    font-: RoffAfm.Font;
+    intname-: S.String;  (* its internal number, after DESC's fonts *)
+    special-: BOOLEAN;  (* specfont: its name is S, S<digit> or S?.. *)
+    (* by code - 128, the code's place in the encoding vectors written
+       for it, subfont * 256 + byte; NIL until they are written *)
+    encmap*: RoffDev.Ints;
+    next: Afm
+  END;
+
+  (* A position's font: fontname[], with fontbase[] and its tables *)
   Mount* = RECORD
-    font*: RoffDev.Font;  (* fontbase[], its tables; NIL if none *)
+    font*: RoffDev.Font;  (* fontbase[] of a font file; NIL if none *)
+    afm*: Afm;  (* the AFM font, or NIL *)
+    (* the font's tables, from font or afm: fitab[], codetab[], fontab[];
+       NIL if none *)
+    fitab*, code*, width*: RoffDev.Ints;
     name*: S.String;  (* the font's name, or NIL *)
     number*: INTEGER;  (* its internal number *)
     height*: REAL;  (* from x Height, or 0 *)
@@ -105,6 +135,8 @@ VAR
 
   devmap, devmapLast: Pair;
   devmapRead: BOOLEAN;
+  afms: Afm;  (* afmfonts[], the last read first *)
+  afmcount: INTEGER;
 
 PROCEDURE Int(n: INTEGER): S.String;
   VAR d: ARRAY 12 OF CHAR; s: ARRAY 13 OF CHAR; k, i: INTEGER; m: HUGEINT;
@@ -127,6 +159,20 @@ BEGIN
   WHILE (s[i] # 0X) & (s[i] # ch) DO INC(i) END;
   RETURN s[i] # 0X
 END Has;
+
+(* Whether s holds t: strstr *)
+PROCEDURE Contains(s-, t-: ARRAY OF CHAR): BOOLEAN;
+  VAR i, j: LONGINT;
+BEGIN
+  i := 0;
+  REPEAT
+    j := 0;
+    WHILE (t[j] # 0X) & (s[i + j] = t[j]) DO INC(j) END;
+    IF t[j] = 0X THEN RETURN TRUE END;
+    INC(i)
+  UNTIL s[i - 1] = 0X;
+  RETURN FALSE
+END Contains;
 
 (* Whether the file at path can be read: access(path, R_OK) *)
 PROCEDURE Readable*(path-: ARRAY OF CHAR): BOOLEAN;
@@ -186,14 +232,75 @@ BEGIN
   END
 END MapFont;
 
-(* Puts the font s in position n, unless it's there already: from the
-   file s in the device's directory, if s1 is empty, else in directory
-   s1; or, if that can't be read, from the file mapfont gives. A special
-   font, or one forced to be, is the first special font, if there is
-   none yet. spec is the AFM font's map, chunk 3's. loadfont *)
+(* The file at path's bytes, with a 0X after them, n of them; FALSE if
+   it can't be read *)
+PROCEDURE Slurp(path-: ARRAY OF CHAR; VAR buf: S.String; VAR n: LONGINT): BOOLEAN;
+  VAR r: RoffInput.Reader; err: UnixErrors.Error; ch: CHAR; a: S.String;
+    i: LONGINT;
+BEGIN
+  IF ~RoffInput.Open(path, r, err) THEN RETURN FALSE END;
+  NEW(buf, 256); n := 0;
+  WHILE RoffInput.Read(r, ch) DO
+    IF n + 1 >= LEN(buf^) THEN
+      a := buf; NEW(buf, 2 * LEN(a^));
+      FOR i := 0 TO n - 1 DO buf[i] := a[i] END
+    END;
+    buf[n] := ch; INC(n)
+  END;
+  buf[n] := 0X;
+  RoffInput.Close(r);
+  RETURN TRUE
+END Slurp;
+
+(* Whether name, the last part of a font's path, is that of a special
+   font: S, S and a digit, or S and any byte before a "." *)
+PROCEDURE SpecialName(s-: ARRAY OF CHAR): BOOLEAN;
+  VAR i, p: LONGINT;
+BEGIN
+  i := 0; p := 0;
+  WHILE s[i] # 0X DO
+    IF s[i] = "/" THEN p := i + 1 END;
+    INC(i)
+  END;
+  RETURN (s[p] = "S")
+    & ((s[p + 1] = 0X) OR (s[p + 1] >= "0") & (s[p + 1] <= "9") & (s[p + 2] = 0X)
+      OR (s[p + 2] = "."))
+END SpecialName;
+
+(* The AFM font at path, given as s, read with map spec: the one read
+   already, if any, else read now; NIL if it can't be read. intname is
+   the next after DESC's fonts and the AFM fonts read. *)
+PROCEDURE GetAfm(path, s: S.String; spec: INTEGER; forcespecial: BOOLEAN): Afm;
+  VAR e: Afm; a: RoffAfm.Font; buf: S.String; size: LONGINT;
+BEGIN
+  e := afms;
+  WHILE (e # NIL) & ~(S.Equal(e.font.path^, path^) & (e.font.spec = spec)) DO
+    e := e.next
+  END;
+  IF e = NIL THEN
+    a := RoffAfm.New(path^, s^, spec, dev, NIL);
+    IF Slurp(path^, buf, size) & RoffAfm.Get(a, buf^, size) THEN
+      NEW(e); e.font := a; INC(afmcount);
+      e.intname := Int(dev.nfonts + afmcount);
+      e.special := forcespecial; e.encmap := NIL;
+      e.next := afms; afms := e
+    END
+  END;
+  RETURN e
+END GetAfm;
+
+(* Puts the font s in position n, unless it's there already. From an
+   AFM file, if it can be opened: the path s1 or s names, the file s1
+   or s ending in .afm, or else s.afm, in the device's directory; spec
+   is its map, or else a number in s1, if s names the file. Else, for
+   a font named without a "/", from the file s in the device's
+   directory, if s1 is empty, else in directory s1; or, if that can't
+   be read, from the file mapfont gives. A special font, or one forced
+   to be, or an AFM font named S, S and a digit or S?., is the first
+   special font, if there is none yet. loadfont *)
 PROCEDURE Load*(n: INTEGER; s, s1: S.String; forcespecial: BOOLEAN;
     spec: INTEGER);
-  VAR path, msg: S.String; f: RoffDev.Font;
+  VAR path, msg: S.String; f: RoffDev.Font; e: Afm; special: BOOLEAN;
 BEGIN
   IF (n < 0) OR (n > NFont) THEN
     msg := Int(n); msg := S.Concat3("illegal fp command ", msg^, " ");
@@ -202,26 +309,53 @@ BEGIN
     RETURN  (* with -I: decision 11 *)
   END;
   IF dev = NIL THEN RETURN END;  (* before x init: decision 11 *)
+  (* an AFM font's namefont is empty in dpost, so it is always mounted
+     again *)
   IF (mounts[n].font # NIL) & S.Equal(s^, mounts[n].font.name^) THEN RETURN END;
-  (* the AFM file, if s, s1 or the device's directory has one: chunk 3 *)
-  IF Has(s^, "/") THEN
-    path := s
+  IF (s1 # NIL) & Has(s1^, "/") THEN path := RoffAfm.DecodePath(s1^)
+  ELSIF (s1 # NIL) & Contains(s1^, ".afm") THEN
+    path := Dir(); path := S.Concat3(path^, "/", s1^)
+  ELSIF Has(s^, "/") OR Contains(s^, ".afm") THEN
+    IF Has(s^, "/") THEN path := RoffAfm.DecodePath(s^)
+    ELSE path := Dir(); path := S.Concat3(path^, "/", s^)
+    END;
+    IF (spec = 0) & (s1 # NIL) THEN spec := S.Atoi(s1^, 0) END
+  ELSE
+    path := Dir(); path := S.Concat3(path^, "/", s^); path := S.Concat(path^, ".afm")
+  END;
+  IF Readable(path^) THEN
+    IF SpecialName(s^) THEN forcespecial := TRUE END;
+    e := GetAfm(path, s, spec, forcespecial);
+    IF e = NIL THEN
+      msg := S.Concat("can't open font table ", path^); fatal(msg^);
+      RETURN  (* with -I: decision 11 *)
+    END;
+    mounts[n].font := NIL; mounts[n].afm := e;
+    mounts[n].fitab := e.font.fitab; mounts[n].code := e.font.code;
+    mounts[n].width := e.font.width;
+    Fp(n, e.font.fontname, e.intname^);
+    special := e.special
+  ELSIF Has(s^, "/") THEN
+    msg := S.Concat("can't open font table ", path^); fatal(msg^);
+    RETURN  (* with -I: decision 11 *)
   ELSE
     IF (s1 = NIL) OR (s1[0] = 0X) THEN path := Dir(); path := S.Concat3(path^, "/", s^)
     ELSE path := S.Concat3(s1^, "/", s^)
     END;
     IF ~Readable(path^) THEN
       path := Dir(); msg := MapFont(s); path := S.Concat3(path^, "/", msg^)
-    END
+    END;
+    f := RoffDev.ReadFont(path^, dev, FALSE);
+    IF f = NIL THEN
+      msg := S.Concat("can't open font table ", path^); fatal(msg^);
+      RETURN  (* with -I: decision 11 *)
+    END;
+    mounts[n].font := f; mounts[n].afm := NIL;
+    mounts[n].fitab := f.fitab; mounts[n].code := f.code; mounts[n].width := f.width;
+    Fp(n, f.name, f.intname^);
+    special := f.special
   END;
-  IF Has(s^, "/") THEN f := NIL ELSE f := RoffDev.ReadFont(path^, dev, FALSE) END;
-  IF f = NIL THEN
-    msg := S.Concat("can't open font table ", path^); fatal(msg^);
-    RETURN  (* with -I: decision 11 *)
-  END;
-  mounts[n].font := f;
-  Fp(n, f.name, f.intname^);
-  IF f.special OR forcespecial THEN
+  IF special OR forcespecial THEN
     IF smnt = 0 THEN smnt := n END;
     gotregular := TRUE
   END
@@ -278,26 +412,6 @@ BEGIN
   word := S.Sub(buf, start, len);
   RETURN len > 0
 END Word;
-
-(* The file at path's bytes, with a 0X after them, n of them; FALSE if
-   it can't be read *)
-PROCEDURE Slurp(path-: ARRAY OF CHAR; VAR buf: S.String; VAR n: LONGINT): BOOLEAN;
-  VAR r: RoffInput.Reader; err: UnixErrors.Error; ch: CHAR; a: S.String;
-    i: LONGINT;
-BEGIN
-  IF ~RoffInput.Open(path, r, err) THEN RETURN FALSE END;
-  NEW(buf, 256); n := 0;
-  WHILE RoffInput.Read(r, ch) DO
-    IF n + 1 >= LEN(buf^) THEN
-      a := buf; NEW(buf, 2 * LEN(a^));
-      FOR i := 0 TO n - 1 DO buf[i] := a[i] END
-    END;
-    buf[n] := ch; INC(n)
-  END;
-  buf[n] := 0X;
-  RoffInput.Close(r);
-  RETURN TRUE
-END Slurp;
 
 (* The first word of the file at path, if it can be read and has one:
    documentfonts' reading of a .name file. The C's sget takes no word
@@ -357,7 +471,9 @@ PROCEDURE Clear*;
   VAR i: INTEGER;
 BEGIN
   FOR i := 0 TO NFont DO
-    mounts[i].font := NIL; mounts[i].name := NIL; mounts[i].number := 0;
+    mounts[i].font := NIL; mounts[i].afm := NIL; mounts[i].fitab := NIL;
+    mounts[i].code := NIL; mounts[i].width := NIL;
+    mounts[i].name := NIL; mounts[i].number := 0;
     mounts[i].height := 0; mounts[i].slant := 0
   END;
   nfonts := 0; smnt := 0; gotspecial := FALSE; gotregular := FALSE
@@ -370,5 +486,6 @@ BEGIN
   Clear;
   fontdir := S.New(""); devname := S.New(""); dev := NIL; fontmap := NIL;
   fatal := NIL; mounted := NoNotice;
-  devmap := NIL; devmapLast := NIL; devmapRead := FALSE
+  devmap := NIL; devmapLast := NIL; devmapRead := FALSE;
+  afms := NIL; afmcount := 0
 END DpostFont.

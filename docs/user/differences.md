@@ -597,7 +597,10 @@ STIX Two Text and Linux Libertine Display. heirloom reads every
 glyph's width from `hmtx` as though each had one, so such a glyph gets
 part of another's left side bearing as its width (65529 for -7), or,
 past the end of the table, is left out of the font. poroff gives it
-the last width, as the OpenType specification says.
+the last width, as the OpenType specification says. dpost's encoding
+vectors show it: they name the glyphs heirloom leaves out, where
+heirloom's have `/.notdef` (LinLibertine_DR has 2244 characters in
+poroff, 2234 in heirloom).
 
 Tests: `RoffOtfDumpTest`, `cffhmtx.otf`, `cffhmtx0.otf`,
 `cffhmtxbig.otf` and `cffhmtxnohhea.otf`.
@@ -977,3 +980,21 @@ a `.name` file's name of one letter, which heirloom's dpost leaves out
 of `%%DocumentFonts`.
 
 Test: `map-one`.
+
+### A long line in encodings 2 and 3 (decision 11)
+
+Under `-e 2` and `-e 3`, heirloom's dpost keeps a line's strings in
+2000 bytes and doesn't check their end, so a long line writes past
+them, and it crashes. poroff keeps any length.
+
+Tests: `long-e2`, `long-e3`.
+
+### A font file with no charset (decision 11)
+
+devps's text font files are no more than `name R.afm`, and dpost
+reads one when the AFM file can't be found. heirloom's dpost then
+reads the font's space width from an empty table. It never uses the
+space width, so the output is the same. poroff loads the font with
+no characters.
+
+Test: `afm-missing` (under valgrind).

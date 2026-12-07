@@ -63,7 +63,11 @@ atla): `src/DpostFont.Mod` and dpost's text set the fonts of `DESC`
 in encoding 0, with the device map, sizes, motions, `x Height`,
 `x Slant`, `Track`, `HorScale` and `%%DocumentFonts`, matching the
 reference on its cases apart from the differences decision 11 makes;
-`%g` is `src/RoffReals.Mod`'s.
+`%g` is `src/RoffReals.Mod`'s. Chunk 3 is done (2026-12-07, on atla):
+devps's AFM fonts (and OpenType ones, through RoffOtf) with their
+encoding vectors, the special fonts, `-e`'s encodings 1 to 5 and
+charlib match the reference on their cases, apart from the
+differences decision 11 makes (`long-e2`, `long-e3`).
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

@@ -1,0 +1,58 @@
+x T post
+x res 720 1 1
+x init
+V0
+p1
+x font 1 R
+x font 2 I
+x font 3 B
+x font 4 BI
+x font 5 CW
+x font 6 H
+x font 7 HB
+x font 8 HX
+x font 9 S1
+x font 10 S
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H720
+V120
+cA
+wh105CFi
+wh117Cff
+wh93CFl
+wf10
+h117Clh
+wh133Crh
+wh133CLH
+wh243CLb
+wh243CL1
+wf1
+h143Csq
+wf10
+h83Cci
+wh108Cbx
+wf9
+h83Cob
+wh71CSl
+wf10
+h83C~=
+wh88Clc
+wh83Crc
+wh71Clf
+wh83Crf
+wf1
+71xwh83CFi
+wh117ca
+44g50a44i28nwf10
+h83CLH
+wf1
+h243ca
+44g50a44i28nwf10
+h83Clh
+wh133Csq
+n120 0
+x trailer
+V7920
+x stop

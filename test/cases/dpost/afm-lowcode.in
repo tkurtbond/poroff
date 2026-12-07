@@ -1,0 +1,21 @@
+x T ps
+x res 72000 1 1
+x init
+x font 2 Big ../../afm/big.afm
+V0
+p1
+f2
+s10
+V1000
+H720
+CPSlowone
+h5000
+CPSlowtwenty
+h5000
+ca
+h5000
+CPSlowone
+n1000 0
+x trailer
+V792000
+x stop
