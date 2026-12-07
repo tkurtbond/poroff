@@ -68,6 +68,12 @@ devps's AFM fonts (and OpenType ones, through RoffOtf) with their
 encoding vectors, the special fonts, `-e`'s encodings 1 to 5 and
 charlib match the reference on their cases, apart from the
 differences decision 11 makes (`long-e2`, `long-e3`).
+Chunk 4 is done (2026-12-07, on atla): `src/DpostSupply.Mod` supplies
+the fonts of `x X SupplyFont` (PostScript, PFB, OpenType's CFF and
+TrueType as Type 42), matching the reference on its cases (test fonts
+in `test/supply`, from `tools/mksupplytests`) apart from the
+differences in `docs/user/differences.md`, among them the user's
+choices #1a, #2a, #3b and #4a (PLAN.md).
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

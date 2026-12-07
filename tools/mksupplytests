@@ -1,0 +1,125 @@
+#!/usr/bin/env python3
+# mksupplytests: writes the small fonts dpost's SupplyFont cases supply
+# (test/cases/dpost/supply-*, PLAN.md, Phase 6.2, chunk 4) into
+# test/supply. Run from the top of the tree; its output is committed,
+# so it is run only to change the fonts.
+#
+# The Type 1 fonts are fonts only in their framing: dpost copies a PFA
+# after its first line, and unpacks a PFB's segments, and reads neither
+# further. The TrueType fonts are made with tools/mkotftests' tables.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE).
+
+import sys
+sys.dont_write_bytecode = True  # no __pycache__ in tools
+import importlib.machinery
+import importlib.util
+import os
+import struct
+
+here = os.path.dirname(os.path.abspath(__file__))
+loader = importlib.machinery.SourceFileLoader(
+    "mkotftests", os.path.join(here, "mkotftests"))
+spec = importlib.util.spec_from_loader("mkotftests", loader)
+otf = importlib.util.module_from_spec(spec)
+loader.exec_module(otf)
+
+
+def write(path, data):
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+def seg(t, data, length=None):
+    """a PFB segment of type t; length: its header's, if not data's"""
+    return (b"\x80" + bytes([t])
+            + struct.pack("<I", len(data) if length is None else length)
+            + data)
+
+
+EOFSEG = b"\x80\x03"
+
+# text with CR LF, a bare CR and a 0 (dropped) in it
+TEXT1 = (b"%!PS-AdobeFont-1.0: TinyB 001.000\r\n%%Title: TinyB\r\n"
+         b"/FontName /TinyB def\rnul\0here\r\ncurrentfile eexec\r\n")
+# a last segment with no newline at its end
+TEXT2 = b"\r\n0000000000000000\r\ncleartomark"
+
+
+def type1(d):
+    write(d + "/tiny.pfa",
+          b"%!PS-AdobeFont-1.0: Tiny 001.000\n%%Title: Tiny\n"
+          b"11 dict begin\n/FontName /Tiny def\ncurrentdict end\n"
+          b"currentfile eexec\nd9d66f633b846a989b9974b0179fc6cc\n"
+          b"cleartomark\n")
+    # a Type 42 font's first line; a line longer than the C's buffer, one
+    # with a 0 in it (written up to the 0) and a last one with no newline
+    write(d + "/long.pfa",
+          b"%!PS-TrueTypeFont-65536-65536-1\n" + b"a" * 4999 + b"b\n"
+          + b"ab\0cd\n" + b"end")
+    write(d + "/firstonly.pfa", b"%!PS-AdobeFont-1.0: Only\n")
+    write(d + "/bad.pfa", b"%!PS-Adobe-3.0 Resource-Font\n/x 1 def\n")
+    write(d + "/empty.pfa", b"")
+    bin1 = bytes(range(256)) * 2
+    write(d + "/tiny.pfb",
+          seg(1, TEXT1) + seg(2, bin1) + seg(1, TEXT2) + EOFSEG)
+    # binary data first, then text, then binary again
+    write(d + "/bin2.pfb",
+          seg(1, b"%!PS-AdobeFont-1.0: Bin2\n%%Title: Bin2\n") + seg(2, b"\x01\x02\xfe")
+          + seg(1, b"\nmid\n") + seg(2, bytes(range(40))) + seg(3, b""))
+    # errors
+    # a first segment of only the first line: the C reads one byte past
+    # it, so its length goes below 0 and it reads text to the end
+    write(d + "/headonly.pfb",
+          seg(1, b"%!PS-AdobeFont-1.0: HeadOnly\n") + seg(2, b"\x01")
+          + EOFSEG)
+    write(d + "/nodata.pfb", b"\x80\x01\x05")
+    write(d + "/text.pfb", b"%!PS-AdobeFont-1.0: NotPfb\n")
+    write(d + "/bin.pfb", seg(2, b"\x01\x02") + EOFSEG)
+    write(d + "/notadobe.pfb", seg(1, b"%!FontType1-1.0: X\n") + EOFSEG)
+    # a first segment shorter than "%!PS-AdobeFont-": the C's length
+    # goes below 0, a size_t, and so it reads to the end
+    write(d + "/shorthead.pfb", seg(1, b"%!PS") + EOFSEG)
+    write(d + "/shorttext.pfb", seg(1, TEXT1, 200))
+    write(d + "/shortbin.pfb", seg(1, TEXT1) + seg(2, bin1, 600))
+    write(d + "/badtype.pfb", seg(1, TEXT1) + seg(5, b"abc"))
+    write(d + "/nohdr.pfb", seg(1, TEXT1))
+    write(d + "/cuthdr.pfb", seg(1, TEXT1) + b"\x80")
+    write(d + "/noeof.pfb", seg(1, TEXT1) + b"garbage")
+
+
+def truetype(d):
+    # glyf longer than 60000 bytes, split at a glyph's start: 70 glyphs
+    # of 1000 bytes each, the first 12 a box and the rest 0s, with long
+    # loca offsets
+    n = 70
+    glyph = struct.pack(">hhhhhH", 1, 0, 0, 500, 700, 0) + b"\0" * 988
+    loca = b"".join(struct.pack(">I", 1000 * i) for i in range(n + 1))
+    write(d + "/bigglyf.ttf",
+          otf.sfnt(otf.TTF, [(b"head", otf.head(loc=1)),
+                             (b"OS/2", otf.os2()),
+                             (b"post", otf.post(0x30000)),
+                             (b"maxp", otf.maxp(n)),
+                             (b"hhea", otf.hhea(n)),
+                             (b"hmtx", otf.ws(n)),
+                             (b"loca", loca),
+                             (b"glyf", glyph * n)]))
+    # unitsPerEm 0, which the C divides by
+    lo, g = otf.glyf([(0, 0, 500, 700)] * 3)
+    write(d + "/upem0.ttf",
+          otf.sfnt(otf.TTF, [(b"head", otf.head(upem=0)),
+                             (b"post", otf.post(0x30000)),
+                             (b"maxp", otf.maxp(3)),
+                             (b"hmtx", otf.ws(3)),
+                             (b"loca", lo), (b"glyf", g),
+                             (b"cmap", otf.cmap(
+                                 [(3, 1, otf.cmap4([(0x41, 0x42, -0x41 + 1)]))]))]))
+
+
+def main():
+    os.makedirs("test/supply", exist_ok=True)
+    type1("test/supply")
+    truetype("test/supply")
+
+
+main()

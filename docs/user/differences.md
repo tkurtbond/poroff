@@ -600,7 +600,10 @@ past the end of the table, is left out of the font. poroff gives it
 the last width, as the OpenType specification says. dpost's encoding
 vectors show it: they name the glyphs heirloom leaves out, where
 heirloom's have `/.notdef` (LinLibertine_DR has 2244 characters in
-poroff, 2234 in heirloom).
+poroff, 2234 in heirloom). So does a TrueType font that dpost supplies
+(`SupplyFont`) as a Type 42 font: its `CharStrings` name such glyphs
+by their `post` names where heirloom's have `index0x` and the number
+(OpenSans-Regular's last four, from glyph 934).
 
 Tests: `RoffOtfDumpTest`, `cffhmtx.otf`, `cffhmtx0.otf`,
 `cffhmtxbig.otf` and `cffhmtxnohhea.otf`.
@@ -658,6 +661,8 @@ Glyph List does, `u` and five or six digits (`u1F600`), as fontTools
 and groff do, and leaves codes past 10FFFF out of the `cmap`, so a
 glyph mapped only from one is named as an unmapped glyph is,
 `index0x` and its number.
+These names are also those of a supplied Type 42 font's `CharStrings`
+in dpost.
 
 Tests: `RoffOtfDumpTest`, `ttf30c12.ttf` and `ttf30c12clamp.ttf`.
 
@@ -998,3 +1003,65 @@ space width, so the output is the same. poroff loads the font with
 no characters.
 
 Test: `afm-missing` (under valgrind).
+
+### A font that can't be supplied, with `-I` (PLAN.md, Phase 6.2, chunk 4, #1a)
+
+With `-I`, heirloom's dpost goes on after an error in a font it
+supplies (`x X SupplyFont`): after a first line that isn't a font's,
+it copies the rest of the file; after an error in a PFB file, it reads
+on from where it was, and most often writes without end (until the
+disk is full) or crashes. poroff supplies the font no further, and if it has
+begun its resource it ends it, finishing its last line, so that the
+document's resources are whole; the next font is supplied as it would
+have been.
+
+Tests: `supply-empty-I`, `supply-pfa-bad-I`, and `supply-pfb-*-I`.
+
+### A supplied font that can't be opened, with `-I` (decision 11; PLAN.md, Phase 6.2, chunk 4, #4a)
+
+With `-I`, heirloom's dpost reads a font to supply that it can't open
+through a null pointer, and crashes. poroff goes on with the next, and
+lists the font in `%%DocumentNeededResources`, as it does a font that
+isn't supplied, so that a spooler can supply it.
+
+Test: `supply-missing-I`.
+
+### A PFB segment of an unknown type (decision 11)
+
+heirloom's dpost gives "invalid header type %d in %s" its arguments
+the wrong way round, and crashes on it. poroff writes "invalid header
+type 5 in FILE".
+
+Tests: `supply-pfb-badtype`, `supply-pfb-badtype-I`.
+
+### A supplied font with no type and no `/` (PLAN.md, Phase 6.2, chunk 4, #2a)
+
+A font to supply named without a `/` is looked for in the device's
+font directory, with its type as the file's suffix. With no type,
+heirloom's dpost looks for `FILE.(null)`. poroff looks for `FILE`, and
+tells its type from its first byte, as it does for a file named with a
+`/`.
+
+Test: `supply-nodir`.
+
+### A TrueType font whose unitsPerEm is 0 (PLAN.md, Phase 6.2, chunk 4, #3b)
+
+heirloom's dpost divides by a TrueType font's unitsPerEm to write its
+`FontBBox` as a Type 42 font, and stops on a font whose unitsPerEm is
+0, with a floating point exception and no output. poroff says
+"unitsPerEm is 0", as it does other errors in a TrueType font it
+supplies, leaves the font's resource empty and goes on.
+
+Test: `supply-ttf-upem0`.
+
+### TrueType data read past the end of the file in a Type 42 font (decision 11)
+
+heirloom's dpost sums a table's checksum in words of 4 bytes, so it
+reads up to 3 bytes past the end of a table at the end of the file; it
+reads `loca` past the end of the file when it is cut short; and it
+writes `head`'s checkSumAdjustment where it would lie past the end.
+poroff reads 0s past the end, and writes nothing there. A real font
+pads its tables, so the output of one is the same; a font cut short
+gets a different checksum for its last table.
+
+Test: `supply-ttf-glyfcut`.

@@ -20,7 +20,8 @@ MODULE RoffOtf;
    get_LigatureSubstFormat1, add_substitution_pair,
    get_SingleSubstitutionFormat1, get_SingleSubstitutionFormat2,
    get_substitutions, get_lookup, get_LangSys, get_feature,
-   get_kern_subtable, get_kern and otfget), at
+   get_kern_subtable, get_kern and otfget, and the reading of otfcff
+   and otft42, for dpost's SupplyFont: CffTable and Type42), at
    2e9b0c6, under its
    licence, the CDDL (LICENSE.d/OPENSOLARIS.LICENSE). Its header:
 
@@ -122,7 +123,7 @@ CONST
   Cff = 0; Cmap = 1; Cvt = 2; Fpgm = 3; Gpos = 4; Gsub = 5; Head = 6;
   Hhea = 7; Hmtx = 8; Kern = 9; Loca = 10; Maxp = 11; Name = 12;
   Os2 = 13; Post = 14; Prep = 15; Vhea = 16; Vmtx = 17; Glyf = 18;
-  NTables = 19;
+  NTables* = 19;
   NStd = 391;  (* CFF's standard strings: nStdStrings *)
   NMac = 258;  (* the Macintosh glyph names: nMacintoshStrings *)
   NWgl = 642;  (* WGL4's names: nWGL *)
@@ -130,7 +131,7 @@ CONST
 TYPE
   Longs = POINTER TO ARRAY OF LONGINT;
   Bools = POINTER TO ARRAY OF BOOLEAN;
-  StringList = POINTER TO ARRAY OF S.String;
+  StringList* = POINTER TO ARRAY OF S.String;
   NameList = POINTER TO ARRAY OF Afm.Name;
 
   (* A Coverage table being read: struct cov. count is its GlyphCount
@@ -200,15 +201,50 @@ TYPE
     cur: INTEGER;
     names: NameList;
     gotKern: BOOLEAN;
-    scriptList, featureList, lookupList: LONGINT
+    scriptList, featureList, lookupList: LONGINT;
+    (* read for dpost to supply the font (Cff, Type42), where the C's a
+       is NULL: troff's tables of it are not made *)
+    supply: BOOLEAN
   END;
 
   (* What a lookup's subtables are given to: the lookup's type, the
      subtable's offset, and the feature's tag *)
   SubTable = PROCEDURE (r: Reader; t, o: LONGINT; name-: ARRAY OF CHAR);
 
+  (* A table of a TrueType font that goes into the sfnts of the Type 42
+     font dpost makes of it: its tag, place and length, and its kind
+     (tables[]'s in_sfnts): 1, copied; 2, head, whose
+     checkSumAdjustment is made anew; 3, glyf, whose strings are split
+     between glyphs *)
+  SfntsTable* = RECORD
+    tag*: ARRAY 5 OF CHAR;
+    offset*, length*: LONGINT;
+    kind*: INTEGER
+  END;
+
+  (* What dpost needs of a TrueType font to make a Type 42 font of it:
+     otft42's globals. names holds each glyph's name, NIL for none
+     (GID2SID), nc of them; loca and locaLength are loca's place and
+     length, loca -1 if the font has none. fsType and weight are 0
+     if the font has no OS/2 table (decision 11), -1 if it is too
+     short to have them; minMem and maxMem are -1 if post hasn't
+     them. *)
+  Type42Font* = POINTER TO Type42Desc;
+  Type42Desc* = RECORD
+    unitsPerEm*, locFormat*, nGlyphs*: LONGINT;
+    box*: ARRAY 4 OF LONGINT;  (* xMin, yMin, xMax, yMax *)
+    fsType*, weight*, minMem*, maxMem*: LONGINT;
+    notice*, copyright*: S.String;
+    nc*: LONGINT;
+    names*: StringList;
+    tables*: ARRAY NTables OF SfntsTable;
+    nTables*: INTEGER;
+    loca*, locaLength*: LONGINT
+  END;
+
 VAR
   tags: ARRAY NTables OF ARRAY 5 OF CHAR;  (* by table *)
+  sfnts: ARRAY NTables OF INTEGER;  (* by table: tables[]'s in_sfnts *)
   (* CFF's standard strings, by SID: StandardStrings *)
   std: ARRAY NStd OF ARRAY 20 OF CHAR;
   nstd, nexp, nsub: INTEGER;  (* the module body's counts *)
@@ -326,18 +362,19 @@ BEGIN
       IF n >= 10 THEN r.embedding := OpenType.U16(r, o + 8)
       ELSE r.embedding := -1
       END;
-      IF n >= 72 THEN
+      IF r.supply THEN (* the C's a is NULL *)
+      ELSIF n >= 72 THEN
         a.ascender := Afm.Conv(a, SHORT(OpenType.S16(r, o + 68)));
         a.descender := Afm.Conv(a, SHORT(OpenType.S16(r, o + 70)))
       END;
-      IF n >= 90 THEN  (* B2 *)
+      IF ~r.supply & (n >= 90) THEN  (* B2 *)
         a.xheight := Afm.Conv(a, SHORT(OpenType.U16(r, o + 86)));
         a.capheight := Afm.Conv(a, SHORT(OpenType.U16(r, o + 88)));
         dfl := FALSE
       END
     END
   END;
-  IF dfl THEN a.xheight := 500; a.capheight := 700 END;
+  IF dfl & ~r.supply THEN a.xheight := 500; a.capheight := 700 END;
   RETURN TRUE
 END GetOs2;
 
@@ -441,6 +478,7 @@ PROCEDURE TtfName(r: Reader);
   VAR a: Afm.Font; i: LONGINT; base: S.String;
 BEGIN
   a := r.a;
+  IF r.supply THEN RETURN END;
   IF r.psName # NIL THEN
     i := 0;
     WHILE (r.psName[i] # 0X) & (r.psName[i] # " ") DO INC(i) END;
@@ -730,11 +768,13 @@ BEGIN
   END;
   IF r.bad THEN RETURN PastEnd(r, Hmtx) END;
   IF (sid # 0) & (r.gid2sid[gid] # 0) THEN RETURN TRUE END;
-  N := SidName(r, sid);
-  IF N # NIL THEN tp := Afm.MapName(a.dev, N^, a.spec) ELSE tp := 0 END;
-  IF r.ttf # 0 THEN B := GetBB(r, gid) ELSE B := NIL END;
-  Afm.AddChar(a, SHORT(gid), SHORT(tp), 0, SHORT(w), B, N, a.spec,
-    SHORT(gid));
+  IF ~r.supply THEN
+    N := SidName(r, sid);
+    IF N # NIL THEN tp := Afm.MapName(a.dev, N^, a.spec) ELSE tp := 0 END;
+    IF r.ttf # 0 THEN B := GetBB(r, gid) ELSE B := NIL END;
+    Afm.AddChar(a, SHORT(gid), SHORT(tp), 0, SHORT(w), B, N, a.spec,
+      SHORT(gid))
+  END;
   r.gid2sid[gid] := sid MOD 10000H;
   RETURN TRUE
 END OneChar;
@@ -748,9 +788,11 @@ BEGIN
   r.nc := n;
   NEW(r.gid2sid, n + 1);
   FOR i := 0 TO n - 1 DO r.gid2sid[i] := 0 END;
-  Afm.Alloc(r.a, SHORT(n));
-  NEW(r.a.gid2tr, n + 1);
-  FOR i := 0 TO n - 1 DO r.a.gid2tr[i].ch1 := 0; r.a.gid2tr[i].ch2 := 0 END
+  IF ~r.supply THEN
+    Afm.Alloc(r.a, SHORT(n));
+    NEW(r.a.gid2tr, n + 1);
+    FOR i := 0 TO n - 1 DO r.a.gid2tr[i].ch1 := 0; r.a.gid2tr[i].ch2 := 0 END
+  END
 END Alloc;
 
 (* Whether the font is CID-keyed, in cid: whether the Top DICT's first
@@ -1179,7 +1221,7 @@ BEGIN
     ELSIF v = 25000H THEN ok := Post25(r)
     ELSE ok := Post30(r)
     END;
-    IF ok THEN Afm.Remap(r.a) END;
+    IF ok & ~r.supply THEN Afm.Remap(r.a) END;
     RETURN ok
   END;
   (* the C's Version is an int, so a version from 8000H is negative *)
@@ -1745,7 +1787,7 @@ BEGIN
   NEW(d, size + 1);
   FOR i := 0 TO size - 1 DO d[i] := buf[i] END;
   d[size] := 0X;
-  NEW(r); r.a := a; r.nhm := 0; r.cid := FALSE;
+  NEW(r); r.a := a; r.nhm := 0; r.cid := FALSE; r.supply := FALSE;
   r.extra := NIL; r.nExtra := 0; r.gotGid := NIL;
   ok := Directory(r, d, size) & GetHead(r) & GetOs2(r) & GetPost(r);
   IF ok THEN
@@ -1766,6 +1808,88 @@ BEGIN
   a.gid2tr := NIL;
   RETURN ok
 END Read;
+
+(* A reader of the font in buf[0 .. size-1], read from path, for dpost
+   to supply: with the C's a NULL, troff's tables of it are not made.
+   Its a is there only to name the file in messages. As the C's globals
+   start, fsType and WeightClass are 0 if the font has no OS/2 table;
+   the C keeps them from the last font it read (decision 11). *)
+PROCEDURE SupplyReader(path-: ARRAY OF CHAR; buf-: ARRAY OF CHAR;
+    size: LONGINT; VAR d: OpenType.Bytes): Reader;
+  VAR r: Reader; a: Afm.Font; i: LONGINT;
+BEGIN
+  IF size > LEN(buf) THEN size := LEN(buf) END;
+  NEW(d, size + 1);
+  FOR i := 0 TO size - 1 DO d[i] := buf[i] END;
+  d[size] := 0X;
+  NEW(a); a.path := S.New(path); a.unitsPerEm := 0;
+  NEW(r); r.a := a; r.supply := TRUE; r.nhm := 0; r.cid := FALSE;
+  r.extra := NIL; r.nExtra := 0; r.gotGid := NIL; r.nc := 0;
+  r.weight := 0; r.embedding := 0;
+  RETURN r
+END SupplyReader;
+
+(* The place and length of the CFF table of the OpenType font in
+   buf[0 .. size-1], read from path; FALSE, reported, if it has none or
+   can't be read: otfcff. The C's checkembed checks nothing. *)
+PROCEDURE CffTable*(path-: ARRAY OF CHAR; buf-: ARRAY OF CHAR; size: LONGINT;
+    VAR offset, length: LONGINT): BOOLEAN;
+  VAR r: Reader; d: OpenType.Bytes;
+BEGIN
+  r := SupplyReader(path, buf, size, d);
+  IF ~(Directory(r, d, size) & GetOs2(r)) THEN RETURN FALSE END;
+  IF r.pos[Cff] < 0 THEN RETURN Fail(r, "no CFF table") END;
+  offset := r.toff[Cff]; length := r.tlen[Cff];
+  RETURN TRUE
+END CffTable;
+
+(* What dpost needs to make a Type 42 font of the TrueType font in
+   buf[0 .. size-1], read from path, in t; FALSE, reported, if it can't
+   be read: otft42's reading. The C's checkembed checks nothing, and
+   a unitsPerEm of 0 is an error here, where the C divides by it. *)
+PROCEDURE Type42*(path-: ARRAY OF CHAR; buf-: ARRAY OF CHAR; size: LONGINT;
+    VAR t: Type42Font): BOOLEAN;
+  VAR r: Reader; d: OpenType.Bytes; i: LONGINT; j: INTEGER;
+BEGIN
+  t := NIL;
+  r := SupplyReader(path, buf, size, d);
+  IF ~(Directory(r, d, size) & GetHead(r) & GetOs2(r) & GetPost(r)
+      & GetMaxp(r) & GetName(r)) THEN
+    RETURN FALSE
+  END;
+  IF r.outlines = OpenType.cff THEN
+    RETURN Fail(r, "not a TrueType font file")
+  END;
+  (* The C divides the FontBBox by it, and gets SIGFPE (PLAN.md,
+     Phase 6.2, chunk 4, #3b) *)
+  IF r.a.unitsPerEm = 0 THEN RETURN Fail(r, "unitsPerEm is 0") END;
+  r.ttf := 1;
+  IF ~GetTtf(r) THEN RETURN FALSE END;
+  NEW(t);
+  t.unitsPerEm := r.a.unitsPerEm; t.locFormat := r.locFormat;
+  t.nGlyphs := r.nGlyphs;
+  FOR j := 0 TO 3 DO t.box[j] := r.box[j] END;
+  t.fsType := r.embedding; t.weight := r.weight;
+  t.minMem := r.minMem42; t.maxMem := r.maxMem42;
+  t.notice := r.notice; t.copyright := r.copyright;
+  t.nc := r.nc;
+  NEW(t.names, r.nc + 1);
+  FOR i := 0 TO r.nc - 1 DO t.names[i] := GidSid(r, i) END;
+  t.nTables := 0;
+  FOR j := 0 TO NTables - 1 DO
+    IF (sfnts[j] # 0) & (r.pos[j] >= 0) THEN
+      t.tables[t.nTables].tag := tags[j];
+      t.tables[t.nTables].offset := r.toff[j];
+      t.tables[t.nTables].length := r.tlen[j];
+      t.tables[t.nTables].kind := sfnts[j];
+      INC(t.nTables)
+    END
+  END;
+  IF r.pos[Loca] >= 0 THEN t.loca := r.toff[Loca]; t.locaLength := r.tlen[Loca]
+  ELSE t.loca := -1; t.locaLength := 0
+  END;
+  RETURN TRUE
+END Type42;
 
 (* Adds the names in s, separated by spaces, to std *)
 PROCEDURE Std(s: ARRAY OF CHAR);
@@ -1845,6 +1969,16 @@ BEGIN
   END
 END W;
 
+(* tables[]'s in_sfnts *)
+PROCEDURE InitSfnts;
+  VAR i: INTEGER;
+BEGIN
+  FOR i := 0 TO NTables - 1 DO sfnts[i] := 0 END;
+  sfnts[Cvt] := 1; sfnts[Fpgm] := 1; sfnts[Head] := 2; sfnts[Hhea] := 1;
+  sfnts[Hmtx] := 1; sfnts[Loca] := 1; sfnts[Maxp] := 1; sfnts[Prep] := 1;
+  sfnts[Vhea] := 1; sfnts[Vmtx] := 1; sfnts[Glyf] := 3
+END InitSfnts;
+
 PROCEDURE Tag(t: INTEGER; s: ARRAY OF CHAR);
 BEGIN
   COPY(s, tags[t])
@@ -1856,6 +1990,7 @@ BEGIN
   Tag(Hmtx, "hmtx"); Tag(Kern, "kern"); Tag(Loca, "loca"); Tag(Maxp, "maxp");
   Tag(Name, "name"); Tag(Os2, "OS/2"); Tag(Post, "post"); Tag(Prep, "prep");
   Tag(Vhea, "vhea"); Tag(Vmtx, "vmtx"); Tag(Glyf, "glyf");
+  InitSfnts;
   nstd := 0;
   Std(".notdef space exclam quotedbl numbersign dollar percent");
   Std("ampersand quoteright parenleft parenright asterisk plus comma");

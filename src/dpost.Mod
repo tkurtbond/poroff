@@ -68,8 +68,10 @@ MODULE dpost;
    AFM (and OpenType) fonts, with their encoding vectors, the special
    fonts S and S1, the encodings of -e (and the code for 6 and 7,
    reverse video and a baseline, which only Phase 6.3's commands set),
-   and charlib. SupplyFont (chunk 4), drawing, color and the other x X
-   commands (Phase 6.3) are read and, for now, passed over.
+   and charlib. Chunk 4 adds x X SupplyFont, t_supply and
+   %%LanguageLevel, its fonts supplied by DpostSupply. Drawing, color
+   and the other x X commands (Phase 6.3) are read and, for now,
+   passed over.
 
    Differences from the C (docs/user/differences.md; PLAN.md, Phase
    6.2):
@@ -91,7 +93,16 @@ MODULE dpost;
      encodings 2, 3 and 5 keep grow as they need to, where the C
      writes past its 2000 bytes (and crashes, under 2 and 3); and
      charlib passes over a character of an AFM font's own, past the
-     device's names, which the C looks for in chtab[] past its end.
+     device's names, which the C looks for in chtab[] past its end;
+     with -I, a font to supply that can't be opened is passed over,
+     and listed as needed (#4a), where the C reads from a null pointer, and a PFB segment of an
+     unknown type is an error, where the C loops; and a TrueType
+     font's data past its end is an error, not read.
+   - With -I, a font whose supply finds an error is supplied no
+     further, its resource ended (#1a); a font named with no type and
+     no '/' is looked for as named, its type guessed, where the C
+     opens "NAME.(null)" (#2a); and a TrueType font whose unitsPerEm
+     is 0 is an error, where the C divides by 0 (#3b).
    - With -I, an unknown character is passed over after its message,
      where the C writes the trailer there and goes on (#2b).
    - As RoffDitroff reads them (Phase 6.1), a number that isn't there
@@ -100,7 +111,7 @@ MODULE dpost;
 IMPORT UnixErrors, UnixFiles, RoffArgs, RoffData, RoffDev, RoffDiag,
   RoffFontMap, RoffInput, RoffOut, D := RoffDitroff, Getopt := RoffGetopt,
   Reals := RoffReals, Date := DpostDate, F := DpostFont, Out := DpostOut,
-  Request := DpostRequest, S := RoffStrings, RoffAfm;
+  Request := DpostRequest, Supply := DpostSupply, S := RoffStrings, RoffAfm;
 
 CONST
   Creator = "poroff dpost (from Heirloom Documentation Tools dpost 8.77)";
@@ -684,10 +695,10 @@ BEGIN
 END NeedResource;
 
 (* The font name, the first time it is used: in %%DocumentFonts, its
-   lines kept under 80 bytes, and in %%DocumentNeededResources (t_dosupply,
-   which SupplyFont, chunk 4, will change): documentfont *)
+   lines kept under 80 bytes, and supplied (DpostSupply) or else in
+   %%DocumentNeededResources (t_dosupply): documentfont *)
 PROCEDURE DocumentFont(name: S.String);
-  VAR p: Names;
+  VAR p: Names; dir: S.String;
 BEGIN
   p := docnames;
   WHILE (p # NIL) & ~S.Equal(p.name^, name^) DO p := p.next END;
@@ -701,7 +712,10 @@ BEGIN
     INC(docfonts);
     Out.Char(df, " "); Out.String(df, name^);
     docpos := docpos + 1 + SHORT(S.Length(name^));
-    NeedResource("font ", name^)
+    dir := S.Concat3(fontdir^, "/dev", devname^);
+    IF ~Supply.Do(name^, dir^, encoding, languageLevel) THEN
+      NeedResource("font ", name^)
+    END
   END
 END DocumentFont;
 
@@ -1489,6 +1503,7 @@ BEGIN
       IF tracked # 0 THEN tracked := -1 END;
       subfont := 0; TSf(TRUE); XyMove(hpos, vpos)
     ELSIF S.Equal(c.arg^, "PSSetup") THEN Out.String(gf, c.text^)
+    ELSIF S.Equal(c.arg^, "SupplyFont") THEN Supply.Add(c.text^)
     ELSIF S.Equal(c.arg^, "PS") OR S.Equal(c.arg^, "PostScript") THEN
       EndText; Out.String(tf, c.text^)
     END
@@ -1704,6 +1719,8 @@ BEGIN
   FOR i := 0 TO MaxInternal DO seenfonts[i] := FALSE END;
   df := Out.New(); docfonts := 0; docpos := 0; nfcount := 0; docnames := NIL;
   F.fatal := FontFatal; F.mounted := Mounted;
+  Supply.rf := rf; Supply.sf := sf; Supply.fatal := FontFatal;
+  Supply.need := NeedResource;
   hpos := 0; vpos := 0;
   Reset
 END Init;

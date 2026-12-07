@@ -1969,6 +1969,73 @@ Findings in chunk 3 (2026-12-07):
   another character (`a\N'6'b`), and on `\N'16'`, `\N'23'`, 594 to
   602 and 605 (devps): Phase 7.
 
+Chunk 4 is done (2026-12-07, poc 0.17.0, on atla):
+`src/DpostSupply.Mod` (CDDL; `t_supply`, `t_dosupply`, `supply1`,
+`supplypfb`, `supplyotf`, `supplyttf`, and the writing in otf.c's
+`otft42` and `build_sfnts`), with RoffOtf's reading of a font's CFF
+table and of a TrueType font for Type 42 (`otfcff`, `otft42`). Its
+small test fonts are in `test/supply`, made by `tools/mksupplytests`:
+Type 1 fonts only in their framing (PFA, and PFB segments, good and
+cut short, of every kind of error), a TrueType font whose `glyf` is
+longer than 60000 bytes and one whose unitsPerEm is 0. Its 45 new
+cases (120 in all), `supply-*`, supply PFA, PFB, OpenType (`-e 0` and
+`-e 5`) and TrueType fonts, typed and told by their first byte, and
+every error, with and without `-I`; all match the reference but 19:
+the `-I` cases, where the C goes on (most often writing without end,
+or crashing) and poroff doesn't (#1a below), the C's crashes on
+`badtype` and on a font it can't open (decision 11), `supply-nodir`
+(#2a), `supply-ttf-upem0` (#3b) and `supply-ttf-glyfcut` (decision
+11). By hand, every font under 3 MB in `/usr/share/fonts` (506, PFB,
+PFA, OpenType and TrueType) supplied under `-e 0` and `-e 5`: 652 of
+the 1012 runs the same, and the other 360 the same but for glyph names
+in Type 42 `CharStrings`, which are G2 and chunk 5's #2 of Phase 5.3
+(checked on a sample of 60), the date and the program's name.
+`make compare`: 27 of 31 runs the same, as before; runs 5 to 8 now
+differ only in Phase 6.3's pdfmarks and media size and the encoding
+vectors' G2 glyphs: the fonts they supply match.
+
+Findings in chunk 4 (2026-12-07):
+
+- A PFB whose first segment holds only the header line: `supplypfb`
+  counts the newline that ends the line one too few, so it reads one
+  byte past the segment, its count (a `size_t`) goes below 0, and it
+  reads the rest of the file as text, to "short text data"
+  (`supply-pfb-headonly`). Real fonts have more in their first
+  segment. poroff does the same.
+- A PFB's first segment shorter than "%!PS-AdobeFont-" does the same
+  (`supply-pfb-shorthead`).
+- With `-I`, after an error in a font's data, the C reads on from where
+  it was: from an unknown segment, or one cut short, it writes without
+  end (the reference wrote 2.9 GB in two minutes before it was
+  stopped), or crashes.
+- "invalid header type %d in %s" with its arguments swapped crashes
+  the C (`supply-pfb-badtype`).
+- `supply1` with no type and no `/` opens `FILE.(null)`, glibc's
+  `%s` of a null pointer.
+- `supplyttf` writes `%%EndResource` and sets LanguageLevel 2 even when
+  `otft42` fails.
+- The C divides by unitsPerEm for a Type 42 font's `FontBBox`, and a
+  font whose unitsPerEm is 0 stops it with a floating point exception.
+- The text of a PostScript font (not PFB) is copied after its first
+  line, in pieces of 4095 bytes, each written up to its first 0 byte
+  (`supply-pfa`, `long.pfa`); poroff does the same.
+
+The choices on them and on one more (the user's, 2026-12-07):
+
+1. **An error in a supplied font, with `-I`** (#1a). poroff supplies
+   the font no further, and ends its resource if it has begun it,
+   finishing the last line (`supply-*-I`).
+2. **No type and no `/`** (#2a). poroff looks for `FILE` in the
+   device's directory and tells its type from its first byte
+   (`supply-nodir`).
+3. **unitsPerEm 0** (#3b). poroff says "unitsPerEm is 0", as it does
+   other errors in a TrueType font it supplies, and leaves the font's
+   resource empty (`supply-ttf-upem0`).
+4. **A font to supply that can't be opened, with `-I`** (#4a). poroff
+   lists it in `%%DocumentNeededResources`, which the C (were it not
+   to crash) leaves it out of, as it does any font named to be
+   supplied (`supply-missing-I`).
+
 ### Phase 6.3: Drawing and the rest
 
 - `D` commands, color, `pdfmark`, included PostScript and pictures

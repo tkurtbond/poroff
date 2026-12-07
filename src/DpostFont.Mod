@@ -234,7 +234,7 @@ END MapFont;
 
 (* The file at path's bytes, with a 0X after them, n of them; FALSE if
    it can't be read *)
-PROCEDURE Slurp(path-: ARRAY OF CHAR; VAR buf: S.String; VAR n: LONGINT): BOOLEAN;
+PROCEDURE Slurp*(path-: ARRAY OF CHAR; VAR buf: S.String; VAR n: LONGINT): BOOLEAN;
   VAR r: RoffInput.Reader; err: UnixErrors.Error; ch: CHAR; a: S.String;
     i: LONGINT;
 BEGIN
