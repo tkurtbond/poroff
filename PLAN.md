@@ -1336,6 +1336,30 @@ and `N name; B ...` loses it, as in the C.
   library's. Upstream bug to fix (decision 11): `get_LangSys` adds
   `ReqFeatureIndex` to `FeatureCount`, reading past the feature
   indexes.
+- Choices made at the start (2026-12-07), carrying out decision 12:
+  1. All five of polout's modules move to pofonts, the subset and
+     PostScript modules and the charstring interpreter included
+     (ready for Phase 17); what is a rule (which boxes, which
+     scripts, which names) is the caller's, not the library's.
+  2. They keep their names (`OpenType`, `OpenTypeCff`,
+     `OpenTypeAgl`, `OpenTypeSubset`, `OpenTypePS`); polout's rules
+     go to a module of polout's own, under a new name.
+  3. A failure is reported as a kind with a detail (a table's tag,
+     an offset, a format), and RoffOtf turns each into heirloom's
+     words; heirloom's own limits ("can only handle CFF major
+     version 1") are checked in RoffOtf, not the library.
+  4. A read past the end of the file (decision 11) gets heirloom's
+     message for the structure being read where one fits ("no index
+     offset at position N"), else a new one, "table TAG extends past
+     end of file", listed in `docs/user/differences.md`.
+  5. `get_LangSys`'s bug is fixed as the specification means:
+     `FeatureCount` features are read, and the required feature too,
+     if there is one; listed in `docs/user/differences.md`.
+  The other choices were: the reading layer only, with or without
+  the Adobe Glyph List; new names (`Sfnt`, `SfntLayout`, `Cff`,
+  `Agl`); only a `bad` flag, RoffOtf repeating the checks; one new
+  message for every read past the end; ignoring the required
+  feature.
 - Unit tests on the fonts in `/usr/share/fonts` that the reference
   loads, comparing the metrics troff prints (`.fp` then `.tm` of
   widths).
