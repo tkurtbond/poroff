@@ -1,0 +1,19 @@
+x T foo
+x res 720 1 1
+x init
+x font 1 R
+x font 2 HB
+x font 3 S
+p1
+s10
+f1
+H720
+V720
+cA
+f2
+h100cB
+x font 4 QQ
+f3
+h100Cbu
+x trailer
+x stop

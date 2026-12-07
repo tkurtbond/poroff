@@ -921,3 +921,59 @@ pages, and goes on. poroff says the same, as a warning, and passes
 over the character, as grops does.
 
 Test: `badchar-I`.
+
+### An illegal font, with `-I` (decision 11)
+
+With `-I`, heirloom's dpost goes on after saying "illegal font -1",
+with -1 as the font, and the next character reads the table of font
+-1 and crashes. poroff keeps the font it had and goes on.
+
+Test: `font-bad-I`.
+
+### `x font` before `x init` (decision 11)
+
+heirloom's dpost mounts a font named before `x init` into tables it
+hasn't made yet, and crashes. poroff passes over the `x font`, so
+the font isn't mounted, and a later `f` for it stops dpost with
+"illegal font position".
+
+Test: `font-before-init`.
+
+### Text before `x init` (decision 11)
+
+heirloom's dpost crashes at an `s`, `f` or `x H` before `x init`,
+which reads tables it hasn't made yet. poroff passes over an `s` or
+`x H` there, and stops at an `f` with the message it gives for a font
+not mounted ("font 1 not loaded").
+
+Test: `text-before-init`.
+
+### The path in "can't open font table" (decision 11)
+
+When the font in an `x font` is a path that can't be opened,
+heirloom's dpost names in its message the last font file it made a
+path for, from an earlier line. poroff names the path it tried.
+
+Test: `font-path`.
+
+### A font that can't be opened, with `-I` (decision 11)
+
+With `-I`, heirloom's dpost goes on after saying it can't open a
+font, and mounts the font from a null pointer, and crashes. poroff
+leaves the position as it was and goes on.
+
+Test: `font-path-I`.
+
+### The device map (PLAN.md, Phase 6.2, chunk 2, #1b)
+
+heirloom's dpost reads a device map (`fontmaps/<device>` in the real
+device's font directory) a word at a time across lines, and stops at
+the first word of one letter: a name such as `R`, or the `#` of a
+comment with a blank after it. And a line with one name takes the
+next line's first word for its second. poroff reads the map a line at
+a time, a pair of names to a line, with `#` beginning a comment,
+however it is followed, and passes over any other line. It also takes
+a `.name` file's name of one letter, which heirloom's dpost leaves out
+of `%%DocumentFonts`.
+
+Test: `map-one`.

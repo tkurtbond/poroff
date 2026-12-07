@@ -1,0 +1,23 @@
+x T post
+x res 720 1 1
+x init
+x font 1 R
+x font 2 I
+x font 3 S
+p1
+f1
+s10
+H72
+V72
+Cem
+Cbu
+CNOPE
+C\303\251
+f3
+cA
+f2
+Cbu
+Cem
+cB
+x trailer
+x stop

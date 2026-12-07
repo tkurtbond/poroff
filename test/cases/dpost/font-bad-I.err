@@ -1,0 +1,4 @@
+dpost: illegal font position 99 (line 8)
+dpost: font 99 not loaded: check 'dpost' input for 'x font 99 XXX' before 'f99' (line 8)
+dpost: illegal font position -1 (line 12)
+dpost: illegal font -1 (line 12)

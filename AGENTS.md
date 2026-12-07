@@ -58,7 +58,12 @@ to, and its tests pass on the six BSD hosts. Of 6.2, chunk 1 is done
 (2026-12-07, on atla): `src/dpost.Mod` writes the header, setup,
 pages and trailer of ditroff with no text, with its options and
 errors, matching the reference on its cases apart from the
-differences the user agreed to.
+differences the user agreed to. Chunk 2 is done (2026-12-07, on
+atla): `src/DpostFont.Mod` and dpost's text set the fonts of `DESC`
+in encoding 0, with the device map, sizes, motions, `x Height`,
+`x Slant`, `Track`, `HorScale` and `%%DocumentFonts`, matching the
+reference on its cases apart from the differences decision 11 makes;
+`%g` is `src/RoffReals.Mod`'s.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

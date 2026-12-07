@@ -1,0 +1,14 @@
+x T post
+x res 720 1 1
+s10
+f1
+cA
+x H 5
+x init
+x font 1 R
+p1
+f1
+s10
+cA
+x trailer
+x stop

@@ -1,0 +1,29 @@
+x T post
+x res 720 1 1
+x init
+x font 1 R
+x font 2 I
+x font 3 S
+p1
+f1
+s10
+H72
+V72
+x X Track -3
+cA
+h100cC
+x X Track 0
+x X HorScale 0.5
+cD
+x X HorScale abc
+cE
+x X HorScale 1.25
+f3
+Cbu
+x X Sync
+h100cF
+x X Track
+x X HorScale
+x X Sync
+x trailer
+x stop

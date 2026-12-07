@@ -57,9 +57,16 @@ MODULE dpost;
 
    Phase 6.2, chunk 1, has the options, the streams, the header and
    setup, pages and -o, -R, x X PS and PSSetup, the trailer, errors and
-   the exit status. The text, fonts and motions (chunk 2), the
-   encodings (3), SupplyFont (4), drawing, color and the other x X
-   commands (Phase 6.3) are read and, for now, passed over.
+   the exit status. Chunk 2 adds, from dpost.c, t_sf, setfont, t_font,
+   t_size, setsize, t_charht, t_slant, xymove, put1s, put1, oput,
+   starttext, endtext, endstring, endline, addchar, addoctal, t_track,
+   t_strack, needresource, documentfont and documentfonts: the fonts
+   of DESC and their text in encoding 0, the motions, x Height,
+   x Slant, Track, HorScale and Sync, %%DocumentFonts and the needed
+   resources; the fonts' positions are DpostFont's. The AFM fonts and
+   the other encodings, charlib (chunk 3), SupplyFont (4), drawing,
+   color and the other x X commands (Phase 6.3) are read and, for now,
+   passed over.
 
    Differences from the C (docs/user/differences.md; PLAN.md, Phase
    6.2):
@@ -73,7 +80,11 @@ MODULE dpost;
      writes past its list after 255; a file that can't be opened is
      passed over with -I, which the C reads through a null pointer; and
      a DESC that can't be read stops dpost even with -I, where the C
-     copies the device from a null pointer.
+     copies the device from a null pointer; with -I, an illegal font
+     keeps the font that was set, where the C reads the tables of font
+     -1; before x init, s and x H are passed over and f is a font not
+     mounted, where the C reads tables it hasn't made; and the code of
+     a character is checked against its font's tables.
    - With -I, an unknown character is passed over after its message,
      where the C writes the trailer there and goes on (#2b).
    - As RoffDitroff reads them (Phase 6.1), a number that isn't there
@@ -81,15 +92,18 @@ MODULE dpost;
 
 IMPORT UnixErrors, UnixFiles, RoffArgs, RoffData, RoffDev, RoffDiag,
   RoffFontMap, RoffInput, RoffOut, D := RoffDitroff, Getopt := RoffGetopt,
-  Date := DpostDate, Out := DpostOut, Request := DpostRequest,
-  S := RoffStrings;
+  Reals := RoffReals, Date := DpostDate, F := DpostFont, Out := DpostOut,
+  Request := DpostRequest, S := RoffStrings;
 
 CONST
   Creator = "poroff dpost (from Heirloom Documentation Tools dpost 8.77)";
   OptNames = "a:c:e:m:n:o:p:tw:x:y:A:C:J:F:H:L:M:OP:R:S:T:DI";
   MaxEncoding = 5;
   Slop = 0.2;  (* the horizontal error accepted, in points *)
-  Points = 72.3;
+  Points = 72.3D0;
+  FractSize = D.FractSize;
+  MaxInternal = 1536;  (* the most internal font number seenfonts[] has *)
+  MaxStack = 50;  (* the most strings to a "t" *)
   DevSize = 20;  (* devname[], with its 0X *)
 
   (* -M's marks: Mflag *)
@@ -97,6 +111,13 @@ CONST
 
 TYPE
   Pairs = POINTER TO ARRAY OF INTEGER;
+
+  (* the fonts in %%DocumentFonts *)
+  Names = POINTER TO NameDesc;
+  NameDesc = RECORD
+    name: S.String;
+    next: Names
+  END;
 
 VAR
   (* the streams: the pages (the C's stdout), the global data, the
@@ -110,20 +131,39 @@ VAR
 
   formsperpage, copies, encoding, realencoding, languageLevel, binary,
     res, printed, lastpg, slop, rvslop: INTEGER;
-  pointslop, widthfac: LONGREAL;
+  pointslop, widthfac: REAL;
   eflag, sflag, ignore, picflag, initialized, seenpage: BOOLEAN;
   marks: SET;
   lineno: LONGINT;
   acct: LONGINT;  (* the accounting file, or -1 *)
-  dev: RoffDev.Device;
-  fontmap: RoffFontMap.Map;
 
   (* -o's ranges, olist[0 .. nolist-1], first and last of each *)
   olist: Pairs;
   nolist: INTEGER;
 
+  (* the font and size set; DESC's sizes, pstab[0 .. nsizes-1] *)
+  font, subfont, size, nsizes, unitwidth: INTEGER;
+  fractsize, horscale: REAL;
+  pstab: RoffDev.Ints;
+
   (* where the next text goes, and what the printer has: reset *)
-  hpos, vpos, lastx, lasty, savey, lastfont, lastsubfont, lastsize: INTEGER;
+  hpos, vpos, lasty, savey, lastfont, lastsubfont, lastsize: INTEGER;
+  lastx, lastw, lastfractsize, lasthorscale: REAL;
+
+  (* the strings of text being written *)
+  textcount, charcount, stringstart, laststrstart, lastend, wordspace: INTEGER;
+  lastAdded: CHAR;  (* addchar's lastc *)
+  put1sIndex: INTEGER;  (* put1s's i *)
+
+  (* x X Track's: tracked is 1 if the printer has it, -1 if it is to be
+     written *)
+  track, lasttrack, tracked: INTEGER;
+
+  (* %%DocumentFonts, in df, and %%DocumentNeededResources *)
+  seenfonts: ARRAY MaxInternal + 1 OF BOOLEAN;
+  df: Out.Stream;
+  docfonts, docpos, nfcount: INTEGER;
+  docnames: Names;
 
 (* Ends a message begun with RoffDiag.Begin, as error() does: the line
    and the page, if there are any; then stops, if fatal, unless -I *)
@@ -292,12 +332,426 @@ PROCEDURE Reset;
 BEGIN
   lastx := -(slop + 1);
   lasty := -1; savey := -1;
-  lastfont := -1; lastsubfont := -1; lastsize := -1
+  lastfont := -1; lastsubfont := -1; lastsize := -1;
+  IF tracked # 0 THEN tracked := -1 END
 END Reset;
 
-(* Writes the text gathered, if any: endtext. Text is chunk 2's. *)
+(* Writes n to tf as %d, and gives the bytes written *)
+PROCEDURE IntCount(n: INTEGER): INTEGER;
+  VAR k: INTEGER; m: HUGEINT;
+BEGIN
+  Out.Int(tf, n);
+  k := 1; m := n;
+  IF m < 0 THEN INC(k); m := -m END;
+  WHILE m >= 10 DO INC(k); m := m DIV 10 END;
+  RETURN k
+END IntCount;
+
+(* Writes x to s as %g *)
+PROCEDURE G(s: Out.Stream; x: LONGREAL);
+  VAR t: ARRAY 32 OF CHAR;
+BEGIN
+  Reals.G(x, t); Out.String(s, t)
+END G;
+
+(* The text: encoding 0's; the others are chunk 3's *)
+
+(* Begins a string, if none is begun: starttext *)
+PROCEDURE StartText;
+BEGIN
+  IF textcount < 1 THEN
+    IF encoding = 0 THEN Out.Char(tf, "("); charcount := 1 END;
+    textcount := 1;
+    stringstart := hpos; lastx := hpos;
+    laststrstart := MIN(INTEGER)
+  END
+END StartText;
+
+(* Writes the strings begun, if any: endtext *)
 PROCEDURE EndText;
+BEGIN
+  IF textcount > 0 THEN
+    IF encoding = 0 THEN
+      Out.Char(tf, ")"); Out.Int(tf, stringstart); Out.String(tf, " t");
+      Out.Ln(tf)
+    END;
+    charcount := 0
+  END;
+  textcount := 0
 END EndText;
+
+(* Ends a string, and begins another where the text is now: endstring *)
+PROCEDURE EndString;
+BEGIN
+  IF encoding = 0 THEN
+    Out.Char(tf, ")"); INC(charcount, 1 + IntCount(stringstart));
+    IF charcount >= 60 THEN Out.Ln(tf); charcount := 0 END;
+    Out.Char(tf, "("); INC(charcount);
+    INC(textcount);
+    stringstart := hpos; lastx := hpos
+  END
+END EndString;
+
+(* Moves to the text's line: endline *)
+PROCEDURE EndLine;
+BEGIN
+  EndText;
+  IF encoding = 0 THEN
+    Out.Int(tf, hpos); Out.Char(tf, " "); Out.Int(tf, vpos);
+    Out.String(tf, " m"); Out.Ln(tf);
+    savey := vpos
+  END;
+  lastx := hpos; stringstart := hpos; lastend := hpos;
+  lasty := vpos
+END EndLine;
+
+(* Tracking *)
+
+(* x X Track's amount, from the text after it: t_track *)
+PROCEDURE TTrack(text-: ARRAY OF CHAR);
+  VAR t: INTEGER; i: LONGINT;
+BEGIN
+  (* sscanf's "%d": no number gives 0 *)
+  i := 0; t := S.Strtol(text, i);
+  IF t # lasttrack THEN tracked := -1
+  ELSIF (t # 0) & (tracked # -1) THEN tracked := 1
+  END;
+  track := t
+END TTrack;
+
+(* Writes the tracking: t_strack *)
+PROCEDURE TStrack;
+BEGIN
+  EndText;
+  Out.Int(tf, track); Out.String(tf, " T"); Out.Ln(tf);
+  IF tf = body THEN
+    IF track # 0 THEN tracked := 1 ELSE tracked := 0 END;
+    lasttrack := track
+  END
+END TStrack;
+
+(* The document's fonts and needed resources *)
+
+(* A %%DocumentNeededResources line: needresource *)
+PROCEDURE NeedResource(what-, name-: ARRAY OF CHAR);
+BEGIN
+  IF nfcount = 0 THEN Out.String(nf, "%%DocumentNeededResources: ")
+  ELSE Out.String(nf, "%%+ ")
+  END;
+  INC(nfcount);
+  Out.String(nf, what); Out.String(nf, name); Out.Ln(nf)
+END NeedResource;
+
+(* The font name, the first time it is used: in %%DocumentFonts, its
+   lines kept under 80 bytes, and in %%DocumentNeededResources (t_dosupply,
+   which SupplyFont, chunk 4, will change): documentfont *)
+PROCEDURE DocumentFont(name: S.String);
+  VAR p: Names;
+BEGIN
+  p := docnames;
+  WHILE (p # NIL) & ~S.Equal(p.name^, name^) DO p := p.next END;
+  IF p = NIL THEN
+    NEW(p); p.name := name; p.next := docnames; docnames := p;
+    IF docfonts = 0 THEN
+      Out.String(df, "%%DocumentFonts:"); docpos := 16
+    ELSIF docpos + S.Length(name^) >= 80 THEN
+      Out.Ln(df); Out.String(df, "%%+"); docpos := 0
+    END;
+    INC(docfonts);
+    Out.Char(df, " "); Out.String(df, name^);
+    docpos := docpos + 1 + SHORT(S.Length(name^));
+    NeedResource("font ", name^)
+  END
+END DocumentFont;
+
+(* The font's PostScript name, from its .name file, the first time it is
+   used: documentfonts *)
+PROCEDURE DocumentFonts;
+  VAR path, word, rd: S.String;
+BEGIN
+  rd := RealDev();
+  path := S.Concat3(fontdir^, "/dev", rd^);
+  path := S.Concat3(path^, "/", F.mounts[font].name^);
+  path := S.Concat(path^, ".name");
+  IF F.FirstWord(path^, word) THEN DocumentFont(word) END
+END DocumentFonts;
+
+(* Sets the font and size: t_sf. "f" sets both, "s" the size, "F" the
+   font; "h" both, scaled. A forced flush sets both. *)
+PROCEDURE TSf(forceflush: BOOLEAN);
+  VAR fnum: INTEGER; cmd: CHAR; path: S.String; m: F.Mount;
+BEGIN
+  m := F.mounts[font];
+  IF m.name = NIL THEN RETURN END;
+  EndText;
+  fnum := m.number;
+  IF (fnum > MaxInternal) OR (fnum < 0) THEN fnum := 0 END;
+  IF (fnum > 0) & ~seenfonts[fnum] & (hostfontdir # NIL) THEN
+    path := S.Concat3(hostfontdir^, "/", m.name^);
+    IF F.Readable(path^) & (tf = body) THEN  (* doglobal *)
+      IF Out.CopyFile(path^, rf) THEN END;
+      Reset
+    END
+  END;
+  cmd := "f";
+  IF ~forceflush THEN
+    IF (font = lastfont) & (subfont = lastsubfont) THEN cmd := "s"
+    ELSIF (size = lastsize) & (fractsize = lastfractsize) THEN cmd := "F"
+    END
+  END;
+  IF horscale # 1 THEN cmd := "h" END;
+  IF tf = body THEN
+    lastfont := font; lastsubfont := subfont; lastsize := size;
+    lastfractsize := fractsize; lasthorscale := horscale;
+    IF ~seenfonts[fnum] THEN DocumentFonts END;
+    (* the AFM font's encoding vector: chunk 3 *)
+    seenfonts[fnum] := TRUE
+  END;
+  IF (cmd = "f") OR (cmd = "s") OR (cmd = "h") THEN
+    IF size # FractSize THEN Out.Int(tf, pstab[size - 1]) ELSE G(tf, fractsize) END;
+    Out.Char(tf, " ")
+  END;
+  (* an AFM font's "&name" and "@name": chunk 3 *)
+  IF (cmd = "f") OR (cmd = "F") OR (cmd = "h") THEN
+    Out.String(tf, m.name^); Out.Char(tf, " ")
+  END;
+  IF cmd = "h" THEN G(tf, horscale); Out.Char(tf, " ") END;
+  Out.Char(tf, cmd); Out.Ln(tf);
+  IF (m.height # 0) OR (m.slant # 0) THEN
+    Out.Int(tf, m.slant); Out.Char(tf, " ");
+    IF m.height # 0 THEN G(tf, m.height)
+    ELSIF size # FractSize THEN G(tf, pstab[size - 1])
+    ELSE G(tf, fractsize)
+    END;
+    Out.String(tf, " changefont"); Out.Ln(tf)
+  END;
+  IF (tracked < 0) OR (tracked > 0) & forceflush THEN TStrack END
+END TSf;
+
+(* Fonts and sizes *)
+
+(* Font position n is used next: setfont *)
+PROCEDURE SetFont(n: INTEGER);
+BEGIN
+  IF (n < 0) OR (n > F.NFont) THEN
+    RoffDiag.Begin; RoffDiag.String("illegal font "); RoffDiag.Int(n);
+    Fail(TRUE);
+    RETURN  (* with -I: decision 11 *)
+  END;
+  IF (F.mounts[n].name = NIL) & (F.mounts[n].number = 0) THEN F.LoadDefault END;
+  IF (F.mounts[n].name = NIL) & (F.mounts[n].number = 0) THEN
+    RoffDiag.Begin; RoffDiag.String("font "); RoffDiag.Int(n);
+    RoffDiag.String(" not loaded: check 'dpost' input for 'x font ");
+    RoffDiag.Int(n); RoffDiag.String(" XXX' before 'f"); RoffDiag.Int(n);
+    RoffDiag.Char("'"); Fail(TRUE)
+  END;
+  font := n; subfont := 0;
+  horscale := 1; lasthorscale := 1
+END SetFont;
+
+(* f's position, with the special fonts loaded after the last, once a
+   page has begun: t_font *)
+PROCEDURE TFont(s-: ARRAY OF CHAR): INTEGER;
+  VAR n: INTEGER;
+BEGIN
+  n := S.Atoi(s, 0);
+  IF seenpage THEN
+    IF (n < 0) OR (n > F.nfonts) THEN
+      RoffDiag.Begin; RoffDiag.String("illegal font position "); RoffDiag.Int(n);
+      Fail(TRUE)
+    END;
+    IF ~F.gotspecial OR ~F.gotregular THEN F.LoadSpecial END
+  END;
+  IF tracked # 0 THEN tracked := -1 END;
+  track := 0;
+  RETURN n
+END TFont;
+
+(* The size of n points, as DESC's size it is, or the next larger, from
+   1: t_size *)
+PROCEDURE TSize(n: INTEGER): INTEGER;
+  VAR i: INTEGER;
+BEGIN
+  IF (pstab = NIL) OR (n <= pstab[0]) THEN RETURN 1  (* before x init: decision 11 *)
+  ELSIF n >= pstab[nsizes - 1] THEN RETURN nsizes
+  END;
+  i := 0;
+  WHILE n > pstab[i] DO INC(i) END;
+  RETURN i + 1
+END TSize;
+
+(* setsize *)
+PROCEDURE SetSize(n: INTEGER; f: REAL);
+BEGIN
+  size := n; fractsize := f;
+  horscale := 1; lasthorscale := 1
+END SetSize;
+
+(* x Height: t_charht *)
+PROCEDURE TCharht(n: INTEGER; f: REAL);
+BEGIN
+  IF n = FractSize THEN F.mounts[font].height := f
+  ELSIF (size # FractSize) & (pstab # NIL) & (n = pstab[size - 1]) THEN
+    (* the C compares n with pstab[-24] at a fractional size, and before
+       x init through a null pointer: decision 11 *)
+    F.mounts[font].height := 0
+  ELSE F.mounts[font].height := n
+  END;
+  lastfont := -1; lastsubfont := -1
+END TCharht;
+
+(* x Slant: t_slant *)
+PROCEDURE TSlant(n: INTEGER);
+BEGIN
+  F.mounts[font].slant := n;
+  lastfont := -1; lastsubfont := -1
+END TSlant;
+
+(* Moves to (x, y), on the page: xymove *)
+PROCEDURE XyMove(x, y: INTEGER);
+BEGIN
+  hpos := x; vpos := y;
+  Out.Int(tf, hpos); Out.Char(tf, " "); Out.Int(tf, vpos);
+  Out.String(tf, " m"); Out.Ln(tf);
+  lastx := hpos; lasty := vpos; savey := vpos
+END XyMove;
+
+(* Characters *)
+
+(* What is to be set before the next character: oprep; stext, before
+   one in a string *)
+PROCEDURE Oprep(stext: BOOLEAN);
+BEGIN
+  IF textcount > MaxStack THEN EndText END;
+  IF (font # lastfont) OR (size # lastsize) OR (subfont # lastsubfont)
+      OR (size = FractSize) & (fractsize # lastfractsize)
+      OR (horscale # lasthorscale) THEN
+    TSf(FALSE)
+  END;
+  IF tracked < 0 THEN TStrack END;
+  IF vpos # lasty THEN EndLine END;
+  IF stext THEN
+    StartText;
+    IF ABS(hpos - lastx) > slop THEN EndString END
+  END;
+  wordspace := 0
+END Oprep;
+
+(* Adds ch to the string: addchar *)
+PROCEDURE AddChar(ch: CHAR);
+BEGIN
+  subfont := 0;
+  IF lastAdded # "\" THEN Oprep(TRUE) END;
+  lastAdded := ch;
+  IF encoding = 0 THEN
+    Out.Char(tf, ch);
+    INC(charcount);
+    IF (charcount > 72) & (ch # "\") THEN
+      Out.Char(tf, "\"); Out.Ln(tf); charcount := 0
+    END
+  END
+END AddChar;
+
+(* Adds code c, not printable ASCII, to the string as an octal escape:
+   addoctal *)
+PROCEDURE AddOctal(c: INTEGER);
+  VAR d: ARRAY 12 OF CHAR; k: INTEGER;
+BEGIN
+  Oprep(FALSE);
+  subfont := 0;  (* an AFM font's encoding map: chunk 3 *)
+  Oprep(TRUE);
+  IF encoding = 0 THEN
+    (* "\\%03o" *)
+    k := 0;
+    REPEAT d[k] := CHR(ORD("0") + c MOD 8); c := c DIV 8; INC(k) UNTIL c = 0;
+    WHILE k < 3 DO d[k] := "0"; INC(k) END;
+    Out.Char(tf, "\"); INC(charcount, k + 1);
+    WHILE k > 0 DO DEC(k); Out.Char(tf, d[k]) END;
+    IF charcount >= 72 THEN Out.Char(tf, "\"); Out.Ln(tf); charcount := 0 END
+  END
+END AddOctal;
+
+(* Code c of the font: oput *)
+PROCEDURE Oput(c: INTEGER);
+BEGIN
+  IF (c >= 32) & (c <= 126) THEN
+    IF ((c = ORD("(")) OR (c = ORD(")")) OR (c = ORD("\"))) & (encoding # 5) THEN
+      AddChar("\")
+    END;
+    AddChar(CHR(c))
+  ELSIF c > 32 THEN AddOctal(c)
+  ELSE  (* charlib: chunk 3 *)
+  END;
+  lastx := lastx + lastw
+END Oput;
+
+(* The index of character c - 32 in font position k's tables, or 0 *)
+PROCEDURE Fit(k, c: INTEGER): INTEGER;
+  VAR f: RoffDev.Font;
+BEGIN
+  f := F.mounts[k].font;
+  IF (f = NIL) OR (f.fitab = NIL) OR (c >= LEN(f.fitab^)) THEN RETURN 0 END;
+  RETURN f.fitab[c]
+END Fit;
+
+(* Character c: in the font set, or else in the first special font that
+   has it, from smnt on; with its width: put1. As the C does, a
+   character from a special font sets horscale back to 1. *)
+PROCEDURE Put1(c: INTEGER);
+  VAR i, j, k, ofont, code, n: INTEGER; f: RoffDev.Font; x: REAL;
+BEGIN
+  DEC(c, 32);
+  IF c <= 0 THEN RETURN END;
+  k := font; ofont := font;
+  i := Fit(k, c);
+  IF (i = 0) & (F.smnt > 0) THEN
+    k := F.smnt; j := 0;
+    WHILE j <= F.nfonts DO
+      IF k # 0 THEN
+        i := Fit(k, c);
+        IF i # 0 THEN SetFont(k); j := F.nfonts END
+      END;
+      IF i = 0 THEN k := (k + 1) MOD (F.nfonts + 1) END;
+      INC(j)
+    END
+  END;
+  lastw := 0;
+  IF i # 0 THEN
+    f := F.mounts[k].font;
+    IF (i < LEN(f.code^)) & (f.code[i] # 0) THEN
+      code := f.code[i];
+      x := horscale * widthfac;
+      IF size # FractSize THEN
+        n := (f.width[i] * pstab[size - 1] + unitwidth DIV 2) DIV unitwidth
+      ELSE
+        lastw := f.width[i] * fractsize; lastw := lastw + unitwidth DIV 2;
+        lastw := lastw / unitwidth; n := Trunc(lastw)
+      END;
+      lastw := x * n;
+      IF widthfac = 1 THEN lastw := Trunc(lastw) END;
+      IF (track # 0) & (encoding # MaxEncoding + 2) THEN lastw := lastw + track END;
+      (* an AFM font's character with no code: chunk 3 *)
+      Oput(code)
+    END
+  END;
+  IF font # ofont THEN SetFont(ofont) END
+END Put1;
+
+(* The character named s: put1s. The last found is tried first. *)
+PROCEDURE Put1s(s-: ARRAY OF CHAR);
+  VAR d: RoffDev.Device;
+BEGIN
+  (* a "PS" name in an AFM font: chunk 3 *)
+  d := F.dev;
+  IF d = NIL THEN RETURN END;  (* before x init: decision 11 *)
+  IF (put1sIndex >= d.nnames) OR ~S.Equal(s, d.names[put1sIndex]^) THEN
+    put1sIndex := 0;
+    WHILE (put1sIndex < d.nnames) & ~S.Equal(d.names[put1sIndex]^, s) DO
+      INC(put1sIndex)
+    END
+  END;
+  IF put1sIndex < d.nnames THEN Put1(put1sIndex + 128) ELSE put1sIndex := 0 END
+END Put1s;
 
 (* Sets the color wanted, if any: setcolor. Color is Phase 6.3's. *)
 PROCEDURE SetColor;
@@ -420,7 +874,7 @@ BEGIN
         RoffDiag.String(arg^); Fail(FALSE)
       END
     | "S":
-      pointslop := Atof(arg^);
+      pointslop := SHORT(Atof(arg^));
       IF pointslop < 0 THEN pointslop := 0 END;
       sflag := TRUE
     | "T": realdev := arg; realIsDev := FALSE
@@ -462,13 +916,15 @@ PROCEDURE FontInit;
 BEGIN
   dir := S.Concat3(fontdir^, "/dev", devname^);
   path := S.Concat(dir^, "/FONTMAP");
-  IF ~RoffFontMap.Read(path^, fontmap) THEN RoffDiag.Exit(1) END;
+  IF ~RoffFontMap.Read(path^, F.fontmap) THEN RoffDiag.Exit(1) END;
   path := S.Concat(dir^, "/DESC");
-  dev := RoffDev.ReadDesc(path^);
-  IF dev = NIL THEN
+  F.dev := RoffDev.ReadDesc(path^);
+  IF F.dev = NIL THEN
     Fatal("can't open tables for ", path^);
     RoffDiag.Exit(1)  (* even with -I: there is no device to go on with *)
-  END
+  END;
+  F.nfonts := 0;  (* set by x font, in t_fp *)
+  nsizes := F.dev.nsizes; pstab := F.dev.sizes; unitwidth := F.dev.unitwidth
 END FontInit;
 
 (* x init: t_init *)
@@ -477,19 +933,21 @@ BEGIN
   EndText;
   IF ~initialized THEN
     FontInit;
-    widthfac := res / dev.res;
-    IF dev.afmfonts & ~sflag THEN pointslop := 0 END;
-    IF ~eflag THEN encoding := dev.encoding; realencoding := encoding END;
+    F.gotspecial := FALSE; F.gotregular := FALSE;
+    widthfac := res / F.dev.res;
+    IF F.dev.afmfonts & ~sflag THEN pointslop := 0 END;
+    IF ~eflag THEN encoding := F.dev.encoding; realencoding := encoding END;
     IF encoding = 5 THEN
       IF languageLevel < 2 THEN languageLevel := 2 END;
       INC(binary)
     END;
-    slop := Trunc(pointslop * res / Points + 0.5);
-    rvslop := Trunc(res * 0.025);
+    slop := Trunc(LONG(pointslop * res) / Points + 0.5);
+    rvslop := Trunc(res * 0.025D0);
     Setup;
     initialized := TRUE
   END;
   hpos := 0; vpos := 0;
+  SetSize(TSize(10), 0);
   Reset
 END TInit;
 
@@ -532,24 +990,34 @@ BEGIN
   CASE c.sub OF
   | "i": TInit
   | "T":
-    devname := c.arg;
-    (* getdevmap: chunk 2 *)
-    IF (dev # NIL) & dev.afmfonts OR (devname[0] = "p") & (devname[1] = "s")
+    devname := c.arg; F.devname := devname;
+    F.ReadDevMap(RealDev());
+    IF (F.dev # NIL) & F.dev.afmfonts OR (devname[0] = "p") & (devname[1] = "s")
     THEN
       realIsDev := TRUE
     ELSIF ~realIsDev THEN
       devname := DevName(realdev^)
-    END
+    END;
+    F.devname := devname
   | "t": EndText  (* t_trailer *)
   | "r": res := c.n
+  | "f":
+    IF c.arg # NIL THEN F.Load(c.n, F.MapDevFont(c.arg), c.file, FALSE, c.flag) END
+  | "H":
+    IF c.n # FractSize THEN TCharht(c.n, 0) ELSE TCharht(FractSize, c.f) END
+  | "S": TSlant(c.n)
   | "X":
-    IF S.Equal(c.arg^, "PSSetup") THEN Out.String(gf, c.text^)
+    IF S.Equal(c.arg^, "Track") THEN TTrack(c.text^)
+    ELSIF S.Equal(c.arg^, "HorScale") THEN horscale := SHORT(Atof(c.text^))
+    ELSIF S.Equal(c.arg^, "Sync") THEN
+      IF tracked # 0 THEN tracked := -1 END;
+      subfont := 0; TSf(TRUE); XyMove(hpos, vpos)
+    ELSIF S.Equal(c.arg^, "PSSetup") THEN Out.String(gf, c.text^)
     ELSIF S.Equal(c.arg^, "PS") OR S.Equal(c.arg^, "PostScript") THEN
       EndText; Out.String(tf, c.text^)
     END
   ELSE
-    (* x pause and x stop do nothing; x font, x Height and x Slant are
-       chunk 2's *)
+    (* x pause and x stop do nothing *)
   END
 END DevCntrl;
 
@@ -569,10 +1037,31 @@ BEGIN
          over, as grops passes it over; the C writes the trailer there,
          in the middle of the pages, and goes on (Phase 6.2, #2b) *)
       RoffDiag.Begin; RoffDiag.String(c.msg^); Fail(TRUE)
+    | "c":
+      IF c.move THEN INC(hpos, c.n) END;
+      Put1(ORD(c.ch))
+    | "C": Put1s(c.name^)
+    | "N": EndText; Oput(c.n); EndText
+    | "D":
+      EndText;
+      (* the drawing: Phase 6.3 *)
+      IF (size # lastsize) OR (size = FractSize) & (fractsize # lastfractsize)
+          OR (horscale # lasthorscale) THEN
+        subfont := 0; TSf(FALSE)
+      END
+    | "s":
+      IF c.n # FractSize THEN SetSize(TSize(c.n), 0)
+      ELSE SetSize(FractSize, c.f)
+      END
+    | "f": SetFont(TFont(c.name^))
+    | "H": hpos := c.n
+    | "h": INC(hpos, c.n)
+    | "V": vpos := c.n
+    | "v": INC(vpos, c.n)
+    | "w": INC(wordspace)
+    | "n": hpos := 0
     | "p": TPage(c.n)
     | "x": DevCntrl(c)
-    ELSE
-      (* text, motion, fonts and drawing: chunk 2 and Phase 6.3 *)
     END
   END;
   lineno := D.Line(d);
@@ -621,7 +1110,7 @@ BEGIN
     RoffOut.Ln
   END;
   IF binary > 0 THEN Line("%%DocumentData: Binary") END;
-  (* %%DocumentFonts: chunk 2 *)
+  IF docfonts > 0 THEN Out.Write(df); RoffOut.Ln END;
   RoffOut.String("%%Pages: "); RoffOut.Int(printed); RoffOut.Ln;
   (* %%DocumentMedia: Phase 6.3 *)
   Out.Write(nf); Out.Write(sf);
@@ -695,8 +1184,20 @@ BEGIN
   END
 END Account;
 
+(* DpostFont's fatal errors *)
+PROCEDURE FontFatal(msg-: ARRAY OF CHAR);
+BEGIN
+  Fatal(msg, "")
+END FontFatal;
+
+(* Position n has a font put in it: t_fp's part *)
+PROCEDURE Mounted(n: INTEGER);
+BEGIN
+  IF n = lastfont THEN lastfont := -1; lastsubfont := -1 END
+END Mounted;
+
 PROCEDURE Init;
-  VAR dir: S.String;
+  VAR dir: S.String; i: INTEGER;
 BEGIN
   body := Out.New(); gf := Out.New(); rf := Out.New(); sf := Out.New();
   nf := Out.New(); pf := Out.New(); null := Out.Discard(); tf := null;
@@ -714,8 +1215,18 @@ BEGIN
   slop := 0; rvslop := 0; pointslop := Slop; widthfac := 0;
   eflag := FALSE; sflag := FALSE; ignore := FALSE; picflag := TRUE;
   initialized := FALSE; seenpage := FALSE;
-  marks := {}; lineno := 0; acct := -1; dev := NIL; fontmap := NIL;
+  marks := {}; lineno := 0; acct := -1;
   NEW(olist, 16); nolist := 0;
+  font := 0; subfont := 0; size := 1; nsizes := 1; unitwidth := 0;
+  fractsize := 0; horscale := 1; pstab := NIL;
+  lastx := -1; lastw := 0; lastfractsize := -1; lasthorscale := 1;
+  textcount := 0; charcount := 0; stringstart := 0;
+  laststrstart := MIN(INTEGER); lastend := 0; wordspace := 0;
+  lastAdded := 0X; put1sIndex := 0;
+  track := 0; lasttrack := 0; tracked := 0;
+  FOR i := 0 TO MaxInternal DO seenfonts[i] := FALSE END;
+  df := Out.New(); docfonts := 0; docpos := 0; nfcount := 0; docnames := NIL;
+  F.fatal := FontFatal; F.mounted := Mounted;
   hpos := 0; vpos := 0;
   Reset
 END Init;
@@ -728,6 +1239,7 @@ BEGIN
   Init;
   p := Getopt.New(OptNames);
   Options(p);
+  F.fontdir := fontdir;
   Arguments(p);
   Done;
   Header;

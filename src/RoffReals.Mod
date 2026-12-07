@@ -1,0 +1,128 @@
+MODULE RoffReals;
+(* RoffReals: a real number as C's printf writes it with "%g", which
+   dpost uses for sizes and scales (a float, which C passes as a double).
+
+   %g writes the value to 6 significant digits, rounded from its exact
+   binary value to the nearest, a tie to the even digit, as glibc does;
+   in the style of %e ("1.5e+07", "1e-05") if the exponent is less than
+   -4 or 6 or more, else of %f ("12.5", "0.0001"); with trailing zeros,
+   and a point with none after it, left out.
+
+   Not done: -0, which C writes "-0", is written "0".
+
+   New code, with no C original: BSD 3-Clause (LICENSE). *)
+
+CONST
+  Precision = 6;
+  Two52 = 4503599627370496.0;  (* 2^52 *)
+  Two53 = 9007199254740992.0;
+  (* more than the most decimal digits m * 5^1126 (the least subnormal,
+     m = 2^52) or m * 2^971 has, m < 2^53 *)
+  MaxDigits = 1000;
+
+TYPE
+  Digits = ARRAY MaxDigits OF INTEGER;  (* little-endian, base 10 *)
+
+PROCEDURE Append(VAR s: ARRAY OF CHAR; VAR i: LONGINT; ch: CHAR);
+BEGIN
+  IF i < LEN(s) - 1 THEN s[i] := ch; INC(i); s[i] := 0X END
+END Append;
+
+PROCEDURE AppendString(VAR s: ARRAY OF CHAR; VAR i: LONGINT; t-: ARRAY OF CHAR);
+  VAR j: LONGINT;
+BEGIN
+  j := 0;
+  WHILE t[j] # 0X DO Append(s, i, t[j]); INC(j) END
+END AppendString;
+
+(* d := d * k, k small *)
+PROCEDURE Mul(VAR d: Digits; VAR len: INTEGER; k: INTEGER);
+  VAR i, carry, v: INTEGER;
+BEGIN
+  carry := 0;
+  FOR i := 0 TO len - 1 DO
+    v := d[i] * k + carry; d[i] := v MOD 10; carry := v DIV 10
+  END;
+  WHILE carry > 0 DO d[len] := carry MOD 10; carry := carry DIV 10; INC(len) END
+END Mul;
+
+(* x as "%g" writes it, in s *)
+PROCEDURE G*(x: LONGREAL; VAR s: ARRAY OF CHAR);
+  VAR i: LONGINT; d: Digits; len, e, frac, top, k, exp, ndig: INTEGER;
+    m: HUGEINT; up, rest: BOOLEAN; kept: ARRAY Precision + 1 OF INTEGER;
+BEGIN
+  i := 0; s[0] := 0X;
+  IF x # x THEN AppendString(s, i, "nan"); RETURN END;
+  IF x < 0 THEN Append(s, i, "-"); x := -x END;
+  IF x > MAX(LONGREAL) THEN AppendString(s, i, "inf"); RETURN END;
+  IF x = 0 THEN Append(s, i, "0"); RETURN END;
+
+  (* x = m * 2^e exactly, 2^52 <= m < 2^53: halving and doubling are
+     exact for these x *)
+  e := 0;
+  WHILE x >= Two53 DO x := x / 2; INC(e) END;
+  WHILE x < Two52 DO x := x * 2; DEC(e) END;
+  m := ENTIER(x);
+
+  (* its exact decimal value: the digits d[0 .. len-1], frac of them
+     after the point; m * 2^-k is m * 5^k / 10^k *)
+  len := 0;
+  REPEAT d[len] := SHORT(m MOD 10); m := m DIV 10; INC(len) UNTIL m = 0;
+  IF e >= 0 THEN
+    frac := 0; FOR k := 1 TO e DO Mul(d, len, 2) END
+  ELSE
+    frac := -e; FOR k := 1 TO -e DO Mul(d, len, 5) END
+  END;
+
+  (* the first Precision digits, rounded to the nearest, a tie to even *)
+  top := len - 1; exp := top - frac;
+  FOR k := 0 TO Precision - 1 DO
+    IF top - k >= 0 THEN kept[k] := d[top - k] ELSE kept[k] := 0 END
+  END;
+  k := top - Precision;  (* the first digit dropped *)
+  IF k < 0 THEN up := FALSE
+  ELSE
+    rest := FALSE;
+    FOR e := 0 TO k - 1 DO IF d[e] # 0 THEN rest := TRUE END END;
+    up := (d[k] > 5) OR (d[k] = 5) & (rest OR ODD(kept[Precision - 1]))
+  END;
+  IF up THEN
+    k := Precision - 1;
+    WHILE (k >= 0) & (kept[k] = 9) DO kept[k] := 0; DEC(k) END;
+    IF k >= 0 THEN INC(kept[k])
+    ELSE  (* 999999 became 1000000 *)
+      kept[0] := 1; INC(exp)
+    END
+  END;
+  ndig := Precision;
+  WHILE (ndig > 1) & (kept[ndig - 1] = 0) DO DEC(ndig) END;
+
+  IF (exp < -4) OR (exp >= Precision) THEN
+    Append(s, i, CHR(ORD("0") + kept[0]));
+    IF ndig > 1 THEN
+      Append(s, i, ".");
+      FOR k := 1 TO ndig - 1 DO Append(s, i, CHR(ORD("0") + kept[k])) END
+    END;
+    Append(s, i, "e");
+    IF exp < 0 THEN Append(s, i, "-"); exp := -exp ELSE Append(s, i, "+") END;
+    IF exp >= 100 THEN Append(s, i, CHR(ORD("0") + exp DIV 100)) END;
+    Append(s, i, CHR(ORD("0") + exp DIV 10 MOD 10));
+    Append(s, i, CHR(ORD("0") + exp MOD 10))
+  ELSIF exp < 0 THEN
+    Append(s, i, "0"); Append(s, i, ".");
+    FOR k := 1 TO -exp - 1 DO Append(s, i, "0") END;
+    FOR k := 0 TO ndig - 1 DO Append(s, i, CHR(ORD("0") + kept[k])) END
+  ELSE
+    FOR k := 0 TO exp DO
+      IF k < ndig THEN Append(s, i, CHR(ORD("0") + kept[k]))
+      ELSE Append(s, i, "0")
+      END
+    END;
+    IF ndig > exp + 1 THEN
+      Append(s, i, ".");
+      FOR k := exp + 1 TO ndig - 1 DO Append(s, i, CHR(ORD("0") + kept[k])) END
+    END
+  END
+END G;
+
+END RoffReals.

@@ -1759,12 +1759,17 @@ The modules, each CDDL as its C is:
   (devcntrl's dispatch, pages, `-o`'s page list), the header and the
   accounting file;
 - `src/DpostOut.Mod`: the output streams, and the numbers as `printf`
-  writes them (`%d`, `%g`, `%.3f`);
-- `src/DpostFont.Mod`: the fonts (`fontinit`, `loadfont`, `mapfont`,
-  `getdevmap`, the special fonts, `t_sf`, `%%DocumentFonts`, the AFM
-  fonts' encoding vectors);
-- `src/DpostText.Mod`: characters and strings (`put1`, `put1s`,
-  `oput`, the encodings of `-e`, `charlib`);
+  writes them (`%d`, `%.3f`); `%g` is `src/RoffReals.Mod`'s (new code,
+  BSD 3-Clause), with its own test, `RoffRealsTest`;
+- `src/DpostFont.Mod`: the font positions and loading them
+  (`loadfont`, `loadspecial`, `loaddefault`, `mapfont`, `getdevmap`,
+  `mapdevfont`, `t_fp`, misc.c's `sget`; the AFM fonts' encoding
+  vectors in chunk 3);
+- the characters and strings (`put1`, `put1s`, `oput`, `t_sf`,
+  `%%DocumentFonts`; the encodings of `-e` and `charlib` in chunk 3):
+  in `src/dpost.Mod` at chunk 2, since they share the page's state
+  (`lastx`, the size, the font); to be moved to `src/DpostText.Mod` in
+  chunk 3 if they have grown too big for it;
 - `src/DpostSupply.Mod`: `SupplyFont` (PFB, PostScript, OpenType's CFF
   and TrueType as Type 42, through RoffOtf and pofonts);
 - `src/DpostRequest.Mod`: `-R` and `ps.requests` (request.c).
@@ -1859,6 +1864,55 @@ The user's choices on them (2026-12-07):
    with no trailer in the pages (`badchar-I`).
 3. **A bad `SOURCE_DATE_EPOCH`** (#3a). Its message keeps the line and
    page every dpost message has, and dpost's status, 1.
+
+Chunk 2 is done (2026-12-07, poc 0.17.0, on atla): `src/DpostFont.Mod`
+and the text in `src/dpost.Mod`, with devpost's 42 `.name` files (a
+font's PostScript name, for `%%DocumentFonts`) added to the data.
+Its 17 new cases (61 in all) are ditroff from the reference troff
+(`text`, `text-more`: sizes, fractional ones too, `\H`, `\S`,
+`HorScale`, `Sync`, `\N`, Unicode characters, tracking, many fonts,
+a line long enough to break) and written by hand: `escapes` (`(`,
+`)` and bytes outside ASCII, octal), `specials`, `sizes` (0, negative
+and huge), `height-slant`, `track-scale`, `fonts-all` (every devpost
+font, so `%%DocumentFonts` wraps), `font-bad`, `font-unknown`, and
+the device map, `map` and `map-one`, with a small font directory of
+their own (`test/cases/dpost/fonts`, by `-F`). All match the
+reference but five, where the C crashes or reads data left by an
+earlier line (decision 11; `docs/user/differences.md`):
+`font-bad-I`, `font-before-init`, `text-before-init`, `font-path`,
+`font-path-I`; and `map-one` differs by the user's choice below. The reference troff's output of a test document
+matched too under `-p1`, `-x1 -y1 -m2`, `-n2`, `-o1,3` and
+`-H/nonexist`. The corpus's dpost runs all use devps, whose fonts are
+AFM, so they wait for chunk 3: poroff stops there with "can't open
+font table .../devps/R.afm".
+
+Findings in chunk 2 (2026-12-07):
+
+- misc.c's `sget` reads a word and returns 1 only if it is at least
+  two bytes long, so `getdevmap` stops at the first word of one
+  character: a device map whose first name is `R`, or whose first
+  line is a comment `# ...` with a blank after the `#`, maps nothing
+  (`map-one`); and a line with one name takes the next line's first
+  word as its second. `documentfonts` reads a `.name` file with it
+  too.
+- `N` with a code of 32 or less goes to charlib, which writes an empty
+  string (`()0 t`) when it has no file for it: chunk 3.
+- `put1` takes a code of 128 or more for the device's character name
+  numbered the code less 128, so `c` with a byte of 128 or more sets
+  that named character, not the byte (`escapes`); poroff does the
+  same.
+- A character set with no font yet, before `x init`, and `x font`
+  before `x init` crash the C (decision 11).
+- An illegal font under `-I` leaves -1 as the C's font, and the next
+  character crashes it (decision 11).
+
+The user's choice on them (2026-12-07):
+
+1. **The device map's words** (#1b). poroff reads the map a line at a
+   time: a pair of names of one or two letters to a line, a line
+   whose first word begins with `#` a comment, any other line passed
+   over; and it takes a `.name` file's name of one letter
+   (`map-one`).
 
 ### Phase 6.3: Drawing and the rest
 
