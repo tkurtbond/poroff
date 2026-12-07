@@ -34,7 +34,9 @@ corpus on atla, apart from the differences the user agreed to
 (PLAN.md, Phase 4.3), and its tests pass on the six BSD hosts.
 Phase 5, the fonts, is next and not begun.
 The reference is built on atla, and the BSD hosts have the packages
-testing needs (below). All eleven decisions are made (PLAN.md).
+testing needs (below). All twelve decisions are made (PLAN.md).
+Decision 12: polout's OpenType modules become pofonts, a font library shared
+with polout, BSD 3-Clause, when Phase 5.3 is reached.
 Decision 11: memory bugs in the C (reads or writes past a buffer,
 through null or wild pointers, or of data left by an earlier line)
 are fixed, not kept, without asking first.

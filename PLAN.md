@@ -120,6 +120,28 @@ open one silently: ask the user, then record the answer here, dated.
     with a `.differs` case. A behaviour that is only odd (a quirk the
     C reaches by defined means) is still raised one at a time
     (decision 10).
+12. **A font library shared with polout** (2026-12-07, before Phase
+    5). polout's OpenType modules (`OpenType`, `OpenTypeCff`,
+    `OpenTypeAgl`, `OpenTypeSubset`, `OpenTypePS`), new code that
+    imports nothing of Lout's (polout's decision 27), become a library
+    of their own, pofonts, a sibling project like Ropes and pounix, BSD
+    3-Clause (relicensed from polout's GPL 3, which can't be linked
+    with heirloom's CDDL), installed for `-OC`. It is the reading
+    layer only, which both programs need: the table directory and the
+    reads checked against the file's length, `cmap`, `post`, `name`,
+    `OS/2`, `hmtx`, `glyf`'s headers, the `kern` table, CFF's INDEXes,
+    DICTs, charset and strings, and GSUB and GPOS walked as scripts,
+    features, lookups, coverage and class definitions; each failure
+    with its own kind, so that poroff can give heirloom's diagnostic
+    for it ("no hmtx table"). Each program's rules stay its own:
+    polout's (latn else DFLT, kerns summed, the Adobe Glyph List,
+    boxes from the charstrings) move into polout, and poroff's port of
+    `otf.c` (CDDL, Phase 5.3) applies heirloom's on the library (every
+    DFLT and latn script, every pair added, no box for CFF glyphs, the
+    whole font embedded, `unimap.c`'s names). The subset and
+    PostScript modules may go in the library too, for Phase 17. The
+    move is made when Phase 5.3 is reached. The other choices were to
+    decide at 5.3, or to share nothing.
 
 ## Design
 
@@ -1143,7 +1165,12 @@ both.
 
 - `otf.c`: the tables heirloom reads (`cmap`, `hmtx`, `kern`, `GPOS`
   pair kerning, `CFF `, `post`, `name`, `OS/2`), with errors returned
-  up each level instead of `longjmp`.
+  up each level instead of `longjmp`, read through the font library
+  shared with polout (decision 12), made from polout's OpenType
+  modules first. heirloom's rules are this module's, not the
+  library's. Upstream bug to fix (decision 11): `get_LangSys` adds
+  `ReqFeatureIndex` to `FeatureCount`, reading past the feature
+  indexes.
 - Unit tests on the fonts in `/usr/share/fonts` that the reference
   loads, comparing the metrics troff prints (`.fp` then `.tm` of
   widths).
@@ -1388,3 +1415,22 @@ Each only when the user asks for it.
 
 - On Phase 6.1's ditroff reader and Phase 5's fonts, retiring
   `ps2pdf` from the pipeline.
+
+## Phase 17: Enhancements
+
+After the port, beyond what heirloom does, each a difference to list
+in `docs/user/differences.md` and to settle with the user first.
+Recorded as they come up.
+
+### Phase 17.1: Glyph names
+
+- Character names that heirloom's table (`unimap.c`) lacks: the user
+  has wanted names it doesn't have. Perhaps the Adobe Glyph List,
+  which the font library has (decision 12).
+
+### Phase 17.2: Subsetting embedded fonts
+
+- dpost embeds the whole of an OpenType or TrueType font; a subset of
+  the glyphs used, as polout makes them (`OpenTypeSubset`,
+  `OpenTypePS`, through the font library).
+
