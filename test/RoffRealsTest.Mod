@@ -4,7 +4,7 @@ MODULE RoffRealsTest;
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
-IMPORT Out, RoffReals, S := RoffStrings;
+IMPORT SYSTEM, Out, RoffReals, S := RoffStrings;
 
 VAR failures: INTEGER;
 
@@ -25,8 +25,25 @@ BEGIN
   Check(x, want)
 END CheckReal;
 
+PROCEDURE Specials;
+  VAR zero, inf, nan, minusnan: LONGREAL; bits: HUGEINT;
+BEGIN
+  zero := 0; inf := MAX(LONGREAL) * 2;
+  (* the quiet NaNs, made from their bits: inf - inf's sign differs
+     between x86 and arm64 *)
+  bits := 7FF8000000000000H; nan := SYSTEM.VAL(LONGREAL, bits);
+  bits := MIN(HUGEINT) + 7FF8000000000000H;
+  minusnan := SYSTEM.VAL(LONGREAL, bits);
+  Check(-zero, "-0");
+  Check(inf, "inf");
+  Check(-inf, "-inf");
+  Check(nan, "nan");
+  Check(minusnan, "-nan")
+END Specials;
+
 BEGIN
   failures := 0;
+  Specials;
   Check(0, "0");
   Check(1, "1");
   Check(10.5, "10.5");

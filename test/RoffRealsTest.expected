@@ -1,3 +1,8 @@
+ok   - -0
+ok   - inf
+ok   - -inf
+ok   - nan
+ok   - -nan
 ok   - 0
 ok   - 1
 ok   - 10.5

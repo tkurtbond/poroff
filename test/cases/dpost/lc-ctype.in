@@ -1,0 +1,21 @@
+x T ps
+x res 72000 1 1
+x init
+x X LC_CTYPE C
+x X PDFMark Title Café
+x X LC_CTYPE iso88591
+x X PDFMark Author Renée
+x X LC_CTYPE en_US.UTF-8
+x X PDFMark Subject €
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V12000
+cA
+n12000 0
+x trailer
+V792000
+x stop

@@ -2086,6 +2086,55 @@ are, so the box comes out right; `paper-before-res` is marked
 media size is gone from the differences of runs 5 to 8, which are now
 chunk 2's pdfmarks and the encoding vectors' G2 glyphs.
 
+Chunk 2 is done (2026-12-07, poc 0.17.0, on atla): dpost's
+`TPdfMark`, `Mbs2Pdf`, `OrderBookmarks`, `TAnchor`, `Pref`, `TLink`,
+`TULink`, and the colors, borders and border styles. Its 7 new cases
+(138 in all) match the reference but for the user's choices (below)
+and three more differences, all marked `.differs`. `pdfmark` covers the four document strings: escapes, hex
+for any byte past 7F or below 20, a long value broken at 60, bad
+UTF-8 and characters past FFFF. It also covers bookmarks open and
+closed at several levels, with their counts, levels out of range,
+and a level with no direct parent. `pdfmark-edge` covers bookmarks
+before `x init`, with no level or no title, on a later page, and an
+empty or unknown name. `link` covers anchors (negative and past
+32 bits), links and URIs with too few numbers or none, empty numbers,
+the border styles and their clearing. `link-numbers` covers the colors
+and borders as strtod reads them and the float the C keeps of them:
+signs, inf, nan, `nan(...)`, hex, exponents, a number past the
+float's range or below it, half the last place. The three `.differs`
+cases: `lc-ctype` (decision 3), `pdfmark-end` (decision 11: a name
+with no value at the end of the input, where the C reads an earlier
+line's tail) and `pdfmark-before-res` (#1b of chunk 1, which reaches
+the bookmarks' and anchors' places, worked out with the page's
+length, `inf` in the C).
+
+Findings in chunk 2 (2026-12-07):
+
+- glibc's `mbtowc`, as `mbs2pdf` calls it in UTF-8, takes forms of 1
+  to 6 bytes, up to 7FFFFFFF, and refuses overlong forms and
+  surrogates a byte at a time. Checked with a probe; `Mbtowc` does the
+  same.
+- `%g` of -0, inf and nan: `RoffReals.G` now writes `-0`, `inf`,
+  `-inf`, `nan` and `-nan` as glibc does. Its test makes the NaNs
+  from their bits, since the sign of inf - inf differs on arm64.
+- The colors and borders are read by strtod, which reads hex floats
+  and `nan(...)`; `Strtod` reads them, and its hex mantissa rounds
+  once, as strtod's does. The C keeps them as floats, so `Float`
+  rounds the double to one, with glibc's limit for inf.
+- Upstream: the level messages of `t_pdfmark` have a newline in the
+  message, so " (line N)" comes on a line of its own; `pref` writes a
+  byte below 10 as `$ 9`, a space in the PostScript name, which ends
+  it there; `t_ulink` writes the URI unescaped (its comment says so as
+  not to escape it twice), so a `(` or `)` in it unbalances the
+  string. The user chose (2026-12-07) to put the messages on one line,
+  "level 21, maximum is 20 (line 21)" (#1b), to write such a byte
+  `$09` (#2b), and to escape `(`, `)` and `\` in the URI, as grops
+  does (#3b); `pdfmark`, `pdfmark-edge` and `link` are marked
+  `.differs`.
+- `make compare`: 28 of 31 runs the same. Run 6 is now the same.
+  Runs 7 and 8 differ only in the encoding vectors' G2 glyphs, and
+  run 5 in those and the drawing (chunk 3).
+
 ### Phase 6.4: The dpost corpus
 
 - Every corpus document through the reference troff, then through

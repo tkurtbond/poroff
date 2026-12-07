@@ -1059,12 +1059,14 @@ Test: `supply-ttf-upem0`.
 heirloom's dpost works out the page's length, which `x X TrimAt`,
 `BleedAt` and `CropAt` measure their boxes down from, when it reads
 `x X PaperSize`, with the resolution it has then. Before `x res` that
-is 0, and the box's lower and upper edges come out as `inf`. poroff
-works the length out when it writes the boxes, with the resolution
-then, so the box is right. troff always writes `x res` first, so only
-ditroff written by hand shows this.
+is 0, and the box's lower and upper edges come out as `inf`, as does
+the place of every bookmark and anchor (`x X PDFMark Bookmark`,
+`x X Anchor`) after it. poroff works the length out when it needs it,
+with the resolution then, so the boxes and places are right. troff
+always writes `x res` first, so only ditroff written by hand shows
+this.
 
-Test: `paper-before-res`.
+Tests: `paper-before-res`, `pdfmark-before-res`.
 
 ### TrueType data read past the end of the file in a Type 42 font (decision 11)
 
@@ -1077,3 +1079,51 @@ pads its tables, so the output of one is the same; a font cut short
 gets a different checksum for its last table.
 
 Test: `supply-ttf-glyfcut`.
+
+### `x X LC_CTYPE` (decision 3)
+
+heirloom's dpost sets its character type to `x X LC_CTYPE`'s locale,
+and reads the values of `x X PDFMark`'s Author, Title, Subject and
+Keywords in it: in the C locale every byte past 7F is "illegal", and
+is left out. poroff reads them as UTF-8 whatever the locale, as it
+reads everything (decision 3), and passes `LC_CTYPE` over.
+
+Test: `lc-ctype`.
+
+### `x X PDFMark` with a name and no value at the end of the input (decision 11)
+
+heirloom's dpost cuts the line after `x X PDFMark`'s name, and looks
+for the value past the cut. With no newline after the name, at the
+end of the input, that is past the end of the line, in what an earlier
+`x X` line left in its buffer, and so the value is a piece of an
+earlier line. poroff takes the value as empty.
+
+Test: `pdfmark-end`.
+
+### The PDFMark Bookmark level messages (PLAN.md, Phase 6.3, chunk 2, #1b)
+
+heirloom's dpost has a newline at the end of its messages about a
+bookmark level out of range and a bookmark with no direct parent, so
+the line (and page) it names come on a line of their own, and it has
+no space after the comma in "level 21,maximum is 20". poroff writes
+each message on one line, "level 21, maximum is 20 (line 21)".
+
+Tests: `pdfmark`, `pdfmark-edge`.
+
+### A byte below 10 hex in an anchor's name (PLAN.md, Phase 6.3, chunk 2, #2b)
+
+`x X Anchor`, `Link` and `ULink` write each byte of a name other than
+a letter or digit as `$` and its code in hexadecimal. heirloom's dpost
+pads a code below 10 hex with a blank, so a tab comes out as `$ 9`,
+and the blank ends the PostScript name there. poroff writes `$09`.
+
+Test: `link`.
+
+### `x X ULink`'s URI (PLAN.md, Phase 6.3, chunk 2, #3b)
+
+heirloom's dpost writes the URI into its PostScript string as it is,
+so an unbalanced `(` or `)` in it breaks the string. poroff escapes
+`(`, `)` and `\` with a `\`, as grops does. A URI already escaped
+for heirloom's dpost has its escapes doubled.
+
+Test: `link`.

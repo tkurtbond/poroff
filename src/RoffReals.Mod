@@ -8,9 +8,12 @@ MODULE RoffReals;
    -4 or 6 or more, else of %f ("12.5", "0.0001"); with trailing zeros,
    and a point with none after it, left out.
 
-   Not done: -0, which C writes "-0", is written "0".
+   A negative zero is "-0" and a NaN with its sign bit set "-nan", as
+   glibc writes them.
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
+
+IMPORT SYSTEM;
 
 CONST
   Precision = 6;
@@ -52,8 +55,9 @@ PROCEDURE G*(x: LONGREAL; VAR s: ARRAY OF CHAR);
     m: HUGEINT; up, rest: BOOLEAN; kept: ARRAY Precision + 1 OF INTEGER;
 BEGIN
   i := 0; s[0] := 0X;
+  (* the sign bit, for -0 and -nan too *)
+  IF SYSTEM.VAL(HUGEINT, x) < 0 THEN Append(s, i, "-"); x := -x END;
   IF x # x THEN AppendString(s, i, "nan"); RETURN END;
-  IF x < 0 THEN Append(s, i, "-"); x := -x END;
   IF x > MAX(LONGREAL) THEN AppendString(s, i, "inf"); RETURN END;
   IF x = 0 THEN Append(s, i, "0"); RETURN END;
 

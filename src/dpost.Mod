@@ -71,9 +71,13 @@ MODULE dpost;
    and charlib. Chunk 4 adds x X SupplyFont, t_supply and
    %%LanguageLevel, its fonts supplied by DpostSupply. Phase 6.3,
    chunk 1, adds t_papersize, t_cutat, boxcmp and pdfbox: x X
-   PaperSize, TrimAt, BleedAt and CropAt. Drawing, color and the other
-   x X commands (the rest of Phase 6.3) are read and, for now, passed
-   over.
+   PaperSize, TrimAt, BleedAt and CropAt. Chunk 2 adds t_pdfmark,
+   mbs2pdf, orderbookmarks, t_anchor, pref, t_link, t_ulink,
+   t_linkcolor, t_linkborder and t_linkborderstyle: x X PDFMark (the
+   document's information and its bookmarks), Anchor, Link and ULink,
+   with their colors, borders and border styles. Drawing, color and
+   the other x X commands (the rest of Phase 6.3) are read and, for
+   now, passed over.
 
    Differences from the C (docs/user/differences.md; PLAN.md, Phase
    6.2):
@@ -107,13 +111,22 @@ MODULE dpost;
      is 0 is an error, where the C divides by 0 (#3b).
    - With -I, an unknown character is passed over after its message,
      where the C writes the trailer there and goes on (#2b).
-   - The page's length, for the boxes of TrimAt, BleedAt and CropAt,
-     is worked out with the resolution at the end, where the C's is
-     inf for an x X PaperSize before x res (Phase 6.3, chunk 1, #1b).
+   - The page's length, for the boxes of TrimAt, BleedAt and CropAt
+     and the places of bookmarks and anchors, is worked out with the
+     resolution when it is needed, where the C's is inf for an x X
+     PaperSize before x res (Phase 6.3, chunk 1, #1b).
+   - x X LC_CTYPE is passed over: PDFMark's values are read as UTF-8
+     whatever the locale (decision 3).
+   - Under decision 11, a PDFMark name with no value at the end of the
+     input has an empty value, where the C reads past the line's end.
+   - The PDFMark Bookmark level messages are on one line, where the
+     C's have a newline in them (Phase 6.3, chunk 2, #1b); a byte below
+     10H in an anchor's name is written "$0n", where the C writes
+     "$ n" (#2b); and ULink's URI has "(", ")" and "\" escaped (#3b).
    - As RoffDitroff reads them (Phase 6.1), a number that isn't there
      is an error, and lines are counted as they are. *)
 
-IMPORT UnixErrors, UnixFiles, RoffArgs, RoffData, RoffDev, RoffDiag,
+IMPORT SYSTEM, Strings, UnixErrors, UnixFiles, RoffArgs, RoffData, RoffDev, RoffDiag,
   RoffFontMap, RoffInput, RoffOut, D := RoffDitroff, Getopt := RoffGetopt,
   Reals := RoffReals, Date := DpostDate, F := DpostFont, Out := DpostOut,
   Request := DpostRequest, Supply := DpostSupply, S := RoffStrings, RoffAfm;
@@ -135,6 +148,8 @@ CONST
   (* a Box's flags *)
   Set = 0; Media = 1;
 
+  MaxBookmarkLevel = 20;
+
 TYPE
   Pairs = POINTER TO ARRAY OF INTEGER;
 
@@ -154,6 +169,16 @@ TYPE
     flag: SET;
     val: ARRAY 4 OF INTEGER
   END;
+
+  (* x X PDFMark Bookmark's: Title as the pdfmark has it, title as it
+     came; level, and count, of the bookmarks directly under it, worked
+     out at the end; closed for BookmarkClosed: struct Bookmark *)
+  Bookmark = RECORD
+    Title, title: S.String;
+    level, count: INTEGER;
+    closed: BOOLEAN
+  END;
+  Bookmarks = POINTER TO ARRAY OF Bookmark;
 
   (* the fonts in %%DocumentFonts *)
   Names = POINTER TO NameDesc;
@@ -208,6 +233,15 @@ VAR
 
   (* x X PaperSize's and the cut boxes *)
   mediasize, trimat, bleedat, cropat: Box;
+
+  (* x X PDFMark's, as the pdfmark has them, or NIL *)
+  author, title, subject, keywords: S.String;
+  bookmarks: Bookmarks;
+  nbookmarks: INTEGER;
+  (* the links' looks: "%g %g %g", and the style, or NIL *)
+  linkcolor, linkborder, ulinkcolor, ulinkborder,
+    linkborderstyle, ulinkborderstyle: S.String;
+  floatLimit: LONGREAL;  (* FLT_MAX and half its last place *)
 
   (* x X Track's: tracked is 1 if the printer has it, -1 if it is to be
      written *)
@@ -760,6 +794,456 @@ BEGIN
   FOR i := 0 TO 3 DO b.val[i] := v[i] END;
   INCL(b.flag, Set)
 END TCutAt;
+
+(* The PDF marks: the document's information, bookmarks, anchors and
+   links *)
+
+(* s[len] := ch, then a 0X, s growing as it needs to *)
+PROCEDURE Put(VAR s: S.String; VAR len: LONGINT; ch: CHAR);
+  VAR t: S.String; i: LONGINT;
+BEGIN
+  IF s = NIL THEN NEW(s, 64)
+  ELSIF len + 2 > LEN(s^) THEN
+    NEW(t, 2 * LEN(s^));
+    FOR i := 0 TO len - 1 DO t[i] := s[i] END;
+    s := t
+  END;
+  s[len] := ch; INC(len); s[len] := 0X
+END Put;
+
+(* Neg(n): -n, wrapped as the C's is in practice *)
+PROCEDURE Neg(n: INTEGER): INTEGER;
+BEGIN
+  IF n = MIN(INTEGER) THEN RETURN n ELSE RETURN -n END
+END Neg;
+
+(* glibc's mbtowc in a UTF-8 locale for s[i ..], as mbs2pdf calls it,
+   with MB_CUR_MAX bytes: the character in wc, and its length; 0 if the
+   bytes there are not one. As glibc has it, a character is 1 to 6
+   bytes, up to 7FFFFFFFH, and an overlong form or a surrogate is not
+   one; a 0X, which ends s, is never part of one. *)
+PROCEDURE Mbtowc(s-: ARRAY OF CHAR; i: LONGINT; VAR wc: LONGINT): INTEGER;
+  VAR b, n, k: INTEGER; min: LONGINT;
+BEGIN
+  b := ORD(s[i]);
+  IF b < 80H THEN wc := b; RETURN 1
+  ELSIF b < 0C0H THEN RETURN 0
+  ELSIF b < 0E0H THEN n := 2; wc := b - 0C0H; min := 80H
+  ELSIF b < 0F0H THEN n := 3; wc := b - 0E0H; min := 800H
+  ELSIF b < 0F8H THEN n := 4; wc := b - 0F0H; min := 10000H
+  ELSIF b < 0FCH THEN n := 5; wc := b - 0F8H; min := 200000H
+  ELSIF b < 0FEH THEN n := 6; wc := b - 0FCH; min := 4000000H
+  ELSE RETURN 0
+  END;
+  FOR k := 1 TO n - 1 DO
+    b := ORD(s[i + k]);
+    IF (b < 80H) OR (b >= 0C0H) THEN RETURN 0 END;
+    wc := wc * 64 + b - 80H
+  END;
+  IF (wc < min) OR (wc >= 0D800H) & (wc <= 0DFFFH) THEN RETURN 0 END;
+  RETURN n
+END Mbtowc;
+
+(* s[i ..] as a pdfmark's string: if it is all printable ASCII, in
+   parentheses, with "(", ")" and "\" escaped, broken with "\" and a
+   newline after each 60 bytes or so; else in UTF-16, in hexadecimal
+   from a byte order mark, with a newline after each 60 digits or so,
+   its characters decoded from UTF-8 (decision 3). A byte that does not
+   begin a character is passed over after a message, and a character
+   beyond the BMP after another: mbs2pdf *)
+PROCEDURE Mbs2Pdf(s-: ARRAY OF CHAR; i: LONGINT): S.String;
+  CONST Hex = "0123456789ABCDEF";
+  VAR t: S.String; j, len, wc: LONGINT; c, n, k: INTEGER;
+BEGIN
+  j := i;
+  WHILE (s[j] >= " ") & (s[j] < 80X) DO INC(j) END;
+  t := NIL; len := 0;
+  IF s[j] = 0X THEN
+    Put(t, len, "("); c := 1;
+    WHILE s[i] # 0X DO
+      IF (s[i] = "(") OR (s[i] = ")") OR (s[i] = "\") THEN
+        Put(t, len, "\"); INC(c)
+      END;
+      Put(t, len, s[i]); INC(c); INC(i);
+      IF c >= 60 THEN Put(t, len, "\"); Put(t, len, 0AX); c := 0 END
+    END;
+    Put(t, len, ")")
+  ELSE
+    Put(t, len, "<"); Put(t, len, "F"); Put(t, len, "E"); Put(t, len, "F");
+    Put(t, len, "F"); c := 5;
+    WHILE s[i] # 0X DO
+      n := Mbtowc(s, i, wc);
+      IF n = 0 THEN
+        RoffDiag.Begin; RoffDiag.String("illegal byte sequence ");
+        RoffDiag.Int(ORD(s[i])); RoffDiag.String(" in PDFMark operand");
+        Fail(FALSE);
+        INC(i)
+      ELSE
+        INC(i, n);
+        IF wc > 0FFFFH THEN
+          RoffDiag.Begin;
+          RoffDiag.String("only BMP values allowed for PDFMark"); Fail(FALSE)
+        ELSE
+          FOR k := 3 TO 0 BY -1 DO
+            Put(t, len, Hex[SHORT(wc DIV ASH(1, 4 * k) MOD 16)])
+          END;
+          INC(c, 4);
+          IF c >= 60 THEN Put(t, len, 0AX); c := 0 END
+        END
+      END
+    END;
+    Put(t, len, ">")
+  END;
+  RETURN t
+END Mbs2Pdf;
+
+(* Ends a DEST pdfmark, its name written, at y points down the page *)
+PROCEDURE Dest(y: LONGREAL);
+BEGIN
+  Out.Ln(tf);
+  Out.String(tf, "  /View [/XYZ -4 "); G(tf, PageLength() - y);
+  Out.String(tf, " 0]"); Out.Ln(tf);
+  Out.String(tf, "/DEST pdfmark"); Out.Ln(tf)
+END Dest;
+
+(* x X PDFMark: the document's Author, Title, Subject or Keywords, or a
+   Bookmark or BookmarkClosed with its level and title, here: t_pdfmark.
+   The C reads past the end of text if the attribute's name ends it,
+   with no newline (decision 11); poroff takes its value as "". *)
+PROCEDURE TPdfMark(text-: ARRAY OF CHAR);
+  VAR i, j, k: LONGINT; name, value: S.String; n: INTEGER;
+    b: Bookmarks;
+BEGIN
+  i := 0;
+  WHILE S.IsSpace(text[i]) DO INC(i) END;
+  j := i;
+  WHILE (text[j] # 0X) & ~S.IsSpace(text[j]) DO INC(j) END;
+  name := S.Sub(text, i, j - i);
+  IF text[j] # 0X THEN
+    INC(j);
+    WHILE S.IsSpace(text[j]) DO INC(j) END
+  END;
+  k := j;
+  WHILE (text[k] # 0X) & (text[k] # 0AX) DO INC(k) END;
+  value := S.Sub(text, j, k - j);
+  IF S.Equal(name^, "Author") THEN author := Mbs2Pdf(value^, 0)
+  ELSIF S.Equal(name^, "Title") THEN title := Mbs2Pdf(value^, 0)
+  ELSIF S.Equal(name^, "Subject") THEN subject := Mbs2Pdf(value^, 0)
+  ELSIF S.Equal(name^, "Keywords") THEN keywords := Mbs2Pdf(value^, 0)
+  ELSIF S.Equal(name^, "Bookmark") OR S.Equal(name^, "BookmarkClosed") THEN
+    i := 0; n := S.Strtol(value^, i);
+    WHILE S.IsSpace(value[i]) DO INC(i) END;
+    IF (n < 0) OR (n > MaxBookmarkLevel) THEN
+      RoffDiag.Begin; RoffDiag.String("invalid PDFMark Bookmark level ");
+      RoffDiag.Int(n); RoffDiag.String(", maximum is ");
+      RoffDiag.Int(MaxBookmarkLevel); Fail(FALSE);
+      RETURN
+    END;
+    IF nbookmarks = LEN(bookmarks^) THEN
+      NEW(b, 2 * nbookmarks);
+      FOR k := 0 TO nbookmarks - 1 DO b[k] := bookmarks[k] END;
+      bookmarks := b
+    END;
+    bookmarks[nbookmarks].level := n;
+    bookmarks[nbookmarks].Title := Mbs2Pdf(value^, i);
+    bookmarks[nbookmarks].title := S.Sub(value^, i, LEN(value^));
+    bookmarks[nbookmarks].count := 0;
+    bookmarks[nbookmarks].closed := S.Equal(name^, "BookmarkClosed");
+    INC(nbookmarks);
+    EndText;
+    Out.String(tf, "[ /Dest /Bookmark$"); Out.Int(tf, nbookmarks - 1);
+    IF lasty >= 0 THEN Dest(vpos * 72.0D0 / res) ELSE Dest(-4) END
+  ELSE
+    RoffDiag.Begin; RoffDiag.String("unknown PDFMark attribute ");
+    RoffDiag.String(name^); Fail(FALSE)
+  END
+END TPdfMark;
+
+(* Each bookmark's count, of the bookmarks directly under it, from the
+   levels; a bookmark with no parent at the level above is moved up to
+   the first that has one: orderbookmarks *)
+PROCEDURE OrderBookmarks;
+  VAR counts, refs: ARRAY MaxBookmarkLevel + 1 OF INTEGER;
+    i, j, k, t, lvl: INTEGER;
+BEGIN
+  FOR i := 0 TO MaxBookmarkLevel DO counts[i] := 0; refs[i] := -1 END;
+  lvl := 0;
+  FOR i := 0 TO nbookmarks DO
+    IF i < nbookmarks THEN k := bookmarks[i].level ELSE k := 0 END;
+    IF (i = nbookmarks) OR (k <= lvl) THEN
+      FOR j := k + 1 TO MaxBookmarkLevel DO
+        t := j - 1;
+        IF refs[t] >= 0 THEN
+          INC(bookmarks[refs[t]].count, counts[j]); refs[t] := -1
+        END;
+        counts[j] := 0
+      END
+    END;
+    IF (k > 0) & (refs[k - 1] < 0) THEN
+      WHILE (k > 0) & (refs[k - 1] < 0) DO DEC(k) END;
+      RoffDiag.Begin; RoffDiag.String('PDFMark Bookmark "');
+      RoffDiag.String(bookmarks[i].title^); RoffDiag.String('" at level ');
+      RoffDiag.Int(bookmarks[i].level);
+      RoffDiag.String(" has no direct parent, using level ");
+      RoffDiag.Int(k); Fail(FALSE)
+    END;
+    INC(counts[k]); refs[k] := i; lvl := k
+  END
+END OrderBookmarks;
+
+(* An anchor's or link's name, text[i ..] to a newline, as part of a
+   PostScript name: a letter or digit as it is, and any other byte as
+   "$" and its code in two hexadecimal digits: pref, which pads a code
+   below 10H with a blank, so ending the name (#2b) *)
+PROCEDURE Pref(text-: ARRAY OF CHAR; i: LONGINT);
+  CONST Hex = "0123456789abcdef";
+  VAR ch: CHAR;
+BEGIN
+  WHILE (text[i] # 0X) & (text[i] # 0AX) DO
+    ch := text[i];
+    IF (ch >= "0") & (ch <= "9") OR (ch >= "a") & (ch <= "z")
+        OR (ch >= "A") & (ch <= "Z") THEN
+      Out.Char(tf, ch)
+    ELSE
+      Out.Char(tf, "$");
+      Out.Char(tf, Hex[ORD(ch) DIV 16]); Out.Char(tf, Hex[ORD(ch) MOD 16])
+    END;
+    INC(i)
+  END
+END Pref;
+
+(* x X Anchor: a destination, its place down the page and then, after
+   a blank, its name: t_anchor. troff writes "x X Anchor v,h name". *)
+PROCEDURE TAnchor(text-: ARRAY OF CHAR);
+  VAR i: LONGINT; v: INTEGER;
+BEGIN
+  i := 0; v := S.Strtol(text, i);
+  WHILE (text[i] # 0X) & (text[i] # " ") DO INC(i) END;
+  IF text[i] = " " THEN
+    EndText;
+    Out.String(tf, "[ /Dest /Anchor$"); Pref(text, i + 1);
+    IF v >= 0 THEN Dest(v * 72.0D0 / res) ELSE Dest(-4) END
+  END
+END TAnchor;
+
+(* A link's box, four numbers with commas, and the blank after them,
+   in v and text[i]: TRUE if they are there, as t_link and t_ulink
+   read them *)
+PROCEDURE LinkBox(text-: ARRAY OF CHAR; VAR v: ARRAY OF INTEGER;
+  VAR i: LONGINT): BOOLEAN;
+  VAR k: INTEGER;
+BEGIN
+  i := 0; v[0] := S.Strtol(text, i);
+  FOR k := 1 TO 3 DO
+    IF text[i] = 0X THEN RETURN FALSE END;
+    WHILE text[i] = "," DO INC(i) END;
+    v[k] := S.Strtol(text, i)
+  END;
+  WHILE (text[i] # 0X) & (text[i] # " ") DO INC(i) END;
+  RETURN text[i] = " "
+END LinkBox;
+
+(* A link's /Rect, /Color and /Border or /BS *)
+PROCEDURE LinkLook(v-: ARRAY OF INTEGER; color, border, style: S.String);
+BEGIN
+  Out.String(tf, "/Rect ["); Out.Int(tf, v[0]); Out.Char(tf, " ");
+  Out.Int(tf, Neg(v[1])); Out.Char(tf, " "); Out.Int(tf, v[2]);
+  Out.Char(tf, " "); Out.Int(tf, Neg(v[3])); Out.Char(tf, "]"); Out.Ln(tf);
+  Out.String(tf, "/Color ["); Out.String(tf, color^); Out.Char(tf, "]");
+  Out.Ln(tf);
+  IF style # NIL THEN
+    Out.String(tf, "/BS << "); Out.String(tf, style^); Out.String(tf, " >>")
+  ELSE
+    Out.String(tf, "/Border ["); Out.String(tf, border^); Out.Char(tf, "]")
+  END;
+  Out.Ln(tf)
+END LinkLook;
+
+(* x X Link: a link to an anchor, its box and then its name: t_link *)
+PROCEDURE TLink(text-: ARRAY OF CHAR);
+  VAR v: ARRAY 4 OF INTEGER; i: LONGINT;
+BEGIN
+  IF LinkBox(text, v, i) THEN
+    EndText;
+    Out.String(tf, "[ /Dest /Anchor$"); Pref(text, i + 1); Out.Ln(tf);
+    LinkLook(v, linkcolor, linkborder, linkborderstyle);
+    Out.String(tf, "/Subtype /Link"); Out.Ln(tf);
+    Out.String(tf, "/ANN pdfmark"); Out.Ln(tf)
+  END
+END TLink;
+
+(* x X ULink: a link to a URI, its box and then the URI, written as it
+   is: t_ulink *)
+PROCEDURE TULink(text-: ARRAY OF CHAR);
+  VAR v: ARRAY 4 OF INTEGER; i: LONGINT;
+BEGIN
+  IF LinkBox(text, v, i) THEN
+    EndText;
+    Out.String(tf, "[ "); LinkLook(v, ulinkcolor, ulinkborder, ulinkborderstyle);
+    Out.String(tf, "/Action << /Subtype /URI"); Out.Ln(tf);
+    Out.String(tf, "/URI (");
+    INC(i);
+    (* "(", ")" and "\" escaped, as grops does, where the C writes them
+       as they are, and an unbalanced one breaks the string (#3b) *)
+    WHILE (text[i] # 0X) & (text[i] # 0AX) DO
+      IF (text[i] = "(") OR (text[i] = ")") OR (text[i] = "\") THEN Out.Char(tf, "\") END;
+      Out.Char(tf, text[i]); INC(i)
+    END;
+    Out.String(tf, ") >>"); Out.Ln(tf);
+    Out.String(tf, "/Subtype /Link"); Out.Ln(tf);
+    Out.String(tf, "/ANN pdfmark"); Out.Ln(tf)
+  END
+END TULink;
+
+(* strtod's double at s[i], i left after it, or unchanged if there is
+   none: blanks, a sign, then digits with a point and an exponent (if
+   digits follow its "e"), a hexadecimal one, with "0x", a point and a
+   "p" exponent, or "inf", "infinity" or "nan", with "(...)", in any
+   case. A decimal numeral of more than 500 bytes is 0. *)
+PROCEDURE Strtod(s-: ARRAY OF CHAR; VAR i: LONGINT): LONGREAL;
+  VAR j, k, m, n, e, digits: LONGINT; neg, sticky, point: BOOLEAN; x: LONGREAL;
+    bits: HUGEINT; buf: ARRAY 512 OF CHAR;
+
+  (* ch's value as a hex digit, or -1 *)
+  PROCEDURE Hex(ch: CHAR): INTEGER;
+  BEGIN
+    IF (ch >= "0") & (ch <= "9") THEN RETURN ORD(ch) - ORD("0")
+    ELSIF (CAP(ch) >= "A") & (CAP(ch) <= "F") THEN RETURN ORD(CAP(ch)) - ORD("A") + 10
+    ELSE RETURN -1
+    END
+  END Hex;
+
+  (* whether s[j ..] begins with word, in any case *)
+  PROCEDURE Word(word-: ARRAY OF CHAR): BOOLEAN;
+    VAR m: LONGINT;
+  BEGIN
+    m := 0;
+    WHILE (word[m] # 0X) & (CAP(s[j + m]) = word[m]) DO INC(m) END;
+    RETURN word[m] = 0X
+  END Word;
+
+BEGIN
+  j := i;
+  WHILE S.IsSpace(s[j]) DO INC(j) END;
+  neg := s[j] = "-";
+  IF (s[j] = "-") OR (s[j] = "+") THEN INC(j) END;
+  IF Word("INFINITY") OR Word("INF") THEN
+    IF Word("INFINITY") THEN i := j + 8 ELSE i := j + 3 END;
+    x := MAX(LONGREAL) * 2
+  ELSIF Word("NAN") THEN
+    i := j + 3; bits := 7FF8000000000000H; x := SYSTEM.VAL(LONGREAL, bits);
+    (* glibc also takes "nan(" letters, digits and "_" ")" *)
+    IF s[i] = "(" THEN
+      k := i + 1;
+      WHILE (CAP(s[k]) >= "A") & (CAP(s[k]) <= "Z") OR (s[k] >= "0") & (s[k] <= "9")
+          OR (s[k] = "_") DO
+        INC(k)
+      END;
+      IF s[k] = ")" THEN i := k + 1 END
+    END
+  ELSIF (s[j] = "0") & (CAP(s[j + 1]) = "X")
+      & ((Hex(s[j + 2]) >= 0) OR (s[j + 2] = ".") & (Hex(s[j + 3]) >= 0)) THEN
+    (* a hex float, its mantissa's first 60 bits in bits, with a sticky
+       last bit for any digit past them, so converting it to a double
+       rounds once, as strtod does *)
+    k := j + 2; bits := 0; n := 0; sticky := FALSE; point := FALSE;
+    LOOP
+      IF Hex(s[k]) >= 0 THEN
+        IF bits < 1000000000000000H THEN
+          bits := bits * 16 + Hex(s[k]);
+          IF point THEN DEC(n, 4) END
+        ELSE
+          IF Hex(s[k]) # 0 THEN sticky := TRUE END;
+          IF ~point THEN INC(n, 4) END
+        END
+      ELSIF (s[k] = ".") & ~point THEN point := TRUE
+      ELSE EXIT
+      END;
+      INC(k)
+    END;
+    IF sticky THEN bits := bits + 1 - bits MOD 2 END;
+    IF (CAP(s[k]) = "P") THEN
+      m := k + 1;
+      IF (s[m] = "-") OR (s[m] = "+") THEN INC(m) END;
+      IF (s[m] >= "0") & (s[m] <= "9") THEN
+        e := 0;
+        WHILE (s[m] >= "0") & (s[m] <= "9") DO
+          IF e < 100000 THEN e := e * 10 + ORD(s[m]) - ORD("0") END;
+          INC(m)
+        END;
+        IF s[k + 1] = "-" THEN e := -e END;
+        INC(n, e); k := m
+      END
+    END;
+    i := k; x := bits;
+    IF x # 0 THEN
+      WHILE (n > 0) & (x <= MAX(LONGREAL)) DO x := x * 2; DEC(n) END;
+      WHILE (n < 0) & (x # 0) DO x := x / 2; INC(n) END
+    END
+  ELSE
+    k := j; digits := 0;
+    WHILE (s[k] >= "0") & (s[k] <= "9") DO INC(k); INC(digits) END;
+    IF s[k] = "." THEN
+      INC(k);
+      WHILE (s[k] >= "0") & (s[k] <= "9") DO INC(k); INC(digits) END
+    END;
+    IF digits = 0 THEN RETURN 0 END;
+    IF (s[k] = "e") OR (s[k] = "E") THEN
+      n := k + 1;
+      IF (s[n] = "-") OR (s[n] = "+") THEN INC(n) END;
+      IF (s[n] >= "0") & (s[n] <= "9") THEN
+        k := n;
+        WHILE (s[k] >= "0") & (s[k] <= "9") DO INC(k) END
+      END
+    END;
+    i := k;
+    IF k - j > 500 THEN x := 0
+    ELSE
+      FOR n := j TO k - 1 DO buf[n - j] := s[n] END;
+      buf[k - j] := 0X;
+      Strings.StrToLongReal(buf, x)
+    END
+  END;
+  IF neg THEN x := -x END;
+  RETURN x
+END Strtod;
+
+(* x, a double, as the float it is cut to in C: rounded to the nearest,
+   or inf beyond the largest float and half its last place *)
+PROCEDURE Float(x: LONGREAL): LONGREAL;
+  VAR r: REAL;
+BEGIN
+  IF (x # x) OR (ABS(x) < floatLimit) THEN r := SHORT(x); RETURN r
+  ELSIF x > 0 THEN RETURN MAX(LONGREAL) * 2
+  ELSE RETURN -MAX(LONGREAL) * 2
+  END
+END Float;
+
+(* x X SetLinkColor, SetULinkColor, SetLinkBorder or SetULinkBorder:
+   three numbers, read as floats and written with %g: t_linkcolor and
+   the rest *)
+PROCEDURE Three(text-: ARRAY OF CHAR): S.String;
+  VAR s: S.String; t: ARRAY 32 OF CHAR; i, len, m: LONGINT; k: INTEGER;
+BEGIN
+  s := NIL; len := 0; i := 0;
+  FOR k := 0 TO 2 DO
+    IF k > 0 THEN Put(s, len, " ") END;
+    Reals.G(Float(Strtod(text, i)), t);
+    m := 0;
+    WHILE t[m] # 0X DO Put(s, len, t[m]); INC(m) END
+  END;
+  RETURN s
+END Three;
+
+(* x X SetBorderStyle or SetUBorderStyle: text to a newline, written
+   in a link's /BS: t_linkborderstyle *)
+PROCEDURE BorderStyle(text-: ARRAY OF CHAR): S.String;
+  VAR k: LONGINT;
+BEGIN
+  k := 0;
+  WHILE (text[k] # 0X) & (text[k] # 0AX) DO INC(k) END;
+  RETURN S.Sub(text, 0, k)
+END BorderStyle;
 
 (* Writes the tracking: t_strack *)
 PROCEDURE TStrack;
@@ -1598,6 +2082,22 @@ BEGIN
     ELSIF S.Equal(c.arg^, "TrimAt") THEN TCutAt("Trim size", trimat, c.text^)
     ELSIF S.Equal(c.arg^, "BleedAt") THEN TCutAt("Bleed size", bleedat, c.text^)
     ELSIF S.Equal(c.arg^, "CropAt") THEN TCutAt("Crop size", cropat, c.text^)
+    ELSIF S.Equal(c.arg^, "PDFMark") THEN TPdfMark(c.text^)
+    ELSIF S.Equal(c.arg^, "LC_CTYPE") THEN
+      (* UTF-8 whatever the locale (decision 3) *)
+    ELSIF S.Equal(c.arg^, "Anchor") THEN TAnchor(c.text^)
+    ELSIF S.Equal(c.arg^, "Link") THEN TLink(c.text^)
+    ELSIF S.Equal(c.arg^, "SetLinkColor") THEN linkcolor := Three(c.text^)
+    ELSIF S.Equal(c.arg^, "SetLinkBorder") THEN
+      linkborder := Three(c.text^); linkborderstyle := NIL
+    ELSIF S.Equal(c.arg^, "SetBorderStyle") THEN
+      linkborderstyle := BorderStyle(c.text^)
+    ELSIF S.Equal(c.arg^, "SetUBorderStyle") THEN
+      ulinkborderstyle := BorderStyle(c.text^)
+    ELSIF S.Equal(c.arg^, "ULink") THEN TULink(c.text^)
+    ELSIF S.Equal(c.arg^, "SetULinkColor") THEN ulinkcolor := Three(c.text^)
+    ELSIF S.Equal(c.arg^, "SetULinkBorder") THEN
+      ulinkborder := Three(c.text^); ulinkborderstyle := NIL
     ELSIF S.Equal(c.arg^, "PS") OR S.Equal(c.arg^, "PostScript") THEN
       EndText; Out.String(tf, c.text^)
     END
@@ -1709,7 +2209,7 @@ END PdfBox;
 (* The DSC comments, prologue and setup, then the streams: header *)
 PROCEDURE Header;
   VAR d: Date.Date; msg: S.String; text: ARRAY 64 OF CHAR; s: Out.Stream;
-    x, y: LONGREAL;
+    x, y: LONGREAL; i: INTEGER;
 BEGIN
   x := 0; y := 0;
   IF mediasize.flag # {} THEN
@@ -1750,8 +2250,26 @@ BEGIN
   Date.Pdf(d, text);
   RoffOut.String("[ /CreationDate "); Line(text);
   RoffOut.String("  /Creator ("); RoffOut.String(Creator); Line(")");
-  (* /Author, /Title, /Subject, /Keywords, the bookmarks: Phase 6.3 *)
+  IF author # NIL THEN RoffOut.String("  /Author "); Line(author^) END;
+  IF title # NIL THEN RoffOut.String("  /Title "); Line(title^) END;
+  IF subject # NIL THEN RoffOut.String("  /Subject "); Line(subject^) END;
+  IF keywords # NIL THEN RoffOut.String("  /Keywords "); Line(keywords^) END;
   Line("/DOCINFO pdfmark");
+  IF nbookmarks > 0 THEN
+    OrderBookmarks;
+    FOR i := 0 TO nbookmarks - 1 DO
+      RoffOut.String("[ /Title "); Line(bookmarks[i].Title^);
+      IF bookmarks[i].count # 0 THEN
+        RoffOut.String("  /Count ");
+        IF bookmarks[i].closed THEN RoffOut.Int(-bookmarks[i].count)
+        ELSE RoffOut.Int(bookmarks[i].count)
+        END;
+        RoffOut.Ln
+      END;
+      RoffOut.String("  /Dest /Bookmark$"); RoffOut.Int(i); RoffOut.Ln;
+      Line("/OUT pdfmark")
+    END
+  END;
   Line("/_custompagesetup {");
   PdfBox("TrimBox", trimat, TRUE);
   PdfBox("BleedBox", bleedat, TRUE);
@@ -1851,6 +2369,13 @@ BEGIN
   mediasize.flag := {}; mediasize.val[0] := 0; mediasize.val[1] := 0;
   trimat.flag := {}; bleedat.flag := {};
   cropat.flag := {};
+  author := NIL; title := NIL; subject := NIL; keywords := NIL;
+  NEW(bookmarks, 16); nbookmarks := 0;
+  linkcolor := S.New("0 0 1"); linkborder := S.New("0 0 1");
+  ulinkcolor := S.New("0 0 1"); ulinkborder := S.New("0 0 1");
+  linkborderstyle := NIL; ulinkborderstyle := NIL;
+  floatLimit := 33554431;  (* (2^25 - 1) * 2^103 *)
+  FOR i := 1 TO 103 DO floatLimit := floatLimit * 2 END;
   NEW(olist, 16); nolist := 0;
   font := 0; subfont := 0; size := 1; nsizes := 1; unitwidth := 0;
   fractsize := 0; horscale := 1; pstab := NIL;
