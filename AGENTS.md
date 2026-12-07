@@ -74,6 +74,9 @@ TrueType as Type 42), matching the reference on its cases (test fonts
 in `test/supply`, from `tools/mksupplytests`) apart from the
 differences in `docs/user/differences.md`, among them the user's
 choices #1a, #2a, #3b and #4a (PLAN.md).
+Chunk 5 is done (2026-12-07): dpost is clean under valgrind on atla
+over its cases and the corpus's dpost runs, and its tests pass on the
+six BSD hosts. Phase 6.2 is done.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
