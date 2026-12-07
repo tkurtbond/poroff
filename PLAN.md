@@ -1623,3 +1623,19 @@ Recorded as they come up.
   the glyphs used, as polout makes them (`OpenTypeSubset`,
   `OpenTypePS`, through the font library).
 
+### Phase 17.3: Font collections
+
+- heirloom refuses a font collection (`.ttc`, `.otc`; "unknown font
+  type"), as pofonts does (2026-12-07). Reading one is a small change
+  in pofonts: a collection's header lists the offsets of its fonts'
+  table directories, whose table offsets already count from the
+  file's start, so `Open` needs only a directory offset (now fixed
+  at 12) and a face number, and a procedure to list the faces.
+  Shared tables need nothing; version 2's signature fields are
+  ignored. Writing needs nothing more: dpost builds Type 42's
+  `sfnts` from the tables, and sends a CFF font's `CFF ` table
+  alone. To settle with the user: how a face is named, a file
+  suffix (`Foo.ttc:2`, as fontconfig and LuaTeX do) or the face's
+  PostScript name; and polout's way to say it in `@FontDef`
+  (pofonts' and polout's plans to note it when it is taken up).
+
