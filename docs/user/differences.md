@@ -576,3 +576,57 @@ with `PATH: table TAG extends past end of file`.
 
 Tests: `RoffOtfTest`, "past the end of" each of `head`, `OS/2`,
 `post`, `maxp` and `name`.
+
+### A real number in a CFF font's Top DICT (PLAN.md, Phase 5.3, C2)
+
+The CFF specification packs a real number's characters two to a byte,
+the high half first. heirloom reads each byte's low half and then a
+0, so it reads a valid `1E5` as `E0` and stops with `invalid floating
+point operand <E0>`. poroff reads the high half and then the low one,
+as the specification does, so a font whose Top DICT gives an offset
+as a real loads.
+
+Tests: `RoffOtfDumpTest`, `cffreal.otf`, and the `cffreal*.otf`
+fonts that hold invalid reals.
+
+### Widths of glyphs past `hhea`'s numberOfHMetrics (PLAN.md, Phase 5.3, G2)
+
+A font's `hmtx` table may give widths to only its first glyphs
+(`hhea`'s numberOfHMetrics), the rest taking the last of them, as in
+STIX Two Text and Linux Libertine Display. heirloom reads every
+glyph's width from `hmtx` as though each had one, so such a glyph gets
+part of another's left side bearing as its width (65529 for -7), or,
+past the end of the table, is left out of the font. poroff gives it
+the last width, as the OpenType specification says.
+
+Tests: `RoffOtfDumpTest`, `cffhmtx.otf`, `cffhmtx0.otf`,
+`cffhmtxbig.otf` and `cffhmtxnohhea.otf`.
+
+### Glyph names in a CID-keyed CFF font (PLAN.md, Phase 5.3, H2)
+
+A CID-keyed font's charset holds CIDs, not string IDs, but heirloom
+looks them up as string IDs, so its glyphs get unrelated standard
+names (CID 34 is `exclam`), or none. poroff names CID n `cid` and
+five digits, as fontTools does (`cid00034`); CID 0 is `.notdef`.
+
+Tests: `RoffOtfDumpTest`, `cffcid.otf`.
+
+### CFF data that heirloom reads outside the file or its own arrays (decision 11)
+
+- A Name INDEX whose offsets decrease makes heirloom copy a negative
+  length, and crash. poroff takes the font's name as empty.
+- Name or String data, or a charset, that lies outside the file is
+  read by heirloom from wherever the offsets point. poroff stops with
+  `PATH: table CFF  extends past end of file`.
+- A font with the predefined Expert or ExpertSubset charset and more
+  glyphs than it names (166 and 87) makes heirloom read past the end
+  of its tables for the rest. poroff names only those the charset
+  has.
+- A real number of more than 97 characters, where `E-` takes the
+  97th and 98th, steps over heirloom's test for a full buffer, so it
+  writes past it. poroff stops with `floating point operand too
+  long`.
+
+Tests: `RoffOtfTest`, `cffnamedec`, `cffnameneg.otf`,
+`cffcscut.otf` and `cffrealover`; `RoffOtfDumpTest`,
+`cffexpert.otf` and `cffsubset.otf`.

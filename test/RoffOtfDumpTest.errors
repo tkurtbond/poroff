@@ -1,3 +1,26 @@
+afmdump: ../../test/otf/cffb0255.otf: invalid operand b0 range 255
+afmdump: ../../test/otf/cffb031.otf: invalid operand b0 range 31
+afmdump: ../../test/otf/cffcsfmt200.otf: unknown Charset table format -56
+afmdump: ../../test/otf/cffcsfmt3.otf: unknown Charset table format 3
+afmdump: ../../test/otf/cffcsneg.otf: invalid Charset offset
+afmdump: ../../test/otf/cffcstrneg.otf: no index at position -704
+afmdump: ../../test/otf/cffhmtx2.otf: empty hmtx table
+afmdump: ../../test/otf/cffnibd.otf: reserved nibble d in floating point operand
+afmdump: ../../test/otf/cffnochars.otf: no characters in font
+afmdump: ../../test/otf/cffnocstr.otf: no index offset at position 339
+afmdump: ../../test/otf/cffnohdr.otf: no CFF header
+afmdump: ../../test/otf/cffnohmtx.otf: no hmtx table
+afmdump: ../../test/otf/cffnoindex.otf: no index at position 300
+afmdump: ../../test/otf/cffnoindexoff.otf: no index offset at position 304
+afmdump: ../../test/otf/cffnotop.otf: no Top DICT INDEX
+afmdump: ../../test/otf/cffoffsize0.otf: invalid number size 0
+afmdump: ../../test/otf/cffoffsize5.otf: invalid number size 5
+afmdump: ../../test/otf/cffrealdots.otf: invalid floating point operand <1.2.3>
+afmdump: ../../test/otf/cffreale.otf: invalid floating point operand <1E>
+afmdump: ../../test/otf/cffreallong.otf: floating point operand too long
+afmdump: ../../test/otf/cffrealminus.otf: invalid floating point operand <->
+afmdump: ../../test/otf/cfftwo.otf: cannot handle CFF data with more than one font
+afmdump: ../../test/otf/cffv2.otf: can only handle CFF major version 1
 afmdump: ../../test/otf/dircut.ttf: cannot get 1th table directory
 afmdump: ../../test/otf/e2.ttf: no head table
 afmdump: ../../test/otf/headtwice.otf: can only handle version 1.0 head tables
@@ -11,6 +34,29 @@ afmdump: ../../test/otf/postneg.ttf: cannot handle TrueType fonts with version -
 afmdump: ../../test/otf/short.ttf: no offset table
 afmdump: ../../test/otf/toolarge.ttf: invalid table directory, size for entry maxp too large
 afmdump: ../../test/otf/truenohead.ttf: no head table
+afmdump: ../../test/otf/cffb0255.otf: invalid operand b0 range 255
+afmdump: ../../test/otf/cffb031.otf: invalid operand b0 range 31
+afmdump: ../../test/otf/cffcsfmt200.otf: unknown Charset table format -56
+afmdump: ../../test/otf/cffcsfmt3.otf: unknown Charset table format 3
+afmdump: ../../test/otf/cffcsneg.otf: invalid Charset offset
+afmdump: ../../test/otf/cffcstrneg.otf: no index at position -704
+afmdump: ../../test/otf/cffhmtx2.otf: empty hmtx table
+afmdump: ../../test/otf/cffnibd.otf: reserved nibble d in floating point operand
+afmdump: ../../test/otf/cffnochars.otf: no characters in font
+afmdump: ../../test/otf/cffnocstr.otf: no index offset at position 339
+afmdump: ../../test/otf/cffnohdr.otf: no CFF header
+afmdump: ../../test/otf/cffnohmtx.otf: no hmtx table
+afmdump: ../../test/otf/cffnoindex.otf: no index at position 300
+afmdump: ../../test/otf/cffnoindexoff.otf: no index offset at position 304
+afmdump: ../../test/otf/cffnotop.otf: no Top DICT INDEX
+afmdump: ../../test/otf/cffoffsize0.otf: invalid number size 0
+afmdump: ../../test/otf/cffoffsize5.otf: invalid number size 5
+afmdump: ../../test/otf/cffrealdots.otf: invalid floating point operand <1.2.3>
+afmdump: ../../test/otf/cffreale.otf: invalid floating point operand <1E>
+afmdump: ../../test/otf/cffreallong.otf: floating point operand too long
+afmdump: ../../test/otf/cffrealminus.otf: invalid floating point operand <->
+afmdump: ../../test/otf/cfftwo.otf: cannot handle CFF data with more than one font
+afmdump: ../../test/otf/cffv2.otf: can only handle CFF major version 1
 afmdump: ../../test/otf/dircut.ttf: cannot get 1th table directory
 afmdump: ../../test/otf/e2.ttf: no head table
 afmdump: ../../test/otf/headtwice.otf: can only handle version 1.0 head tables

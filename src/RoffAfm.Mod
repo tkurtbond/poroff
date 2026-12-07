@@ -332,6 +332,13 @@ BEGIN
   RETURN a
 END New;
 
+(* Whether a is read as troff reads fonts, not as dpost does: the C's
+   #ifndef DPOST *)
+PROCEDURE ForTroff*(a: Font): BOOLEAN;
+BEGIN
+  RETURN a.codes # NIL
+END ForTroff;
+
 (* name's entry in a, or NIL: afmnamelook, for a name the C finds no
    entry for *)
 PROCEDURE Find*(a: Font; name-: ARRAY OF CHAR): Name;

@@ -19,3 +19,7 @@ ok   - os2cut.otf: past the end of OS/2
 ok   - postcut.otf: past the end of post
 ok   - maxpcut.ttf: past the end of maxp
 ok   - namecut.ttf: past the end of name
+ok   - cffnamedec: Name's offsets decrease: the name is empty
+ok   - cffnameneg.otf: past the end of CFF 
+ok   - cffcscut.otf: past the end of CFF 
+ok   - cffrealover: a real filled by E-: too long

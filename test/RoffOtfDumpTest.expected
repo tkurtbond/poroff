@@ -1,4 +1,1770 @@
 device ../lib/poroff/doctools/font/devps/DESC nchtab 171
+afm ../../test/otf/cff.otf
+fontname TestCFF
+type 1
+spec 4 nchars 74 fichars 355 nwfont 74 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 33 - exclam
+char 7 321 0 166 - quotedbl
+char 8 328 0 35 - numbersign
+char 9 335 0 36 - dollar
+char 10 342 0 37 - percent
+char 11 349 0 38 - ampersand
+char 12 356 0 297 - quoteright
+char 13 363 0 40 - parenleft
+char 14 370 0 41 - parenright
+char 15 377 0 42 - asterisk
+char 16 384 0 43 - plus
+char 17 391 0 44 - comma
+char 18 398 0 128 - hyphen
+char 19 405 0 46 - period
+char 20 412 0 47 - slash
+char 21 419 0 48 - zero
+char 22 426 0 49 - one
+char 23 433 0 50 - two
+char 24 440 0 51 - three
+char 25 447 0 52 - four
+char 26 454 0 53 - five
+char 27 461 0 54 - six
+char 28 468 0 55 - seven
+char 29 475 0 56 - eight
+char 30 482 0 57 - nine
+char 31 489 0 58 - colon
+char 32 496 0 59 - semicolon
+char 33 503 0 60 - less
+char 34 510 0 61 - equal
+char 35 517 0 62 - greater
+char 36 524 0 63 - question
+char 37 531 0 64 - at
+char 38 538 0 65 - A
+char 39 545 0 66 - B
+char 40 552 0 67 - C
+char 41 559 0 68 - D
+char 42 566 0 69 - E
+char 43 573 0 70 - F
+char 44 580 0 71 - G
+char 45 587 0 72 - H
+char 46 594 0 73 - I
+char 47 601 0 74 - J
+char 48 608 0 75 - K
+char 49 615 0 76 - L
+char 50 622 0 77 - M
+char 51 629 0 78 - N
+char 52 636 0 79 - O
+char 53 643 0 80 - P
+char 54 650 0 81 - Q
+char 55 657 0 82 - R
+char 56 664 0 83 - S
+char 57 671 0 84 - T
+char 58 678 0 85 - U
+char 59 685 0 86 - V
+char 60 692 0 87 - W
+char 61 699 0 88 - X
+char 62 706 0 89 - Y
+char 63 713 0 90 - Z
+char 64 720 0 91 - bracketleft
+char 65 727 0 165 - backslash
+char 66 734 0 93 - bracketright
+char 67 741 0 94 - asciicircum
+char 68 748 0 95 - underscore
+char 69 755 0 296 - quoteleft
+char 70 762 0 97 - a
+char 71 769 0 98 - b
+char 72 776 0 99 - c
+char 73 783 0 100 - d
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 19 24
+fitab 20 25
+fitab 21 26
+fitab 22 27
+fitab 23 28
+fitab 24 29
+fitab 25 30
+fitab 26 31
+fitab 27 32
+fitab 28 33
+fitab 29 34
+fitab 30 35
+fitab 31 36
+fitab 32 37
+fitab 33 38
+fitab 34 39
+fitab 35 40
+fitab 36 41
+fitab 37 42
+fitab 38 43
+fitab 39 44
+fitab 40 45
+fitab 41 46
+fitab 42 47
+fitab 43 48
+fitab 44 49
+fitab 45 50
+fitab 46 51
+fitab 47 52
+fitab 48 53
+fitab 49 54
+fitab 50 55
+fitab 51 56
+fitab 52 57
+fitab 53 58
+fitab 54 59
+fitab 55 60
+fitab 56 61
+fitab 57 62
+fitab 58 63
+fitab 59 64
+fitab 60 65
+fitab 61 66
+fitab 62 67
+fitab 63 68
+fitab 64 69
+fitab 65 70
+fitab 66 71
+fitab 67 72
+fitab 68 73
+fitab 96 18
+fitab 133 65
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 264 69
+fitab 265 12
+fitab 268 4
+fitab 269 5
+name .notdef 4 268 -
+name space 5 269 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+name three 24 19 -
+name four 25 20 -
+name five 26 21 -
+name six 27 22 -
+name seven 28 23 -
+name eight 29 24 -
+name nine 30 25 -
+name colon 31 26 -
+name semicolon 32 27 -
+name less 33 28 -
+name equal 34 29 -
+name greater 35 30 -
+name question 36 31 -
+name at 37 32 -
+name A 38 33 -
+name B 39 34 -
+name C 40 35 -
+name D 41 36 -
+name E 42 37 -
+name F 43 38 -
+name G 44 39 -
+name H 45 40 -
+name I 46 41 -
+name J 47 42 -
+name K 48 43 -
+name L 49 44 -
+name M 50 45 -
+name N 51 46 -
+name O 52 47 -
+name P 53 48 -
+name Q 54 49 -
+name R 55 50 -
+name S 56 51 -
+name T 57 52 -
+name U 58 53 -
+name V 59 54 -
+name W 60 55 -
+name X 61 56 -
+name Y 62 57 -
+name Z 63 58 -
+name bracketleft 64 59 -
+name backslash 65 60 133
+name bracketright 66 61 -
+name asciicircum 67 62 -
+name underscore 68 63 -
+name quoteleft 69 64 264
+name a 70 65 -
+name b 71 66 -
+name c 72 67 -
+name d 73 68 -
+psmaxcode 2
+afm ../../test/otf/cff2048.otf
+fontname TestCFF
+type 1
+spec 4 nchars 44 fichars 327 nwfont 44 ligfont 0
+xheight 219 capheight 317 ascender 390 descender -97 fixed 0 space 491
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 155 -
+char 2 488 2 1 0 0 0 155 -
+char 3 732 0 1 0 0 0 0 -
+char 4 488 0 - - .notdef
+char 5 491 0 - - space
+char 6 495 0 33 - exclam
+char 7 498 0 166 - quotedbl
+char 8 501 0 35 - numbersign
+char 9 505 0 36 - dollar
+char 10 508 0 37 - percent
+char 11 512 0 38 - ampersand
+char 12 515 0 297 - quoteright
+char 13 519 0 40 - parenleft
+char 14 522 0 41 - parenright
+char 15 525 0 42 - asterisk
+char 16 529 0 43 - plus
+char 17 532 0 44 - comma
+char 18 536 0 128 - hyphen
+char 19 539 0 46 - period
+char 20 542 0 47 - slash
+char 21 546 0 48 - zero
+char 22 549 0 49 - one
+char 23 553 0 50 - two
+char 24 556 0 51 - three
+char 25 560 0 52 - four
+char 26 563 0 53 - five
+char 27 566 0 54 - six
+char 28 570 0 55 - seven
+char 29 573 0 56 - eight
+char 30 577 0 57 - nine
+char 31 580 0 58 - colon
+char 32 583 0 59 - semicolon
+char 33 587 0 60 - less
+char 34 590 0 61 - equal
+char 35 594 0 62 - greater
+char 36 597 0 63 - question
+char 37 601 0 64 - at
+char 38 604 0 65 - A
+char 39 607 0 66 - B
+char 40 611 0 67 - C
+char 41 614 0 68 - D
+char 42 618 0 69 - E
+char 43 621 0 70 - F
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 19 24
+fitab 20 25
+fitab 21 26
+fitab 22 27
+fitab 23 28
+fitab 24 29
+fitab 25 30
+fitab 26 31
+fitab 27 32
+fitab 28 33
+fitab 29 34
+fitab 30 35
+fitab 31 36
+fitab 32 37
+fitab 33 38
+fitab 34 39
+fitab 35 40
+fitab 36 41
+fitab 37 42
+fitab 38 43
+fitab 96 18
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 268 4
+fitab 269 5
+name .notdef 4 268 -
+name space 5 269 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+name three 24 19 -
+name four 25 20 -
+name five 26 21 -
+name six 27 22 -
+name seven 28 23 -
+name eight 29 24 -
+name nine 30 25 -
+name colon 31 26 -
+name semicolon 32 27 -
+name less 33 28 -
+name equal 34 29 -
+name greater 35 30 -
+name question 36 31 -
+name at 37 32 -
+name A 38 33 -
+name B 39 34 -
+name C 40 35 -
+name D 41 36 -
+name E 42 37 -
+name F 43 38 -
+psmaxcode 2
+afm ../../test/otf/cffb0255.otf
+afmget failed
+afm ../../test/otf/cffb031.otf
+afmget failed
+afm ../../test/otf/cffcid.otf
+fontname TestCFF
+type 1
+spec 4 nchars 11 fichars 294 nwfont 11 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - cid00001
+char 6 314 0 - - cid00034
+char 7 321 0 - - cid00391
+char 8 328 0 - - cid00400
+char 9 335 0 - - cid12345
+char 10 342 0 - - cid65535
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 270 5
+fitab 271 6
+fitab 272 7
+fitab 273 8
+fitab 274 9
+fitab 275 10
+name .notdef 4 268 -
+name cid00001 5 270 -
+name cid00034 6 271 -
+name cid00391 7 272 -
+name cid00400 8 273 -
+name cid12345 9 274 -
+name cid65535 10 275 -
+psmaxcode 8
+afm ../../test/otf/cffcs0.otf
+fontname TestCFF
+type 1
+spec 4 nchars 11 fichars 301 nwfont 11 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 349
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 65 - A
+char 6 314 0 132 - f_f
+char 7 321 0 - - foo.alt
+char 8 328 0 - - A
+char 9 335 0 - - -
+char 10 349 0 - - space
+fitab 33 5
+fitab 100 6
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 269 10
+fitab 276 7
+fitab 277 8
+name .notdef 4 268 -
+name A 8 277 -
+name f_f 6 - 100
+name foo.alt 7 276 -
+name A 8 277 -
+name space 10 269 0
+psmaxcode 10
+afm ../../test/otf/cffcs1.otf
+fontname TestCFF
+type 1
+spec 4 nchars 13 fichars 304 nwfont 13 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 65 - A
+char 6 314 0 66 - B
+char 7 321 0 67 - C
+char 8 328 0 - - x.sc
+char 9 335 0 97 - a
+char 10 342 0 98 - b
+char 11 349 0 99 - c
+char 12 356 0 100 - d
+fitab 33 5
+fitab 34 6
+fitab 35 7
+fitab 65 9
+fitab 66 10
+fitab 67 11
+fitab 68 12
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 278 8
+name .notdef 4 268 -
+name A 5 33 -
+name B 6 34 -
+name C 7 35 -
+name x.sc 8 278 -
+name a 9 65 -
+name b 10 66 -
+name c 11 67 -
+name d 12 68 -
+psmaxcode 11
+afm ../../test/otf/cffcs2.otf
+fontname TestCFF
+type 1
+spec 4 nchars 24 fichars 316 nwfont 24 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 33 - exclam
+char 7 321 0 166 - quotedbl
+char 8 328 0 35 - numbersign
+char 9 335 0 36 - dollar
+char 10 342 0 37 - percent
+char 11 349 0 38 - ampersand
+char 12 356 0 297 - quoteright
+char 13 363 0 40 - parenleft
+char 14 370 0 41 - parenright
+char 15 377 0 42 - asterisk
+char 16 384 0 43 - plus
+char 17 391 0 44 - comma
+char 18 398 0 128 - hyphen
+char 19 405 0 46 - period
+char 20 412 0 47 - slash
+char 21 419 0 48 - zero
+char 22 426 0 49 - one
+char 23 433 0 50 - two
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 96 18
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 268 4
+fitab 269 5
+name .notdef 4 268 -
+name space 5 269 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+psmaxcode 11
+afm ../../test/otf/cffcsfmt200.otf
+afmget failed
+afm ../../test/otf/cffcsfmt3.otf
+afmget failed
+afm ../../test/otf/cffcsneg.otf
+afmget failed
+afm ../../test/otf/cffcstrneg.otf
+afmget failed
+afm ../../test/otf/cffexpert.otf
+fontname TestCFF
+type 1
+spec 4 nchars 170 fichars 466 nwfont 170 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 - - exclamsmall
+char 7 321 0 - - Hungarumlautsmall
+char 8 328 0 - - dollaroldstyle
+char 9 335 0 - - dollarsuperior
+char 10 342 0 - - ampersandsmall
+char 11 349 0 - - Acutesmall
+char 12 356 0 - - parenleftsuperior
+char 13 363 0 - - parenrightsuperior
+char 14 370 0 - - twodotenleader
+char 15 377 0 - - onedotenleader
+char 16 384 0 44 - comma
+char 17 391 0 128 - hyphen
+char 18 398 0 46 - period
+char 19 405 0 - - fraction
+char 20 412 0 48 - zerooldstyle
+char 21 419 0 49 - oneoldstyle
+char 22 426 0 50 - twooldstyle
+char 23 433 0 51 - threeoldstyle
+char 24 440 0 52 - fouroldstyle
+char 25 447 0 53 - fiveoldstyle
+char 26 454 0 54 - sixoldstyle
+char 27 461 0 55 - sevenoldstyle
+char 28 468 0 56 - eightoldstyle
+char 29 475 0 57 - nineoldstyle
+char 30 482 0 58 - colon
+char 31 489 0 59 - semicolon
+char 32 496 0 - - commasuperior
+char 33 503 0 - - threequartersemdash
+char 34 510 0 - - periodsuperior
+char 35 517 0 - - questionsmall
+char 36 524 0 - - asuperior
+char 37 531 0 - - bsuperior
+char 38 538 0 - - centsuperior
+char 39 545 0 - - dsuperior
+char 40 552 0 - - esuperior
+char 41 559 0 - - isuperior
+char 42 566 0 - - lsuperior
+char 43 573 0 - - msuperior
+char 44 580 0 - - nsuperior
+char 45 587 0 - - osuperior
+char 46 594 0 - - rsuperior
+char 47 601 0 - - ssuperior
+char 48 608 0 - - tsuperior
+char 49 615 0 132 - ff
+char 50 622 0 130 - fi
+char 51 629 0 131 - fl
+char 52 636 0 133 - ffi
+char 53 643 0 134 - ffl
+char 54 650 0 - - parenleftinferior
+char 55 657 0 - - parenrightinferior
+char 56 664 0 - - Circumflexsmall
+char 57 671 0 - - hyphensuperior
+char 58 678 0 - - Gravesmall
+char 59 685 0 97 - Asmall
+char 60 692 0 98 - Bsmall
+char 61 699 0 99 - Csmall
+char 62 706 0 100 - Dsmall
+char 63 713 0 101 - Esmall
+char 64 720 0 102 - Fsmall
+char 65 727 0 103 - Gsmall
+char 66 734 0 104 - Hsmall
+char 67 741 0 105 - Ismall
+char 68 748 0 106 - Jsmall
+char 69 755 0 107 - Ksmall
+char 70 762 0 108 - Lsmall
+char 71 769 0 109 - Msmall
+char 72 776 0 110 - Nsmall
+char 73 783 0 111 - Osmall
+char 74 790 0 112 - Psmall
+char 75 797 0 113 - Qsmall
+char 76 804 0 114 - Rsmall
+char 77 811 0 115 - Ssmall
+char 78 818 0 116 - Tsmall
+char 79 825 0 117 - Usmall
+char 80 832 0 118 - Vsmall
+char 81 839 0 119 - Wsmall
+char 82 846 0 120 - Xsmall
+char 83 853 0 121 - Ysmall
+char 84 860 0 122 - Zsmall
+char 85 867 0 - - colonmonetary
+char 86 874 0 - - onefitted
+char 87 881 0 - - rupiah
+char 88 888 0 - - Tildesmall
+char 89 895 0 - - exclamdownsmall
+char 90 902 0 - - centoldstyle
+char 91 909 0 - - Lslashsmall
+char 92 916 0 - - Scaronsmall
+char 93 923 0 - - Zcaronsmall
+char 94 930 0 - - Dieresissmall
+char 95 937 0 - - Brevesmall
+char 96 944 0 - - Caronsmall
+char 97 951 0 - - Dotaccentsmall
+char 98 958 0 - - Macronsmall
+char 99 965 0 - - figuredash
+char 100 972 0 - - hypheninferior
+char 101 979 0 - - Ogoneksmall
+char 102 986 0 - - Ringsmall
+char 103 993 0 - - Cedillasmall
+char 104 1000 0 137 - onequarter
+char 105 1007 0 139 - onehalf
+char 106 1014 0 138 - threequarters
+char 107 1021 0 - - questiondownsmall
+char 108 1028 0 - - oneeighth
+char 109 1035 0 - - threeeighths
+char 110 1042 0 - - fiveeighths
+char 111 1049 0 - - seveneighths
+char 112 1056 0 - - onethird
+char 113 1063 0 - - twothirds
+char 114 1070 0 - - zerosuperior
+char 115 1077 0 - - onesuperior
+char 116 1084 0 - - twosuperior
+char 117 1091 0 - - threesuperior
+char 118 1098 0 - - foursuperior
+char 119 1105 0 - - fivesuperior
+char 120 1112 0 - - sixsuperior
+char 121 1119 0 - - sevensuperior
+char 122 1126 0 - - eightsuperior
+char 123 1133 0 - - ninesuperior
+char 124 1140 0 - - zeroinferior
+char 125 1147 0 - - oneinferior
+char 126 1154 0 - - twoinferior
+char 127 1161 0 - - threeinferior
+char 128 1168 0 - - fourinferior
+char 129 1175 0 - - fiveinferior
+char 130 1182 0 - - sixinferior
+char 131 1189 0 - - seveninferior
+char 132 1196 0 - - eightinferior
+char 133 1203 0 - - nineinferior
+char 134 1210 0 - - centinferior
+char 135 1217 0 - - dollarinferior
+char 136 1224 0 - - periodinferior
+char 137 1231 0 - - commainferior
+char 138 1238 0 - - Agravesmall
+char 139 1245 0 - - Aacutesmall
+char 140 1252 0 - - Acircumflexsmall
+char 141 1259 0 - - Atildesmall
+char 142 1266 0 - - Adieresissmall
+char 143 1273 0 - - Aringsmall
+char 144 1280 0 - - AEsmall
+char 145 1287 0 - - Ccedillasmall
+char 146 1294 0 - - Egravesmall
+char 147 1301 0 - - Eacutesmall
+char 148 1308 0 - - Ecircumflexsmall
+char 149 1315 0 - - Edieresissmall
+char 150 1322 0 - - Igravesmall
+char 151 1329 0 - - Iacutesmall
+char 152 1336 0 - - Icircumflexsmall
+char 153 1343 0 - - Idieresissmall
+char 154 1350 0 - - Ethsmall
+char 155 1357 0 - - Ntildesmall
+char 156 1364 0 - - Ogravesmall
+char 157 1371 0 - - Oacutesmall
+char 158 1378 0 - - Ocircumflexsmall
+char 159 1385 0 - - Otildesmall
+char 160 1392 0 - - Odieresissmall
+char 161 1399 0 - - OEsmall
+char 162 1406 0 - - Oslashsmall
+char 163 1413 0 - - Ugravesmall
+char 164 1420 0 - - Uacutesmall
+char 165 1427 0 - - Ucircumflexsmall
+char 166 1434 0 - - Udieresissmall
+char 167 1441 0 - - Yacutesmall
+char 168 1448 0 - - Thornsmall
+char 169 1455 0 - - Ydieresissmall
+fitab 12 16
+fitab 13 17
+fitab 14 18
+fitab 16 20
+fitab 17 21
+fitab 18 22
+fitab 19 23
+fitab 20 24
+fitab 21 25
+fitab 22 26
+fitab 23 27
+fitab 24 28
+fitab 25 29
+fitab 26 30
+fitab 27 31
+fitab 65 59
+fitab 66 60
+fitab 67 61
+fitab 68 62
+fitab 69 63
+fitab 70 64
+fitab 71 65
+fitab 72 66
+fitab 73 67
+fitab 74 68
+fitab 75 69
+fitab 76 70
+fitab 77 71
+fitab 78 72
+fitab 79 73
+fitab 80 74
+fitab 81 75
+fitab 82 76
+fitab 83 77
+fitab 84 78
+fitab 85 79
+fitab 86 80
+fitab 87 81
+fitab 88 82
+fitab 89 83
+fitab 90 84
+fitab 96 17
+fitab 98 50
+fitab 99 51
+fitab 100 49
+fitab 101 52
+fitab 102 53
+fitab 105 104
+fitab 106 106
+fitab 107 105
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 269 5
+fitab 279 6
+fitab 280 7
+fitab 281 8
+fitab 282 9
+fitab 283 10
+fitab 284 11
+fitab 285 12
+fitab 286 13
+fitab 287 14
+fitab 288 15
+fitab 289 19
+fitab 290 32
+fitab 291 33
+fitab 292 34
+fitab 293 35
+fitab 294 36
+fitab 295 37
+fitab 296 38
+fitab 297 39
+fitab 298 40
+fitab 299 41
+fitab 300 42
+fitab 301 43
+fitab 302 44
+fitab 303 45
+fitab 304 46
+fitab 305 47
+fitab 306 48
+fitab 307 54
+fitab 308 55
+fitab 309 56
+fitab 310 57
+fitab 311 58
+fitab 312 85
+fitab 313 86
+fitab 314 87
+fitab 315 88
+fitab 316 89
+fitab 317 90
+fitab 318 91
+fitab 319 92
+fitab 320 93
+fitab 321 94
+fitab 322 95
+fitab 323 96
+fitab 324 97
+fitab 325 98
+fitab 326 99
+fitab 327 100
+fitab 328 101
+fitab 329 102
+fitab 330 103
+fitab 331 107
+fitab 332 108
+fitab 333 109
+fitab 334 110
+fitab 335 111
+fitab 336 112
+fitab 337 113
+fitab 338 114
+fitab 339 115
+fitab 340 116
+fitab 341 117
+fitab 342 118
+fitab 343 119
+fitab 344 120
+fitab 345 121
+fitab 346 122
+fitab 347 123
+fitab 348 124
+fitab 349 125
+fitab 350 126
+fitab 351 127
+fitab 352 128
+fitab 353 129
+fitab 354 130
+fitab 355 131
+fitab 356 132
+fitab 357 133
+fitab 358 134
+fitab 359 135
+fitab 360 136
+fitab 361 137
+fitab 362 138
+fitab 363 139
+fitab 364 140
+fitab 365 141
+fitab 366 142
+fitab 367 143
+fitab 368 144
+fitab 369 145
+fitab 370 146
+fitab 371 147
+fitab 372 148
+fitab 373 149
+fitab 374 150
+fitab 375 151
+fitab 376 152
+fitab 377 153
+fitab 378 154
+fitab 379 155
+fitab 380 156
+fitab 381 157
+fitab 382 158
+fitab 383 159
+fitab 384 160
+fitab 385 161
+fitab 386 162
+fitab 387 163
+fitab 388 164
+fitab 389 165
+fitab 390 166
+fitab 391 167
+fitab 392 168
+fitab 393 169
+name .notdef 4 268 -
+name space 5 269 0
+name exclamsmall 6 279 -
+name Hungarumlautsmall 7 280 -
+name dollaroldstyle 8 281 -
+name dollarsuperior 9 282 -
+name ampersandsmall 10 283 -
+name Acutesmall 11 284 -
+name parenleftsuperior 12 285 -
+name parenrightsuperior 13 286 -
+name twodotenleader 14 287 -
+name onedotenleader 15 288 -
+name comma 16 12 -
+name hyphen 17 13 96
+name period 18 14 -
+name fraction 19 289 -
+name zerooldstyle 20 16 -
+name oneoldstyle 21 17 -
+name twooldstyle 22 18 -
+name threeoldstyle 23 19 -
+name fouroldstyle 24 20 -
+name fiveoldstyle 25 21 -
+name sixoldstyle 26 22 -
+name sevenoldstyle 27 23 -
+name eightoldstyle 28 24 -
+name nineoldstyle 29 25 -
+name colon 30 26 -
+name semicolon 31 27 -
+name commasuperior 32 290 -
+name threequartersemdash 33 291 -
+name periodsuperior 34 292 -
+name questionsmall 35 293 -
+name asuperior 36 294 -
+name bsuperior 37 295 -
+name centsuperior 38 296 -
+name dsuperior 39 297 -
+name esuperior 40 298 -
+name isuperior 41 299 -
+name lsuperior 42 300 -
+name msuperior 43 301 -
+name nsuperior 44 302 -
+name osuperior 45 303 -
+name rsuperior 46 304 -
+name ssuperior 47 305 -
+name tsuperior 48 306 -
+name ff 49 - 100
+name fi 50 - 98
+name fl 51 - 99
+name ffi 52 - 101
+name ffl 53 - 102
+name parenleftinferior 54 307 -
+name parenrightinferior 55 308 -
+name Circumflexsmall 56 309 -
+name hyphensuperior 57 310 -
+name Gravesmall 58 311 -
+name Asmall 59 65 -
+name Bsmall 60 66 -
+name Csmall 61 67 -
+name Dsmall 62 68 -
+name Esmall 63 69 -
+name Fsmall 64 70 -
+name Gsmall 65 71 -
+name Hsmall 66 72 -
+name Ismall 67 73 -
+name Jsmall 68 74 -
+name Ksmall 69 75 -
+name Lsmall 70 76 -
+name Msmall 71 77 -
+name Nsmall 72 78 -
+name Osmall 73 79 -
+name Psmall 74 80 -
+name Qsmall 75 81 -
+name Rsmall 76 82 -
+name Ssmall 77 83 -
+name Tsmall 78 84 -
+name Usmall 79 85 -
+name Vsmall 80 86 -
+name Wsmall 81 87 -
+name Xsmall 82 88 -
+name Ysmall 83 89 -
+name Zsmall 84 90 -
+name colonmonetary 85 312 -
+name onefitted 86 313 -
+name rupiah 87 314 -
+name Tildesmall 88 315 -
+name exclamdownsmall 89 316 -
+name centoldstyle 90 317 -
+name Lslashsmall 91 318 -
+name Scaronsmall 92 319 -
+name Zcaronsmall 93 320 -
+name Dieresissmall 94 321 -
+name Brevesmall 95 322 -
+name Caronsmall 96 323 -
+name Dotaccentsmall 97 324 -
+name Macronsmall 98 325 -
+name figuredash 99 326 -
+name hypheninferior 100 327 -
+name Ogoneksmall 101 328 -
+name Ringsmall 102 329 -
+name Cedillasmall 103 330 -
+name onequarter 104 - 105
+name onehalf 105 - 107
+name threequarters 106 - 106
+name questiondownsmall 107 331 -
+name oneeighth 108 332 -
+name threeeighths 109 333 -
+name fiveeighths 110 334 -
+name seveneighths 111 335 -
+name onethird 112 336 -
+name twothirds 113 337 -
+name zerosuperior 114 338 -
+name onesuperior 115 339 -
+name twosuperior 116 340 -
+name threesuperior 117 341 -
+name foursuperior 118 342 -
+name fivesuperior 119 343 -
+name sixsuperior 120 344 -
+name sevensuperior 121 345 -
+name eightsuperior 122 346 -
+name ninesuperior 123 347 -
+name zeroinferior 124 348 -
+name oneinferior 125 349 -
+name twoinferior 126 350 -
+name threeinferior 127 351 -
+name fourinferior 128 352 -
+name fiveinferior 129 353 -
+name sixinferior 130 354 -
+name seveninferior 131 355 -
+name eightinferior 132 356 -
+name nineinferior 133 357 -
+name centinferior 134 358 -
+name dollarinferior 135 359 -
+name periodinferior 136 360 -
+name commainferior 137 361 -
+name Agravesmall 138 362 -
+name Aacutesmall 139 363 -
+name Acircumflexsmall 140 364 -
+name Atildesmall 141 365 -
+name Adieresissmall 142 366 -
+name Aringsmall 143 367 -
+name AEsmall 144 368 -
+name Ccedillasmall 145 369 -
+name Egravesmall 146 370 -
+name Eacutesmall 147 371 -
+name Ecircumflexsmall 148 372 -
+name Edieresissmall 149 373 -
+name Igravesmall 150 374 -
+name Iacutesmall 151 375 -
+name Icircumflexsmall 152 376 -
+name Idieresissmall 153 377 -
+name Ethsmall 154 378 -
+name Ntildesmall 155 379 -
+name Ogravesmall 156 380 -
+name Oacutesmall 157 381 -
+name Ocircumflexsmall 158 382 -
+name Otildesmall 159 383 -
+name Odieresissmall 160 384 -
+name OEsmall 161 385 -
+name Oslashsmall 162 386 -
+name Ugravesmall 163 387 -
+name Uacutesmall 164 388 -
+name Ucircumflexsmall 165 389 -
+name Udieresissmall 166 390 -
+name Yacutesmall 167 391 -
+name Thornsmall 168 392 -
+name Ydieresissmall 169 393 -
+psmaxcode 126
+afm ../../test/otf/cfffixed.otf
+fontname TestCFF
+type 1
+spec 4 nchars 24 fichars 431 nwfont 24 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 1 space 600
+char 0 600 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 600 0 - - .notdef
+char 5 600 0 - - space
+char 6 600 0 33 - exclam
+char 7 600 0 166 - quotedbl
+char 8 600 0 35 - numbersign
+char 9 600 0 36 - dollar
+char 10 600 0 37 - percent
+char 11 600 0 38 - ampersand
+char 12 600 0 297 - quoteright
+char 13 600 0 40 - parenleft
+char 14 600 0 41 - parenright
+char 15 600 0 42 - asterisk
+char 16 600 0 43 - plus
+char 17 600 0 44 - comma
+char 18 600 0 128 - hyphen
+char 19 600 0 46 - period
+char 20 600 0 47 - slash
+char 21 600 0 48 - zero
+char 22 600 0 49 - one
+char 23 600 0 50 - two
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 96 18
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 268 4
+fitab 269 5
+name .notdef 4 268 -
+name space 5 269 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+psmaxcode 126
+afm ../../test/otf/cffhmtx.otf
+fontname TestCFF
+type 1
+spec 4 nchars 14 fichars 421 nwfont 14 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 510
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 500 0 - - .notdef
+char 5 510 0 - - space
+char 6 520 0 33 - exclam
+char 7 530 0 166 - quotedbl
+char 8 540 0 35 - numbersign
+char 9 540 0 36 - dollar
+char 10 540 0 37 - percent
+char 11 540 0 38 - ampersand
+char 12 540 0 297 - quoteright
+char 13 540 0 40 - parenleft
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 268 4
+fitab 269 5
+name .notdef 4 268 -
+name space 5 269 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+psmaxcode 126
+afm ../../test/otf/cffhmtx0.otf
+fontname TestCFF
+type 1
+spec 4 nchars 14 fichars 421 nwfont 14 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 510
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 500 0 - - .notdef
+char 5 510 0 - - space
+char 6 520 0 33 - exclam
+char 7 530 0 166 - quotedbl
+char 8 540 0 35 - numbersign
+char 9 540 0 36 - dollar
+char 10 540 0 37 - percent
+char 11 540 0 38 - ampersand
+char 12 540 0 297 - quoteright
+char 13 540 0 40 - parenleft
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 268 4
+fitab 269 5
+name .notdef 4 268 -
+name space 5 269 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+psmaxcode 126
+afm ../../test/otf/cffhmtx2.otf
+afmget failed
+afm ../../test/otf/cffhmtxbig.otf
+fontname TestCFF
+type 1
+spec 4 nchars 14 fichars 421 nwfont 14 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 510
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 500 0 - - .notdef
+char 5 510 0 - - space
+char 6 520 0 33 - exclam
+char 7 530 0 166 - quotedbl
+char 8 540 0 35 - numbersign
+char 9 540 0 36 - dollar
+char 10 540 0 37 - percent
+char 11 540 0 38 - ampersand
+char 12 540 0 297 - quoteright
+char 13 540 0 40 - parenleft
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 268 4
+fitab 269 5
+name .notdef 4 268 -
+name space 5 269 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+psmaxcode 126
+afm ../../test/otf/cffhmtxnohhea.otf
+fontname TestCFF
+type 1
+spec 4 nchars 14 fichars 421 nwfont 14 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 510
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 500 0 - - .notdef
+char 5 510 0 - - space
+char 6 520 0 33 - exclam
+char 7 530 0 166 - quotedbl
+char 8 540 0 35 - numbersign
+char 9 540 0 36 - dollar
+char 10 540 0 37 - percent
+char 11 540 0 38 - ampersand
+char 12 540 0 297 - quoteright
+char 13 540 0 40 - parenleft
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 268 4
+fitab 269 5
+name .notdef 4 268 -
+name space 5 269 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+psmaxcode 126
+afm ../../test/otf/cffnibd.otf
+afmget failed
+afm ../../test/otf/cffnochars.otf
+afmget failed
+afm ../../test/otf/cffnocstr.otf
+afmget failed
+afm ../../test/otf/cffnohdr.otf
+afmget failed
+afm ../../test/otf/cffnohmtx.otf
+afmget failed
+afm ../../test/otf/cffnoindex.otf
+afmget failed
+afm ../../test/otf/cffnoindexoff.otf
+afmget failed
+afm ../../test/otf/cffnotop.otf
+afmget failed
+afm ../../test/otf/cffoffsize0.otf
+afmget failed
+afm ../../test/otf/cffoffsize5.otf
+afmget failed
+afm ../../test/otf/cffreal.otf
+fontname TestCFF
+type 1
+spec 4 nchars 34 fichars 441 nwfont 34 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 33 - exclam
+char 7 321 0 166 - quotedbl
+char 8 328 0 35 - numbersign
+char 9 335 0 36 - dollar
+char 10 342 0 37 - percent
+char 11 349 0 38 - ampersand
+char 12 356 0 297 - quoteright
+char 13 363 0 40 - parenleft
+char 14 370 0 41 - parenright
+char 15 377 0 42 - asterisk
+char 16 384 0 43 - plus
+char 17 391 0 44 - comma
+char 18 398 0 128 - hyphen
+char 19 405 0 46 - period
+char 20 412 0 47 - slash
+char 21 419 0 48 - zero
+char 22 426 0 49 - one
+char 23 433 0 50 - two
+char 24 440 0 51 - three
+char 25 447 0 52 - four
+char 26 454 0 53 - five
+char 27 461 0 54 - six
+char 28 468 0 55 - seven
+char 29 475 0 56 - eight
+char 30 482 0 57 - nine
+char 31 489 0 58 - colon
+char 32 496 0 59 - semicolon
+char 33 503 0 60 - less
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 19 24
+fitab 20 25
+fitab 21 26
+fitab 22 27
+fitab 23 28
+fitab 24 29
+fitab 25 30
+fitab 26 31
+fitab 27 32
+fitab 28 33
+fitab 96 18
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 268 4
+fitab 269 5
+name .notdef 4 268 -
+name space 5 269 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+name three 24 19 -
+name four 25 20 -
+name five 26 21 -
+name six 27 22 -
+name seven 28 23 -
+name eight 29 24 -
+name nine 30 25 -
+name colon 31 26 -
+name semicolon 32 27 -
+name less 33 28 -
+psmaxcode 126
+afm ../../test/otf/cffrealdots.otf
+afmget failed
+afm ../../test/otf/cffreale.otf
+afmget failed
+afm ../../test/otf/cffreallong.otf
+afmget failed
+afm ../../test/otf/cffrealminus.otf
+afmget failed
+afm ../../test/otf/cffstrdec.otf
+fontname TestCFF
+type 1
+spec 4 nchars 8 fichars 415 nwfont 8 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - 
+char 6 314 0 - - abcd
+char 7 321 0 - - space
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 269 7
+fitab 394 5
+fitab 395 6
+name .notdef 4 268 -
+name  5 394 -
+name abcd 6 395 -
+name space 7 269 0
+psmaxcode 128
+afm ../../test/otf/cffsubset.otf
+fontname TestCFF
+type 1
+spec 4 nchars 91 fichars 503 nwfont 91 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 - - dollaroldstyle
+char 7 321 0 - - dollarsuperior
+char 8 328 0 - - parenleftsuperior
+char 9 335 0 - - parenrightsuperior
+char 10 342 0 - - twodotenleader
+char 11 349 0 - - onedotenleader
+char 12 356 0 44 - comma
+char 13 363 0 128 - hyphen
+char 14 370 0 46 - period
+char 15 377 0 - - fraction
+char 16 384 0 48 - zerooldstyle
+char 17 391 0 49 - oneoldstyle
+char 18 398 0 50 - twooldstyle
+char 19 405 0 51 - threeoldstyle
+char 20 412 0 52 - fouroldstyle
+char 21 419 0 53 - fiveoldstyle
+char 22 426 0 54 - sixoldstyle
+char 23 433 0 55 - sevenoldstyle
+char 24 440 0 56 - eightoldstyle
+char 25 447 0 57 - nineoldstyle
+char 26 454 0 58 - colon
+char 27 461 0 59 - semicolon
+char 28 468 0 - - commasuperior
+char 29 475 0 - - threequartersemdash
+char 30 482 0 - - periodsuperior
+char 31 489 0 - - asuperior
+char 32 496 0 - - bsuperior
+char 33 503 0 - - centsuperior
+char 34 510 0 - - dsuperior
+char 35 517 0 - - esuperior
+char 36 524 0 - - isuperior
+char 37 531 0 - - lsuperior
+char 38 538 0 - - msuperior
+char 39 545 0 - - nsuperior
+char 40 552 0 - - osuperior
+char 41 559 0 - - rsuperior
+char 42 566 0 - - ssuperior
+char 43 573 0 - - tsuperior
+char 44 580 0 132 - ff
+char 45 587 0 130 - fi
+char 46 594 0 131 - fl
+char 47 601 0 133 - ffi
+char 48 608 0 134 - ffl
+char 49 615 0 - - parenleftinferior
+char 50 622 0 - - parenrightinferior
+char 51 629 0 - - hyphensuperior
+char 52 636 0 - - colonmonetary
+char 53 643 0 - - onefitted
+char 54 650 0 - - rupiah
+char 55 657 0 - - centoldstyle
+char 56 664 0 - - figuredash
+char 57 671 0 - - hypheninferior
+char 58 678 0 137 - onequarter
+char 59 685 0 139 - onehalf
+char 60 692 0 138 - threequarters
+char 61 699 0 - - oneeighth
+char 62 706 0 - - threeeighths
+char 63 713 0 - - fiveeighths
+char 64 720 0 - - seveneighths
+char 65 727 0 - - onethird
+char 66 734 0 - - twothirds
+char 67 741 0 - - zerosuperior
+char 68 748 0 - - onesuperior
+char 69 755 0 - - twosuperior
+char 70 762 0 - - threesuperior
+char 71 769 0 - - foursuperior
+char 72 776 0 - - fivesuperior
+char 73 783 0 - - sixsuperior
+char 74 790 0 - - sevensuperior
+char 75 797 0 - - eightsuperior
+char 76 804 0 - - ninesuperior
+char 77 811 0 - - zeroinferior
+char 78 818 0 - - oneinferior
+char 79 825 0 - - twoinferior
+char 80 832 0 - - threeinferior
+char 81 839 0 - - fourinferior
+char 82 846 0 - - fiveinferior
+char 83 853 0 - - sixinferior
+char 84 860 0 - - seveninferior
+char 85 867 0 - - eightinferior
+char 86 874 0 - - nineinferior
+char 87 881 0 - - centinferior
+char 88 888 0 - - dollarinferior
+char 89 895 0 - - periodinferior
+char 90 902 0 - - commainferior
+fitab 12 12
+fitab 13 13
+fitab 14 14
+fitab 16 16
+fitab 17 17
+fitab 18 18
+fitab 19 19
+fitab 20 20
+fitab 21 21
+fitab 22 22
+fitab 23 23
+fitab 24 24
+fitab 25 25
+fitab 26 26
+fitab 27 27
+fitab 96 13
+fitab 98 45
+fitab 99 46
+fitab 100 44
+fitab 101 47
+fitab 102 48
+fitab 105 58
+fitab 106 60
+fitab 107 59
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 269 5
+fitab 281 6
+fitab 282 7
+fitab 285 8
+fitab 286 9
+fitab 287 10
+fitab 288 11
+fitab 289 15
+fitab 290 28
+fitab 291 29
+fitab 292 30
+fitab 294 31
+fitab 295 32
+fitab 296 33
+fitab 297 34
+fitab 298 35
+fitab 299 36
+fitab 300 37
+fitab 301 38
+fitab 302 39
+fitab 303 40
+fitab 304 41
+fitab 305 42
+fitab 306 43
+fitab 307 49
+fitab 308 50
+fitab 310 51
+fitab 312 52
+fitab 313 53
+fitab 314 54
+fitab 317 55
+fitab 326 56
+fitab 327 57
+fitab 332 61
+fitab 333 62
+fitab 334 63
+fitab 335 64
+fitab 336 65
+fitab 337 66
+fitab 338 67
+fitab 339 68
+fitab 340 69
+fitab 341 70
+fitab 342 71
+fitab 343 72
+fitab 344 73
+fitab 345 74
+fitab 346 75
+fitab 347 76
+fitab 348 77
+fitab 349 78
+fitab 350 79
+fitab 351 80
+fitab 352 81
+fitab 353 82
+fitab 354 83
+fitab 355 84
+fitab 356 85
+fitab 357 86
+fitab 358 87
+fitab 359 88
+fitab 360 89
+fitab 361 90
+name .notdef 4 268 -
+name space 5 269 0
+name dollaroldstyle 6 281 -
+name dollarsuperior 7 282 -
+name parenleftsuperior 8 285 -
+name parenrightsuperior 9 286 -
+name twodotenleader 10 287 -
+name onedotenleader 11 288 -
+name comma 12 12 -
+name hyphen 13 13 96
+name period 14 14 -
+name fraction 15 289 -
+name zerooldstyle 16 16 -
+name oneoldstyle 17 17 -
+name twooldstyle 18 18 -
+name threeoldstyle 19 19 -
+name fouroldstyle 20 20 -
+name fiveoldstyle 21 21 -
+name sixoldstyle 22 22 -
+name sevenoldstyle 23 23 -
+name eightoldstyle 24 24 -
+name nineoldstyle 25 25 -
+name colon 26 26 -
+name semicolon 27 27 -
+name commasuperior 28 290 -
+name threequartersemdash 29 291 -
+name periodsuperior 30 292 -
+name asuperior 31 294 -
+name bsuperior 32 295 -
+name centsuperior 33 296 -
+name dsuperior 34 297 -
+name esuperior 35 298 -
+name isuperior 36 299 -
+name lsuperior 37 300 -
+name msuperior 38 301 -
+name nsuperior 39 302 -
+name osuperior 40 303 -
+name rsuperior 41 304 -
+name ssuperior 42 305 -
+name tsuperior 43 306 -
+name ff 44 - 100
+name fi 45 - 98
+name fl 46 - 99
+name ffi 47 - 101
+name ffl 48 - 102
+name parenleftinferior 49 307 -
+name parenrightinferior 50 308 -
+name hyphensuperior 51 310 -
+name colonmonetary 52 312 -
+name onefitted 53 313 -
+name rupiah 54 314 -
+name centoldstyle 55 317 -
+name figuredash 56 326 -
+name hypheninferior 57 327 -
+name onequarter 58 - 105
+name onehalf 59 - 107
+name threequarters 60 - 106
+name oneeighth 61 332 -
+name threeeighths 62 333 -
+name fiveeighths 63 334 -
+name seveneighths 64 335 -
+name onethird 65 336 -
+name twothirds 66 337 -
+name zerosuperior 67 338 -
+name onesuperior 68 339 -
+name twosuperior 69 340 -
+name threesuperior 70 341 -
+name foursuperior 71 342 -
+name fivesuperior 72 343 -
+name sixsuperior 73 344 -
+name sevensuperior 74 345 -
+name eightsuperior 75 346 -
+name ninesuperior 76 347 -
+name zeroinferior 77 348 -
+name oneinferior 78 349 -
+name twoinferior 79 350 -
+name threeinferior 80 351 -
+name fourinferior 81 352 -
+name fiveinferior 82 353 -
+name sixinferior 83 354 -
+name seveninferior 84 355 -
+name eightinferior 85 356 -
+name nineinferior 86 357 -
+name centinferior 87 358 -
+name dollarinferior 88 359 -
+name periodinferior 89 360 -
+name commainferior 90 361 -
+psmaxcode 128
+afm ../../test/otf/cfftwo.otf
+afmget failed
+afm ../../test/otf/cffv2.otf
+afmget failed
 afm ../../test/otf/dircut.ttf
 afmget failed
 afm ../../test/otf/e2.ttf
@@ -26,6 +1792,1757 @@ afmget failed
 afm ../../test/otf/truenohead.ttf
 afmget failed
 device ../lib/poroff/doctools/font/devps/DESC nchtab 171
+afm ../../test/otf/cff.otf
+fontname TestCFF
+type 1
+spec 4 nchars 74 fichars 354 nwfont 74 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 33 - exclam
+char 7 321 0 166 - quotedbl
+char 8 328 0 35 - numbersign
+char 9 335 0 36 - dollar
+char 10 342 0 37 - percent
+char 11 349 0 38 - ampersand
+char 12 356 0 297 - quoteright
+char 13 363 0 40 - parenleft
+char 14 370 0 41 - parenright
+char 15 377 0 42 - asterisk
+char 16 384 0 43 - plus
+char 17 391 0 44 - comma
+char 18 398 0 128 - hyphen
+char 19 405 0 46 - period
+char 20 412 0 47 - slash
+char 21 419 0 48 - zero
+char 22 426 0 49 - one
+char 23 433 0 50 - two
+char 24 440 0 51 - three
+char 25 447 0 52 - four
+char 26 454 0 53 - five
+char 27 461 0 54 - six
+char 28 468 0 55 - seven
+char 29 475 0 56 - eight
+char 30 482 0 57 - nine
+char 31 489 0 58 - colon
+char 32 496 0 59 - semicolon
+char 33 503 0 60 - less
+char 34 510 0 61 - equal
+char 35 517 0 62 - greater
+char 36 524 0 63 - question
+char 37 531 0 64 - at
+char 38 538 0 65 - A
+char 39 545 0 66 - B
+char 40 552 0 67 - C
+char 41 559 0 68 - D
+char 42 566 0 69 - E
+char 43 573 0 70 - F
+char 44 580 0 71 - G
+char 45 587 0 72 - H
+char 46 594 0 73 - I
+char 47 601 0 74 - J
+char 48 608 0 75 - K
+char 49 615 0 76 - L
+char 50 622 0 77 - M
+char 51 629 0 78 - N
+char 52 636 0 79 - O
+char 53 643 0 80 - P
+char 54 650 0 81 - Q
+char 55 657 0 82 - R
+char 56 664 0 83 - S
+char 57 671 0 84 - T
+char 58 678 0 85 - U
+char 59 685 0 86 - V
+char 60 692 0 87 - W
+char 61 699 0 88 - X
+char 62 706 0 89 - Y
+char 63 713 0 90 - Z
+char 64 720 0 91 - bracketleft
+char 65 727 0 165 - backslash
+char 66 734 0 93 - bracketright
+char 67 741 0 94 - asciicircum
+char 68 748 0 95 - underscore
+char 69 755 0 296 - quoteleft
+char 70 762 0 97 - a
+char 71 769 0 98 - b
+char 72 776 0 99 - c
+char 73 783 0 100 - d
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 19 24
+fitab 20 25
+fitab 21 26
+fitab 22 27
+fitab 23 28
+fitab 24 29
+fitab 25 30
+fitab 26 31
+fitab 27 32
+fitab 28 33
+fitab 29 34
+fitab 30 35
+fitab 31 36
+fitab 32 37
+fitab 33 38
+fitab 34 39
+fitab 35 40
+fitab 36 41
+fitab 37 42
+fitab 38 43
+fitab 39 44
+fitab 40 45
+fitab 41 46
+fitab 42 47
+fitab 43 48
+fitab 44 49
+fitab 45 50
+fitab 46 51
+fitab 47 52
+fitab 48 53
+fitab 49 54
+fitab 50 55
+fitab 51 56
+fitab 52 57
+fitab 53 58
+fitab 54 59
+fitab 55 60
+fitab 56 61
+fitab 57 62
+fitab 58 63
+fitab 59 64
+fitab 60 65
+fitab 61 66
+fitab 62 67
+fitab 63 68
+fitab 64 69
+fitab 65 70
+fitab 66 71
+fitab 67 72
+fitab 68 73
+fitab 96 18
+fitab 133 65
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 264 69
+fitab 265 12
+fitab 267 4
+fitab 268 5
+name .notdef 4 267 -
+name space 5 268 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+name three 24 19 -
+name four 25 20 -
+name five 26 21 -
+name six 27 22 -
+name seven 28 23 -
+name eight 29 24 -
+name nine 30 25 -
+name colon 31 26 -
+name semicolon 32 27 -
+name less 33 28 -
+name equal 34 29 -
+name greater 35 30 -
+name question 36 31 -
+name at 37 32 -
+name A 38 33 -
+name B 39 34 -
+name C 40 35 -
+name D 41 36 -
+name E 42 37 -
+name F 43 38 -
+name G 44 39 -
+name H 45 40 -
+name I 46 41 -
+name J 47 42 -
+name K 48 43 -
+name L 49 44 -
+name M 50 45 -
+name N 51 46 -
+name O 52 47 -
+name P 53 48 -
+name Q 54 49 -
+name R 55 50 -
+name S 56 51 -
+name T 57 52 -
+name U 58 53 -
+name V 59 54 -
+name W 60 55 -
+name X 61 56 -
+name Y 62 57 -
+name Z 63 58 -
+name bracketleft 64 59 -
+name backslash 65 60 133
+name bracketright 66 61 -
+name asciicircum 67 62 -
+name underscore 68 63 -
+name quoteleft 69 64 264
+name a 70 65 -
+name b 71 66 -
+name c 72 67 -
+name d 73 68 -
+afm ../../test/otf/cff2048.otf
+fontname TestCFF
+type 1
+spec 4 nchars 44 fichars 324 nwfont 44 ligfont 0
+xheight 219 capheight 317 ascender 390 descender -97 fixed 0 space 491
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 155 -
+char 2 488 2 1 0 0 0 155 -
+char 3 732 0 1 0 0 0 0 -
+char 4 488 0 - - .notdef
+char 5 491 0 - - space
+char 6 495 0 33 - exclam
+char 7 498 0 166 - quotedbl
+char 8 501 0 35 - numbersign
+char 9 505 0 36 - dollar
+char 10 508 0 37 - percent
+char 11 512 0 38 - ampersand
+char 12 515 0 297 - quoteright
+char 13 519 0 40 - parenleft
+char 14 522 0 41 - parenright
+char 15 525 0 42 - asterisk
+char 16 529 0 43 - plus
+char 17 532 0 44 - comma
+char 18 536 0 128 - hyphen
+char 19 539 0 46 - period
+char 20 542 0 47 - slash
+char 21 546 0 48 - zero
+char 22 549 0 49 - one
+char 23 553 0 50 - two
+char 24 556 0 51 - three
+char 25 560 0 52 - four
+char 26 563 0 53 - five
+char 27 566 0 54 - six
+char 28 570 0 55 - seven
+char 29 573 0 56 - eight
+char 30 577 0 57 - nine
+char 31 580 0 58 - colon
+char 32 583 0 59 - semicolon
+char 33 587 0 60 - less
+char 34 590 0 61 - equal
+char 35 594 0 62 - greater
+char 36 597 0 63 - question
+char 37 601 0 64 - at
+char 38 604 0 65 - A
+char 39 607 0 66 - B
+char 40 611 0 67 - C
+char 41 614 0 68 - D
+char 42 618 0 69 - E
+char 43 621 0 70 - F
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 19 24
+fitab 20 25
+fitab 21 26
+fitab 22 27
+fitab 23 28
+fitab 24 29
+fitab 25 30
+fitab 26 31
+fitab 27 32
+fitab 28 33
+fitab 29 34
+fitab 30 35
+fitab 31 36
+fitab 32 37
+fitab 33 38
+fitab 34 39
+fitab 35 40
+fitab 36 41
+fitab 37 42
+fitab 38 43
+fitab 96 18
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 267 4
+fitab 268 5
+name .notdef 4 267 -
+name space 5 268 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+name three 24 19 -
+name four 25 20 -
+name five 26 21 -
+name six 27 22 -
+name seven 28 23 -
+name eight 29 24 -
+name nine 30 25 -
+name colon 31 26 -
+name semicolon 32 27 -
+name less 33 28 -
+name equal 34 29 -
+name greater 35 30 -
+name question 36 31 -
+name at 37 32 -
+name A 38 33 -
+name B 39 34 -
+name C 40 35 -
+name D 41 36 -
+name E 42 37 -
+name F 43 38 -
+afm ../../test/otf/cffb0255.otf
+afmget failed
+afm ../../test/otf/cffb031.otf
+afmget failed
+afm ../../test/otf/cffcid.otf
+fontname TestCFF
+type 1
+spec 4 nchars 11 fichars 291 nwfont 11 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - cid00001
+char 6 314 0 - - cid00034
+char 7 321 0 - - cid00391
+char 8 328 0 - - cid00400
+char 9 335 0 - - cid12345
+char 10 342 0 - - cid65535
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+fitab 271 8
+fitab 272 9
+fitab 273 10
+name .notdef 4 267 -
+name cid00001 5 268 -
+name cid00034 6 269 -
+name cid00391 7 270 -
+name cid00400 8 271 -
+name cid12345 9 272 -
+name cid65535 10 273 -
+afm ../../test/otf/cffcs0.otf
+fontname TestCFF
+type 1
+spec 4 nchars 11 fichars 292 nwfont 11 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 349
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 65 - A
+char 6 314 0 132 - f_f
+char 7 321 0 - - foo.alt
+char 8 328 0 - - A
+char 9 335 0 - - -
+char 10 349 0 - - space
+fitab 33 5
+fitab 100 6
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 7
+fitab 269 8
+fitab 270 10
+name .notdef 4 267 -
+name A 8 269 -
+name f_f 6 - 100
+name foo.alt 7 268 -
+name A 8 269 -
+name space 10 270 0
+afm ../../test/otf/cffcs1.otf
+fontname TestCFF
+type 1
+spec 4 nchars 13 fichars 293 nwfont 13 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 65 - A
+char 6 314 0 66 - B
+char 7 321 0 67 - C
+char 8 328 0 - - x.sc
+char 9 335 0 97 - a
+char 10 342 0 98 - b
+char 11 349 0 99 - c
+char 12 356 0 100 - d
+fitab 33 5
+fitab 34 6
+fitab 35 7
+fitab 65 9
+fitab 66 10
+fitab 67 11
+fitab 68 12
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 8
+name .notdef 4 267 -
+name A 5 33 -
+name B 6 34 -
+name C 7 35 -
+name x.sc 8 268 -
+name a 9 65 -
+name b 10 66 -
+name c 11 67 -
+name d 12 68 -
+afm ../../test/otf/cffcs2.otf
+fontname TestCFF
+type 1
+spec 4 nchars 24 fichars 304 nwfont 24 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 33 - exclam
+char 7 321 0 166 - quotedbl
+char 8 328 0 35 - numbersign
+char 9 335 0 36 - dollar
+char 10 342 0 37 - percent
+char 11 349 0 38 - ampersand
+char 12 356 0 297 - quoteright
+char 13 363 0 40 - parenleft
+char 14 370 0 41 - parenright
+char 15 377 0 42 - asterisk
+char 16 384 0 43 - plus
+char 17 391 0 44 - comma
+char 18 398 0 128 - hyphen
+char 19 405 0 46 - period
+char 20 412 0 47 - slash
+char 21 419 0 48 - zero
+char 22 426 0 49 - one
+char 23 433 0 50 - two
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 96 18
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 267 4
+fitab 268 5
+name .notdef 4 267 -
+name space 5 268 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+afm ../../test/otf/cffcsfmt200.otf
+afmget failed
+afm ../../test/otf/cffcsfmt3.otf
+afmget failed
+afm ../../test/otf/cffcsneg.otf
+afmget failed
+afm ../../test/otf/cffcstrneg.otf
+afmget failed
+afm ../../test/otf/cffexpert.otf
+fontname TestCFF
+type 1
+spec 4 nchars 170 fichars 454 nwfont 170 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 - - exclamsmall
+char 7 321 0 - - Hungarumlautsmall
+char 8 328 0 - - dollaroldstyle
+char 9 335 0 - - dollarsuperior
+char 10 342 0 - - ampersandsmall
+char 11 349 0 - - Acutesmall
+char 12 356 0 - - parenleftsuperior
+char 13 363 0 - - parenrightsuperior
+char 14 370 0 - - twodotenleader
+char 15 377 0 - - onedotenleader
+char 16 384 0 44 - comma
+char 17 391 0 128 - hyphen
+char 18 398 0 46 - period
+char 19 405 0 - - fraction
+char 20 412 0 48 - zerooldstyle
+char 21 419 0 49 - oneoldstyle
+char 22 426 0 50 - twooldstyle
+char 23 433 0 51 - threeoldstyle
+char 24 440 0 52 - fouroldstyle
+char 25 447 0 53 - fiveoldstyle
+char 26 454 0 54 - sixoldstyle
+char 27 461 0 55 - sevenoldstyle
+char 28 468 0 56 - eightoldstyle
+char 29 475 0 57 - nineoldstyle
+char 30 482 0 58 - colon
+char 31 489 0 59 - semicolon
+char 32 496 0 - - commasuperior
+char 33 503 0 - - threequartersemdash
+char 34 510 0 - - periodsuperior
+char 35 517 0 - - questionsmall
+char 36 524 0 - - asuperior
+char 37 531 0 - - bsuperior
+char 38 538 0 - - centsuperior
+char 39 545 0 - - dsuperior
+char 40 552 0 - - esuperior
+char 41 559 0 - - isuperior
+char 42 566 0 - - lsuperior
+char 43 573 0 - - msuperior
+char 44 580 0 - - nsuperior
+char 45 587 0 - - osuperior
+char 46 594 0 - - rsuperior
+char 47 601 0 - - ssuperior
+char 48 608 0 - - tsuperior
+char 49 615 0 132 - ff
+char 50 622 0 130 - fi
+char 51 629 0 131 - fl
+char 52 636 0 133 - ffi
+char 53 643 0 134 - ffl
+char 54 650 0 - - parenleftinferior
+char 55 657 0 - - parenrightinferior
+char 56 664 0 - - Circumflexsmall
+char 57 671 0 - - hyphensuperior
+char 58 678 0 - - Gravesmall
+char 59 685 0 97 - Asmall
+char 60 692 0 98 - Bsmall
+char 61 699 0 99 - Csmall
+char 62 706 0 100 - Dsmall
+char 63 713 0 101 - Esmall
+char 64 720 0 102 - Fsmall
+char 65 727 0 103 - Gsmall
+char 66 734 0 104 - Hsmall
+char 67 741 0 105 - Ismall
+char 68 748 0 106 - Jsmall
+char 69 755 0 107 - Ksmall
+char 70 762 0 108 - Lsmall
+char 71 769 0 109 - Msmall
+char 72 776 0 110 - Nsmall
+char 73 783 0 111 - Osmall
+char 74 790 0 112 - Psmall
+char 75 797 0 113 - Qsmall
+char 76 804 0 114 - Rsmall
+char 77 811 0 115 - Ssmall
+char 78 818 0 116 - Tsmall
+char 79 825 0 117 - Usmall
+char 80 832 0 118 - Vsmall
+char 81 839 0 119 - Wsmall
+char 82 846 0 120 - Xsmall
+char 83 853 0 121 - Ysmall
+char 84 860 0 122 - Zsmall
+char 85 867 0 - - colonmonetary
+char 86 874 0 - - onefitted
+char 87 881 0 - - rupiah
+char 88 888 0 - - Tildesmall
+char 89 895 0 - - exclamdownsmall
+char 90 902 0 - - centoldstyle
+char 91 909 0 - - Lslashsmall
+char 92 916 0 - - Scaronsmall
+char 93 923 0 - - Zcaronsmall
+char 94 930 0 - - Dieresissmall
+char 95 937 0 - - Brevesmall
+char 96 944 0 - - Caronsmall
+char 97 951 0 - - Dotaccentsmall
+char 98 958 0 - - Macronsmall
+char 99 965 0 - - figuredash
+char 100 972 0 - - hypheninferior
+char 101 979 0 - - Ogoneksmall
+char 102 986 0 - - Ringsmall
+char 103 993 0 - - Cedillasmall
+char 104 1000 0 137 - onequarter
+char 105 1007 0 139 - onehalf
+char 106 1014 0 138 - threequarters
+char 107 1021 0 - - questiondownsmall
+char 108 1028 0 - - oneeighth
+char 109 1035 0 - - threeeighths
+char 110 1042 0 - - fiveeighths
+char 111 1049 0 - - seveneighths
+char 112 1056 0 - - onethird
+char 113 1063 0 - - twothirds
+char 114 1070 0 - - zerosuperior
+char 115 1077 0 - - onesuperior
+char 116 1084 0 - - twosuperior
+char 117 1091 0 - - threesuperior
+char 118 1098 0 - - foursuperior
+char 119 1105 0 - - fivesuperior
+char 120 1112 0 - - sixsuperior
+char 121 1119 0 - - sevensuperior
+char 122 1126 0 - - eightsuperior
+char 123 1133 0 - - ninesuperior
+char 124 1140 0 - - zeroinferior
+char 125 1147 0 - - oneinferior
+char 126 1154 0 - - twoinferior
+char 127 1161 0 - - threeinferior
+char 128 1168 0 - - fourinferior
+char 129 1175 0 - - fiveinferior
+char 130 1182 0 - - sixinferior
+char 131 1189 0 - - seveninferior
+char 132 1196 0 - - eightinferior
+char 133 1203 0 - - nineinferior
+char 134 1210 0 - - centinferior
+char 135 1217 0 - - dollarinferior
+char 136 1224 0 - - periodinferior
+char 137 1231 0 - - commainferior
+char 138 1238 0 - - Agravesmall
+char 139 1245 0 - - Aacutesmall
+char 140 1252 0 - - Acircumflexsmall
+char 141 1259 0 - - Atildesmall
+char 142 1266 0 - - Adieresissmall
+char 143 1273 0 - - Aringsmall
+char 144 1280 0 - - AEsmall
+char 145 1287 0 - - Ccedillasmall
+char 146 1294 0 - - Egravesmall
+char 147 1301 0 - - Eacutesmall
+char 148 1308 0 - - Ecircumflexsmall
+char 149 1315 0 - - Edieresissmall
+char 150 1322 0 - - Igravesmall
+char 151 1329 0 - - Iacutesmall
+char 152 1336 0 - - Icircumflexsmall
+char 153 1343 0 - - Idieresissmall
+char 154 1350 0 - - Ethsmall
+char 155 1357 0 - - Ntildesmall
+char 156 1364 0 - - Ogravesmall
+char 157 1371 0 - - Oacutesmall
+char 158 1378 0 - - Ocircumflexsmall
+char 159 1385 0 - - Otildesmall
+char 160 1392 0 - - Odieresissmall
+char 161 1399 0 - - OEsmall
+char 162 1406 0 - - Oslashsmall
+char 163 1413 0 - - Ugravesmall
+char 164 1420 0 - - Uacutesmall
+char 165 1427 0 - - Ucircumflexsmall
+char 166 1434 0 - - Udieresissmall
+char 167 1441 0 - - Yacutesmall
+char 168 1448 0 - - Thornsmall
+char 169 1455 0 - - Ydieresissmall
+fitab 12 16
+fitab 13 17
+fitab 14 18
+fitab 16 20
+fitab 17 21
+fitab 18 22
+fitab 19 23
+fitab 20 24
+fitab 21 25
+fitab 22 26
+fitab 23 27
+fitab 24 28
+fitab 25 29
+fitab 26 30
+fitab 27 31
+fitab 65 59
+fitab 66 60
+fitab 67 61
+fitab 68 62
+fitab 69 63
+fitab 70 64
+fitab 71 65
+fitab 72 66
+fitab 73 67
+fitab 74 68
+fitab 75 69
+fitab 76 70
+fitab 77 71
+fitab 78 72
+fitab 79 73
+fitab 80 74
+fitab 81 75
+fitab 82 76
+fitab 83 77
+fitab 84 78
+fitab 85 79
+fitab 86 80
+fitab 87 81
+fitab 88 82
+fitab 89 83
+fitab 90 84
+fitab 96 17
+fitab 98 50
+fitab 99 51
+fitab 100 49
+fitab 101 52
+fitab 102 53
+fitab 105 104
+fitab 106 106
+fitab 107 105
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+fitab 271 8
+fitab 272 9
+fitab 273 10
+fitab 274 11
+fitab 275 12
+fitab 276 13
+fitab 277 14
+fitab 278 15
+fitab 279 19
+fitab 280 32
+fitab 281 33
+fitab 282 34
+fitab 283 35
+fitab 284 36
+fitab 285 37
+fitab 286 38
+fitab 287 39
+fitab 288 40
+fitab 289 41
+fitab 290 42
+fitab 291 43
+fitab 292 44
+fitab 293 45
+fitab 294 46
+fitab 295 47
+fitab 296 48
+fitab 297 54
+fitab 298 55
+fitab 299 56
+fitab 300 57
+fitab 301 58
+fitab 302 85
+fitab 303 86
+fitab 304 87
+fitab 305 88
+fitab 306 89
+fitab 307 90
+fitab 308 91
+fitab 309 92
+fitab 310 93
+fitab 311 94
+fitab 312 95
+fitab 313 96
+fitab 314 97
+fitab 315 98
+fitab 316 99
+fitab 317 100
+fitab 318 101
+fitab 319 102
+fitab 320 103
+fitab 321 107
+fitab 322 108
+fitab 323 109
+fitab 324 110
+fitab 325 111
+fitab 326 112
+fitab 327 113
+fitab 328 114
+fitab 329 115
+fitab 330 116
+fitab 331 117
+fitab 332 118
+fitab 333 119
+fitab 334 120
+fitab 335 121
+fitab 336 122
+fitab 337 123
+fitab 338 124
+fitab 339 125
+fitab 340 126
+fitab 341 127
+fitab 342 128
+fitab 343 129
+fitab 344 130
+fitab 345 131
+fitab 346 132
+fitab 347 133
+fitab 348 134
+fitab 349 135
+fitab 350 136
+fitab 351 137
+fitab 352 138
+fitab 353 139
+fitab 354 140
+fitab 355 141
+fitab 356 142
+fitab 357 143
+fitab 358 144
+fitab 359 145
+fitab 360 146
+fitab 361 147
+fitab 362 148
+fitab 363 149
+fitab 364 150
+fitab 365 151
+fitab 366 152
+fitab 367 153
+fitab 368 154
+fitab 369 155
+fitab 370 156
+fitab 371 157
+fitab 372 158
+fitab 373 159
+fitab 374 160
+fitab 375 161
+fitab 376 162
+fitab 377 163
+fitab 378 164
+fitab 379 165
+fitab 380 166
+fitab 381 167
+fitab 382 168
+fitab 383 169
+name .notdef 4 267 -
+name space 5 268 0
+name exclamsmall 6 269 -
+name Hungarumlautsmall 7 270 -
+name dollaroldstyle 8 271 -
+name dollarsuperior 9 272 -
+name ampersandsmall 10 273 -
+name Acutesmall 11 274 -
+name parenleftsuperior 12 275 -
+name parenrightsuperior 13 276 -
+name twodotenleader 14 277 -
+name onedotenleader 15 278 -
+name comma 16 12 -
+name hyphen 17 13 96
+name period 18 14 -
+name fraction 19 279 -
+name zerooldstyle 20 16 -
+name oneoldstyle 21 17 -
+name twooldstyle 22 18 -
+name threeoldstyle 23 19 -
+name fouroldstyle 24 20 -
+name fiveoldstyle 25 21 -
+name sixoldstyle 26 22 -
+name sevenoldstyle 27 23 -
+name eightoldstyle 28 24 -
+name nineoldstyle 29 25 -
+name colon 30 26 -
+name semicolon 31 27 -
+name commasuperior 32 280 -
+name threequartersemdash 33 281 -
+name periodsuperior 34 282 -
+name questionsmall 35 283 -
+name asuperior 36 284 -
+name bsuperior 37 285 -
+name centsuperior 38 286 -
+name dsuperior 39 287 -
+name esuperior 40 288 -
+name isuperior 41 289 -
+name lsuperior 42 290 -
+name msuperior 43 291 -
+name nsuperior 44 292 -
+name osuperior 45 293 -
+name rsuperior 46 294 -
+name ssuperior 47 295 -
+name tsuperior 48 296 -
+name ff 49 - 100
+name fi 50 - 98
+name fl 51 - 99
+name ffi 52 - 101
+name ffl 53 - 102
+name parenleftinferior 54 297 -
+name parenrightinferior 55 298 -
+name Circumflexsmall 56 299 -
+name hyphensuperior 57 300 -
+name Gravesmall 58 301 -
+name Asmall 59 65 -
+name Bsmall 60 66 -
+name Csmall 61 67 -
+name Dsmall 62 68 -
+name Esmall 63 69 -
+name Fsmall 64 70 -
+name Gsmall 65 71 -
+name Hsmall 66 72 -
+name Ismall 67 73 -
+name Jsmall 68 74 -
+name Ksmall 69 75 -
+name Lsmall 70 76 -
+name Msmall 71 77 -
+name Nsmall 72 78 -
+name Osmall 73 79 -
+name Psmall 74 80 -
+name Qsmall 75 81 -
+name Rsmall 76 82 -
+name Ssmall 77 83 -
+name Tsmall 78 84 -
+name Usmall 79 85 -
+name Vsmall 80 86 -
+name Wsmall 81 87 -
+name Xsmall 82 88 -
+name Ysmall 83 89 -
+name Zsmall 84 90 -
+name colonmonetary 85 302 -
+name onefitted 86 303 -
+name rupiah 87 304 -
+name Tildesmall 88 305 -
+name exclamdownsmall 89 306 -
+name centoldstyle 90 307 -
+name Lslashsmall 91 308 -
+name Scaronsmall 92 309 -
+name Zcaronsmall 93 310 -
+name Dieresissmall 94 311 -
+name Brevesmall 95 312 -
+name Caronsmall 96 313 -
+name Dotaccentsmall 97 314 -
+name Macronsmall 98 315 -
+name figuredash 99 316 -
+name hypheninferior 100 317 -
+name Ogoneksmall 101 318 -
+name Ringsmall 102 319 -
+name Cedillasmall 103 320 -
+name onequarter 104 - 105
+name onehalf 105 - 107
+name threequarters 106 - 106
+name questiondownsmall 107 321 -
+name oneeighth 108 322 -
+name threeeighths 109 323 -
+name fiveeighths 110 324 -
+name seveneighths 111 325 -
+name onethird 112 326 -
+name twothirds 113 327 -
+name zerosuperior 114 328 -
+name onesuperior 115 329 -
+name twosuperior 116 330 -
+name threesuperior 117 331 -
+name foursuperior 118 332 -
+name fivesuperior 119 333 -
+name sixsuperior 120 334 -
+name sevensuperior 121 335 -
+name eightsuperior 122 336 -
+name ninesuperior 123 337 -
+name zeroinferior 124 338 -
+name oneinferior 125 339 -
+name twoinferior 126 340 -
+name threeinferior 127 341 -
+name fourinferior 128 342 -
+name fiveinferior 129 343 -
+name sixinferior 130 344 -
+name seveninferior 131 345 -
+name eightinferior 132 346 -
+name nineinferior 133 347 -
+name centinferior 134 348 -
+name dollarinferior 135 349 -
+name periodinferior 136 350 -
+name commainferior 137 351 -
+name Agravesmall 138 352 -
+name Aacutesmall 139 353 -
+name Acircumflexsmall 140 354 -
+name Atildesmall 141 355 -
+name Adieresissmall 142 356 -
+name Aringsmall 143 357 -
+name AEsmall 144 358 -
+name Ccedillasmall 145 359 -
+name Egravesmall 146 360 -
+name Eacutesmall 147 361 -
+name Ecircumflexsmall 148 362 -
+name Edieresissmall 149 363 -
+name Igravesmall 150 364 -
+name Iacutesmall 151 365 -
+name Icircumflexsmall 152 366 -
+name Idieresissmall 153 367 -
+name Ethsmall 154 368 -
+name Ntildesmall 155 369 -
+name Ogravesmall 156 370 -
+name Oacutesmall 157 371 -
+name Ocircumflexsmall 158 372 -
+name Otildesmall 159 373 -
+name Odieresissmall 160 374 -
+name OEsmall 161 375 -
+name Oslashsmall 162 376 -
+name Ugravesmall 163 377 -
+name Uacutesmall 164 378 -
+name Ucircumflexsmall 165 379 -
+name Udieresissmall 166 380 -
+name Yacutesmall 167 381 -
+name Thornsmall 168 382 -
+name Ydieresissmall 169 383 -
+afm ../../test/otf/cfffixed.otf
+fontname TestCFF
+type 1
+spec 4 nchars 24 fichars 304 nwfont 24 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 1 space 600
+char 0 600 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 600 0 - - .notdef
+char 5 600 0 - - space
+char 6 600 0 33 - exclam
+char 7 600 0 166 - quotedbl
+char 8 600 0 35 - numbersign
+char 9 600 0 36 - dollar
+char 10 600 0 37 - percent
+char 11 600 0 38 - ampersand
+char 12 600 0 297 - quoteright
+char 13 600 0 40 - parenleft
+char 14 600 0 41 - parenright
+char 15 600 0 42 - asterisk
+char 16 600 0 43 - plus
+char 17 600 0 44 - comma
+char 18 600 0 128 - hyphen
+char 19 600 0 46 - period
+char 20 600 0 47 - slash
+char 21 600 0 48 - zero
+char 22 600 0 49 - one
+char 23 600 0 50 - two
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 96 18
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 267 4
+fitab 268 5
+name .notdef 4 267 -
+name space 5 268 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+afm ../../test/otf/cffhmtx.otf
+fontname TestCFF
+type 1
+spec 4 nchars 14 fichars 294 nwfont 14 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 510
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 500 0 - - .notdef
+char 5 510 0 - - space
+char 6 520 0 33 - exclam
+char 7 530 0 166 - quotedbl
+char 8 540 0 35 - numbersign
+char 9 540 0 36 - dollar
+char 10 540 0 37 - percent
+char 11 540 0 38 - ampersand
+char 12 540 0 297 - quoteright
+char 13 540 0 40 - parenleft
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 267 4
+fitab 268 5
+name .notdef 4 267 -
+name space 5 268 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+afm ../../test/otf/cffhmtx0.otf
+fontname TestCFF
+type 1
+spec 4 nchars 14 fichars 294 nwfont 14 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 510
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 500 0 - - .notdef
+char 5 510 0 - - space
+char 6 520 0 33 - exclam
+char 7 530 0 166 - quotedbl
+char 8 540 0 35 - numbersign
+char 9 540 0 36 - dollar
+char 10 540 0 37 - percent
+char 11 540 0 38 - ampersand
+char 12 540 0 297 - quoteright
+char 13 540 0 40 - parenleft
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 267 4
+fitab 268 5
+name .notdef 4 267 -
+name space 5 268 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+afm ../../test/otf/cffhmtx2.otf
+afmget failed
+afm ../../test/otf/cffhmtxbig.otf
+fontname TestCFF
+type 1
+spec 4 nchars 14 fichars 294 nwfont 14 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 510
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 500 0 - - .notdef
+char 5 510 0 - - space
+char 6 520 0 33 - exclam
+char 7 530 0 166 - quotedbl
+char 8 540 0 35 - numbersign
+char 9 540 0 36 - dollar
+char 10 540 0 37 - percent
+char 11 540 0 38 - ampersand
+char 12 540 0 297 - quoteright
+char 13 540 0 40 - parenleft
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 267 4
+fitab 268 5
+name .notdef 4 267 -
+name space 5 268 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+afm ../../test/otf/cffhmtxnohhea.otf
+fontname TestCFF
+type 1
+spec 4 nchars 14 fichars 294 nwfont 14 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 510
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 500 0 - - .notdef
+char 5 510 0 - - space
+char 6 520 0 33 - exclam
+char 7 530 0 166 - quotedbl
+char 8 540 0 35 - numbersign
+char 9 540 0 36 - dollar
+char 10 540 0 37 - percent
+char 11 540 0 38 - ampersand
+char 12 540 0 297 - quoteright
+char 13 540 0 40 - parenleft
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 267 4
+fitab 268 5
+name .notdef 4 267 -
+name space 5 268 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+afm ../../test/otf/cffnibd.otf
+afmget failed
+afm ../../test/otf/cffnochars.otf
+afmget failed
+afm ../../test/otf/cffnocstr.otf
+afmget failed
+afm ../../test/otf/cffnohdr.otf
+afmget failed
+afm ../../test/otf/cffnohmtx.otf
+afmget failed
+afm ../../test/otf/cffnoindex.otf
+afmget failed
+afm ../../test/otf/cffnoindexoff.otf
+afmget failed
+afm ../../test/otf/cffnotop.otf
+afmget failed
+afm ../../test/otf/cffoffsize0.otf
+afmget failed
+afm ../../test/otf/cffoffsize5.otf
+afmget failed
+afm ../../test/otf/cffreal.otf
+fontname TestCFF
+type 1
+spec 4 nchars 34 fichars 314 nwfont 34 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 33 - exclam
+char 7 321 0 166 - quotedbl
+char 8 328 0 35 - numbersign
+char 9 335 0 36 - dollar
+char 10 342 0 37 - percent
+char 11 349 0 38 - ampersand
+char 12 356 0 297 - quoteright
+char 13 363 0 40 - parenleft
+char 14 370 0 41 - parenright
+char 15 377 0 42 - asterisk
+char 16 384 0 43 - plus
+char 17 391 0 44 - comma
+char 18 398 0 128 - hyphen
+char 19 405 0 46 - period
+char 20 412 0 47 - slash
+char 21 419 0 48 - zero
+char 22 426 0 49 - one
+char 23 433 0 50 - two
+char 24 440 0 51 - three
+char 25 447 0 52 - four
+char 26 454 0 53 - five
+char 27 461 0 54 - six
+char 28 468 0 55 - seven
+char 29 475 0 56 - eight
+char 30 482 0 57 - nine
+char 31 489 0 58 - colon
+char 32 496 0 59 - semicolon
+char 33 503 0 60 - less
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 19 24
+fitab 20 25
+fitab 21 26
+fitab 22 27
+fitab 23 28
+fitab 24 29
+fitab 25 30
+fitab 26 31
+fitab 27 32
+fitab 28 33
+fitab 96 18
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 265 12
+fitab 267 4
+fitab 268 5
+name .notdef 4 267 -
+name space 5 268 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+name three 24 19 -
+name four 25 20 -
+name five 26 21 -
+name six 27 22 -
+name seven 28 23 -
+name eight 29 24 -
+name nine 30 25 -
+name colon 31 26 -
+name semicolon 32 27 -
+name less 33 28 -
+afm ../../test/otf/cffrealdots.otf
+afmget failed
+afm ../../test/otf/cffreale.otf
+afmget failed
+afm ../../test/otf/cffreallong.otf
+afmget failed
+afm ../../test/otf/cffrealminus.otf
+afmget failed
+afm ../../test/otf/cffstrdec.otf
+fontname TestCFF
+type 1
+spec 4 nchars 8 fichars 288 nwfont 8 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - 
+char 6 314 0 - - abcd
+char 7 321 0 - - space
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+name .notdef 4 267 -
+name  5 268 -
+name abcd 6 269 -
+name space 7 270 0
+afm ../../test/otf/cffsubset.otf
+fontname TestCFF
+type 1
+spec 4 nchars 91 fichars 374 nwfont 91 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 - - dollaroldstyle
+char 7 321 0 - - dollarsuperior
+char 8 328 0 - - parenleftsuperior
+char 9 335 0 - - parenrightsuperior
+char 10 342 0 - - twodotenleader
+char 11 349 0 - - onedotenleader
+char 12 356 0 44 - comma
+char 13 363 0 128 - hyphen
+char 14 370 0 46 - period
+char 15 377 0 - - fraction
+char 16 384 0 48 - zerooldstyle
+char 17 391 0 49 - oneoldstyle
+char 18 398 0 50 - twooldstyle
+char 19 405 0 51 - threeoldstyle
+char 20 412 0 52 - fouroldstyle
+char 21 419 0 53 - fiveoldstyle
+char 22 426 0 54 - sixoldstyle
+char 23 433 0 55 - sevenoldstyle
+char 24 440 0 56 - eightoldstyle
+char 25 447 0 57 - nineoldstyle
+char 26 454 0 58 - colon
+char 27 461 0 59 - semicolon
+char 28 468 0 - - commasuperior
+char 29 475 0 - - threequartersemdash
+char 30 482 0 - - periodsuperior
+char 31 489 0 - - asuperior
+char 32 496 0 - - bsuperior
+char 33 503 0 - - centsuperior
+char 34 510 0 - - dsuperior
+char 35 517 0 - - esuperior
+char 36 524 0 - - isuperior
+char 37 531 0 - - lsuperior
+char 38 538 0 - - msuperior
+char 39 545 0 - - nsuperior
+char 40 552 0 - - osuperior
+char 41 559 0 - - rsuperior
+char 42 566 0 - - ssuperior
+char 43 573 0 - - tsuperior
+char 44 580 0 132 - ff
+char 45 587 0 130 - fi
+char 46 594 0 131 - fl
+char 47 601 0 133 - ffi
+char 48 608 0 134 - ffl
+char 49 615 0 - - parenleftinferior
+char 50 622 0 - - parenrightinferior
+char 51 629 0 - - hyphensuperior
+char 52 636 0 - - colonmonetary
+char 53 643 0 - - onefitted
+char 54 650 0 - - rupiah
+char 55 657 0 - - centoldstyle
+char 56 664 0 - - figuredash
+char 57 671 0 - - hypheninferior
+char 58 678 0 137 - onequarter
+char 59 685 0 139 - onehalf
+char 60 692 0 138 - threequarters
+char 61 699 0 - - oneeighth
+char 62 706 0 - - threeeighths
+char 63 713 0 - - fiveeighths
+char 64 720 0 - - seveneighths
+char 65 727 0 - - onethird
+char 66 734 0 - - twothirds
+char 67 741 0 - - zerosuperior
+char 68 748 0 - - onesuperior
+char 69 755 0 - - twosuperior
+char 70 762 0 - - threesuperior
+char 71 769 0 - - foursuperior
+char 72 776 0 - - fivesuperior
+char 73 783 0 - - sixsuperior
+char 74 790 0 - - sevensuperior
+char 75 797 0 - - eightsuperior
+char 76 804 0 - - ninesuperior
+char 77 811 0 - - zeroinferior
+char 78 818 0 - - oneinferior
+char 79 825 0 - - twoinferior
+char 80 832 0 - - threeinferior
+char 81 839 0 - - fourinferior
+char 82 846 0 - - fiveinferior
+char 83 853 0 - - sixinferior
+char 84 860 0 - - seveninferior
+char 85 867 0 - - eightinferior
+char 86 874 0 - - nineinferior
+char 87 881 0 - - centinferior
+char 88 888 0 - - dollarinferior
+char 89 895 0 - - periodinferior
+char 90 902 0 - - commainferior
+fitab 12 12
+fitab 13 13
+fitab 14 14
+fitab 16 16
+fitab 17 17
+fitab 18 18
+fitab 19 19
+fitab 20 20
+fitab 21 21
+fitab 22 22
+fitab 23 23
+fitab 24 24
+fitab 25 25
+fitab 26 26
+fitab 27 27
+fitab 96 13
+fitab 98 45
+fitab 99 46
+fitab 100 44
+fitab 101 47
+fitab 102 48
+fitab 105 58
+fitab 106 60
+fitab 107 59
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 5
+fitab 269 6
+fitab 270 7
+fitab 271 8
+fitab 272 9
+fitab 273 10
+fitab 274 11
+fitab 275 15
+fitab 276 28
+fitab 277 29
+fitab 278 30
+fitab 279 31
+fitab 280 32
+fitab 281 33
+fitab 282 34
+fitab 283 35
+fitab 284 36
+fitab 285 37
+fitab 286 38
+fitab 287 39
+fitab 288 40
+fitab 289 41
+fitab 290 42
+fitab 291 43
+fitab 292 49
+fitab 293 50
+fitab 294 51
+fitab 295 52
+fitab 296 53
+fitab 297 54
+fitab 298 55
+fitab 299 56
+fitab 300 57
+fitab 301 61
+fitab 302 62
+fitab 303 63
+fitab 304 64
+fitab 305 65
+fitab 306 66
+fitab 307 67
+fitab 308 68
+fitab 309 69
+fitab 310 70
+fitab 311 71
+fitab 312 72
+fitab 313 73
+fitab 314 74
+fitab 315 75
+fitab 316 76
+fitab 317 77
+fitab 318 78
+fitab 319 79
+fitab 320 80
+fitab 321 81
+fitab 322 82
+fitab 323 83
+fitab 324 84
+fitab 325 85
+fitab 326 86
+fitab 327 87
+fitab 328 88
+fitab 329 89
+fitab 330 90
+name .notdef 4 267 -
+name space 5 268 0
+name dollaroldstyle 6 269 -
+name dollarsuperior 7 270 -
+name parenleftsuperior 8 271 -
+name parenrightsuperior 9 272 -
+name twodotenleader 10 273 -
+name onedotenleader 11 274 -
+name comma 12 12 -
+name hyphen 13 13 96
+name period 14 14 -
+name fraction 15 275 -
+name zerooldstyle 16 16 -
+name oneoldstyle 17 17 -
+name twooldstyle 18 18 -
+name threeoldstyle 19 19 -
+name fouroldstyle 20 20 -
+name fiveoldstyle 21 21 -
+name sixoldstyle 22 22 -
+name sevenoldstyle 23 23 -
+name eightoldstyle 24 24 -
+name nineoldstyle 25 25 -
+name colon 26 26 -
+name semicolon 27 27 -
+name commasuperior 28 276 -
+name threequartersemdash 29 277 -
+name periodsuperior 30 278 -
+name asuperior 31 279 -
+name bsuperior 32 280 -
+name centsuperior 33 281 -
+name dsuperior 34 282 -
+name esuperior 35 283 -
+name isuperior 36 284 -
+name lsuperior 37 285 -
+name msuperior 38 286 -
+name nsuperior 39 287 -
+name osuperior 40 288 -
+name rsuperior 41 289 -
+name ssuperior 42 290 -
+name tsuperior 43 291 -
+name ff 44 - 100
+name fi 45 - 98
+name fl 46 - 99
+name ffi 47 - 101
+name ffl 48 - 102
+name parenleftinferior 49 292 -
+name parenrightinferior 50 293 -
+name hyphensuperior 51 294 -
+name colonmonetary 52 295 -
+name onefitted 53 296 -
+name rupiah 54 297 -
+name centoldstyle 55 298 -
+name figuredash 56 299 -
+name hypheninferior 57 300 -
+name onequarter 58 - 105
+name onehalf 59 - 107
+name threequarters 60 - 106
+name oneeighth 61 301 -
+name threeeighths 62 302 -
+name fiveeighths 63 303 -
+name seveneighths 64 304 -
+name onethird 65 305 -
+name twothirds 66 306 -
+name zerosuperior 67 307 -
+name onesuperior 68 308 -
+name twosuperior 69 309 -
+name threesuperior 70 310 -
+name foursuperior 71 311 -
+name fivesuperior 72 312 -
+name sixsuperior 73 313 -
+name sevensuperior 74 314 -
+name eightsuperior 75 315 -
+name ninesuperior 76 316 -
+name zeroinferior 77 317 -
+name oneinferior 78 318 -
+name twoinferior 79 319 -
+name threeinferior 80 320 -
+name fourinferior 81 321 -
+name fiveinferior 82 322 -
+name sixinferior 83 323 -
+name seveninferior 84 324 -
+name eightinferior 85 325 -
+name nineinferior 86 326 -
+name centinferior 87 327 -
+name dollarinferior 88 328 -
+name periodinferior 89 329 -
+name commainferior 90 330 -
+afm ../../test/otf/cfftwo.otf
+afmget failed
+afm ../../test/otf/cffv2.otf
+afmget failed
 afm ../../test/otf/dircut.ttf
 afmget failed
 afm ../../test/otf/e2.ttf

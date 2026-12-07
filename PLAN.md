@@ -1414,6 +1414,19 @@ and `N name; B ...` loses it, as in the C.
      and dpost's; `RoffOtfTest` checks by hand what the oracle can't
      show, on `test/otf/hand`. The fonts are made by
      `tools/mkotftests`. `make test` passes on atla.
+  4. CFF (`get_CFF` and what it calls: the INDEXes, the Top DICT's
+     operands, the String INDEX, the charsets, predefined and in
+     formats 0, 1 and 2, and `onechar`), with C2 and the memory fixes
+     below. RoffAfm gains `ForTroff` (the C's `#ifndef DPOST`). A
+     font that gets past CFF fails for now if it has `GSUB`, `GPOS` or
+     `cmap` ("GSUB is not read yet" and so on). Tests:
+     `RoffOtfDumpTest` matches the oracle on 38 more fonts in
+     `test/otf` (`cff*.otf`: 15 that load, covering each charset,
+     fixed pitch, 2048 units, every operand encoding, offsets given
+     as reals, G2 and H2, and 23 that stop at each of `get_CFF`'s
+     errors), troff's way and dpost's; `RoffOtfTest` checks the
+     memory fixes on `test/otf/hand/cff*.otf`. `make test` passes on
+     atla (2026-12-07, poc 0.17.0).
 - Found in the C, and kept (invisible): `build_string` tests a UCS-2
   character's 80H bit alone and keeps its low byte, so U+0141 is `A`
   and U+0100 ends the string. Only a PostScript name (nameID 6) shows
@@ -1422,6 +1435,33 @@ and `N name; B ...` loses it, as in the C.
   leaves `WeightClass` and `fsType` from the font read before when
   it takes the defaults; only dpost's embedding reads them, and
   RoffOtf starts each font at 0.
+- Memory bugs in CFF, fixed (decision 11; `docs/user/differences.md`):
+  `get_CFF` copies the name with a negative length when the Name
+  INDEX's offsets decrease (poroff: ""); nothing checks that Name or
+  String data or a charset lies in the file (poroff: "table CFF
+  extends past end of file"); `get_CFF_Charset` reads the Expert and
+  ExpertSubset tables past their ends for a font with more glyphs;
+  `cffoper` tests its buffer for `i == 98`, which an `E-` can step
+  over. The oracle's patch fixes the last two the same way.
+- Choices made at chunk 4 (2026-12-07):
+  - G2: a glyph past `hhea`'s numberOfHMetrics gets the last long
+    metric's width, as the specification says; numberOfHMetrics is
+    taken as `hmtx`'s length / 4 when there is no `hhea`, or it is 0,
+    or more than that. `onechar` reads every width at `hmtx`'s
+    4*gid, so such a glyph got a left side bearing as its width
+    (65529 for -7) or, past the table's end, was left out. 10 of
+    atla's 129 CFF fonts that aren't fixed pitch have such glyphs:
+    LinLibertine_DR (19), the eight STIXTwoText (1 each) and
+    FontAwesome (13). TrueType's glyphs go through `onechar` too
+    (chunk 5). (The other choice: keep the C's.)
+  - H2: a CID-keyed CFF font (its Top DICT's first operator `ROS`)
+    has CIDs in its charset, which the C looks up as SIDs, giving
+    its glyphs standard names, or none; poroff names CID n
+    `cid%05d`, as fontTools does (`cid00001`), CID 0 staying
+    `.notdef`. None of atla's 129 CFF fonts is CID-keyed (the CJK
+    ones are collections, which heirloom doesn't read).
+  The oracle's patch makes both, so RoffOtfDumpTest compares them
+  with it: `cffhmtx*.otf` and `cffcid.otf`.
 
 ### Phase 5.4: Glyph names and Unicode
 

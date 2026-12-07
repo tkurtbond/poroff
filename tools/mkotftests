@@ -84,6 +84,113 @@ def win(i, s):
     return (3, 1, 0x409, i, s.encode("utf-16-be"))
 
 
+def hmtx(widths, lsbs=0):
+    """widths: the long metrics' advances; lsbs: how many more glyphs
+    have only a left side bearing, as when numberOfHMetrics is less
+    than numGlyphs"""
+    return (b"".join(struct.pack(">Hh", w, 0) for w in widths)
+            + struct.pack(">h", -7) * lsbs)
+
+
+def hhea(nhm):
+    """hhea, numberOfHMetrics nhm"""
+    return (struct.pack(">LhhhH", 0x10000, 800, -200, 0, 1000)
+            + b"\0" * 22 + struct.pack(">H", nhm))
+
+
+def index(items, off_size=1):
+    """A CFF INDEX of items (bytes)"""
+    if not items:
+        return b"\0\0"
+    offs = [1]
+    for it in items:
+        offs.append(offs[-1] + len(it))
+    return (struct.pack(">HB", len(items), off_size)
+            + b"".join(o.to_bytes(off_size, "big") for o in offs)
+            + b"".join(items))
+
+
+def num(v):
+    """A DICT integer, in five bytes whatever its value"""
+    return b"\x1d" + struct.pack(">i", v)
+
+
+def real(s):
+    """A DICT real from its text: digits, ".", "E", "E-", "-" """
+    nib = []
+    i = 0
+    while i < len(s):
+        if s.startswith("E-", i):
+            nib.append(0xc)
+            i += 2
+            continue
+        nib.append({".": 0xa, "E": 0xb, "-": 0xe, "d": 0xd}.get(s[i])
+                   if not s[i].isdigit() else int(s[i]))
+        i += 1
+    nib.append(0xf)
+    if len(nib) % 2:
+        nib.append(0xf)
+    return b"\x1e" + bytes(nib[k] << 4 | nib[k + 1]
+                            for k in range(0, len(nib), 2))
+
+
+def cff(n=10, fontname=b"TestCFF", strings=(), charset=None, top=None,
+        names=None, major=1, chars=None):
+    """A CFF table of n glyphs. charset: None for no charset operator
+    (ISOAdobe), an int for a predefined one or an offset given as is,
+    or bytes: a charset put after the strings. top: a function of the
+    charset's and CharStrings' offsets, giving the Top DICT, if not the
+    usual; its length must not depend on them. names: the Name INDEX's
+    items, if not [fontname]. chars: the CharStrings INDEX, if not n
+    endchars."""
+    if names is None:
+        names = [fontname]
+    if chars is None:
+        chars = index([b"\x0e"] * n)
+
+    def usual(cs, cstr):
+        t = b""
+        if charset is not None:
+            t += num(cs) + b"\x0f"
+        return t + num(cstr) + b"\x11"
+    if top is None:
+        top = usual
+    hdr = bytes([major, 0, 4, 4])
+    front = hdr + index(names) + index([top(0, 0)]) + index(list(strings)) \
+        + index([])
+    cs = len(front) if isinstance(charset, bytes) else charset
+    cstr = len(front) + (len(charset) if isinstance(charset, bytes) else 0)
+    out = hdr + index(names) + index([top(cs, cstr)]) \
+        + index(list(strings)) + index([])
+    assert len(out) == len(front)
+    if isinstance(charset, bytes):
+        out += charset
+    return out + chars
+
+
+def cff_name(names, n):
+    """A CFF table of n glyphs, ISOAdobe, whose Name INDEX is names, as
+    is, and whose Top DICT INDEX is read just after it"""
+    hdr = bytes([1, 0, 4, 4]) + names
+    rest = len(index([num(0) + b"\x11"])) + 4
+    return (hdr + index([num(len(hdr) + rest) + b"\x11"]) + index([])
+            + index([]) + index([b"\x0e"] * n))
+
+
+def otf(c, widths=None, fixed=0, upem=1000, extra=()):
+    """An OpenType font of CFF table c, with hmtx of widths"""
+    t = [(b"head", head(upem=upem)), (b"OS/2", os2()),
+         (b"post", post(fixed=fixed))]
+    if widths is not None:
+        t.append((b"hmtx", widths))
+    return sfnt(b"OTTO", t + list(extra) + [(b"CFF ", c)])
+
+
+def ws(n, base=300):
+    """n widths, each different"""
+    return hmtx([base + 7 * i for i in range(n)])
+
+
 def write(path, data):
     with open(path, "wb") as f:
         f.write(data)
@@ -121,6 +228,118 @@ def oracle(d):
     write(d + "/postneg.ttf",
           sfnt(TTF, [(b"head", head()), (b"maxp", maxp()),
                      (b"post", post(0x80001000))]))
+
+
+def oracle_cff(d):
+    # ISOAdobe, by no charset operator, of 70 glyphs: .notdef to "e"
+    write(d + "/cff.otf", otf(cff(70), ws(70)))
+    # 2048 units to the em, ISOAdobe by its offset, 0
+    write(d + "/cff2048.otf",
+          otf(cff(40, charset=0), ws(40, 1000), upem=2048))
+    # format 0: a standard string; the font's own; one read twice; one
+    # past the strings (no name); .notdef at another glyph; space
+    write(d + "/cffcs0.otf",
+          otf(cff(8, strings=[b"f_f", b"foo.alt"],
+                  charset=bytes([0]) + struct.pack(
+                      ">7H", 34, 391, 392, 34, 999, 0, 1)), ws(8)))
+    # format 1: ranges, the last past the glyphs
+    write(d + "/cffcs1.otf",
+          otf(cff(9, strings=[b"x.sc"],
+                  charset=bytes([1]) + struct.pack(">HBHBHB", 34, 2,
+                                                   391, 0, 66, 200)),
+              ws(9)))
+    # format 2: one range of 16 bits
+    write(d + "/cffcs2.otf",
+          otf(cff(20, charset=bytes([2]) + struct.pack(">HH", 1, 300)),
+              ws(20)))
+    # Expert and ExpertSubset, with more glyphs than they have
+    write(d + "/cffexpert.otf", otf(cff(170, charset=1), ws(170)))
+    write(d + "/cffsubset.otf", otf(cff(90, charset=2), ws(90)))
+    # fixed pitch: every width the first, and hmtx shorter than the font
+    write(d + "/cfffixed.otf", otf(cff(20), ws(5, 600), fixed=1))
+    # numberOfHMetrics less than numGlyphs: G2 gives the glyphs past
+    # them the last width, where the C read 4 bytes a glyph past them
+    # too, and dropped the glyphs past the table
+    w5 = hmtx([500, 510, 520, 530, 540])
+    write(d + "/cffhmtx.otf",
+          otf(cff(10), hmtx([500, 510, 520, 530, 540], lsbs=5),
+              extra=[(b"hhea", hhea(5))]))
+    # no hhea: as many long metrics as hmtx holds
+    write(d + "/cffhmtxnohhea.otf", otf(cff(10), w5))
+    # numberOfHMetrics 0, and more than hmtx holds: as with no hhea
+    write(d + "/cffhmtx0.otf", otf(cff(10), w5, extra=[(b"hhea", hhea(0))]))
+    write(d + "/cffhmtxbig.otf",
+          otf(cff(10), w5, extra=[(b"hhea", hhea(50))]))
+    # CID-keyed, by ROS first in the Top DICT: H2 names the CIDs
+    # cidNNNNN, where the C looked them up as SIDs
+    def cid(cs, cstr):
+        return (num(391) + num(392) + num(0) + b"\x0c\x1e"
+                + num(cs) + b"\x0f" + num(cstr) + b"\x11")
+    write(d + "/cffcid.otf",
+          otf(cff(7, strings=[b"Adobe", b"Identity"], top=cid,
+                  charset=bytes([0]) + struct.pack(
+                      ">6H", 1, 34, 391, 400, 12345, 65535)), ws(7)))
+    # the DICT's operands, of each kind, and the offsets as reals
+    def reals(cs, cstr):
+        return (b"\x8b\xf7\x00\xfb\x05\x1c\xfe\x0c" + real("-1.5")
+                + real("2.5E1") + b"\x05"
+                + real(".001") + b"\x8b\x8b" + real("1E-3") + b"\x8b\x8b"
+                + b"\x0c\x07"
+                + real("0%04d0E-1" % cs) + b"\x0f"
+                + real("0%04d.7" % cstr) + b"\x11")
+    write(d + "/cffreal.otf",
+          otf(cff(30, strings=[b"r"], top=reals,
+                  charset=bytes([0]) + struct.pack(">29H", *range(1, 30))),
+              ws(30)))
+    # a String INDEX whose offsets decrease: its first string is ""
+    c = cff(4, strings=[b"ab", b"cd"],
+            charset=bytes([0]) + struct.pack(">3H", 391, 392, 1))
+    c = bytearray(c)
+    k = c.index(b"\0\2\1\1\3\5abcd")
+    c[k + 3:k + 6] = b"\3\1\5"
+    write(d + "/cffstrdec.otf", otf(bytes(c), ws(4)))
+    # errors
+    write(d + "/cffnohmtx.otf", otf(cff(5)))
+    write(d + "/cffhmtx2.otf", otf(cff(5), b"\0\1"))
+    write(d + "/cffv2.otf", otf(cff(5, major=2), ws(5)))
+    # a header that ends the file
+    write(d + "/cffnohdr.otf", otf(bytes([1, 0, 4, 4]), ws(5)))
+    write(d + "/cffnoindex.otf", otf(bytes([1, 0, 4, 4, 0, 1, 1]), ws(5)))
+    write(d + "/cffnoindexoff.otf",
+          otf(bytes([1, 0, 4, 4, 0, 1, 1, 1, 2]), ws(5)))
+    write(d + "/cffoffsize0.otf",
+          otf(bytes([1, 0, 4, 4, 0, 1, 0]) + b"\0" * 16, ws(5)))
+    write(d + "/cffoffsize5.otf",
+          otf(bytes([1, 0, 4, 4, 0, 1, 5]) + b"\0" * 16, ws(5)))
+    write(d + "/cffnotop.otf",
+          otf(bytes([1, 0, 4, 4]) + index([b"X"]) + index([]) + index([])
+              + index([]) + b"\0" * 8, ws(5)))
+    write(d + "/cfftwo.otf", otf(cff(5, names=[b"A", b"B"]), ws(5)))
+    write(d + "/cffnochars.otf", otf(cff(5, chars=index([]) + b"\0\0"), ws(5)))
+    write(d + "/cffcsfmt3.otf", otf(cff(5, charset=bytes([3, 0, 0])), ws(5)))
+    write(d + "/cffcsfmt200.otf",
+          otf(cff(5, charset=bytes([200, 0, 0])), ws(5)))
+    write(d + "/cffcsneg.otf", otf(cff(5, charset=-5), ws(5)))
+    # the CharStrings INDEX before the file
+    write(d + "/cffcstrneg.otf",
+          otf(cff(5, top=lambda cs, cstr: num(-1000) + b"\x11"), ws(5)))
+    # no CharStrings operator: its INDEX is read at the CFF header
+    write(d + "/cffnocstr.otf",
+          otf(cff(5, top=lambda cs, cstr: num(7) + b"\x0f"), ws(5)))
+    for b0 in (31, 255):
+        write(d + "/cffb0%d.otf" % b0,
+              otf(cff(5, top=lambda cs, cstr, b0=b0:
+                      bytes([b0]) + num(cstr) + b"\x11"), ws(5)))
+    write(d + "/cffnibd.otf",
+          otf(cff(5, top=lambda cs, cstr: real("1d") + num(cstr)
+                  + b"\x11"), ws(5)))
+    for k, t in (("e", "1E"), ("minus", "-"), ("dots", "1.2.3")):
+        write(d + "/cffreal%s.otf" % k,
+              otf(cff(5, top=lambda cs, cstr, t=t: real(t) + num(cstr)
+                      + b"\x11"), ws(5)))
+    write(d + "/cffreallong.otf",
+          otf(cff(5, top=lambda cs, cstr: real("1" * 99) + num(cstr)
+                  + b"\x11"), ws(5)))
 
 
 def hand(d):
@@ -184,11 +403,26 @@ def hand(d):
     write(d + "/namecut.ttf",
           sfnt(TTF, [(b"head", head()), (b"maxp", maxp()),
                      (b"post", post(0x20000)), (b"name", bytes(n))]))
+    # CFF (decision 11). A Name INDEX whose offsets decrease, the C's
+    # memcpy of a negative length: the name is "". Its offsets are 5
+    # and 1, so the Top DICT INDEX is read where its data would start.
+    write(d + "/cffnamedec.otf",
+          otf(cff_name(b"\0\1\1\5\1", 5), ws(5)))
+    # one that begins before the file: offSize 4, offset 0xfffff000
+    write(d + "/cffnameneg.otf",
+          otf(cff_name(b"\0\1\4\xff\xff\xf0\0\0\0\0\1", 5), ws(5)))
+    # a charset past the end of the file
+    write(d + "/cffcscut.otf", otf(cff(5, charset=5000), ws(5)))
+    # a real whose "E-" steps over the C's test for a full buffer
+    write(d + "/cffrealover.otf",
+          otf(cff(5, top=lambda cs, cstr: real("1" * 97 + "E-" + "1" * 20)
+                  + num(cstr) + b"\x11"), ws(5)))
 
 
 def main():
     os.makedirs("test/otf/hand", exist_ok=True)
     oracle("test/otf")
+    oracle_cff("test/otf")
     hand("test/otf/hand")
 
 

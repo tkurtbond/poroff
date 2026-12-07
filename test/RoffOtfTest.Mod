@@ -142,6 +142,22 @@ BEGIN
   Report(~ok & (reports = 1) & (lastReport = m^), q^)
 END PastEnd;
 
+(* CFF's reads the C makes outside the file or its buffers (decision
+   11) *)
+PROCEDURE Cff;
+  VAR a: Afm.Font; ok: BOOLEAN; m: S.String;
+BEGIN
+  ok := Get("cffnamedec.otf", "", a);
+  Report(ok & (a.fontname # NIL) & (a.fontname^ = "") & (a.nchars > 0),
+    "cffnamedec: Name's offsets decrease: the name is empty");
+  PastEnd("cffnameneg.otf", "CFF ");
+  PastEnd("cffcscut.otf", "CFF ");
+  ok := Get("cffrealover.otf", "", a);
+  m := S.Concat(Hand, "cffrealover.otf: floating point operand too long");
+  Report(~ok & (reports = 1) & (lastReport = m^),
+    "cffrealover: a real filled by E-: too long")
+END Cff;
+
 PROCEDURE Desc(name: ARRAY OF CHAR): Dev.Device;
   VAR p: S.String;
 BEGIN
@@ -158,6 +174,7 @@ BEGIN
   PastEnd("postcut.otf", "post");
   PastEnd("maxpcut.ttf", "maxp");
   PastEnd("namecut.ttf", "name");
+  Cff;
   IF failures > 0 THEN
     Out.Int(failures, 0); Out.String(" failed"); Out.Ln
   END

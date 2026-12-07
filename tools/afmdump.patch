@@ -5,8 +5,8 @@ builds the -DOTF oracle from, so the rest of its output compares with
 RoffOtf exactly. Apply in a directory holding the copies, with
 patch -p1. Patches to CDDL files: CDDL (LICENSE.d/OPENSOLARIS.LICENSE).
 
---- a/afm.c	2026-12-07 05:25:29.474108812 -0500
-+++ b/afm.c	2026-12-07 05:25:38.099284445 -0500
+--- a/afm.c
++++ b/afm.c
 @@ -549,6 +549,8 @@
  		else
  			c += h;
@@ -16,18 +16,45 @@ patch -p1. Patches to CDDL files: CDDL (LICENSE.d/OPENSOLARIS.LICENSE).
  		while (c >= a->nameprime)
  			c -= a->nameprime;
  		np = &a->namecache[c];
---- a/otf.c	2026-12-07 05:25:29.474108812 -0500
-+++ b/otf.c	2026-12-07 05:25:46.385263789 -0500
-@@ -1610,7 +1610,7 @@
+--- a/otf.c
++++ b/otf.c
+@@ -130,6 +130,8 @@
+ };
+ 
+ static unsigned short	*gid2sid;
++/* poroff: whether the CFF font is CID-keyed (H2) */
++static int	cidkeyed;
+ 
+ struct INDEX {
+ 	unsigned short	count;
+@@ -1512,6 +1514,12 @@
+ 			return (char *)MacintoshStrings[n];
+ 		n -= nMacintoshStrings;
+ 	} else {
++		/* poroff: a CID-keyed font's charset holds CIDs (H2) */
++		if (cidkeyed && n != 0) {
++			char	*cp = malloc(12);
++			snprintf(cp, 12, "cid%05d", n);
++			return cp;
++		}
+ 		if (n >= 0 && n < nStdStrings)
+ 			return (char *)StandardStrings[n];
+ 		n -= nStdStrings;
+@@ -1608,9 +1616,11 @@
+ 		int	c, i = 0, s = 0;
+ 		n = 1;
  		for (;;) {
- 			if (i == sizeof buf - 2)
+-			if (i == sizeof buf - 2)
++			/* poroff: "E-" can step over sizeof buf - 2, to
++			 * write past buf (decision 11) */
++			if (i >= sizeof buf - 2)
  				error("floating point operand too long");
 -			c = (contents[*op+n]&0377) >> (s ? 8 : 0) & 0xf;
 +			c = (contents[*op+n]&0377) >> (s ? 0 : 4) & 0xf;
  			if (c >= 0 && c <= 9)
  				buf[i++] = c + '0';
  			else if (c == 0xa)
-@@ -1627,8 +1627,7 @@
+@@ -1627,8 +1637,7 @@
  				buf[i++] = '-';
  			else if (c == 0xf) {
  				buf[i++] = 0;
@@ -37,7 +64,7 @@ patch -p1. Patches to CDDL files: CDDL (LICENSE.d/OPENSOLARIS.LICENSE).
  				break;
  			}
  			if ((s = !s) == 0)
-@@ -1673,7 +1672,7 @@
+@@ -1673,7 +1682,7 @@
  	for (i = 0; tables[i].pos; i++)
  		*tables[i].pos = -1;
  	for (i = 0; i < numTables; i++) {
@@ -46,7 +73,7 @@ patch -p1. Patches to CDDL files: CDDL (LICENSE.d/OPENSOLARIS.LICENSE).
  			error("cannot get %dth table directory", i);
  		memcpy(buf, &contents[o], 16);
  		for (j = 0; tables[j].name; j++)
-@@ -1736,13 +1735,22 @@
+@@ -1736,13 +1745,22 @@
  static void
  get_bb(int gid, int B[4])
  {
@@ -70,7 +97,63 @@ patch -p1. Patches to CDDL files: CDDL (LICENSE.d/OPENSOLARIS.LICENSE).
  	o = table_directories[pos_glyf].offset;
  	B[0] = (int16_t)pbe16(&contents[o+k+2]);
  	B[1] = (int16_t)pbe16(&contents[o+k+4]);
-@@ -2502,10 +2510,10 @@
+@@ -1770,9 +1788,16 @@
+ 	if (isFixedPitch)
+ 		w = pbe16(&contents[o]);
+ 	else {
+-		if (table_directories[pos_hmtx].length < 4 * (gid+1))
+-			return;	/* just ignore this glyph */
+-		w = pbe16(&contents[o + 4 * gid]);
++		/* poroff: a glyph past hhea's numberOfHMetrics has the
++		 * last long metric's width (G2) */
++		long	nh = table_directories[pos_hmtx].length / 4, h;
++		if (pos_hhea >= 0 && table_directories[pos_hhea].length >= 36) {
++			h = pbe16(&contents[table_directories[pos_hhea].offset
++					+ 34]);
++			if (h >= 1 && h < nh)
++				nh = h;
++		}
++		w = pbe16(&contents[o + 4 * (gid < nh ? gid : nh - 1)]);
+ 	}
+ 	if (sid != 0 && gid2sid[gid] != 0)
+ 		return;
+@@ -1822,10 +1847,12 @@
+ 		for (i = 0; i < nc && i <= 228; i++)
+ 			onechar(i, i);
+ 	} else if (d == 1) {
+-		for (i = 0; i < nc && i <= 166; i++)
++		/* poroff: to the charset's end, not one past it
++		 * (decision 11) */
++		for (i = 0; i < nc && i < 166; i++)
+ 			onechar(i, ExpertCharset[i]);
+ 	} else if (d == 2) {
+-		for (i = 0; i < nc && i <= 87; i++)
++		for (i = 0; i < nc && i < 87; i++)
+ 			onechar(i, ExpertSubsetCharset[i]);
+ 	} else if (d > 2) {
+ 		d = CFF.Charset = d + CFF.baseoffset;
+@@ -1935,6 +1962,20 @@
+ 	if (CFF.CharStrings == NULL || CFF.CharStrings->count == 0)
+ 		error("no characters in font");
+ 	otfalloc(CFF.CharStrings->count);
++	/* poroff: CID-keyed if the Top DICT's first operator is ROS (H2) */
++	cidkeyed = 0;
++	{
++		long	t = CFF.Top_DICT->offset[0];
++		while (t < CFF.Top_DICT->offset[1]) {
++			if ((contents[t]&0377) <= 27) {
++				cidkeyed = (contents[t]&0377) == 12 &&
++					t + 1 < CFF.Top_DICT->offset[1] &&
++					(contents[t+1]&0377) == 30;
++				break;
++			}
++			cffoper(&t);
++		}
++	}
+ 	get_CFF_Charset();
+ 	afmremap(a);
+ }
+@@ -2502,10 +2543,10 @@
  				_unitconv((int16_t)pbe16(&contents[o + 70]));
  		}
  	}
@@ -84,7 +167,7 @@ patch -p1. Patches to CDDL files: CDDL (LICENSE.d/OPENSOLARIS.LICENSE).
  		}
  
  	} else {
-@@ -3108,7 +3116,7 @@
+@@ -3108,7 +3149,7 @@
  	DeltaGlyphID = pbe16(&contents[o+4]);
  	fp = add_feature(name);
  	while ((c = get_cov(cp)) >= 0)

@@ -218,11 +218,25 @@ END Test;
    as mkotfdump lists them *)
 PROCEDURE Tested;
 BEGIN
-  Test("dircut.ttf"); Test("e2.ttf"); Test("headtwice.otf");
-  Test("headv2.ttf"); Test("nocff.otf"); Test("nohead.otf");
-  Test("nomaxp.ttf"); Test("nopost.ttf"); Test("post4.ttf");
-  Test("postneg.ttf"); Test("short.ttf"); Test("toolarge.ttf");
-  Test("truenohead.ttf")
+  Test("cff.otf"); Test("cff2048.otf"); Test("cffb0255.otf");
+  Test("cffb031.otf"); Test("cffcid.otf"); Test("cffcs0.otf");
+  Test("cffcs1.otf"); Test("cffcs2.otf"); Test("cffcsfmt200.otf");
+  Test("cffcsfmt3.otf"); Test("cffcsneg.otf"); Test("cffcstrneg.otf");
+  Test("cffexpert.otf"); Test("cfffixed.otf"); Test("cffhmtx.otf");
+  Test("cffhmtx0.otf"); Test("cffhmtx2.otf"); Test("cffhmtxbig.otf");
+  Test("cffhmtxnohhea.otf"); Test("cffnibd.otf");
+  Test("cffnochars.otf"); Test("cffnocstr.otf"); Test("cffnohdr.otf");
+  Test("cffnohmtx.otf"); Test("cffnoindex.otf");
+  Test("cffnoindexoff.otf"); Test("cffnotop.otf");
+  Test("cffoffsize0.otf"); Test("cffoffsize5.otf"); Test("cffreal.otf");
+  Test("cffrealdots.otf"); Test("cffreale.otf");
+  Test("cffreallong.otf"); Test("cffrealminus.otf");
+  Test("cffstrdec.otf"); Test("cffsubset.otf"); Test("cfftwo.otf");
+  Test("cffv2.otf"); Test("dircut.ttf"); Test("e2.ttf");
+  Test("headtwice.otf"); Test("headv2.ttf"); Test("nocff.otf");
+  Test("nohead.otf"); Test("nomaxp.ttf"); Test("nopost.ttf");
+  Test("post4.ttf"); Test("postneg.ttf"); Test("short.ttf");
+  Test("toolarge.ttf"); Test("truenohead.ttf")
 END Tested;
 
 BEGIN
