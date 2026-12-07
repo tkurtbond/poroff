@@ -27,3 +27,6 @@ ok   - cmap4cut.ttf: past the end of cmap
 ok   - cmap12cut.ttf: past the end of cmap
 ok   - cmapoff.ttf: past the end of cmap
 ok   - cmapcut10.ttf: past the end of cmap
+ok   - layspace: a tag with a space: one feature, sc, of both subtables
+ok   - laygsubcut.ttf: past the end of GSUB
+ok   - laygposcut.ttf: past the end of GPOS

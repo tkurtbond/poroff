@@ -678,3 +678,67 @@ Tests: `RoffOtfDumpTest`, `ttf30c12.ttf` and `ttf30c12clamp.ttf`.
 Tests: `RoffOtfDumpTest`, `ttf25.ttf`, `ttf30c12clamp.ttf` and
 `ttf30zero.ttf`; `RoffOtfTest`, "past the end of cmap" for
 `cmap4cut.ttf`, `cmap12cut.ttf`, `cmapoff.ttf` and `cmapcut10.ttf`.
+
+### Single substitutions with a negative delta (PLAN.md, Phase 5.3, D2)
+
+A single substitution of format 1 in `GSUB` gives the glyph that
+replaces each glyph it covers as the glyph's number plus a delta,
+modulo 65536, so a delta of FFFC replaces glyph 13 with glyph 9.
+heirloom adds them as ints and keeps a result only if it is below the
+font's glyph count, so it drops every substitution with a negative
+delta. poroff adds them modulo 65536, as the specification says.
+
+Tests: `RoffOtfDumpTest`, `laywrap.ttf`.
+
+### A feature tag padded with spaces (PLAN.md, Phase 5.3, #1a)
+
+A tag shorter than four letters is padded with spaces in the font, as
+`sc` is `"sc  "`. heirloom names the feature `sc`, but finds it again
+by the whole tag, so each single substitution subtable of it makes a
+new feature named `sc`, and `.feature F +sc` applies only the first:
+the other subtables' substitutions are lost. poroff makes one feature
+of them all, as HarfBuzz and fontTools apply all of a feature's
+lookups. No font on Fedora 44 shows this.
+
+Test: `RoffOtfTest`, "layspace".
+
+### `GSUB` and `GPOS` tables of version 1.1 (PLAN.md, Phase 5.3, #3b)
+
+heirloom reads a font's `GSUB` and `GPOS` tables only if their version
+is 1.0, so a font whose table is version 1.1, which adds a field
+after those heirloom reads, has no ligatures, substitutions or
+kerning from it (on Fedora 44, NotoSansOriya). poroff reads any minor
+version of 1, as HarfBuzz does.
+
+Tests: `RoffOtfDumpTest`, `laygsub11.ttf`.
+
+### `GSUB` and `GPOS` data that heirloom reads outside the file or its own arrays (decision 11)
+
+- A language system with a required feature makes heirloom read
+  ReqFeatureIndex more feature indexes than it holds, past them. poroff
+  reads the required feature and then the others, as the
+  specification means.
+- A ligature whose component count is 0 makes heirloom's unsigned
+  count read 15 components; one of f, f and a glyph with no name
+  makes it read the name through a null pointer. poroff reads no
+  components for 0, and takes the second as no ligature.
+- A single substitution of or by a glyph past the font's makes
+  heirloom read past its table of the glyphs' troff characters.
+  poroff leaves it out.
+- A feature index past the FeatureList, or a lookup index past the
+  LookupList, makes heirloom read past the list, and perhaps past the
+  file. poroff skips the index. (On Fedora's NotoSerif, from Google
+  Fonts, a Script table's DefaultLangSys offset of 0, read as heirloom
+  reads it, names a required feature 0 in a FeatureList that has
+  none, just before the end of the file.)
+- Other `GSUB` or `GPOS` data that lies outside the file, as a
+  coverage table or a pair set past it, is read by heirloom from
+  wherever the offsets point. poroff stops with `PATH: table
+  GSUB extends past end of file` (or `GPOS`). Offsets in a pair
+  adjustment of format 2 are worked out in 64 bits, where heirloom's
+  int can overflow.
+
+Tests: `RoffOtfDumpTest`, `layliganeg.ttf`, `laygsub.ttf` and
+`laygpos.ttf`, and `layindex.ttf` for the indexes; `RoffOtfTest`,
+"past the end of" GSUB and GPOS for `laygsubcut.ttf` and
+`laygposcut.ttf`.

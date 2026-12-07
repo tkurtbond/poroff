@@ -1443,6 +1443,67 @@ and `N name; B ...` loses it, as in the C.
      errors), troff's way and dpost's; `RoffOtfTest` checks `cmap`'s
      reads past the end of the file on `test/otf/hand/cmap*.ttf`.
      `make test` passes on atla (2026-12-07, poc 0.17.0).
+  6. `GSUB`, `GPOS` and `kern`, troff's way only (the C's `#ifndef
+     DPOST`): the ff, fi, fl, ffi and ffl ligatures of `liga`
+     (LigatureSubst format 1); kerning pairs from `GPOS`'s `kern`
+     (PairPos formats 1 and 2), and from `kern` (format 0) in a
+     TrueType font with no `GPOS` kern lookup; single substitutions
+     (formats 1 and 2) of every feature, in the scripts DFLT and latn;
+     with D2, `get_LangSys`'s fix (choice 5 above) and the memory
+     fixes below. The oracle's patch makes the same fixes. Over all
+     475 `.otf` and `.ttf` fonts in `/usr/share/fonts`, troff's way,
+     RoffOtf's dump matches the oracle's on 474; madan.ttf differs
+     only in its x-height, cap height and box, the agreed overflow of
+     `_unitconv`'s int (Phase 5.2, #1). After the index fix below, over
+     those and the 557 `.otf`, `.ttf` and `.ttc` fonts in `~/.fonts`
+     (2026-12-07), 1029 of 1032 match; besides madan.ttf,
+     CrimsonText-BoldItalic.ttf differs only in one width that
+     overflows `_unitconv`'s int, and UnifontExMono.ttf only in
+     troff character numbers past 65535, which the C keeps in 16 bits
+     (both Phase 5.2, #1). Tests: `RoffOtfDumpTest`
+     matches the oracle on 16 more fonts in `test/otf` (`lay*`: each
+     ligature by both names, and each way one is refused; each pair
+     format, value format and class rule; each substitution format,
+     D2, glyph 0 and glyphs past the font's; the required feature,
+     scripts read and not, GSUB 1.1 (#3b), a DefaultLangSys offset of
+     0 (#2a);
+     `kern`'s subtables, its bounds, and when it is read);
+     `RoffOtfTest` checks the reads past the end of the file and a
+     feature tag with a space on `test/otf/hand/lay*.ttf`. `make test`
+     passes on atla (2026-12-07, poc 0.17.0).
+- Choices made at chunk 6 (2026-12-07):
+  - #2a: a Script table whose DefaultLangSys offset is 0 (none, in the
+    specification) is read as the C reads it: the Script table itself
+    is taken as the LangSys, so its LangSysCount is read as
+    ReqFeatureIndex. No font on atla has one (a scan of the 475). (The
+    other choice: read nothing, as fontTools does.) Test:
+    `layscript0.ttf`.
+  - #1a: a feature tag padded with spaces makes one feature of all
+    its single substitution subtables, as HarfBuzz and fontTools
+    apply all of a feature's lookups; the C makes one per subtable,
+    and troff's `.feature` applies only the first. (The other choice:
+    keep the C's.) No font on atla or in `~/.fonts` has such a tag on
+    a type 1 lookup (the full comparison, 2026-12-07). Test:
+    `layspace.ttf`.
+  - #3b: `GSUB` and `GPOS` of any minor version of 1 are read, as
+    HarfBuzz reads them; the C reads only 1.0, and 1.1 adds only its
+    FeatureVariations offset after the fields read. On atla,
+    NotoSansOriya[wght].ttf's `GSUB` is 1.1, and gets its
+    substitutions. (The other choice: keep the C's.) The oracle's
+    patch makes the same change. Test: `laygsub11.ttf`.
+- Memory bugs in `GSUB` and `GPOS`, fixed (decision 11;
+  `docs/user/differences.md`): `get_LangSys` reads ReqFeatureIndex
+  more indexes than FeatureCount (choice 5); `get_Ligature` reads 15
+  components for a CompCount of 0, and a third component's name
+  through NULL; `add_substitution_pair` reads `gid2tr` past the
+  font's glyphs; `get_LangSys` and `get_lookup` read a feature or
+  lookup index past its list (poroff skips it; found 2026-12-07 in
+  `~/.fonts/NotoSerif-*.ttf`, whose DefaultLangSys offset of 0, as
+  #2a reads it, names feature 0 of an empty FeatureList at the end
+  of the file); nothing else checks that the tables' offsets lie in
+  the file (poroff: "table GSUB extends past end of file"), and
+  `get_PairPosFormat2`'s offset can overflow its int (poroff: 64
+  bits). The oracle's patch fixes the first four the same way.
 - Memory bugs in TrueType, fixed (decision 11;
   `docs/user/differences.md`): `getSID` indexes ExtraStrings below 0
   for a `post` 2.5 offset below glyph 0 (poroff: no name);
@@ -1475,8 +1536,9 @@ and `N name; B ...` loses it, as in the C.
      variable Noto fonts, Carlito, DroidSansFallbackFull); the glyph
      has no width in all but DroidSansFallbackFull's (256, empty),
      and is empty in all but Carlito's. troff can't reach it, by name
-     or by code. Check again at chunk 6: a GSUB rule that makes the
-     glyph would be dropped.
+     or by code. Checked at chunk 6 (2026-12-07): with no name, the
+     glyph has no ligature, kerning pair or substitution, in the C as
+     here; on atla, RoffOtf matches the oracle on all 48.
   2. Filling `unitab`, `got_mapping` adds the code for both of the
      glyph's troff characters, the second 0 for a glyph that is one:
      `unitab[0]` gets the font's last code, and each code's `unimap`
@@ -1489,14 +1551,18 @@ and `N name; B ...` loses it, as in the C.
      names can pass 65535 (642 and the names it makes), in a font of
      more than 64894 glyphs not named by WGL; atla's largest `post`
      3.0 font, DroidSansFallbackFull, has 49382. It changes nothing in
-     chunk 5. Check again at chunk 6, which looks names up through
-     it: a glyph past it would take another's name, and its
-     ligatures and kerning pairs with it.
+     chunk 5. Checked at chunk 6 (2026-12-07): chunk 6 names glyphs
+     through it as the C does, so a glyph past it would take another's
+     name, and its ligatures and kerning pairs with it, in both; still
+     no font on atla comes near.
   4. Several glyphs with one name: `unichar`'s names, cut at 9
      characters, gave every code past FFFFFF the same name. #2 ends
      it for `cmap`'s codes; check again for any other way two glyphs
      could get one name (chunk 6's names come through `gid2sid`, as
-     in 3).
+     in 3). Checked at chunk 6 (2026-12-07): kerning finds a glyph's
+     troff characters by its name (`afmnamelook`, `Afm.Find`), so
+     two glyphs of one name kern as the same troff characters, in the
+     C as here; chunk 6 adds no other way to share a name.
 
 ### Phase 5.4: Glyph names and Unicode
 

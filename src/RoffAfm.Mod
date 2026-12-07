@@ -176,7 +176,7 @@ TYPE
     fontname*: String;  (* FontName, or NIL *)
     type*: INTEGER;  (* Afm, Otf or Ttf *)
     spec*: INTEGER;  (* of Math .. S *)
-    ligatures*: SET;  (* of RoffDev.LFI and LFL *)
+    ligatures*: SET;  (* of RoffDev.LFF .. LFFL *)
     nwfont*: INTEGER;  (* the characters a font position takes *)
     nchars*, fichars*: INTEGER;
     width*, kern*, code*: Ints;  (* fontab, kerntab, codetab *)

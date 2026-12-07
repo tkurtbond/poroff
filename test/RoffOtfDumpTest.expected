@@ -1773,6 +1773,1679 @@ afm ../../test/otf/headtwice.otf
 afmget failed
 afm ../../test/otf/headv2.ttf
 afmget failed
+afm ../../test/otf/laygpos.otf
+fontname TestCFF
+type 1
+spec 4 nchars 74 fichars 483 nwfont 74 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 33 - exclam
+char 7 321 0 166 - quotedbl
+char 8 328 0 35 - numbersign
+char 9 335 0 36 - dollar
+char 10 342 0 37 - percent
+char 11 349 0 38 - ampersand
+char 12 356 0 297 - quoteright
+char 13 363 0 40 - parenleft
+char 14 370 0 41 - parenright
+char 15 377 0 42 - asterisk
+char 16 384 0 43 - plus
+char 17 391 0 44 - comma
+char 18 398 0 128 - hyphen
+char 19 405 0 46 - period
+char 20 412 0 47 - slash
+char 21 419 0 48 - zero
+char 22 426 0 49 - one
+char 23 433 0 50 - two
+char 24 440 0 51 - three
+char 25 447 0 52 - four
+char 26 454 0 53 - five
+char 27 461 0 54 - six
+char 28 468 0 55 - seven
+char 29 475 0 56 - eight
+char 30 482 0 57 - nine
+char 31 489 0 58 - colon
+char 32 496 0 59 - semicolon
+char 33 503 0 60 - less
+char 34 510 0 61 - equal
+char 35 517 0 62 - greater
+char 36 524 0 63 - question
+char 37 531 0 64 - at
+char 38 538 0 65 - A
+char 39 545 0 66 - B
+char 40 552 0 67 - C
+char 41 559 0 68 - D
+char 42 566 0 69 - E
+char 43 573 0 70 - F
+char 44 580 0 71 - G
+char 45 587 0 72 - H
+char 46 594 0 73 - I
+char 47 601 0 74 - J
+char 48 608 0 75 - K
+char 49 615 0 76 - L
+char 50 622 0 77 - M
+char 51 629 0 78 - N
+char 52 636 0 79 - O
+char 53 643 0 80 - P
+char 54 650 0 81 - Q
+char 55 657 0 82 - R
+char 56 664 0 83 - S
+char 57 671 0 84 - T
+char 58 678 0 85 - U
+char 59 685 0 86 - V
+char 60 692 0 87 - W
+char 61 699 0 88 - X
+char 62 706 0 89 - Y
+char 63 713 0 90 - Z
+char 64 720 0 91 - bracketleft
+char 65 727 0 165 - backslash
+char 66 734 0 93 - bracketright
+char 67 741 0 94 - asciicircum
+char 68 748 0 95 - underscore
+char 69 755 0 296 - quoteleft
+char 70 762 0 97 - a
+char 71 769 0 98 - b
+char 72 776 0 99 - c
+char 73 783 0 100 - d
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 19 24
+fitab 20 25
+fitab 21 26
+fitab 22 27
+fitab 23 28
+fitab 24 29
+fitab 25 30
+fitab 26 31
+fitab 27 32
+fitab 28 33
+fitab 29 34
+fitab 30 35
+fitab 31 36
+fitab 32 37
+fitab 33 38
+fitab 34 39
+fitab 35 40
+fitab 36 41
+fitab 37 42
+fitab 38 43
+fitab 39 44
+fitab 40 45
+fitab 41 46
+fitab 42 47
+fitab 43 48
+fitab 44 49
+fitab 45 50
+fitab 46 51
+fitab 47 52
+fitab 48 53
+fitab 49 54
+fitab 50 55
+fitab 51 56
+fitab 52 57
+fitab 53 58
+fitab 54 59
+fitab 55 60
+fitab 56 61
+fitab 57 62
+fitab 58 63
+fitab 59 64
+fitab 60 65
+fitab 61 66
+fitab 62 67
+fitab 63 68
+fitab 64 69
+fitab 65 70
+fitab 66 71
+fitab 67 72
+fitab 68 73
+fitab 96 18
+fitab 133 65
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 264 69
+fitab 265 12
+fitab 268 4
+fitab 269 5
+name .notdef 4 268 -
+name space 5 269 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+name three 24 19 -
+name four 25 20 -
+name five 26 21 -
+name six 27 22 -
+name seven 28 23 -
+name eight 29 24 -
+name nine 30 25 -
+name colon 31 26 -
+name semicolon 32 27 -
+name less 33 28 -
+name equal 34 29 -
+name greater 35 30 -
+name question 36 31 -
+name at 37 32 -
+name A 38 33 -
+name B 39 34 -
+name C 40 35 -
+name D 41 36 -
+name E 42 37 -
+name F 43 38 -
+name G 44 39 -
+name H 45 40 -
+name I 46 41 -
+name J 47 42 -
+name K 48 43 -
+name L 49 44 -
+name M 50 45 -
+name N 51 46 -
+name O 52 47 -
+name P 53 48 -
+name Q 54 49 -
+name R 55 50 -
+name S 56 51 -
+name T 57 52 -
+name U 58 53 -
+name V 59 54 -
+name W 60 55 -
+name X 61 56 -
+name Y 62 57 -
+name Z 63 58 -
+name bracketleft 64 59 -
+name backslash 65 60 133
+name bracketright 66 61 -
+name asciicircum 67 62 -
+name underscore 68 63 -
+name quoteleft 69 64 264
+name a 70 65 -
+name b 71 66 -
+name c 72 67 -
+name d 73 68 -
+kern 33 54 -80
+psmaxcode 128
+afm ../../test/otf/laygpos.ttf
+fontname laygpos.TTF
+type 2
+spec 4 nchars 28 fichars 437 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+kern 33 54 -80
+kern 33 65 -15
+kern 33 79 -15
+kern 52 33 10
+kern 52 54 -45
+kern 52 65 -35
+kern 52 79 -20
+kern 54 33 -40
+kern 54 79 -11
+kern 65 54 -2
+kern 65 65 -1
+kern 65 79 -1
+psmaxcode 131
+afm ../../test/otf/laygsub.ttf
+fontname laygsub.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+psmaxcode 131
+feature smcp 10
+subst 97 727
+subst 111 97
+subst 131 729
+subst 65 728
+subst 111 729
+subst 97 727
+subst 111 97
+subst 131 729
+subst 65 728
+subst 111 729
+feature case 2
+subst 65 728
+subst 65 728
+afm ../../test/otf/laygsub11.ttf
+fontname laygsub11.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 2
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+psmaxcode 131
+feature smcp 1
+subst 97 727
+afm ../../test/otf/layindex.ttf
+fontname layindex.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+psmaxcode 131
+feature smcp 1
+subst 97 727
+afm ../../test/otf/laykern.otf
+fontname TestCFF
+type 1
+spec 4 nchars 74 fichars 486 nwfont 74 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 33 - exclam
+char 7 321 0 166 - quotedbl
+char 8 328 0 35 - numbersign
+char 9 335 0 36 - dollar
+char 10 342 0 37 - percent
+char 11 349 0 38 - ampersand
+char 12 356 0 297 - quoteright
+char 13 363 0 40 - parenleft
+char 14 370 0 41 - parenright
+char 15 377 0 42 - asterisk
+char 16 384 0 43 - plus
+char 17 391 0 44 - comma
+char 18 398 0 128 - hyphen
+char 19 405 0 46 - period
+char 20 412 0 47 - slash
+char 21 419 0 48 - zero
+char 22 426 0 49 - one
+char 23 433 0 50 - two
+char 24 440 0 51 - three
+char 25 447 0 52 - four
+char 26 454 0 53 - five
+char 27 461 0 54 - six
+char 28 468 0 55 - seven
+char 29 475 0 56 - eight
+char 30 482 0 57 - nine
+char 31 489 0 58 - colon
+char 32 496 0 59 - semicolon
+char 33 503 0 60 - less
+char 34 510 0 61 - equal
+char 35 517 0 62 - greater
+char 36 524 0 63 - question
+char 37 531 0 64 - at
+char 38 538 0 65 - A
+char 39 545 0 66 - B
+char 40 552 0 67 - C
+char 41 559 0 68 - D
+char 42 566 0 69 - E
+char 43 573 0 70 - F
+char 44 580 0 71 - G
+char 45 587 0 72 - H
+char 46 594 0 73 - I
+char 47 601 0 74 - J
+char 48 608 0 75 - K
+char 49 615 0 76 - L
+char 50 622 0 77 - M
+char 51 629 0 78 - N
+char 52 636 0 79 - O
+char 53 643 0 80 - P
+char 54 650 0 81 - Q
+char 55 657 0 82 - R
+char 56 664 0 83 - S
+char 57 671 0 84 - T
+char 58 678 0 85 - U
+char 59 685 0 86 - V
+char 60 692 0 87 - W
+char 61 699 0 88 - X
+char 62 706 0 89 - Y
+char 63 713 0 90 - Z
+char 64 720 0 91 - bracketleft
+char 65 727 0 165 - backslash
+char 66 734 0 93 - bracketright
+char 67 741 0 94 - asciicircum
+char 68 748 0 95 - underscore
+char 69 755 0 296 - quoteleft
+char 70 762 0 97 - a
+char 71 769 0 98 - b
+char 72 776 0 99 - c
+char 73 783 0 100 - d
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 19 24
+fitab 20 25
+fitab 21 26
+fitab 22 27
+fitab 23 28
+fitab 24 29
+fitab 25 30
+fitab 26 31
+fitab 27 32
+fitab 28 33
+fitab 29 34
+fitab 30 35
+fitab 31 36
+fitab 32 37
+fitab 33 38
+fitab 34 39
+fitab 35 40
+fitab 36 41
+fitab 37 42
+fitab 38 43
+fitab 39 44
+fitab 40 45
+fitab 41 46
+fitab 42 47
+fitab 43 48
+fitab 44 49
+fitab 45 50
+fitab 46 51
+fitab 47 52
+fitab 48 53
+fitab 49 54
+fitab 50 55
+fitab 51 56
+fitab 52 57
+fitab 53 58
+fitab 54 59
+fitab 55 60
+fitab 56 61
+fitab 57 62
+fitab 58 63
+fitab 59 64
+fitab 60 65
+fitab 61 66
+fitab 62 67
+fitab 63 68
+fitab 64 69
+fitab 65 70
+fitab 66 71
+fitab 67 72
+fitab 68 73
+fitab 96 18
+fitab 133 65
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 264 69
+fitab 265 12
+fitab 268 4
+fitab 269 5
+name .notdef 4 268 -
+name space 5 269 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+name three 24 19 -
+name four 25 20 -
+name five 26 21 -
+name six 27 22 -
+name seven 28 23 -
+name eight 29 24 -
+name nine 30 25 -
+name colon 31 26 -
+name semicolon 32 27 -
+name less 33 28 -
+name equal 34 29 -
+name greater 35 30 -
+name question 36 31 -
+name at 37 32 -
+name A 38 33 -
+name B 39 34 -
+name C 40 35 -
+name D 41 36 -
+name E 42 37 -
+name F 43 38 -
+name G 44 39 -
+name H 45 40 -
+name I 46 41 -
+name J 47 42 -
+name K 48 43 -
+name L 49 44 -
+name M 50 45 -
+name N 51 46 -
+name O 52 47 -
+name P 53 48 -
+name Q 54 49 -
+name R 55 50 -
+name S 56 51 -
+name T 57 52 -
+name U 58 53 -
+name V 59 54 -
+name W 60 55 -
+name X 61 56 -
+name Y 62 57 -
+name Z 63 58 -
+name bracketleft 64 59 -
+name backslash 65 60 133
+name bracketright 66 61 -
+name asciicircum 67 62 -
+name underscore 68 63 -
+name quoteleft 69 64 264
+name a 70 65 -
+name b 71 66 -
+name c 72 67 -
+name d 73 68 -
+psmaxcode 131
+afm ../../test/otf/laykern.ttf
+fontname laykern.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+kern 33 52 -9
+kern 33 54 -80
+kern 52 79 -20
+kern 65 79 -3
+psmaxcode 131
+afm ../../test/otf/laykerncut.ttf
+fontname laykerncut.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+kern 33 54 -80
+psmaxcode 131
+afm ../../test/otf/laykerngpos.ttf
+fontname laykerngpos.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+psmaxcode 131
+afm ../../test/otf/laykerngpos1.ttf
+fontname laykerngpos1.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+kern 33 52 -9
+kern 33 54 -80
+kern 52 79 -20
+kern 65 79 -3
+psmaxcode 131
+afm ../../test/otf/laykernmore.ttf
+fontname laykernmore.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+kern 33 54 -80
+psmaxcode 131
+afm ../../test/otf/laykernv1.ttf
+fontname laykernv1.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+psmaxcode 131
+afm ../../test/otf/layliga.ttf
+fontname layliga.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 31
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+psmaxcode 131
+afm ../../test/otf/layliga2.ttf
+fontname layliga2.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 15
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+psmaxcode 131
+afm ../../test/otf/layliganeg.ttf
+fontname layliganeg.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+psmaxcode 131
+feature liga 1
+subst 102 105
+afm ../../test/otf/layscript0.ttf
+fontname layscript0.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+psmaxcode 131
+feature smcp 1
+subst 97 727
+afm ../../test/otf/laywrap.ttf
+fontname laywrap.TTF
+type 2
+spec 4 nchars 28 fichars 440 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 268 4
+fitab 396 18
+fitab 397 19
+fitab 398 23
+name .notdef 4 268 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 396 -
+name A.sc 19 397 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 398 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+psmaxcode 131
+feature smcp 1
+subst 97 65
 afm ../../test/otf/nocff.otf
 afmget failed
 afm ../../test/otf/nohead.otf
@@ -1794,7 +3467,7 @@ afmget failed
 afm ../../test/otf/ttf10.ttf
 fontname ttf10.TTF
 type 2
-spec 4 nchars 11 fichars 420 nwfont 11 ligfont 0
+spec 4 nchars 11 fichars 423 nwfont 11 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -1816,20 +3489,20 @@ fitab 136 2
 fitab 137 3
 fitab 268 4
 fitab 269 7
-fitab 396 5
-fitab 397 6
+fitab 399 5
+fitab 400 6
 name .notdef 4 268 -
-name .null 5 396 -
-name nonmarkingreturn 6 397 -
+name .null 5 399 -
+name nonmarkingreturn 6 400 -
 name space 7 269 0
 name exclam 8 1 -
 name quotedbl 9 2 134
 name numbersign 10 3 -
-psmaxcode 130
+psmaxcode 133
 afm ../../test/otf/ttf10fixed.ttf
 fontname ttf10fixed.TTF
 type 2
-spec 4 nchars 8 fichars 419 nwfont 8 ligfont 0
+spec 4 nchars 8 fichars 422 nwfont 8 ligfont 0
 xheight 500 capheight 700 ascender 0 descender 0 fixed 1 space 600
 char 0 600 0 0 - -
 char 1 488 2 1 0 0 0 701 -
@@ -1844,17 +3517,17 @@ fitab 136 2
 fitab 137 3
 fitab 268 4
 fitab 269 7
-fitab 396 5
-fitab 397 6
+fitab 399 5
+fitab 400 6
 name .notdef 4 268 -
-name .null 5 396 -
-name nonmarkingreturn 6 397 -
+name .null 5 399 -
+name nonmarkingreturn 6 400 -
 name space 7 269 0
-psmaxcode 130
+psmaxcode 133
 afm ../../test/otf/ttf10glyfcut.ttf
 fontname ttf10glyfcut.TTF
 type 2
-spec 4 nchars 11 fichars 422 nwfont 11 ligfont 0
+spec 4 nchars 11 fichars 425 nwfont 11 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -1876,20 +3549,20 @@ fitab 136 2
 fitab 137 3
 fitab 268 4
 fitab 269 7
-fitab 396 5
-fitab 397 6
+fitab 399 5
+fitab 400 6
 name .notdef 4 268 -
-name .null 5 396 -
-name nonmarkingreturn 6 397 -
+name .null 5 399 -
+name nonmarkingreturn 6 400 -
 name space 7 269 0
 name exclam 8 1 -
 name quotedbl 9 2 134
 name numbersign 10 3 -
-psmaxcode 130
+psmaxcode 133
 afm ../../test/otf/ttf10hmtx.ttf
 fontname ttf10hmtx.TTF
 type 2
-spec 4 nchars 10 fichars 421 nwfont 10 ligfont 0
+spec 4 nchars 10 fichars 424 nwfont 10 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 520
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -1909,19 +3582,19 @@ fitab 136 2
 fitab 137 3
 fitab 268 4
 fitab 269 7
-fitab 396 5
-fitab 397 6
+fitab 399 5
+fitab 400 6
 name .notdef 4 268 -
-name .null 5 396 -
-name nonmarkingreturn 6 397 -
+name .null 5 399 -
+name nonmarkingreturn 6 400 -
 name space 7 269 0
 name exclam 8 1 -
 name quotedbl 9 2 134
-psmaxcode 130
+psmaxcode 133
 afm ../../test/otf/ttf10loc1.ttf
 fontname ttf10loc1.TTF
 type 2
-spec 4 nchars 11 fichars 422 nwfont 11 ligfont 0
+spec 4 nchars 11 fichars 425 nwfont 11 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -1943,20 +3616,20 @@ fitab 136 2
 fitab 137 3
 fitab 268 4
 fitab 269 7
-fitab 396 5
-fitab 397 6
+fitab 399 5
+fitab 400 6
 name .notdef 4 268 -
-name .null 5 396 -
-name nonmarkingreturn 6 397 -
+name .null 5 399 -
+name nonmarkingreturn 6 400 -
 name space 7 269 0
 name exclam 8 1 -
 name quotedbl 9 2 134
 name numbersign 10 3 -
-psmaxcode 130
+psmaxcode 133
 afm ../../test/otf/ttf10locacut.ttf
 fontname ttf10locacut.TTF
 type 2
-spec 4 nchars 11 fichars 422 nwfont 11 ligfont 0
+spec 4 nchars 11 fichars 425 nwfont 11 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -1978,20 +3651,20 @@ fitab 136 2
 fitab 137 3
 fitab 268 4
 fitab 269 7
-fitab 396 5
-fitab 397 6
+fitab 399 5
+fitab 400 6
 name .notdef 4 268 -
-name .null 5 396 -
-name nonmarkingreturn 6 397 -
+name .null 5 399 -
+name nonmarkingreturn 6 400 -
 name space 7 269 0
 name exclam 8 1 -
 name quotedbl 9 2 134
 name numbersign 10 3 -
-psmaxcode 130
+psmaxcode 133
 afm ../../test/otf/ttf10many.ttf
 fontname ttf10many.TTF
 type 2
-spec 4 nchars 266 fichars 677 nwfont 255 ligfont 0
+spec 4 nchars 266 fichars 680 nwfont 255 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -2386,149 +4059,149 @@ fitab 289 192
 fitab 339 245
 fitab 340 246
 fitab 341 247
-fitab 396 5
-fitab 397 6
-fitab 398 102
-fitab 399 103
-fitab 400 104
-fitab 401 105
-fitab 402 106
-fitab 403 107
-fitab 404 108
-fitab 405 109
-fitab 406 110
-fitab 407 111
-fitab 408 112
-fitab 409 113
-fitab 410 114
-fitab 411 115
-fitab 412 116
-fitab 413 117
-fitab 414 118
-fitab 415 119
-fitab 416 120
-fitab 417 121
-fitab 418 122
-fitab 419 123
-fitab 420 124
-fitab 421 125
-fitab 422 126
-fitab 423 127
-fitab 424 128
-fitab 425 129
-fitab 426 130
-fitab 427 131
-fitab 428 132
-fitab 429 133
-fitab 430 135
-fitab 431 137
-fitab 432 140
-fitab 433 141
-fitab 434 142
-fitab 435 143
-fitab 436 144
-fitab 437 146
-fitab 438 147
-fitab 439 148
-fitab 440 149
-fitab 441 150
-fitab 442 151
-fitab 443 152
-fitab 444 153
-fitab 445 154
-fitab 446 155
-fitab 447 156
-fitab 448 157
-fitab 449 158
-fitab 450 159
-fitab 451 160
-fitab 452 161
-fitab 453 162
-fitab 454 163
-fitab 455 164
-fitab 456 165
-fitab 457 166
-fitab 458 167
-fitab 459 168
-fitab 460 169
-fitab 461 170
-fitab 462 171
-fitab 463 172
-fitab 464 173
-fitab 465 174
-fitab 466 175
-fitab 467 176
-fitab 468 177
-fitab 469 178
-fitab 470 179
-fitab 471 180
-fitab 472 181
-fitab 473 188
-fitab 474 189
-fitab 475 190
-fitab 476 191
-fitab 477 193
-fitab 478 194
-fitab 479 195
-fitab 480 199
-fitab 481 200
-fitab 482 201
-fitab 483 202
-fitab 484 203
-fitab 485 204
-fitab 486 205
-fitab 487 206
-fitab 488 207
-fitab 489 208
-fitab 490 209
-fitab 491 210
-fitab 492 211
-fitab 493 212
-fitab 494 213
-fitab 495 214
-fitab 496 215
-fitab 497 216
-fitab 498 217
-fitab 499 218
-fitab 500 219
-fitab 501 220
-fitab 502 221
-fitab 503 222
-fitab 504 223
-fitab 505 224
-fitab 506 226
-fitab 507 227
-fitab 508 228
-fitab 509 229
-fitab 510 230
-fitab 511 231
-fitab 512 232
-fitab 513 233
-fitab 514 234
-fitab 515 235
-fitab 516 236
-fitab 517 237
-fitab 518 238
-fitab 519 239
-fitab 520 240
-fitab 521 241
-fitab 522 242
-fitab 523 243
-fitab 524 244
-fitab 525 251
-fitab 526 252
-fitab 527 253
-fitab 528 254
-fitab 529 255
-fitab 530 256
-fitab 531 257
-fitab 532 258
-fitab 533 259
-fitab 534 260
-fitab 535 261
+fitab 399 5
+fitab 400 6
+fitab 401 102
+fitab 402 103
+fitab 403 104
+fitab 404 105
+fitab 405 106
+fitab 406 107
+fitab 407 108
+fitab 408 109
+fitab 409 110
+fitab 410 111
+fitab 411 112
+fitab 412 113
+fitab 413 114
+fitab 414 115
+fitab 415 116
+fitab 416 117
+fitab 417 118
+fitab 418 119
+fitab 419 120
+fitab 420 121
+fitab 421 122
+fitab 422 123
+fitab 423 124
+fitab 424 125
+fitab 425 126
+fitab 426 127
+fitab 427 128
+fitab 428 129
+fitab 429 130
+fitab 430 131
+fitab 431 132
+fitab 432 133
+fitab 433 135
+fitab 434 137
+fitab 435 140
+fitab 436 141
+fitab 437 142
+fitab 438 143
+fitab 439 144
+fitab 440 146
+fitab 441 147
+fitab 442 148
+fitab 443 149
+fitab 444 150
+fitab 445 151
+fitab 446 152
+fitab 447 153
+fitab 448 154
+fitab 449 155
+fitab 450 156
+fitab 451 157
+fitab 452 158
+fitab 453 159
+fitab 454 160
+fitab 455 161
+fitab 456 162
+fitab 457 163
+fitab 458 164
+fitab 459 165
+fitab 460 166
+fitab 461 167
+fitab 462 168
+fitab 463 169
+fitab 464 170
+fitab 465 171
+fitab 466 172
+fitab 467 173
+fitab 468 174
+fitab 469 175
+fitab 470 176
+fitab 471 177
+fitab 472 178
+fitab 473 179
+fitab 474 180
+fitab 475 181
+fitab 476 188
+fitab 477 189
+fitab 478 190
+fitab 479 191
+fitab 480 193
+fitab 481 194
+fitab 482 195
+fitab 483 199
+fitab 484 200
+fitab 485 201
+fitab 486 202
+fitab 487 203
+fitab 488 204
+fitab 489 205
+fitab 490 206
+fitab 491 207
+fitab 492 208
+fitab 493 209
+fitab 494 210
+fitab 495 211
+fitab 496 212
+fitab 497 213
+fitab 498 214
+fitab 499 215
+fitab 500 216
+fitab 501 217
+fitab 502 218
+fitab 503 219
+fitab 504 220
+fitab 505 221
+fitab 506 222
+fitab 507 223
+fitab 508 224
+fitab 509 226
+fitab 510 227
+fitab 511 228
+fitab 512 229
+fitab 513 230
+fitab 514 231
+fitab 515 232
+fitab 516 233
+fitab 517 234
+fitab 518 235
+fitab 519 236
+fitab 520 237
+fitab 521 238
+fitab 522 239
+fitab 523 240
+fitab 524 241
+fitab 525 242
+fitab 526 243
+fitab 527 244
+fitab 528 251
+fitab 529 252
+fitab 530 253
+fitab 531 254
+fitab 532 255
+fitab 533 256
+fitab 534 257
+fitab 535 258
+fitab 536 259
+fitab 537 260
+fitab 538 261
 name .notdef 4 268 -
-name .null 5 396 -
-name nonmarkingreturn 6 397 -
+name .null 5 399 -
+name nonmarkingreturn 6 400 -
 name space 7 269 0
 name exclam 8 1 -
 name quotedbl 9 2 134
@@ -2624,171 +4297,171 @@ name braceleft 98 91 -
 name bar 99 92 238
 name braceright 100 93 -
 name asciitilde 101 94 -
-name Adieresis 102 398 -
-name Aring 103 399 -
-name Ccedilla 104 400 -
-name Eacute 105 401 -
-name Ntilde 106 402 -
-name Odieresis 107 403 -
-name Udieresis 108 404 -
-name aacute 109 405 -
-name agrave 110 406 -
-name acircumflex 111 407 -
-name adieresis 112 408 -
-name atilde 113 409 -
-name aring 114 410 -
-name ccedilla 115 411 -
-name eacute 116 412 -
-name egrave 117 413 -
-name ecircumflex 118 414 -
-name edieresis 119 415 -
-name iacute 120 416 -
-name igrave 121 417 -
-name icircumflex 122 418 -
-name idieresis 123 419 -
-name ntilde 124 420 -
-name oacute 125 421 -
-name ograve 126 422 -
-name ocircumflex 127 423 -
-name odieresis 128 424 -
-name otilde 129 425 -
-name uacute 130 426 -
-name ugrave 131 427 -
-name ucircumflex 132 428 -
-name udieresis 133 429 -
+name Adieresis 102 401 -
+name Aring 103 402 -
+name Ccedilla 104 403 -
+name Eacute 105 404 -
+name Ntilde 106 405 -
+name Odieresis 107 406 -
+name Udieresis 108 407 -
+name aacute 109 408 -
+name agrave 110 409 -
+name acircumflex 111 410 -
+name adieresis 112 411 -
+name atilde 113 412 -
+name aring 114 413 -
+name ccedilla 115 414 -
+name eacute 116 415 -
+name egrave 117 416 -
+name ecircumflex 118 417 -
+name edieresis 119 418 -
+name iacute 120 419 -
+name igrave 121 420 -
+name icircumflex 122 421 -
+name idieresis 123 422 -
+name ntilde 124 423 -
+name oacute 125 424 -
+name ograve 126 425 -
+name ocircumflex 127 426 -
+name odieresis 128 427 -
+name otilde 129 428 -
+name uacute 130 429 -
+name ugrave 131 430 -
+name ucircumflex 132 431 -
+name udieresis 133 432 -
 name dagger 134 - 103
-name degree 135 430 -
+name degree 135 433 -
 name cent 136 - 97
-name sterling 137 431 -
+name sterling 137 434 -
 name section 138 - 115
 name bullet 139 - 215
-name paragraph 140 432 -
-name germandbls 141 433 -
-name registered 142 434 -
-name copyright 143 435 -
-name trademark 144 436 -
+name paragraph 140 435 -
+name germandbls 141 436 -
+name registered 142 437 -
+name copyright 143 438 -
+name trademark 144 439 -
 name acute 145 - 111
-name dieresis 146 437 -
-name notequal 147 438 -
-name AE 148 439 -
-name Oslash 149 440 -
-name infinity 150 441 -
-name plusminus 151 442 -
-name lessequal 152 443 -
-name greaterequal 153 444 -
-name yen 154 445 -
-name mu 155 446 -
-name partialdiff 156 447 -
-name summation 157 448 -
-name product 158 449 -
-name pi 159 450 -
-name integral 160 451 -
-name ordfeminine 161 452 -
-name ordmasculine 162 453 -
-name Omega 163 454 -
-name ae 164 455 -
-name oslash 165 456 -
-name questiondown 166 457 -
-name exclamdown 167 458 -
-name logicalnot 168 459 -
-name radical 169 460 -
-name florin 170 461 -
-name approxequal 171 462 -
-name Delta 172 463 -
-name guillemotleft 173 464 -
-name guillemotright 174 465 -
-name ellipsis 175 466 -
-name nonbreakingspace 176 467 -
-name Agrave 177 468 -
-name Atilde 178 469 -
-name Otilde 179 470 -
-name OE 180 471 -
-name oe 181 472 -
+name dieresis 146 440 -
+name notequal 147 441 -
+name AE 148 442 -
+name Oslash 149 443 -
+name infinity 150 444 -
+name plusminus 151 445 -
+name lessequal 152 446 -
+name greaterequal 153 447 -
+name yen 154 448 -
+name mu 155 449 -
+name partialdiff 156 450 -
+name summation 157 451 -
+name product 158 452 -
+name pi 159 453 -
+name integral 160 454 -
+name ordfeminine 161 455 -
+name ordmasculine 162 456 -
+name Omega 163 457 -
+name ae 164 458 -
+name oslash 165 459 -
+name questiondown 166 460 -
+name exclamdown 167 461 -
+name logicalnot 168 462 -
+name radical 169 463 -
+name florin 170 464 -
+name approxequal 171 465 -
+name Delta 172 466 -
+name guillemotleft 173 467 -
+name guillemotright 174 468 -
+name ellipsis 175 469 -
+name nonbreakingspace 176 470 -
+name Agrave 177 471 -
+name Atilde 178 472 -
+name Otilde 179 473 -
+name OE 180 474 -
+name oe 181 475 -
 name endash 182 - 108
 name emdash 183 - 104
 name quotedblleft 184 - 259
 name quotedblright 185 - 260
 name quoteleft 186 64 264
 name quoteright 187 7 265
-name divide 188 473 -
-name lozenge 189 474 -
-name ydieresis 190 475 -
-name Ydieresis 191 476 -
+name divide 188 476 -
+name lozenge 189 477 -
+name ydieresis 190 478 -
+name Ydieresis 191 479 -
 name fraction 192 289 -
-name currency 193 477 -
-name guilsinglleft 194 478 -
-name guilsinglright 195 479 -
+name currency 193 480 -
+name guilsinglleft 194 481 -
+name guilsinglright 195 482 -
 name fi 196 - 98
 name fl 197 - 99
 name daggerdbl 198 - 116
-name periodcentered 199 480 -
-name quotesinglbase 200 481 -
-name quotedblbase 201 482 -
-name perthousand 202 483 -
-name Acircumflex 203 484 -
-name Ecircumflex 204 485 -
-name Aacute 205 486 -
-name Edieresis 206 487 -
-name Egrave 207 488 -
-name Iacute 208 489 -
-name Icircumflex 209 490 -
-name Idieresis 210 491 -
-name Igrave 211 492 -
-name Oacute 212 493 -
-name Ocircumflex 213 494 -
-name apple 214 495 -
-name Ograve 215 496 -
-name Uacute 216 497 -
-name Ucircumflex 217 498 -
-name Ugrave 218 499 -
-name dotlessi 219 500 -
-name circumflex 220 501 -
-name tilde 221 502 -
-name macron 222 503 -
-name breve 223 504 -
-name dotaccent 224 505 -
+name periodcentered 199 483 -
+name quotesinglbase 200 484 -
+name quotedblbase 201 485 -
+name perthousand 202 486 -
+name Acircumflex 203 487 -
+name Ecircumflex 204 488 -
+name Aacute 205 489 -
+name Edieresis 206 490 -
+name Egrave 207 491 -
+name Iacute 208 492 -
+name Icircumflex 209 493 -
+name Idieresis 210 494 -
+name Igrave 211 495 -
+name Oacute 212 496 -
+name Ocircumflex 213 497 -
+name apple 214 498 -
+name Ograve 215 499 -
+name Uacute 216 500 -
+name Ucircumflex 217 501 -
+name Ugrave 218 502 -
+name dotlessi 219 503 -
+name circumflex 220 504 -
+name tilde 221 505 -
+name macron 222 506 -
+name breve 223 507 -
+name dotaccent 224 508 -
 name ring 225 - 209
-name cedilla 226 506 -
-name hungarumlaut 227 507 -
-name ogonek 228 508 -
-name caron 229 509 -
-name Lslash 230 510 -
-name lslash 231 511 -
-name Scaron 232 512 -
-name scaron 233 513 -
-name Zcaron 234 514 -
-name zcaron 235 515 -
-name brokenbar 236 516 -
-name Eth 237 517 -
-name eth 238 518 -
-name Yacute 239 519 -
-name yacute 240 520 -
-name Thorn 241 521 -
-name thorn 242 522 -
-name minus 243 523 -
-name multiply 244 524 -
+name cedilla 226 509 -
+name hungarumlaut 227 510 -
+name ogonek 228 511 -
+name caron 229 512 -
+name Lslash 230 513 -
+name lslash 231 514 -
+name Scaron 232 515 -
+name scaron 233 516 -
+name Zcaron 234 517 -
+name zcaron 235 518 -
+name brokenbar 236 519 -
+name Eth 237 520 -
+name eth 238 521 -
+name Yacute 239 522 -
+name yacute 240 523 -
+name Thorn 241 524 -
+name thorn 242 525 -
+name minus 243 526 -
+name multiply 244 527 -
 name onesuperior 245 339 -
 name twosuperior 246 340 -
 name threesuperior 247 341 -
 name onehalf 248 - 107
 name onequarter 249 - 105
 name threequarters 250 - 106
-name franc 251 525 -
-name Gbreve 252 526 -
-name gbreve 253 527 -
-name Idotaccent 254 528 -
-name Scedilla 255 529 -
-name scedilla 256 530 -
-name Cacute 257 531 -
-name cacute 258 532 -
-name Ccaron 259 533 -
-name ccaron 260 534 -
-name dcroat 261 535 -
-psmaxcode 268
+name franc 251 528 -
+name Gbreve 252 529 -
+name gbreve 253 530 -
+name Idotaccent 254 531 -
+name Scedilla 255 532 -
+name scedilla 256 533 -
+name Cacute 257 534 -
+name cacute 258 535 -
+name Ccaron 259 536 -
+name ccaron 260 537 -
+name dcroat 261 538 -
+psmaxcode 271
 afm ../../test/otf/ttf10nobox.ttf
 fontname ttf10nobox.TTF
 type 2
-spec 4 nchars 8 fichars 557 nwfont 8 ligfont 0
+spec 4 nchars 8 fichars 560 nwfont 8 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 321
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -2803,19 +4476,19 @@ fitab 136 2
 fitab 137 3
 fitab 268 4
 fitab 269 7
-fitab 396 5
-fitab 397 6
+fitab 399 5
+fitab 400 6
 name .notdef 4 268 -
-name .null 5 396 -
-name nonmarkingreturn 6 397 -
+name .null 5 399 -
+name nonmarkingreturn 6 400 -
 name space 7 269 0
-psmaxcode 268
+psmaxcode 271
 afm ../../test/otf/ttf10nohmtx.ttf
 afmget failed
 afm ../../test/otf/ttf20.ttf
 fontname ttf20.TTF
 type 2
-spec 4 nchars 13 fichars 563 nwfont 13 ligfont 0
+spec 4 nchars 13 fichars 566 nwfont 13 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 356
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -2838,24 +4511,24 @@ fitab 268 4
 fitab 269 11
 fitab 277 10
 fitab 394 8
-fitab 536 6
-fitab 537 7
-fitab 538 12
+fitab 539 6
+fitab 540 7
+fitab 541 12
 name .notdef 4 268 -
 name A 10 277 -
-name alpha 6 536 -
-name beta.alt 7 537 -
+name alpha 6 539 -
+name beta.alt 7 540 -
 name  8 394 -
 name A 10 277 -
 name space 11 269 0
-name gamma 12 538 -
-psmaxcode 271
+name gamma 12 541 -
+psmaxcode 274
 afm ../../test/otf/ttf20big.ttf
 afmget failed
 afm ../../test/otf/ttf20cut.ttf
 fontname ttf20cut.TTF
 type 2
-spec 4 nchars 7 fichars 559 nwfont 7 ligfont 0
+spec 4 nchars 7 fichars 562 nwfont 7 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -2871,13 +4544,13 @@ fitab 137 3
 fitab 268 4
 name .notdef 4 268 -
 name one 5 17 -
-psmaxcode 271
+psmaxcode 274
 afm ../../test/otf/ttf20short.ttf
 afmget failed
 afm ../../test/otf/ttf25.ttf
 fontname ttf25.TTF
 type 2
-spec 4 nchars 10 fichars 562 nwfont 10 ligfont 0
+spec 4 nchars 10 fichars 565 nwfont 10 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -2896,20 +4569,20 @@ fitab 135 1
 fitab 136 2
 fitab 137 3
 fitab 268 4
-fitab 396 9
-fitab 404 8
+fitab 399 9
+fitab 407 8
 name .notdef 4 268 -
 name B 6 34 -
 name quotedbl 7 2 134
-name Udieresis 8 404 -
-name .null 9 396 -
-psmaxcode 271
+name Udieresis 8 407 -
+name .null 9 399 -
+psmaxcode 274
 afm ../../test/otf/ttf25big.ttf
 afmget failed
 afm ../../test/otf/ttf30.ttf
 fontname ttf30.TTF
 type 2
-spec 4 nchars 14 fichars 568 nwfont 14 ligfont 0
+spec 4 nchars 14 fichars 571 nwfont 14 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 314
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -2932,45 +4605,45 @@ fitab 135 1
 fitab 136 2
 fitab 137 3
 fitab 269 4
-fitab 539 8
-fitab 540 9
-fitab 541 10
-fitab 542 11
-fitab 543 12
-fitab 544 13
+fitab 542 8
+fitab 543 9
+fitab 544 10
+fitab 545 11
+fitab 546 12
+fitab 547 13
 name space 4 269 0
 name A 5 33 -
 name B 6 34 -
 name C 7 35 -
-name uni4E00 8 539 -
-name uni4E01 9 540 -
-name Abreve 10 541 -
-name index0x09 11 542 -
-name index0x0A 12 543 -
-name index0x0B 13 544 -
-psmaxcode 277
+name uni4E00 8 542 -
+name uni4E01 9 543 -
+name Abreve 10 544 -
+name index0x09 11 545 -
+name index0x0A 12 546 -
+name index0x0B 13 547 -
+psmaxcode 280
 unitab 0 258
 unitab 32 32
 unitab 65 97
 unitab 66 66
 unitab 67 67
 unitab 600 32
-unitab 870 19968
-unitab 871 256
-unitab 872 258
+unitab 873 19968
+unitab 874 256
+unitab 875 258
 unimap 32 600 32
 unimap 65 65 0
 unimap 66 66 0
 unimap 67 67 0
 unimap 97 65 0
-unimap 256 871 0
-unimap 258 872 0
-unimap 19968 870 0
-unimap 19969 871 0
+unimap 256 874 0
+unimap 258 875 0
+unimap 19968 873 0
+unimap 19969 874 0
 afm ../../test/otf/ttf30c12.ttf
 fontname ttf30c12.TTF
 type 2
-spec 4 nchars 10 fichars 569 nwfont 10 ligfont 0
+spec 4 nchars 10 fichars 572 nwfont 10 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -2987,28 +4660,28 @@ fitab 34 5
 fitab 135 1
 fitab 136 2
 fitab 137 3
-fitab 545 6
-fitab 546 7
-fitab 547 8
-fitab 548 9
+fitab 548 6
+fitab 549 7
+fitab 550 8
+fitab 551 9
 name A 4 33 -
 name B 5 34 -
-name u1F600 6 545 -
-name u1F601 7 546 -
-name index0x05 8 547 -
-name index0x06 9 548 -
-psmaxcode 281
+name u1F600 6 548 -
+name u1F601 7 549 -
+name index0x05 8 550 -
+name index0x06 9 551 -
+psmaxcode 284
 unitab 0 128513
 unitab 65 65
 unitab 66 66
-unitab 876 128512
-unitab 877 128513
+unitab 879 128512
+unitab 880 128513
 unimap 65 65 0
 unimap 66 66 0
 afm ../../test/otf/ttf30c12clamp.ttf
 fontname ttf30c12clamp.TTF
 type 2
-spec 4 nchars 9 fichars 572 nwfont 9 ligfont 0
+spec 4 nchars 9 fichars 575 nwfont 9 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -3023,16 +4696,16 @@ fitab 36 4
 fitab 135 1
 fitab 136 2
 fitab 137 3
-fitab 547 8
-fitab 549 5
-fitab 550 6
-fitab 551 7
+fitab 550 8
+fitab 552 5
+fitab 553 6
+fitab 554 7
 name D 4 36 -
-name index0x02 5 549 -
-name index0x03 6 550 -
-name index0x04 7 551 -
-name index0x05 8 547 -
-psmaxcode 284
+name index0x02 5 552 -
+name index0x03 6 553 -
+name index0x04 7 554 -
+name index0x05 8 550 -
+psmaxcode 287
 unitab 0 68
 unitab 68 68
 unimap 67 0 0
@@ -3044,7 +4717,7 @@ afmget failed
 afm ../../test/otf/ttf30empty.ttf
 fontname ttf30empty.TTF
 type 2
-spec 4 nchars 7 fichars 573 nwfont 7 ligfont 0
+spec 4 nchars 7 fichars 576 nwfont 7 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -3056,17 +4729,17 @@ char 6 321 0 - 0 0 0 0 index0x03
 fitab 135 1
 fitab 136 2
 fitab 137 3
-fitab 549 5
-fitab 550 6
-fitab 552 4
-name index0x01 4 552 -
-name index0x02 5 549 -
-name index0x03 6 550 -
-psmaxcode 285
+fitab 552 5
+fitab 553 6
+fitab 555 4
+name index0x01 4 555 -
+name index0x02 5 552 -
+name index0x03 6 553 -
+psmaxcode 288
 afm ../../test/otf/ttf30fmt6.ttf
 fontname ttf30fmt6.TTF
 type 2
-spec 4 nchars 8 fichars 574 nwfont 8 ligfont 0
+spec 4 nchars 8 fichars 577 nwfont 8 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -3080,20 +4753,20 @@ fitab 135 1
 fitab 136 2
 fitab 137 3
 fitab 268 4
-fitab 549 6
-fitab 550 7
-fitab 552 5
+fitab 552 6
+fitab 553 7
+fitab 555 5
 name .notdef 4 268 -
-name index0x01 5 552 -
-name index0x02 6 549 -
-name index0x03 7 550 -
-psmaxcode 285
+name index0x01 5 555 -
+name index0x02 6 552 -
+name index0x03 7 553 -
+psmaxcode 288
 afm ../../test/otf/ttf30nocmap.ttf
 afmget failed
 afm ../../test/otf/ttf30nosub.ttf
 fontname ttf30nosub.TTF
 type 2
-spec 4 nchars 8 fichars 574 nwfont 8 ligfont 0
+spec 4 nchars 8 fichars 577 nwfont 8 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -3107,18 +4780,18 @@ fitab 135 1
 fitab 136 2
 fitab 137 3
 fitab 268 4
-fitab 549 6
-fitab 550 7
-fitab 552 5
+fitab 552 6
+fitab 553 7
+fitab 555 5
 name .notdef 4 268 -
-name index0x01 5 552 -
-name index0x02 6 549 -
-name index0x03 7 550 -
-psmaxcode 285
+name index0x01 5 555 -
+name index0x02 6 552 -
+name index0x03 7 553 -
+psmaxcode 288
 afm ../../test/otf/ttf30p0.ttf
 fontname ttf30p0.TTF
 type 2
-spec 4 nchars 7 fichars 574 nwfont 7 ligfont 0
+spec 4 nchars 7 fichars 577 nwfont 7 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -3130,22 +4803,22 @@ char 6 321 0 - 0 0 0 0 index0x03
 fitab 135 1
 fitab 136 2
 fitab 137 3
-fitab 550 6
-fitab 553 4
-fitab 554 5
-name uniF041 4 553 -
-name uniF042 5 554 -
-name index0x03 6 550 -
-psmaxcode 287
+fitab 553 6
+fitab 556 4
+fitab 557 5
+name uniF041 4 556 -
+name uniF042 5 557 -
+name index0x03 6 553 -
+psmaxcode 290
 unitab 0 61506
-unitab 884 61505
-unitab 885 61506
-unimap 61505 884 0
-unimap 61506 885 0
+unitab 887 61505
+unitab 888 61506
+unimap 61505 887 0
+unimap 61506 888 0
 afm ../../test/otf/ttf30plat0.ttf
 fontname ttf30plat0.TTF
 type 2
-spec 4 nchars 7 fichars 576 nwfont 7 ligfont 0
+spec 4 nchars 7 fichars 579 nwfont 7 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -3159,11 +4832,11 @@ fitab 34 5
 fitab 135 1
 fitab 136 2
 fitab 137 3
-fitab 552 6
+fitab 555 6
 name A 4 33 -
 name B 5 34 -
-name index0x01 6 552 -
-psmaxcode 287
+name index0x01 6 555 -
+psmaxcode 290
 unitab 0 66
 unitab 65 65
 unitab 66 66
@@ -3172,7 +4845,7 @@ unimap 66 66 0
 afm ../../test/otf/ttf30zero.ttf
 fontname ttf30zero.TTF
 type 2
-spec 4 nchars 4 fichars 572 nwfont 4 ligfont 0
+spec 4 nchars 4 fichars 575 nwfont 4 ligfont 0
 xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
 char 0 333 0 0 - -
 char 1 488 2 1 0 0 0 651 -
@@ -3181,7 +4854,7 @@ char 3 732 0 1 0 0 0 0 -
 fitab 135 1
 fitab 136 2
 fitab 137 3
-psmaxcode 287
+psmaxcode 290
 device ../lib/poroff/doctools/font/devps/DESC nchtab 171
 afm ../../test/otf/cff.otf
 fontname TestCFF
@@ -4942,6 +6615,1615 @@ afm ../../test/otf/headtwice.otf
 afmget failed
 afm ../../test/otf/headv2.ttf
 afmget failed
+afm ../../test/otf/laygpos.otf
+fontname TestCFF
+type 1
+spec 4 nchars 74 fichars 354 nwfont 74 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 33 - exclam
+char 7 321 0 166 - quotedbl
+char 8 328 0 35 - numbersign
+char 9 335 0 36 - dollar
+char 10 342 0 37 - percent
+char 11 349 0 38 - ampersand
+char 12 356 0 297 - quoteright
+char 13 363 0 40 - parenleft
+char 14 370 0 41 - parenright
+char 15 377 0 42 - asterisk
+char 16 384 0 43 - plus
+char 17 391 0 44 - comma
+char 18 398 0 128 - hyphen
+char 19 405 0 46 - period
+char 20 412 0 47 - slash
+char 21 419 0 48 - zero
+char 22 426 0 49 - one
+char 23 433 0 50 - two
+char 24 440 0 51 - three
+char 25 447 0 52 - four
+char 26 454 0 53 - five
+char 27 461 0 54 - six
+char 28 468 0 55 - seven
+char 29 475 0 56 - eight
+char 30 482 0 57 - nine
+char 31 489 0 58 - colon
+char 32 496 0 59 - semicolon
+char 33 503 0 60 - less
+char 34 510 0 61 - equal
+char 35 517 0 62 - greater
+char 36 524 0 63 - question
+char 37 531 0 64 - at
+char 38 538 0 65 - A
+char 39 545 0 66 - B
+char 40 552 0 67 - C
+char 41 559 0 68 - D
+char 42 566 0 69 - E
+char 43 573 0 70 - F
+char 44 580 0 71 - G
+char 45 587 0 72 - H
+char 46 594 0 73 - I
+char 47 601 0 74 - J
+char 48 608 0 75 - K
+char 49 615 0 76 - L
+char 50 622 0 77 - M
+char 51 629 0 78 - N
+char 52 636 0 79 - O
+char 53 643 0 80 - P
+char 54 650 0 81 - Q
+char 55 657 0 82 - R
+char 56 664 0 83 - S
+char 57 671 0 84 - T
+char 58 678 0 85 - U
+char 59 685 0 86 - V
+char 60 692 0 87 - W
+char 61 699 0 88 - X
+char 62 706 0 89 - Y
+char 63 713 0 90 - Z
+char 64 720 0 91 - bracketleft
+char 65 727 0 165 - backslash
+char 66 734 0 93 - bracketright
+char 67 741 0 94 - asciicircum
+char 68 748 0 95 - underscore
+char 69 755 0 296 - quoteleft
+char 70 762 0 97 - a
+char 71 769 0 98 - b
+char 72 776 0 99 - c
+char 73 783 0 100 - d
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 19 24
+fitab 20 25
+fitab 21 26
+fitab 22 27
+fitab 23 28
+fitab 24 29
+fitab 25 30
+fitab 26 31
+fitab 27 32
+fitab 28 33
+fitab 29 34
+fitab 30 35
+fitab 31 36
+fitab 32 37
+fitab 33 38
+fitab 34 39
+fitab 35 40
+fitab 36 41
+fitab 37 42
+fitab 38 43
+fitab 39 44
+fitab 40 45
+fitab 41 46
+fitab 42 47
+fitab 43 48
+fitab 44 49
+fitab 45 50
+fitab 46 51
+fitab 47 52
+fitab 48 53
+fitab 49 54
+fitab 50 55
+fitab 51 56
+fitab 52 57
+fitab 53 58
+fitab 54 59
+fitab 55 60
+fitab 56 61
+fitab 57 62
+fitab 58 63
+fitab 59 64
+fitab 60 65
+fitab 61 66
+fitab 62 67
+fitab 63 68
+fitab 64 69
+fitab 65 70
+fitab 66 71
+fitab 67 72
+fitab 68 73
+fitab 96 18
+fitab 133 65
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 264 69
+fitab 265 12
+fitab 267 4
+fitab 268 5
+name .notdef 4 267 -
+name space 5 268 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+name three 24 19 -
+name four 25 20 -
+name five 26 21 -
+name six 27 22 -
+name seven 28 23 -
+name eight 29 24 -
+name nine 30 25 -
+name colon 31 26 -
+name semicolon 32 27 -
+name less 33 28 -
+name equal 34 29 -
+name greater 35 30 -
+name question 36 31 -
+name at 37 32 -
+name A 38 33 -
+name B 39 34 -
+name C 40 35 -
+name D 41 36 -
+name E 42 37 -
+name F 43 38 -
+name G 44 39 -
+name H 45 40 -
+name I 46 41 -
+name J 47 42 -
+name K 48 43 -
+name L 49 44 -
+name M 50 45 -
+name N 51 46 -
+name O 52 47 -
+name P 53 48 -
+name Q 54 49 -
+name R 55 50 -
+name S 56 51 -
+name T 57 52 -
+name U 58 53 -
+name V 59 54 -
+name W 60 55 -
+name X 61 56 -
+name Y 62 57 -
+name Z 63 58 -
+name bracketleft 64 59 -
+name backslash 65 60 133
+name bracketright 66 61 -
+name asciicircum 67 62 -
+name underscore 68 63 -
+name quoteleft 69 64 264
+name a 70 65 -
+name b 71 66 -
+name c 72 67 -
+name d 73 68 -
+afm ../../test/otf/laygpos.ttf
+fontname laygpos.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/laygsub.ttf
+fontname laygsub.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/laygsub11.ttf
+fontname laygsub11.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/layindex.ttf
+fontname layindex.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/laykern.otf
+fontname TestCFF
+type 1
+spec 4 nchars 74 fichars 354 nwfont 74 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 307
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - - .notdef
+char 5 307 0 - - space
+char 6 314 0 33 - exclam
+char 7 321 0 166 - quotedbl
+char 8 328 0 35 - numbersign
+char 9 335 0 36 - dollar
+char 10 342 0 37 - percent
+char 11 349 0 38 - ampersand
+char 12 356 0 297 - quoteright
+char 13 363 0 40 - parenleft
+char 14 370 0 41 - parenright
+char 15 377 0 42 - asterisk
+char 16 384 0 43 - plus
+char 17 391 0 44 - comma
+char 18 398 0 128 - hyphen
+char 19 405 0 46 - period
+char 20 412 0 47 - slash
+char 21 419 0 48 - zero
+char 22 426 0 49 - one
+char 23 433 0 50 - two
+char 24 440 0 51 - three
+char 25 447 0 52 - four
+char 26 454 0 53 - five
+char 27 461 0 54 - six
+char 28 468 0 55 - seven
+char 29 475 0 56 - eight
+char 30 482 0 57 - nine
+char 31 489 0 58 - colon
+char 32 496 0 59 - semicolon
+char 33 503 0 60 - less
+char 34 510 0 61 - equal
+char 35 517 0 62 - greater
+char 36 524 0 63 - question
+char 37 531 0 64 - at
+char 38 538 0 65 - A
+char 39 545 0 66 - B
+char 40 552 0 67 - C
+char 41 559 0 68 - D
+char 42 566 0 69 - E
+char 43 573 0 70 - F
+char 44 580 0 71 - G
+char 45 587 0 72 - H
+char 46 594 0 73 - I
+char 47 601 0 74 - J
+char 48 608 0 75 - K
+char 49 615 0 76 - L
+char 50 622 0 77 - M
+char 51 629 0 78 - N
+char 52 636 0 79 - O
+char 53 643 0 80 - P
+char 54 650 0 81 - Q
+char 55 657 0 82 - R
+char 56 664 0 83 - S
+char 57 671 0 84 - T
+char 58 678 0 85 - U
+char 59 685 0 86 - V
+char 60 692 0 87 - W
+char 61 699 0 88 - X
+char 62 706 0 89 - Y
+char 63 713 0 90 - Z
+char 64 720 0 91 - bracketleft
+char 65 727 0 165 - backslash
+char 66 734 0 93 - bracketright
+char 67 741 0 94 - asciicircum
+char 68 748 0 95 - underscore
+char 69 755 0 296 - quoteleft
+char 70 762 0 97 - a
+char 71 769 0 98 - b
+char 72 776 0 99 - c
+char 73 783 0 100 - d
+fitab 1 6
+fitab 2 7
+fitab 3 8
+fitab 4 9
+fitab 5 10
+fitab 6 11
+fitab 7 12
+fitab 8 13
+fitab 9 14
+fitab 10 15
+fitab 11 16
+fitab 12 17
+fitab 13 18
+fitab 14 19
+fitab 15 20
+fitab 16 21
+fitab 17 22
+fitab 18 23
+fitab 19 24
+fitab 20 25
+fitab 21 26
+fitab 22 27
+fitab 23 28
+fitab 24 29
+fitab 25 30
+fitab 26 31
+fitab 27 32
+fitab 28 33
+fitab 29 34
+fitab 30 35
+fitab 31 36
+fitab 32 37
+fitab 33 38
+fitab 34 39
+fitab 35 40
+fitab 36 41
+fitab 37 42
+fitab 38 43
+fitab 39 44
+fitab 40 45
+fitab 41 46
+fitab 42 47
+fitab 43 48
+fitab 44 49
+fitab 45 50
+fitab 46 51
+fitab 47 52
+fitab 48 53
+fitab 49 54
+fitab 50 55
+fitab 51 56
+fitab 52 57
+fitab 53 58
+fitab 54 59
+fitab 55 60
+fitab 56 61
+fitab 57 62
+fitab 58 63
+fitab 59 64
+fitab 60 65
+fitab 61 66
+fitab 62 67
+fitab 63 68
+fitab 64 69
+fitab 65 70
+fitab 66 71
+fitab 67 72
+fitab 68 73
+fitab 96 18
+fitab 133 65
+fitab 134 7
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 264 69
+fitab 265 12
+fitab 267 4
+fitab 268 5
+name .notdef 4 267 -
+name space 5 268 0
+name exclam 6 1 -
+name quotedbl 7 2 134
+name numbersign 8 3 -
+name dollar 9 4 -
+name percent 10 5 -
+name ampersand 11 6 -
+name quoteright 12 7 265
+name parenleft 13 8 -
+name parenright 14 9 -
+name asterisk 15 10 -
+name plus 16 11 -
+name comma 17 12 -
+name hyphen 18 13 96
+name period 19 14 -
+name slash 20 15 -
+name zero 21 16 -
+name one 22 17 -
+name two 23 18 -
+name three 24 19 -
+name four 25 20 -
+name five 26 21 -
+name six 27 22 -
+name seven 28 23 -
+name eight 29 24 -
+name nine 30 25 -
+name colon 31 26 -
+name semicolon 32 27 -
+name less 33 28 -
+name equal 34 29 -
+name greater 35 30 -
+name question 36 31 -
+name at 37 32 -
+name A 38 33 -
+name B 39 34 -
+name C 40 35 -
+name D 41 36 -
+name E 42 37 -
+name F 43 38 -
+name G 44 39 -
+name H 45 40 -
+name I 46 41 -
+name J 47 42 -
+name K 48 43 -
+name L 49 44 -
+name M 50 45 -
+name N 51 46 -
+name O 52 47 -
+name P 53 48 -
+name Q 54 49 -
+name R 55 50 -
+name S 56 51 -
+name T 57 52 -
+name U 58 53 -
+name V 59 54 -
+name W 60 55 -
+name X 61 56 -
+name Y 62 57 -
+name Z 63 58 -
+name bracketleft 64 59 -
+name backslash 65 60 133
+name bracketright 66 61 -
+name asciicircum 67 62 -
+name underscore 68 63 -
+name quoteleft 69 64 264
+name a 70 65 -
+name b 71 66 -
+name c 72 67 -
+name d 73 68 -
+afm ../../test/otf/laykern.ttf
+fontname laykern.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/laykerncut.ttf
+fontname laykerncut.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/laykerngpos.ttf
+fontname laykerngpos.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/laykerngpos1.ttf
+fontname laykerngpos1.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/laykernmore.ttf
+fontname laykernmore.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/laykernv1.ttf
+fontname laykernv1.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/layliga.ttf
+fontname layliga.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/layliga2.ttf
+fontname layliga2.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/layliganeg.ttf
+fontname layliganeg.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/layscript0.ttf
+fontname layscript0.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
+afm ../../test/otf/laywrap.ttf
+fontname laywrap.TTF
+type 2
+spec 4 nchars 28 fichars 308 nwfont 28 ligfont 0
+xheight 450 capheight 650 ascender 800 descender -200 fixed 0 space 333
+char 0 333 0 0 - -
+char 1 488 2 1 0 0 0 651 -
+char 2 488 2 1 0 0 0 651 -
+char 3 732 0 1 0 0 0 0 -
+char 4 300 0 - 0 0 0 0 .notdef
+char 5 307 0 102 0 0 0 0 f
+char 6 314 0 105 0 0 0 0 i
+char 7 321 0 108 0 0 0 0 l
+char 8 328 0 132 0 0 0 0 ff
+char 9 335 0 130 0 0 0 0 fi
+char 10 342 0 131 0 0 0 0 fl
+char 11 349 0 133 0 0 0 0 ffi
+char 12 356 0 134 0 0 0 0 f_f_l
+char 13 363 0 65 0 0 0 0 A
+char 14 370 0 86 0 0 0 0 V
+char 15 377 0 84 0 0 0 0 T
+char 16 384 0 111 0 0 0 0 o
+char 17 391 0 97 0 0 0 0 a
+char 18 398 0 - 0 0 0 0 a.sc
+char 19 405 0 - 0 0 0 0 A.sc
+char 20 412 0 - 0 0 0 0 -
+char 21 419 0 46 0 0 0 0 period
+char 22 426 0 131 0 0 0 0 f_l
+char 23 433 0 - 0 0 0 0 o.sc
+char 24 440 0 132 0 0 0 0 f_f
+char 25 447 0 133 0 0 0 0 f_f_i
+char 26 454 0 134 0 0 0 0 ffl
+char 27 461 0 130 0 0 0 0 f_i
+fitab 14 21
+fitab 33 13
+fitab 52 15
+fitab 54 14
+fitab 65 17
+fitab 70 5
+fitab 73 6
+fitab 76 7
+fitab 79 16
+fitab 98 27
+fitab 99 22
+fitab 100 24
+fitab 101 25
+fitab 102 26
+fitab 135 1
+fitab 136 2
+fitab 137 3
+fitab 267 4
+fitab 268 18
+fitab 269 19
+fitab 270 23
+name .notdef 4 267 -
+name f 5 70 -
+name i 6 73 -
+name l 7 76 -
+name ff 8 - 100
+name fi 9 - 98
+name fl 10 - 99
+name ffi 11 - 101
+name f_f_l 12 - 102
+name A 13 33 -
+name V 14 54 -
+name T 15 52 -
+name o 16 79 -
+name a 17 65 -
+name a.sc 18 268 -
+name A.sc 19 269 -
+name period 21 14 -
+name f_l 22 - 99
+name o.sc 23 270 -
+name f_f 24 - 100
+name f_f_i 25 - 101
+name ffl 26 - 102
+name f_i 27 - 98
 afm ../../test/otf/nocff.otf
 afmget failed
 afm ../../test/otf/nohead.otf

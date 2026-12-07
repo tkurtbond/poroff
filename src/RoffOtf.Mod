@@ -12,7 +12,15 @@ MODULE RoffOtf;
    otfalloc, get_bb, onechar, the Expert charsets, get_CFF_Charset,
    get_ttf_post_1_0, get_ttf_post_2_0, get_ttf_post_2_5, unichar,
    got_mapping, get_ms_unicode_cmap4, get_ms_unicode_cmap12,
-   get_ms_unicode_cmap, get_cmap, get_ttf_post_3_0 and otfget), at
+   get_ms_unicode_cmap, get_cmap, get_ttf_post_3_0, open_cov, get_cov,
+   open_class, get_class, get_left_class, get_value_size, get_x_adj,
+   kerninit, kernpair, get_PairValueRecord, get_PairSet,
+   get_PairPosFormat1, get_PairPosFormat2, get_GPOS_kern1,
+   get_GPOS_kern2, get_Ligature, get_LigatureSet,
+   get_LigatureSubstFormat1, add_substitution_pair,
+   get_SingleSubstitutionFormat1, get_SingleSubstitutionFormat2,
+   get_substitutions, get_lookup, get_LangSys, get_feature,
+   get_kern_subtable, get_kern and otfget), at
    2e9b0c6, under its
    licence, the CDDL (LICENSE.d/OPENSOLARIS.LICENSE). Its header:
 
@@ -85,12 +93,29 @@ MODULE RoffOtf;
      7FFFFFFF; cmap data outside the file is an error; and post 3.0
      with no glyphs keeps .notdef's name (Post30), which the C writes
      into an array of none.
+   - D2 (chunk 6): a single substitution of format 1 adds glyph and
+     delta modulo 65536 (Substitutions), where the C adds them as ints.
+   - Decision 11, in GSUB, GPOS and kern: a LangSys's required feature
+     is read, then its FeatureCount others (LangSys), where the C reads
+     ReqFeatureIndex more indexes than it has; a Ligature reads its
+     CompCount-1 components, none for 0, where the C's unsigned count
+     reads 15, and one whose third component has no name is no
+     ligature, where the C reads through NULL (Ligature); a
+     substitution of or by a glyph past the font's is left out
+     (SubstPair), where the C reads past gid2tr; a feature or lookup
+     index past its list is skipped (Feature, Lookups), where the C
+     reads past the list; other GSUB or GPOS data outside the file is
+     an error, and PairPos format 2's offsets are
+     worked out in 64 bits (PairPos2).
+   - #3b (chunk 6): GSUB and GPOS of any minor version of 1 are read
+     (Features), where the C reads only 1.0.
+   - #1a (chunk 6), a feature tag with a space: Afm.AddFeature cuts it at the space
+     and finds the feature by the cut name, so its subtables make one
+     feature; the C compares the cut name with the whole tag, and so
+     makes a new feature for each subtable. *)
 
-   Not yet ported (Phase 5.3's chunk 6): the GSUB, GPOS and kern
-   tables. Until they are, a font that has one fails, with a message
-   that says so (NotYet). *)
-
-IMPORT Strings, OpenType, Afm := RoffAfm, S := RoffStrings;
+IMPORT Strings, OpenType, Afm := RoffAfm, Dev := RoffDev,
+  S := RoffStrings;
 
 CONST
   (* The tables the C looks for: tables[] *)
@@ -106,6 +131,16 @@ TYPE
   Longs = POINTER TO ARRAY OF LONGINT;
   Bools = POINTER TO ARRAY OF BOOLEAN;
   StringList = POINTER TO ARRAY OF S.String;
+  NameList = POINTER TO ARRAY OF Afm.Name;
+
+  (* A Coverage table being read: struct cov. count is its GlyphCount
+     (format 1) or RangeCount (format 2); cnt the glyphs or ranges
+     read; gid the next glyph of the range, -1 before it. *)
+  Coverage = RECORD offset, format, count, cnt, gid: LONGINT END;
+
+  (* A ClassDef table being read: struct class, as Coverage, start
+     being format 1's StartGlyph *)
+  ClassDef = RECORD offset, format, start, count, cnt, gid: LONGINT END;
 
   (* A CFF INDEX: its count, and its count + 1 offsets, made places in
      the file as the C makes them, in 32 bits, or NIL if the count is 0
@@ -156,8 +191,21 @@ TYPE
     (* the long horizontal metrics, 0 until HMetrics has read them; and
        whether the CFF font is CID-keyed, its charset holding CIDs *)
     nhm: LONGINT;
-    cid: BOOLEAN
+    cid: BOOLEAN;
+    (* GSUB, GPOS and kern: the table being read, named by PastEnd;
+       each glyph's entry in the font's names, NIL for none
+       (nametable); whether GPOS has a pair kerning lookup (got_kern);
+       and the offsets of the table's lists (ScriptList, FeatureList,
+       LookupList) *)
+    cur: INTEGER;
+    names: NameList;
+    gotKern: BOOLEAN;
+    scriptList, featureList, lookupList: LONGINT
   END;
+
+  (* What a lookup's subtables are given to: the lookup's type, the
+     subtable's offset, and the feature's tag *)
+  SubTable = PROCEDURE (r: Reader; t, o: LONGINT; name-: ARRAY OF CHAR);
 
 VAR
   tags: ARRAY NTables OF ARRAY 5 OF CHAR;  (* by table *)
@@ -1142,18 +1190,550 @@ BEGIN
   RETURN Fail(r, t^)
 END GetTtf;
 
-(* For now, a font holding a table the C reads after the glyphs, but
-   for cmap, fails: GSUB, GPOS and kern are chunk 6 *)
-PROCEDURE NotYet(r: Reader): BOOLEAN;
+(* GSUB, GPOS and kern, read troff's way only. Offsets are followed as
+   the C follows them, with no check against their table's length, and
+   a read outside the file stops the reading; the table's reader then
+   reports it, "table TAG extends past end of file" (decision 11), TAG
+   being r.cur's. Every loop stops at such a read. *)
+
+(* Glyph gid's name, or NIL: GID2SID *)
+PROCEDURE GidSid(r: Reader; gid: LONGINT): S.String;
 BEGIN
-  IF ~Afm.ForTroff(r.a) THEN RETURN TRUE
-  ELSIF r.pos[Gsub] >= 0 THEN RETURN Fail(r, "GSUB is not read yet")
-  ELSIF r.pos[Gpos] >= 0 THEN RETURN Fail(r, "GPOS is not read yet")
-  ELSIF (r.pos[Kern] >= 0) & (r.a.type = Afm.Ttf) THEN
-    RETURN Fail(r, "kern is not read yet")
+  IF (gid < 0) OR (gid >= r.nc) THEN RETURN NIL END;
+  RETURN SidName(r, r.gid2sid[gid])
+END GidSid;
+
+(* Whether glyph gid's name is one character long *)
+PROCEDURE OneLetter(s: S.String): BOOLEAN;
+BEGIN
+  RETURN (s # NIL) & (s[0] # 0X) & (s[1] = 0X)
+END OneLetter;
+
+(* Whether glyph gid is named n or m *)
+PROCEDURE Named(r: Reader; gid: LONGINT; n, m: ARRAY OF CHAR): BOOLEAN;
+  VAR s: S.String;
+BEGIN
+  s := GidSid(r, gid);
+  RETURN (s # NIL) & ((s^ = n) OR (s^ = m))
+END Named;
+
+(* The four bytes at o, as a string, cut at a 0X as the C's are *)
+PROCEDURE ReadTag(r: Reader; o: LONGINT; VAR t: ARRAY OF CHAR);
+  VAR i: INTEGER;
+BEGIN
+  FOR i := 0 TO 3 DO t[i] := CHR(OpenType.U8(r, o + i)) END;
+  t[4] := 0X
+END ReadTag;
+
+(* Opens the Coverage table at o: FALSE for a format other than 1 and
+   2: open_cov *)
+PROCEDURE OpenCov(r: Reader; o: LONGINT; VAR c: Coverage): BOOLEAN;
+BEGIN
+  c.offset := o; c.cnt := 0; c.gid := -1;
+  c.format := OpenType.U16(r, o);
+  IF (c.format # 1) & (c.format # 2) THEN RETURN FALSE END;
+  c.count := OpenType.U16(r, o + 2);
+  RETURN TRUE
+END OpenCov;
+
+(* c's next glyph, or -1 after its last: get_cov. As in the C, a range
+   that ends before it starts gives its start. *)
+PROCEDURE NextCov(r: Reader; VAR c: Coverage): LONGINT;
+  VAR start, end, g: LONGINT;
+BEGIN
+  g := -1;
+  IF c.format = 1 THEN
+    IF c.cnt < c.count THEN
+      g := OpenType.U16(r, c.offset + 4 + 2 * c.cnt); INC(c.cnt)
+    END
+  ELSE
+    WHILE (g < 0) & ~r.bad & (c.cnt < c.count) DO
+      start := OpenType.U16(r, c.offset + 4 + 6 * c.cnt);
+      end := OpenType.U16(r, c.offset + 4 + 6 * c.cnt + 2);
+      IF c.gid > end THEN
+        c.gid := -1; INC(c.cnt)
+      ELSE
+        IF c.gid < start THEN c.gid := start END;
+        g := c.gid; INC(c.gid)
+      END
+    END
+  END;
+  IF r.bad THEN g := -1 END;
+  RETURN g
+END NextCov;
+
+(* Opens the ClassDef table at o: FALSE for a format other than 1 and
+   2: open_class *)
+PROCEDURE OpenClass(r: Reader; o: LONGINT; VAR c: ClassDef): BOOLEAN;
+BEGIN
+  c.offset := o; c.cnt := 0; c.gid := -1;
+  c.format := OpenType.U16(r, o);
+  IF c.format = 1 THEN
+    c.start := OpenType.U16(r, o + 2); c.count := OpenType.U16(r, o + 4)
+  ELSIF c.format = 2 THEN
+    c.count := OpenType.U16(r, o + 2)
+  ELSE
+    RETURN FALSE
   END;
   RETURN TRUE
-END NotYet;
+END OpenClass;
+
+(* c's next glyph in g and its class in v, g -1 after its last:
+   get_class *)
+PROCEDURE NextClass(r: Reader; VAR c: ClassDef; VAR g, v: LONGINT);
+  VAR start, end: LONGINT;
+BEGIN
+  g := -1; v := -1;
+  IF c.format = 1 THEN
+    IF c.cnt < c.count THEN
+      g := c.start + c.cnt;
+      v := OpenType.U16(r, c.offset + 6 + 2 * c.cnt); INC(c.cnt)
+    END
+  ELSE
+    WHILE (g < 0) & ~r.bad & (c.cnt < c.count) DO
+      start := OpenType.U16(r, c.offset + 4 + 6 * c.cnt);
+      end := OpenType.U16(r, c.offset + 4 + 6 * c.cnt + 2);
+      IF c.gid > end THEN
+        c.gid := -1; INC(c.cnt)
+      ELSE
+        IF c.gid < start THEN c.gid := start END;
+        g := c.gid; INC(c.gid);
+        v := OpenType.U16(r, c.offset + 4 + 6 * c.cnt + 4)
+      END
+    END
+  END;
+  IF r.bad THEN g := -1 END
+END NextClass;
+
+(* Glyph gid's class in c, 0 if c gives it none: get_left_class. As in
+   the C, format 2's ranges are taken to be in order. *)
+PROCEDURE LeftClass(r: Reader; VAR c: ClassDef; gid: LONGINT): LONGINT;
+  VAR g, i, o, start, end: LONGINT;
+BEGIN
+  IF c.format = 1 THEN
+    g := gid - c.start;
+    IF (g >= 0) & (g < c.count) THEN
+      RETURN OpenType.U16(r, c.offset + 6 + 2 * g)
+    END
+  ELSE
+    i := 0;
+    WHILE ~r.bad & (i < c.count) DO
+      o := c.offset + 4 + 6 * i;
+      start := OpenType.U16(r, o); end := OpenType.U16(r, o + 2);
+      IF gid < start THEN RETURN 0
+      ELSIF gid <= end THEN RETURN OpenType.U16(r, o + 4)
+      END;
+      INC(i)
+    END
+  END;
+  RETURN 0
+END LeftClass;
+
+(* The bytes of a pair's two value records, by their formats:
+   get_value_size *)
+PROCEDURE ValueSize(f1, f2: LONGINT): LONGINT;
+  VAR i, sz: LONGINT;
+BEGIN
+  sz := 0;
+  FOR i := 0 TO 15 DO
+    IF ODD(f1) THEN INC(sz, 2) END;
+    IF ODD(f2) THEN INC(sz, 2) END;
+    f1 := f1 DIV 2; f2 := f2 DIV 2
+  END;
+  RETURN sz
+END ValueSize;
+
+(* The value record at o's XPlacement and XAdvance, added, by its
+   format f: get_x_adj *)
+PROCEDURE XAdj(r: Reader; f, o: LONGINT): LONGINT;
+  VAR x: LONGINT;
+BEGIN
+  x := 0;
+  IF ODD(f) THEN x := OpenType.S16(r, o); INC(o, 2) END;
+  IF ODD(f DIV 2) THEN INC(o, 2) END;
+  IF ODD(f DIV 4) THEN INC(x, OpenType.S16(r, o)) END;
+  RETURN x
+END XAdj;
+
+(* Kerns glyph first then glyph second by x, in the font's units, as
+   each pair of their troff characters: kernpair *)
+PROCEDURE KernPair(r: Reader; first, second, x: LONGINT);
+  VAR n1, n2: Afm.Name; k, i, j: INTEGER;
+BEGIN
+  IF x = 0 THEN RETURN END;
+  k := Afm.Conv(r.a, SHORT(x));
+  IF (k = 0) OR (first < 0) OR (first >= r.nc) OR (second < 0)
+    OR (second >= r.nc)
+  THEN
+    RETURN
+  END;
+  n1 := r.names[first]; n2 := r.names[second];
+  IF (n1 = NIL) OR (n2 = NIL) THEN RETURN END;
+  FOR i := 0 TO 1 DO
+    FOR j := 0 TO 1 DO
+      IF (n1.fival[i] # Afm.NoCode) & (n2.fival[j] # Afm.NoCode) THEN
+        Afm.AddKernPair(r.a, n1.fival[i], n2.fival[j], k)
+      END
+    END
+  END
+END KernPair;
+
+(* The PairSet at o, of glyph first: get_PairSet, get_PairValueRecord *)
+PROCEDURE PairSet(r: Reader; first, f1, sz, o: LONGINT);
+  VAR n, i, p: LONGINT;
+BEGIN
+  n := OpenType.U16(r, o); i := 0;
+  WHILE ~r.bad & (i < n) DO
+    p := o + 2 + (2 + sz) * i;
+    KernPair(r, first, OpenType.U16(r, p), XAdj(r, f1, p + 2));
+    INC(i)
+  END
+END PairSet;
+
+(* The pairs of glyphs of the PairPos subtable at o, format 1:
+   get_PairPosFormat1 *)
+PROCEDURE PairPos1(r: Reader; o: LONGINT);
+  VAR c: Coverage; f1, f2, n, i, first: LONGINT;
+BEGIN
+  IF ~OpenCov(r, o + OpenType.U16(r, o + 2), c) THEN RETURN END;
+  f1 := OpenType.U16(r, o + 4); f2 := OpenType.U16(r, o + 6);
+  n := OpenType.U16(r, o + 8); i := 0;
+  WHILE ~r.bad & (i < n) DO
+    first := NextCov(r, c);
+    IF first < 0 THEN RETURN END;
+    PairSet(r, first, f1, ValueSize(f1, f2),
+      o + OpenType.U16(r, o + 10 + 2 * i));
+    INC(i)
+  END
+END PairPos1;
+
+(* The pairs of classes of the PairPos subtable at o, format 2: each
+   glyph of its coverage, by its class in ClassDef1, then each glyph
+   of ClassDef2 that has a class below Class2Count: get_PairPosFormat2.
+   Its offsets are worked out in 64 bits, where the C's int can
+   overflow and read outside the file. *)
+PROCEDURE PairPos2(r: Reader; o: LONGINT);
+  VAR c: Coverage; c1, c2: ClassDef; f1, f2, n1, n2, sz, n, g, v, i: LONGINT;
+    g2, v2, t: Longs;
+BEGIN
+  IF ~OpenCov(r, o + OpenType.U16(r, o + 2), c) THEN RETURN END;
+  f1 := OpenType.U16(r, o + 4); f2 := OpenType.U16(r, o + 6);
+  n1 := OpenType.U16(r, o + 12); n2 := OpenType.U16(r, o + 14);
+  sz := ValueSize(f1, f2);
+  IF OpenClass(r, o + OpenType.U16(r, o + 8), c1)
+    & OpenClass(r, o + OpenType.U16(r, o + 10), c2)
+  THEN
+    NEW(g2, 128); NEW(v2, 128); n := 0;
+    LOOP
+      NextClass(r, c2, g, v);
+      IF g < 0 THEN EXIT END;
+      IF v < n2 THEN
+        IF n = LEN(g2^) THEN
+          NEW(t, 2 * n); FOR i := 0 TO n - 1 DO t[i] := g2[i] END; g2 := t;
+          NEW(t, 2 * n); FOR i := 0 TO n - 1 DO t[i] := v2[i] END; v2 := t
+        END;
+        g2[n] := g; v2[n] := v; INC(n)
+      END
+    END;
+    LOOP
+      g := NextCov(r, c);
+      IF g < 0 THEN EXIT END;
+      v := LeftClass(r, c1, g);
+      IF v < n1 THEN
+        i := 0;
+        WHILE ~r.bad & (i < n) DO
+          KernPair(r, g, g2[i], XAdj(r, f1, o + 16 + v * n2 * sz + v2[i] * sz));
+          INC(i)
+        END
+      END
+    END
+  END
+END PairPos2;
+
+(* A subtable of a kern lookup (type 2) of GPOS, if of format 1:
+   get_GPOS_kern1 *)
+PROCEDURE GposKern1(r: Reader; t, o: LONGINT; name-: ARRAY OF CHAR);
+BEGIN
+  r.gotKern := TRUE;
+  IF OpenType.U16(r, o) = 1 THEN PairPos1(r, o) END
+END GposKern1;
+
+(* The same, if of format 2: get_GPOS_kern2 *)
+PROCEDURE GposKern2(r: Reader; t, o: LONGINT; name-: ARRAY OF CHAR);
+BEGIN
+  r.gotKern := TRUE;
+  IF OpenType.U16(r, o) = 2 THEN PairPos2(r, o) END
+END GposKern2;
+
+(* The Ligature table at o, of glyph first: the font's ff, fi, fl, ffi
+   and ffl ligatures, by the glyphs' names: get_Ligature. Up to 15
+   components are read, as the C reads them, and none for a
+   CompCount of 0, where the C's unsigned count reads 15; and a third
+   component with no name is no ligature, where the C reads through
+   NULL (decision 11). *)
+PROCEDURE Ligature(r: Reader; first, o: LONGINT);
+  VAR lig, n, k, i: LONGINT; comp: ARRAY 16 OF LONGINT; s: S.String;
+    l: SET;
+BEGIN
+  lig := OpenType.U16(r, o); n := OpenType.U16(r, o + 2);
+  k := n - 1;
+  IF k > 15 THEN k := 15 END;
+  FOR i := 0 TO k - 1 DO comp[i] := OpenType.U16(r, o + 4 + 2 * i) END;
+  IF r.bad OR (n < 2) OR ~Named(r, first, "f", "f") THEN RETURN END;
+  s := GidSid(r, comp[0]); l := r.a.ligatures;
+  IF OneLetter(s) THEN
+    IF s[0] = "f" THEN
+      IF n = 2 THEN
+        IF Named(r, lig, "ff", "f_f") THEN INCL(l, Dev.LFF) END
+      ELSIF n = 3 THEN
+        s := GidSid(r, comp[1]);
+        IF ~OneLetter(s) THEN
+        ELSIF s[0] = "i" THEN
+          IF Named(r, lig, "ffi", "f_f_i") THEN INCL(l, Dev.LFFI) END
+        ELSIF s[0] = "l" THEN
+          IF Named(r, lig, "ffl", "f_f_l") THEN INCL(l, Dev.LFFL) END
+        END
+      END
+    ELSIF (s[0] = "i") & (n = 2) THEN
+      IF Named(r, lig, "fi", "f_i") THEN INCL(l, Dev.LFI) END
+    ELSIF (s[0] = "l") & (n = 2) THEN
+      IF Named(r, lig, "fl", "f_l") THEN INCL(l, Dev.LFL) END
+    END
+  END;
+  r.a.ligatures := l
+END Ligature;
+
+(* The LigatureSet at o, of glyph first: get_LigatureSet *)
+PROCEDURE LigatureSet(r: Reader; first, o: LONGINT);
+  VAR n, i: LONGINT;
+BEGIN
+  n := OpenType.U16(r, o); i := 0;
+  WHILE ~r.bad & (i < n) DO
+    Ligature(r, first, o + OpenType.U16(r, o + 2 + 2 * i)); INC(i)
+  END
+END LigatureSet;
+
+(* A subtable of a liga lookup (type 4) of GSUB, if of format 1:
+   get_LigatureSubstFormat1 *)
+PROCEDURE Liga(r: Reader; t, o: LONGINT; name-: ARRAY OF CHAR);
+  VAR c: Coverage; n, i, first: LONGINT;
+BEGIN
+  IF (OpenType.U16(r, o) # 1)
+    OR ~OpenCov(r, o + OpenType.U16(r, o + 2), c)
+  THEN
+    RETURN
+  END;
+  n := OpenType.U16(r, o + 4); i := 0;
+  WHILE ~r.bad & (i < n) DO
+    first := NextCov(r, c);
+    IF first < 0 THEN RETURN END;
+    LigatureSet(r, first, o + OpenType.U16(r, o + 6 + 2 * i));
+    INC(i)
+  END
+END Liga;
+
+(* Adds to f the substitution of glyph g1 by glyph g2, as each pair of
+   their troff characters, unless either is glyph 0: add_substitution_pair.
+   A glyph past the font's has none, where the C reads past gid2tr
+   (decision 11). *)
+PROCEDURE SubstPair(r: Reader; f: Afm.Feature; g1, g2: LONGINT);
+  VAR p, q: Afm.CharPair;
+BEGIN
+  IF (g1 = 0) OR (g2 = 0) OR (g1 >= r.nc) OR (g2 >= r.nc) THEN RETURN END;
+  p := r.a.gid2tr[g1]; q := r.a.gid2tr[g2];
+  IF p.ch1 # 0 THEN
+    IF q.ch1 # 0 THEN Afm.AddPair(f, p.ch1, q.ch1) END;
+    IF q.ch2 # 0 THEN Afm.AddPair(f, p.ch1, q.ch2) END
+  END;
+  IF p.ch2 # 0 THEN
+    IF q.ch1 # 0 THEN Afm.AddPair(f, p.ch2, q.ch1) END;
+    IF q.ch2 # 0 THEN Afm.AddPair(f, p.ch2, q.ch2) END
+  END
+END SubstPair;
+
+(* A single substitution subtable (lookup type 1) of GSUB, of feature
+   name, of format 1 or 2: get_substitutions,
+   get_SingleSubstitutionFormat1, get_SingleSubstitutionFormat2. In
+   format 1, glyph and delta are added modulo 65536, as the
+   specification says (D2), where the C adds them as ints. *)
+PROCEDURE Substitutions(r: Reader; t, o: LONGINT; name-: ARRAY OF CHAR);
+  VAR c: Coverage; f: Afm.Feature; format, delta, n, i, g, d: LONGINT;
+BEGIN
+  format := OpenType.U16(r, o);
+  IF (t # 1) OR (format # 1) & (format # 2)
+    OR ~OpenCov(r, o + OpenType.U16(r, o + 2), c)
+  THEN
+    RETURN
+  END;
+  n := OpenType.U16(r, o + 4);  (* DeltaGlyphID, or GlyphCount *)
+  f := Afm.AddFeature(r.a, name);
+  IF format = 1 THEN
+    delta := n;
+    LOOP
+      g := NextCov(r, c);
+      IF g < 0 THEN EXIT END;
+      d := (g + delta) MOD 10000H;
+      IF d < r.nc THEN SubstPair(r, f, g, d) END
+    END
+  ELSE
+    i := 0;
+    WHILE ~r.bad & (i < n) DO
+      g := NextCov(r, c);
+      IF g < 0 THEN RETURN END;
+      SubstPair(r, f, g, OpenType.U16(r, o + 6 + 2 * i));
+      INC(i)
+    END
+  END
+END Substitutions;
+
+(* The lookups of the Feature table at o, of tag name: each subtable
+   of each of type type (any, if type < 0), given to sub: get_lookup.
+   An index past the LookupList's count is skipped, where the C reads
+   past the list, and then perhaps past the file (decision 11). *)
+PROCEDURE Lookups(r: Reader; o, type: LONGINT; name-: ARRAY OF CHAR;
+  sub: SubTable);
+  VAR n, i, m, j, x, y, t: LONGINT;
+BEGIN
+  n := OpenType.U16(r, o + 2); i := 0;
+  WHILE ~r.bad & (i < n) DO
+    x := OpenType.U16(r, o + 4 + 2 * i);
+    IF x < OpenType.U16(r, r.lookupList) THEN
+      y := r.lookupList + OpenType.U16(r, r.lookupList + 2 + 2 * x);
+      t := OpenType.U16(r, y);
+      IF (t = type) OR (type < 0) THEN
+        m := OpenType.U16(r, y + 4); j := 0;
+        WHILE ~r.bad & (j < m) DO
+          sub(r, t, y + OpenType.U16(r, y + 6 + 2 * j), name); INC(j)
+        END
+      END
+    END;
+    INC(i)
+  END
+END Lookups;
+
+(* Feature x of the FeatureList, if its tag is name, or for any tag if
+   name is "": the inside of get_LangSys's loop. An x past the
+   FeatureList's count is skipped, where the C reads past the list, and
+   then perhaps past the file (decision 11). *)
+PROCEDURE Feature(r: Reader; x: LONGINT; name-: ARRAY OF CHAR;
+  type: LONGINT; sub: SubTable);
+  VAR o: LONGINT; nb: ARRAY 5 OF CHAR;
+BEGIN
+  IF x >= OpenType.U16(r, r.featureList) THEN RETURN END;
+  o := r.featureList + 2 + 6 * x;
+  ReadTag(r, o, nb);
+  IF (name = "") OR (nb = name) THEN
+    Lookups(r, r.featureList + OpenType.U16(r, o + 4), type, nb, sub)
+  END
+END Feature;
+
+(* The features of the LangSys table at o: get_LangSys. Its required
+   feature, if it has one, is read, and then its FeatureCount others,
+   as the specification means, where the C reads ReqFeatureIndex more
+   than FeatureCount indexes, and so past them (decision 11). *)
+PROCEDURE LangSys(r: Reader; o: LONGINT; name-: ARRAY OF CHAR;
+  type: LONGINT; sub: SubTable);
+  VAR req, n, i: LONGINT;
+BEGIN
+  req := OpenType.U16(r, o + 2); n := OpenType.U16(r, o + 4);
+  IF req # 0FFFFH THEN Feature(r, req, name, type, sub) END;
+  i := 0;
+  WHILE ~r.bad & (i < n) DO
+    Feature(r, OpenType.U16(r, o + 6 + 2 * i), name, type, sub); INC(i)
+  END
+END LangSys;
+
+(* Reads the features of table t (GSUB or GPOS) of the scripts DFLT and
+   latn, their default language's, if its major version is 1:
+   get_feature. The C reads only 1.0; 1.1 adds only a field after
+   those read here, and a minor version keeps what came before (#3b).
+   As in the C, a DefaultLangSys offset of 0 is followed, to the Script
+   table itself (#2a). *)
+PROCEDURE Features(r: Reader; t: INTEGER; name: ARRAY OF CHAR;
+  type: LONGINT; sub: SubTable): BOOLEAN;
+  VAR o, n, i, s: LONGINT; tag: ARRAY 5 OF CHAR;
+BEGIN
+  IF r.pos[t] < 0 THEN RETURN TRUE END;
+  r.cur := t; o := r.toff[t];
+  IF OpenType.U16(r, o) = 1 THEN
+    r.scriptList := o + OpenType.U16(r, o + 4);
+    r.featureList := o + OpenType.U16(r, o + 6);
+    r.lookupList := o + OpenType.U16(r, o + 8);
+    n := OpenType.U16(r, r.scriptList); i := 0;
+    WHILE ~r.bad & (i < n) DO
+      ReadTag(r, r.scriptList + 2 + 6 * i, tag);
+      IF (tag = "DFLT") OR (tag = "latn") THEN
+        s := r.scriptList + OpenType.U16(r, r.scriptList + 2 + 6 * i + 4);
+        LangSys(r, s + OpenType.U16(r, s), name, type, sub)
+      END;
+      INC(i)
+    END
+  END;
+  IF r.bad THEN RETURN PastEnd(r, t) END;
+  RETURN TRUE
+END Features;
+
+(* The kerning pairs of the kern subtable at o, if of version 0 and
+   horizontal kerning values of format 0: get_kern_subtable *)
+PROCEDURE KernSubtable(r: Reader; o: LONGINT);
+  VAR length, cov, n, i, p: LONGINT;
+BEGIN
+  IF OpenType.U16(r, o) # 0 THEN RETURN END;
+  length := OpenType.U16(r, o + 2); cov := OpenType.U16(r, o + 4);
+  IF ~ODD(cov) OR ODD(cov DIV 2) OR ODD(cov DIV 4) OR (cov DIV 256 # 0)
+  THEN
+    RETURN
+  END;
+  n := OpenType.U16(r, o + 6); i := 0;
+  WHILE ~r.bad & (i < n) & (14 + 6 * (i + 1) <= length) DO
+    p := o + 14 + 6 * i;
+    KernPair(r, OpenType.U16(r, p), OpenType.U16(r, p + 2),
+      OpenType.S16(r, p + 4));
+    INC(i)
+  END
+END KernSubtable;
+
+(* The kern table's subtables, those of version 0, each within the
+   table: get_kern *)
+PROCEDURE GetKern(r: Reader): BOOLEAN;
+  VAR o, e, n, i, length: LONGINT;
+BEGIN
+  IF r.pos[Kern] < 0 THEN RETURN TRUE END;
+  r.cur := Kern; o := r.toff[Kern]; e := o + r.tlen[Kern];
+  IF OpenType.U16(r, o) = 0 THEN
+    n := OpenType.U16(r, o + 2); INC(o, 4); i := 0;
+    WHILE ~r.bad & (i < n) & (o + 6 <= e) DO
+      length := OpenType.U16(r, o + 2);
+      IF o + length > e THEN i := n
+      ELSE KernSubtable(r, o); INC(o, length); INC(i)
+      END
+    END
+  END;
+  IF r.bad THEN RETURN PastEnd(r, Kern) END;
+  RETURN TRUE
+END GetKern;
+
+(* The ligatures, kerning and substitutions troff reads, from GSUB,
+   GPOS and kern, in the C's order: otfget, from kerninit to
+   kernfinish. kern is read only from a TrueType font with no GPOS
+   kern lookup. *)
+PROCEDURE Layout(r: Reader): BOOLEAN;
+  VAR i: LONGINT; s: S.String; ok: BOOLEAN;
+BEGIN
+  NEW(r.names, r.nc + 1);
+  FOR i := 0 TO r.nc - 1 DO
+    s := GidSid(r, i);
+    IF s # NIL THEN r.names[i] := Afm.Find(r.a, s^) ELSE r.names[i] := NIL END
+  END;
+  r.gotKern := FALSE;
+  ok := Features(r, Gsub, "liga", 4, Liga)
+    & Features(r, Gpos, "kern", 2, GposKern1)
+    & Features(r, Gpos, "kern", 2, GposKern2)
+    & Features(r, Gsub, "", -1, Substitutions);
+  IF ok & (r.ttf # 0) & ~r.gotKern THEN ok := GetKern(r) END;
+  r.names := NIL;
+  RETURN ok
+END Layout;
 
 (* Reads the OpenType or TrueType font in buf[0 .. size-1] into a: FALSE,
    reported, if it can't be read: otfget. RoffAfm.Get has set a's base,
@@ -1176,7 +1756,7 @@ BEGIN
       ok := GetMaxp(r) & GetName(r) & GetTtf(r)
     END
   END;
-  IF ok THEN ok := NotYet(r) END;
+  IF ok & Afm.ForTroff(a) THEN ok := Layout(r) END;
   (* troff's way, the Unicode characters of the font's troff
      characters, from cmap: get_cmap(0) *)
   IF ok & Afm.ForTroff(a) THEN ok := GetCmap(r, FALSE, got) END;

@@ -233,7 +233,13 @@ BEGIN
   Test("cffreallong.otf"); Test("cffrealminus.otf");
   Test("cffstrdec.otf"); Test("cffsubset.otf"); Test("cfftwo.otf");
   Test("cffv2.otf"); Test("dircut.ttf"); Test("e2.ttf");
-  Test("headtwice.otf"); Test("headv2.ttf"); Test("nocff.otf");
+  Test("headtwice.otf"); Test("headv2.ttf"); Test("laygpos.otf");
+  Test("laygpos.ttf"); Test("laygsub.ttf"); Test("laygsub11.ttf");
+  Test("layindex.ttf"); Test("laykern.otf"); Test("laykern.ttf"); Test("laykerncut.ttf");
+  Test("laykerngpos.ttf"); Test("laykerngpos1.ttf");
+  Test("laykernmore.ttf"); Test("laykernv1.ttf"); Test("layliga.ttf");
+  Test("layliga2.ttf"); Test("layliganeg.ttf"); Test("layscript0.ttf");
+  Test("laywrap.ttf"); Test("nocff.otf");
   Test("nohead.otf"); Test("nomaxp.ttf"); Test("nopost.ttf");
   Test("post4.ttf"); Test("postneg.ttf"); Test("short.ttf");
   Test("toolarge.ttf"); Test("truenohead.ttf"); Test("ttf10.ttf");

@@ -279,6 +279,302 @@ def write(path, data):
     with open(path, "wb") as f:
         f.write(data)
 
+# GSUB, GPOS and kern (chunk 6)
+
+def tbl(*items):
+    """A table: each int a uint16 (masked, so a negative one is an
+    int16), each ("raw", b) bytes in place, each bytes object an offset
+    to it, placed after the table's fixed part, from the table's start"""
+    def size(it):
+        return len(it[1]) if isinstance(it, tuple) else 2
+    head_len = sum(size(it) for it in items)
+    head = b""
+    body = b""
+    for it in items:
+        if isinstance(it, tuple):
+            head += it[1]
+        elif isinstance(it, bytes):
+            head += struct.pack(">H", head_len + len(body))
+            body += it
+        else:
+            head += struct.pack(">H", it & 0xFFFF)
+    return head + body
+
+
+def u16s(vs):
+    return b"".join(struct.pack(">H", v & 0xFFFF) for v in vs)
+
+
+def cov1(glyphs):
+    return u16s([1, len(glyphs)] + list(glyphs))
+
+
+def cov2(ranges):
+    """ranges of (start, end)"""
+    return u16s([2, len(ranges)]
+                + [v for k, (s, e) in enumerate(ranges) for v in (s, e, k)])
+
+
+def class1(start, classes):
+    return u16s([1, start, len(classes)] + list(classes))
+
+
+def class2(ranges):
+    """ranges of (start, end, class)"""
+    return u16s([2, len(ranges)] + [v for t in ranges for v in t])
+
+
+def layout(scripts, features, lookups, version=0x10000):
+    """GSUB or GPOS: scripts of (tag, script table), features of (tag,
+    lookup indexes), lookups of (type, subtables)"""
+    sl = tbl(len(scripts), *[x for tag, s in scripts
+                             for x in (("raw", tag), s)])
+    fl = tbl(len(features), *[x for tag, ls in features
+                              for x in (("raw", tag),
+                                        u16s([0, len(ls)] + list(ls)))])
+    ll = tbl(len(lookups), *[tbl(t, 0, len(subs), *subs)
+                             for t, subs in lookups])
+    return tbl(("raw", struct.pack(">I", version)), sl, fl, ll)
+
+
+def script(req, feats):
+    """A Script table whose default LangSys has required feature req
+    (0xFFFF for none) and features feats, and no other LangSys"""
+    return tbl(u16s([0, req, len(feats)] + list(feats)), 0)
+
+
+def liga1(cov, sets):
+    """LigatureSubst format 1: sets of ligatures, each (glyph,
+    CompCount, components)"""
+    return tbl(1, cov, len(sets),
+               *[tbl(len(s), *[u16s([g, n] + list(c)) for g, n, c in s])
+                 for s in sets])
+
+
+def single1(cov, delta):
+    return tbl(1, cov, delta)
+
+
+def single2(cov, subs):
+    return tbl(2, cov, len(subs), *subs)
+
+
+def values(f, v):
+    """a value record of format f, of the values v (one per bit set)"""
+    n = bin(f).count("1")
+    v = list(v) + [0] * (n - len(v))
+    return u16s(v[:n])
+
+
+def pairpos1(cov, f1, f2, sets):
+    """PairPos format 1: sets of pairs, each (second, values1,
+    values2)"""
+    return tbl(1, cov, f1, f2, len(sets),
+               *[u16s([len(s)]) + b"".join(u16s([g]) + values(f1, v1)
+                                          + values(f2, v2)
+                                          for g, v1, v2 in s)
+                 for s in sets])
+
+
+def pairpos2(cov, f1, f2, cd1, cd2, recs):
+    """PairPos format 2: recs[class1][class2] of (values1, values2)"""
+    n1 = len(recs)
+    n2 = len(recs[0]) if recs else 0
+    raw = b"".join(values(f1, v1) + values(f2, v2)
+                   for row in recs for v1, v2 in row)
+    return tbl(2, cov, f1, f2, cd1, cd2, n1, n2, ("raw", raw))
+
+
+def kernsub(pairs, version=0, coverage=1, length=None, n=None):
+    """a kern subtable of pairs (left, right, value)"""
+    body = b"".join(u16s(p) for p in pairs)
+    ln = 14 + len(body) if length is None else length
+    return u16s([version, ln, coverage, len(pairs) if n is None else n,
+                 0, 0, 0]) + body
+
+
+def kern(subs, version=0, n=None):
+    return u16s([version, len(subs) if n is None else n]) + b"".join(subs)
+
+
+# Glyphs named by post 2.0, for the layout tables: None, no name
+LG = [".notdef", "f", "i", "l", "ff", "fi", "fl", "ffi", "f_f_l", "A", "V",
+      "T", "o", "a", "a.sc", "A.sc", None, "period", "f_l", "o.sc", "f_f",
+      "f_f_i", "ffl", "f_i"]
+F, I, L, FF, FI, FL, FFI, F_F_L, A, V, T, O, AA, ASC, ASC2, NONAME, \
+    PERIOD, F_L, OSC, F_F, F_F_I, FFL, F_I = range(1, len(LG))
+
+
+def layttf(extra):
+    """A TrueType font of LG's glyphs and the tables extra"""
+    names = [n.encode() for n in LG[1:] if n is not None]
+    idx = [0]
+    k = 0
+    for n in LG[1:]:
+        if n is None:
+            idx.append(258 + len(names) + 5)
+        else:
+            idx.append(258 + k)
+            k += 1
+    return ttf(post2(idx, names), len(LG), extra=extra)
+
+
+def gsub(scripts, features, lookups, version=0x10000):
+    return (b"GSUB", layout(scripts, features, lookups, version))
+
+
+def gpos(scripts, features, lookups):
+    return (b"GPOS", layout(scripts, features, lookups))
+
+
+def oracle_layout(d):
+    dflt = (b"DFLT", script(0xFFFF, [0]))
+    # liga: each of the five ligatures, by their first names
+    write(d + "/layliga.ttf", layttf([gsub(
+        [dflt], [(b"liga", [0])],
+        [(4, [liga1(cov1([F]), [[(FF, 2, [F]), (FI, 2, [I]), (FL, 2, [L]),
+                                 (FFI, 3, [F, I]), (F_F_L, 3, [F, L])]])])])]))
+    # by their other names, in latn, and by coverage format 2
+    write(d + "/layliga2.ttf", layttf([gsub(
+        [(b"latn", script(0xFFFF, [0]))], [(b"liga", [0])],
+        [(4, [liga1(cov2([(F, F)]), [[(F_F, 2, [F]), (F_L, 2, [L]),
+                                      (F_I, 2, [I]),
+                                      (F_F_I, 3, [F, I])]])])])]))
+    # none: a ligature misnamed; CompCount 1 and 0; a third component
+    # with no name (the C reads through NULL: decision 11); f f f; four
+    # components; a first component with no name; a first glyph not f;
+    # format 2; a lookup of type 1; a liga feature only in cyrl; dlig
+    pos = liga1(cov1([F]), [[(FI, 2, [I])]])
+    write(d + "/layliganeg.ttf", layttf([gsub(
+        [dflt, (b"cyrl", script(0xFFFF, [1]))],
+        [(b"liga", [0, 1, 2]), (b"liga", [3]), (b"dlig", [3])],
+        [(4, [liga1(cov1([F, I]),
+                    [[(A, 2, [I]), (FF, 1, []), (FF, 0, []),
+                      (FFI, 3, [F, NONAME]), (FFI, 3, [F, F]),
+                      (FFI, 4, [F, I, I]), (FI, 2, [NONAME])],
+                     [(FL, 2, [L])], [(FL, 2, [L])]])]),
+         (4, [b"\0\2" + pos[2:]]),
+         (1, [pos]),
+         (4, [pos])])]))
+    # kern in GPOS, in DFLT and latn (latn's required feature too).
+    # Format 1: XPlacement and XAdvance added; values of 0; a glyph
+    # with no name, and one past the font's; YPlacement only; a pair
+    # kerned again (the first is kept). Format 2: a coverage range
+    # that ends before it starts (its start), a glyph in no class of
+    # ClassDef1 (0), a class of ClassDef1 past Class1Count and one of
+    # ClassDef2 past Class2Count. A lookup of type 1, not read.
+    p1 = pairpos1(cov1([A, T]), 0x5, 0x4,
+                  [[(V, (-30, -50), (7,)), (T, (0, 0), (0,)),
+                    (NONAME, (-10, -10), ()), (40, (-10, -10), ())],
+                   [(O, (-20, 0), ()), (A, (5, 5), ())]])
+    recs = [[((0,), ()), ((-1,), ()), ((-2,), ())],
+            [((0,), ()), ((-15,), ()), ((-25,), ())],
+            [((0,), ()), ((-35,), ()), ((-45,), ())]]
+    write(d + "/laygpos.ttf", layttf([gpos(
+        [dflt, (b"latn", script(0, [0]))], [(b"kern", [0, 1, 2])],
+        [(2, [p1,
+              pairpos1(cov1([A]), 0x2, 0, [[(O, (100,), ())]]),
+              pairpos1(cov1([V]), 0x4, 0, [[(A, (-40,), ())]]),
+              pairpos1(cov1([V]), 0x7, 0, [[(O, (-5, 99, -6), ())]]),
+              pairpos1(cov1([A]), 0x4, 0, [[(V, (-999,), ())]])]),
+         (2, [pairpos2(cov2([(A, T), (AA, O)]), 0x4, 0,
+                       class1(A, [1, 3, 2]),
+                       class2([(O, AA, 1), (V, V, 2), (PERIOD, PERIOD, 5)]),
+                       recs)]),
+         (1, [pairpos1(cov1([O]), 0x4, 0, [[(O, (-60,), ())]])])])]))
+    # single substitutions, in DFLT and latn (latn's required feature,
+    # case, too): format 1 (glyph 0; one to past the font's); format 2
+    # (to glyph 0; to past the font's: the C reads past gid2tr,
+    # decision 11); format 3; a lookup of type 4 (liga, read as one);
+    # c2sc only in cyrl; ss01's coverage of format 3
+    write(d + "/laygsub.ttf", layttf([gsub(
+        [(b"DFLT", script(0xFFFF, [0, 1, 4])), (b"latn", script(1, [0])),
+         (b"cyrl", script(0xFFFF, [3]))],
+        [(b"smcp", [0, 1]), (b"case", [2, 5]), (b"liga", [3]),
+         (b"c2sc", [4]), (b"ss01", [6])],
+        [(1, [single1(cov1([0, AA, O, F_L]), 1), single1(cov1([A]), 30)]),
+         (1, [single2(cov2([(A, V)]), [ASC2, 0]),
+              single2(cov1([T, O]), [40, OSC]), u16s([3, 0, 0])]),
+         (1, [single2(cov1([A]), [ASC2])]),
+         (4, [liga1(cov1([F]), [[(FI, 2, [I])]])]),
+         (1, [single2(cov1([A]), [ASC2])]),
+         (2, [single2(cov1([T]), [ASC2])]),
+         (1, [single2(u16s([3, 0]), [ASC2])])])]))
+    # GSUB 1.1: read, as 1.0 (#3b)
+    write(d + "/laygsub11.ttf", layttf([gsub(
+        [(b"DFLT", script(0xFFFF, [0, 1]))], [(b"smcp", [0]), (b"liga", [1])],
+        [(1, [single2(cov1([AA]), [ASC])]),
+         (4, [liga1(cov1([F]), [[(FI, 2, [I])]])])], 0x10001)]))
+    # D2: format 1's glyph and delta added modulo 65536: a to A
+    write(d + "/laywrap.ttf", layttf([gsub(
+        [dflt], [(b"smcp", [0])],
+        [(1, [single1(cov1([AA]), A - AA)])])]))
+    # a DefaultLangSys offset of 0: the Script table is read as its
+    # LangSys, whose ReqFeatureIndex is LangSysCount, 0
+    write(d + "/layscript0.ttf", layttf([gsub(
+        [(b"DFLT", u16s([0, 0, 0, 0]))], [(b"smcp", [0])],
+        [(1, [single2(cov1([AA]), [ASC])])])]))
+    # a feature index past the FeatureList and a lookup index past the
+    # LookupList, past the file too: skipped (decision 11)
+    write(d + "/layindex.ttf", layttf([gsub(
+        [(b"DFLT", script(0xFFFF, [5000, 0]))], [(b"smcp", [7000, 0])],
+        [(1, [single2(cov1([AA]), [ASC])])])]))
+    # kern: horizontal kerning of format 0, with a glyph with no name,
+    # one past the font's, a value of 0, and the cross-stream bit;
+    # minimum values, cross-stream, format 1 and version 1, not read;
+    # a length that holds one pair of the two it counts
+    kt = kern([kernsub([(A, V, -80), (T, O, -20), (A, NONAME, -5),
+                        (A, 50, -5), (V, A, 0)]),
+               kernsub([(O, AA, -7)], coverage=3),
+               kernsub([(O, AA, -7)], coverage=5),
+               kernsub([(O, AA, -7)], coverage=0x101),
+               kernsub([(O, AA, -7)], version=1),
+               kernsub([(AA, O, -3)], n=2),
+               kernsub([(A, T, -9)], coverage=0x11)])
+    write(d + "/laykern.ttf", layttf([(b"kern", kt)]))
+    # a subtable longer than the table, and more subtables than it
+    # holds: those before it are read
+    write(d + "/laykerncut.ttf", layttf([(b"kern", kern(
+        [kernsub([(A, V, -80)]), kernsub([(T, O, -20)], length=200)],
+        n=3))]))
+    write(d + "/laykernmore.ttf", layttf([(b"kern", kern(
+        [kernsub([(A, V, -80)])], n=3))]))
+    write(d + "/laykernv1.ttf",
+          layttf([(b"kern", kern([kernsub([(A, V, -80)])], version=1))]))
+    # GPOS's kern lookup, of no pairs (a format 3 subtable): kern isn't
+    # read; one of type 1 only: kern is
+    write(d + "/laykerngpos.ttf", layttf([
+        gpos([dflt], [(b"kern", [0])], [(2, [u16s([3])])]),
+        (b"kern", kt)]))
+    write(d + "/laykerngpos1.ttf", layttf([
+        gpos([dflt], [(b"kern", [0])], [(1, [u16s([3])])]),
+        (b"kern", kt)]))
+    # OpenType: kern not read; GPOS read (ISOAdobe: 34 is A, 55 V)
+    write(d + "/laykern.otf",
+          otf(cff(70), ws(70),
+              extra=[(b"kern", kern([kernsub([(34, 55, -80)])]))]))
+    write(d + "/laygpos.otf",
+          otf(cff(70), ws(70), extra=[gpos(
+              [dflt], [(b"kern", [0])],
+              [(2, [pairpos1(cov1([34]), 0x4, 0,
+                             [[(55, (-80,), ())]])])])]))
+
+
+def hand_layout(d):
+    dflt = (b"DFLT", script(0xFFFF, [0]))
+    # a feature tag with a space, in two subtables: one feature, sc
+    write(d + "/layspace.ttf", layttf([gsub(
+        [dflt], [(b"sc  ", [0])],
+        [(1, [single2(cov1([AA]), [ASC]), single2(cov1([A]), [ASC2])])])]))
+    # reads past the end of the file (decision 11), GSUB or GPOS last:
+    # a coverage, a PairSet, a feature index
+    write(d + "/laygsubcut.ttf", layttf([gsub(
+        [dflt], [(b"smcp", [0])],
+        [(1, [u16s([2, 0xFF00, 1, ASC])])])]))
+    write(d + "/laygposcut.ttf", layttf([gpos(
+        [dflt], [(b"kern", [0])],
+        [(2, [tbl(1, cov1([A]), 4, 0, 1, 0xFF00)])])]))
+
 
 def oracle(d):
     # fewer than 12 bytes
@@ -624,7 +920,9 @@ def main():
     oracle("test/otf")
     oracle_cff("test/otf")
     oracle_ttf("test/otf")
+    oracle_layout("test/otf")
     hand("test/otf/hand")
+    hand_layout("test/otf/hand")
 
 
 main()

@@ -158,6 +158,18 @@ BEGIN
     "cffrealover: a real filled by E-: too long")
 END Cff;
 
+(* A feature tag with a space: its subtables make one feature, of the
+   tag cut at the space, where the C makes one for each *)
+PROCEDURE Layout;
+  VAR a: Afm.Font; ok: BOOLEAN; f: Afm.Feature;
+BEGIN
+  ok := Get("layspace.ttf", "", a);
+  f := a.features;
+  Report(ok & (f # NIL) & (f.name # NIL) & (f.name^ = "sc")
+    & (f.npairs = 2) & (f.next = NIL),
+    "layspace: a tag with a space: one feature, sc, of both subtables")
+END Layout;
+
 PROCEDURE Desc(name: ARRAY OF CHAR): Dev.Device;
   VAR p: S.String;
 BEGIN
@@ -179,6 +191,9 @@ BEGIN
   PastEnd("cmap12cut.ttf", "cmap");
   PastEnd("cmapoff.ttf", "cmap");
   PastEnd("cmapcut10.ttf", "cmap");
+  Layout;
+  PastEnd("laygsubcut.ttf", "GSUB");
+  PastEnd("laygposcut.ttf", "GPOS");
   IF failures > 0 THEN
     Out.Int(failures, 0); Out.String(" failed"); Out.Ln
   END
