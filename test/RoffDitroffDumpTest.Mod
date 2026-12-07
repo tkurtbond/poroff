@@ -9,11 +9,14 @@ MODULE RoffDitroffDumpTest;
    on which poroff and the C agree are here; RoffDitroffTest checks what
    RoffDitroff does differently from the C (PLAN.md, Phase 6.1).
 
-   It runs in build/test, and reads ../../test/ditroff.
+   It runs in build/test, and reads ../../test/ditroff. Given files as
+   arguments, it reads them instead, each named by its path, to compare
+   with ditdump over other ditroff, such as the corpus's (PLAN.md,
+   Phase 6.1, chunk 4).
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
-IMPORT Out, Strings, UnixErrors, RoffDiag, RoffInput, D := RoffDitroff,
+IMPORT Out, Strings, UnixErrors, RoffArgs, RoffDiag, RoffInput, D := RoffDitroff,
   S := RoffStrings;
 
 CONST
@@ -116,13 +119,13 @@ BEGIN
   END
 END Control;
 
-PROCEDURE Dump(name: ARRAY OF CHAR);
+(* The file at path, after "file name" *)
+PROCEDURE DumpFile(name, path: ARRAY OF CHAR);
   VAR r: RoffInput.Reader; err: UnixErrors.Error; d: D.Reader;
-    c: D.Command; path: ARRAY 256 OF CHAR; hpos, vpos: LONGINT;
+    c: D.Command; hpos, vpos: LONGINT;
 BEGIN
   hpos := 0; vpos := 0;
   Out.String("file "); Out.String(name); Out.Ln;
-  path := Tests; Strings.Append(name, path);
   IF ~RoffInput.Open(path, r, err) THEN
     Out.String(err.text); Out.Ln; RETURN
   END;
@@ -158,11 +161,31 @@ BEGIN
     END
   END;
   RoffInput.Close(r)
+END DumpFile;
+
+(* test/ditroff's file name *)
+PROCEDURE Dump(name: ARRAY OF CHAR);
+  VAR path: ARRAY 256 OF CHAR;
+BEGIN
+  path := Tests; Strings.Append(name, path);
+  DumpFile(name, path)
 END Dump;
+
+PROCEDURE Run;
+  VAR i: INTEGER; a: S.String;
+BEGIN
+  IF RoffArgs.count > 1 THEN
+    FOR i := 1 TO RoffArgs.count - 1 DO
+      a := RoffArgs.Get(i); DumpFile(a^, a^)
+    END
+  ELSE
+    Dump("text"); Dump("badchar"); Dump("tab"); Dump("high");
+    Dump("draw"); Dump("drawbad"); Dump("drawnl"); Dump("xcmds");
+    Dump("xpicbad")
+  END
+END Run;
 
 BEGIN
   RoffDiag.SetName("ditdump");
-  Dump("text"); Dump("badchar"); Dump("tab"); Dump("high");
-  Dump("draw"); Dump("drawbad"); Dump("drawnl"); Dump("xcmds");
-  Dump("xpicbad")
+  Run
 END RoffDitroffDumpTest.

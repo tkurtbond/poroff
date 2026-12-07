@@ -50,6 +50,11 @@ and `src/RoffFontMap.Mod`, a device's `FONTMAP`, match upstream's
 `unimap.c` and `fontmap.c` through `tools/mapdump.c`
 (`tools/mkmapdump`) apart from the difference the user agreed to, and
 their tests pass on the six BSD hosts.
+Of Phase 6, dpost, 6.1 is done (2026-12-07): `src/RoffDitroff.Mod`
+and `src/RoffScan.Mod` read ditroff, matching upstream's `conv` and
+`devcntrl` through `tools/ditdump.c` (`tools/mkditdump`) on its tests
+and the corpus's ditroff, apart from the differences the user agreed
+to, and its tests pass on the six BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

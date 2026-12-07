@@ -1,5 +1,5 @@
 #!/bin/sh
-# mkditdump SRC: makes test/RoffDitroffDumpTest.expected and .errors
+# mkditdump [-o DIR] SRC: makes test/RoffDitroffDumpTest.expected and .errors
 # with tools/ditdump, the C oracle for RoffDitroff, built from
 # upstream's source in SRC (on atla,
 # /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools): conv and
@@ -7,16 +7,22 @@
 # for conv's "wordspace++", made a call to t_wordspace so it can be
 # printed, a call to t_res after devcntrl reads "x res", and one to t_X
 # before it acts on "x X", where it no longer prints PS's and PSSetup's
-# text itself. It
-# runs ditdump on each of test/ditroff's files that the test reads, in
+# text itself. With -o DIR it puts ditdump in DIR and stops, to run by
+# hand, as over the corpus's ditroff (PLAN.md, Phase 6.1, chunk 4).
+# Without it, it runs ditdump on each of test/ditroff's files that the test reads, in
 # the same order, from build/test as the test runs; "file NAME" begins
 # each, and "status N" after it gives ditdump's exit status. Run it from
 # the top of the tree; check what it wrote before committing it.
 #
 # Part of poroff's tests: BSD 3-Clause (LICENSE). ditdump.c is CDDL.
 
+out=
+if [ "$1" = -o ] && [ $# -eq 3 ]; then
+  out=$2
+  shift 2
+fi
 if [ $# -ne 1 ]; then
-  echo "usage: mkditdump SRC" >&2
+  echo "usage: mkditdump [-o DIR] SRC" >&2
   exit 2
 fi
 src=$1
@@ -45,6 +51,11 @@ sed -n '/^sget(/,/^}/p' "$d/misc.c" > "$tmp/sget.c"
 sed -i '1s/^/static int\n/' "$tmp/sget.c"
 cc -O2 -w -I"$tmp" -I"$d" -o "$tmp/ditdump" tools/ditdump.c \
   "$d/asciitype.c" || exit 2
+if [ -n "$out" ]; then
+  mkdir -p "$out" && cp "$tmp/ditdump" "$out" || exit 2
+  exit 0
+fi
+
 mkdir -p build/test
 cd build/test || exit 2
 

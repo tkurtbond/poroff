@@ -766,3 +766,79 @@ read is the same.
 
 Test: `RoffFontMapDumpTest`, `test/fontmap/ok`, `endname` and
 `endblank`, under valgrind.
+
+## Reading ditroff (dpost)
+
+These differences are in RoffDitroff, which reads troff's
+device-independent output for dpost. Until dpost is ported they are
+tested by its unit test, `test/RoffDitroffTest.Mod`, rather than by
+cases.
+
+### A number that isn't there (PLAN.md, Phase 6.1, #1c)
+
+When a command's number is missing (`H` alone, `s-23` with no size,
+`x font` or `x res` with no number), heirloom acts on whatever an
+earlier command left in its variable. For `x font` that is a variable
+never set. poroff stops with an error, as GNU's grops does: "integer
+argument expected", "real argument expected", "digit expected" for
+`nnc` with one digit, and "character expected" for `nnc`, `c` or `D`
+at the end. A point list (`Dp`, `D~`) whose last x has no y is an
+error too, where heirloom drops the x.
+
+Tests: `RoffDitroffTest`, `noint` to `nochar`, `dpodd`, `dnone`,
+`dlshort`, `xresnone`, `xfnone`, `xhnoreal`.
+
+### The line named in messages (PLAN.md, Phase 6.1, #2b)
+
+heirloom counts a line only when a command ends it, so a number read
+across a newline, or a newline read as `c`'s character, isn't
+counted, and `Dt` counts its line twice. poroff counts lines as they
+are, as grops does, and names the line the command begins on.
+
+Tests: `RoffDitroffTest`, `lines`, `nlchar`, `dtlines`.
+
+### `Dl` with no third argument (PLAN.md, Phase 6.1, #3b)
+
+heirloom reads a third argument after `Dl`'s two numbers even from
+the next line, so when troff writes no third argument (heirloom's
+troff writes `.`; others write nothing), it takes the next command's
+first letter. poroff takes a third argument only on `Dl`'s line.
+
+Tests: `RoffDitroffTest`, `dlnomark`, `dlmark`.
+
+### Long lines in `DF`, `Df`, `x font` and `x X`
+
+heirloom reads these lines in pieces of 4096 bytes, and reads the
+rest of a longer line as commands. poroff reads the line whole, as
+grops does.
+
+Tests: `RoffDitroffTest`, `dfline`, `xlong`.
+
+### Names on the next line (PLAN.md, Phase 6.1, chunk 3, #3b)
+
+When `x`, `x T`, `x font n` or `x X` ends its line with no name,
+heirloom takes the next line's first word as the name. poroff stops
+with "missing argument", as grops does.
+
+Test: `RoffDitroffTest`, `xnames`.
+
+### Inline pictures (PLAN.md, Phase 6.1, chunk 3, #1b and #2b)
+
+picpack puts a picture into troff's output after an `x X
+InlinePicture file size` line. heirloom's dpost drops the byte after
+that line before it copies `size` bytes. So every picture loses its
+first byte and takes the first byte of the next command, and what
+follows is misread. poroff takes the `size` bytes that follow the
+line. Where the input ends inside a picture, heirloom fills the rest
+with byte 255; poroff stops with "error copying in-line picture
+file".
+
+Tests: `RoffDitroffTest`, `xpic`, `xpicshort`.
+
+### The end of the input in `x X` or `x font` (decision 11)
+
+When the input ends just after `x X`'s name, or after `x font`'s
+name, heirloom reads a buffer it never filled. poroff reads the text
+as empty.
+
+Tests: `RoffDitroffTest`, `xXbare`, `xfeof`, under valgrind.

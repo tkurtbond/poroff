@@ -1719,8 +1719,22 @@ what it is given. `test/RoffDitroffDumpTest` compares with it on
   reads them, or there is an Error, "missing argument", left before the
   newline; dpost reads the next line's first word.
   `make test` passes on atla, and valgrind is clean on both tests.
-- Chunk 4: the corpus's ditroff from the reference troff; the BSD
-  hosts.
+- Chunk 4 [done], 2026-12-07: the corpus's ditroff. `mkditdump -o
+  DIR` leaves the oracle in DIR, and `RoffDitroffDumpTest` given files
+  reads them instead of its own. Over the ditroff the reference makes
+  for the corpus's 15 `troff` and `dpost` lines (each document's
+  pipeline up to dpost: upstream's four manuals and test/tbl, eqn, pic
+  and grap, 2.9 MB in all), poroff and the oracle print the same,
+  byte for byte, output and messages (1.2 million lines; every run
+  ends with status 0). Between them they hold the text, motion and
+  font commands, `Dl`, `Dc`, `De`, `Da`, and `x X` Anchor, HorScale,
+  LC_CTYPE, Link, PaperSize, PDFMark, PS, SetBorderStyle, SupplyFont,
+  Track and ULink. Neither has `+` lines, the point lists, `Dt` or
+  `DF`, which test/ditroff's files test. valgrind is clean over the
+  three largest. `make test` passes on the six BSD hosts (8380b19 and
+  this chunk's changes, poc there as installed).
+
+Phase 6.1 is done.
 
 ### Phase 6.2: Writing PostScript
 
