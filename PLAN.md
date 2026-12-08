@@ -2281,6 +2281,30 @@ Findings in chunk 5 (2026-12-07):
 - `make compare`: 28 of 31 runs the same, as after chunk 4. No
   corpus run has a picture.
 
+Chunk 6 is done (2026-12-07, poc 0.17.0). valgrind's memcheck (with
+pounix's `poc-gc.supp`, leaks definite and indirect) is clean on atla
+over all 161 dpost cases, run through `tools/runcases` with a wrapper
+(whose outputs, messages and statuses are the expected ones once the
+program's path in messages is `dpost`), and over the corpus's six
+dpost runs, dpost given the reference's ditroff, whose output is the
+same as without valgrind. `gmake test` passes on the six BSD hosts (no
+`FAIL`, no failed assertion; dpost 161 of 161 cases on each), poc and
+the libraries there as installed.
+
+Findings in chunk 6 (2026-12-07):
+
+- On the two 32-bit x86 hosts, yishana and cymoril, `link-numbers`
+  failed: `0x1.fffffefffffffffffp127`, which strtod rounds to a double
+  exactly halfway between FLT_MAX and 2^128, and so to inf as a float,
+  came out FLT_MAX. `Strtod` converted its hex mantissa, up to 61 bits,
+  to a double, and the x87 kept the conversion's 64 bits, below the
+  halfway point, until it was cut to a float. `Strtod` now rounds the
+  mantissa to 53 bits itself, to the nearest, ties to even, so the
+  conversion is exact on every machine.
+- `make compare`: 28 of 31 runs the same, as after chunk 5.
+
+Phase 6.3 is done.
+
 ### Phase 6.4: The dpost corpus
 
 - Every corpus document through the reference troff, then through

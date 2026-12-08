@@ -1164,7 +1164,7 @@ END TULink;
    case. A decimal numeral of more than 500 bytes is 0. *)
 PROCEDURE Strtod(s-: ARRAY OF CHAR; VAR i: LONGINT): LONGREAL;
   VAR j, k, m, n, e, digits: LONGINT; neg, sticky, point: BOOLEAN; x: LONGREAL;
-    bits: HUGEINT; buf: ARRAY 512 OF CHAR;
+    bits, r, pow: HUGEINT; shift: LONGINT; buf: ARRAY 512 OF CHAR;
 
   (* ch's value as a hex digit, or -1 *)
   PROCEDURE Hex(ch: CHAR): INTEGER;
@@ -1206,7 +1206,7 @@ BEGIN
   ELSIF (s[j] = "0") & (CAP(s[j + 1]) = "X")
       & ((Hex(s[j + 2]) >= 0) OR (s[j + 2] = ".") & (Hex(s[j + 3]) >= 0)) THEN
     (* a hex float, its mantissa's first 60 bits in bits, with a sticky
-       last bit for any digit past them, so converting it to a double
+       last bit for any digit past them, so rounding it to a double
        rounds once, as strtod does *)
     k := j + 2; bits := 0; n := 0; sticky := FALSE; point := FALSE;
     LOOP
@@ -1224,6 +1224,17 @@ BEGIN
       INC(k)
     END;
     IF sticky THEN bits := bits + 1 - bits MOD 2 END;
+    (* rounded here to a double's 53 bits, to the nearest, ties to
+       even, so that converting it is exact: on 32-bit x86 the x87 can
+       keep all of the conversion's bits, past a double's, until a
+       later rounding (Phase 6.3, chunk 6) *)
+    shift := 0; pow := 1;
+    WHILE bits DIV pow >= 20000000000000H DO pow := pow * 2; INC(shift) END;
+    IF shift > 0 THEN
+      r := bits MOD pow; bits := bits DIV pow;
+      IF (r > pow DIV 2) OR (r = pow DIV 2) & ODD(bits) THEN INC(bits) END;
+      INC(n, shift)
+    END;
     IF (CAP(s[k]) = "P") THEN
       m := k + 1;
       IF (s[m] = "-") OR (s[m] = "+") THEN INC(m) END;

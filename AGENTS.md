@@ -77,6 +77,11 @@ choices #1a, #2a, #3b and #4a (PLAN.md).
 Chunk 5 is done (2026-12-07): dpost is clean under valgrind on atla
 over its cases and the corpus's dpost runs, and its tests pass on the
 six BSD hosts. Phase 6.2 is done.
+Phase 6.3 is done (2026-12-07): dpost's paper sizes and boxes, PDF
+marks, drawing, colors and pictures match the reference on their
+cases apart from the differences the user agreed to, dpost is clean
+under valgrind on atla over its cases and the corpus's dpost runs,
+and its tests pass on the six BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
