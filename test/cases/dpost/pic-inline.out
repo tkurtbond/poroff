@@ -1,0 +1,545 @@
+%!PS-Adobe-3.0
+%%Creator: @CREATOR@
+%%CreationDate: @DATE@
+%%DocumentFonts: Times-Roman
+%%Pages: 1
+%%DocumentNeededResources: font Times-Roman
+%%EndComments
+%%BeginProlog
+%%BeginResource: procset dpost 4.19 0
+%
+% Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
+% Use is subject to license terms.
+%
+% CDDL HEADER START
+%
+% The contents of this file are subject to the terms of the
+% Common Development and Distribution License, Version 1.0 only
+% (the "License").  You may not use this file except in compliance
+% with the License.
+%
+% You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+% or http://www.opensolaris.org/os/licensing.
+% See the License for the specific language governing permissions
+% and limitations under the License.
+%
+% When distributing Covered Code, include this CDDL HEADER in each
+% file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+% If applicable, add the following below this CDDL HEADER, with the
+% fields enclosed by brackets "[]" replaced with your own identifying
+% information: Portions Copyright [yyyy] [name of copyright owner]
+%
+% CDDL HEADER END
+%
+% from OpenSolaris "dpost.ps	1.7	05/06/08 SMI"
+%
+% Portions Copyright 2005 Gunnar Ritter, Freiburg i. Br, Germany
+%
+% Sccsid @(#)dpost.ps	4.19 (gritter) 2/7/10
+%
+
+/#copies 1 store
+/aspectratio 1 def
+/formsperpage 1 def
+/landscape false def
+/linewidth .3 def
+/magnification 1 def
+/margin 0 def
+/orientation 0 def
+/resolution 720 def
+/xoffset 0 def
+/yoffset 0 def
+
+/roundpage true def
+/useclippath true def
+/pagebbox [0 0 612 792] def
+
+/R  /Times-Roman def
+/I  /Times-Italic def
+/B  /Times-Bold def
+/BI /Times-BoldItalic def
+/H  /Helvetica def
+/HI /Helvetica-Oblique def
+/HB /Helvetica-Bold def
+/HX /Helvetica-BoldOblique def
+/CW /Courier def
+/CO /Courier def
+/CI /Courier-Oblique def
+/CB /Courier-Bold def
+/CX /Courier-BoldOblique def
+/PA /Palatino-Roman def
+/PI /Palatino-Italic def
+/PB /Palatino-Bold def
+/PX /Palatino-BoldItalic def
+/Hr /Helvetica-Narrow def
+/Hi /Helvetica-Narrow-Oblique def
+/Hb /Helvetica-Narrow-Bold def
+/Hx /Helvetica-Narrow-BoldOblique def
+/KR /Bookman-Light def
+/KI /Bookman-LightItalic def
+/KB /Bookman-Demi def
+/KX /Bookman-DemiItalic def
+/AR /AvantGarde-Book def
+/AI /AvantGarde-BookOblique def
+/AB /AvantGarde-Demi def
+/AX /AvantGarde-DemiOblique def
+/NR /NewCenturySchlbk-Roman def
+/NI /NewCenturySchlbk-Italic def
+/NB /NewCenturySchlbk-Bold def
+/NX /NewCenturySchlbk-BoldItalic def
+/ZD /ZapfDingbats def
+/ZI /ZapfChancery-MediumItalic def
+/VR /Varitimes#Roman def
+/VI /Varitimes#Italic def
+/VB /Varitimes#Bold def
+/VX /Varitimes#BoldItalic def
+/S  /S def
+/S1 /S1 def
+/GR /Symbol def
+
+/inch {72 mul} bind def
+/min {2 copy gt {exch} if pop} bind def
+
+/track 0 def
+/horscale 1.0 def
+
+/setup {
+	counttomark 2 idiv {def} repeat pop
+
+	landscape {/orientation 90 orientation add def} if
+	/scaling 72 resolution div def
+	linewidth setlinewidth
+	1 setlinecap
+
+	pagedimensions
+	xcenter ycenter translate
+	orientation neg rotate
+	width 2 div neg height 2 div translate
+	xoffset inch yoffset inch translate
+	margin 2 div dup neg translate
+	magnification dup aspectratio mul scale
+	scaling scaling scale
+
+	/Symbol /S Sdefs cf
+	/Times-Roman /S1 S1defs cf
+	0 0 moveto
+} def
+
+/pagedimensions {
+	useclippath userdict /gotpagebbox known not and {
+		/pagebbox [clippath pathbbox newpath] def
+		roundpage currentdict /roundpagebbox known and {roundpagebbox} if
+	} if
+	pagebbox aload pop
+	4 -1 roll exch 4 1 roll 4 copy
+	landscape {4 2 roll} if
+	sub /width exch def
+	sub /height exch def
+	add 2 div /xcenter exch def
+	add 2 div /ycenter exch def
+	userdict /gotpagebbox true put
+} def
+
+/pagesetup {
+	/page exch def
+	currentdict /pagedict known currentdict page known and {
+		page load pagedict exch get cvx exec
+	} if
+	/Dsetup where {pop Dsetup} if
+	_custompagesetup
+} def
+
+/decodingdefs [
+	{counttomark 2 idiv {y moveto track 0 3 -1 roll ashow} repeat}
+	{neg /y exch def counttomark 2 idiv {y moveto track 0 3 -1 roll ashow} repeat}
+	{neg dup /y exch def moveto {2 index dup length track mul exch stringwidth pop add sub exch div 0 32 track 0 6 -1 roll awidthshow} repeat}
+	{neg dup /y exch def moveto {spacewidth sub track sub 0.0 32 track 0 6 -1 roll awidthshow} repeat}
+	{/x exch def counttomark 2 idiv 1 add {x y moveto counttomark 1 gt {x exch sub /x exch def} if track 0 3 -1 roll ashow} repeat}
+	{/x exch def counttomark 2 idiv 1 add {x y moveto counttomark 1 gt {x exch sub /x exch def} if track 0 3 -1 roll ashow} repeat}
+	{counttomark 2 idiv {y moveto track 0 3 -1 roll ashow} repeat}
+	{neg setfunnytext}
+] def
+
+/setdecoding {/t decodingdefs 3 -1 roll get def} bind def
+
+/T {/track exch def} bind def
+
+/w {neg dup /y exch def moveto track 0 3 -1 roll ashow} bind def
+/v {y moveto track 0 3 -1 roll ashow} bind def
+/u {y neg t} bind def
+/m {neg dup /y exch def moveto} bind def
+/done {/lastpage where {pop lastpage} if} def
+
+/f {
+	dup /font exch def exch
+	dup /ptsize exch def scaling div dup /size exch def
+	horscale 1.0 ne {horscale mul [exch 0 0 size 0 0]} if SF
+	linewidth ptsize mul scaling 10 mul div setlinewidth
+	/spacewidth ( ) stringwidth pop def
+	/horscale 1.0 def
+} bind def
+/F {ptsize exch f} bind def
+/s {font f} bind def
+/h {/horscale exch def f} bind def
+
+/changefont {
+	/fontheight exch def
+	/fontslant exch def
+	currentfont [
+		1 0
+		fontheight ptsize div fontslant sin mul fontslant cos div
+		fontheight ptsize div
+		0 0
+	] makefont setfont
+} bind def
+
+/sf {f} bind def
+
+/cf {
+	dup length 2 idiv
+	/entries exch def
+	/chtab exch def
+	/newfont exch def
+
+	findfont dup length 1 add dict
+	/newdict exch def
+	{1 index /FID ne {newdict 3 1 roll put} {pop pop} ifelse} forall
+
+	newdict /Metrics entries dict put
+	newdict /Metrics get
+	begin
+		chtab aload pop
+		1 1 entries {pop def} for
+		newfont newdict definefont pop
+	end
+} bind def
+
+%
+% A few arrays used to adjust reference points and character widths in some
+% of the printer resident fonts. If square roots are too high try changing
+% the lines describing /radical and /radicalex to,
+%
+%	/radical	[0 -75 550 0]
+%	/radicalex	[-50 -75 500 0]
+%
+
+/Sdefs [
+	/underscore		[0 0 500 0]
+	/radical		[0 0 550 0]
+	% NeWSprint's \(br is too low, compensate
+	statusdict /product get (NeWS Server) eq {
+		/radicalex		[-50 100 500 0]
+		/parenleftex		[-20 100 0 0]
+
+	} {
+		/radicalex		[-50 0 500.001 0]
+	} ifelse
+	/integral		[100 -50 500 0]
+	/infinity		[10 -75 730 0]
+] def
+
+%
+% This adjusts the y left bearing of the underscore character in the
+% Symbol font to the position expected by troff, depending on the
+% font variant actually in use with the current document.
+%
+/_Sdefsadj {
+	gsave
+	/Symbol findfont 1000 scalefont setfont
+	0 0 moveto
+	(\137) false charpath flattenpath pathbbox pop pop exch pop
+	grestore
+	252 add neg
+	Sdefs 1 [0 5 -1 roll 500 0] put
+} def
+
+/S1defs [
+	/underscore		[0 80 500.001 0]
+	/endash			[7 90 650 0]
+] def
+
+% from Adobe's PostScript Language Reference Manual, 2nd ed. 1990, pp. 588-589
+/*SF {					% Complete selectfont emulation
+	exch findfont exch
+	dup type /arraytype eq {makefont}{scalefont} ifelse setfont
+} bind def
+/languagelevel where			% Determine language level
+	{pop languagelevel} {1} ifelse	% of implementation
+	2 lt {				% ifelse
+		/SF /*SF load def	% Level 1 interpreter present, so
+	} {				% else
+		/SF /selectfont load def% Level 2 interpreter present, so
+	}
+ifelse
+
+% from Adobe's pdfmark Reference Manual for Acrobat 7.0, 11/30/04, p. 10
+/pdfmark where				% Is pdfmark already available?
+	{pop}				% Yes: do nothing (use that definition)
+	{				% No: define pdfmark as follows:
+	/globaldict where		% globaldict is preferred because
+		{pop globaldict}	% globaldict is always visible; else,
+		{userdict}		% use userdict otherwise.
+	ifelse
+	/pdfmark /cleartomark load put
+	}				% Define pdfmark to remove all objects
+ifelse					% up to and including the mark object.
+%%EndResource
+%%BeginResource: procset dpost_ps_include 1.3 0
+% from OpenSolaris "ps_include.ps	1.4	05/06/08 SMI"	/* SVr4.0 1.1	*/
+%
+% CDDL HEADER START
+%
+% The contents of this file are subject to the terms of the
+% Common Development and Distribution License, Version 1.0 only
+% (the "License").  You may not use this file except in compliance
+% with the License.
+%
+% You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+% or http://www.opensolaris.org/os/licensing.
+% See the License for the specific language governing permissions
+% and limitations under the License.
+%
+% When distributing Covered Code, include this CDDL HEADER in each
+% file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+% If applicable, add the following below this CDDL HEADER, with the
+% fields enclosed by brackets "[]" replaced with your own identifying
+% information: Portions Copyright [yyyy] [name of copyright owner]
+%
+% CDDL HEADER END
+%
+% Portions Copyright 2005 Gunnar Ritter, Freiburg i. Br, Germany
+%
+% Sccsid @(#)ps_include.ps	1.3 (gritter) 12/2/05
+%
+
+/_ps_include_head {
+	save
+	/ed {exch def} def
+
+	% redefine dangerous operators
+	{} /showpage ed
+	{} /copypage ed
+	{} /erasepage ed
+	{} /letter ed
+
+	% computations are done in the context of a new dictionary
+	36 dict dup /PS-include-dict-dw ed begin
+
+	% context holds the save object created earlier
+	/context ed
+
+	% save and clear the operand stack
+	count array astore /o-stack ed
+
+	% the following variables are expected after this procedure is called:
+	%	llx,lly,urx,ury	bounding box of picture to be included
+	%	w	nonzero if space should be painted white to start
+	%	o	nonzero if space should be outlined
+	%	s	nonzero if both dimensions should be scaled
+	%	cx,cy	center of page space in current coordinates
+	%	sx,sy	size of page space in current coordinates
+	%	ax,ay	left-right, up-down adjustment of picture in page space
+	%	rot	rotation of picture in page space
+} def
+
+/_ps_include_setup {
+	% some routines:
+	% - BBOX llx lly urx ury	put bounding box on stack
+	% llx lly urx ury BOXPATH -	make a path with given box corners
+	% dx dy LEN length		compute length of positionless vector
+	% a b MIN min			compute minimum of two numbers
+	% a b MAX max			compute maximum of two numbers
+	% x y NICE x y			move to pixel boundaries in default
+	%				  coords
+	{llx lly urx ury} /bbox ed
+	{newpath 2 index exch 2 index exch dup 6 index exch
+ 	moveto 3 {lineto} repeat closepath} /boxpath ed
+	{dup mul exch dup mul add sqrt} /len ed
+	{2 copy gt {exch} if pop} /min ed
+	{2 copy lt {exch} if pop} /max ed
+	{transform round exch round exch A itransform} /nice ed
+
+	% A is the transformation from default to current coordinates
+	{6 array} /n ed
+	n defaultmatrix n currentmatrix n invertmatrix n concatmatrix /A ed
+
+	% Sx,Sy and Cx,Cy are dimensions and size of bounding box in
+	% current coordinates
+	urx llx sub 0 A dtransform len /Sx ed
+	0 ury lly sub A dtransform len /Sy ed
+	llx urx add 2 div lly ury add 2 div A transform /Cy ed /Cx ed
+
+	% H and W are height and width of rotated box in current coordinates
+	rot dup sin abs /S ed cos abs /C ed
+	Sx S mul Sy C mul add /H ed
+	Sx C mul Sy S mul add /W ed
+
+	% Scalex and Scaley are the required horizontal and vertical
+	% scaling factors
+	sy H div /Scaley ed
+	sx W div /Scalex ed
+
+	% Preserve aspect ratio if we're not scaling both dimensions
+	% (ie. s is 0)
+	s 0 eq {Scalex Scaley min dup /Scalex ed /Scaley ed} if
+
+	% add to cx,cy the shift needed within the page space
+	sx Scalex W mul sub 0 max ax 0.5 sub mul cx add /cx ed
+	sy Scaley H mul sub 0 max ay 0.5 sub mul cy add /cy ed
+
+	% the actual rotation needed is rot less the current rotation
+	urx llx sub 0 A dtransform exch atan rot exch sub /rot ed
+
+	% set up the coordinate system
+	n currentmatrix initgraphics setmatrix
+	cx cy translate
+	Scalex Scaley scale
+	rot rotate
+	Cx neg Cy neg translate
+	A concat
+
+	% set the clipping region, and conditionally whiteout and outline
+	bbox boxpath clip newpath
+	w 0 ne {gsave bbox boxpath 1 setgray fill grestore} if
+
+	% pop local dictionary from the dict stack
+	end
+
+	% now begins the actual material extracted from the file
+	gsave
+} def
+
+/_ps_include_tail {
+	grestore
+
+	% within the context of the local dictionary ...
+	PS-include-dict-dw begin
+
+	o 0 ne {gsave A defaultmatrix /A ed llx lly nice urx ury nice
+		initgraphics 0.1 setlinewidth boxpath stroke grestore} if
+
+	% ... restore the operand stack and the save context
+	clear o-stack aload pop
+	context end restore
+} def
+%%EndResource
+%%EndProlog
+%%BeginSetup
+[ /CreationDate (D:@DATE@)
+  /Creator (@CREATOR@)
+/DOCINFO pdfmark
+/_custompagesetup {
+} def
+/_marks {
+} def
+/Encoding-@11@0 [
+/.notdef /hyphen /cent /fi /fl /dagger /emdash /onequarter /threequarters
+/onehalf /endash /acute /grave /section /daggerdbl /backslash
+/quotedbl /ring /bullet /bar /quotedblleft /quotedblright /quotesingle
+/quoteleft /quoteright /space /exclamdown /sterling /fraction
+/yen /florin /currency /space /exclam /quotedbl /numbersign /dollar
+/percent /ampersand /quoteright /parenleft /parenright /asterisk
+/plus /comma /hyphen /period /slash /zero /one /two /three /four
+/five /six /seven /eight /nine /colon /semicolon /less /equal
+/greater /question /at /A /B /C /D /E /F /G /H /I /J /K /L /M
+/N /O /P /Q /R /S /T /U /V /W /X /Y /Z /bracketleft /backslash
+/bracketright /asciicircum /underscore /quoteleft /a /b /c /d
+/e /f /g /h /i /j /k /l /m /n /o /p /q /r /s /t /u /v /w /x /y
+/z /braceleft /bar /braceright /asciitilde /guillemotleft /guilsinglleft
+/guilsinglright /periodcentered /paragraph /quotesinglbase /quotedblbase
+/guillemotright /ellipsis /perthousand /questiondown /circumflex
+/tilde /macron /breve /dotaccent /dieresis /cedilla /hungarumlaut
+/ogonek /caron /AE /ordfeminine /Lslash /Oslash /OE /ordmasculine
+/ae /dotlessi /lslash /oslash /oe /germandbls /Idieresis /eacute
+/Ydieresis /divide /Yacute /Acircumflex /aacute /Ucircumflex
+/yacute /ecircumflex /Udieresis /Uacute /Edieresis /copyright
+/aring /agrave /atilde /scaron /iacute /ucircumflex /acircumflex
+/ccedilla /Thorn /threesuperior /Ograve /Agrave /multiply /uacute
+/ydieresis /icircumflex /Ecircumflex /adieresis /edieresis /Iacute
+/plusminus /brokenbar /registered /Egrave /Zcaron /Eth /Ccedilla
+/Aacute /Adieresis /egrave /Oacute /oacute /idieresis /Ocircumflex
+/Ugrave /thorn /twosuperior /Odieresis /mu /igrave /trademark
+/Igrave /ocircumflex /ntilde /Eacute /Scaron /degree /ograve
+/ugrave /Ntilde /otilde /Atilde /Aring /Otilde /minus /Icircumflex
+/logicalnot /odieresis /udieresis /eth /zcaron /onesuperior /Euro
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef ] def
+/Times-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@11@0 def
+  currentdict
+end
+/Times-Roman-@11 exch definefont pop
+/@11 /Times-Roman-@11 def
+/&11 {@11 F} bind def
+mark
+/resolution 72000 def
+setup
+3 setdecoding
+%%EndSetup
+%%Page: 1 1
+save
+mark
+1 pagesetup
+10 @11 f
+(A)72000 72000 w
+save mark
+[ /NamespacePush pdfmark
+_ps_include_head
+/llx 0 def
+/lly 0 def
+/urx 612 def
+/ury 792 def
+/w 0 def
+/o 0 def
+/s 0 def
+/cx 288000 def
+/cy -144000 def
+/sx 432000 def
+/sy 144000 def
+/ax 0.5 def
+/ay 0.5 def
+/rot -0 def
+_ps_include_setup
+just postscript
+0 0 moveto
+_ps_include_tail
+[ /NamespacePop pdfmark
+cleartomark restore
+72000 72000 m
+10 @11 f
+save mark
+[ /NamespacePush pdfmark
+_ps_include_head
+/llx 0 def
+/lly 0 def
+/urx 612 def
+/ury 792 def
+/w 0 def
+/o 0 def
+/s 0 def
+/cx 288000 def
+/cy -144000 def
+/sx 432000 def
+/sy 144000 def
+/ax 0.5 def
+/ay 0.5 def
+/rot -0 def
+_ps_include_setup
+abc
+_ps_include_tail
+[ /NamespacePop pdfmark
+cleartomark restore
+72000 72000 m
+10 @11 f
+(B)72000 v
+_marks
+cleartomark
+showpage
+restore
+%%EndPage: 1 1
+%%Trailer
+done
+%%EOF

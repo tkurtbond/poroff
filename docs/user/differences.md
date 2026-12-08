@@ -841,7 +841,8 @@ line. Where the input ends inside a picture, heirloom fills the rest
 with byte 255; poroff stops with "error copying in-line picture
 file".
 
-Tests: `RoffDitroffTest`, `xpic`, `xpicshort`.
+Tests: `RoffDitroffTest`, `xpic`, `xpicshort`, and dpost's
+`pic-inline`.
 
 ### The end of the input in `x X` or `x font` (decision 11)
 
@@ -1155,3 +1156,54 @@ the color alone in both cases, and warns:
 `dpost: missing background color in SetColor (line 11)`.
 
 Test: `color-on`.
+
+### A page of a picture (PLAN.md, Phase 6.3, chunk 5, #1b)
+
+`x X PI` names its picture as `file(n`, to include page n of a
+PostScript file of several pages, page 1 if no page is named. heirloom's
+dpost looks for the pages' `%%Page: ` and `%%EndPage: ` comments with
+a test that wants a second blank after the colon's, which real files
+don't have, so it includes every page, one over the other, whatever
+page is named. poroff finds the comments, and includes the page
+named. GNU's grops has no page selection: its `ps: import` includes the
+whole file.
+
+Test: `pic-multi`.
+
+### Pictures on the pages printed, with `-o` (PLAN.md, Phase 6.3, chunk 5, #2b)
+
+A picture's procedures (`ps_include.ps`) are copied into the
+document's resources once, with the first picture. heirloom's dpost
+takes them as copied even when that picture's page isn't printed and
+so they aren't, so every picture on a page that `-o` prints after that
+calls procedures never defined, and the printer stops
+(`/undefined in _ps_include_head`). poroff copies them with the first
+picture on a page printed, as dpost copies its other procedures.
+
+Test: `pic-o`.
+
+### An `%%EndGlobal` with no `%%BeginGlobal` in a picture (decision 11)
+
+heirloom's dpost writes through a null pointer, and crashes, at an
+`%%EndGlobal` in a picture before any `%%BeginGlobal`. poroff passes
+over it.
+
+Test: `pic-orphan`.
+
+### A picture of one line, and `%%LanguageLevel:` with no number (decision 11)
+
+When a picture's first line begins `%!PS-` and has neither a blank nor
+a newline, as in a file of that line alone, heirloom's dpost reads
+past its end looking for one. And at a `%%LanguageLevel:` in a picture
+with no number after it, it takes as the picture's language level an
+int it never set, which can raise the document's `%%LanguageLevel`.
+poroff reads no further than the line, and passes over such a
+`%%LanguageLevel:`. Their outputs are the same in the test.
+
+Test: `pic-odd`.
+
+### A picture's name with no bound (decision 11)
+
+heirloom's dpost copies a picture's name, with its page, into 4096
+bytes, and writes past them for a longer one. poroff takes a name of
+any length.

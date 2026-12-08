@@ -2215,6 +2215,72 @@ Findings in chunk 4 (2026-12-07):
   chunk 3. No corpus run's output has a color set in it, or
   color.ps.
 
+Chunk 5 is done (2026-12-07, poc 0.17.0, on atla): dpost's pictures,
+from pictures.c and ps_include.c: `PictureInclusion` (picture),
+`InlinePicture` (inlinepic), `PicOpen` (picopen), `PsInclude`
+(ps_include, copy), `Has` (_has), `AddFonts` (addfonts) and `GetLine`
+(misc.c's psgetline, which ends a line at a CR, a CR LF or an LF).
+`x X PI` and `PictureInclusion` place a picture in its frame, with
+its flags, rotation and page; ps_include.ps goes to the resources once.
+Its 11 new cases (161 in all), with their pictures in
+`test/cases/dpost/pictures`, match the reference but the user's
+choices and decision 11 (below), and all are clean under valgrind.
+`pic-multi` covers a picture of three pages with its comments,
+`%%+` lines, needed fonts and resources, `%%LanguageLevel`, globals,
+`%%BeginBinary`, `%%BeginData` and a trailer's `%%BoundingBox`.
+`pic-eps` covers an EPSF picture, copied whole, without its preview.
+`pic-cr` covers CR line ends. `pic-plain` covers a file with no
+comments. `pic-pages` covers pages whose comments have two blanks,
+which the C's test matches, with page numbers, the frame's units
+(`i` and `,`), empty fields, and flags, `a` with and without a
+number. `pic-errors` covers too few fields and a file that can't be
+opened. `pic-off` covers `-O`, and `pic-o` covers `-o2`, with the
+first picture on a page not printed. `pic-inline` covers inline
+pictures, `pic-orphan` covers an `%%EndGlobal` with no
+`%%BeginGlobal`, and `pic-odd` covers a picture of one line with no
+newline and a `%%LanguageLevel:` with no number. `pic-multi`,
+`pic-o`, `pic-inline`, `pic-orphan` and `pic-odd` are marked
+`.differs`.
+
+Findings in chunk 5 (2026-12-07):
+
+- Upstream: ps_include finds a picture's pages with
+  `has("%%Page: ")` and `has("%%EndPage: ")`, and `_has` wants a blank
+  after the word, here after its trailing blank, so they match only
+  `%%Page:` followed by two blanks. Real files have one, so every page
+  of a picture is included, and `file(n` changes nothing. The user
+  chose (2026-12-07) to match one blank, so `file(n` includes page n,
+  page 1 by default (#1b). GNU's grops has no page selection: `ps:
+  import` includes the whole file.
+- Upstream: `gotinclude` is set at the first picture whether or not
+  its page is printed, so with `-o` the procedures can be left out of
+  the resources, and every later picture printed stops the printer:
+  `/undefined in _ps_include_head`, checked with Ghostscript 10.06.0
+  on the reference's output with `-o2`. The user chose (2026-12-07)
+  to set it only on a page printed, as `GetGlobal` does for the
+  drawing and color procedures (#2b). grops always has its procedures
+  in the prologue.
+- Upstream, fixed under decision 11: an `%%EndGlobal` before any
+  `%%BeginGlobal` writes through a null pointer, and the reference
+  crashes (status 139); poroff passes over it. A first line beginning
+  `%!PS-` with no blank and no newline is read past its end, and a
+  `%%LanguageLevel:` with no number sets the language level from an
+  int never set: valgrind shows both in the reference on `pic-odd`,
+  though the output is the same. A picture's name, with its page, is
+  copied into 4096 bytes with `%[^:]`, and a longer one overflows;
+  poroff's has no bound.
+- Kept from the C, since it changes nothing printed: a picture's
+  fonts, needed resources and language level are added to the
+  document's even on a page not printed. A `%%BoundingBox:` in the
+  trailer overrides the header's. An included page with no `%%EndPage:`
+  runs through the next `%%Page:` line, which is copied, as every
+  line beginning with `%` is, after a blank. Text after `%%EOF` is copied with the trailer.
+- Inline pictures are read as RoffDitroff reads them (Phase 6.1,
+  chunk 3, #1b), so `pic-inline` differs from the reference, whose
+  first byte is lost.
+- `make compare`: 28 of 31 runs the same, as after chunk 4. No
+  corpus run has a picture.
+
 ### Phase 6.4: The dpost corpus
 
 - Every corpus document through the reference troff, then through

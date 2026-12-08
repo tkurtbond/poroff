@@ -28,23 +28,32 @@ MODULE dpost;
  * Copyright 2002 Sun Microsystems, Inc.  All rights reserved.
  * Use is subject to license terms.
  *)
+(*
+ * Copyright 1993 Sun Microsystems, Inc.  All rights reserved.
+ * Use is subject to license terms.
+ *)
 (*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*)
 (*	  All Rights Reserved  	*)
 (*	from OpenSolaris "dpost.c	1.11	05/06/08 SMI"	 SVr4.0 1.2		*)
 (*	from OpenSolaris "misc.c	1.6	05/06/08 SMI"	*)
 (*	from OpenSolaris "glob.c	1.5	05/06/08 SMI"	 SVr4.0 1.1		*)
+(*	from OpenSolaris "pictures.c	1.7	05/06/08 SMI"	 SVr4.0 1.1		*)
+(*	from OpenSolaris "ps_include.c	1.5	05/06/08 SMI"	 SVr4.0 1.3		*)
 (*
  * Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
  *
  * Sccsid @(#)dpost.c	1.176 (gritter) 8/19/08
  * Sccsid @(#)misc.c	1.14 (gritter) 12/25/06
+ * Sccsid @(#)pictures.c	1.7 (gritter) 3/27/07
+ * Sccsid @(#)ps_include.c	1.10 (gritter) 10/15/06
  *)
 
 (* dpost: troff's device-independent output, ditroff, as PostScript.
    From heirloom-doctools' troff/troff.d/dpost.d: dpost.c (main,
    options, setpaths, setmarks, setup, arguments, done, account, conv,
    devcntrl, fontinit, reset, t_init, t_page, t_trailer, redirect,
-   header), misc.c (error, out_list, in_olist, str_convert) and glob.c;
+   header), misc.c (error, out_list, in_olist, str_convert, psgetline),
+   glob.c, pictures.c and ps_include.c;
    CDDL, as they are. RoffDitroff reads the commands; this acts on them.
 
    The pages are written to one stream, and the global data, resources,
@@ -82,8 +91,11 @@ MODULE dpost;
    EndObject, NewBaseline, DrawText and SetText. Chunk 4 adds color.c,
    newcolor, setcolor and getcolor: x X SetColor, with reverse video
    (encoding 6); a color "on" nothing is the color alone, with a
-   warning (#1c). The pictures, x X PI and InlinePicture (the rest of
-   Phase 6.3), are read and, for now, passed over.
+   warning (#1c). Chunk 5 adds pictures.c (picture, inlinepic, picopen)
+   and ps_include.c (ps_include, copy, _has, addfonts) and psgetline:
+   x X PI (PictureInclusion) and InlinePicture, PostScript pictures
+   placed in a frame, with their procedures (ps_include.ps) in the
+   resources.
 
    Differences from the C (docs/user/differences.md; PLAN.md, Phase
    6.2):
@@ -132,6 +144,17 @@ MODULE dpost;
    - Under decision 11, DrawPath's gray, color and line with no value
      after them write nothing and a warning, where the C writes a null
      pointer.
+   - A picture's page, file(n, is the one included, where the C's
+     tests for "%%Page: " and "%%EndPage: " want a second blank and so
+     include every page (Phase 6.3, chunk 5, #1b); ps_include.ps is
+     taken to be in the resources only when it was copied on a page
+     printed, where the C's, with -o, can be left out (#2b).
+   - Under decision 11, in a picture, an %%EndGlobal with no
+     %%BeginGlobal is passed over, where the C writes through a null
+     pointer; a first line %!PS- with no blank isn't read past its
+     end; a %%LanguageLevel: with no number is passed over, where the
+     C uses one it never set; and a picture's name and page have no
+     bound, where the C's are 4096 bytes.
    - As RoffDitroff reads them (Phase 6.1), a number that isn't there
      is an error, and lines are counted as they are. *)
 
@@ -195,6 +218,20 @@ TYPE
   NameDesc = RECORD
     name: S.String;
     next: Names
+  END;
+
+  (* a part of a picture, from its byte start up to its byte end:
+     ps_include.c's Section *)
+  Section = RECORD start, end: LONGINT END;
+  Sections = POINTER TO ARRAY OF Section;
+
+  (* an in-line picture, n bytes of data, called name: pictures.c's
+     fp_pic *)
+  Picture = POINTER TO PictureDesc;
+  PictureDesc = RECORD
+    name, data: S.String;
+    n: LONGINT;
+    next: Picture
   END;
 
 VAR
@@ -269,6 +306,14 @@ VAR
   df: Out.Stream;
   docfonts, docpos, nfcount: INTEGER;
   docnames: Names;
+
+  (* the in-line pictures, in the order they came; the picture being
+     put, pic[0 .. npic-1], read from ppos, and its line,
+     line[0 .. nline-1]; ps_include.ps is in the resources *)
+  pictures: Picture;
+  pic, line: S.String;
+  npic, ppos, nline: LONGINT;
+  gotinclude: BOOLEAN;
 
 (* Ends a message begun with RoffDiag.Begin, as error() does: the line
    and the page, if there are any; then stops, if fatal, unless -I *)
@@ -2256,6 +2301,479 @@ BEGIN
   END
 END SetColor;
 
+(* Pictures: pictures.c and ps_include.c. A picture is a PostScript
+   file, put on the page by x X PI (or PictureInclusion) between the
+   procedures of ps_include.ps, in the resources. The file is read
+   whole, into pic[0 .. npic-1], and its lines taken from ppos as
+   psgetline takes them, into line[0 .. nline-1], with a 0X after. *)
+
+(* The next line, its "\n", "\r\n" or "\r" with it: psgetline *)
+PROCEDURE GetLine(): BOOLEAN;
+  VAR ch: CHAR; a: S.String; i: LONGINT; cr: BOOLEAN;
+BEGIN
+  IF ppos >= npic THEN RETURN FALSE END;
+  nline := 0; cr := FALSE;
+  LOOP
+    IF ppos >= npic THEN EXIT END;
+    ch := pic[ppos];
+    IF cr & (ch # 0AX) THEN EXIT END;
+    IF nline + 1 >= LEN(line^) THEN
+      a := line; NEW(line, 2 * LEN(a^));
+      FOR i := 0 TO nline - 1 DO line[i] := a[i] END
+    END;
+    line[nline] := ch; INC(nline); INC(ppos);
+    IF ch = 0AX THEN EXIT END;
+    IF ch = 0DX THEN cr := TRUE END
+  END;
+  line[nline] := 0X;
+  RETURN TRUE
+END GetLine;
+
+(* Whether line has word at at *)
+PROCEDURE At(at: LONGINT; word-: ARRAY OF CHAR): BOOLEAN;
+  VAR k: LONGINT;
+BEGIN
+  k := 0;
+  WHILE (word[k] # 0X) & (line[at + k] = word[k]) DO INC(k) END;
+  RETURN word[k] = 0X
+END At;
+
+(* Where the words after word are in line, from at, if line has word
+   there followed by a blank or the line's end, or -1: _has *)
+PROCEDURE Has(at: LONGINT; word-: ARRAY OF CHAR): LONGINT;
+  VAR k: LONGINT;
+BEGIN
+  k := 0;
+  WHILE word[k] # 0X DO
+    IF line[at + k] # word[k] THEN RETURN -1 END;
+    INC(k)
+  END;
+  INC(k, at);
+  IF (line[k] = " ") OR (line[k] = 09X) OR (line[k] = 0DX)
+      OR (line[k] = 0AX) OR (line[k] = 0X) THEN
+    WHILE (line[k] = " ") OR (line[k] = 09X) DO INC(k) END;
+    RETURN k
+  END;
+  RETURN -1
+END Has;
+
+(* The fonts named in line from at, but "(atend)", in %%DocumentFonts:
+   addfonts *)
+PROCEDURE AddFonts(at: LONGINT);
+  VAR k: LONGINT; ch: CHAR; w: S.String;
+BEGIN
+  REPEAT
+    WHILE (line[at] = " ") OR (line[at] = 09X) DO INC(at) END;
+    k := at;
+    WHILE (line[k] # 0X) & (line[k] # " ") & (line[k] # 09X)
+        & (line[k] # 0AX) & (line[k] # 0DX) DO
+      INC(k)
+    END;
+    ch := line[k];
+    IF k > at THEN
+      w := S.Sub(line^, at, k - at);
+      IF ~S.Equal(w^, "(atend)") THEN DocumentFont(w) END
+    END;
+    at := k
+  UNTIL (ch = 0X) OR (ch = 0AX) OR (ch = 0DX)
+END AddFonts;
+
+(* Copies the lines of the picture that begin in s, a blank before each
+   that begins with "%": copy *)
+PROCEDURE CopySection(s: Section);
+  VAR i: LONGINT;
+BEGIN
+  IF s.end <= s.start THEN RETURN END;
+  ppos := s.start;
+  WHILE (ppos < s.end) & GetLine() DO
+    IF line[0] = "%" THEN Out.Char(tf, " ") END;
+    FOR i := 0 TO nline - 1 DO Out.Char(tf, line[i]) END
+  END
+END CopySection;
+
+(* s with room for twice as many sections *)
+PROCEDURE GrowSections(VAR s: Sections);
+  VAR t: Sections; i: LONGINT;
+BEGIN
+  NEW(t, 2 * LEN(s^));
+  FOR i := 0 TO LEN(s^) - 1 DO t[i] := s[i] END;
+  s := t
+END GrowSections;
+
+(* 1 or 0 *)
+PROCEDURE Bool(b: BOOLEAN): LONGREAL;
+BEGIN
+  IF b THEN RETURN 1 ELSE RETURN 0 END
+END Bool;
+
+(* Writes "/name x def" *)
+PROCEDURE Var(name-: ARRAY OF CHAR; x: LONGREAL);
+BEGIN
+  Out.Char(tf, "/"); Out.String(tf, name); Out.Char(tf, " "); G(tf, x);
+  Out.String(tf, " def"); Out.Ln(tf)
+END Var;
+
+(* Puts the picture, read into pic, called name, on the page: its page
+   pageno, its middle at (cx, cy) and its size sx by sy, adjusted by ax
+   and ay, turned by rot degrees; whited out first, if w, outlined if
+   o, and scaled the same in both directions if s. Its bounding box, its
+   language level, the fonts and resources it needs, and where its
+   prologue, global definitions, page and trailer are, come from its
+   comments. An EPS file with a bounding box is put in whole, but for
+   its preview. ps_include *)
+PROCEDURE PsInclude(name-: ARRAY OF CHAR; pageno: INTEGER;
+    w, o, s: BOOLEAN; cx, cy, sx, sy, ax, ay, rot: LONGREAL);
+  CONST Normal = 0; Fonts = 1; Resources = 2;
+  VAR
+    prolog, page, trailer: Section;
+    global: Sections;
+    nglobal, k, cp: LONGINT;
+    llx, lly, urx, ury: LONGREAL;
+    lno, epsf, state, indoc, cont, i, n: INTEGER;
+    foundpage, hires, inglobal: BOOLEAN;
+    path: S.String;
+
+  (* the number at cp, if there is one *)
+  PROCEDURE Real(VAR x: LONGREAL): BOOLEAN;
+    VAR j: LONGINT; y: LONGREAL;
+  BEGIN
+    j := cp; y := Strtod(line^, j);
+    IF j = cp THEN RETURN FALSE END;
+    x := y; cp := j; RETURN TRUE
+  END Real;
+
+  (* the four numbers of a bounding box, at cp: as many as there are *)
+  PROCEDURE Box;
+  BEGIN
+    IF Real(llx) & Real(lly) & Real(urx) & Real(ury) THEN END
+  END Box;
+
+  (* the int at cp, if there is one *)
+  PROCEDURE Int(VAR v: INTEGER): BOOLEAN;
+    VAR j: LONGINT; m: INTEGER;
+  BEGIN
+    j := cp; m := S.Strtol(line^, j);
+    IF j = cp THEN RETURN FALSE END;
+    v := m; cp := j; RETURN TRUE
+  END Int;
+
+  (* the needed resources, or fonts, of a line *)
+  PROCEDURE NeedRes;
+    VAR f, j: LONGINT; r: S.String;
+  BEGIN
+    f := Has(cp, "font");
+    IF f >= 0 THEN AddFonts(f)
+    ELSE
+      j := cp;
+      WHILE (line[j] # 0X) & (line[j] # 0AX) & (line[j] # 0DX) DO INC(j) END;
+      r := S.Sub(line^, cp, j - cp); NeedResource("", r^)
+    END;
+    cont := Resources
+  END NeedRes;
+
+  (* skips a word, and the blanks before it: %*s *)
+  PROCEDURE SkipWord;
+  BEGIN
+    WHILE S.IsSpace(line[cp]) DO INC(cp) END;
+    WHILE (line[cp] # 0X) & ~S.IsSpace(line[cp]) DO INC(cp) END
+  END SkipWord;
+
+  (* skips n bytes: psskip *)
+  PROCEDURE Skip(n: INTEGER);
+  BEGIN
+    ppos := ppos + n
+  END Skip;
+
+BEGIN
+  path := S.Concat(RoffData.pstDir^, "/ps_include.ps");
+  (* the C takes the procedures to be in the resources once tried,
+     even on a page not printed, so that with -o a later picture used
+     them undefined; here only on a page printed, as GetGlobal (PLAN.md,
+     Phase 6.3, chunk 5, #2b) *)
+  GetGlobal(path^, gotinclude);
+  llx := 0; lly := 0; urx := 72 * 8.5D0; ury := 72 * 11.0D0;
+  prolog.start := 0; prolog.end := 0; page.start := 0; page.end := 0;
+  trailer.start := 0;
+  global := NIL; nglobal := 0; inglobal := FALSE;
+  lno := 0; epsf := 0; state := 0; indoc := 0; cont := Normal; i := 0;
+  foundpage := FALSE; hires := FALSE;
+  ppos := 0;
+  WHILE GetLine() DO
+    INC(lno);
+    IF (lno = 1) & (line[0] = "%") & (line[1] = "!") & (line[2] = "P")
+        & (line[3] = "S") & (line[4] = "-") THEN
+      (* the C looks past the line's end for a blank, where there is
+         none (decision 11) *)
+      k := 0;
+      WHILE (k < nline) & ~S.IsSpace(line[k]) DO INC(k) END;
+      WHILE (k < nline) & (line[k] # 0AX) & (line[k] # 0DX)
+          & S.IsSpace(line[k]) DO
+        INC(k)
+      END;
+      IF (k + 5 <= nline) & (line[k] = "E") & (line[k + 1] = "P")
+          & (line[k + 2] = "S") & (line[k + 3] = "F") & (line[k + 4] = "-")
+      THEN
+        INC(epsf)
+      END
+    END;
+    IF (state = 0) & ((Has(0, "%%EndComments") >= 0) OR (line[0] # "%")
+        OR (line[1] = " ") OR (line[1] = 09X) OR (line[1] = 0DX)
+        OR (line[1] = 0AX)) THEN
+      state := 1
+    ELSIF (line[0] = "%") & (line[1] = "%") THEN
+      cp := -1;
+      IF state # 1 THEN cp := Has(0, "%%+") END;
+      IF cp >= 0 THEN
+        IF cont = Fonts THEN AddFonts(cp)
+        ELSIF cont = Resources THEN NeedRes
+        END
+      ELSE
+        cont := Normal;
+        (* the C's has("%%Page: ") and has("%%EndPage: ") want a blank
+           after the blank, and so never matched: every page was
+           included (#1b) *)
+        IF Has(0, "%%Page:") >= 0 THEN
+          IF ~foundpage THEN page.start := ppos END;
+          cp := 0; SkipWord; SkipWord;
+          IF Int(n) THEN i := n END;
+          IF i = pageno THEN foundpage := TRUE
+          ELSIF foundpage & (page.end <= page.start) THEN page.end := ppos
+          END
+        ELSIF Has(0, "%%EndPage:") >= 0 THEN
+          cp := 0; SkipWord; SkipWord;
+          IF Int(n) THEN i := n END;
+          IF i = pageno THEN foundpage := TRUE; page.end := ppos END;
+          IF ~foundpage THEN page.start := ppos END
+        ELSIF (state # 1) & (indoc = 0) & (Has(0, "%%BoundingBox:") >= 0)
+            & ~hires THEN
+          cp := Has(0, "%%BoundingBox:"); Box;
+          IF epsf > 0 THEN INC(epsf) END
+        ELSIF (state # 1) & (indoc = 0)
+            & (Has(0, "%%HiResBoundingBox:") >= 0) THEN
+          cp := Has(0, "%%HiResBoundingBox:"); Box;
+          hires := TRUE;
+          IF epsf > 0 THEN INC(epsf) END
+        ELSIF Has(0, "%%LanguageLevel:") >= 0 THEN
+          (* the C takes an int it may not have set (decision 11) *)
+          cp := Has(0, "%%LanguageLevel:");
+          IF Int(n) & (n > languageLevel) THEN languageLevel := n END
+        ELSIF (Has(0, "%%DocumentNeededFonts:") >= 0)
+            OR (Has(0, "%%DocumentFonts:") >= 0) THEN
+          cp := Has(0, "%%DocumentNeededFonts:");
+          IF cp < 0 THEN cp := Has(0, "%%DocumentFonts:") END;
+          cont := Fonts; AddFonts(cp)
+        ELSIF Has(0, "%%DocumentNeededResources:") >= 0 THEN
+          cp := Has(0, "%%DocumentNeededResources:"); NeedRes
+        ELSIF (indoc = 0) & ((Has(0, "%%EndProlog") >= 0)
+            OR (Has(0, "%%EndSetup") >= 0)
+            OR (Has(0, "%%EndDocumentSetup") >= 0)) THEN
+          prolog.end := ppos; page.start := ppos
+        ELSIF (indoc = 0) & (Has(0, "%%EOF") >= 0) THEN
+          ppos := npic  (* the rest is passed over *)
+        ELSIF (state = 1) & (indoc = 0) & (Has(0, "%%Trailer") >= 0) THEN
+          trailer.start := ppos; state := 2
+        ELSIF (state = 1) & (Has(0, "%%BeginDocument:") >= 0) THEN
+          INC(indoc)
+        ELSIF (state = 1) & (indoc > 0) & (Has(0, "%%EndDocument") >= 0) THEN
+          DEC(indoc)
+        ELSIF (state = 1) & (Has(0, "%%BeginBinary:") >= 0) THEN
+          cp := Has(0, "%%BeginBinary:");
+          i := S.Strtol(line^, cp);
+          IF i > 0 THEN Skip(i) END
+        ELSIF (state = 1) & (Has(0, "%%BeginData:") >= 0) THEN
+          cp := Has(0, "%%BeginData:");
+          i := S.Strtol(line^, cp);
+          IF i > 0 THEN
+            WHILE (line[cp] = " ") OR (line[cp] = 09X) DO INC(cp) END;
+            WHILE (line[cp] # 0X) & (line[cp] # " ") & (line[cp] # 09X) DO
+              INC(cp)
+            END;
+            WHILE (line[cp] = " ") OR (line[cp] = 09X) DO INC(cp) END;
+            IF At(cp, "Bytes") THEN Skip(i)
+            ELSIF At(cp, "Lines") THEN
+              WHILE (i > 0) & GetLine() DO DEC(i) END;
+              DEC(i)
+            END
+          END
+        ELSIF Has(0, "%%BeginGlobal") >= 0 THEN
+          IF page.end <= page.start THEN
+            IF global = NIL THEN NEW(global, 20)
+            ELSIF nglobal = LEN(global^) THEN GrowSections(global)
+            END;
+            global[nglobal].start := ppos; inglobal := TRUE
+          END
+        ELSIF Has(0, "%%EndGlobal") >= 0 THEN
+          (* the C ends a section never begun, from whatever it finds
+             (decision 11) *)
+          IF (page.end <= page.start) & inglobal THEN
+            global[nglobal].end := ppos; INC(nglobal); inglobal := FALSE
+          END
+        END
+      END
+    END
+  END;
+  IF trailer.start = 0 THEN trailer.start := npic END;
+  trailer.end := npic;
+  IF page.end <= page.start THEN page.end := trailer.start END;
+
+  Out.String(tf, "_ps_include_head"); Out.Ln(tf);
+  Var("llx", llx); Var("lly", lly); Var("urx", urx); Var("ury", ury);
+  Var("w", Bool(w)); Var("o", Bool(o)); Var("s", Bool(s));
+  Var("cx", cx); Var("cy", cy); Var("sx", sx); Var("sy", sy);
+  Var("ax", ax); Var("ay", ay); Var("rot", rot);
+  Out.String(tf, "_ps_include_setup"); Out.Ln(tf);
+  IF epsf >= 2 THEN
+    Out.String(tf, "%%BeginDocument: "); Out.String(tf, name); Out.Ln(tf);
+    ppos := 0;
+    WHILE GetLine() DO
+      IF Has(0, "%%BeginPreview:") >= 0 THEN
+        WHILE GetLine() & (Has(0, "%%EndPreview") < 0) DO END
+      ELSE
+        FOR k := 0 TO nline - 1 DO Out.Char(tf, line[k]) END
+      END
+    END;
+    Out.String(tf, "%%EndDocument"); Out.Ln(tf)
+  ELSE
+    CopySection(prolog);
+    FOR k := 0 TO nglobal - 1 DO CopySection(global[k]) END;
+    CopySection(page);
+    CopySection(trailer)
+  END;
+  Out.String(tf, "_ps_include_tail"); Out.Ln(tf)
+END PsInclude;
+
+(* x X InlinePicture: the picture kept, under its name *)
+PROCEDURE InlinePicture(VAR c: D.Command);
+  VAR p, q: Picture;
+BEGIN
+  NEW(p); p.name := c.file; p.data := c.data; p.n := c.ndata; p.next := NIL;
+  IF pictures = NIL THEN pictures := p
+  ELSE
+    q := pictures;
+    WHILE q.next # NIL DO q := q.next END;
+    q.next := p
+  END
+END InlinePicture;
+
+(* Reads the picture called name into pic: the first in-line picture of
+   that name, or else the file; FALSE if there is neither: picopen *)
+PROCEDURE PicOpen(name-: ARRAY OF CHAR): BOOLEAN;
+  VAR p: Picture;
+BEGIN
+  p := pictures;
+  WHILE (p # NIL) & ~S.Equal(p.name^, name) DO p := p.next END;
+  IF p # NIL THEN pic := p.data; npic := p.n; RETURN TRUE
+  END;
+  RETURN F.Slurp(name, pic, npic)
+END PicOpen;
+
+(* x X PI or PictureInclusion: poffset:indent:length:totrap:file[(page]:
+   height[,width[,yoffset[,xoffset]]][:flags], the first four in the
+   input's units, the frame's in inches, or in the input's units where
+   a number has no "i" or "," after it. picture *)
+PROCEDURE PictureInclusion(text-: ARRAY OF CHAR);
+  VAR
+    i, k, p: LONGINT; count, poffset, indent, length, totrap, page: INTEGER;
+    name, hwo, flags: S.String; frame: ARRAY 4 OF LONGREAL;
+    x, adjx, adjy, rot: LONGREAL; whiteout, outline, scaleboth: BOOLEAN;
+
+  (* an int, then a ":" *)
+  PROCEDURE Int(VAR v: INTEGER): BOOLEAN;
+    VAR j: LONGINT;
+  BEGIN
+    j := i; v := S.Strtol(text, j);
+    IF j = i THEN RETURN FALSE END;
+    INC(count); i := j;
+    IF text[i] # ":" THEN RETURN FALSE END;
+    INC(i); RETURN TRUE
+  END Int;
+
+  (* %[^:]: one or more bytes up to a ":", then the ":" *)
+  PROCEDURE Field(VAR s: S.String): BOOLEAN;
+    VAR j: LONGINT;
+  BEGIN
+    j := i;
+    WHILE (text[i] # 0X) & (text[i] # ":") DO INC(i) END;
+    IF i = j THEN RETURN FALSE END;
+    s := S.Sub(text, j, i - j); INC(count);
+    IF text[i] # ":" THEN RETURN FALSE END;
+    INC(i); RETURN TRUE
+  END Field;
+
+BEGIN
+  IF ~picflag THEN RETURN END;
+  EndText;
+  i := 0; count := 0; flags := S.New("");
+  IF Int(poffset) & Int(indent) & Int(length) & Int(totrap) & Field(name)
+      & Field(hwo) & Field(flags) THEN
+  END;
+  IF count < 6 THEN
+    RoffDiag.Begin; RoffDiag.String("too few arguments to specify picture");
+    Fail(FALSE); RETURN
+  END;
+  (* the page, after a "(", where something is before it *)
+  page := 1;
+  k := 0;
+  WHILE (name[k] # 0X) & (name[k] # "(") DO INC(k) END;
+  IF (k > 0) & (name[k] = "(") THEN
+    p := k + 1; count := S.Strtol(name^, p);
+    IF p > k + 1 THEN page := count; name := S.Sub(name^, 0, k) END
+  END;
+  IF ~PicOpen(name^) THEN
+    RoffDiag.Begin; RoffDiag.String("can't open picture file ");
+    RoffDiag.String(name^); Fail(FALSE); RETURN
+  END;
+
+  frame[0] := -1; frame[1] := -1; frame[2] := 0; frame[3] := 0;
+  p := 0; k := 0;
+  WHILE (k < 4) & (p >= 0) DO
+    IF k > 0 THEN INC(p) END;
+    i := p; x := Strtod(hwo^, i);
+    IF i > p THEN
+      frame[k] := x;
+      IF (hwo[i] = "i") OR (hwo[i] = ",") THEN frame[k] := x * res END
+    END;
+    INC(k);
+    WHILE (hwo[p] # 0X) & (hwo[p] # ",") DO INC(p) END;
+    IF hwo[p] = 0X THEN p := -1 END
+  END;
+  IF frame[0] <= 0 THEN frame[0] := totrap END;
+  IF frame[1] <= 0 THEN frame[1] := length - indent END;
+  frame[3] := frame[3] + poffset + indent;
+
+  adjx := 0.5; adjy := 0.5; rot := 0;
+  whiteout := FALSE; outline := FALSE; scaleboth := FALSE;
+  k := 0;
+  WHILE flags[k] # 0X DO
+    CASE flags[k] OF
+    | "c": adjx := 0.5; adjy := 0.5
+    | "l": adjx := 0
+    | "r": adjx := 1
+    | "t": adjy := 1
+    | "b": adjy := 0
+    | "o": outline := TRUE
+    | "w": whiteout := TRUE
+    | "s": scaleboth := TRUE
+    | "a":
+      i := k + 1; x := Strtod(flags^, i);
+      IF i > k + 1 THEN rot := x ELSE rot := rot + 90 END
+    ELSE
+    END;
+    INC(k)
+  END;
+
+  Out.String(tf, "save mark"); Out.Ln(tf);
+  Out.String(tf, "[ /NamespacePush pdfmark"); Out.Ln(tf);
+  PsInclude(name^, page, whiteout, outline, scaleboth,
+    frame[3] + frame[1] / 2, -vpos - frame[2] - frame[0] / 2,
+    frame[1], frame[0], adjx, adjy, -rot);
+  Out.String(tf, "[ /NamespacePop pdfmark"); Out.Ln(tf);
+  Out.String(tf, "cleartomark restore"); Out.Ln(tf);
+  XyMove(hpos, vpos);
+  TSf(TRUE);
+  pic := NIL; npic := 0
+END PictureInclusion;
+
 (* The options *)
 
 (* -L's "name:file", or "file", the prologue: setpaths. The name is
@@ -2541,6 +3059,9 @@ BEGIN
     ELSIF S.Equal(c.arg^, "SetULinkColor") THEN ulinkcolor := Three(c.text^)
     ELSIF S.Equal(c.arg^, "SetULinkBorder") THEN
       ulinkborder := Three(c.text^); ulinkborderstyle := NIL
+    ELSIF S.Equal(c.arg^, "PI") OR S.Equal(c.arg^, "PictureInclusion") THEN
+      PictureInclusion(c.text^)
+    ELSIF S.Equal(c.arg^, "InlinePicture") THEN InlinePicture(c)
     ELSIF S.Equal(c.arg^, "PS") OR S.Equal(c.arg^, "PostScript") THEN
       EndText; Out.String(tf, c.text^)
     END
@@ -2788,6 +3309,8 @@ PROCEDURE Init;
 BEGIN
   body := Out.New(); gf := Out.New(); rf := Out.New(); sf := Out.New();
   nf := Out.New(); pf := Out.New(); null := Out.Discard(); tf := null;
+  pictures := NIL; pic := NIL; npic := 0; NEW(line, 512); nline := 0;
+  gotinclude := FALSE;
   dir := RoffData.pstDir;
   prologue := S.Concat(dir^, "/dpost.ps");
   colorfile := S.Concat(dir^, "/color.ps");

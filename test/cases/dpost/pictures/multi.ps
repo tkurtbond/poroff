@@ -1,0 +1,36 @@
+%!PS-Adobe-3.0
+%%BoundingBox: 0 0 300 400
+%%DocumentFonts: Times-Roman
+%%+ Helvetica (atend)
+%%DocumentNeededResources: procset foo 1 0
+%%+ font Courier
+%%LanguageLevel: 2
+%%Pages: 3
+%%EndComments
+%%BeginProlog
+/foo { pop } def
+%%EndProlog
+%%BeginSetup
+%%BeginGlobal
+/glob 1 def
+%%EndGlobal
+%%EndSetup
+%%Page: one 1
+% page one
+(1) show
+%%EndPage: one 1
+%%Page: two 2
+% page two
+(2) show
+%%BeginBinary: 5
+%%Page: 9 9
+%%BeginData: 2 Hex Lines
+%%Page: 8 8
+%%Page: 7 7
+%%EndPage: two 2
+%%Page: three 3
+(3) show
+%%Trailer
+%%BoundingBox: 1 2 3 4
+%%EOF
+after eof
