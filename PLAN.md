@@ -3165,8 +3165,55 @@ changed for `Resume`. `make test` passes. Found:
 
 ### Phase 7.4: Requests and control flow
 
-- The request table, `.if`, `.ie`, `.el`, `.while`, `.break`,
-  `.continue`, `.return`, `.so`, `.nx`, `.ex`, `.tm`, `.ab`, `.ig`.
+- The request table and the main loop, `.if`, `.ie`, `.el`, `.while`,
+  `.break`, `.continue`, `.return`, conditional input's braces (from
+  7.3, chunk 4), `.tm`, `.ab` and their kin. `.so`, `.nx`, `.ex`,
+  `.pso` and `.ig` were done in Phase 7.3.
+
+troff still can't set text (7.5) or pages (7.6), so the tests run
+troff's own main loop with text lines given to a hook, and compare
+the `.tm` lines, the streams `.write` writes and the messages with
+the reference troff's, `troff -z`, on documents listed in each test.
+From chunk 4 on, the tests use the real `.tm`, not one of their own.
+The chunks:
+
+1. The request table and the main loop: a new module,
+   `src/TroffMain.Mod` (CDDL; n1.c's `mainloop`, ni.c's
+   `initcontab`, n3.c's `longrequests`). Every request's name is
+   entered at the start in the C's order (the 87 two-letter ones,
+   then the 122 long ones), and those of later phases do nothing
+   until their modules set their procedures, so that `.if d`, `.rn`
+   and `.als` see the same names as the C (the user chose #1a,
+   2026-12-08, over entering names only as their requests are ported).
+   `mainloop`: `Resume` in place of the setjmp, with `_xflag` put
+   back; the flags reset each pass; the control characters (`.cc`,
+   `.c2`, `nb`); `.do` (xflag 3 for one request); `noschr`; `XPAR`;
+   the eject check ("job looping") through a hook for 7.6; text
+   lines through a hook for 7.5. With them `.cc`, `.c2`, `.nop`,
+   `.xflag`, `.em`, and the readings of `.ev` and `.evc` (`getev`
+   into TroffEnv's `Ev` and `Evc`).
+2. Conditionals (n5.c): `caseif` for `.if`, `.ie` and `.el`, with the
+   ie stack; conditional braces and `eatblk`; the conditions:
+   numbers, `!`, `f` (floating-point comparison), `e` and `o`, `n`
+   and `t`, `c` and `F` through hooks for fonts (7.7), `d` and `r`
+   (with the warnings they turn off), `v`, and `cmpstr`'s string
+   comparison.
+3. Loops (n5.c): `.while` (`caseif(3)`, with the frames' `loopf` and
+   `LOOP_EVAL`), `.break`, `.continue`, `.return`, and `.chomp`.
+4. Messages and streams (n5.c, n1.c): `tmtmcwr` for `.tm`,
+   `.tmc`, `.ab`, `.errprint`, `.write`, `.writec` and `.writem`;
+   `.open`, `.opena` and `.close`; `.rd` (`rdtty`); `.sy`; `.pm`.
+5. The string and macro requests' reading of their arguments (n3.c),
+   onto TroffMacros' actions: `.rm`, `.rn`, `.als`, `.chop`,
+   `.substring`, `.length`, `.index`, `.watch`, `.unwatch`,
+   `.watchlength`, `.pc`. Then valgrind over the tests, the six BSD
+   hosts, and AGENTS.md.
+
+Left for later: `.di`, `.da`, `.box`, `.boxa`, `.unformat`,
+`.asciify` and `.tl` (7.6, with diversions); `.nm`, `.nn`, `.it`,
+`.itc`, `.fl` and `.output` (7.5 and 7.6, as the line builder and
+the output need); `.tr`, `.char`, `.cf`, `.pi` and the font requests
+(7.7).
 
 ### Phase 7.5: Filling and adjusting
 
