@@ -2848,7 +2848,8 @@ documents listed in the test. The chunks:
 4. `getch`'s other escapes, given to later layers through hooks
    (`\w`, `\h`, `\v`, `\s`, `\f`, `\x`, `\k`, `\o`, `\b`, `\l`, `\L`,
    `\D`, `\z`, `\X`, `\Y`, `\Z`, `\(`, `\[`, `\C`, `\U`, `\N`, …),
-   `FLSS` and `RPT`, and conditional input's braces.
+   `FLSS` and `RPT`, and conditional input's braces (moved to 7.4,
+   with `caseif`: see chunk 4).
 5. The abandon state: `done`, `done1` to `done3` and `edone` as an
    explicit state every input loop checks, in place of `longjmp`;
    `.ex`, `.nx`, `.pso`, and `control`'s limits on recursion.
@@ -3038,10 +3039,57 @@ clean on it. Found:
   back from `_xflag` before the next); at 0 there is no `.do`, so
   nothing in the input can change it. From 2 up, `.xflag N` works as
   it is. The test starts at 1 and so uses `.do xflag`.
-- **`moflo`**, the C's guard on a macro's text growing past its
-  limit, is chunk 4's, with the escapes that call it.
+- **`moflo`** (n4.c), "value too large for motion", is chunk 4's,
+  with the escapes that call it.
 - `TroffInput.InMacro` (`macframe() != stk`) is new, for `.nr`'s
   local registers in a macro.
+
+Chunk 4 (2026-12-08, on atla, poc 0.17.0): `src/TroffEscapes.Mod`
+(CDDL; n1.c, n4.c, n9.c, troff.d/t6.c), the last two of getch's
+switches, as `TroffCopy.other`: `\h`, `\v` (`mot`, `hmot`, `vmot`),
+`\u`, `\d`, `\r` (`sethl`), `\|`, `\^`, `\x` (`xlss`), `\k`, `\z`
+(`setz`), `\p`, `\X` (`setxon`), `\Y` (`setyon`, `storerq`,
+`fetchrq`), `\B` (`setB`), `\I` and groff's `\A` (`setgA`), `\j` and
+`\J` (the penalties), `\@{` and `\@}` (`pushinlev`, `popinlev`), `\U`
+(`setuc`, with glibc's `strtol`), `\R`, `\;`, groff's `\/`, `\,`,
+`\F`, `\m` and `\M`, the undefined escapes (`dfl`), `issame`,
+`makem` with `sabsmot`'s `moflo` under `-x`, and `mkxfunc`. The
+escapes that need fonts, sizes or the line builder go to hooks, NIL
+until the layers above fill them (an escape whose hook is NIL is
+undefined): `setch` (`\(`, `\[`, `\C`), `setabs` (`\N`), `setps`,
+`setfont`, `setwd`, `setht`, `setslant`, `width` (`\0`), `setline`,
+`setvline`, `setdraw`, `setbra`, `setov`, `setanchor`, `setlink`,
+`setulink`, `setZ`, `special` (`\U`'s `\(aq` and `\(ga`) and
+`mchbits`. `test/TroffEscapesTest.Mod` reads `troff -z e1.tr e0.tr`'s
+documents, listed in it, with a `\w` of its own (the C's `setwd`, a
+character 0 wide), so the widths it puts are of motions alone, and
+`\n(st`, `\n(sb` and `\k`'s registers with them; it gives the
+reference's 70 lines of `.tm` and messages, among them `moflo`'s,
+the missing delimiters, `\@x`'s two messages, `\F[[]` unimplemented
+under `.g`, and every extension undefined at `xflag` 0. Then ten
+checks, poroff's, of what `\j`, `\J`, `\@`, `\X`, `\Y`, `\U`, `\z`
+and `makem` give. valgrind is clean on it, and `make test` passes.
+Found:
+
+- **Conditional braces move to 7.4**: `\{` and `\}` are copy mode's
+  (chunk 2) as characters; what skips a false branch (`eatblk`) and
+  counts the braces is `caseif`'s (n5.c), so it is ported with `.if`.
+- **`.warn` at `xflag` 1** is read as the request `wa`, as any long
+  name is below 2, so the test sets its warnings with `.do warn`.
+- **A motion past `MAXMOT`** under `-x` is "value too large for
+  motion" (with `.warn range`) and `MAXMOT` (8388607 units); at
+  `xflag` 0, `sabsmot` keeps its bits as they come, so `\h'100000i'`
+  is a motion of the overflowed number's low bits. `\w`'s number is
+  pushed back with its sign, so `.nr a \w'\h'100000i''`, the
+  overflowed number being negative, decrements a, in the C as here.
+- **A delimiter missing at the newline** (`\w'\v'1v`): `\v` and then
+  `\w` say so, and `\w`'s number, pushed back after the newline, is
+  read as the next line's start, a text line: in the reference, the
+  messages after it name page 1.
+- `\@x` says "undefined inline environment function \@x", pushes the
+  x back and goes on as the undefined escape `\x`: two messages, as
+  in the C.
+- nroff's `\/`, `\,`, `\|`, `\^` and its motions (n6.c) are Phase 9's.
 
 ### Phase 7.4: Requests and control flow
 

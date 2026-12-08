@@ -730,7 +730,7 @@ BEGIN
 END Mark;
 
 (* getch's chartest: a character .char defines, where it may be one *)
-PROCEDURE SetChar(i: Tchar): Tchar;
+PROCEDURE SetChar*(i: Tchar): Tchar;
 VAR k: INTEGER;
 BEGIN
   k := TroffChars.Cbits(i);

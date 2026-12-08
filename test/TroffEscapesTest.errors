@@ -1,0 +1,70 @@
+h: 10000
+h2: 17500
+h0: 0
+v: 0 0 -12000
+udr: 0 15000 0
+em6: 14165
+k: 216000 72000 216000
+z: 72000
+x: 0 -36000
+x2: 0 0
+troff: ' delimiter missing; line 22, file e1.tr
+nodelim: 30000
+troff: ' delimiter missing; line 24, file e1.tr
+troff: ' delimiter missing; line 24, file e1.tr
+troff: nr: missing argument; line 24, file e1.tr
+troff: arithmetic overflow; line 26, file e1.tr; page 1
+troff: value too large for motion; line 26, file e1.tr; page 1
+big: -8358607
+troff: arithmetic overflow; line 28, file e1.tr; page 1
+troff: value too large for motion; line 28, file e1.tr; page 1
+big-: 8388607
+troff: arithmetic overflow; line 30, file e1.tr; page 1
+troff: value too large for motion; line 30, file e1.tr; page 1
+bigv: 0 0
+troff: illegal number, char '; line 32, file e1.tr; page 1
+empty: 10000
+B: 1
+Bx: 0
+B2: 10
+I: 11000
+I2: 10
+troff: undefined escape sequence \q; line 44, file e1.tr; page 1
+troff: undefined inline environment function \@x; line 45, file e1.tr; page 1
+troff: undefined escape sequence \x; line 45, file e1.tr; page 1
+@: 0
+troff: undefined escape sequence \/; line 48, file e1.tr; page 1
+troff: undefined escape sequence \,; line 48, file e1.tr; page 1
+troff: undefined escape sequence \F; line 49, file e1.tr; page 1
+troff: undefined escape sequence \m; line 49, file e1.tr; page 1
+troff: undefined escape sequence \M; line 49, file e1.tr; page 1
+troff: undefined escape sequence \/; line 51, file e1.tr; page 1
+troff: \F[[] unimplemented; line 51, file e1.tr; page 1
+troff: \m[[] unimplemented; line 51, file e1.tr; page 1
+troff: \M[xy] unimplemented; line 51, file e1.tr; page 1
+troff: \F[[] unimplemented; line 51, file e1.tr; page 1
+X: 10000
+Y: 20000
+j: 30000
+troff: illegal number, char x; line 59, file e1.tr; page 1
+troff: ' delimiter missing; line 59, file e1.tr; page 1
+troff: illegal number, char '; line 59, file e1.tr; page 1
+p: 60000
+R: 50000
+troff: undefined escape sequence \B; line 2, file e0.tr
+troff: undefined escape sequence \I; line 2, file e0.tr
+troff: undefined escape sequence \j; line 2, file e0.tr
+troff: undefined escape sequence \J; line 2, file e0.tr
+troff: undefined escape sequence \@; line 2, file e0.tr
+troff: undefined escape sequence \T; line 2, file e0.tr
+troff: undefined escape sequence \W; line 2, file e0.tr
+troff: undefined escape sequence \Z; line 2, file e0.tr
+troff: undefined escape sequence \Y; line 2, file e0.tr
+troff: undefined escape sequence \U; line 2, file e0.tr
+troff: undefined escape sequence \;; line 2, file e0.tr
+troff: undefined escape sequence \E; line 2, file e0.tr
+troff: undefined escape sequence \R; line 2, file e0.tr
+troff: undefined escape sequence \A; line 2, file e0.tr
+troff: undefined escape sequence \[; line 2, file e0.tr
+troff: arithmetic overflow; line 3, file e0.tr
+big0: -5764272
