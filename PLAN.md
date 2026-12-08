@@ -2550,6 +2550,265 @@ Found on the way:
 - Environments as records: `.ev`, the push-down list, copying
   (`.evc`).
 
+As in Phase 7.1, troff can't run yet, so this phase writes the
+storage and what each request does once its arguments are read; the
+reading (`getrq`, `skip`, copy mode in `copyb` and `copys`, `pushi`,
+`popi`, `rbf` as the input stack calls it) is Phase 7.3's, and the
+diversions' stack and traps (`d[]`, `dip`, `.dt`) Phase 7.6's. Each
+module is tested by a unit test that does what troff does for a
+document, its expected `.tm` lines and messages the reference's, as
+`test/TroffRegsRrTest` is. The modules, each CDDL as its C is:
+
+- `src/TroffMacros.Mod`, from n3.c: the table `contab` and its hash
+  (`MHASH`, `maddhash`, `munhash`, `findmn1`, `_findmn`, `findmn`,
+  `findmx`, `clrmn`, `finds`), the bodies, and the requests' actions.
+  Requests and macros share the table, as in the C: an entry holds a
+  request's procedure, entered by the module that does it (Phase 7.4
+  enters `initcontab` and `longrequests` in their order, which
+  `.pm`'s order and slot reuse follow), or a body.
+
+What the C does, from n3.c (2e9b0c6), which the port keeps:
+
+- **The table.** Slots, the first free one (name 0) taken, grown by
+  256; 128 chains, `MHASH(x) = ((x>>6)^x) & 0177`, new entries at a
+  chain's head. A macro being read (`macframe`: the innermost frame
+  not a string, diversion or loop) may have a local table, made when
+  `.lds` or `.als` first makes a local entry. `_findmn(i, als,
+  forcelocal)` looks in the local table first, then the global, only
+  the local if `forcelocal`; `findmn1` follows `als` by name in the
+  table it found the alias in, when `als` is asked for. `findmx` looks
+  in the global table only.
+- **A body** is a run of `tchar` ending at a 0, in blocks of `BLK`
+  (128) taken as written: a `.de` body is the text, the `..` line
+  (written, then cut by a 0 where it starts), and the last newline
+  marked `TAILBIT`; a string is its text, after a leading `"`, and 0.
+  `.pm` counts a body's blocks. Here a body is its own array of
+  `tchar` holding the same positions, 0 included, with how many
+  positions were written, so `.pm` counts what the C does.
+- **`finds(mn, als, globonly)`** (`.de`, `.ds`, `.di` and the rest):
+  refuses a local entry where only global ones may be ("refusing to
+  create local macro|diversion x"); to append (`.am`, `.as`, `.da`)
+  to a name with a body, clears `TAILBIT` in the old body (not for a
+  diversion) and writes on from its 0 (a diversion) or the place after
+  it, the 0 then becoming `IMP` when the text is done; otherwise
+  takes a free slot (local if asked or if the old entry is local),
+  named `-1` while the text is read unless it is a diversion, which is
+  named and chained at once. The old entry stays findable while the
+  new text is read, so `.ds x a\*x` reads the old `x`.
+- **Finishing** (`casede`'s tail, and `.substring`'s,
+  `.unformat`'s): the old entry is cleared (`clrmn`), and the new one
+  takes the old one's name and link count if the old had links (it
+  was the hidden target of aliases, which so stay aliases of the new
+  text), the given name otherwise; flags `STRING` or not, never
+  `DIVERSION`, `WATCH` kept from the old; then `prwatch`.
+- **`clrmn`**: a body being read (`FLAG_USED`, set by `\*` and
+  macro calls, cleared when the innermost such frame ends, so not
+  counted) is kept for its readers, with the warning "Macro x removed
+  while in use" (`WARN_MAC`); otherwise freed. The entry is unhashed
+  and emptied.
+- **`.rn i j`**: no `i` gives `nosuch`; `j`, local if `i` is, is
+  cleared, and `i`'s entry takes the name `j` (a request too).
+- **`.rm`**: for each name, an alias lets go of its target, clearing
+  it at no links; then the entry loses a link and is cleared at none.
+- **`.als i j`**: no `j` gives `nosuch`; a `j` with no links is
+  renamed to a hidden name (`makerq(NULL)`), and a new `j` made an
+  alias of it with one link; then `i` (local if `j` is) is cleared
+  and made an alias of the hidden name, which gains a link, `i`
+  taking the old `i`'s `WATCH`, `STRING` and `DIVERSION` flags.
+- **`.watch`, `.unwatch`, `.watchlength`, `prwatch`**: the messages
+  "x: [local ]macro|string|diversion y redefined[ to "text"]",
+  "renamed to", "removed", "creating alias", the text of up to
+  `watchlength` bytes as `prwatch` makes it.
+- **`.chop`**: the last `tchar` before the 0 becomes 0, in place, so
+  a reader of the body sees it. **`.substring s n1 [n2]`**: a new
+  body of the `tchar`s from `n1` to `n2` (negatives from the end,
+  the two swapped if need be). **`.index`**: the first place of a
+  string in a body, by Knuth-Morris-Pratt, or -1. **`.asciify`**,
+  **`.unformat`**: a new body with the text's formatting taken out,
+  through hooks for what later phases own (`charout`, `lgrevtab`,
+  `trintab`). **`.pm`**: names and block counts, or the totals.
+- **While a macro is read**: `.de` of it leaves its readers reading
+  the old body; `.am` of it is read on to the new text (the 0 has
+  become `IMP`); `.chop` cuts what its readers have left; `.rn`
+  renames it under them; `.rm` and `.substring` leave them the old
+  body. The C reads freed blocks when an inner call of a recursive
+  macro has cleared `FLAG_USED` and the macro is then removed; here a
+  reader holds its body, so nothing is freed under it (decision 11).
+
+- `src/TroffEnv.Mod`, from n5.c (`findev`, `getev`'s results,
+  `caseev`, `caseevc`, `evc`, `evcline`, `relsev`) and tdef.h's
+  `struct env`: an environment as a record of tdef.h's fields, the
+  three numbered ones and the named ones (heirloom's), the push-down
+  list, `evname` for `\n[.ev]`, and "cannot do ev." Its fields are
+  set and read by later phases (fonts, the line builder, hyphenation);
+  here the switching and the copying are written and tested, the
+  line's arrays as arrays and its pointers into them as indexes.
+
+The chunks: 1, TroffMacros's table, bodies, `.de`, `.am`, `.ds`,
+`.as`, `.lds`, `.rn`, `.rm`, `.als`, the watching and `.pm`; 2,
+`.chop`, `.substring`, `.index`, `.asciify`, `.unformat`, the
+diversions' entries, and a reader for the tests of reading while
+changing; 3, TroffEnv.
+
+**Chunk 1** (2026-12-07, on atla, poc 0.17.0): `src/TroffMacros.Mod`
+and `test/TroffMacrosTest.Mod`, whose first part does what troff does
+for a document of `.de`, `.am`, `.ds`, `.as`, `.lds`, `.rn`, `.rm`,
+`.als`, `.watch`, `.watchlength` and `.pm`, at the top and in a macro
+(its listing is in the test), and matches the reference troff's `.tm`
+lines and messages byte for byte. Found on the way, with a debug
+build of upstream (`-O0 -g`, in a session directory, not the
+reference):
+
+- The requests fill `contab`'s slots 0 to 211: `initcontab` has 90,
+  `longrequests` 122.
+- troff's start does `.ds .T <device>` twice (gdb: `finds`, then a
+  `clrmn` of the first entry, both from `mainloop`), so slot 212 is
+  free again, `.T` is in 213, and the first macro defined takes 212,
+  which `.pm` lists before `.T`. With `-d` the order differs; why is
+  still to be found, in Phase 7.3 or 7.4, where the start is ported.
+- `.pm`'s space is a body's positions ever written, W, as `W/128 + 1`
+  blocks: copyb writes the `..` and then a 0 over its first `.`, copys
+  the text and its 0; a string of 127 characters takes 2, a macro of
+  W = 126 takes 1 (the reference, on `long`, `long2`, `st`, `st2`).
+- casede's messages are given at the line of the `..`.
+- `.als` and `.rn` clear an old alias without letting go of what it
+  named, so that keeps its text for ever (the reference's `.als p p`
+  twice, then `.rm p`, leaves `p`'s hidden entry in `.pm`). Fixed, as
+  for `.rr` in 7.1 (the user's choice, 2026-12-07): an alias cleared
+  there lets go, `.als` after adding its new link, so `.als a a` keeps
+  `a`. The test's second part checks it through `.pm`'s totals.
+- Odd behaviours, raised with the user 2026-12-07, who chose #1a,
+  #2a, #3a, #4a and #5a the same day, each the recommended one, all
+  done and tested in `TroffMacrosTest`'s second part:
+  - #1: the `IMP` that `.am` and `.as` leave at the joint is a
+    `tchar` that `.substring`, `.index`, `.chop` and `\n[.length]`
+    (Phase 7.3) count: the reference, with `.ds s ab`, `.as s cd`,
+    gives `.substring s 1 2` "b", `.index` of "bc" -1, and takes three
+    `.chop`s to cut "cd" (groff 1.25.0: "bc", 1, two). #1a: no
+    joint: the text is written after the 0, as in the C, so that the
+    old text read while the new is (`.as s \*s`) ends there, and then
+    moved down over it. `.pm` counts one position fewer.
+  - #2: `.am`'s and `.as`'s watch message shows the text before the
+    append (prwatch runs before the 0 becomes `IMP`). #2a: the whole
+    new text.
+  - #3: `.rn x x` empties `x` (clears it, then renames the free slot).
+    #3a: `x` left as it is.
+  - #4: prwatch compares the place in its buffer, not the character,
+    with `\(ul`'s and `\-`'s codes, so those show as `?`. #4a: the
+    character is compared.
+  - #5: `.als`'s watch message has its arguments out of its format's
+    order: for `.als i j`, "creating alias %s to %s%s %s" is given
+    "local " or "", the kind, i and j, so it comes out "als: creating
+    alias  to macroi j" ("local  to stringi j" for a local one). #5a:
+    "creating alias i to [local ]macro j".
+
+**Chunk 2** (2026-12-07, on atla, poc 0.17.0): TroffMacros's `Chop`,
+`Substring`, `Index`, `Unformat` (`.unformat`, and `.asciify` through
+the hooks `charOut`, `ligature` and `trin`), `Diversion` (`casedi`'s
+start: the entry, watched), and a `Reader` (`Open` sets `FLAG_USED`,
+`Read` stops at the 0, `Close` clears the flag, as popi does).
+`test/TroffMacrosEditTest.Mod` does what troff does for a document of
+`.chop`, `.substring`, `.index`, `.watch`, `.di` and `.da`. It also
+covers `.am`, `.chop`, `.substring`, `.rn` and `.rm` of a macro while
+that macro is read, the macros read through a `Reader` by a small
+interpreter. The test matches the reference's `.tm` lines and messages
+byte for byte (its listing is in the test). `.unformat` and
+`.asciify` are checked against tchars worked out by hand from
+`caseunformat`, since the formatter that makes such diversions comes
+later. Found on the way:
+
+- `.substring t 12` of `0123456789` gives `9`: n2 defaults to -1,
+  the last, and n1 > n2 swaps them. groff 1.25.0 also gives `9`.
+  `.substring t 12 15` gives nothing (groff's gives the whole
+  string).
+- `.index` with no string gives -1, with an empty one (a lone `"`) 0.
+- Reading while changing, as the reference does it: `.am` of the
+  macro being read is read on into (its 0 is where the new text goes,
+  #1a above); `.chop` cuts what is still to be read, so two `.chop`s
+  of the macro reading them cut its last line's newline and the next
+  line runs on from the input; `.substring` and `.rm` warn "Macro x
+  removed while in use" (`WARN_MAC`) and leave the reader the old
+  text; `.rn` renames it under the reader.
+- `caseunformat`'s `.asciify` looks up a `SLANT`, with its other
+  bits, in `trintab`, reading past its end. This is fixed under
+  decision 11: only a bare code is looked up.
+- Its `noout` (a hyphenated word's end, dropped) is tested on the
+  tchar of the iteration before, as transformed, starting at 0. This
+  is kept.
+- Odd behaviours, raised with the user 2026-12-07, who chose #1a,
+  #2a and #3a the same day, each the recommended one, done and tested
+  in `TroffMacrosEditTest`:
+  - #1: `.index` makes its Knuth-Morris-Pratt table one place off
+    (`np[i]` is the right table's `np[i+1] - 1`), so it misses a match
+    whose start recurs in it: `aab` in `aaab` -1, in `aaabaab` 4. The
+    jumps are never too long, so it finds nothing false. groff has no
+    `.index`. #1a: the right table, the first match.
+  - #2: `.da` to a diversion with a text is never watched: casedi's
+    `soff` is `newmn`, NULL when appending. #2a: watched at its end,
+    "redefined to" the whole text, as `.am` is: `Diversion` sets
+    `d.soff`, and `EndDiversion` (for Phase 7.6's end of a diversion)
+    writes the 0 and watches it.
+  - #3: `.substring t 12 15` past the end gives nothing; groff's gives
+    the whole string. #3a: the C's.
+
+**Chunk 3** (2026-12-07, on atla, poc 0.17.0): `src/TroffEnv.Mod` and
+`test/TroffEnvTest.Mod`, which does what troff does for a document of
+`.ev` (numbers, names, numbers from 3, popping, popping an empty
+list), `.evc` and `\n[.ev]`, and for four endings of it, three that
+stop troff with "cannot do ev.", and matches the reference troff's
+`.tm` lines and messages byte for byte apart from the user's choices
+below, where it matches groff 1.25.0's (on atla); the rest (`.evc`'s own `.hcode`, the
+lines kept apart, `setnel`) is checked by hand. Found on the way:
+
+- The environment is a record of `struct env`'s fields, in its order;
+  the pointers into the line and word are indexes, `Nil` (-1) for
+  NULL. `setnel` (n7.c), which `evc` calls, is ported with it.
+- `evcline` is declared in ext.h but called nowhere (2e9b0c6), so it
+  isn't ported.
+- `getev` is the input's (Phase 7.3): `Ev` and `Evc` take its
+  results. Without xflag a name is read as a number, which fails, so
+  `.ev foo` pops the list.
+- "cannot do ev." stops troff (`done2` or `edone`, 040: status 32 on
+  the reference). `Ev` says so by its result, `CannotFlushed` where
+  the C flushes the output first (an unnamed negative number).
+  Without xflag the list holds 10 (`EVLSZ`); with it, any number.
+- `\n[.ev]` is the name an environment is given the first time it is
+  switched to, "0" before.
+- Two memory bugs in the C, fixed under decision 11 (valgrind, on the
+  debug build): `.evc` of an environment whose saved copy shares the
+  current one's `.hcode` reads it after `relsev` frees it (n5.c:1324,
+  `.ev 1`, `.hcode ab`, `.ev`, `.ev 1`, `.evc 1`); here nothing is
+  freed under it. And `evc` keeps the source's `ninlev` with
+  `inlevp` NULL, which `\@}` then reads through (n9.c:783); here
+  `ninlev` and `ainlev` are 0. `findev` takes a negative number on
+  trust (`.evc (-1)` with no entries reads `evp[0]` of NULL); here one
+  past the entries isn't there.
+- The C is silent where groff 1.25.0 complains: `.ev` with the list
+  empty ("environment stack underflow"), `.evc` of an environment
+  that isn't there.
+- Odd behaviours, raised with the user 2026-12-07, who chose #1a,
+  #2a and #3b the same day, done and tested in `TroffEnvTest`:
+  - #1: `.evc` of the current environment copies its saved copy,
+    which is as it was when last switched from: in environment 0 with
+    `.ll 4i`, `.evc 0` gives `.ll` 5i back (ev.tr, line 53). groff
+    leaves it as it is. #1a: as groff does, nothing.
+  - #2: a number from 3 not yet used and below the count of
+    environments added (`Nev`) can't be switched to: `.ev foo` then
+    `.ev 3` is "cannot do ev.", and troff stops. A number used again
+    when it is not below `Nev` adds a fresh entry that is never used.
+    groff switches to 3. #2a: a number from 3 is looked up first, and
+    added only if it isn't there.
+  - #3: the silences above. #3b: groff's messages, as errors (no
+    warning class), in troff's form: "environment stack underflow",
+    "cannot copy from nonexistent environment 'x'", x the name or
+    the number.
+
+Phase 7.2 is done (2026-12-07, poc 0.17.0): `TroffMacros` and
+`TroffEnv` match the reference troff on their tests' documents, and
+the C through valgrind where the documents can't reach, apart from
+the differences the user agreed to (`docs/user/differences.md`), and
+`make test` passes on atla and the six BSD hosts.
+
 ### Phase 7.3: Input and escapes
 
 - Warnings with classes, as `.warn` sets them (moved from Phase 2.1:

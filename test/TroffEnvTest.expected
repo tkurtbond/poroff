@@ -1,0 +1,45 @@
+1 ev=0 l=468000
+2 ev=1 l=468000
+3 ev=2 l=468000
+4 ev=1 l=216000
+5 ev=0 l=360000
+6 ev=0 l=360000
+7 ev=0 l=360000
+8 ev=foo l=468000
+9 ev=bar l=468000
+10 ev=foo l=144000
+11 ev=7 l=468000
+12 ev=7 l=72000
+13 ev=7 l=72000
+14 ev=7 l=72000
+15 ev=0 l=360000
+16 ev=0 l=360000
+17 ev=0 l=360000
+18 ev=1 l=216000
+19 ev=1 l=144000
+20 ev=0 l=144000
+21 ev=0 l=288000
+22 ev=0 l=288000
+23 ev=0 l=288000
+24 ev=0 l=72000
+25 ev=2 l=468000
+26 ev=1 l=144000
+27 ev=0 l=72000
+27a ev=72000 l=468000
+28 ev=-1 l=468000
+29 ev=2 l=468000
+p1
+p2
+p3
+p4
+p5
+p6
+30 ev=4 l=468000
+ok   - lines kept apart
+ok   - .evc's own .hcode
+ok   - .evc: no line
+ok   - .evc: no \@{ open
+ok   - .evc's setnel
+ok   - .evc keeps the name
+ok   - environment 1 as it was
+ok   - .evc of no entry

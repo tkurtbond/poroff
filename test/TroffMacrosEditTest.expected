@@ -1,0 +1,32 @@
+s=[abcde]
+e=[]
+m=[line one]
+2 4=[234]
+-3=[789]
+5 2=[2345]
+-20 2=[012]
+-20 -15=[]
+12=[9]
+12 15=[]
+3 3=[3]
+345=3
+99=-1
+none=-1
+empty=0
+quoted=9
+aab=1
+aab2=1
+w=[b] wa=[b]
+R1
+R2
+R-appended
+R3-end
+R3-en
+R4-2
+R4=[.subst]
+R6-2
+R6-2
+R8-2
+end
+ok   - y
+ok   - x

@@ -97,6 +97,13 @@ upstream's code through `tools/tchardump.c`, `tools/namedump.c` and
 `test/TroffRegsReqTest.Mod` and `test/TroffRegsRrTest.Mod`, apart
 from the differences the user agreed to, and their tests pass on the
 six BSD hosts.
+Phase 7.2 is done (2026-12-07): `src/TroffMacros.Mod` (macros,
+strings and diversions as `tchar` arrays, and the requests that make,
+change and remove them) and `src/TroffEnv.Mod` (environments, `.ev`,
+`.evc`) match the reference troff on the documents in
+`test/TroffMacrosTest.Mod`, `test/TroffMacrosEditTest.Mod` and
+`test/TroffEnvTest.Mod`, apart from the differences the user agreed
+to, and their tests pass on the six BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

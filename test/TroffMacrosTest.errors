@@ -1,0 +1,62 @@
+troff: de: macro xx redefined to "second\tline of text that is ..."; line 9, file m.tr
+troff: ds: string s redefined to "ab"; line 10, file m.tr
+troff: as: string s redefined to "abcd"; line 11, file m.tr
+troff: am: macro xx redefined to "second\tline of text that is ..."; line 15, file m.tr
+troff: de: macro xx redefined; line 19, file m.tr
+troff: ds: string z redefined to "new"; line 24, file m.tr
+.T 1
+xx 0
+y 0
+s 0
+z 0
+pm: total 7, macros 3, space 3
+.T 1
+xx 0
+w 0
+s 0
+pm: total 6, macros 3, space 3
+.T 1
+xx 0
+w 0
+pm: total 4, macros 2, space 2
+troff: nothere: no such request; line 35, file m.tr
+troff: nothere: no such request; line 36, file m.tr
+.T 1
+xx 0
+pm: total 3, macros 2, space 2
+long 1
+.T 1
+xx 0
+long2 1
+st 2
+st2 2
+pm: total 7, macros 6, space 8
+troff: refusing to create local macro l; line 65, file m.tr
+M 
+troff: END: no such request; line 65, file m.tr; page 1
+M 
+troff: as: local string l redefined to "locmore"; line 65, file m.tr; page 1
+M 
+M 1
+.T 1
+xx 0
+pm: total 4, macros 3, space 3
+troff: Macro M removed while in use; line 65, file m.tr; page 1
+M 
+troff: l: no such request; line 66, file m.tr; page 1
+troff: k: no such request; line 66, file m.tr; page 1
+troff: p: no such request; line 67, file m.tr; page 1
+.T 1
+xx 0
+p 0
+pm: total 5, macros 3, space 3
+troff: de: macro new1 redefined to "n\n"; line 76, file m.tr; page 1
+troff: ds: string u redefined to "aéb"; line 78, file m.tr; page 1
+--
+pm: total 7, macros 5, space 5
+pm: total 5, macros 4, space 4
+pm: total 7, macros 6, space 6
+pm: total 8, macros 5, space 5
+pm: total 5, macros 4, space 4
+troff: ds: string w4 redefined to "a_-"; line 0, file m.tr
+troff: als: creating alias a5 to string t5; line 0, file m.tr

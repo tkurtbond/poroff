@@ -1283,3 +1283,95 @@ register, once removed, keeps its slot, and `\n(.R` stays one lower.
 poroff frees it.
 
 Test: `TroffRegsRrTest`.
+
+### Macros kept after their aliases are made anew (PLAN.md, Phase 7.2, chunk 1)
+
+heirloom's troff, making a name that is an alias an alias of something
+else (`.als`), or renaming something to it (`.rn`), clears the old
+alias without taking a link from what it named, so that, once removed,
+keeps its text for good and `.pm` goes on counting it (`.als p p`
+twice, then `.rm p`). poroff lets it go, as it does for `.rr`.
+
+Test: `TroffMacrosTest`.
+
+### Renaming a macro to its own name (PLAN.md, Phase 7.2, #3a)
+
+heirloom's troff empties a macro or string renamed to its own name
+(`.rn x x`), which then drops out of `.pm`; poroff leaves it as it
+is, as groff does.
+
+Test: `TroffMacrosTest`.
+
+### Appending to a macro or string (PLAN.md, Phase 7.2, #1a, #2a)
+
+heirloom's troff, appending to a macro or string (`.am`, `.as`),
+leaves a hidden character where the old text and the new meet, which
+`.substring`, `.index` and `.chop` count: after `.ds s ab` and
+`.as s cd`, `.substring s 1 2` gives "b", `.index` of "bc" -1, and it
+takes three `.chop`s to cut "cd". poroff's text has no such joint, and
+gives "bc", 1 and two, as groff does. `.pm` counts its space from one
+position fewer. A watched macro or string appended to is reported with
+its whole new text, where heirloom's troff gives the text before.
+
+Test: `TroffMacrosTest`.
+
+### `\(ul` and `\-` in a watch message (PLAN.md, Phase 7.2, #4a)
+
+heirloom's troff shows `\(ul` and `\-` in the text of a watch message
+(`.watch`) as `?`, comparing the wrong variable with their codes;
+poroff shows `_` and `-`, as the code means to.
+
+Test: `TroffMacrosTest`.
+
+### The watch message of `.als` (PLAN.md, Phase 7.2, #5a)
+
+heirloom's troff gives `.als i j`'s watch message its words out of
+order, "als: creating alias  to macroi j"; poroff's is "als: creating
+alias i to macro j" ("to local string j" and so on, as `j` is).
+
+Test: `TroffMacrosTest`.
+
+### `.index` of a string that overlaps itself (PLAN.md, Phase 7.2, chunk 2, #1a)
+
+heirloom's troff makes the table of its search one place off, so
+`.index` misses a match whose start recurs in it: `aab` in `aaab`
+gives -1, and in `aaabaab` 4. poroff gives the first match, 1 in both.
+
+Test: `TroffMacrosEditTest`.
+
+### Watching `.da` (PLAN.md, Phase 7.2, chunk 2, #2a)
+
+heirloom's troff gives no watch message for `.da` to a diversion that
+has a text. poroff gives one at the diversion's end, "diversion x
+redefined to "…"", with the whole text, as for `.am`.
+
+Test: `TroffMacrosEditTest`.
+
+### `.evc` of the current environment (PLAN.md, Phase 7.2, chunk 3, #1a)
+
+heirloom's troff copies the current environment's saved copy, as it
+was when last switched from, so in environment 0 `.ll 4i` then
+`.evc 0` gives the old line length back. poroff, as groff does, leaves
+the environment as it is.
+
+Test: `TroffEnvTest`.
+
+### Numbered environments from 3 (PLAN.md, Phase 7.2, chunk 3, #2a)
+
+heirloom's troff can't switch to an environment numbered 3 or more
+that hasn't been used if the number is below the count of
+environments it has added: `.ev foo` then `.ev 3` is "cannot do ev.",
+and troff stops. It also adds a number used again a fresh entry when
+the number is not below that count. poroff, as groff does, looks the
+number up first and adds it only if it isn't there.
+
+Test: `TroffEnvTest`.
+
+### Messages of `.ev` and `.evc` (PLAN.md, Phase 7.2, chunk 3, #3b)
+
+heirloom's troff says nothing at `.ev` with the push-down list empty,
+or at `.evc` of an environment that doesn't exist. poroff gives
+groff's errors, in troff's form: "environment stack underflow" and
+"cannot copy from nonexistent environment 'x'".
+
+Test: `TroffEnvTest`.

@@ -1,0 +1,8 @@
+troff: environment stack underflow; line 13, file ev.tr
+troff: environment stack underflow; line 43, file ev.tr
+troff: cannot copy from nonexistent environment 'nosuch'; line 55, file ev.tr
+troff: cannot copy from nonexistent environment '8'; line 57, file ev.tr
+troff: cannot do ev.; line 88, file ev.tr
+troff: cannot do ev.; line 75, file ev.tr
+troff: cannot do ev.; line 76, file ev.tr
+troff: cannot copy from nonexistent environment '-100'; line 0, file ev.tr

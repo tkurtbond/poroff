@@ -1,0 +1,23 @@
+troff: nothere: no such request; line 10, file e.tr
+troff: nothere: no such request; line 40, file e.tr
+troff: nothere: no such request; line 58, file e.tr
+troff: ds: string w redefined to "abc"; line 60, file e.tr
+troff: substring: string w redefined to "bc"; line 61, file e.tr
+troff: chop: string w redefined to "b"; line 62, file e.tr
+troff: substring: string wa redefined to "b"; line 64, file e.tr
+troff: di: diversion x redefined; line 67, file e.tr
+troff: di: diversion x redefined to ""; line 68, file e.tr
+troff: di: diversion x redefined to ""; line 70, file e.tr
+troff: di: diversion x redefined; line 71, file e.tr
+troff: di: diversion x redefined to ""; line 72, file e.tr
+troff: XX: no such request; line 80, file e.tr
+R 
+troff: Macro R4 removed while in use; line 94, file e.tr
+R4 
+troff: R6: no such request; line 101, file e.tr
+R7 
+troff: Macro R8 removed while in use; line 106, file e.tr
+R8 
+troff: di: diversion x redefined; line 0, file e.tr
+troff: di: diversion x redefined to "a^Z^Z????\e^K^K^Kb-..."; line 0, file e.tr
+troff: asciify: diversion x redefined to "A ?fi\e|bcZ^NA"; line 0, file e.tr

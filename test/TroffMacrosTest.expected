@@ -1,0 +1,11 @@
+s=[abcd]
+s=[new] z=[new]
+l=[loc]
+k=[locmore]
+still
+l=[] k=[]
+--
+x=[keep]
+j=[abcd]
+j 4 0
+mj 4 1
