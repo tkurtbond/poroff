@@ -1,0 +1,59 @@
+r
+troff: Macro Z removed while in use; line 18, file r.tr
+Z R 
+r
+troff: Macro Z removed while in use; line 18, file r.tr
+Z R R 
+r
+troff: zz: no such request; line 18, file r.tr
+Z R R R 
+troff: Macro R removed while in use; line 18, file r.tr
+Z R R R 
+troff: R: no such request; line 18, file r.tr
+R R R 
+troff: zz: no such request; line 19, file r.tr
+end
+in a
+troff: zz: no such request; line 4, file a.tr
+in s1
+troff: zz: no such request; line 2, file s1.tr
+in s2
+troff: zz: no such request; line 2, file s2.tr
+troff: zz: no such request; line 4, file s1.tr
+back in a
+troff: zz: no such request; line 7, file a.tr
+in M
+in s2
+troff: zz: no such request; line 2, file s2.tr
+M 
+end of M
+after M
+troff: zz: no such request; line 15, file a.tr
+in s1
+troff: zz: no such request; line 2, file s1.tr
+in s2
+troff: zz: no such request; line 2, file s2.tr
+troff: zz: no such request; line 4, file s1.tr
+troff: zz: no such request; line 17, file a.tr
+troff: zz: no such request; line 20, file other.tr
+troff: illegal byte sequence at '\377' in input; line 21, file other.tr
+troff: ignoring '\177' in input; line 21, file other.tr
+bad  byte
+troff: zz: no such request; line 22, file other.tr
+troff: illegal byte sequence at '\303' in input; line 23, file other.tr
+bad ( seq
+two é ok
+troff: nosuchrequest: no such request; line 25, file other.tr
+troff: ignoring '\13' in input; line 26, file other.tr
+troff: ignoring '\177' in input; line 26, file other.tr
+troff: ignoring '\4' in input; line 26, file other.tr
+ctl  and  and  and 
+troff: zz: no such request; line 27, file other.tr
+troff: illegal byte sequence at '\370' in input; line 28, file other.tr
+big  then é
+s3
+s3
+s3
+s3
+s3
+troff: can't open file s3.tr; line 2, file s3.tr

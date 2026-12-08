@@ -2818,6 +2818,179 @@ the differences the user agreed to (`docs/user/differences.md`), and
   character, `\n`, `\*`, `\$`, `\w`, `\h`, `\v`, `\f`, `\s`, conditional
   input, and the abandon state for `.ex`, `.nx` and errors.
 
+As in Phases 7.1 and 7.2, troff can't run yet, so each chunk's test
+drives the new modules as troff would, through a small main loop of
+its own (mainloop's reading of control lines, a few requests), and
+compares the `.tm` lines and messages with the reference troff's on
+documents listed in the test. The chunks:
+
+1. `src/TroffInput.Mod` (CDDL; n1.c, n3.c, n9.c): the sources of
+   input and the input stack. The start's lines (`-r`, `-d`, `.ds
+   .T`), the `-m` files, the command line's files and standard input
+   (`nextfile`), `.so`'s stack (`sopso`, `popf`, `NSO` 5), `.lf`'s
+   setting; `getch0`: pushback, a macro's text, a file's bytes
+   decoded as UTF-8 (decision 3) with `illseq` and `ifilt`; the line
+   number and file name for messages (TroffMsg's hooks) and
+   `stackdump`; the frames (`pushi`, `popi`, `macframe`, the local
+   tables' hooks of TroffRegs and TroffMacros); `getch` apart from
+   its escapes, which a hook gives (chunk 2); `flushi`; and reading
+   names (`getach`, `getxch`, `rgetach`, `getrq2`, `getrq`,
+   `maybemore`, `mgetach`, `getls`, `getsn`, `getname`). The
+   decoding is checked against glibc's `mbrtowc`, as getch0 calls it,
+   through an oracle (`tools/utf8dump.c`).
+2. Copy mode: `getch`'s escapes that copy mode keeps (`\n`, `\*`,
+   `\$`, `\g`, `\V`, `\\`, `\"`, `\#`, `\newline`, `\{`, `\}`, `\e`,
+   `\E`, `\.`, …), the escape character (`.ec`, `.eo`, `.ecs`, `.ecr`,
+   `escoff`), `copyb` and `copys` (the text of `.de` and `.ds`),
+   `collect` and `seta` (arguments), `.shift`, `setstr`.
+3. Expressions (n4.c's `atoi0` family, with the units through hooks),
+   `skip`, `\R`, `.nr`'s reading, `.warn` and `-w`.
+4. `getch`'s other escapes, given to later layers through hooks
+   (`\w`, `\h`, `\v`, `\s`, `\f`, `\x`, `\k`, `\o`, `\b`, `\l`, `\L`,
+   `\D`, `\z`, `\X`, `\Y`, `\Z`, `\(`, `\[`, `\C`, `\U`, `\N`, …),
+   `FLSS` and `RPT`, and conditional input's braces.
+5. The abandon state: `done`, `done1` to `done3` and `edone` as an
+   explicit state every input loop checks, in place of `longjmp`;
+   `.ex`, `.nx`, `.pso`, and `control`'s limits on recursion.
+
+Found in the C before chunk 1 (n1.c, 2e9b0c6):
+
+- The start's lines (`-r` and `-d` as `.nr`/`.ds` lines, or `.do nr`
+  and `.do ds` for a long name, then `.ds .T <device>`) are put in
+  `ibuf` and pushed back (`cpushback`), and `ibuf` is then also read
+  as the first file's bytes, unless `-m` was given (`nx = mflg` skips
+  it). So without `-m` they are done twice: once from the pushback,
+  with no line counted, and once as a file, counting from `CD` -1
+  ("compensation"); the first file then counts from 0. That is why
+  7.2 found `.T` defined twice, and why `-d` changed the order.
+- Bytes are decoded with `mbrtowc` a byte at a time: while it says a
+  sequence is incomplete, getch0 reads on; when it says the sequence
+  is bad (or its code is above 0x1FFFFF), the message names the
+  sequence's first byte and the last byte read is kept with its top
+  bit cleared (`\303A` gives "A"; `\342\202]` gives "]"; a lone
+  `\200` gives 0, dropped). glibc's decoder (atla) says incomplete
+  for a lead byte and continuation bytes up to the sequence's length,
+  and decides surrogates and overlong forms only at the end.
+
+Chunk 1 (2026-12-07, on atla, poc 0.17.0): `src/TroffInput.Mod`.
+`test/TroffInputUtf8Test.Mod` decodes the bytes of every sequence of
+one and two from a set of 34 bytes, of three from it, and of four and
+five from smaller sets, as `Getch0` does through `Utf8` and `Filter`,
+and prints them as the oracle `tools/utf8dump.c` (`tools/mkutf8dump`,
+glibc's `mbrtowc` in C.UTF-8) does, byte for byte (1314 lines, the
+longer ones as FNV-1a checksums). `test/TroffInputTest.Mod` reads
+`troff -z r.tr a.tr`'s documents, listed in it, through a main loop
+of its own with `.tm`, `.so`, `.lf`, `.de`, `.rn`, `.rm`, `.warn`
+and `.xflag`, and gives the reference's messages, `.tm` lines and
+stack dumps, and its status 2 (`.so` nested past `NSO`), but for the
+line the stale `twc` changes (below). Found:
+
+- **getch0 tests a stale `twc`** (upstream bug, fixed, decision 11).
+  `twc` is a global, and getch0 tests `twc & ~0x1FFFFF` when
+  `mbrtowc` says -2 too, when it has not set `twc`. After one
+  sequence above 1FFFFFH (`F8 88 80 80 80`), every later non-ASCII
+  sequence is refused at its first byte: `é` gives two messages and
+  "C)". Confirmed on the reference; groff reads `é`. poroff tests the
+  code only of a sequence that ended; the oracle does the same, and
+  TroffInputTest's expected messages for that line are poroff's.
+- **The decoding is glibc's everywhere**: `Utf8` is written out, not
+  `mbrtowc`, so the BSD hosts read as atla does.
+- **`.so file junk`** (upstream bug, fixed, #1a, 2026-12-07):
+  `sopso` saves the line number and sets it to 0 before `flushi` reads
+  the rest of the request's line, so the newline after `junk` is
+  counted as the new file's. The `.so`'d file's lines are then one too
+  many in messages and `\n(.c`, and the file that did the `.so` one
+  too few from then on. Without text after the name, `getname` has
+  read the newline already. groff 1.25 counts right, but takes the
+  whole rest of the line as the file name ("cannot open 'g1.tr
+  junk'"). The user chose #1a: poroff flushes the line first and
+  counts as groff does, still ignoring the text. TroffInputTest's
+  expected messages after that line are poroff's.
+- **getrq2** gives a one-character name when the second character
+  ends it (a bug in the first draft, found by the test).
+- **Tail calls**: `control` merges a macro's frame with the one it
+  was called from only when `tailflg` is set, and `getch` gives a
+  line's newline without `TAILBIT` (it returns `k`), so `tailflg` is
+  set only by a line ending in `\"`, whose newline is returned whole.
+  The frames must also have been read from the same place, which is
+  a macro calling itself. The test's macro calling itself at its end
+  is not merged, as in the reference (`Z R R R`). A merged frame's
+  `FLAG_USED` is the same macro's, so nothing is left marked.
+- **getch's ligatures**: `gchtab`'s `LGBIT` is marked by t6.c's
+  `addlig`, for `.flig`, `.fdeferlig` and the device's `ligatures`
+  (`setlig`), never by n1.c; but getch is where `ff`, `fi` and the rest
+  are made, through `getlg`. A first draft left the branch out,
+  wrongly; `Getch` now tests `LgBit` and calls the `ligature` hook,
+  which the ligature code (with `.lg`'s `lg`) fills in, and goes on as
+  the C's `chartest` does, past the field, tab and `\b` tests.
+
+Chunk 2 (2026-12-07, on atla, poc 0.17.0): `src/TroffCopy.Mod`, copy
+mode's escapes (getch's `\n`, `\*`, `\$`, `\g`, `\V`, `\\`, `\"`, `\#`,
+`\newline`, `\{`, `\}`, `\e`, `\E`, `\.` and the rest it gives
+whatever the mode), the escape character (`.ec`, `.eo`, `.ecs`,
+`.ecr`, `.escoff`, `.escon`), copyb and copys (`.de`, `.am`, `.ds`,
+`.as`, `.lds`, `.ig`), `_collect` and `seta` (a macro's and
+`\*[...]`'s arguments, `\$` in all its forms, `\n(.$`), `.shift` and
+setstr. `TroffInput.escape` and `TroffInput.collect` are its.
+`test/TroffCopyTest.Mod` reads `troff -z c1.tr c2.tr c3.tr c4.tr`'s
+documents, listed in it, through a main loop of its own with simple
+`.nr`, `.af`, `.warn`, `.xflag` and a `.tm` that is tmtmcwr's, and
+gives the reference's `.tm` lines, messages and stack dumps, but for
+the stale `.lds` (below). A text line is dropped, but the test gives
+`realpage` the page it would begin, which the reference's messages
+show after `\*[t a` (no `]`) sends the string out as text. Found:
+
+- **`.lds` with no name leaves `dl` set** (upstream bug, fixed,
+  decision 11). `casede` sets the static `dl` only when a name
+  follows, and `finds` clears it; `.lds` with none returns with `dl`
+  still 1, and the next request that makes a name (`.de`, `.am`,
+  `.ds`, `.as`, `.als`) in a macro then asks for a local one, which
+  `finds` refuses for a macro
+  ("refusing to create local macro y"), and the definition's lines
+  are read as requests. poroff passes `dl` to `de` as a parameter, so
+  the next `.de` makes its macro. TroffCopyTest's expected messages
+  are poroff's.
+- **`.escoff`'s message has a newline before "; line ..."**: the C's
+  format ends in `\n`, and errprint adds the place after it. The user
+  chose #6a (2026-12-07): poroff's is on one line.
+- **A tab or leader character given to `.escoff`** goes through
+  getch's `setfield`, whose motions the C then refuses one by one by
+  their low bits; that is `setfield`'s, a later chunk's, and not
+  tested here.
+- **`\V(xy`** looks up the name "(x" (`np[0] = delim`), leaving `y`
+  as text; groff looks up "xy". The user chose #2a (2026-12-07):
+  poroff looks up "xy".
+- **`\*[s a ]`**: a space before `]` gives an empty last argument
+  (2 arguments; groff 1), and `\*[s ]` one. The user chose #3a
+  (2026-12-07): an argument that `]` begins is none, as in groff
+  (`\*[s ""]` is still one).
+- **`.shift n`** with n above the number of arguments does nothing;
+  groff shifts them all out. The user chose #4a (2026-12-07): poroff
+  leaves none.
+- **`\n x`, `\$[1x]`, `\$[]`, `\$(1`+newline**: no check that the
+  name or the digits are there, so `\n x` gives 0 and loses the `x`,
+  `\$[1x]` is argument 82 (`10 + 'x' - '0'`), `\$[]` is `\$0`, and
+  `\$(1` takes the newline as its second digit. groff gives errors.
+  The user chose #5a (2026-12-07): under `-x`, poroff gives groff's
+  errors ("a space character is not allowed in an escape sequence
+  argument", the same for a newline, "invalid positional argument
+  number in copy mode 'x'", "empty escape sequence argument") and
+  interpolates nothing; a space is dropped and a newline read next,
+  as in groff. `\n` is checked only for the character after it
+  (`\n(a ` and `\n[ ]` are as in the C). `\$[`'s sum still wraps as
+  the C's `int` does. Without `-x` (`xflag` 0), `\$` is the C's.
+  groff 1.25 agrees with poroff on every case in TroffCopyTest, checked
+  by hand.
+- **`\#`** takes its newline, so the next line joins the one it ends
+  (`.tm hash \# gone` then `.tm concealed\` gives "hash .tm
+  concealednewline").
+- **`.tm` and TAILBIT**: a macro's last line ending in `\"` ends with
+  a newline marked TAILBIT, which `.tm` compares whole, as in the C
+  (`c == '\n'`); the comment's branch gives the newline without the
+  bit, so `.tm` ends there, as in the reference.
+- **chget** leaves `charf` set, and `casede`'s `lgf++` is never
+  undone, as in the C; the main loop resets both.
+
 ### Phase 7.4: Requests and control flow
 
 - The request table, `.if`, `.ie`, `.el`, `.while`, `.break`,
@@ -2839,6 +3012,9 @@ the differences the user agreed to (`docs/user/differences.md`), and
 - `t6.c` and `t10.c` on the font modules of Phase 5: widths, sizes,
   fonts and mounting, ligatures, `\N`, `\(xx`, `\[name]`, special
   fonts, and ditroff output.
+- The ligatures fill in TroffInput's `ligature` hook (`getlg`, with
+  `lg`) and mark `gchtab` through `TroffInput.Mark(k, LgBit, ...)` as
+  `addlig` does (Phase 7.3, chunk 1).
 
 ### Phase 7.8: The core corpus
 

@@ -1024,6 +1024,26 @@ BEGIN
   EXCL(r.m.flags, FlagUsed); r.m := NIL; r.body := NIL
 END Close;
 
+(* TRUE if r reads a text: the C's ip # 0 *)
+PROCEDURE Reading*(VAR r: Reader): BOOLEAN;
+BEGIN
+  RETURN r.body # NIL
+END Reading;
+
+(* r reads nothing, the C's ip = 0, its text's flags left as they are:
+   a copy of r may read on *)
+PROCEDURE Stop*(VAR r: Reader);
+BEGIN
+  r.m := NIL; r.body := NIL; r.pos := 0
+END Stop;
+
+(* TRUE if a and b are at the same place of the same text, or both read
+   nothing: the C's comparing of two ips *)
+PROCEDURE Same*(VAR a, b: Reader): BOOLEAN;
+BEGIN
+  RETURN (a.body = b.body) & (a.pos = b.pos)
+END Same;
+
 BEGIN
   local := NIL; charOut := NIL; ligature := NIL; trin := NIL;
   eschar := ORD("\");

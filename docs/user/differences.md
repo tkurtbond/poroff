@@ -1375,3 +1375,76 @@ groff's errors, in troff's form: "environment stack underflow" and
 "cannot copy from nonexistent environment 'x'".
 
 Test: `TroffEnvTest`.
+
+### Non-ASCII input after a character above 1FFFFFH (PLAN.md, Phase 7.3, chunk 1)
+
+After a byte sequence for a code above 1FFFFFH (`F8 88 80 80 80`),
+heirloom's troff refuses every later non-ASCII sequence at its first
+byte, being misled by the code that sequence left behind: `é` gives
+two "illegal byte sequence" messages and "C)". poroff, as groff does,
+reads `é` (decision 11).
+
+Test: `TroffInputTest`.
+
+### Line numbers after `.so` with text after the name (PLAN.md, Phase 7.3, #1a)
+
+heirloom's troff, given `.so file junk`, counts the newline that ends
+that line as the first of `file`, so messages and `\n(.c` give
+`file`'s lines one too high, and the lines of the file that did the
+`.so` one too low from then on. poroff counts that newline in the file
+it ends, as groff does. The text after the name is still ignored;
+groff takes it as part of the name.
+
+Test: `TroffInputTest`.
+
+### `.de` after `.lds` with no name (PLAN.md, Phase 7.3, chunk 2)
+
+heirloom's troff, after `.lds` with no name, still has the request's
+"local" flag set at the next request that makes a macro or string
+(`.de`, `.am`, `.ds`, `.as`, `.als`): inside a macro, a `.de` then
+refuses to make a local macro ("refusing to create local macro y")
+and reads the definition's lines as requests. poroff defines the
+macro, as the `.de` alone would (decision 11). groff has no `.lds`.
+
+Test: `TroffCopyTest`.
+
+### `\V(xx` (PLAN.md, Phase 7.3, #2a)
+
+heirloom's troff takes `\V(xx` as the variable named `(x`, followed by
+the text `x`. poroff, as groff does, takes the variable `xx`.
+
+Test: `TroffCopyTest`.
+
+### An empty argument before `]` in `\*[...]` (PLAN.md, Phase 7.3, #3a)
+
+heirloom's troff gives `\*[s a ]` two arguments, the second empty, and
+`\*[s ]` one. poroff, as groff does, gives them one and none.
+
+Test: `TroffCopyTest`.
+
+### `.shift` past the arguments (PLAN.md, Phase 7.3, #4a)
+
+heirloom's troff ignores `.shift n` when n is more than the number of
+arguments. poroff, as groff does, leaves none.
+
+Test: `TroffCopyTest`.
+
+### Malformed `\n` and `\$` (PLAN.md, Phase 7.3, #5a)
+
+heirloom's troff takes `\n x` as `\nx`, and makes a number of any
+characters after `\$`: `\$[1x]` is argument 82, `\$[]` is `\$0`, and
+`\$(1` at a line's end takes the newline as its second digit. poroff,
+as groff does, gives groff's errors ("a space character is not
+allowed in an escape sequence argument", the same for a newline,
+"invalid positional argument number in copy mode '1x'", "empty escape
+sequence argument") and interpolates nothing, dropping the space and
+keeping the newline.
+
+Test: `TroffCopyTest`.
+
+### `.escoff`'s message (PLAN.md, Phase 7.3, #6a)
+
+heirloom's troff puts a newline in "Invalid character 'c' for
+.escoff", before "; line N, file F". poroff's message is on one line.
+
+Test: `TroffCopyTest`.

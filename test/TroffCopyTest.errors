@@ -1,0 +1,86 @@
+escapes: \{ \} \e \  \~ \& \) \c \! [	] [] \% \: \' \` \_ \- . \ x
+comment 
+hash .tm concealednewline
+troff: a space character is not allowed in an escape sequence argument; line 9, file c1.tr
+n: 5 7 5 0 5 [x] 0 0
+troff: a newline character is not allowed in an escape sequence argument; line 10, file c1.tr
+n2: [
+g: i v  
+troff: ss: no such request; line 14, file c1.tr
+troff: nosuch: no such request; line 14, file c1.tr
+troff: q: no such request; line 14, file c1.tr
+s: string  string string  
+V: [] [] [] [C.UTF-8]
+E: \E \z
+M: 4 [a] [b c] [d"e] all=a b c d"e f at="a" "b c" "d"e" "f" name=M
+shifted: 3 [b c] [d"e]
+M: 2 [] [x] [] all= x at="" "x" name=M
+shifted: 1 [x] []
+M: 1 [unterminated] [] [] all=unterminated at="unterminated" name=M
+shifted: 0 [] []
+M: 2 [a] [b] [] all=a b at="a" "b" name=M
+shifted: 1 [b] []
+M: 0 [] [] [] all= at= name=M
+shifted: 0 [] []
+M: 3 [q] [r] [s] all=q r s at="q" "r" "s" name=M
+shifted: 2 [r] [s]
+t: T[a,b,2] T[a,,1] T[x y,z,2] T[,,0] T[,,0]
+t2: 
+troff: invalid positional argument number in copy mode '1x'; line 25, file c2.tr; page 1
+N 
+troff: empty escape sequence argument; line 25, file c2.tr; page 1
+N 
+troff: a newline character is not allowed in an escape sequence argument; line 25, file c2.tr; page 1
+N 
+N: 1 10 11   
+troff: invalid positional argument number in copy mode 'x'; line 25, file c2.tr; page 1
+N 
+troff: invalid positional argument number in copy mode '1x'; line 25, file c2.tr; page 1
+N 
+troff: a space character is not allowed in an escape sequence argument; line 25, file c2.tr; page 1
+N 
+troff: invalid positional argument number in copy mode 'x1'; line 25, file c2.tr; page 1
+N 
+troff: a space character is not allowed in an escape sequence argument; line 25, file c2.tr; page 1
+N 
+a1: [] [] [1]] [] []
+troff: a newline character is not allowed in an escape sequence argument; line 25, file c2.tr; page 1
+N 
+a2: [
+troff: a space character is not allowed in an escape sequence argument; line 25, file c2.tr; page 1
+N 
+a3: [] [1]
+N: 9 4 11
+N: 0 
+a=vii
+XX called 
+troff: EN: no such request; line 15, file c3.tr; page 1
+A one
+troff: .: no such request; line 16, file c3.tr; page 1
+A 
+troff: .x: no such request; line 16, file c3.tr; page 1
+A 
+A one
+troff: .: no such request; line 20, file c3.tr; page 1
+A 
+troff: .x: no such request; line 20, file c3.tr; page 1
+A 
+A two
+s: string more
+ec: vii \na
+eo: \na
+ecr: vii
+escoff: \na string more
+escon: vii
+troff: Invalid character '' for .escoff; line 37, file c3.tr; page 1
+troff: Invalid character '' for .escoff; line 37, file c3.tr; page 1
+troff: Invalid character '' for .escoff; line 37, file c3.tr; page 1
+tail 
+after T
+troff: lds: missing argument; line 10, file c4.tr; page 1
+L 
+y
+l: loc
+troff: l: no such request; line 11, file c4.tr; page 1
+l outside: 
+end
