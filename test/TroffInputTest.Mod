@@ -64,7 +64,6 @@ IMPORT Out, RoffDiag, UnixFiles, UnixErrors, C := TroffChars,
   E := TroffEnv;
 
 VAR
-  status: INTEGER;  (* what done was given *)
   xflag0: INTEGER;  (* the C's _xflag *)
 
 PROCEDURE Write(name, s: ARRAY OF CHAR);
@@ -103,10 +102,6 @@ END Remove;
 
 (* The hooks *)
 
-PROCEDURE Done(code: INTEGER);
-BEGIN
-  status := code
-END Done;
 
 (* hatoi, for a number of digits alone *)
 PROCEDURE Hatoi(): INTEGER;
@@ -238,7 +233,7 @@ BEGIN
     I.charf := FALSE; I.copyf := 0; I.lgf := 0; I.nflush := FALSE;
     I.nlflg := FALSE;
     I.bol := TRUE; i := I.Getch(); I.bol := FALSE;
-    IF I.abandoned THEN EXIT END;
+    IF I.abandoned & ~I.Resume() THEN EXIT END;
     j := C.Cbits(i);
     IF i = 0 THEN
     ELSIF (j = E.env.cc) OR (j = E.env.c2) THEN
@@ -256,13 +251,13 @@ BEGIN
     ELSE
       I.ch := i; I.Flushi
     END;
-    IF I.abandoned THEN EXIT END
+    IF I.abandoned & ~I.Resume() THEN EXIT END
   END
 END Loop;
 
 BEGIN
   RoffDiag.SetName("troff");
-  status := -1; xflag0 := 1;
+  xflag0 := 1;
   Write("r.tr", ".do xflag 3|.warn 16896|.de R|.tm r|.Z|.R|..|.de Z|.rn Z2 Z|..|.de Z2|.rn Z3 Z|..|.de Z3|.zz|.rm R|..|.R|.zz|.tm end|");
   Write("a.tr", ".do xflag 3|.warn 16896|.tm in a|.zz|.so s1.tr|.tm back in a|.zz|.de M|.tm in M|.so s2.tr|.tm end of M|..|.M|.tm after M|.zz|.so s1.tr junk|.zz|.lf 20 other.tr|.zz|.tm bad %FF byte|.zz|.tm bad %C3( seq|.tm two %C3%A9 ok|.nosuchrequest|.tm ctl %01 and %0B and %7F and %04|.zz|.tm big %F8%88%80%80%80 then %C3%A9|.so s3.tr|.tm never|");
   Write("s1.tr", ".tm in s1|.zz|.so s2.tr|.zz|");
@@ -272,11 +267,11 @@ BEGIN
   Ma.AddRequest("so", I.CaseSo); Ma.AddRequest("lf", I.CaseLf);
   Ma.AddRequest("de", De); Ma.AddRequest("rn", Rn); Ma.AddRequest("rm", Rm);
   Ma.AddRequest("warn", Warn); Ma.AddRequest("xflag", Xflag);
-  I.done := Done; I.hatoi := Hatoi; I.collect := Collect;
+  I.hatoi := Hatoi; I.collect := Collect;
   I.AddFile("r.tr"); I.AddFile("a.tr");
   I.Init("ps");
   Loop;
-  Out.String("status "); Out.Int(status, 0); Out.Ln;
+  Out.String("status "); Out.Int(I.error, 0); Out.Ln;
   Remove("r.tr"); Remove("a.tr"); Remove("s1.tr"); Remove("s2.tr");
   Remove("s3.tr")
 END TroffInputTest.

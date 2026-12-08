@@ -71,6 +71,15 @@ BEGIN
   RETURN r
 END OpenStdin;
 
+(* The open descriptor fd as a Reader, called name in messages; Close
+   closes fd. troff's .pso reads its command's output from a pipe so. *)
+PROCEDURE OpenFd*(fd: LONGINT; name-: ARRAY OF CHAR): Reader;
+  VAR r: Reader;
+BEGIN
+  NEW(r); Init(r, name, fd);
+  RETURN r
+END OpenFd;
+
 (* Refills r's buffer; FALSE at the end, or on an error *)
 PROCEDURE Fill(r: Reader): BOOLEAN;
   VAR n, i: LONGINT; err, msg: UnixErrors.Error;

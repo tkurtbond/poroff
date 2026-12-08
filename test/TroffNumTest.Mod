@@ -331,7 +331,6 @@ IMPORT Out, RoffDiag, UnixFiles, UnixErrors, C := TroffChars,
   Cp := TroffCopy, N := TroffNum;
 
 VAR
-  status: INTEGER;  (* what done was given *)
   xflag0: INTEGER;  (* the C's _xflag *)
 
 PROCEDURE Write(name, s: ARRAY OF CHAR);
@@ -375,10 +374,6 @@ BEGIN
   RETURN 0
 END RealPage;
 
-PROCEDURE Done(code: INTEGER);
-BEGIN
-  status := code
-END Done;
 
 (* \R, the one escape out of copy mode here *)
 PROCEDURE Other(k: INTEGER; j: C.Tchar; VAR i: C.Tchar): BOOLEAN;
@@ -468,7 +463,7 @@ BEGIN
     I.charf := FALSE; I.copyf := 0; I.lgf := 0; I.nflush := FALSE;
     I.nlflg := FALSE;
     I.bol := TRUE; i := I.Getch(); I.bol := FALSE;
-    IF I.abandoned THEN EXIT END;
+    IF I.abandoned & ~I.Resume() THEN EXIT END;
     j := C.Cbits(i);
     IF i = 0 THEN
     ELSIF (j = E.env.cc) OR (j = E.env.c2) THEN
@@ -486,13 +481,13 @@ BEGIN
     ELSE
       I.ch := i; I.Flushi
     END;
-    IF I.abandoned THEN EXIT END
+    IF I.abandoned & ~I.Resume() THEN EXIT END
   END
 END Loop;
 
 BEGIN
   RoffDiag.SetName("troff");
-  status := -1; xflag0 := 1;
+  xflag0 := 1;
   Write("n2.tr",
     ".do xflag 3|.nr a 3>?5|.tm >?: \na|.nr a 3<?5|.tm <?: \na|.nr a 3<>5|.tm <>: \na|.nr a ( 1 + 2 )|.tm spaces: \na|.nr a (1 + 2)|.tm spaces2: \na|.nr a 1 + 2|.tm spaces3: \na|.nr a 1e3|.tm 1e3: \na|.nr a 1.5e2|.tm 1.5e2: \na|.nr a 15e-1|.tm 15e-1: \na|.nr a 1E+2i|.tm 1E+2i: \na|.nr a 1ex|.tm 1ex: \na|.nr a 1.5e999|.tm 1.5e999: \na|.nr a (i;2)|.tm (i;2): \na|.nr a (p;3+1)|.tm (p;3+1): \na|.nr a (;3i)|.tm (;3i): \na|.nr a 2;3|.tm 2;3: \na|.nr a 1s|.tm 1s: \na|.nr a 1z|.tm 1z: \na|.nr a 1D|.tm 1D: \na|.nr a 1C|.tm 1C: \na|.nr a 1t|.tm 1t: \na|.nr a 1T|.tm 1T: \na|.nr a 1M|.tm 1M: \na|.nr a -(3)|.tm -(3): \na|.nr a (m)|.tm (m): \na|.nr a (i)|.tm (i): \na|.nr a 3000000000|.tm 3e9: \na|.nr a 1+3000000000-3000000000|.tm 1+big-big: \na|.nrf f 1.5|.tm f: \n[f]|.nrf f 1.25*2|.tm f: \n[f]|.nrf f +0.5 0.25|.tm f: \n[f] \n+[f]|.nrf f 7%252.5|.tm f: \n[f]|.nrf f 1/3|.tm f: \n[f]|.nrf f 1e40|.tm f: \n[f]|.nrf f 1.5i|.tm f: \n[f]|.nrf f 1>?2.5|.tm f: \n[f]|.nrf f 2>1.5|.tm f: \n[f]|.nrf f 2<=1.5|.tm f: \n[f]|.nrf f 1.5=1.5|.tm f: \n[f]|.nrf f 1.5<>1.5|.tm f: \n[f]|.nrf f 1/0|.tm f: \n[f]|.nrf f -.125|.tm f: \n[f] \nf|.nrf f 1.5 x|.af f i|.nr .g 1|.tm g: \n(.g|.nr z \R'r 5'1|.tm R: \nr|.nr z \R'r +2'1|.tm R: \nr|.nr z \R'r 3x'1|.tm R: \nr|.nr z \R'r 4|.tm R: \nr|.nr z \R'r'1|.tm R: \nr|");
   Write("n3.tr",
@@ -509,11 +504,11 @@ BEGIN
   Ma.AddRequest("warn", N.CaseWarn);
   Ma.AddRequest("tm", Tm); Ma.AddRequest("xflag", Xflag);
   Ma.minus := 400; Ma.acute := 401; Ma.grave := 402; Ma.under := 403;
-  I.done := Done; I.realpage := RealPage; Cp.other := Other;
+  I.realpage := RealPage; Cp.other := Other;
   I.AddFile("n2.tr"); I.AddFile("n3.tr"); I.AddFile("n1.tr");
   I.Init("ps");
   E.env.lss := 12000;  (* devps's 12 points, as the layers above set it *)
   Loop;
-  Out.String("status "); Out.Int(status, 0); Out.Ln;
+  Out.String("status "); Out.Int(I.error, 0); Out.Ln;
   Remove("n1.tr"); Remove("n2.tr"); Remove("n3.tr")
 END TroffNumTest.

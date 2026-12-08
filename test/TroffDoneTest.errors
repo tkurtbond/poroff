@@ -1,0 +1,42 @@
+a1
+a2
+in M
+b1
+b3
+in N
+b2
+b2
+b3
+in N
+b4
+sh
+in pso
+troff: illegal number, char x; line 3, file printf '.do warn 2147483647\n.tm in pso\n.nr a x\n'
+after pso
+after exit
+troff: pso: missing argument; line 7, file b4.tr
+c1
+troff: Exceeded maximum stack size (5) when executing macro R. Stack dump follows; line 7, file c1.tr
+R R R R R R 
+T
+T
+T
+troff: Exceeded maximum recursion depth (3) when executing macro T. Stack dump follows; line 6, file c2.tr
+T T T T 
+troff: Exceeded maximum stack size (512) when executing macro R. Stack dump follows; line 5, file c3.tr
+R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R R 
+pso 0
+pso 0
+pso 0
+pso 0
+pso 0
+pso 0
+troff: can't .pso; line 2, file cat p.tr
+e1
+in E
+still E
+e2
+f2
+in E
+f1
+troff: cannot open file nosuch.tr

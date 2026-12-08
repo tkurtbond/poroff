@@ -63,6 +63,18 @@ MODULE TroffInput;
  * Sccsid @(#)n9.c	1.78 (gritter) 10/23/09
  *)
 (*
+ * Copyright 1989 Sun Microsystems, Inc.  All rights reserved.
+ * Use is subject to license terms.
+ *)
+(*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*)
+(*	  All Rights Reserved  	*)
+(*	from OpenSolaris "n2.c	1.9	05/06/08 SMI"	*)
+(*
+ * Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
+ *
+ * Sccsid @(#)n2.c	1.47 (gritter) 5/25/08
+ *)
+(*
  * University Copyright- Copyright (c) 1982, 1986, 1988
  * The Regents of the University of California
  * All Rights Reserved
@@ -75,8 +87,10 @@ MODULE TroffInput;
 (* TroffInput: troff's input, the characters it reads and where from.
    From n1.c: getch0, getch (but its escapes), pushback, cpushback,
    nextfile, popf, flushi, getach, getxch, getname, sopso, caseso,
-   caself, setrpt, rgetach, getrq2, getrq, control (but collecting the
-   arguments), verrprint's line and file, init2's start; n3.c: skip,
+   caself, casenx, casepso, caserecursionlimit, setrpt, rgetach,
+   getrq2, getrq, control (but collecting the arguments), verrprint's
+   line and file, init2's start, mainloop's setjmp; n2.c: done, done1,
+   done2, done3, edone (but what they do to the output); n3.c: skip,
    popi, pushi, macframe, _getsn, getsn, stackdump, mgetach, maybemore,
    getls, and rbf's end of a text; n9.c: illseq, nodelim, missing; and
    n4.c's _findr's use of the frames' registers. CDDL, as they are.
@@ -99,12 +113,21 @@ MODULE TroffInput;
 
    What troff does with the characters is above this module: the
    escapes, fields, \b, the characters .char defines, the end of the
-   input, are hooks the layers above set. When the C would exit or
-   longjmp out of the input (done, edone), done is called and then
-   abandoned is set: every read then gives a newline, so that every
-   loop reading the input ends, and the main loop sees abandoned. *)
+   input, are hooks the layers above set.
 
-IMPORT RoffDiag, RoffInput, RoffStrings, UnixErrors, TroffChars,
+   Where the C longjmps back to mainloop (done, done1, edone) or exits
+   (done3), abandoned is set instead: every read then gives a newline,
+   so every loop reading the input ends, and whoever called EndInput
+   (done), EndLastPage (done1), EndOutput (done2), Exit (done3) or
+   AbortInput (edone) returns at once, as must whatever called it, as
+   every input loop does when it sees abandoned. The main
+   loop, seeing abandoned, calls Resume, its setjmp: troff goes on if it
+   gives TRUE, and exits with error if FALSE (done3's exit, exiting).
+   Once abandoned, none of them does anything until Resume: in the C, the
+   longjmp left no one to call it. *)
+
+IMPORT SYSTEM, RoffDiag, RoffInput, RoffStrings, UnixErrors, UnixProcesses,
+  TroffChars,
   TroffMsg, TroffNames, TroffRegs, TroffMacros, TroffEnv;
 
 CONST
@@ -130,6 +153,12 @@ CONST
   Utf8Byte* = 3;  (* a byte below 80H, alone *)
 
   Nl = 10;
+
+  MaxRecursionDepth = 512;  (* control's limit on the frames, at first *)
+  (* what runs .pso's command: the C's SHELL is /bin/sh, run as "sh";
+     here sh is found on PATH, so that $0 is "sh" as there (the user
+     chose #1b, PLAN.md, Phase 7.3, chunk 5) *)
+  Shell = "sh";
 
 TYPE
   Tchar = TroffChars.Tchar;
@@ -185,8 +214,16 @@ VAR
     count, as nested expressions add to it *)
   argdelim*: INTEGER;  (* nor this delimiter, if # 0 *)
   nflush*: BOOLEAN;  (* flushi does nothing *)
-  donef*, ndone*: BOOLEAN;  (* the input is done with *)
-  abandoned*: BOOLEAN;  (* done was called: see above *)
+  donef*: INTEGER;  (* the input is done with: 1, or -1 while .em's
+    macro or the last page's traps are read *)
+  ndone*: BOOLEAN;  (* the last page is being ended *)
+  abandoned*: BOOLEAN;  (* the C would longjmp or exit: see above *)
+  exiting-: BOOLEAN;  (* and exit: Exit *)
+  error*: INTEGER;  (* troff's exit status: what EndInput and the like
+    are given, or'd *)
+  em*: INTEGER;  (* .em's macro, 0 for none *)
+  maxRecursionDepth*, maxTailDepth*: INTEGER;  (* control's limits on
+    the frames, and on them less tail calls: .recursionlimit's *)
   xflag*, gflag*: INTEGER;  (* -x, the extensions; groff's ways *)
   fc*, tabch*, ldrch*: INTEGER;  (* the field, tab and leader characters *)
   flss*: Tchar;  (* the last FLSS's character, if filling: flss *)
@@ -216,13 +253,28 @@ VAR
   cfline: ARRAY NSO + 1 OF INTEGER;  (* the line it was at *)
   ifl: ARRAY NSO + 1 OF RoffInput.Reader;  (* the file *)
   ipl: ARRAY NSO + 1 OF TroffMacros.Reader;  (* the text being read *)
-  cfpid: ARRAY NSO + 1 OF INTEGER;  (* the process of a .pso, or -1 *)
+  cfpid: ARRAY NSO + 1 OF UnixProcesses.Process;  (* a .pso's process,
+    or NIL *)
   gchtab: Sets;  (* what getch looks at *)
   nextf-: String;  (* the name getname read *)
   ifilt: ARRAY 32 OF INTEGER;
 
   (* the layers above *)
-  done*: PROCEDURE (code: INTEGER);  (* the input is done *)
+  (* what EndInput, EndLastPage and EndOutput do to the output, in
+     their order: each may leave abandoned set, and then they go no
+     further *)
+  doneBegin*: Hook;  (* EndInput's start: dl and ds 0; a page begun with
+    no line yet broken (pgchars, donep) *)
+  doneWords*: Hook;  (* dip back to d, wbt's and getword(1)'s word,
+    pendnf 0 *)
+  doneBreak*: Hook;  (* tbreak, unless ejf *)
+  eject*: Hook;  (* eject(0), nflush set *)
+  nextPage*: PROCEDURE (): BOOLEAN;  (* EndLastPage's: if NL # 0, trap 0 and
+    eject, and TRUE: the main loop goes on *)
+  trailer*: PROCEDURE (): BOOLEAN;  (* EndLastPage's: ptlead and flusho, and
+    FALSE, if nofeed; else pttrailer, and TRUE: EndOutput
+    follows *)
+  stop*: Hook;  (* EndOutput's: ptlead, ptstop unless ascii, flusho *)
   escape*: PROCEDURE (VAR i: Tchar): BOOLEAN;  (* the escape after the
     escape character, as getch's ge: FALSE to read on, or TRUE and the
     character in i *)
@@ -254,11 +306,106 @@ BEGIN
   r := TroffRegs.Get(TroffRegs.CD); r.val := n
 END SetCD;
 
-PROCEDURE Done(code: INTEGER);
+(* The end *)
+
+PROCEDURE Or(x: INTEGER);
 BEGIN
-  IF done # NIL THEN done(code) END;
+  error := SYSTEM.VAL(INTEGER, SYSTEM.VAL(SET, error) + SYSTEM.VAL(SET, x))
+END Or;
+
+(* Exit, the C's done3: troff exits, with error *)
+PROCEDURE Exit*(x: INTEGER);
+BEGIN
+  IF abandoned THEN RETURN END;
+  Or(x);
+  exiting := TRUE; abandoned := TRUE
+END Exit;
+
+(* EndOutput, the C's done2: the output's end, then Exit *)
+PROCEDURE EndOutput*(x: INTEGER);
+BEGIN
+  IF abandoned THEN RETURN END;
+  IF stop # NIL THEN stop; IF abandoned THEN RETURN END END;
+  Exit(x)
+END EndOutput;
+
+(* EndLastPage, the C's done1: the last page's end; or a page begun
+   is ended first, and the main loop goes on *)
+PROCEDURE EndLastPage*(x: INTEGER);
+BEGIN
+  IF abandoned THEN RETURN END;
+  Or(x);
+  IF nextPage # NIL THEN
+    IF nextPage() THEN abandoned := TRUE END;
+    IF abandoned THEN RETURN END
+  END;
+  IF (trailer # NIL) & trailer() THEN EndOutput(0) ELSE Exit(0) END
+END EndLastPage;
+
+(* Calls h, if there is one; TRUE if then abandoned *)
+PROCEDURE Call(h: Hook): BOOLEAN;
+BEGIN
+  IF h # NIL THEN h END;
+  RETURN abandoned
+END Call;
+
+PROCEDURE ^ Control*(a: INTEGER; b: BOOLEAN): BOOLEAN;
+PROCEDURE ^ NewFrame*(): Frame;
+
+(* EndInput, the C's done: the input is done with. .em's macro is
+   read first, if there is one; the first time, what is left of the
+   page is ended, and the main loop goes on, reading nothing but what
+   may be pushed back (frame is stk); the next, EndLastPage ends the
+   last page. *)
+PROCEDURE EndInput*(x: INTEGER);
+VAR i: INTEGER;
+BEGIN
+  IF abandoned THEN RETURN END;
+  Or(x);
+  app := FALSE; lgf := 0;
+  IF Call(doneBegin) THEN RETURN END;
+  i := em;
+  IF i # 0 THEN
+    donef := -1; em := 0;
+    IF Control(i, FALSE) THEN abandoned := TRUE END;
+    IF abandoned THEN RETURN END
+  END;
+  IF nfo = 0 THEN Exit(0); RETURN END;
+  mflg := 0;
+  IF Call(doneWords) THEN RETURN END;
+  IF donef = 1 THEN EndLastPage(0); RETURN END;
+  donef := 1;
+  TroffMacros.Stop(ip); frame := stk; nxf := NewFrame();
+  IF Call(doneBreak) THEN RETURN END;
+  nflush := TRUE;
+  IF Call(eject) THEN RETURN END;
   abandoned := TRUE
-END Done;
+END EndInput;
+
+(* AbortInput, the C's edone: the whole input stack dropped, from
+   wherever the input was, then EndInput *)
+PROCEDURE AbortInput*(x: INTEGER);
+BEGIN
+  IF abandoned THEN RETURN END;
+  frame := stk; nxf := NewFrame(); TroffMacros.Stop(ip);
+  EndInput(x)
+END AbortInput;
+
+(* .ex: EndInput, as a request *)
+PROCEDURE CaseEx*;
+BEGIN
+  EndInput(0)
+END CaseEx;
+
+(* mainloop's setjmp, where the C's longjmp lands: TRUE if troff goes
+   on reading, abandoned cleared, or FALSE if it exits (exiting), with
+   error *)
+PROCEDURE Resume*(): BOOLEAN;
+BEGIN
+  IF exiting THEN RETURN FALSE END;
+  abandoned := FALSE;
+  RETURN TRUE
+END Resume;
 
 (* Messages *)
 
@@ -532,9 +679,17 @@ END CloseFile;
 
 (* popf: back to the file that did the .so *)
 PROCEDURE PopF;
+VAR err: UnixErrors.Error;
 BEGIN
-  (* a .pso's process is waited for in Phase 7.3, chunk 5 *)
-  cfpid[ifi] := -1;
+  IF cfpid[ifi] # NIL THEN
+    (* The C loops on waitpid until it gives the pid, which would hang
+       for ever if waitpid failed; Wait already tries again when a
+       signal interrupts it, so a failure here is final, and is let
+       go. The pipe was read to its end first, so the child isn't
+       left blocked on writing to it. *)
+    IF UnixProcesses.Wait(cfpid[ifi], err) THEN END;
+    cfpid[ifi] := NIL
+  END;
   DEC(ifi);
   SetCD(cfline[ifi]);
   ip := ipl[ifi]; TroffMacros.Stop(ipl[ifi]);
@@ -564,7 +719,7 @@ BEGIN
       DEC(nfiles);
       IF nfiles < 0 THEN
         DEC(nfo, mflg);
-        IF (nfo # 0) & ~stdi THEN Done(0); RETURN FALSE END;
+        IF (nfo # 0) & ~stdi THEN EndInput(0); RETURN FALSE END;
         INC(nfo);
         SetCD(0); ifile := NIL; stdi := FALSE; mflg := 0;
         cfname[ifi] := RoffStrings.New("<standard input>");
@@ -579,7 +734,7 @@ BEGIN
       TroffMsg.Begin; RoffDiag.String("cannot open file ");
       RoffDiag.String(p^); TroffMsg.End;
       DEC(nfo, mflg);
-      Done(2); RETURN FALSE
+      EndInput(2); RETURN FALSE
     ELSE
       ifile := r; cfname[ifi] := RoffStrings.New(p^)
     END;
@@ -608,7 +763,7 @@ END ReadByte;
    read on, or what was left of the file that did the .so. *)
 PROCEDURE FileByte(VAR b: INTEGER): BOOLEAN;
 BEGIN
-  IF donef OR ndone THEN Done(0); RETURN FALSE END;
+  IF (donef # 0) OR ndone THEN EndInput(0); RETURN FALSE END;
   IF (nx = 0) & (ibufp < eibuf) THEN
     b := ORD(ibuf[ibufp]); INC(ibufp); RETURN TRUE
   END;
@@ -815,7 +970,9 @@ BEGIN
   IF nflush THEN RETURN END;
   ch := 0;
   INC(copyf);
-  WHILE ~nlflg & ~(donef & (frame = stk)) & ~abandoned DO i := Getch() END;
+  WHILE ~nlflg & ~((donef # 0) & (frame = stk)) & ~abandoned DO
+    i := Getch()
+  END;
   DEC(copyf)
 END Flushi;
 
@@ -1079,6 +1236,20 @@ END Getname;
 
 (* Requests *)
 
+(* control's message, and AbortInput *)
+PROCEDURE Exceeded(what-: ARRAY OF CHAR; n: INTEGER);
+VAR s: String;
+BEGIN
+  TroffMsg.Begin;
+  RoffDiag.String("Exceeded maximum "); RoffDiag.String(what);
+  RoffDiag.String(" ("); RoffDiag.Int(n);
+  RoffDiag.String(") when executing macro ");
+  s := TroffNames.Name(frame.mname); RoffDiag.String(s^);
+  RoffDiag.String(". Stack dump follows");
+  TroffMsg.End;
+  AbortInput(2)
+END Exceeded;
+
 (* control: carries out the request or macro a: a macro's text is
    pushed, its arguments read first if b. TRUE if it was. *)
 PROCEDURE Control*(a: INTEGER; b: BOOLEAN): BOOLEAN;
@@ -1086,7 +1257,15 @@ VAR m: TroffMacros.Macro; p: Frame;
 BEGIN
   IF a # 0 THEN m := TroffMacros.FindMx(a) ELSE m := NIL END;
   IF m = NIL THEN TroffMacros.NoSuch(a); RETURN FALSE END;
-  (* the limits of the depth (Phase 7.3, chunk 5) *)
+  (* Endless recursion, found as it happens: the C's limit was chosen
+     as one no correct document would reach. A tail call's depth has
+     no limit, unless .recursionlimit sets one. *)
+  IF (maxRecursionDepth > 0) & (frame.frameCnt > maxRecursionDepth) THEN
+    Exceeded("stack size", maxRecursionDepth); RETURN FALSE
+  END;
+  IF (maxTailDepth > 0) & (frame.tailCnt > maxTailDepth) THEN
+    Exceeded("recursion depth", maxTailDepth); RETURN FALSE
+  END;
   TroffNames.lastrq := a;
   IF m.f = NIL THEN
     nxf.nargs := 0;
@@ -1117,7 +1296,7 @@ END Control;
 
 (* sopso: reads the file r, process pid, until its end, then goes on
    where it was. The rest of the request's line is read first. *)
-PROCEDURE SoPso*(r: RoffInput.Reader; pid: INTEGER);
+PROCEDURE SoPso*(r: RoffInput.Reader; pid: UnixProcesses.Process);
 BEGIN
   cfname[ifi + 1] := RoffStrings.New(nextf^);
   (* The rest of the request's line first, so its newline is counted in
@@ -1150,17 +1329,71 @@ BEGIN
   (* lgf is left raised, as in the C: the main loop clears it *)
   INC(lgf);
   nextf[0] := 0X;
-  IF Skip(TRUE) THEN Done(2); RETURN END;
+  IF Skip(TRUE) THEN EndInput(2); RETURN END;
   r := NIL;
   IF (Getname() = 0X) OR ~RoffInput.Open(nextf^, r, err) OR (ifi >= NSO)
   THEN
     IF r # NIL THEN RoffInput.Close(r) END;
     CantOpen;
     IF gflag # 0 THEN RETURN END;
-    Done(2); RETURN
+    EndInput(2); RETURN
   END;
-  SoPso(r, -1)
+  SoPso(r, NIL)
 END CaseSo;
+
+(* .nx [file]: the next file is file, or the next of those given; what
+   is being read is dropped *)
+PROCEDURE CaseNx*;
+VAR b: BOOLEAN; c: CHAR;
+BEGIN
+  INC(lgf);
+  b := Skip(FALSE);
+  c := Getname();
+  INC(nx);
+  IF nmfi > 0 THEN DEC(nmfi) END;
+  mfiles[nmfi] := RoffStrings.New(nextf^);
+  b := NextFile();
+  IF abandoned THEN RETURN END;
+  nlflg := TRUE; tailflg := FALSE;
+  TroffMacros.Stop(ip); TroffEnv.env.pendt := 0;
+  frame := stk; nxf := NewFrame()
+END CaseNx;
+
+(* .pso command: reads what the shell's command writes, as .so a
+   file's *)
+PROCEDURE CasePso*;
+VAR i: Tchar; c, k: INTEGER; cmd: UnixProcesses.Command;
+  p: UnixProcesses.Process; err: UnixErrors.Error; s: String;
+BEGIN
+  INC(lgf);
+  nextf[0] := 0X;
+  IF Skip(TRUE) THEN EndInput(2); RETURN END;
+  IF ifi >= NSO THEN
+    TroffMsg.Begin; RoffDiag.String("can't .pso"); TroffMsg.End;
+    EndInput(2); RETURN
+  END;
+  k := 0;
+  LOOP
+    i := Getch(); c := TroffChars.Cbits(i);
+    IF (c = Nl) OR (c = 0) OR abandoned THEN EXIT END;
+    IF k + 1 >= LEN(nextf^) THEN
+      NEW(s, 2 * LEN(nextf^)); COPY(nextf^, s^); nextf := s
+    END;
+    nextf[k] := CHR(c MOD 100H); INC(k)
+  END;
+  nextf[k] := 0X;
+  IF abandoned THEN RETURN END;
+  cmd := UnixProcesses.NewCommand(Shell);
+  UnixProcesses.Add(cmd, "-c"); UnixProcesses.Add(cmd, nextf^);
+  UnixProcesses.SetOutput(cmd, UnixProcesses.pipe);
+  IF ~UnixProcesses.Start(cmd, p, err) THEN
+    (* the C's pipe or fork failing: its child's exec failing, it
+       reads nothing *)
+    TroffMsg.Begin; RoffDiag.String("can't fork"); TroffMsg.End;
+    EndInput(2); RETURN
+  END;
+  SoPso(RoffInput.OpenFd(p.out, nextf^), p)
+END CasePso;
 
 (* .lf n [file]: the next line is line n, of file *)
 PROCEDURE CaseLf*;
@@ -1253,8 +1486,9 @@ VAR k: INTEGER;
 BEGIN
   ch := 0; nlflg := FALSE; tailflg := FALSE; copyf := 0; raw := 0;
   init := TRUE; app := FALSE; lgf := 0; charf := FALSE; noschr := 0;
-  bol := FALSE; argdelim := 0; nflush := FALSE; donef := FALSE;
-  ndone := FALSE; abandoned := FALSE; xflag := 1; gflag := 0;
+  bol := FALSE; argdelim := 0; nflush := FALSE; donef := 0;
+  ndone := FALSE; abandoned := FALSE; exiting := FALSE; error := 0;
+  em := 0; maxRecursionDepth := MaxRecursionDepth; maxTailDepth := 0; xflag := 1; gflag := 0;
   fc := TroffChars.Imp; tabch := 9; ldrch := TroffChars.Leader; flss := 0;
   stdi := FALSE;
   NEW(pbbuf, NC); pbp := 0; lastpbp := 0;
@@ -1270,11 +1504,12 @@ BEGIN
   ifile := NIL; stdin := NIL; ifi := 0;
   FOR k := 0 TO NSO DO
     cfname[k] := NIL; cfline[k] := 0; ifl[k] := NIL;
-    TroffMacros.Stop(ipl[k]); cfpid[k] := -1
+    TroffMacros.Stop(ipl[k]); cfpid[k] := NIL
   END;
   InitGchtab; InitFilter;
   NEW(nextf, 64); nextf[0] := 0X;
-  done := NIL; escape := NIL; setfield := NIL; backspace := NIL;
+  doneBegin := NIL; doneWords := NIL; doneBreak := NIL; eject := NIL;
+  nextPage := NIL; trailer := NIL; stop := NIL; escape := NIL; setfield := NIL; backspace := NIL;
   charDefined := NIL; setchar := NIL; setuc0 := NIL; ejectWait := NIL;
   hatoi := NIL; realpage := NIL; collect := NIL;
   TroffMsg.where := Where; TroffMsg.stack := StackDump;

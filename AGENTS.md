@@ -23,7 +23,7 @@ translated from the C keeps that C's licence and its header (decision
 
 ## Status
 
-As of 2026-12-07: the research, PLAN.md, this file and README.md
+As of 2026-12-08: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
 the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
@@ -104,6 +104,20 @@ change and remove them) and `src/TroffEnv.Mod` (environments, `.ev`,
 `test/TroffMacrosTest.Mod`, `test/TroffMacrosEditTest.Mod` and
 `test/TroffEnvTest.Mod`, apart from the differences the user agreed
 to, and their tests pass on the six BSD hosts.
+Phase 7.3 is done (2026-12-08). Its modules are:
+
+- `src/TroffInput.Mod`: the input stack, `getch` and names, and the
+  abandon state (`Done`, `Resume`) in place of `longjmp`, with `.ex`,
+  `.nx`, `.pso` and the recursion limits.
+- `src/TroffCopy.Mod`: copy mode.
+- `src/TroffNum.Mod`: expressions and the register requests.
+- `src/TroffEscapes.Mod`: `getch`'s other escapes, through hooks for
+  the layers above.
+
+They match the reference troff on the documents in
+`test/TroffInputTest.Mod`, `TroffCopyTest`, `TroffNumTest`,
+`TroffEscapesTest` and `TroffDoneTest`, apart from the differences
+the user agreed to. Their tests pass on the six BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

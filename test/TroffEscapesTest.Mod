@@ -97,7 +97,6 @@ IMPORT Out, RoffDiag, UnixFiles, UnixErrors, C := TroffChars,
   Cp := TroffCopy, N := TroffNum, R := TroffRegs, Es := TroffEscapes;
 
 VAR
-  status: INTEGER;  (* what done was given *)
   xflag0: INTEGER;  (* the C's _xflag *)
   started: BOOLEAN;  (* a text line was read: page 1 *)
 
@@ -143,10 +142,6 @@ BEGIN
   RETURN 0
 END RealPage;
 
-PROCEDURE Done(code: INTEGER);
-BEGIN
-  status := code
-END Done;
 
 (* \(xx, \[xx] and \Cxx: the C's setch, but that every name is the one
    character 500 *)
@@ -295,7 +290,7 @@ BEGIN
     I.charf := FALSE; I.copyf := 0; I.lgf := 0; I.nflush := FALSE;
     I.nlflg := FALSE;
     I.bol := TRUE; i := I.Getch(); I.bol := FALSE;
-    IF I.abandoned THEN EXIT END;
+    IF I.abandoned & ~I.Resume() THEN EXIT END;
     j := C.Cbits(i);
     IF i = 0 THEN
     ELSIF (j = E.env.cc) OR (j = E.env.c2) THEN
@@ -313,7 +308,7 @@ BEGIN
     ELSE
       started := TRUE; I.ch := i; I.Flushi
     END;
-    IF I.abandoned THEN EXIT END
+    IF I.abandoned & ~I.Resume() THEN EXIT END
   END
 END Loop;
 
@@ -376,7 +371,7 @@ END Checks;
 
 BEGIN
   RoffDiag.SetName("troff");
-  status := -1; xflag0 := 1; started := FALSE;
+  xflag0 := 1; started := FALSE;
   Write("e1.tr",
     ".do warn 2147483647|.nr a \w'\h'1m''|.tm h: \na|.nr a \w'\h'-2.5n'\h'3''|.tm h2: \na|.nr a \w'\h'0''|.tm h0: \na|.nr a \w'\v'1v'\v'-3p''|.tm v: \na \n(st \n(sb|.nr a \w'\u\u\d\r'|.tm udr: \na \n(st \n(sb|.nr a \w'\%7C\^\h'1'\%7C'|.tm em6: \na|.nr a \w'\h'1i'\kx\h'2i'\ky'|.tm k: \na \nx \ny|.nr a \w'\z\h'1i''|.tm z: \na|.nr a \w'\x'3''|.tm x: \na \n(sb|.nr a \w'\x'-1v'\v'1''|.tm x2: \na \n(sb|.nr a \w'\h'1m%7C\h'2m''|.tm nodelim: \na|.nr a \w'\v'1v|.tm nodelim2: \na|.nr a \w'\h'100000i''|.tm big: \na|.nr a \w'\h'-100000i''|.tm big-: \na|.nr a \w'\v'100000i''|.tm bigv: \na \n(sb|.nr a \w'\h'1'\h'''|.tm empty: \na|.nr a \B'3+4'|.tm B: \na|.nr a \B'x'|.tm Bx: \na|.nr a \B'1'\B'2 '|.tm B2: \na|.nr a 1\I'abc'\I'a b'\I'a\h'1'b'\I'a\(emb'|.tm I: \na|.nr a 1\I'ab|.tm I2: \na|.nr z \w'\q'|.nr z \w'\@x'|.nr a \w'\@{\@}\@}'|.tm @: \na|.nr z \w'\/\,\;'|.nr z \w'\F[foo]\m[red]\M(xy'|.nr .g 1|.nr z \w'\/\,\F[foo]\m[red]\M(xy\F[]'|.nr .g 0|.nr a \w'\X'a b'\h'1''|.tm X: \na|.nr a \w'\Y(xx\h'2''|.tm Y: \na|.nr a \w'\j'5'\J'3'\h'3''|.tm j: \na|.nr z \w'\j'x'\J'7\h'4''|.nr z \w'\U'2d'\U'zz'\h'5''|.nr a \w'\p\h'6''|.tm p: \na|.nr a \w'\R'r 5'\h'\nr''|.tm R: \na|");
   Write("e0.tr",
@@ -384,13 +379,13 @@ BEGIN
   Ma.AddRequest("nr", N.CaseNr); Ma.AddRequest("warn", N.CaseWarn);
   Ma.AddRequest("tm", Tm); Ma.AddRequest("xflag", Xflag);
   Ma.minus := 400; Ma.acute := 401; Ma.grave := 402; Ma.under := 403;
-  I.done := Done; I.realpage := RealPage;
+  I.realpage := RealPage;
   Es.setwd := SetWd; Es.setch := SetCh;
   I.AddFile("e1.tr"); I.AddFile("e0.tr");
   I.Init("ps");
   E.env.lss := 12000;  (* devps's 12 points, as the layers above set it *)
   Checks;
   Loop;
-  Out.String("status "); Out.Int(status, 0); Out.Ln;
+  Out.String("status "); Out.Int(I.error, 0); Out.Ln;
   Remove("e1.tr"); Remove("e0.tr")
 END TroffEscapesTest.

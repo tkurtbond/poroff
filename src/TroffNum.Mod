@@ -45,6 +45,21 @@ MODULE TroffNum;
  * Sccsid @(#)n9.c	1.78 (gritter) 10/23/09
  *)
 (*
+ * Copyright 2004 Sun Microsystems, Inc.  All rights reserved.
+ * Use is subject to license terms.
+ *)
+(*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*)
+(*	  All Rights Reserved  	*)
+(*	from OpenSolaris "n1.c	1.25	05/06/08 SMI"	*)
+(*
+ * Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
+ *
+ * Sccsid @(#)n1.c	1.144 (gritter) 8/19/08
+ *)
+(*
+ * Changes Copyright (c) 2014 Carsten Kunze <carsten.kunze at arcor.de>
+ *)
+(*
  * University Copyright- Copyright (c) 1982, 1986, 1988
  * The Regents of the University of California
  * All Rights Reserved
@@ -60,7 +75,8 @@ MODULE TroffNum;
    inumb2, _inumb, atop, quant; caserr, casernn, setr (\R), casnr1
    (.nr, .nrf, .lnr, .lnrf), caseaf, casealn, casewatchn and
    caseunwatchn, which read their arguments here and do the rest by
-   TroffRegs; and n9.c: warn1 and casewarn (.warn). CDDL, as they are.
+   TroffRegs; n9.c: warn1 and casewarn (.warn); and n1.c:
+   caserecursionlimit, setting TroffInput's limits. CDDL, as they are.
 
    An expression is read as the C reads it: from left to right, every
    operator of the same precedence, in long long (HUGEINT), or double
@@ -906,6 +922,18 @@ BEGIN
     WHILE ~Warn1() & ~TroffInput.Skip(FALSE) DO END
   END
 END CaseWarn;
+
+(* .recursionlimit [depth [tail]]: control's limits, each 0 for none;
+   a number left out is 0 *)
+PROCEDURE CaseRecursionLimit*;
+BEGIN
+  IF TroffInput.Skip(TRUE) THEN END;
+  INC(noscale);
+  TroffInput.maxRecursionDepth := Hatoi();
+  IF TroffInput.Skip(FALSE) THEN END;
+  TroffInput.maxTailDepth := Hatoi();
+  DEC(noscale)
+END CaseRecursionLimit;
 
 (* for TroffCopy: .shift's number, with no unit; FALSE if there is none *)
 PROCEDURE NoScale(VAR n: INTEGER): BOOLEAN;

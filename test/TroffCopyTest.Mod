@@ -132,7 +132,6 @@ IMPORT Out, RoffDiag, UnixFiles, UnixErrors, C := TroffChars,
   R := TroffRegs, Cp := TroffCopy;
 
 VAR
-  status: INTEGER;  (* what done was given *)
   page: INTEGER;  (* 1 once a text line has begun the page, for the
     messages' "; page 1" *)
   xflag0: INTEGER;  (* the C's _xflag *)
@@ -178,10 +177,6 @@ BEGIN
   RETURN page
 END RealPage;
 
-PROCEDURE Done(code: INTEGER);
-BEGIN
-  status := code
-END Done;
 
 (* a number of digits alone; FALSE, with nothing read, if there are
    none *)
@@ -313,7 +308,7 @@ BEGIN
     I.charf := FALSE; I.copyf := 0; I.lgf := 0; I.nflush := FALSE;
     I.nlflg := FALSE;
     I.bol := TRUE; i := I.Getch(); I.bol := FALSE;
-    IF I.abandoned THEN EXIT END;
+    IF I.abandoned & ~I.Resume() THEN EXIT END;
     j := C.Cbits(i);
     IF i = 0 THEN
     ELSIF (j = E.env.cc) OR (j = E.env.c2) THEN
@@ -331,13 +326,13 @@ BEGIN
     ELSE
       I.ch := i; I.Flushi; page := 1
     END;
-    IF I.abandoned THEN EXIT END
+    IF I.abandoned & ~I.Resume() THEN EXIT END
   END
 END Loop;
 
 BEGIN
   RoffDiag.SetName("troff");
-  status := -1; xflag0 := 1; page := 0;
+  xflag0 := 1; page := 0;
   Write("c1.tr",
     ".do xflag 3|.warn 41472|.tm escapes: \{ \} \e \  \~ \& \) \c \! [\t] [\a] \%25 \: \' \` \_ \- \. \\ x|.tm comment \%22 gone|.tm hash \# gone|.tm concealed\|newline|.nr a 5 2|.tm n: \na \n+a \n-a \n(.$ \n[a] [\n x] \n(xx \n[yy]|.tm n2: [\n|.af a i|.tm g: \ga \na \gb \g(zz|.ds s string|.tm s: \*s \*(ss \*[s] \*[s  ] \*[nosuch a] \*q|.tm V: [\V[NOSUCHVAR]] [\V(LC] [\VQ] [\V[LC_ALL]]|.tm E: \E \z|");
   Write("c2.tr",
@@ -359,11 +354,11 @@ BEGIN
   Ma.AddRequest("xflag", Xflag);
   (* \-, \', \` and \_ give characters of a font, none here *)
   Ma.minus := 400; Ma.acute := 401; Ma.grave := 402; Ma.under := 403;
-  I.done := Done; I.realpage := RealPage; I.hatoi := Hatoi; Cp.number := Number;
+  I.realpage := RealPage; I.hatoi := Hatoi; Cp.number := Number;
   I.AddFile("c1.tr"); I.AddFile("c2.tr"); I.AddFile("c3.tr");
   I.AddFile("c4.tr");
   I.Init("ps");
   Loop;
-  Out.String("status "); Out.Int(status, 0); Out.Ln;
+  Out.String("status "); Out.Int(I.error, 0); Out.Ln;
   Remove("c1.tr"); Remove("c2.tr"); Remove("c3.tr"); Remove("c4.tr")
 END TroffCopyTest.

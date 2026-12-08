@@ -1,0 +1,10 @@
+a1.tr status 0
+b1.tr b2.tr status 0
+b2.tr b3.tr b4.tr status 2
+c1.tr status 2
+c2.tr status 2
+c3.tr status 2
+p.tr status 2
+e1.tr status 0
+e2.tr f2.tr status 0
+f1.tr f2.tr status 2

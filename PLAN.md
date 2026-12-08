@@ -3091,6 +3091,78 @@ Found:
   in the C.
 - nroff's `\/`, `\,`, `\|`, `\^` and its motions (n6.c) are Phase 9's.
 
+Chunk 5 (2026-12-08, on atla, poc 0.17.0): the abandon state, in
+`src/TroffInput.Mod` (CDDL; n1.c, n2.c). n2.c's `done`, `done1`,
+`done2`, `done3` and `edone` are `EndInput`, `EndLastPage`,
+`EndOutput`, `Exit` and `AbortInput` (renamed for what they do, at
+the user's asking, 2026-12-08), and they set `abandoned` where the C
+longjmps to mainloop. A main loop that finds it set calls `Resume`, which is
+mainloop's setjmp: it clears `abandoned` and returns TRUE, or returns
+FALSE once `Exit` has set `exiting`, and troff then exits with
+`error`. What `done` asks of the layers above goes through hooks,
+NIL until those layers fill them:
+
+- `doneBegin`: the tbreak when a page has text but no lines.
+- `doneWords`: `dip`, `wbt`, `getword` and `pendnf`.
+- `doneBreak`: the last tbreak.
+- `eject`.
+- `nextPage` (`done1`'s eject, when NL isn't 0).
+- `trailer` (`nofeed` or not).
+- `stop` (`ptstop`).
+
+`donef` is an INTEGER, with -1 while `.em`'s macro is read. Also
+ported: `.ex` (`CaseEx`, `EndInput(0)`); `.nx` (`CaseNx`); `.pso`
+(`CasePso`), its process waited for in `PopF`; `.recursionlimit`
+(`TroffNum.CaseRecursionLimit`, next to `noscale`); and `control`'s
+two limits, 512 frames and no limit on tail calls, with "Exceeded
+maximum stack size|recursion depth" and the stack dump.
+`RoffInput.OpenFd` reads the pipe.
+
+`test/TroffDoneTest.Mod` runs ten scenarios, each as a child of
+itself, since troff exits. The scenarios, all listed in the test:
+
+- `.ex` in a macro read from a `.so` file.
+- `.nx` with a file and with none.
+- `.pso`: a command's output with an error in it, a command that
+  exits 3, and `.pso` with no argument.
+- The two limits, and the default one.
+- `.pso` nested past NSO.
+- `.em` with `.ex`, and `.em`'s macro doing `.ex` with files still
+  to read.
+- `.nx` of a missing file.
+
+Its `.tm` lines, messages and exit statuses are the reference's, and
+valgrind (following the children) is clean on it and on the tests
+changed for `Resume`. `make test` passes. Found:
+
+- **`.pso` and `.recursionlimit` at `xflag` 1** are read as `.ps`
+  and `.re`, as any long name is below 2. The test reaches them
+  through `.do`.
+- **`$0` in a `.pso` command**: the C runs `execl(SHELL, "sh", "-c",
+  ...)`, so `$0` is `sh`; groff's popen gives `sh` too. pounix's
+  UnixProcesses passes the program as argv[0], so poroff's is
+  `/bin/sh`. The user chose #1b (2026-12-08): poroff runs `sh`,
+  found on `PATH`, so `$0` is `sh` as in the C, though the `sh`
+  that runs is the first on `PATH` rather than always `/bin/sh`. The
+  test's `b4.tr` puts `$0` with `.tm`.
+- **`.pso` when the shell can't be started**: the C forks and the
+  child's failed `execl` exits 0177, which troff reads as empty
+  output. poroff's `Start` reports the failure itself, and poroff
+  says "can't fork" and calls `done(2)`, the C's message when the
+  fork fails.
+- **`.pso` with no argument** calls `done(2)` after "missing
+  argument", as in the C: troff ends there with status 2.
+- **The C's `popf` loops on `waitpid`** until it returns the pid,
+  which would hang forever if `waitpid` failed. `Wait` already
+  retries when a signal interrupts it, so `PopF` waits once and lets
+  any failure go. The pipe has been read to its end by then, so the
+  child isn't left blocked writing to it.
+- **noschr**: the C's longjmp leaves `noschr` as the request set it.
+  poroff's request returns through the main loop, which resets it.
+  This shows only in the main loop.
+- **`.pso` nested** (`cat` of the file doing it) runs six deep
+  (`ifi` 0 to 5) before "can't .pso".
+
 ### Phase 7.4: Requests and control flow
 
 - The request table, `.if`, `.ie`, `.el`, `.while`, `.break`,
