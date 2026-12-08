@@ -1138,3 +1138,20 @@ may not print at all. poroff writes nothing for them, and warns, as in
 `dpost: missing value for DrawPath gray (line 13)`.
 
 Test: `draw-null`.
+
+### A pair of colors that can't be set (PLAN.md, Phase 6.3, chunk 4, #1c)
+
+`x X SetColor red on yellow` sets red text on a yellow box. When
+color.ps doesn't know one of the two names, it means to set white on
+black instead, but heirloom's sets its two colors to procedures and
+then looks them up again as names, which stops the printer
+(`typecheck` in `get`), so nothing after it prints. poroff's color.ps
+names them, and sets white on black.
+
+A color followed by `on` and nothing else, as in `SetColor green on`,
+asks heirloom's dpost for the color `on` behind it, which is such a
+pair, or, if a blank follows the `on`, for none. poroff takes it as
+the color alone in both cases, and warns:
+`dpost: missing background color in SetColor (line 11)`.
+
+Test: `color-on`.

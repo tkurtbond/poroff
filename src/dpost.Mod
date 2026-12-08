@@ -79,9 +79,11 @@ MODULE dpost;
    D, getdraw, getbaseline, drawline, drawellip, drawarc, drawspline,
    beginpath, drawpath, parsebuf, newbaseline, drawtext and settext:
    the drawing functions, x X BeginPath, DrawPath, BeginObject,
-   EndObject, NewBaseline, DrawText and SetText. Color and the other
-   x X commands (the rest of Phase 6.3) are read and, for now, passed
-   over.
+   EndObject, NewBaseline, DrawText and SetText. Chunk 4 adds color.c,
+   newcolor, setcolor and getcolor: x X SetColor, with reverse video
+   (encoding 6); a color "on" nothing is the color alone, with a
+   warning (#1c). The pictures, x X PI and InlinePicture (the rest of
+   Phase 6.3), are read and, for now, passed over.
 
    Differences from the C (docs/user/differences.md; PLAN.md, Phase
    6.2):
@@ -139,6 +141,7 @@ IMPORT SYSTEM, Strings, UnixErrors, UnixFiles, RoffArgs, RoffData, RoffDev, Roff
   Request := DpostRequest, Supply := DpostSupply, S := RoffStrings, RoffAfm;
 
 CONST
+  DefaultColor = "black";  (* color.c's DEFAULTCOLOR *)
   Creator = "poroff dpost (from Heirloom Documentation Tools dpost 8.77)";
   OptNames = "a:c:e:m:n:o:p:tw:x:y:A:C:J:F:H:L:M:OP:R:S:T:DI";
   MaxEncoding = 5;
@@ -211,6 +214,10 @@ VAR
   (* draw.c's and color.c's: the drawing, baseline and color procedures
      are in the resources; a path is being built *)
   gotdraw, gotbaseline, gotcolor, inpath: BOOLEAN;
+  (* color.c's: the color wanted, and whether one other than black has
+     been *)
+  color: ARRAY 500 OF CHAR;
+  wantcolor: BOOLEAN;
   marks: SET;
   lineno: LONGINT;
   acct: LONGINT;  (* the accounting file, or -1 *)
@@ -1827,10 +1834,6 @@ BEGIN
   IF put1sIndex < d.nnames THEN Put1(put1sIndex + 128) ELSE put1sIndex := 0 END
 END Put1s;
 
-(* Sets the color wanted, if any: setcolor. Color is Phase 6.3's. *)
-PROCEDURE SetColor;
-END SetColor;
-
 (* Drawing: draw.c *)
 
 (* The printer's position is to be set again: resetpos *)
@@ -2174,6 +2177,85 @@ BEGIN
   ResetPos
 END SetText;
 
+(* Color: color.c *)
+
+(* x X SetColor: the color wanted from here, in lower case, cut at a
+   newline and at 499 bytes as the C's color[500] is, black if it is
+   empty: newcolor. Once a color other than black is asked for, every
+   color, black too, is set, as in the C. A name followed by "on" and
+   nothing else is the name alone, with a warning, where the C asks
+   for the color "on" behind it, or for no color behind it if blanks
+   follow (PLAN.md, Phase 6.3, chunk 4, #1c). *)
+PROCEDURE NewColor(text-: ARRAY OF CHAR);
+  VAR i, j, k: LONGINT;
+BEGIN
+  i := 0;
+  WHILE (text[i] = " ") OR (text[i] = ":") DO INC(i) END;
+  j := 0;
+  WHILE (j < LEN(color) - 1) & (text[i] # 0X) & (text[i] # 0AX) DO
+    IF (text[i] >= "A") & (text[i] <= "Z") THEN
+      color[j] := CHR(ORD(text[i]) - ORD("A") + ORD("a"))
+    ELSE color[j] := text[i]
+    END;
+    INC(i); INC(j)
+  END;
+  IF j = 0 THEN COPY(DefaultColor, color) ELSE color[j] := 0X END;
+  IF (color[0] >= "a") & (color[0] <= "z") THEN
+    i := 0;
+    WHILE (color[i] # 0X) & (color[i] # " ") DO INC(i) END;
+    k := i;
+    WHILE color[k] = " " DO INC(k) END;
+    IF (k > i) & (color[k] = "o") & (color[k + 1] = "n") THEN
+      INC(k, 2);
+      WHILE color[k] = " " DO INC(k) END;
+      IF color[k] = 0X THEN
+        color[i] := 0X;
+        RoffDiag.Begin;
+        RoffDiag.String("missing background color in SetColor"); Fail(FALSE)
+      END
+    END
+  END;
+  IF color # DefaultColor THEN wantcolor := TRUE END
+END NewColor;
+
+(* Sets the color wanted, if one has been: setcolor. A color that
+   doesn't begin with a lower case letter is PostScript, written as it
+   is; otherwise it is a name, and a second name after it, or after
+   "on", is the color behind the text, which is set in reverse video,
+   encoding 6. *)
+PROCEDURE SetColor;
+  VAR newencoding: INTEGER; i: LONGINT;
+BEGIN
+  IF wantcolor THEN
+    EndText;
+    GetGlobal(colorfile^, gotcolor);
+    lastend := -1;
+    newencoding := realencoding;
+    IF (color[0] < "a") OR (color[0] > "z") THEN
+      Out.String(tf, color); Out.Ln(tf)
+    ELSE
+      Out.Char(tf, "/");
+      i := 0;
+      WHILE (color[i] # 0X) & (color[i] # " ") DO Out.Char(tf, color[i]); INC(i) END;
+      WHILE color[i] = " " DO INC(i) END;
+      IF (color[i] = "o") & (color[i + 1] = "n") & (color[i + 2] = " ") THEN
+        INC(i, 3)
+      END;
+      IF color[i] # 0X THEN
+        Out.String(tf, " /");
+        WHILE color[i] # 0X DO Out.Char(tf, color[i]); INC(i) END;
+        newencoding := MaxEncoding + 1
+      END;
+      Out.String(tf, " _setcolor"); Out.Ln(tf)
+    END;
+    IF newencoding # encoding THEN
+      encoding := newencoding;
+      Out.Int(tf, encoding); Out.String(tf, " setdecoding"); Out.Ln(tf);
+      ResetPos
+    END
+  END
+END SetColor;
+
 (* The options *)
 
 (* -L's "name:file", or "file", the prologue: setpaths. The name is
@@ -2442,6 +2524,7 @@ BEGIN
     ELSIF S.Equal(c.arg^, "NewBaseline") THEN NewBaseline(c.text^)
     ELSIF S.Equal(c.arg^, "DrawText") THEN DrawText(c.text^)
     ELSIF S.Equal(c.arg^, "SetText") THEN SetText(c.text^)
+    ELSIF S.Equal(c.arg^, "SetColor") THEN NewColor(c.text^); SetColor
     ELSIF S.Equal(c.arg^, "PDFMark") THEN TPdfMark(c.text^)
     ELSIF S.Equal(c.arg^, "LC_CTYPE") THEN
       (* UTF-8 whatever the locale (decision 3) *)
@@ -2720,6 +2803,7 @@ BEGIN
   eflag := FALSE; sflag := FALSE; ignore := FALSE; picflag := TRUE;
   initialized := FALSE; seenpage := FALSE;
   gotdraw := FALSE; gotbaseline := FALSE; gotcolor := FALSE; inpath := FALSE;
+  color := DefaultColor; wantcolor := FALSE;
   marks := {}; lineno := 0; acct := -1;
   mediasize.flag := {}; mediasize.val[0] := 0; mediasize.val[1] := 0;
   trimat.flag := {}; bleedat.flag := {};

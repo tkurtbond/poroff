@@ -178,7 +178,8 @@ PLAN.md, "Testing", has the details. In short:
 - `tools/reffix` makes in the reference's standard output, for
   `mkcase` and `compare` only, the agreed differences that show in
   nearly every document (for now, tbl's `.nr 31 \n(.f` lines and its
-  shares of a spanning entry's width), so the
+  shares of a spanning entry's width, and the two lines of dpost's
+  color.ps that poroff fixes), so the
   rest is still compared byte for byte.
 
 A difference from the reference is a bug until the user agrees it is

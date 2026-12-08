@@ -463,8 +463,8 @@ end def
 		/backcolor exch def
 		/textcolor exch def
 		colordict backcolor known not colordict textcolor known not or {
-			/backcolor colordict /black get def
-			/textcolor colordict /white get def
+			/backcolor /black def
+			/textcolor /white def
 		} if
 		/backcolor colordict backcolor get def
 		/textcolor colordict textcolor get def

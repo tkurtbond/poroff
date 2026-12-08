@@ -1,0 +1,32 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V72000
+x X SetColor green on
+cA
+x X SetColor cyan on 
+cB
+x X SetColor Red ON
+cC
+x X SetColor :blue  on  
+cD
+x X SetColor on
+cE
+x X SetColor red on nosuch
+cF
+x X SetColor nosuch on yellow
+cG
+x X SetColor yellow onx
+cH
+x X SetColor green on red
+cI
+n12000 0
+x trailer
+V792000
+x stop

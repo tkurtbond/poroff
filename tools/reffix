@@ -25,6 +25,13 @@
 # k+1, and the last column, 80+c+1, gets its share, and its numeric
 # part's if it has one: if register 60+c+1 has been set in the table
 # (since its .TS), which only a numeric column's is.
+#
+# dpost: poroff's color.ps (PLAN.md, Phase 6.3, chunk 4, #1c) falls
+# back to white on black for a pair of colors it doesn't know by
+# naming them, where heirloom's sets the procedures and looks them up
+# again, which stops the printer. It is copied into the output of any
+# document that sets a color or a path, so the two lines are changed
+# there.
 
 if [ $# -ne 1 ]; then
   echo "usage: reffix TOOL" >&2
@@ -69,6 +76,9 @@ tbl)
         print line[i]
       }
     }' ;;
+dpost)
+  LC_ALL=C exec sed -e 's|^\t\t\t/backcolor colordict /black get def$|\t\t\t/backcolor /black def|' \
+    -e 's|^\t\t\t/textcolor colordict /white get def$|\t\t\t/textcolor /white def|' ;;
 *)
   exec cat ;;
 esac

@@ -2171,6 +2171,50 @@ Findings in chunk 3 (2026-12-07):
   matches, and runs 5, 7 and 8 differ only in the encoding vectors'
   G2 glyphs.
 
+Chunk 4 is done (2026-12-07, poc 0.17.0, on atla): dpost's color,
+from color.c: `NewColor`, `SetColor`, and `GetGlobal` for getcolor,
+whose `gotcolor` draw.c's `beginpath` shares. Its 5 new cases (150 in
+all) match the reference but the user's choice #1c (below), and are
+clean under valgrind. `color`
+covers a color before the first page, names in upper and lower case,
+blanks and colons before them, a color on another (reverse video,
+encoding 6, with `drawrvbox` over several words and motions), with
+and without `on`, a trailing `on` and `onyellow`, black and an empty
+color after another, PostScript (`1 0 0 setrgbcolor`, `0 setgray`),
+a name longer than 499 bytes, a continuation line, and a color kept
+across pages, with drawing and `SetText` in reverse video.
+`color-on`, marked `.differs`, covers #1c: a color on nothing, in
+its forms, and pairs with a name color.ps doesn't know.
+`color-o` runs it with `-o2,3`, and `color-e2` and `color-e4` with
+`-e2` and `-e4`; the reference matched on all of `-e0` to `-e5`.
+
+Findings in chunk 4 (2026-12-07):
+
+- Once a color other than black is asked for, `setcolor` sets every
+  color asked for after, black too, at each page's start; before
+  that, black sets nothing.
+- A color's second name is everything after the first name's blanks
+  and an `on `, trailing blanks too; `green on` sets `/green /on`.
+- Upstream: color.ps's `_setcolor` turns one name it doesn't know
+  into black, but a pair with a name it doesn't know (`green on`,
+  `red on nosuch`) stops the document with a `typecheck` in `get`:
+  its fallback sets `backcolor` and `textcolor` to colordict's
+  procedures for black and white, then looks them up in colordict
+  again as if they were names. Checked with Ghostscript 10.06.0
+  (2026-12-07): `nosuch` and `red on yellow` print, the three pairs
+  stop it. The user chose (2026-12-07) to fix the fallback in
+  poroff's color.ps, so that such a pair is white on black, as it
+  was meant to be, and to take a name followed by `on` and nothing
+  else (`green on`, `cyan on `) as the name alone, with a warning,
+  "missing background color in SetColor", much as groff warns of a
+  color it doesn't know (#1c). `tools/reffix` makes the same fix in
+  the reference's output, which has color.ps in it wherever a color
+  or a path is set; `color-on` is marked `.differs`. With the fix,
+  Ghostscript prints all of `color-on`.
+- `make compare`: 28 of 31 runs the same, the differences as after
+  chunk 3. No corpus run's output has a color set in it, or
+  color.ps.
+
 ### Phase 6.4: The dpost corpus
 
 - Every corpus document through the reference troff, then through
