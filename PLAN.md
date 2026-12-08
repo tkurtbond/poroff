@@ -2363,6 +2363,184 @@ the reference.
 - The `tchar` module, the name table, number registers (formats,
   auto-increment, the read-only and built-in registers), strings.
 
+troff can't run until Phase 7.7, so each module of this phase is
+tested on its own against the C, as Phases 5 and 6.1 were: a C oracle
+(`tools/<x>dump.c`, made and run by `tools/mk<x>dump`) is built from
+upstream's own code, taken from its files by `sed` where it can be,
+and a unit test runs poroff's module through the same steps and
+compares. The modules, each CDDL as its C is:
+
+- `src/TroffChars.Mod`: `tchar` (tdef.h): the special codes, the
+  `XFUNC` types, the flags, and the accessors (`sbits`, `fbits`,
+  `sfbits`, `cbits`, the `set…bits`, `ismot`, `absmot`, `sabsmot`,
+  `iscopy`, `isadjspc`, `istrans`, `istail`, `ischar`, `isxfunc`, …),
+  as Phase 1.3's spike had them. `sabsmot`'s `moflo` warns, so the
+  test for it is the caller's (Phase 7.3).
+- `src/TroffMsg.Mod`: errprint (n1.c), on RoffDiag: "troff: " and the
+  message, then what the input layer adds ("; line N, file F", the
+  page, the macros being read: hooks, set in Phase 7.3); and the
+  warning classes, `warn`, which `.warn` and `-w` set in Phase 7.3.
+- `src/TroffNames.Mod`: the name table (n3.c): `PAIR`, the long
+  names after `MAXRQ2` in the order made, `_pjw` and `mapget`,
+  `makerq`, `macname` and `laststr`, and `lastrq`, the request being
+  done, which messages name. Reading a name from the input (`getrq`,
+  `getls`, `maybemore`, `mgetach`) is Phase 7.3's.
+- `src/TroffRegs.Mod`: number registers (n4.c, ni.c): the table and
+  its hashing (`initnumtab`'s fifteen in their order, growing by 20,
+  `findr1`, `_findr`, `usedr`, `nunhash`, `regcnt` for `.R`), the
+  formats (`fnumb`, `decml`, `roman`, `abc`, `wrc`'s 16 characters,
+  `setaf`'s), auto-increment and watching (`prwatchn`), and what the
+  requests do once their arguments are read (`setnr`, `setnrf`,
+  `clrnr`, `caserr`, `casernn`, `casnr1`'s setting, `caseaf`,
+  `casealn`, `casewatchn`). A macro's local registers are a table of
+  the same type, which the input layer gives through a hook when a
+  macro is being read. The built-in registers (`.s`, `.v`, `.f`, …,
+  `.letthreshlwr`, `lss`, …) read the state of later layers, so each
+  later module enters its own in a table of procedures here, named as
+  `_setn` names them; `_setn`'s order of lookup (a built-in first, an
+  alias of a built-in, then the user's) is kept.
+
+Left to later phases: strings, which troff keeps with the macros
+(`contab`), are Phase 7.2's; reading the requests' arguments (`getrq`,
+`skip`, `inumb`, `_atoi`) and `\n`, `\g`, `\R` are Phase 7.3's and
+7.4's, which call what this phase writes.
+
+The chunks: 1, TroffChars and its oracle; 2, TroffMsg and TroffNames;
+3, TroffRegs's table and formats; 4, the requests' actions and the
+built-ins' table.
+
+Chunk 1 is done (2026-12-07, on atla, poc 0.17.0): TroffChars gives
+what tdef.h's macros give, in `tools/tchardump.c`
+(`tools/mktchardump`), on 300 words printed in full and a checksum
+over a million (`test/TroffCharsTest`). A `tchar` is a `HUGEINT`; its
+flags are tested and set through `SYSTEM.SET64`.
+
+Chunk 2 is done (2026-12-07, on atla, poc 0.17.0): TroffNames gives
+what n3.c's `_pjw`, `mapget`, `mapadd`, `macname` and `makerq` give,
+cut out of n3.c as they are by `tools/mknamedump` into
+`tools/namedump.c`'s build, on fixed names, `makerq(NULL)`'s, and
+20,000 pseudo-random ones (`test/TroffNamesTest`). TroffMsg is tested
+on its own (`test/TroffMsgTest`): `warn` starts as `WARN_FONT`
+(ni.c), and a message is "troff: ", the text, what the `where` hook
+adds, a newline, then what the `stack` hook writes.
+
+Found on the way:
+
+- poc: a set constructor whose element is a variable, `{b}`, is a
+  32-bit `SET` even where a `SET64` is wanted, so a bit of 32 or more
+  is lost without a word. TroffChars makes a bit of `SET64` by
+  shifting a `HUGEINT` 1 instead.
+- upstream: in n1.c's `getach` and `getxch` (lines 1686 and 1716),
+  `else if (WARN_INPUT)` tests the constant, not
+  `warn & WARN_INPUT`, so it is always true. For Phase
+  7.3 to settle.
+- upstream: `makerq` reads `name[1]` of an empty name. No caller gives
+  one (they are `setnr`'s and `setnrf`'s literal names and `.als`'s
+  `makerq(NULL)`); TroffNames.Make gives 0 for it (decision 11).
+- the oracle: `n_strcpy` is `strlcpy` only where configure defines
+  `HAVE_STRLCPY` (where the C library has `strlcpy`), and `strcpy`
+  otherwise; namedump is built with it. troff's own copies to `laststr` are from
+  buffers of its size.
+
+Chunk 3's table and formats match the C (2026-12-07, on atla, poc
+0.17.0): TroffRegs gives what n4.c's and ni.c's table code (cut out by
+`tools/mkregdump` into `tools/regdump.c`'s build) gives, over 20,000
+pseudo-random finds, uses, removals and aliases at the top and in two
+macros' tables, and the formats over fixed numbers and 100,000
+pseudo-random ones (`test/TroffRegsTest`), apart from the two
+differences the user chose (#1c, #2b, below), which the oracle makes
+in its `pfnumb` around upstream's `fnumb`.
+
+Found on the way:
+
+- upstream: `findr1` resolves an alias in the table it was found in
+  (`(*numtp)[p->aln-1]`), so an alias made in a macro's table must
+  name a register of that table; `casealn` (chunk 4) can make one name
+  a global's slot. The oracle aliases only within a table.
+- upstream: `numtab` grows by `realloc`, so a `struct numtab *` held
+  across a `findr` that adds a register may dangle (`casealn` holds
+  one). The port's registers are records that don't move.
+- upstream, for chunk 4: `casernn` copies the old register over the
+  new with `*numtp = *kp`, link included, and clears `kp` without
+  unhashing it, and `caserr`'s path through `kp` clears without
+  unhashing; either can leave a hash chain crossing itself.
+- upstream: `fnumb`'s roman numerals stop at the first letter
+  `roman`'s strings lack: 40000 is "z", 50000 is "", and from 100000 up
+  it reads past "vldw" (decision 11). groff gives the number in decimal
+  with an error from 4000. The user chose (2026-12-07) #1c: from 40000
+  up (or -40000 down), decimal with groff's error.
+- upstream: the most negative number, -2147483648, is printed as
+  garbage in every format (`decml`'s and `roman`'s `-i` overflows).
+  groff prints -2147483648. The user chose (2026-12-07) #2b: put it
+  correctly. Letters were already right (`-fxshrxx`).
+
+Chunk 4 is done (2026-12-07, on atla, poc 0.17.0): `setnr`, `setnrf`,
+`casnr1`'s setting, `caseaf`, `setaf`, `casewatchn`, `prwatchn`,
+auto-increment and `_setn`'s lookup (with the built-ins' table, where
+TroffRegs enters `.c`, `.R` and `.warn`) give what the reference troff
+gives for a document of `.nr`, `.nrf`, `.af`, `.watchn`, `\n` and
+`\g` (`test/TroffRegsReqTest`, whose comment holds the document; its
+expected output and messages are the reference's). `caserr`,
+`casernn` and `casealn` give what the reference gives for a document
+of `.rr`, `.rnn`, `.aln` and `.watchn`, at the top and in a macro with
+local registers (`test/TroffRegsRrTest`), and what groff gives, or
+what the user chose where groff has no local registers, for what the
+reference gets wrong (below). An alias holds the register it names
+(`to`), where the C holds its slot. The three tests are clean under
+valgrind on atla.
+
+Phase 7.1 is done (2026-12-07): its tests pass on atla and on the six
+BSD hosts.
+
+Found on the way:
+
+- upstream: `caseaf`'s watch message writes the format's zeros into
+  `char b[40]`, past it for a format of 256 to 288 digits (`k` is
+  taken MOD 256 as `fmt`, but the loop runs `k` times). Fixed: the
+  format's zeros are written (decision 11).
+- upstream: `_setn`, for an alias of a built-in that gives nothing
+  now, takes the name as the user's again, which is the same alias:
+  troff loops for ever. Interpolate gives 0 after a second hop.
+- upstream: `cpushback` pushes `char`s, signed on most hosts, so a
+  byte from 128 up becomes a negative `tchar`; PutString puts the
+  byte. For Phase 7.3 to check against what `\n` of a built-in with
+  such text does.
+- upstream: `casernn` onto a name in the same hash chain (`.nr a 1`,
+  `.nr ea 2`, `.rnn ea zz`) crosses the chain, and troff then looks
+  for `a` or `ea` for ever. groff renames it (a=1 zz=2 ea=0). The user
+  chose (2026-12-07) #1a: rename it as groff does.
+- upstream: `casealn` in a macro, making a local register an alias of
+  a global one, records the global's slot, which `findr1` reads in the
+  macro's table, past its end (valgrind: an invalid read), giving 0.
+  The user chose (2026-12-07) #2a: the alias gives the global (7 for
+  `g` of 7). An alias now holds its register.
+- upstream: `caserr` of a local alias looks for its register by name
+  after taking the alias out of its chain, finds the global of the
+  same name, and clears it without unhashing it: the global gives 0
+  for good. The user chose (2026-12-07) #3a: remove the local alias
+  only, leaving the global visible, as the manual says.
+- upstream: `caserr` of an alias at the top finds no register by that
+  lookup, so never takes a link from what it names, which, removed,
+  keeps its slot for ever (`.R` one lower). The user asked
+  (2026-12-07) for it to be fixed. The same is done when an alias is
+  made anew (`casealn`) or renamed onto (`casernn`), where the C
+  keeps the count too.
+- upstream: `casernn` frees the renamed register's slot while its
+  aliases name it, so they give 0, or whatever register next takes the
+  slot. A dangling reference (decision 11): the port's aliases go on
+  naming the register, as groff's do.
+- upstream: `.rnn k k` removes `k`, leaving it cleared in its hash
+  chain, which cuts the chain. groff leaves `k` as it is. The user
+  chose (2026-12-07) #4a: leave it as it is, as groff does.
+- upstream: `casealn`'s watch message reads the flags of the register
+  named even when the alias is of a built-in (a null pointer,
+  decision 11). The port leaves out "local " then.
+- upstream: a removed register that aliases still name is reported
+  by a watch message with an empty name (`macname(-1)`, `laststr`);
+  the port does the same.
+- Local registers are tested through the `frame` hook, a table of the
+  test's own; the input layer gives the macro's in Phase 7.3.
+
 ### Phase 7.2: Macro storage and environments
 
 - Macros, strings and diversions as their own `tchar` arrays, with

@@ -1,0 +1,21 @@
+#!/bin/sh
+# mktchardump SRC: makes test/TroffCharsTest.expected with
+# tools/tchardump, the C oracle for TroffChars, built with tdef.h from
+# upstream's source in SRC (on atla,
+# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools). Run it from
+# the top of the tree; check what it wrote before committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE). tchardump.c includes
+# tdef.h, which is CDDL.
+
+if [ $# -ne 1 ]; then
+  echo "usage: mktchardump SRC" >&2
+  exit 2
+fi
+src=$1
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mktchardump.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+cc -O2 -w -I"$src/troff" -I"$src/include" -o "$tmp/tchardump" \
+  tools/tchardump.c || exit 2
+"$tmp/tchardump" > test/TroffCharsTest.expected || exit 2

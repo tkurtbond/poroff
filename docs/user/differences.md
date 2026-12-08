@@ -1207,3 +1207,79 @@ Test: `pic-odd`.
 heirloom's dpost copies a picture's name, with its page, into 4096
 bytes, and writes past them for a longer one. poroff takes a name of
 any length.
+
+## troff
+
+### Roman numerals of 40000 or more (PLAN.md, Phase 7.1, #1c)
+
+heirloom's troff puts numbers up to 39999 in roman numerals with its
+own letters for the thousands (4000 is `mw`, 39999 is `zzzmzcmxcix`).
+Beyond that its letters run out: it cuts the numeral at the first
+letter missing (40000 is `z`, 50000 is nothing), and from 100000 up it
+reads past their end. poroff puts a number of 40000 or more, or -40000
+or less, in decimal, with groff's error, "register value N is beyond
+range representable in 'i' format" (groff's own limit is 4000).
+
+Test: `TroffRegsTest`.
+
+### The most negative number in decimal and roman (PLAN.md, Phase 7.1, #2b)
+
+heirloom's troff puts -2147483648 as garbage (`-./,),(-*,(` in decimal,
+`-x` in roman), since its negation overflows. poroff puts it as it is,
+as groff does (in roman, in decimal with the error above).
+
+Test: `TroffRegsTest`.
+
+### Renaming a register to a name in its hash chain (PLAN.md, Phase 7.1, #1a)
+
+heirloom's troff, renaming a register (`.rnn`) to a name that shares
+its hash chain (`.nr a 1`, `.nr ea 2`, `.rnn ea zz`), crosses the
+chain, and then looks for `a` or `ea` for ever. poroff renames it, as
+groff does: `a` is 1, `zz` 2 and `ea` 0.
+
+Test: `TroffRegsRrTest`.
+
+### Aliases of a renamed register (PLAN.md, Phase 7.1)
+
+heirloom's troff, renaming a register that has aliases, frees the
+register's slot while the aliases still name it, so they give 0 (or
+whatever register takes the slot next). poroff's aliases go on naming
+the register, as groff's do (`.aln i h`, `.rnn h j`: `\ni` is `\nj`).
+
+Test: `TroffRegsRrTest`.
+
+### Renaming a register to its own name (PLAN.md, Phase 7.1, #4a)
+
+heirloom's troff removes a register renamed to its own name
+(`.rnn k k`), leaving it in its hash chain; poroff leaves it as it is,
+as groff does.
+
+Test: `TroffRegsRrTest`.
+
+### A local alias of a global register (PLAN.md, Phase 7.1, #2a)
+
+heirloom's troff, making a macro's local register an alias of a global
+one (`.lnr s 1`, `.aln s g`), looks for the global in the macro's own
+table, reading past it, and gives 0. In poroff the alias gives the
+global's value. groff has no local registers.
+
+Test: `TroffRegsRrTest`.
+
+### Removing a local alias (PLAN.md, Phase 7.1, #3a)
+
+heirloom's troff, removing (`.rr`) a macro's local alias that has a
+global register of the same name, clears that global, which then
+gives 0 for good. poroff removes the local alias alone, leaving the
+global visible, as the manual says `.rr` of a local register may do.
+groff has no local registers.
+
+Test: `TroffRegsRrTest`.
+
+### Free registers after removing aliases (PLAN.md, Phase 7.1)
+
+heirloom's troff never takes a link from a register when one of its
+aliases is removed (`.rr`) or made an alias of something else, so the
+register, once removed, keeps its slot, and `\n(.R` stays one lower.
+poroff frees it.
+
+Test: `TroffRegsRrTest`.

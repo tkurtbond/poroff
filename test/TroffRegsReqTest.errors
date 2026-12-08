@@ -1,0 +1,11 @@
+troff: nr: register a set to 7, increment 3; line 20, file req.tr
+troff: tm: register a set to 10, increment 3; line 21, file req.tr
+troff: tm: register n set to -24, increment -3; line 21, file req.tr
+troff: af: format of register a set to 000; line 22, file req.tr
+troff: af: format of register a set to i; line 23, file req.tr
+troff: tm: floating-point register f set to 1.75, increment 0.25; line 29, file req.tr
+troff: tm: floating-point register f set to 1.5, increment 0.25; line 29, file req.tr
+troff: tm: floating-point register f set to 1.5, increment 0.25; line 29, file req.tr
+troff: nrf: floating-point register f set to 2, increment 0.25; line 30, file req.tr
+troff: nr: register f set to 3, increment 0; line 31, file req.tr
+troff: no such register r; line 37, file req.tr

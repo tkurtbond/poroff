@@ -1,0 +1,32 @@
+#!/bin/sh
+# mknamedump SRC: makes test/TroffNamesTest.expected with
+# tools/namedump, the C oracle for TroffNames, built with n3.c's name
+# tables from upstream's source in SRC (on atla,
+# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools): from MAXRQ2's
+# definition to mapadd's end, laststr and macname, and makerq, cut out
+# as they are, with strlcpy for n_strcpy as configure finds it. Run it
+# from the top of the tree; check what it wrote before committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE). namedump.c includes
+# n3.c's code and tdef.h, which are CDDL.
+
+if [ $# -ne 1 ]; then
+  echo "usage: mknamedump SRC" >&2
+  exit 2
+fi
+src=$1
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mknamedump.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+# each piece runs from its first line to the first "}" alone on a line
+awk '
+  /^#define[ \t]+MAXRQ2/ { on = 1; upto = "mapadd" }
+  /^static char[ \t]+laststr/ { on = 1; upto = "macname" }
+  /^makerq\(/ { print "int"; on = 1; upto = "makerq" }
+  on { print }
+  on && $0 ~ "^" upto "\\(" { seen = 1 }
+  on && seen && /^}/ { print ""; on = 0; seen = 0 }
+' "$src/troff/n3.c" > "$tmp/names.c" || exit 2
+cc -O2 -w -DHAVE_STRLCPY -I"$tmp" -I"$src/troff" -I"$src/include" -o "$tmp/namedump" \
+  tools/namedump.c || exit 2
+"$tmp/namedump" > test/TroffNamesTest.expected || exit 2

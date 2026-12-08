@@ -1,0 +1,3 @@
+font yes mac no font|mac yes
+all: di no reg no mac no el yes space yes
+w: di yes

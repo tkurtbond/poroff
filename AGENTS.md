@@ -88,6 +88,15 @@ programs in `make compare` (47 of 50 runs the same, the other three
 the manuals' agreed G2), and 21 of them are case tests
 (`test/cases/dpost/corpus-*`, the ditroff's AFM paths made bare
 names), passing on atla and the six BSD hosts.
+Phase 7.1 is done (2026-12-07): `src/TroffChars.Mod` (`tchar`),
+`src/TroffMsg.Mod` (messages, warning classes), `src/TroffNames.Mod`
+(the name table) and `src/TroffRegs.Mod` (number registers, their
+formats, the requests' actions and the built-ins' table) match
+upstream's code through `tools/tchardump.c`, `tools/namedump.c` and
+`tools/regdump.c`, and the reference troff on the documents in
+`test/TroffRegsReqTest.Mod` and `test/TroffRegsRrTest.Mod`, apart
+from the differences the user agreed to, and their tests pass on the
+six BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

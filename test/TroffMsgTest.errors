@@ -1,0 +1,4 @@
+troff: plain
+troff: ab:-7; line 3, file x.tr
+troff: in a macro; line 3, file x.tr
+xx yy 

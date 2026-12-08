@@ -1,0 +1,13 @@
+troff: rr: removing register a; line 5, file rr.tr
+troff: rnn: renaming register b to c; line 7, file rr.tr
+troff: aln: creating alias f to register d; line 12, file rr.tr
+troff: tm: register d set to 5, increment 1; line 13, file rr.tr
+troff: tm: register d set to 5, increment 1; line 13, file rr.tr
+troff: tm: register d set to 6, increment 1; line 13, file rr.tr
+troff: rr: removing register d; line 14, file rr.tr
+troff: tm: register  set to 6, increment 1; line 15, file rr.tr
+troff: tm: register  set to 6, increment 1; line 15, file rr.tr
+troff: no such register zz; line 21, file rr.tr
+troff: no such register zz; line 22, file rr.tr
+troff: rnn: renaming local register p to q; line 39, file rr.tr
+M 

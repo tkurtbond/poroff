@@ -1,0 +1,51 @@
+#!/bin/sh
+# mkregdump SRC: makes test/TroffRegsTest.expected with tools/regdump,
+# the C oracle for TroffRegs, built with n4.c's register table and
+# formats and ni.c's initnumtab from upstream's source in SRC (on atla,
+# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools), cut out as
+# they are. Run it from the top of the tree; check what it wrote before
+# committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE). regdump.c includes
+# n4.c's and ni.c's code and tdef.h, which are CDDL.
+
+if [ $# -ne 1 ]; then
+  echo "usage: mkregdump SRC" >&2
+  exit 2
+fi
+src=$1
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkregdump.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+# A function is the lines since the last blank one (its type) and its
+# own, to the first "}" alone on a line.
+cut() {
+  awk -v want="$1" '
+    BEGIN { n = split(want, w, " "); for (i = 1; i <= n; i++) f[w[i]] = 1 }
+    /^$/ { buf = ""; next }
+    on { print; if (/^}/) { print ""; on = 0 }; next }
+    {
+      name = $0; sub(/[ \t]*\(.*/, "", name)
+      if (name in f && $0 ~ /^[A-Za-z_0-9]+[ \t]*\(/) {
+        printf "%s", buf; print; on = 1; buf = ""; next
+      }
+      buf = buf $0 "\n"
+    }
+  ' "$2"
+}
+{
+  grep -E '^static int[[:space:]]+regcnt|^#define[[:space:]]+NHASH|^static struct[[:space:]]+numtab[[:space:]]+\*\*nhash' \
+    "$src/troff/n4.c"
+  grep -E '^static (void|struct numtab)[[:space:]]+\*?(nrehash|_findr)\(' \
+    "$src/troff/n4.c"
+  echo 'int NN; struct numtab *numtab;'
+  awk '/^const struct numtab initnumtab/ { on = 1 } on { print } on && /^};/ { on = 0 }' \
+    "$src/troff/ni.c"
+  grep -E '^static tchar[[:space:]]+(numbuf|\*numbufp)' "$src/troff/n4.c"
+  cut "_grownumtab grownumtab wrc nrehash nunhash findr findr1 _findr _usedr usedr fnumb decml roman roman0 abc abc0 clrnr" \
+    "$src/troff/n4.c"
+} > "$tmp/regs.c" || exit 2
+cc -O2 -w -I"$tmp" -I"$src/troff" -I"$src/include" -o "$tmp/regdump" \
+  tools/regdump.c || { cp "$tmp/regs.c" /usr/local/sw/tmp/claude-poroff-71/regs.c 2>/dev/null; exit 2; }
+"$tmp/regdump" > test/TroffRegsTest.expected 2> test/TroffRegsTest.errors ||
+  exit 2
