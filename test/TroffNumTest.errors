@@ -1,0 +1,168 @@
+>?: 5
+<?: 3
+<>: 1
+spaces: 3
+spaces2: 3
+spaces3: 1
+1e3: 1000
+1.5e2: 150
+15e-1: 1
+1E+2i: 7200000
+1ex: 7200000
+1.5e999: 7200000
+(i;2): 144000
+(p;3+1): 4000
+(;3i): 3
+2;3: 3
+1s: 1
+1z: 1000
+1D: 1066
+1C: 12792
+1t: 996
+1T: 11955
+1M: 100
+-(3): 97
+(m): 97
+(i): 97
+3e9: 97
+1+big-big: 1
+f: 1.5
+f: 2.5
+f: 3 3.25
+f: 1
+f: 0.333333
+f: 0.333333
+f: 108000
+f: 2.5
+f: 1
+f: 0
+f: 1
+f: 0
+troff: divide by zero.; line 82, file n2.tr
+f: 0
+f: -0.125 -0.125
+g: 1
+R: 5
+R: 7
+R: 7
+R: 7
+R: 7
+local q: 6
+local p: 2.5
+global q: 0 p: 0
+q: 7
+af: 01234
+af: MCCXXXIV
+af: 0000000000000000
+aln: 1234
+rnn: 1234 0
+rr: 0 1234
+troff: nr: register e set to 3, increment 1; line 29, file n3.tr
+troff: tm: register e set to 4, increment 1; line 30, file n3.tr
+4
+warn: 0
+warn: 32
+warn: 128
+troff: unknown warning category foo; line 40, file n3.tr
+warn: 128
+troff: illegal number, char x; line 42, file n3.tr
+warn: 128
+warn: 8
+warn: 2147481853
+warn: 2147483647
+troff: arithmetic overflow; line 50, file n3.tr
+e400: 0
+e-400: 0
+1.5e-1: 0
+troff: arithmetic overflow; line 57, file n3.tr
+minover: 0
+troff: arithmetic overflow; line 59, file n3.tr
+llover: 0
+1.5: 1
+-1.5: -1
+troff: \} terminates numerical expression; line 66, file n3.tr
+troff: missing ')'; line 68, file n3.tr
+paren: 1
+paren2: 2
+troff: illegal number; line 72, file n3.tr
+troff: illegal number, char T; line 73, file n3.tr
+troff: floating-point arithmetic overflow; line 74, file n3.tr
+troff: modulo by zero.; line 75, file n3.tr
+f: 1e+20
+troff: floating-point arithmetic overflow; line 78, file n3.tr
+troff: floating-point arithmetic overflow; line 79, file n3.tr
+f: 1
+mod: -2
+troff: divide by zero.; line 88, file n3.tr
+end
+a: 9
+b: 9
+7/2: 3
+-7/2: -3
+7%-3: 1
+-7%3: -1
+3>2: 1
+or: 1
+and: 0
+2=2: 1
+2==3: 0
+1i: 72000
+1c: 28346
+1P: 12000
+1p: 1000
+1m: 10000
+1n: 5000
+1v: 12000
+1u: 1
+1.5i: 108000
+.25i: 18000
+1.2.3i: 885600
+troff: undefined scale indicator x; line 47, file n1.tr
+3x: 3
+troff: undefined scale indicator D; line 49, file n1.tr
+1D: 1
+troff: undefined scale indicator s; line 51, file n1.tr
+1s: 1
+-|5: -4
+|1i: 72000
+troff: divide by zero.; line 57, file n1.tr
+1/0: 0
+troff: modulo by zero.; line 59, file n1.tr
+5%0: 5
+troff: missing ')'; line 61, file n1.tr
+(1+2: 3
+troff: excess ')'; line 63, file n1.tr
+1+2): 3
+troff: illegal number, char x; line 65, file n1.tr
+x: 3
+troff: arithmetic overflow; line 67, file n1.tr
+3e9: -1294967296
+troff: arithmetic overflow; line 69, file n1.tr
+max+1: -2147483648
+troff: arithmetic overflow; line 71, file n1.tr
+big: 559034369
++5: 6 8
+-3: 5
+troff: illegal number, char x; line 78, file n1.tr
+2 x: 2 4
+troff: illegal number, char z; line 80, file n1.tr
+5i z: 360000 360002
+troff: undefined scale indicator e; line 82, file n1.tr
+1e2: 1
+inc: 8 11 8
+inc-: 5
+-(4): 1
+nested: -5
+1+: -5
+brace: -5
+troff: illegal number, char ;; line 97, file n1.tr
+3;: 3
+troff: nr: missing argument; line 99, file n1.tr
+troff: nr: missing argument; line 99, file n1.tr
+troff: nr: missing argument; line 100, file n1.tr
+c: 0
+troff: illegal number; line 102, file n1.tr
+troff: illegal number; line 103, file n1.tr
+c: 4
+troff: arithmetic overflow; line 105, file n1.tr
+minll: 0

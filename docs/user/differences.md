@@ -1228,7 +1228,7 @@ heirloom's troff puts -2147483648 as garbage (`-./,),(-*,(` in decimal,
 `-x` in roman), since its negation overflows. poroff puts it as it is,
 as groff does (in roman, in decimal with the error above).
 
-Test: `TroffRegsTest`.
+Test: `TroffRegsTest`, `TroffNumTest`.
 
 ### Renaming a register to a name in its hash chain (PLAN.md, Phase 7.1, #1a)
 
@@ -1246,7 +1246,7 @@ register's slot while the aliases still name it, so they give 0 (or
 whatever register takes the slot next). poroff's aliases go on naming
 the register, as groff's do (`.aln i h`, `.rnn h j`: `\ni` is `\nj`).
 
-Test: `TroffRegsRrTest`.
+Test: `TroffRegsRrTest`, `TroffNumTest`.
 
 ### Renaming a register to its own name (PLAN.md, Phase 7.1, #4a)
 
@@ -1448,3 +1448,15 @@ heirloom's troff puts a newline in "Invalid character 'c' for
 .escoff", before "; line N, file F". poroff's message is on one line.
 
 Test: `TroffCopyTest`.
+
+### The most negative number divided by -1 (PLAN.md, Phase 7.3, chunk 3, #1a)
+
+heirloom's troff dies of SIGFPE (status 136) on an expression dividing
+the most negative 64-bit number by -1
+(`.nr c (0-9223372036854775807-1)/(0-1)`). poroff's quotient wraps to
+that number again, which is then too big for a register: "arithmetic
+overflow" (if the `number` warning is on), and with `xflag` 0 the
+register gets 0, its low 32 bits; with `xflag` set it is left as it
+was. groff 1.25 saturates instead, with "integer value saturated".
+
+Test: `TroffNumTest`.

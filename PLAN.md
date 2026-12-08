@@ -2991,6 +2991,58 @@ show after `\*[t a` (no `]`) sends the string out as text. Found:
 - **chget** leaves `charf` set, and `casede`'s `lgf++` is never
   undone, as in the C; the main loop resets both.
 
+Chunk 3 (2026-12-08, on atla, poc 0.17.0): `src/TroffNum.Mod`,
+n4.c's expressions (`_atoi0`, `atoi1`, `ckph`, `_atoi`, `quant`,
+`_inumb` and the `inumb`/`hnumb`/`vnumb` family, `atop`), `\R`
+(`setr`), `.nr`, `.nrf`, `.lnr`, `.lnrf` (`casnr1`), `.rr`, `.rnn`,
+`.af`, `.aln`, `.watchn`, `.unwatchn` and `.warn`. The units
+(`em`, and `\n(nl` and `\n(.k` for `|`) come through hooks, which the
+device and the line builder fill in later; an expression's value is
+an `Acc` (n, a HUGEINT, and f, a LONGREAL, the C's `struct acc`).
+`TroffInput.hatoi` and `TroffCopy.number` are its. `test/TroffNumTest.Mod`
+reads `troff -z n2.tr n3.tr n1.tr`'s documents, listed in it, through
+a main loop of its own (`\R` through `TroffInput.other`), and gives the
+reference's 166 `.tm` lines and messages, but for the two differences
+the user agreed to in 7.1 (the most negative number in decimal and
+roman, and a renamed register's aliases), whose lines are poroff's.
+The test sets `.v` (`lss`) to 12000, as `-Tps` would. valgrind is
+clean on it. Found:
+
+- **`-w` doesn't exist**: the C's troff has no such option; warnings
+  are set only by `.warn`, and the plan's `-w` was wrong.
+- **`.if f`**: `atof0` reads an integer expression (`_atoi0` with
+  `flt` 0, as the C's `atof0` does through `atoi0`'s cast), so a
+  floating expression in a condition is truncated; for 7.4.
+- **`noschr` is a counter**, not a flag, as `n4.c`'s `noschr++` and
+  `--` need (chunk 2's modules changed with it).
+- **`MIN / -1`** (`.nr a (0-9223372036854775807-1)/(0-1)`): the
+  reference dies of SIGFPE (status 136); groff 1.25 warns "integer
+  value saturated" and gives 922337204. poroff wraps, as the
+  quotient of two's complement does, and so reports "arithmetic
+  overflow" (with `xflag` set the register is left as it was; at 0 it
+  gets the low 32 bits, 0). The user chose #1a (2026-12-08): keep
+  that. TroffNumTest's last two lines are poroff's (the reference
+  dies there, everything before it the same).
+- **`1e999999999999`**: the C's exponent loop multiplies by 10 about
+  10^12 times; poroff stops once the value is infinite, with the same
+  result.
+- **Out-of-range conversions** (double to `long long` or `int`) give
+  the most negative value, as x86's `cvttsd2si` does; poroff computes
+  it itself rather than leaving it to the machine, so arm64 (rackhir)
+  should give atla's output too; to be checked with the hosts' run.
+- **`xflag`'s levels**: it is 1 unless an option sets it (`nii.c`);
+  `-x` alone makes it 2, `-xN` N, and `-X` 0. `.xflag N` sets it to
+  `N & 3`. Below 2, request names are two characters (`maybemore`), so
+  `.xflag N` reads as the request `xf`: at 1, `.do xflag N` reaches it
+  (`.do` raises `xflag` to 3 for its one request; the main loop sets it
+  back from `_xflag` before the next); at 0 there is no `.do`, so
+  nothing in the input can change it. From 2 up, `.xflag N` works as
+  it is. The test starts at 1 and so uses `.do xflag`.
+- **`moflo`**, the C's guard on a macro's text growing past its
+  limit, is chunk 4's, with the escapes that call it.
+- `TroffInput.InMacro` (`macframe() != stk`) is new, for `.nr`'s
+  local registers in a macro.
+
 ### Phase 7.4: Requests and control flow
 
 - The request table, `.if`, `.ie`, `.el`, `.while`, `.break`,

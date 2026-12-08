@@ -251,7 +251,7 @@ BEGIN
       IF (I.xflag # 0) & (j = C.Pair(ORD("d"), ORD("o"))) THEN
         I.xflag := 3; b := I.Skip(TRUE); j := I.Getrq({2})
       END;
-      I.noschr := TRUE; b := I.Control(j, TRUE); I.noschr := FALSE;
+      I.noschr := 1; b := I.Control(j, TRUE); I.noschr := 0;
       I.Flushi
     ELSE
       I.ch := i; I.Flushi

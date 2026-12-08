@@ -443,10 +443,10 @@ END SetStr;
    + or - should be is groff's error, and nothing is interpolated; the
    C drops it and reads the name after it (\n x is \nx). *)
 PROCEDURE SetN;
-VAR i, f: INTEGER; sav: BOOLEAN;
+VAR i, f: INTEGER;
 BEGIN
   f := 0;
-  sav := TroffInput.noschr; TroffInput.noschr := TRUE;
+  INC(TroffInput.noschr);
   i := TroffInput.Getach();
   IF i = ORD("+") THEN f := 1
   ELSIF i = ORD("-") THEN f := -1
@@ -455,10 +455,11 @@ BEGIN
     (* groff's error, where the C drops the space and reads the name
        after it (PLAN.md, Phase 7.3, #5a) *)
     IF TroffChars.Cbits(TroffInput.ch) = ORD(" ") THEN TroffInput.ch := 0 END;
-    TroffInput.noschr := sav; RETURN
+    IF TroffInput.noschr > 0 THEN DEC(TroffInput.noschr) END;
+    RETURN
   ELSE TroffInput.ch := i
   END;
-  TroffInput.noschr := sav;
+  IF TroffInput.noschr > 0 THEN DEC(TroffInput.noschr) END;
   IF falsef # 0 THEN f := 0 END;
   i := TroffInput.Getsn(TRUE);
   IF i = 0 THEN RETURN END;

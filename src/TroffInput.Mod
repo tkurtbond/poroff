@@ -179,8 +179,10 @@ VAR
   init*: BOOLEAN;  (* 0s are kept, as at the start *)
   app*: BOOLEAN;  (* a text's end stays, being appended to *)
   lgf*: INTEGER;  (* reading a name: no .char characters *)
-  charf*, noschr*, bol*: BOOLEAN;  (* no .char characters: in one,
-    after a request's name, at the line's beginning *)
+  charf*, bol*: BOOLEAN;  (* no .char characters: in one, at the line's
+    beginning *)
+  noschr*: INTEGER;  (* nor after a request's name, or in a number: a
+    count, as nested expressions add to it *)
   argdelim*: INTEGER;  (* nor this delimiter, if # 0 *)
   nflush*: BOOLEAN;  (* flushi does nothing *)
   donef*, ndone*: BOOLEAN;  (* the input is done with *)
@@ -449,6 +451,12 @@ BEGIN
   END;
   RETURN p
 END MacFrame;
+
+(* macframe() != stk: a macro is being read *)
+PROCEDURE InMacro*(): BOOLEAN;
+BEGIN
+  RETURN MacFrame() # stk
+END InMacro;
 
 (* TroffRegs's frame: the macro's local registers, made at need *)
 PROCEDURE FrameRegs(): TroffRegs.Table;
@@ -727,7 +735,7 @@ VAR k: INTEGER;
 BEGIN
   k := TroffChars.Cbits(i);
   IF (lgf = 0) & ~charf & (charDefined # NIL) & charDefined(k)
-      & ~noschr & ((argdelim = 0) OR (k # argdelim))
+      & (noschr = 0) & ((argdelim = 0) OR (k # argdelim))
       & (~bol OR (k # TroffEnv.env.cc) & (k # TroffEnv.env.c2)) THEN
     i := setchar(i)
   END;
@@ -1244,7 +1252,7 @@ END InitFilter;
 VAR k: INTEGER;
 BEGIN
   ch := 0; nlflg := FALSE; tailflg := FALSE; copyf := 0; raw := 0;
-  init := TRUE; app := FALSE; lgf := 0; charf := FALSE; noschr := FALSE;
+  init := TRUE; app := FALSE; lgf := 0; charf := FALSE; noschr := 0;
   bol := FALSE; argdelim := 0; nflush := FALSE; donef := FALSE;
   ndone := FALSE; abandoned := FALSE; xflag := 1; gflag := 0;
   fc := TroffChars.Imp; tabch := 9; ldrch := TroffChars.Leader; flss := 0;
