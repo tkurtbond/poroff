@@ -2311,6 +2311,47 @@ Phase 6.3 is done.
   both dpost programs, compared. The case tests keep the ditroff
   input committed beside the expected PostScript.
 
+Done (2026-12-07, poc 0.17.0, on atla). `test/corpus.txt` has a
+dpost line for every document of the corpus that the reference troff
+sets for devps: the four manuals (as before), and now `tbl.doc`, the
+fourteen small tbl tests (`mm.roff` with `-mm`, `ND.roff` with `-ms`,
+as their tbl lines' setters), eqn, pic, grap and the two refer tests,
+25 dpost runs in all. `make compare` gives 47 of 50 runs the same;
+the three that differ are the manuals `doc/troff`, `doc/just` and
+`doc/fonts`, whose fonts' G2 is the agreed difference of Phase 5.3.
+None of the new runs writes to standard error, all exit 0, and
+`ND.roff` has no page in the reference's output either.
+
+The 21 new runs are also case tests, `test/cases/dpost/corpus-*`: the
+`.in` is the reference's ditroff for the run, from the corpus's
+pipeline up to troff, and the `.out` is the reference dpost's, made by
+`tools/mkcase`. troff writes each AFM font's file as an absolute path
+(`x font 10 S /…/devps/S.afm 1028`), which is atla's reference
+install, found nowhere else; in the `.in` it is the file's name alone
+(`S.afm`), which dpost looks for in its own devps directory, so the
+cases run on every host. The manuals are not cases: they need fonts
+installed on atla only (TeX Gyre, Linux Libertine).
+
+Findings in Phase 6.4 (2026-12-07):
+
+- With the file names bare, four cases (`corpus-tbl`,
+  `corpus-tbl-doc`, `corpus-tbl-mm`, `corpus-eqn`) set the Symbol font
+  once more than the reference, as font 22. When a page needs DESC's
+  special fonts, loadspecial reads `S.afm` with map 0, and reading it
+  gives it map 1028, the same path and map as the S that `x font`
+  mounted, so dpost's `afmfonts[]` holds two. On the next `x font 10 S
+  S.afm 1028` dpost takes the first, read first; DpostFont's list put
+  the last read first, and so took the second. With the paths
+  absolute the two paths differed (the reference's install and
+  poroff's), which hid it. The list is now in the order read, and
+  `afm-remount` tests it.
+- valgrind's memcheck (as in Phase 6.3) is clean over the 21 corpus
+  cases and `afm-remount`. `gmake test` passes on the six BSD hosts
+  (no `FAIL`, no failed assertion; dpost 183 of 183 cases on each),
+  and on atla.
+
+Phase 6.4 is done, and with it Phase 6.
+
 ## Phase 7: troff, the core
 
 What every document needs, written to the layering in "Design". At the

@@ -1,0 +1,203 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+f10
+V2000
+h166550Cul
+h4900Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+n2000 0
+H72000
+f3
+V14000
+h171550cN
+h7220cE
+h6670cS
+wh8890cG
+h7780ca
+h5000cm
+h8330ce
+h4440cp
+h5560ca
+h5000cd
+h22020cK
+h7530ce
+h4440cy
+h5000cb
+h5560co
+h5000ca
+h5000cr
+h4440cd
+n12000 0
+H72000
+f10
+V15000
+h166550Cul
+h4900Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+V17000
+H238550
+Cul
+h4900Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+n2000 0
+H72000
+f1
+V28000
+h197665cU
+h7220cp
+f2
+h46115cK
+h6320ce
+h4140cy
+h4440cp
+h5000ca
+h5000cd
+wh8330cU
+h7220cp
+n12000 0
+H72000
+f10
+V30000
+h166550Cul
+h4900Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+n2000 0
+H72000
+h166550Cbr
+V22000
+Cbr
+V12000
+Cbr
+n12000 0
+H72000
+V30000
+h243500Cbr
+V22000
+Cbr
+V12000
+Cbr
+n12000 0
+H72000
+V30000
+h301450Cbr
+V22000
+Cbr
+V12000
+Cbr
+n12000 0
+x trailer
+V792000
+x stop

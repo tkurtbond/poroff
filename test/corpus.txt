@@ -45,6 +45,7 @@ tbl    @SRC@/test/tbl       tbl tbl.doc ==> troff -ms
 troff  @SRC@/test/tbl       tbl tbl.roff | troff
 troff  @SRC@/test/tbl       tbl tbl.doc | troff -ms
 dpost  @SRC@/test/tbl       tbl tbl.roff | troff | dpost
+dpost  @SRC@/test/tbl       tbl tbl.doc | troff -ms | dpost
 nroff  @SRC@/test/tbl       tbl tbl.roff | nroff -Tlocale
 tbl    @SRC@/test/tbl       tbl 1cell-allbox.roff ==> troff
 tbl    @SRC@/test/tbl       tbl ab1.roff ==> troff
@@ -60,6 +61,22 @@ tbl    @SRC@/test/tbl       tbl supermarket.roff ==> troff
 tbl    @SRC@/test/tbl       tbl tbl-backslash.roff ==> troff
 tbl    @SRC@/test/tbl       tbl tv.roff ==> troff
 tbl    @SRC@/test/tbl       tbl vi.roff ==> troff
+# dpost's runs below the manuals are also its cases corpus-* (Phase 6.4),
+# their ditroff with each AFM file's path made its name alone
+dpost  @SRC@/test/tbl       tbl 1cell-allbox.roff | troff | dpost
+dpost  @SRC@/test/tbl       tbl ab1.roff | troff | dpost
+dpost  @SRC@/test/tbl       tbl ab2.roff | troff | dpost
+dpost  @SRC@/test/tbl       tbl linienbsp.roff | troff | dpost
+dpost  @SRC@/test/tbl       tbl mid-sq.roff | troff | dpost
+dpost  @SRC@/test/tbl       tbl mm.roff | troff -mm | dpost
+dpost  @SRC@/test/tbl       tbl ND.roff | troff -ms | dpost
+dpost  @SRC@/test/tbl       tbl no-unicode.roff | troff | dpost
+dpost  @SRC@/test/tbl       tbl n.roff | troff | dpost
+dpost  @SRC@/test/tbl       tbl short-v.roff | troff | dpost
+dpost  @SRC@/test/tbl       tbl supermarket.roff | troff | dpost
+dpost  @SRC@/test/tbl       tbl tbl-backslash.roff | troff | dpost
+dpost  @SRC@/test/tbl       tbl tv.roff | troff | dpost
+dpost  @SRC@/test/tbl       tbl vi.roff | troff | dpost
 
 # eqn (test/eqn)
 eqn    @SRC@/test/eqn       eqn eqn.roff
@@ -72,11 +89,15 @@ nroff  @SRC@/test/eqn       neqn eqn.roff | nroff -Tlocale
 grap   @SRC@/test/pic       grap pic.roff
 pic    @SRC@/test/pic       grap pic.roff | pic
 troff  @SRC@/test/pic       grap pic.roff | pic | eqn | troff
+dpost  @SRC@/test/pic       grap pic.roff | pic | eqn | troff | dpost
 grap   @SRC@/test/grap      grap grap.roff
 pic    @SRC@/test/grap      grap grap.roff | pic
 troff  @SRC@/test/grap      grap grap.roff | pic | eqn | troff
+dpost  @SRC@/test/grap      grap grap.roff | pic | eqn | troff | dpost
 
 # refer (test/refer)
 refer  @SRC@/test/refer/32  printf '.[\nopenbsd\n.]\n' | refer -p bib
+dpost  @SRC@/test/refer/32  printf '.[\nopenbsd\n.]\n' | refer -p bib | troff -ms | dpost
 refer  @SRC@/test/refer/ab  refer -p ab.bib ab.ms
 nroff  @SRC@/test/refer/ab  refer -p ab.bib ab.ms | nroff -Tlocale -ms
+dpost  @SRC@/test/refer/ab  refer -p ab.bib ab.ms | troff -ms | dpost

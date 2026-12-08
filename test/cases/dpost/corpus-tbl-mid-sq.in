@@ -1,0 +1,83 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+c(
+h3330c1
+h5000c)
+n12000 0
+H72000
+V24000
+h280ca
+h19720cb
+h20000cc
+n12000 0
+H72000
+f10
+V26000
+h12500Cul
+h5000Cul
+h5000Cul
+h5000Cul
+n2000 0
+H72000
+f1
+V38000
+cd
+f10
+V40000
+h12500Cbr
+V36000
+Cbr
+f1
+V38000
+h7780ce
+f10
+V40000
+h12220Cbr
+V36000
+Cbr
+f1
+V38000
+h8055cf
+n12000 0
+H72000
+f10
+V40000
+h12500Cul
+h5000Cul
+h5000Cul
+h5000Cul
+n2000 0
+H72000
+f1
+V52000
+cg
+h20000ch
+h20830ci
+n12000 0
+H72000
+V64000
+c(
+h3330c1
+h5000c)
+n12000 0
+x trailer
+V792000
+x stop

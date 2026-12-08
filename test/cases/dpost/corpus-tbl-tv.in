@@ -1,0 +1,292 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+f10
+V2000
+Cul
+h560Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+n2000 0
+H72000
+f1
+V14000
+h39870c1
+h5000c9
+h5000c8
+h5000c4
+wh8330c(
+h3330cJ
+h3890ca
+h4440cn
+h5000c.
+h2500c-
+h3330cJ
+h3890cu
+h5000cl
+h2780cy
+h5000c)
+n12000 0
+H72000
+f10
+V16000
+h90280Cul
+h280Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+n2000 0
+H72000
+f1
+V28000
+h97780c1
+h5000c9
+h5000c8
+h5000c4
+h5000c/
+h2780c1
+h5000c9
+h5000c8
+h5000c3
+n12000 0
+H72000
+V33000
+h5280cI
+h3330ct
+h2780ce
+h4440cm
+h7780cs
+h28335cU
+h7220cn
+h5000ci
+h2780ct
+h2780cs
+f10
+V42000
+h20555Cbr
+V36000
+Cbr
+V26000
+Cbr
+f1
+V40000
+h21395c(
+h3330c%
+h8330c)
+n12000 0
+H72000
+f10
+V42000
+Cul
+h560Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+n2000 0
+H72000
+f1
+V54000
+h5000cT
+h6110cV
+h31670c3
+h5000c,
+h2500c8
+h5000c8
+h5000c9
+h5000c,
+h2500c5
+h5000c4
+h5000c3
+h30140c1
+h5000c4
+h5000c5
+h5000c.
+h2500c7
+n12000 0
+H72000
+V66000
+h5000cC
+h6670co
+h5000cl
+h2780co
+h5000cr
+h18330c2
+h5000c,
+h2500c7
+h5000c6
+h5000c6
+h5000c,
+h2500c0
+h5000c0
+h5000c4
+h30140c1
+h5000c1
+h5000c0
+h5000c.
+h2500c7
+n12000 0
+H72000
+V78000
+h5000cB
+h6670c/
+h2780cW
+h28330c1
+h5000c,
+h2500c1
+h5000c2
+h5000c3
+h5000c,
+h2500c5
+h5000c3
+h5000c9
+h35140c1
+h5000c2
+h5000c.
+h2500c5
+n12000 0
+H72000
+f10
+V80000
+Cul
+h560Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+h5000Cul
+n2000 0
+H72000
+Cbr
+V72000
+Cbr
+V62000
+Cbr
+V52000
+Cbr
+V42000
+Cbr
+V32000
+Cbr
+V22000
+Cbr
+V12000
+Cbr
+n12000 0
+H72000
+V80000
+h145560Cbr
+V72000
+Cbr
+V62000
+Cbr
+V52000
+Cbr
+V42000
+Cbr
+V32000
+Cbr
+V22000
+Cbr
+V12000
+Cbr
+n12000 0
+x trailer
+V792000
+x stop

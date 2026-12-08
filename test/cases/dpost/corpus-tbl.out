@@ -1,0 +1,1212 @@
+%!PS-Adobe-3.0
+%%Creator: @CREATOR@
+%%CreationDate: @DATE@
+%%DocumentFonts: Symbol Times-Roman Times-Italic Times-Bold Helvetica Courier
+%%Pages: 3
+%%DocumentNeededResources: font Symbol
+%%+ font Times-Roman
+%%+ font Times-Italic
+%%+ font Times-Bold
+%%+ font Helvetica
+%%+ font Courier
+%%EndComments
+%%BeginProlog
+%%BeginResource: procset dpost 4.19 0
+%
+% Copyright 2005 Sun Microsystems, Inc.  All rights reserved.
+% Use is subject to license terms.
+%
+% CDDL HEADER START
+%
+% The contents of this file are subject to the terms of the
+% Common Development and Distribution License, Version 1.0 only
+% (the "License").  You may not use this file except in compliance
+% with the License.
+%
+% You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+% or http://www.opensolaris.org/os/licensing.
+% See the License for the specific language governing permissions
+% and limitations under the License.
+%
+% When distributing Covered Code, include this CDDL HEADER in each
+% file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+% If applicable, add the following below this CDDL HEADER, with the
+% fields enclosed by brackets "[]" replaced with your own identifying
+% information: Portions Copyright [yyyy] [name of copyright owner]
+%
+% CDDL HEADER END
+%
+% from OpenSolaris "dpost.ps	1.7	05/06/08 SMI"
+%
+% Portions Copyright 2005 Gunnar Ritter, Freiburg i. Br, Germany
+%
+% Sccsid @(#)dpost.ps	4.19 (gritter) 2/7/10
+%
+
+/#copies 1 store
+/aspectratio 1 def
+/formsperpage 1 def
+/landscape false def
+/linewidth .3 def
+/magnification 1 def
+/margin 0 def
+/orientation 0 def
+/resolution 720 def
+/xoffset 0 def
+/yoffset 0 def
+
+/roundpage true def
+/useclippath true def
+/pagebbox [0 0 612 792] def
+
+/R  /Times-Roman def
+/I  /Times-Italic def
+/B  /Times-Bold def
+/BI /Times-BoldItalic def
+/H  /Helvetica def
+/HI /Helvetica-Oblique def
+/HB /Helvetica-Bold def
+/HX /Helvetica-BoldOblique def
+/CW /Courier def
+/CO /Courier def
+/CI /Courier-Oblique def
+/CB /Courier-Bold def
+/CX /Courier-BoldOblique def
+/PA /Palatino-Roman def
+/PI /Palatino-Italic def
+/PB /Palatino-Bold def
+/PX /Palatino-BoldItalic def
+/Hr /Helvetica-Narrow def
+/Hi /Helvetica-Narrow-Oblique def
+/Hb /Helvetica-Narrow-Bold def
+/Hx /Helvetica-Narrow-BoldOblique def
+/KR /Bookman-Light def
+/KI /Bookman-LightItalic def
+/KB /Bookman-Demi def
+/KX /Bookman-DemiItalic def
+/AR /AvantGarde-Book def
+/AI /AvantGarde-BookOblique def
+/AB /AvantGarde-Demi def
+/AX /AvantGarde-DemiOblique def
+/NR /NewCenturySchlbk-Roman def
+/NI /NewCenturySchlbk-Italic def
+/NB /NewCenturySchlbk-Bold def
+/NX /NewCenturySchlbk-BoldItalic def
+/ZD /ZapfDingbats def
+/ZI /ZapfChancery-MediumItalic def
+/VR /Varitimes#Roman def
+/VI /Varitimes#Italic def
+/VB /Varitimes#Bold def
+/VX /Varitimes#BoldItalic def
+/S  /S def
+/S1 /S1 def
+/GR /Symbol def
+
+/inch {72 mul} bind def
+/min {2 copy gt {exch} if pop} bind def
+
+/track 0 def
+/horscale 1.0 def
+
+/setup {
+	counttomark 2 idiv {def} repeat pop
+
+	landscape {/orientation 90 orientation add def} if
+	/scaling 72 resolution div def
+	linewidth setlinewidth
+	1 setlinecap
+
+	pagedimensions
+	xcenter ycenter translate
+	orientation neg rotate
+	width 2 div neg height 2 div translate
+	xoffset inch yoffset inch translate
+	margin 2 div dup neg translate
+	magnification dup aspectratio mul scale
+	scaling scaling scale
+
+	/Symbol /S Sdefs cf
+	/Times-Roman /S1 S1defs cf
+	0 0 moveto
+} def
+
+/pagedimensions {
+	useclippath userdict /gotpagebbox known not and {
+		/pagebbox [clippath pathbbox newpath] def
+		roundpage currentdict /roundpagebbox known and {roundpagebbox} if
+	} if
+	pagebbox aload pop
+	4 -1 roll exch 4 1 roll 4 copy
+	landscape {4 2 roll} if
+	sub /width exch def
+	sub /height exch def
+	add 2 div /xcenter exch def
+	add 2 div /ycenter exch def
+	userdict /gotpagebbox true put
+} def
+
+/pagesetup {
+	/page exch def
+	currentdict /pagedict known currentdict page known and {
+		page load pagedict exch get cvx exec
+	} if
+	/Dsetup where {pop Dsetup} if
+	_custompagesetup
+} def
+
+/decodingdefs [
+	{counttomark 2 idiv {y moveto track 0 3 -1 roll ashow} repeat}
+	{neg /y exch def counttomark 2 idiv {y moveto track 0 3 -1 roll ashow} repeat}
+	{neg dup /y exch def moveto {2 index dup length track mul exch stringwidth pop add sub exch div 0 32 track 0 6 -1 roll awidthshow} repeat}
+	{neg dup /y exch def moveto {spacewidth sub track sub 0.0 32 track 0 6 -1 roll awidthshow} repeat}
+	{/x exch def counttomark 2 idiv 1 add {x y moveto counttomark 1 gt {x exch sub /x exch def} if track 0 3 -1 roll ashow} repeat}
+	{/x exch def counttomark 2 idiv 1 add {x y moveto counttomark 1 gt {x exch sub /x exch def} if track 0 3 -1 roll ashow} repeat}
+	{counttomark 2 idiv {y moveto track 0 3 -1 roll ashow} repeat}
+	{neg setfunnytext}
+] def
+
+/setdecoding {/t decodingdefs 3 -1 roll get def} bind def
+
+/T {/track exch def} bind def
+
+/w {neg dup /y exch def moveto track 0 3 -1 roll ashow} bind def
+/v {y moveto track 0 3 -1 roll ashow} bind def
+/u {y neg t} bind def
+/m {neg dup /y exch def moveto} bind def
+/done {/lastpage where {pop lastpage} if} def
+
+/f {
+	dup /font exch def exch
+	dup /ptsize exch def scaling div dup /size exch def
+	horscale 1.0 ne {horscale mul [exch 0 0 size 0 0]} if SF
+	linewidth ptsize mul scaling 10 mul div setlinewidth
+	/spacewidth ( ) stringwidth pop def
+	/horscale 1.0 def
+} bind def
+/F {ptsize exch f} bind def
+/s {font f} bind def
+/h {/horscale exch def f} bind def
+
+/changefont {
+	/fontheight exch def
+	/fontslant exch def
+	currentfont [
+		1 0
+		fontheight ptsize div fontslant sin mul fontslant cos div
+		fontheight ptsize div
+		0 0
+	] makefont setfont
+} bind def
+
+/sf {f} bind def
+
+/cf {
+	dup length 2 idiv
+	/entries exch def
+	/chtab exch def
+	/newfont exch def
+
+	findfont dup length 1 add dict
+	/newdict exch def
+	{1 index /FID ne {newdict 3 1 roll put} {pop pop} ifelse} forall
+
+	newdict /Metrics entries dict put
+	newdict /Metrics get
+	begin
+		chtab aload pop
+		1 1 entries {pop def} for
+		newfont newdict definefont pop
+	end
+} bind def
+
+%
+% A few arrays used to adjust reference points and character widths in some
+% of the printer resident fonts. If square roots are too high try changing
+% the lines describing /radical and /radicalex to,
+%
+%	/radical	[0 -75 550 0]
+%	/radicalex	[-50 -75 500 0]
+%
+
+/Sdefs [
+	/underscore		[0 0 500 0]
+	/radical		[0 0 550 0]
+	% NeWSprint's \(br is too low, compensate
+	statusdict /product get (NeWS Server) eq {
+		/radicalex		[-50 100 500 0]
+		/parenleftex		[-20 100 0 0]
+
+	} {
+		/radicalex		[-50 0 500.001 0]
+	} ifelse
+	/integral		[100 -50 500 0]
+	/infinity		[10 -75 730 0]
+] def
+
+%
+% This adjusts the y left bearing of the underscore character in the
+% Symbol font to the position expected by troff, depending on the
+% font variant actually in use with the current document.
+%
+/_Sdefsadj {
+	gsave
+	/Symbol findfont 1000 scalefont setfont
+	0 0 moveto
+	(\137) false charpath flattenpath pathbbox pop pop exch pop
+	grestore
+	252 add neg
+	Sdefs 1 [0 5 -1 roll 500 0] put
+} def
+
+/S1defs [
+	/underscore		[0 80 500.001 0]
+	/endash			[7 90 650 0]
+] def
+
+% from Adobe's PostScript Language Reference Manual, 2nd ed. 1990, pp. 588-589
+/*SF {					% Complete selectfont emulation
+	exch findfont exch
+	dup type /arraytype eq {makefont}{scalefont} ifelse setfont
+} bind def
+/languagelevel where			% Determine language level
+	{pop languagelevel} {1} ifelse	% of implementation
+	2 lt {				% ifelse
+		/SF /*SF load def	% Level 1 interpreter present, so
+	} {				% else
+		/SF /selectfont load def% Level 2 interpreter present, so
+	}
+ifelse
+
+% from Adobe's pdfmark Reference Manual for Acrobat 7.0, 11/30/04, p. 10
+/pdfmark where				% Is pdfmark already available?
+	{pop}				% Yes: do nothing (use that definition)
+	{				% No: define pdfmark as follows:
+	/globaldict where		% globaldict is preferred because
+		{pop globaldict}	% globaldict is always visible; else,
+		{userdict}		% use userdict otherwise.
+	ifelse
+	/pdfmark /cleartomark load put
+	}				% Define pdfmark to remove all objects
+ifelse					% up to and including the mark object.
+%%EndResource
+%%EndProlog
+%%BeginSetup
+[ /CreationDate (D:@DATE@)
+  /Creator (@CREATOR@)
+/DOCINFO pdfmark
+/_custompagesetup {
+} def
+/_marks {
+} def
+/Encoding-@20@0 [
+/.notdef /arrowright /parenleftex /universal /existential /asteriskmath
+/plus /minus /equal /Alpha /Beta /Chi /Delta /Epsilon /Phi /Gamma
+/Eta /Iota /Kappa /Lambda /Mu /Nu /Omicron /Pi /Rho /Theta /Sigma
+/Tau /Upsilon /Omega /Xi /Psi /space /exclam /Zeta /numbersign
+/underscore /percent /ampersand /radicalex /parenleft /parenright
+/alpha /plus /comma /minus /period /slash /zero /one /two /three
+/four /five /six /seven /eight /nine /colon /semicolon /less
+/equal /greater /question /beta /chi /delta /epsilon /phi /gamma
+/eta /iota /kappa /lambda /mu /nu /omicron /pi /theta /rho /sigma
+/tau /upsilon /omega /xi /psi /zeta /similar /minute /lessequal
+/fraction /bracketleft /infinity /bracketright /arrowleft /underscore
+/arrowup /arrowdown /degree /plusminus /greaterequal /multiply
+/proportional /partialdiff /bullet /divide /notequal /equivalence
+/approxequal /aleph /circlemultiply /circleplus /emptyset /intersection
+/union /propersuperset /reflexsuperset /propersubset /reflexsubset
+/element /gradient /registerserif /copyrightserif /braceleft
+/bar /braceright /similar /trademarkserif /radical /logicalnot
+/bar /bracketlefttp /bracketleftbt /bracelefttp /braceleftmid
+/braceleftbt /braceex /integral /bracketrighttp /bracketrightbt
+/bracerighttp /bracerightmid /bracerightbt /sigma1 /bracketleftex
+/space /suchthat /congruent /theta1 /therefore /perpendicular
+/phi1 /omega1 /Euro /Upsilon1 /florin /club /diamond /heart /spade
+/arrowboth /second /ellipsis /arrowvertex /arrowhorizex /carriagereturn
+/Ifraktur /Rfraktur /weierstrass /notsubset /notelement /angle
+/product /dotmath /logicaland /logicalor /arrowdblboth /arrowdblleft
+/arrowdblup /arrowdblright /arrowdbldown /lozenge /angleleft
+/registersans /copyrightsans /trademarksans /summation /parenlefttp
+/parenleftbt /angleright /integraltp /integralex /integralbt
+/parenrighttp /parenrightex /parenrightbt /bracketrightex /apple
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef ] def
+/Symbol findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@20@0 def
+  currentdict
+end
+/Symbol-tmp-@20 exch definefont pop
+_Sdefsadj
+/Symbol-tmp-@20 /Symbol-@20 Sdefs cf
+/Symbol-tmp-@20 undefinefont
+/@20 /Symbol-@20 def
+/&20 {@20 F} bind def
+/Encoding-@11@0 [
+/.notdef /hyphen /cent /fi /fl /dagger /emdash /onequarter /threequarters
+/onehalf /endash /acute /grave /section /daggerdbl /backslash
+/quotedbl /ring /bullet /bar /quotedblleft /quotedblright /quotesingle
+/quoteleft /quoteright /space /exclamdown /sterling /fraction
+/yen /florin /currency /space /exclam /quotedbl /numbersign /dollar
+/percent /ampersand /quoteright /parenleft /parenright /asterisk
+/plus /comma /hyphen /period /slash /zero /one /two /three /four
+/five /six /seven /eight /nine /colon /semicolon /less /equal
+/greater /question /at /A /B /C /D /E /F /G /H /I /J /K /L /M
+/N /O /P /Q /R /S /T /U /V /W /X /Y /Z /bracketleft /backslash
+/bracketright /asciicircum /underscore /quoteleft /a /b /c /d
+/e /f /g /h /i /j /k /l /m /n /o /p /q /r /s /t /u /v /w /x /y
+/z /braceleft /bar /braceright /asciitilde /guillemotleft /guilsinglleft
+/guilsinglright /periodcentered /paragraph /quotesinglbase /quotedblbase
+/guillemotright /ellipsis /perthousand /questiondown /circumflex
+/tilde /macron /breve /dotaccent /dieresis /cedilla /hungarumlaut
+/ogonek /caron /AE /ordfeminine /Lslash /Oslash /OE /ordmasculine
+/ae /dotlessi /lslash /oslash /oe /germandbls /Idieresis /eacute
+/Ydieresis /divide /Yacute /Acircumflex /aacute /Ucircumflex
+/yacute /ecircumflex /Udieresis /Uacute /Edieresis /copyright
+/aring /agrave /atilde /scaron /iacute /ucircumflex /acircumflex
+/ccedilla /Thorn /threesuperior /Ograve /Agrave /multiply /uacute
+/ydieresis /icircumflex /Ecircumflex /adieresis /edieresis /Iacute
+/plusminus /brokenbar /registered /Egrave /Zcaron /Eth /Ccedilla
+/Aacute /Adieresis /egrave /Oacute /oacute /idieresis /Ocircumflex
+/Ugrave /thorn /twosuperior /Odieresis /mu /igrave /trademark
+/Igrave /ocircumflex /ntilde /Eacute /Scaron /degree /ograve
+/ugrave /Ntilde /otilde /Atilde /Aring /Otilde /minus /Icircumflex
+/logicalnot /odieresis /udieresis /eth /zcaron /onesuperior /Euro
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef ] def
+/Times-Roman findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@11@0 def
+  currentdict
+end
+/Times-Roman-@11 exch definefont pop
+/@11 /Times-Roman-@11 def
+/&11 {@11 F} bind def
+/Encoding-@12@0 [
+/.notdef /hyphen /cent /fi /fl /dagger /emdash /onequarter /threequarters
+/onehalf /endash /acute /grave /section /daggerdbl /backslash
+/quotedbl /ring /bullet /bar /quotedblleft /quotedblright /quotesingle
+/quoteleft /quoteright /space /exclamdown /sterling /fraction
+/yen /florin /currency /space /exclam /quotedbl /numbersign /dollar
+/percent /ampersand /quoteright /parenleft /parenright /asterisk
+/plus /comma /hyphen /period /slash /zero /one /two /three /four
+/five /six /seven /eight /nine /colon /semicolon /less /equal
+/greater /question /at /A /B /C /D /E /F /G /H /I /J /K /L /M
+/N /O /P /Q /R /S /T /U /V /W /X /Y /Z /bracketleft /backslash
+/bracketright /asciicircum /underscore /quoteleft /a /b /c /d
+/e /f /g /h /i /j /k /l /m /n /o /p /q /r /s /t /u /v /w /x /y
+/z /braceleft /bar /braceright /asciitilde /guillemotleft /guilsinglleft
+/guilsinglright /periodcentered /paragraph /quotesinglbase /quotedblbase
+/guillemotright /ellipsis /perthousand /questiondown /circumflex
+/tilde /macron /breve /dotaccent /dieresis /cedilla /hungarumlaut
+/ogonek /caron /AE /ordfeminine /Lslash /Oslash /OE /ordmasculine
+/ae /dotlessi /lslash /oslash /oe /germandbls /Idieresis /eacute
+/Ydieresis /divide /Yacute /Acircumflex /aacute /Ucircumflex
+/yacute /ecircumflex /Udieresis /Uacute /Edieresis /copyright
+/aring /agrave /atilde /scaron /iacute /ucircumflex /acircumflex
+/ccedilla /Thorn /threesuperior /Ograve /Agrave /multiply /uacute
+/ydieresis /icircumflex /Ecircumflex /adieresis /edieresis /Iacute
+/plusminus /brokenbar /registered /Egrave /Zcaron /Eth /Ccedilla
+/Aacute /Adieresis /egrave /Oacute /oacute /idieresis /Ocircumflex
+/Ugrave /thorn /twosuperior /Odieresis /mu /igrave /trademark
+/Igrave /ocircumflex /ntilde /Eacute /Scaron /degree /ograve
+/ugrave /Ntilde /otilde /Atilde /Aring /Otilde /minus /Icircumflex
+/logicalnot /odieresis /udieresis /eth /zcaron /onesuperior /Euro
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef ] def
+/Times-Italic findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@12@0 def
+  currentdict
+end
+/Times-Italic-@12 exch definefont pop
+/@12 /Times-Italic-@12 def
+/&12 {@12 F} bind def
+/Encoding-@13@0 [
+/.notdef /hyphen /cent /fi /fl /dagger /emdash /onequarter /threequarters
+/onehalf /endash /acute /grave /section /daggerdbl /backslash
+/quotedbl /ring /bullet /bar /quotedblleft /quotedblright /quotesingle
+/quoteleft /quoteright /space /exclamdown /sterling /fraction
+/yen /florin /currency /space /exclam /quotedbl /numbersign /dollar
+/percent /ampersand /quoteright /parenleft /parenright /asterisk
+/plus /comma /hyphen /period /slash /zero /one /two /three /four
+/five /six /seven /eight /nine /colon /semicolon /less /equal
+/greater /question /at /A /B /C /D /E /F /G /H /I /J /K /L /M
+/N /O /P /Q /R /S /T /U /V /W /X /Y /Z /bracketleft /backslash
+/bracketright /asciicircum /underscore /quoteleft /a /b /c /d
+/e /f /g /h /i /j /k /l /m /n /o /p /q /r /s /t /u /v /w /x /y
+/z /braceleft /bar /braceright /asciitilde /guillemotleft /guilsinglleft
+/guilsinglright /periodcentered /paragraph /quotesinglbase /quotedblbase
+/guillemotright /ellipsis /perthousand /questiondown /circumflex
+/tilde /macron /breve /dotaccent /dieresis /cedilla /hungarumlaut
+/ogonek /caron /AE /ordfeminine /Lslash /Oslash /OE /ordmasculine
+/ae /dotlessi /lslash /oslash /oe /germandbls /Idieresis /eacute
+/Ydieresis /divide /Yacute /Acircumflex /aacute /Ucircumflex
+/yacute /ecircumflex /Udieresis /Uacute /Edieresis /copyright
+/aring /agrave /atilde /scaron /iacute /ucircumflex /acircumflex
+/ccedilla /Thorn /threesuperior /Ograve /Agrave /multiply /uacute
+/ydieresis /icircumflex /Ecircumflex /adieresis /edieresis /Iacute
+/plusminus /brokenbar /registered /Egrave /Zcaron /Eth /Ccedilla
+/Aacute /Adieresis /egrave /Oacute /oacute /idieresis /Ocircumflex
+/Ugrave /thorn /twosuperior /Odieresis /mu /igrave /trademark
+/Igrave /ocircumflex /ntilde /Eacute /Scaron /degree /ograve
+/ugrave /Ntilde /otilde /Atilde /Aring /Otilde /minus /Icircumflex
+/logicalnot /odieresis /udieresis /eth /zcaron /onesuperior /Euro
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef ] def
+/Times-Bold findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@13@0 def
+  currentdict
+end
+/Times-Bold-@13 exch definefont pop
+/@13 /Times-Bold-@13 def
+/&13 {@13 F} bind def
+/Encoding-@16@0 [
+/.notdef /hyphen /cent /fi /fl /dagger /emdash /onequarter /threequarters
+/onehalf /endash /acute /grave /section /daggerdbl /backslash
+/quotedbl /ring /bullet /bar /quotedblleft /quotedblright /quotesingle
+/quoteleft /quoteright /space /exclamdown /sterling /fraction
+/yen /florin /currency /space /exclam /quotedbl /numbersign /dollar
+/percent /ampersand /quoteright /parenleft /parenright /asterisk
+/plus /comma /hyphen /period /slash /zero /one /two /three /four
+/five /six /seven /eight /nine /colon /semicolon /less /equal
+/greater /question /at /A /B /C /D /E /F /G /H /I /J /K /L /M
+/N /O /P /Q /R /S /T /U /V /W /X /Y /Z /bracketleft /backslash
+/bracketright /asciicircum /underscore /quoteleft /a /b /c /d
+/e /f /g /h /i /j /k /l /m /n /o /p /q /r /s /t /u /v /w /x /y
+/z /braceleft /bar /braceright /asciitilde /guillemotleft /guilsinglleft
+/guilsinglright /periodcentered /paragraph /quotesinglbase /quotedblbase
+/guillemotright /ellipsis /perthousand /questiondown /circumflex
+/tilde /macron /breve /dotaccent /dieresis /cedilla /hungarumlaut
+/ogonek /caron /AE /ordfeminine /Lslash /Oslash /OE /ordmasculine
+/ae /dotlessi /lslash /oslash /oe /germandbls /Idieresis /eacute
+/Ydieresis /divide /Yacute /Acircumflex /aacute /Ucircumflex
+/yacute /ecircumflex /Udieresis /Uacute /Edieresis /copyright
+/aring /agrave /atilde /scaron /iacute /ucircumflex /acircumflex
+/ccedilla /Thorn /threesuperior /Ograve /Agrave /multiply /uacute
+/ydieresis /icircumflex /Ecircumflex /adieresis /edieresis /Iacute
+/plusminus /brokenbar /registered /Egrave /Zcaron /Eth /Ccedilla
+/Aacute /Adieresis /egrave /Oacute /oacute /idieresis /Ocircumflex
+/Ugrave /thorn /twosuperior /Odieresis /mu /igrave /trademark
+/Igrave /ocircumflex /ntilde /Eacute /Scaron /degree /ograve
+/ugrave /Ntilde /otilde /Atilde /Aring /Otilde /minus /Icircumflex
+/logicalnot /odieresis /udieresis /eth /zcaron /onesuperior /Euro
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef ] def
+/Helvetica findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@16@0 def
+  currentdict
+end
+/Helvetica-@16 exch definefont pop
+/@16 /Helvetica-@16 def
+/&16 {@16 F} bind def
+/Encoding-@15@0 [
+/.notdef /hyphen /cent /fi /fl /dagger /emdash /onequarter /threequarters
+/onehalf /endash /acute /grave /section /daggerdbl /backslash
+/quotedbl /ring /bullet /bar /quotedblleft /quotedblright /quotesingle
+/quoteleft /quoteright /space /exclamdown /sterling /fraction
+/yen /florin /currency /space /exclam /quotedbl /numbersign /dollar
+/percent /ampersand /quoteright /parenleft /parenright /asterisk
+/plus /comma /hyphen /period /slash /zero /one /two /three /four
+/five /six /seven /eight /nine /colon /semicolon /less /equal
+/greater /question /at /A /B /C /D /E /F /G /H /I /J /K /L /M
+/N /O /P /Q /R /S /T /U /V /W /X /Y /Z /bracketleft /backslash
+/bracketright /asciicircum /underscore /quoteleft /a /b /c /d
+/e /f /g /h /i /j /k /l /m /n /o /p /q /r /s /t /u /v /w /x /y
+/z /braceleft /bar /braceright /asciitilde /guillemotleft /guilsinglleft
+/guilsinglright /periodcentered /paragraph /quotesinglbase /quotedblbase
+/guillemotright /ellipsis /perthousand /questiondown /circumflex
+/tilde /macron /breve /dotaccent /dieresis /cedilla /hungarumlaut
+/ogonek /caron /AE /ordfeminine /Lslash /Oslash /OE /ordmasculine
+/ae /dotlessi /lslash /oslash /oe /germandbls /Idieresis /eacute
+/Ydieresis /divide /Yacute /Acircumflex /aacute /Ucircumflex
+/yacute /ecircumflex /Udieresis /Uacute /Edieresis /copyright
+/aring /agrave /atilde /scaron /iacute /ucircumflex /acircumflex
+/ccedilla /Thorn /threesuperior /Ograve /Agrave /multiply /uacute
+/ydieresis /icircumflex /Ecircumflex /adieresis /edieresis /Iacute
+/plusminus /brokenbar /registered /Egrave /Zcaron /Eth /Ccedilla
+/Aacute /Adieresis /egrave /Oacute /oacute /idieresis /Ocircumflex
+/Ugrave /thorn /twosuperior /Odieresis /mu /igrave /trademark
+/Igrave /ocircumflex /ntilde /Eacute /Scaron /degree /ograve
+/ugrave /Ntilde /otilde /Atilde /Aring /Otilde /minus /Icircumflex
+/logicalnot /odieresis /udieresis /eth /zcaron /onesuperior /Euro
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef /.notdef /.notdef
+/.notdef /.notdef /.notdef /.notdef /.notdef ] def
+/Courier findfont
+dup length dict begin
+  {1 index /FID ne {def} {pop pop} ifelse} forall
+  /Encoding Encoding-@15@0 def
+  currentdict
+end
+/Courier-@15 exch definefont pop
+/@15 /Courier-@15 def
+/&15 {@15 F} bind def
+mark
+/resolution 72000 def
+setup
+3 setdecoding
+%%EndSetup
+%%Page: 1 1
+save
+mark
+1 pagesetup
+10 @20 f
+(\044)221252 2000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044)224022 v
+&11
+( Equipment)3330( Audio)2780(Production of)3330 3 232362 14000 t
+(\(units: 1000 sets\))3330 1 262362 26000 t
+&20
+(\044)221252 28000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044)224022 v
+&11
+(Product)239582 40000 w
+(1984)302772 v
+(1985)345272 v
+&20
+(\044)221252 42000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044)224022 v
+&11
+(General radio)3330 1 226252 54000 t
+(8,895)304022 v
+(8,770)346522 v
+(Clock radio)3330 1 226252 66000 t
+(5,467)304022 v
+(6,500)346522 v
+(Radio/cassette)226252 78000 w
+(29,734)299022 v
+(27,523)341522 v
+(T)226252 90000 w
+(ape deck)3330 1 231562 u
+(11,788)299022 v
+(14,300)341522 v
+(Car radio)3330 1 226252 102000 t
+(9,450)304022 v
+(10,398)341522 v
+(Car stereo)3330 1 226252 114000 t
+(15,670)299022 v
+(17,456)341522 v
+&20
+(\044)221252 116000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044)224022 v
+(\002)221252 v
+(\002)221252 112000 w
+(\002)221252 102000 w
+(\002)221252 92000 w
+(\002)221252 82000 w
+(\002)221252 72000 w
+(\002)221252 62000 w
+(\002)221252 52000 w
+(\002)221252 42000 w
+(\002)221252 32000 w
+(\002)221252 22000 w
+(\002)221252 12000 w
+(\002)374022 116000 w
+(\002)374022 112000 w
+(\002)374022 102000 w
+(\002)374022 92000 w
+(\002)374022 82000 w
+(\002)374022 72000 w
+(\002)374022 62000 w
+(\002)374022 52000 w
+(\002)374022 42000 w
+(\002)374022 32000 w
+(\002)374022 22000 w
+(\002)374022 12000 w
+(\044)202932 118000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044)207342 v
+&11
+(Output De)3330 1 266102 130000 t
+(vices)308622 v
+(Port)212927 148000 w
+(De)304432 v
+(vice)315842 v
+(1)218762 166000 w
+(User console)3330 1 249592 u
+(2)218762 178000 w
+(Monochromatic graphics terminal)3330 1 249592 u
+(3, 4, 5)3330 1 207932 190000 t
+(Color graphics terminal)3330 1 249592 u
+&20
+(\044)202932 192000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044)207342 v
+(\002)202932 v
+(\002)202932 188000 w
+(\002)202932 178000 w
+(\002)202932 168000 w
+(\002)202932 158000 w
+(\002)202932 148000 w
+(\002)202932 138000 w
+(\002)202932 128000 w
+(\002)392342 192000 w
+(\002)392342 188000 w
+(\002)392342 178000 w
+(\002)392342 168000 w
+(\002)392342 158000 w
+(\002)392342 148000 w
+(\002)392342 138000 w
+(\002)392342 128000 w
+&11
+(box,tab\(&\); c s s c c _ ^ ^)6085 1 14173 204000 t
+(\023 c ^ ^)6085 1 151358 u
+( TV&3,889,543&145.7)5906
+( \(Jan.\001July\) Items&Units &&1984/1983 &&\(%\) _)6086( 1984)9416( r n.)6086
+(\023 c l)6085 5 191518 u
+(Color&2,766,004&110.7 B/W&1,123,539&12.5 \(1\))3330 1 14173 216000 t
+(box,tab\(@\); cb s cI\023 cI cw\(1.25i\)\023 l)3330 1 14173 228000 t
+( P)3330(w\(3.25i\). Some)6660 2 156673 u
+(attern\001Matching Characters in)3330 1 231513 u
+&12
+(vi)356473 v
+&11
+(_ Special Characters@Usage _)3330 1 367023 u
+&12
+(*@T{ Matc)3374 1 14173 252000 t
+(hes any number \(including zer)3374 1 61707 u
+( the single c)3375(o\) of)3374 2 186403 u
+(har)256412 v
+(acter \(including a c)3375 1 270152 u
+(har)351227 v
+(acter speci\003ed by e r)3375 1 364967 u
+(e)451407 v
+(gular e)3375 1 455447 u
+(xpr)484732 v
+(ession\) that immedi\001)3375 1 497692 u
+(ately pr)3330 1 14173 264000 t
+( T})6480(ecedes it.)3330 2 45463 u
+([...]@T{ Matc)5063 1 14173 288000 t
+(hes any one)5063 1 73676 u
+&11
+(of the characters enclosed between the brack)5063 1 131075 u
+( range of consecuti)5063(ets. A)7843 2 325173 u
+(v)437095 v
+( speci\003ed by)5064(e characters can be)5063 2 441945 u
+(separating the)3330 1 14173 300000 t
+(\003rst and last character in the range with a h)3330 1 74153 u
+( \(1\))3330(yphen. T})6480 2 254033 u
+(\(1\))14173 312000 w
+&20
+(\044)210037 313000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044)210237 v
+(\044)212037 315000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044)213237 v
+&13
+(f)216037 326000 w
+(ont position)3330 1 219117 u
+(f)323752 v
+(ont)326832 v
+&20
+(\044)212037 327000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044)213237 v
+(\044)212037 329000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044)213237 v
+&11
+(1)240637 340000 w
+(T)290237 v
+(imes Roman)3330 1 295997 u
+&20
+(\044)212037 342000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044)213237 v
+&11
+(2)240637 354000 w
+&12
+(T)290237 v
+(imes Italic)3330 1 295247 u
+&20
+(\044)212037 356000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044)213237 v
+&11
+(3)240637 368000 w
+&13
+(T)290237 v
+(imes Bold)3330 1 296727 u
+&20
+(\044)212037 370000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044)213237 v
+&11
+(4)240637 382000 w
+&16
+(Helv)290237 v
+(etica)309987 v
+&20
+(\044)212037 384000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044)213237 v
+&11
+(5)240637 396000 w
+&15
+(Constant\001Width)290237 v
+&20
+(\044)212037 397000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044)213237 v
+(\044)210037 399000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044)210237 v
+(\002)210037 v
+(\002)210037 393000 w
+(\002)210037 383000 w
+(\002)210037 373000 w
+(\002)210037 363000 w
+(\002)210037 353000 w
+(\002)210037 343000 w
+(\002)210037 333000 w
+(\002)210037 323000 w
+(\002)212037 397000 w
+(\002)212037 395000 w
+(\002)212037 385000 w
+(\002)212037 375000 w
+(\002)212037 365000 w
+(\002)212037 355000 w
+(\002)212037 345000 w
+(\002)212037 335000 w
+(\002)212037 325000 w
+(\002)277737 397000 w
+(\002)277737 395000 w
+(\002)277737 385000 w
+(\002)277737 375000 w
+(\002)277737 365000 w
+(\002)277737 355000 w
+(\002)277737 345000 w
+(\002)277737 335000 w
+(\002)277737 325000 w
+(\002)383237 397000 w
+(\002)383237 395000 w
+(\002)383237 385000 w
+(\002)383237 375000 w
+(\002)383237 365000 w
+(\002)383237 355000 w
+(\002)383237 345000 w
+(\002)383237 335000 w
+(\002)383237 325000 w
+(\002)385237 399000 w
+(\002)385237 393000 w
+(\002)385237 383000 w
+(\002)385237 373000 w
+(\002)385237 363000 w
+(\002)385237 353000 w
+(\002)385237 343000 w
+(\002)385237 333000 w
+(\002)385237 323000 w
+&11
+(\(1\))14173 410000 w
+&13
+(Unit)124038 422000 w
+(Item)28763 434000 w
+(Qnty)78343 v
+(.)99313 v
+(Price)122378 v
+(Cost)165153 v
+&20
+(\044)14173 435000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044)14593 v
+(\044)14173 437000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044)14593 v
+&11
+(Dt. Cok)3330 1 19173 448500 t
+(e)51573 v
+(2)87578 v
+(1.39)117035 v
+(2.78)166123 v
+(Crest)19173 460500 w
+(1)87578 v
+(1.99)117035 v
+(1.99)166123 v
+(Kiwi Pol.)3330 1 19173 472500 t
+(1)87578 v
+(0.79)117035 v
+(0.79)166123 v
+(Selzer)19173 484500 w
+(6)87578 v
+(0.25)117035 v
+(1.50)166123 v
+&20
+(\044)157653 486500 w
+(\044\044\044\044\044)159593 v
+&11
+(Subtotal)116813 498500 w
+(7.06)166123 v
+(6)117035 510500 w
+(% T)3150 1 123701 u
+(ax)140491 v
+(0.42)166123 v
+&20
+(\044)157653 512500 w
+(\044\044\044\044\044)159593 v
+&11
+(T)123328 524500 w
+(otal)128638 v
+(7.48)166123 v
+&20
+(\044)157653 528500 w
+(\044\044\044\044\044)159593 v
+(\044)157653 530500 w
+(\044\044\044\044\044)159593 v
+&11
+(\(1\))14173 541500 w
+_marks
+cleartomark
+showpage
+restore
+%%EndPage: 1 1
+%%Page: 2 2
+save
+mark
+2 pagesetup
+10 @11 f
+(delim $$)3330 1 14173 12000 t
+&20
+(\044)229862 14000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044)230412 v
+&13
+(item denotation)3330 1 234862 29000 t
+(item)329582 v
+&20
+(\044)229862 33000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044)230412 v
+(\044)229862 35000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044)230412 v
+&15
+(sum)259747 49000 w
+&11
+($sum$)322632 v
+&20
+(\044)229862 54000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044)230412 v
+&15
+(int)259747 69000 w
+&11
+($int$)322632 v
+&20
+(\044)229862 74000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044)230412 v
+&15
+(prod)256747 89000 w
+&11
+($prod$)322632 v
+&20
+(\044)229862 94000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044)230412 v
+&15
+(union)253747 109000 w
+&11
+($union$)322632 v
+&20
+(\044)229862 114000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044)230412 v
+&15
+(inter)253747 129000 w
+&11
+($inter$)322632 v
+&20
+(\044)229862 134000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044)230412 v
+&15
+(oppE)256747 149000 w
+&11
+($oppE$)322632 v
+&20
+(\044)229862 154000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044)230412 v
+(\002)229862 v
+(\002)229862 144000 w
+(\002)229862 134000 w
+(\002)229862 124000 w
+(\002)229862 114000 w
+(\002)229862 104000 w
+(\002)229862 94000 w
+(\002)229862 84000 w
+(\002)229862 74000 w
+(\002)229862 64000 w
+(\002)229862 54000 w
+(\002)229862 44000 w
+(\002)229862 34000 w
+(\002)229862 24000 w
+(\002)310132 154000 w
+(\002)310132 144000 w
+(\002)310132 134000 w
+(\002)310132 124000 w
+(\002)310132 114000 w
+(\002)310132 104000 w
+(\002)310132 94000 w
+(\002)310132 84000 w
+(\002)310132 74000 w
+(\002)310132 64000 w
+(\002)310132 54000 w
+(\002)310132 44000 w
+(\002)310132 34000 w
+(\002)310132 24000 w
+(\002)365412 154000 w
+(\002)365412 144000 w
+(\002)365412 134000 w
+(\002)365412 124000 w
+(\002)365412 114000 w
+(\002)365412 104000 w
+(\002)365412 94000 w
+(\002)365412 84000 w
+(\002)365412 74000 w
+(\002)365412 64000 w
+(\002)365412 54000 w
+(\002)365412 44000 w
+(\002)365412 34000 w
+(\002)365412 24000 w
+&13
+(Euler\030)260602 166000 w
+(s Identities)3330 1 287452 u
+&20
+(\044)92412 171000 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044)92862 v
+&13
+(expr)99092 183000 w
+(ession)118352 v
+(identity)312837 v
+&11
+($sin~theta$)97412 201600 w
+(${e sup {i theta}~\001~e sup {\001i theta}} o)3330 1 160592 u
+(v)321132 v
+(er 2i$)3330 1 325982 u
+($cos~theta$)97412 216600 w
+(${e sup {i theta}~+~e sup {\001i theta}} o)3330 1 160592 u
+(v)323442 v
+(er 2$)3330 1 328292 u
+($tan~theta$)97412 231600 w
+(${e sup {i theta}~\001~e sup {\001i theta}} o)3330 1 160592 u
+(v)321132 v
+(er {i\(e sup {i theta}~+~e sup{\001i theta}\)}$)3330 1 325982 u
+&20
+(\044)92412 237200 w
+(\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\044\
+\044\044\044\044\044\044\044\044\044\044)92862 v
+(\002)92412 v
+(\002)92412 231000 w
+(\002)92412 221000 w
+(\002)92412 211000 w
+(\002)92412 201000 w
+(\002)92412 191000 w
+(\002)92412 181000 w
+(\002)502862 237200 w
+(\002)502862 231000 w
+(\002)502862 221000 w
+(\002)502862 211000 w
+(\002)502862 201000 w
+(\002)502862 191000 w
+(\002)502862 181000 w
+&11
+( X)12862(allbox; c.)9532 2 14173 249200 t
+(\023 CB S S)9532 1 88039 u
+(\023)152627 v
+(\023 CB S S)9532 1 164159 u
+(\023)228747 v
+( LI)9533(\023 LI CI)9532 2 240279 u
+(\023)309289 v
+(\023 C)9533 1 320822 u
+(\023 C)9533 1 348558 u
+(\023 C)9533 1 376294 u
+( Single\001Column Horizontal Lines)9533(\023. _)12863 2 404030 u
+(Code)14173 261200 w
+(Meaning)67353 v
+(Example = _)4870 1 419623 u
+(Joined, single)4869 1 523733 u
+(line.)14173 273200 w
+(_ =)79904 1 307283 u
+(Joined, double)79905 1 445367 u
+(line.)14173 285200 w
+(=)303953 v
+(\017_)385848 v
+(Orphaned, single)76254 1 439028 u
+(line.)14173 297200 w
+&20
+(\044)293963 v
+&11
+(\017Rx)490712 v
+(Repeated)543892 v
+&12
+(x)14173 309200 w
+&11
+( =)7303( Store;Item;Cost)10633( tab\(;\); c c c l l n.)7303( center box)7304
+(. _)312094 5 18613 u
+(Supermark)14173 321200 w
+(et;Bread;1.50 ;Milk;2.00 ;Cak)3330 1 57953 u
+(e;1.40 ;;)3330 1 180073 u
+&20
+(\044)213683 v
+&11
+(;Sub\001total;4.90 _ Clothes;Shirt;12.70 ;P)3330 1 222013 u
+(ants;14.25 ;;)3330 1 382993 u
+&20
+(\044)433273 v
+&11
+(;Sub\001total;27.05 ;_;_ ;T)3330 1 441603 u
+(otal;31.95)536643 v
+(\(2\))14173 333200 w
+(c)14173 345200 w
+(\023\023 c c)3330 1 21943 u
+( A)6110(\023 c.)3330 2 44813 u
+(B _ C)3330 1 116373 u
+(D)187883 v
+(\(2\))14173 357200 w
+( cb)3506(center box;)3505 2 14173 369200 t
+(\023 cb, c)3506 1 76340 u
+( Gamepad)3506( NES)6836(\023 ci.)3506 3 105238 u
+(K)532926 v
+(e)539896 v
+(yboard =)3506 1 544186 u
+(Up)14173 381200 w
+(K)67353 v
+(e)74323 v
+(ypad Up center doublebox; c)3330 1 78613 u
+(\023 c, c)3330 1 200793 u
+( foo1)6660(\023 c.)3330 2 224163 u
+(foo2 = bar)3330 1 296273 u
+(baz \(2\))3330 1 380083 u
+( c)4742(c c c c c c)4741 2 14173 393200 t
+(\023 c)4742 1 78442 u
+( a)8072(\023 c c c c c c c.)4742 2 94366 u
+(b)224392 v
+(c)576662 v
+(_ d)20895 1 67353 405200 t
+(e)146428 v
+(f _)74074 1 498698 u
+(g)14173 417200 w
+(h)67353 v
+(i \(2\))3330 1 419623 u
+_marks
+cleartomark
+showpage
+restore
+%%EndPage: 2 2
+%%Page: 3 3
+save
+mark
+3 pagesetup
+10 @11 f
+( bla bla bla bla)3582
+(Bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla b\
+la bla bla bla bla bla bla bla bla bla bla bla bla bla)3581 2 14173 12000 t
+( e)13704
+(bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla b\
+la bla bla.)10374 2 14173 24000 t
+( l.)10373(xpand; l l l)10374 2 498767 u
+(a)14173 36000 w
+(bb)67353 v
+(cccdddd e)9671 1 419623 u
+( l l l.)9672(xpand allbox; l)9671 2 466904 u
+(a)14173 48000 w
+(bb)67353 v
+(cccdddd e)24233 1 419623 u
+( _)27563(xpand; llll\023.)24233 2 481466 u
+(a)14173 60000 w
+(bb)67353 v
+(cccdddd _)5795 1 419623 u
+&20
+(\001)469534 v
+&11
+(Heirloom: T)5616 1 485200 u
+(oo narro)5796 1 537236 u
+(w)573882 v
+(e)14173 72000 w
+(xpand;)18463 v
+( a)5822(\023llll\023. _)9152 2 51505 u
+(bb)142279 v
+(cccdddd _)5821 1 494549 u
+&20
+(\001)544511 v
+&11
+(Heir)560202 v
+(\001)577772 v
+( correct \(a little bit too narro)35231(loom: Nearly)35230 2 14173 84000 t
+(w\) e)35231 1 409399 u
+(xpand;)459470 v
+(\023llll. _)38561 1 521921 u
+(a)14173 96000 w
+(bb)67353 v
+(cccdddd _)6856 1 419623 u
+&20
+(\001)471655 v
+&11
+(Heirloom: T)6676 1 488381 u
+(oo wide!)6855 1 541477 u
+(llll. a)20847 1 14173 108000 t
+(bb)101820 v
+(cccdddd lx lx l l.)17518 1 454090 u
+(a)14173 120000 w
+(bb)67353 v
+( l.)15351(cccdddd allbox; lx lx l)15352 2 419623 u
+(a)14173 132000 w
+(bb)67353 v
+( l l l lx.)16352(cccdddd allbox;)16351 2 419623 u
+(a)14173 144000 w
+(bb)67353 v
+(cccdddd \(3\))3330 1 419623 u
+( 4.2 26.4.12 abc abc 433.22 749.12 \(3\))3330(n. 13)6660 2 14173 156000 t
+(l)14173 168000 w
+(\023 r l)3330 1 20283 u
+(\023\023 r l)3330 1 38383 u
+(\023 r l r l)3330 1 58483 u
+(\023\023 r l r)3330 1 89353 u
+(. a)6660 1 112233 u
+(b c)3330 1 174573 u
+(d = e)3330 1 236083 u
+(f g)3330 1 306563 u
+(h i)3330 1 366403 u
+(j k)3330 1 427913 u
+(l)487203 v
+_marks
+cleartomark
+showpage
+restore
+%%EndPage: 3 3
+%%Trailer
+done
+%%EOF

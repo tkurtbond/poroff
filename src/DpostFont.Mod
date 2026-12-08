@@ -135,7 +135,7 @@ VAR
 
   devmap, devmapLast: Pair;
   devmapRead: BOOLEAN;
-  afms: Afm;  (* afmfonts[], the last read first *)
+  afms, lastafm: Afm;  (* afmfonts[], in the order read *)
   afmcount: INTEGER;
 
 PROCEDURE Int(n: INTEGER): S.String;
@@ -267,9 +267,12 @@ BEGIN
       OR (s[p + 2] = "."))
 END SpecialName;
 
-(* The AFM font at path, given as s, read with map spec: the one read
-   already, if any, else read now; NIL if it can't be read. intname is
-   the next after DESC's fonts and the AFM fonts read. *)
+(* The AFM font at path, given as s, read with map spec: the first one
+   read already, if any, else read now; NIL if it can't be read.
+   intname is the next after DESC's fonts and the AFM fonts read. The
+   first, since there can be two: reading may change a font's spec (S
+   read as a special font with 0 gets 1028), so that it matches one
+   read before, as afmfonts[] does in dpost. *)
 PROCEDURE GetAfm(path, s: S.String; spec: INTEGER; forcespecial: BOOLEAN): Afm;
   VAR e: Afm; a: RoffAfm.Font; buf: S.String; size: LONGINT;
 BEGIN
@@ -283,7 +286,9 @@ BEGIN
       NEW(e); e.font := a; INC(afmcount);
       e.intname := Int(dev.nfonts + afmcount);
       e.special := forcespecial; e.encmap := NIL;
-      e.next := afms; afms := e
+      e.next := NIL;
+      IF afms = NIL THEN afms := e ELSE lastafm.next := e END;
+      lastafm := e
     END
   END;
   RETURN e
@@ -487,5 +492,5 @@ BEGIN
   fontdir := S.New(""); devname := S.New(""); dev := NIL; fontmap := NIL;
   fatal := NIL; mounted := NoNotice;
   devmap := NIL; devmapLast := NIL; devmapRead := FALSE;
-  afms := NIL; afmcount := 0
+  afms := NIL; lastafm := NIL; afmcount := 0
 END DpostFont.
