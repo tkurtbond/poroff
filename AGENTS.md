@@ -23,7 +23,7 @@ translated from the C keeps that C's licence and its header (decision
 
 ## Status
 
-As of 2026-12-08: the research, PLAN.md, this file and README.md
+As of 2026-12-09: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
 the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
@@ -118,6 +118,23 @@ They match the reference troff on the documents in
 `test/TroffInputTest.Mod`, `TroffCopyTest`, `TroffNumTest`,
 `TroffEscapesTest` and `TroffDoneTest`, apart from the differences
 the user agreed to. Their tests pass on the six BSD hosts.
+Phase 7.4 is done (2026-12-09, poc 0.19.0). Its modules are:
+
+- `src/TroffMain.Mod`: the request table and the main loop, with
+  `.cc`, `.c2`, `.nop`, `.xflag`, `.cp`, `.em`, `.ev` and `.evc`.
+- `src/TroffCond.Mod`: `.if`, `.ie`, `.el`, and the loops (`.while`,
+  `.break`, `.continue`, `.return`, `.chomp`).
+- `src/TroffStreams.Mod`: `.tm` and its kin, `.ab`, the streams,
+  `.rd`, `.sy` and `.pm`.
+- `src/TroffStrings.Mod`: `.rn`, `.rm`, `.als`, `.watch`,
+  `.unwatch`, `.watchlength`, `.chop`, `.substring`, `.length`,
+  `.index` and `.pc`.
+
+They match the reference troff on the documents in
+`test/TroffMainTest.Mod`, `TroffCondTest`, `TroffLoopTest`,
+`TroffStreamsTest` and `TroffStringsTest`, apart from the differences
+the user agreed to. valgrind is clean on the troff tests, and they
+pass on the six BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -275,7 +292,10 @@ and poDateTime's `Calendar` and `TimeZones` were there for `-OC` on all
 six on 2026-12-07 (which version is still to be checked);
 pounix was installed on all six on 2026-11-23 (from a `git archive` of
 its HEAD, fd77666, after its `gmake test` passed there), and must be
-reinstalled there when poroff needs a newer one. Exact comparisons are made on atla
+reinstalled there when poroff needs a newer one. On 2026-12-09 all six
+had poc 0.19.0, which refuses libraries written by an older poc, and
+the five were built again there with it (in another session; their
+versions not recorded here). Exact comparisons are made on atla
 against the reference build: the BSD packages are older (NetBSD's by
 three years), so on the BSDs poroff runs only its own committed
 expected outputs. The packaged tools are there to look at a difference

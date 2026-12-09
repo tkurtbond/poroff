@@ -113,7 +113,8 @@ MODULE TroffMain;
 IMPORT C := TroffChars, I := TroffInput, Ma := TroffMacros,
   E := TroffEnv, Cp := TroffCopy, Es := TroffEscapes, N := TroffNum,
   R := TroffRegs, Msg := TroffMsg, Names := TroffNames,
-  Cond := TroffCond, St := TroffStreams, RoffStrings;
+  Cond := TroffCond, St := TroffStreams,
+  Str := TroffStrings, RoffStrings;
 
 CONST
   Nl = 10;
@@ -400,8 +401,8 @@ BEGIN
   Rq("ce", NIL); Rq("rj", NIL); Rq("fi", NIL); Rq("in", NIL);
   Rq("ll", NIL); Rq("ns", NIL); Rq("mk", NIL); Rq("rt", NIL);
   Rq("am", Cp.CaseAm); Rq("de", Cp.CaseDe); Rq("di", NIL); Rq("da", NIL);
-  Rq("wh", NIL); Rq("dt", NIL); Rq("it", NIL); Rq("rm", NIL);
-  Rq("rr", N.CaseRr); Rq("rn", NIL); Rq("ad", NIL); Rq("rs", NIL);
+  Rq("wh", NIL); Rq("dt", NIL); Rq("it", NIL); Rq("rm", Str.CaseRm);
+  Rq("rr", N.CaseRr); Rq("rn", Str.CaseRn); Rq("ad", NIL); Rq("rs", NIL);
   Rq("na", NIL); Rq("pl", NIL); Rq("ta", NIL); Rq("tr", NIL);
   Rq("ul", NIL); Rq("cu", NIL); Rq("lt", NIL); Rq("nx", I.CaseNx);
   Rq("so", I.CaseSo); Rq("ig", Cp.CaseIg); Rq("tc", NIL); Rq("fc", NIL);
@@ -412,7 +413,7 @@ BEGIN
   Rq("nh", NIL); Rq("nm", NIL); Rq("nn", NIL); Rq("sv", NIL);
   Rq("os", NIL); Rq("ls", NIL); Rq("cc", CaseCc); Rq("c2", CaseC2);
   Rq("em", CaseEm); Rq("af", N.CaseAf); Rq("hw", NIL); Rq("mc", NIL);
-  Rq("pm", St.CasePm); Rq("pi", NIL); Rq("uf", NIL); Rq("pc", NIL);
+  Rq("pm", St.CasePm); Rq("pi", NIL); Rq("uf", NIL); Rq("pc", Str.CasePc);
   Rq("ht", NIL); Rq("cf", NIL); Rq("sy", St.CaseSy); Rq("lf", I.CaseLf);
   Rq("db", NIL);
   xfunc[0] := CHR(C.XFunc); xfunc[1] := 0X; Rq(xfunc, Cond.CaseIf);
@@ -423,10 +424,10 @@ END InitContab;
 PROCEDURE LongRequests;
 BEGIN
   Rq("adjletpen", NIL); Rq("adjpenalty", NIL); Rq("aln", N.CaseAln);
-  Rq("als", NIL); Rq("asciify", NIL); Rq("bleedat", NIL); Rq("blm", NIL);
+  Rq("als", Str.CaseAls); Rq("asciify", NIL); Rq("bleedat", NIL); Rq("blm", NIL);
   Rq("brnl", NIL); Rq("brpnl", NIL); Rq("box", NIL); Rq("boxa", NIL);
   Rq("break", Cond.CaseBreak); Rq("breakchar", NIL); Rq("brp", NIL); Rq("char", NIL);
-  Rq("chomp", Cond.CaseChomp); Rq("chop", NIL); Rq("close", St.CaseClose);
+  Rq("chomp", Cond.CaseChomp); Rq("chop", Str.CaseChop); Rq("close", St.CaseClose);
   Rq("connectchar", NIL); Rq("continue", Cond.CaseContinue); Rq("cropat", NIL);
   Rq("dch", NIL); Rq("dwh", NIL); Rq("ecs", Cp.CaseEcs);
   Rq("ecr", Cp.CaseEcr); Rq("elppen", NIL); Rq("elpchar", NIL);
@@ -436,10 +437,10 @@ BEGIN
   Rq("feature", NIL); Rq("fkern", NIL); Rq("flig", NIL); Rq("fps", NIL);
   Rq("fspacewidth", NIL); Rq("ftr", NIL); Rq("fzoom", NIL);
   Rq("hcode", NIL); Rq("hidechar", NIL); Rq("hlm", NIL); Rq("hylang", NIL);
-  Rq("hylen", NIL); Rq("hypp", NIL); Rq("index", NIL); Rq("itc", NIL);
+  Rq("hylen", NIL); Rq("hypp", NIL); Rq("index", Str.CaseIndex); Rq("itc", NIL);
   Rq("kern", NIL); Rq("kernafter", NIL); Rq("kernbefore", NIL);
   Rq("kernpair", NIL); Rq("lastlinestretch", NIL); Rq("lc_ctype", NIL);
-  Rq("lds", Cp.CaseLds); Rq("length", NIL); Rq("letadj", NIL);
+  Rq("lds", Cp.CaseLds); Rq("length", Str.CaseLength); Rq("letadj", NIL);
   Rq("letcalc", NIL); Rq("letpen", NIL); Rq("letshp", NIL);
   Rq("letspc", NIL); Rq("letstren", NIL); Rq("letthresh", NIL);
   Rq("lhang", NIL); Rq("linepenalty", NIL); Rq("lnr", N.CaseLnr);
@@ -453,11 +454,11 @@ BEGIN
   Rq("return", Cond.CaseReturn); Rq("rhang", NIL); Rq("rhanglevel", NIL);
   Rq("rnn", N.CaseRnn); Rq("sentchar", NIL); Rq("shc", NIL);
   Rq("shift", Cp.CaseShift); Rq("spacewidth", NIL); Rq("spreadwarn", NIL);
-  Rq("substring", NIL); Rq("tmc", St.CaseTmc); Rq("track", NIL);
+  Rq("substring", Str.CaseSubstring); Rq("tmc", St.CaseTmc); Rq("track", NIL);
   Rq("transchar", NIL); Rq("trimat", NIL); Rq("trin", NIL);
-  Rq("trnt", NIL); Rq("unformat", NIL); Rq("unwatch", NIL);
+  Rq("trnt", NIL); Rq("unformat", NIL); Rq("unwatch", Str.CaseUnwatch);
   Rq("unwatchn", N.CaseUnwatchn); Rq("vpt", NIL); Rq("warn", N.CaseWarn);
-  Rq("watch", NIL); Rq("watchlength", NIL); Rq("watchn", N.CaseWatchn);
+  Rq("watch", Str.CaseWatch); Rq("watchlength", Str.CaseWatchlength); Rq("watchn", N.CaseWatchn);
   Rq("while", Cond.CaseWhile); Rq("wrdspc", NIL); Rq("write", St.CaseWrite);
   Rq("writec", St.CaseWritec); Rq("writem", St.CaseWritem); Rq("wscalc", NIL);
   Rq("wsmark", NIL); Rq("wsmin", NIL); Rq("wswarn", NIL);

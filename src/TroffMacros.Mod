@@ -586,7 +586,10 @@ END Remove;
 
 (* caseals: makes i an alias of j. j, if it has no aliases yet, is
    renamed to a hidden name and made an alias of that, so i and j are
-   both aliases of the one entry. *)
+   both aliases of the one entry. If j is an alias already, i is made
+   an alias of the entry j names, as groff does, so that it outlives
+   j; the C (_t = j) makes it an alias of the name j, and so lost when
+   j is removed (PLAN.md, Phase 7.4, chunk 5, #1b). *)
 PROCEDURE Alias*(i, j: INTEGER);
 VAR p: Macro; d: Def; t, oldals: INTEGER; dl, oldlocal: BOOLEAN;
   flags: SET;
@@ -605,7 +608,7 @@ BEGIN
       d.new.als := t; d.new.rq := j; Chain(d.new); p.nlink := 1
     END
   ELSE
-    t := j
+    t := p.rq
   END;
   IF FlagLocal IN p.flags THEN dl := TRUE END;
   IF dl THEN

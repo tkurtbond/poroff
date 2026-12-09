@@ -1,0 +1,71 @@
+troff: S1: no such request; line 8, file a.tr
+S2=one S1=|
+troff: nosuch: no such request; line 9, file a.tr
+troff: rn: missing argument; line 10, file a.tr
+troff: rn: missing argument; line 11, file a.tr
+S2 after bare rn=one|
+troff: X1: no such request; line 17, file a.tr
+troff: X2: no such request; line 17, file a.tr
+troff: X3: no such request; line 17, file a.tr
+rm=|
+troff: rm: missing argument; line 18, file a.tr
+troff: ft: no such request; line 25, file a.tr; page 1
+troff: S2: no such request; line 28, file a.tr; page 1
+S2=|
+troff: B2: no such request; line 39, file a.tr; page 1
+troff: als: missing argument; line 40, file a.tr; page 1
+troff: als: missing argument; line 41, file a.tr; page 1
+troff: nosuch: no such request; line 42, file a.tr; page 1
+troff: ds: string W1 redefined to "w2"; line 45, file a.tr; page 1
+troff: rn: W1 renamed to W3; line 46, file a.tr; page 1
+troff: ds: string nosuchw redefined to "made"; line 50, file a.tr; page 1
+troff: watch: missing argument; line 53, file a.tr; page 1
+troff: ds: string longname redefined to "x"; line 55, file a.tr; page 1
+end
+chop=abcde|
+chop empty=|
+troff: chop: missing argument; line 9, file b.tr
+troff: nosuch: no such request; line 10, file b.tr
+1 3=bcd|
+2=cdefgh|
+-3=fgh|
+5 2=cdef|
+-1 -2=gh|
+20=h|
+-20 -30=|
+3 100=defgh|
+troff: substring: missing argument; line 35, file b.tr
+troff: substring: missing argument; line 36, file b.tr
+troff: nosuch: no such request; line 37, file b.tr
+T=defgh|
+T=bc| TA=bc|
+L=6
+L=13
+L=1
+troff: length: missing argument; line 56, file b.tr; page 1
+L=0
+L=8
+troff: length: missing argument; line 62, file b.tr; page 1
+N=6
+N=0
+N=-1
+N=-1
+N=0
+N=4
+N=1
+N=2
+troff: nosuch: no such request; line 85, file b.tr; page 1
+N=5
+troff: index: missing argument; line 87, file b.tr; page 1
+troff: index: missing argument; line 88, file b.tr; page 1
+N=5
+troff: ds: string Q redefined; line 93, file b.tr; page 1
+troff: chop: string Q redefined; line 94, file b.tr; page 1
+troff: substring: string Q redefined; line 95, file b.tr; page 1
+troff: ds: string Q redefined; line 97, file b.tr; page 1
+troff: ds: string Q redefined to "123456789..."; line 99, file b.tr; page 1
+troff: illegal number, char x; line 100, file b.tr; page 1
+troff: ds: string Q redefined to "1234"; line 101, file b.tr; page 1
+troff: watchlength: missing argument; line 102, file b.tr; page 1
+end
+pc

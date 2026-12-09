@@ -1548,3 +1548,13 @@ reaches it as the byte E9. poroff, as groff 1.25.0 does, gives it
 UTF-8.
 
 Test: `TroffStreamsTest`.
+
+### An alias of an alias (PLAN.md, Phase 7.4, chunk 5, #1b)
+
+heirloom's troff, given `.als B2 B1` where `B1` is an alias already,
+makes `B2` an alias of the name `B1`, so `.rm B1` leaves `B2` naming
+nothing ("no such request" under `mac`). poroff, as groff 1.25.0
+does, makes `B2` an alias of the text `B1` names, so it outlives
+`B1`.
+
+Test: `TroffStringsTest`.

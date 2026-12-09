@@ -3231,8 +3231,9 @@ under a trap overflows the stack first). Found on the way:
   pocGNUmakefile install`; its plain `install` is voc's), pounix,
   poDateTime and pofonts were installed again on 2026-12-09 from
   their HEADs (7cd6f96, 7af2400, fd77666, 5ae9a47, b720481), and
-  `make test` passes. The BSD hosts' poc is still to be checked
-  before their run at the end of the phase.
+  `make test` passes. The BSD hosts had poc 0.19.0 by 2026-12-09,
+  and the libraries poroff needs were built again there with it that
+  day (in another session) before their run at the end of the phase.
 - `.cp` is ported here too, since it sets `_xflag` as `.xflag` does.
   It sets `.y` to 18 as well as `.g`, `.C` and `.x`. Under groff's
   ways (`gflag`), `_setn` gives `.x` and `.y` as the user's registers
@@ -3448,6 +3449,47 @@ valgrind is clean on it (children traced). Found on the way:
   - #5: `.sy` and `.pso` (Phase 7.3) pass a non-ASCII character to the
     shell as its low byte. groff passes UTF-8. #5b: UTF-8, for both
     (`TroffMacros.PutUtf8`).
+
+**Chunk 5** (2026-12-09, on atla, poc 0.19.0): a new module,
+`src/TroffStrings.Mod` (CDDL; n3.c's `casern`, `caserm`, `caseals`,
+`casewatch`, `caseunwatch`, `casewatchlength`, `casechop`,
+`casesubstring`, `caselength`, `caseindex` and `casepc`), reading the
+requests' arguments onto TroffMacros' actions (Phase 7.2), entered in
+TroffMain for `.rn`, `.rm`, `.als`, `.watch`, `.unwatch`,
+`.watchlength`, `.chop`, `.substring`, `.length`, `.index` and `.pc`.
+`.pc`'s character, `pagech`, is kept there for `.tl` (7.6).
+`test/TroffStringsTest.Mod` runs `TroffMain.Run` over four documents
+and matches the reference troff's messages and statuses (`troff -z`,
+C.UTF-8) byte for byte, apart from Phase 7.2's #1a (`.index` finds
+`aab` in `aaab` at 1 and `abc` in `ababc` at 2, where the C gives
+-1) and the user's choice below; its text lines match `troff -a`'s.
+valgrind is clean on it (children traced). Found on the way:
+
+- `.chop` and `.substring` flush a diversion's buffer first (`wbfl`);
+  TroffMacros writes a text with no buffer, so there is nothing to
+  flush.
+- `.length` counts, in copy mode, the characters to the end of the
+  line, a leading `"` dropped; an escaped newline continues it, so
+  the next line is counted too. `.index` with no string gives -1, and
+  with an empty one (a bare `"`) 0.
+- A string called as a macro has no newline at its end, so the line
+  after the call is read on as part of the same line (seen while
+  writing the test; as in groff).
+- Odd behaviour, raised with the user 2026-12-09, who chose #1b, done
+  that day (docs/user/differences.md):
+  - #1: `.als B2 B1`, where `B1` is an alias already, makes `B2` an
+    alias of the name `B1` (`caseals`'s `_t = j`), so `.rm B1` leaves
+    `B2` naming nothing, and the shared text is never freed. groff
+    1.25.0 makes `B2` an alias of the text, which outlives `B1`. #1a
+    keep the C; #1b as groff: `TroffMacros.Alias` takes the name of
+    the entry `B1` names (`t := p.rq`).
+
+Phase 7.4 is done (2026-12-09, poc 0.19.0): `TroffMain`,
+`TroffCond` (with the loops), `TroffStreams` and `TroffStrings` match the
+reference troff on their tests' documents, apart from the differences
+the user agreed to (`docs/user/differences.md`); valgrind is clean
+on all twenty troff tests on atla (children traced), and `make test`
+passes on atla and the six BSD hosts.
 
 ### Phase 7.5: Filling and adjusting
 

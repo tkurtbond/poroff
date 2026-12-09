@@ -1,0 +1,18 @@
+a.tr
+text: r1 text
+text: aa text
+text: aa text
+text: aa text
+pagech 37
+status 0
+b.tr
+text: line one
+text: line twonext text
+pagech 37
+status 0
+c.tr
+pagech 97
+status 0
+d.tr
+pagech 4
+status 0
