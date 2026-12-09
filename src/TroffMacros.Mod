@@ -256,6 +256,14 @@ BEGIN
   Chain(p)
 END AddRequest;
 
+(* Sets the action of p, a request, to f, for the layers above, which
+   fill in the requests troff's start entered *)
+PROCEDURE SetRequest*(p: Macro; f: Request);
+BEGIN
+  ASSERT((p.f # NIL) & (f # NIL));
+  p.f := f
+END SetRequest;
+
 (* Finding *)
 
 (* findmn1: i in t, following aliases if als *)
@@ -1023,6 +1031,12 @@ PROCEDURE Close*(VAR r: Reader);
 BEGIN
   EXCL(r.m.flags, FlagUsed); r.m := NIL; r.body := NIL
 END Close;
+
+(* TRUE if r is at its text's end, a 0 next: the C's rbf0(ip) == 0 *)
+PROCEDURE AtEnd*(VAR r: Reader): BOOLEAN;
+BEGIN
+  RETURN r.body.c[r.pos] = 0
+END AtEnd;
 
 (* TRUE if r reads a text: the C's ip # 0 *)
 PROCEDURE Reading*(VAR r: Reader): BOOLEAN;

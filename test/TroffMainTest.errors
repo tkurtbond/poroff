@@ -1,0 +1,41 @@
+m1
+cc is #
+cc back
+c2 is !
+c2 back
+nop
+nop braces
+spaces
+tab
+via do
+0 0 468000
+nop at 3
+ev 1
+ev foo
+ev 1
+ev 0
+troff: environment stack underflow; line 38, file m1.tr
+ev 0
+0 0 468000
+cp: 1 1 1
+cp 0: 1 0 1
+xflag: 0 0 468000
+cp 1: 1 1 1
+cp do
+xflag 0
+ev 2
+end
+e
+in E
+ev
+troff: cannot do ev.; line 3, file v1.tr
+ev
+troff: cannot do ev.; line 2, file v2.tr
+ev
+troff: environment stack underflow; line 3, file v3.tr
+ev x
+troff: cannot do ev.; line 5, file v3.tr
+in M
+troff: job looping; check abuse of macros; line 4, file j.tr
+M 
+after M

@@ -3180,10 +3180,11 @@ The chunks:
 1. The request table and the main loop: a new module,
    `src/TroffMain.Mod` (CDDL; n1.c's `mainloop`, ni.c's
    `initcontab`, n3.c's `longrequests`). Every request's name is
-   entered at the start in the C's order (the 87 two-letter ones,
-   then the 122 long ones), and those of later phases do nothing
-   until their modules set their procedures, so that `.if d`, `.rn`
-   and `.als` see the same names as the C (the user chose #1a,
+   entered at the start in the C's order (initcontab's 90, among
+   them `PAIR(XFUNC, 0)`, then longrequests' 122, nroff's `utf8conv`
+   left out: 212, counted by gdb on 2026-12-09), and those of later
+   phases do nothing until their modules set their procedures, so
+   that `.if d`, `.rn` and `.als` see the same names as the C (the user chose #1a,
    2026-12-08, over entering names only as their requests are ported).
    `mainloop`: `Resume` in place of the setjmp, with `_xflag` put
    back; the flags reset each pass; the control characters (`.cc`,
@@ -3214,6 +3215,47 @@ Left for later: `.di`, `.da`, `.box`, `.boxa`, `.unformat`,
 `.itc`, `.fl` and `.output` (7.5 and 7.6, as the line builder and
 the output need); `.tr`, `.char`, `.cf`, `.pi` and the font requests
 (7.7).
+
+**Chunk 1** (2026-12-09, on atla, poc 0.19.0): `src/TroffMain.Mod`
+and `test/TroffMainTest.Mod`, which runs `TroffMain.Run` over six
+documents with a text hook, and matches the reference troff's `.tm`
+lines, messages and statuses (`troff -z`, C.UTF-8) byte for byte,
+apart from "environment stack underflow" (#3b of Phase 7.2, chunk 3).
+Its text and transparent lines are checked by hand against the
+reference's `troff -a`, and its "job looping" against the C, as the
+reference can't easily be made to say it (a macro that ends in `.bp`
+under a trap overflows the stack first). Found on the way:
+
+- poc 0.19.0 was installed on atla on 2026-12-08, and it refuses
+  libraries written by 0.17.0. pounicode, Ropes (`make -f
+  pocGNUmakefile install`; its plain `install` is voc's), pounix,
+  poDateTime and pofonts were installed again on 2026-12-09 from
+  their HEADs (7cd6f96, 7af2400, fd77666, 5ae9a47, b720481), and
+  `make test` passes. The BSD hosts' poc is still to be checked
+  before their run at the end of the phase.
+- `.cp` is ported here too, since it sets `_xflag` as `.xflag` does.
+  It sets `.y` to 18 as well as `.g`, `.C` and `.x`. Under groff's
+  ways (`gflag`), `_setn` gives `.x` and `.y` as the user's registers
+  (`goto s0`), so that `.cp`'s values are what they give; otherwise
+  they are the line's room (`nel - adspc`) and indent (`un`). These
+  two, and `\n[.ev]`, are entered as built-ins by TroffMain.
+- caseev's 040 is octal: status 32.
+- Under xflag 1, troff's default, names longer than two characters
+  need `.do`: `.evc 1` is `.ev` with the name `c`.
+- `.ev` with an unnamed negative number flushes the output before
+  "cannot do ev."; here the flush comes after the message. The two
+  go to different streams, so it doesn't show.
+- The XFUNC `CC` character the main loop takes as a control character
+  is the one `.while` writes before its body (n5.c, casewhile): it is
+  tested with `.while`, in chunk 3.
+- Odd behaviour, raised with the user 2026-12-09:
+  - #1: `.nop` with nothing after it pushes back its newline, so the
+    main loop reads a blank text line: `a`, `.do nop`, `b` sets a
+    blank line between `a` and `b`. groff 1.25.0's `.nop` with
+    nothing after it does nothing (`a b`). The user chose #1b, as
+    groff, the same day: the newline isn't pushed back, so the line
+    just ends. `.while` and `.chomp`, which share caseif(3)'s reading,
+    are unchanged. Done, and tested in `TroffMainTest`.
 
 ### Phase 7.5: Filling and adjusting
 

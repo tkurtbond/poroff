@@ -1460,3 +1460,12 @@ register gets 0, its low 32 bits; with `xflag` set it is left as it
 was. groff 1.25 saturates instead, with "integer value saturated".
 
 Test: `TroffNumTest`.
+
+### `.nop` with nothing after it (PLAN.md, Phase 7.4, chunk 1, #1b)
+
+heirloom's troff pushes back the newline of a `.nop` with nothing
+after it, and reads it as a blank text line: `a`, `.do nop`, `b` sets
+a blank line between `a` and `b`. poroff, as groff 1.25.0 does, just
+ends the line there, and sets `a b`.
+
+Test: `TroffMainTest`.

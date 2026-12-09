@@ -155,7 +155,7 @@ they already settled:
 | Upstream home page | <https://n-t-roff.github.io/heirloom/doctools.html> |
 | The reference build (atla) | `/usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6`: commands in `ucb/`, data in `ucblib/doctools/`, man pages in `share/heirloom-doctools/man`. Not on `PATH` |
 | Upstream's manuals | `doc/troff`, `doc/fonts`, `doc/just`, `doc/quickstart` in the source, each with its `.ps` |
-| poc | `/usr/bin/poc` (0.17.0 on atla, 2026-12-07); `~/Repos/Oberon/Peaseblossom/doc/users-guide.md`, `reference-guide.md` |
+| poc | `/usr/bin/poc` (0.19.0 on atla, 2026-12-09; the libraries poroff uses were installed again with it that day); `~/Repos/Oberon/Peaseblossom/doc/users-guide.md`, `reference-guide.md` |
 | Oberon-2 report | `~/Reference/Computer/Languages/Oberon/Oberon2.pdf` |
 | groff, to compare by hand | `groff` on `PATH` on atla (1.25.0) |
 

@@ -848,6 +848,18 @@ BEGIN
   END
 END Getch0;
 
+(* mainloop's half of its test for a page to end: TRUE if a text is
+   being read and is at its end (ip && rbf0(ip) == 0), with tailCnt
+   the frame below's tail_cnt *)
+PROCEDURE AtTextEnd*(VAR tailCnt: INTEGER): BOOLEAN;
+BEGIN
+  IF TroffMacros.Reading(ip) & TroffMacros.AtEnd(ip)
+      & (frame.pframe # NIL) THEN
+    tailCnt := frame.pframe.tailCnt; RETURN TRUE
+  END;
+  RETURN FALSE
+END AtTextEnd;
+
 (* setrpt: \l's and \L's repeat, RPT, a count and the character *)
 PROCEDURE SetRpt*;
 VAR i, j: Tchar; n: INTEGER;
