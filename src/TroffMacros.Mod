@@ -144,7 +144,9 @@ TYPE
   Reader* = RECORD
     m: Macro;
     body: Body;
-    pos-: INTEGER
+    pos-: INTEGER;
+    tty: BOOLEAN  (* .rd's reading of standard input: the C's ip of -1,
+      a text always at its end *)
   END;
 
 VAR
@@ -657,28 +659,28 @@ BEGIN
   watchlength := i
 END SetWatchLength;
 
-(* Puts the code k in UTF-8, as wctomb in a UTF-8 locale: FALSE, with
-   nothing put, if it is not a character *)
-PROCEDURE Utf8(k: INTEGER; VAR buf: ARRAY OF CHAR; VAR j: INTEGER): BOOLEAN;
+(* Puts the code k in UTF-8, as wctomb in glibc's UTF-8 locales, at
+   buf[j], j moved past it: up to six bytes, for codes to 7FFFFFFFH.
+   FALSE, with nothing put, if it is not a character: a surrogate, or
+   negative. *)
+PROCEDURE PutUtf8*(k: INTEGER; VAR buf: ARRAY OF CHAR; VAR j: INTEGER)
+  : BOOLEAN;
+VAR n, lead, m: INTEGER;
 BEGIN
-  IF (k < 0) OR (k >= 0D800H) & (k < 0E000H) OR (k > 10FFFFH) THEN
-    RETURN FALSE
-  ELSIF k < 80H THEN buf[j] := CHR(k); INC(j)
-  ELSIF k < 800H THEN
-    buf[j] := CHR(0C0H + k DIV 40H); buf[j+1] := CHR(80H + k MOD 40H);
-    INC(j, 2)
-  ELSIF k < 10000H THEN
-    buf[j] := CHR(0E0H + k DIV 1000H);
-    buf[j+1] := CHR(80H + k DIV 40H MOD 40H);
-    buf[j+2] := CHR(80H + k MOD 40H); INC(j, 3)
-  ELSE
-    buf[j] := CHR(0F0H + k DIV 40000H);
-    buf[j+1] := CHR(80H + k DIV 1000H MOD 40H);
-    buf[j+2] := CHR(80H + k DIV 40H MOD 40H);
-    buf[j+3] := CHR(80H + k MOD 40H); INC(j, 4)
+  IF (k < 0) OR (k >= 0D800H) & (k < 0E000H) THEN RETURN FALSE
+  ELSIF k < 80H THEN buf[j] := CHR(k); INC(j); RETURN TRUE
+  ELSIF k < 800H THEN n := 2; lead := 0C0H
+  ELSIF k < 10000H THEN n := 3; lead := 0E0H
+  ELSIF k < 200000H THEN n := 4; lead := 0F0H
+  ELSIF k < 4000000H THEN n := 5; lead := 0F8H
+  ELSE n := 6; lead := 0FCH
   END;
+  FOR m := n - 1 TO 1 BY -1 DO
+    buf[j + m] := CHR(80H + k MOD 40H); k := k DIV 40H
+  END;
+  buf[j] := CHR(lead + k); INC(j, n);
   RETURN TRUE
-END Utf8;
+END PutUtf8;
 
 (* prwatch: tells that p, named rq (or its own name if 0), is defined
    anew, if it is watched; with prc and a watchlength over 10, with the
@@ -709,7 +711,7 @@ BEGIN
         c := charOut(TroffChars.Sbits(c))
       END;
       k := TroffChars.Cbits(c);
-      IF TroffChars.IsCopy(c) & Utf8(k, buf^, j) THEN
+      IF TroffChars.IsCopy(c) & PutUtf8(k, buf^, j) THEN
       ELSIF TroffChars.IsMot(c) THEN buf[j] := "?"; INC(j)
       ELSIF k < 7FH THEN
         IF (k >= 20H) THEN buf[j] := CHR(k); INC(j)
@@ -1024,7 +1026,7 @@ END EndDiversion;
 (* pushi of p's text, with FLAG_USED *)
 PROCEDURE Open*(VAR r: Reader; p: Macro);
 BEGIN
-  r.m := p; r.body := p.body; r.pos := 0;
+  r.m := p; r.body := p.body; r.pos := 0; r.tty := FALSE;
   INCL(p.flags, FlagUsed)
 END Open;
 
@@ -1032,6 +1034,7 @@ END Open;
 PROCEDURE Read*(VAR r: Reader): Tchar;
 VAR c: Tchar;
 BEGIN
+  IF r.tty THEN RETURN 0 END;
   c := r.body.c[r.pos];
   IF c # 0 THEN INC(r.pos) END;
   RETURN c
@@ -1047,27 +1050,40 @@ END Close;
 (* TRUE if r is at its text's end, a 0 next: the C's rbf0(ip) == 0 *)
 PROCEDURE AtEnd*(VAR r: Reader): BOOLEAN;
 BEGIN
-  RETURN r.body.c[r.pos] = 0
+  RETURN r.tty OR (r.body.c[r.pos] = 0)
 END AtEnd;
 
 (* TRUE if r reads a text: the C's ip # 0 *)
 PROCEDURE Reading*(VAR r: Reader): BOOLEAN;
 BEGIN
-  RETURN r.body # NIL
+  RETURN (r.body # NIL) OR r.tty
 END Reading;
 
 (* r reads nothing, the C's ip = 0, its text's flags left as they are:
    a copy of r may read on *)
 PROCEDURE Stop*(VAR r: Reader);
 BEGIN
-  r.m := NIL; r.body := NIL; r.pos := 0
+  r.m := NIL; r.body := NIL; r.pos := 0; r.tty := FALSE
 END Stop;
+
+(* r reads standard input, for .rd: the C's ip of -1. Read gives 0, as
+   at a text's end, and the input reads on from standard input. *)
+PROCEDURE OpenTty*(VAR r: Reader);
+BEGIN
+  Stop(r); r.tty := TRUE
+END OpenTty;
+
+(* TRUE if r reads standard input, for .rd *)
+PROCEDURE IsTty*(VAR r: Reader): BOOLEAN;
+BEGIN
+  RETURN r.tty
+END IsTty;
 
 (* TRUE if a and b are at the same place of the same text, or both read
    nothing: the C's comparing of two ips *)
 PROCEDURE Same*(VAR a, b: Reader): BOOLEAN;
 BEGIN
-  RETURN (a.body = b.body) & (a.pos = b.pos)
+  RETURN (a.body = b.body) & (a.pos = b.pos) & (a.tty = b.tty)
 END Same;
 
 BEGIN

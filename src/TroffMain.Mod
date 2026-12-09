@@ -113,7 +113,7 @@ MODULE TroffMain;
 IMPORT C := TroffChars, I := TroffInput, Ma := TroffMacros,
   E := TroffEnv, Cp := TroffCopy, Es := TroffEscapes, N := TroffNum,
   R := TroffRegs, Msg := TroffMsg, Names := TroffNames,
-  Cond := TroffCond, RoffStrings;
+  Cond := TroffCond, St := TroffStreams, RoffStrings;
 
 CONST
   Nl = 10;
@@ -140,8 +140,6 @@ VAR
   eject*: Hook;  (* trap 0, and eject(0): a page ended at a macro's
     end *)
   noEject*: Hook;  (* ejf 0, after "job looping" *)
-  flusho*: Hook;  (* the output flushed, before .ev's "cannot do ev."
-    with a negative number *)
   newCache*: Hook;  (* zapwcache(1): the widths, made anew when .xflag
     and .cp change gflag *)
 
@@ -279,7 +277,7 @@ BEGIN
   CASE E.Ev(valid, nxev, name, I.xflag # 0) OF
     E.Done:
   | E.Cannot, E.CannotFlushed:
-    IF flusho # NIL THEN flusho END;
+    IF St.flusho # NIL THEN St.flusho END;
     IF I.error # 0 THEN I.EndOutput(20H) ELSE I.AbortInput(20H) END
   END
 END CaseEv;
@@ -397,7 +395,7 @@ BEGIN
   Rq("ps", NIL); Rq("vs", NIL); Rq("nr", N.CaseNr);
   Rq("if", Cond.CaseIf); Rq("ie", Cond.CaseIe); Rq("el", Cond.CaseEl);
   Rq("po", NIL); Rq("tl", NIL);
-  Rq("tm", NIL); Rq("bp", NIL); Rq("ch", NIL); Rq("pn", NIL);
+  Rq("tm", St.CaseTm); Rq("bp", NIL); Rq("ch", NIL); Rq("pn", NIL);
   Rq("br", NIL); Rq("ti", NIL); Rq("ne", NIL); Rq("nf", NIL);
   Rq("ce", NIL); Rq("rj", NIL); Rq("fi", NIL); Rq("in", NIL);
   Rq("ll", NIL); Rq("ns", NIL); Rq("mk", NIL); Rq("rt", NIL);
@@ -408,14 +406,14 @@ BEGIN
   Rq("ul", NIL); Rq("cu", NIL); Rq("lt", NIL); Rq("nx", I.CaseNx);
   Rq("so", I.CaseSo); Rq("ig", Cp.CaseIg); Rq("tc", NIL); Rq("fc", NIL);
   Rq("ec", Cp.CaseEc); Rq("eo", Cp.CaseEo); Rq("lc", NIL);
-  Rq("ev", CaseEv); Rq("rd", NIL); Rq("ab", NIL); Rq("fl", NIL);
+  Rq("ev", CaseEv); Rq("rd", St.CaseRd); Rq("ab", St.CaseAb); Rq("fl", NIL);
   Rq("ex", I.CaseEx); Rq("ss", NIL); Rq("fp", NIL); Rq("cs", NIL);
   Rq("bd", NIL); Rq("lg", NIL); Rq("hc", NIL); Rq("hy", NIL);
   Rq("nh", NIL); Rq("nm", NIL); Rq("nn", NIL); Rq("sv", NIL);
   Rq("os", NIL); Rq("ls", NIL); Rq("cc", CaseCc); Rq("c2", CaseC2);
   Rq("em", CaseEm); Rq("af", N.CaseAf); Rq("hw", NIL); Rq("mc", NIL);
-  Rq("pm", NIL); Rq("pi", NIL); Rq("uf", NIL); Rq("pc", NIL);
-  Rq("ht", NIL); Rq("cf", NIL); Rq("sy", NIL); Rq("lf", I.CaseLf);
+  Rq("pm", St.CasePm); Rq("pi", NIL); Rq("uf", NIL); Rq("pc", NIL);
+  Rq("ht", NIL); Rq("cf", NIL); Rq("sy", St.CaseSy); Rq("lf", I.CaseLf);
   Rq("db", NIL);
   xfunc[0] := CHR(C.XFunc); xfunc[1] := 0X; Rq(xfunc, Cond.CaseIf);
   Rq("cp", CaseCp)
@@ -428,11 +426,11 @@ BEGIN
   Rq("als", NIL); Rq("asciify", NIL); Rq("bleedat", NIL); Rq("blm", NIL);
   Rq("brnl", NIL); Rq("brpnl", NIL); Rq("box", NIL); Rq("boxa", NIL);
   Rq("break", Cond.CaseBreak); Rq("breakchar", NIL); Rq("brp", NIL); Rq("char", NIL);
-  Rq("chomp", Cond.CaseChomp); Rq("chop", NIL); Rq("close", NIL);
+  Rq("chomp", Cond.CaseChomp); Rq("chop", NIL); Rq("close", St.CaseClose);
   Rq("connectchar", NIL); Rq("continue", Cond.CaseContinue); Rq("cropat", NIL);
   Rq("dch", NIL); Rq("dwh", NIL); Rq("ecs", Cp.CaseEcs);
   Rq("ecr", Cp.CaseEcr); Rq("elppen", NIL); Rq("elpchar", NIL);
-  Rq("errprint", NIL); Rq("escoff", Cp.CaseEscoff);
+  Rq("errprint", St.CaseErrprint); Rq("escoff", Cp.CaseEscoff);
   Rq("escon", Cp.CaseEscon); Rq("evc", CaseEvc); Rq("exhyp", NIL);
   Rq("fallback", NIL); Rq("fchar", NIL); Rq("fdeferlig", NIL);
   Rq("feature", NIL); Rq("fkern", NIL); Rq("flig", NIL); Rq("fps", NIL);
@@ -448,20 +446,20 @@ BEGIN
   Rq("lnrf", N.CaseLnrf); Rq("looseness", NIL); Rq("lpfx", NIL);
   Rq("lsm", NIL); Rq("mediasize", NIL); Rq("minss", NIL);
   Rq("nhychar", NIL); Rq("nop", CaseNop); Rq("nrf", N.CaseNrf);
-  Rq("open", NIL); Rq("opena", NIL); Rq("output", NIL);
+  Rq("open", St.CaseOpen); Rq("opena", St.CaseOpena); Rq("output", NIL);
   Rq("overrunpenalty", NIL); Rq("padj", NIL); Rq("papersize", NIL);
   Rq("psbb", NIL); Rq("pshape", NIL); Rq("pso", I.CasePso);
   Rq("rchar", NIL); Rq("recursionlimit", N.CaseRecursionLimit);
   Rq("return", Cond.CaseReturn); Rq("rhang", NIL); Rq("rhanglevel", NIL);
   Rq("rnn", N.CaseRnn); Rq("sentchar", NIL); Rq("shc", NIL);
   Rq("shift", Cp.CaseShift); Rq("spacewidth", NIL); Rq("spreadwarn", NIL);
-  Rq("substring", NIL); Rq("tmc", NIL); Rq("track", NIL);
+  Rq("substring", NIL); Rq("tmc", St.CaseTmc); Rq("track", NIL);
   Rq("transchar", NIL); Rq("trimat", NIL); Rq("trin", NIL);
   Rq("trnt", NIL); Rq("unformat", NIL); Rq("unwatch", NIL);
   Rq("unwatchn", N.CaseUnwatchn); Rq("vpt", NIL); Rq("warn", N.CaseWarn);
   Rq("watch", NIL); Rq("watchlength", NIL); Rq("watchn", N.CaseWatchn);
-  Rq("while", Cond.CaseWhile); Rq("wrdspc", NIL); Rq("write", NIL);
-  Rq("writec", NIL); Rq("writem", NIL); Rq("wscalc", NIL);
+  Rq("while", Cond.CaseWhile); Rq("wrdspc", NIL); Rq("write", St.CaseWrite);
+  Rq("writec", St.CaseWritec); Rq("writem", St.CaseWritem); Rq("wscalc", NIL);
   Rq("wsmark", NIL); Rq("wsmin", NIL); Rq("wswarn", NIL);
   Rq("xflag", CaseXflag)
 END LongRequests;
@@ -469,7 +467,7 @@ END LongRequests;
 BEGIN
   xflag0 := I.xflag;
   text := NIL; transparent := NIL; ejectDue := NIL; eject := NIL;
-  noEject := NIL; flusho := NIL; newCache := NIL;
+  noEject := NIL; newCache := NIL;
   InitContab; LongRequests;
   R.Enter(".x", GetX); R.Enter(".y", GetY); R.Enter(".ev", GetEvName)
 END TroffMain.

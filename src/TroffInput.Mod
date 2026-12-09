@@ -126,7 +126,8 @@ MODULE TroffInput;
    Once abandoned, none of them does anything until Resume: in the C, the
    longjmp left no one to call it. *)
 
-IMPORT SYSTEM, RoffDiag, RoffInput, RoffStrings, UnixErrors, UnixProcesses,
+IMPORT SYSTEM, RoffDiag, RoffInput, RoffStrings, UnixErrors, UnixFiles,
+  UnixProcesses,
   TroffChars,
   TroffMsg, TroffNames, TroffRegs, TroffMacros, TroffEnv;
 
@@ -228,6 +229,8 @@ VAR
   fc*, tabch*, ldrch*: INTEGER;  (* the field, tab and leader characters *)
   flss*: Tchar;  (* the last FLSS's character, if filling: flss *)
   stdi*: BOOLEAN;  (* -i: standard input after the files *)
+  tty*: INTEGER;  (* .rd's input: 1 while it is read, and then the
+    newlines in a row read last, plus 1: tty *)
 
   (* where from *)
   pbbuf: Tchars;
@@ -236,6 +239,7 @@ VAR
   frame-, stk-: Frame;  (* the frame being read, and the first *)
   nxf*: Frame;  (* the next frame, where collect puts the arguments *)
   dec: Utf8State;
+  ttyDec: Utf8State;  (* .rd's sequence not yet ended: rdtty's mbbuf1 *)
   ibuf: String;  (* the lines troff begins with *)
   ibufp, eibuf: INTEGER;
   xbufp, xeibuf: INTEGER;  (* ibufp and eibuf, kept by a .so from
@@ -636,8 +640,9 @@ BEGIN
   RETURN p
 END NewFrame;
 
-(* pushi: reads m's text next, in a new frame, nxf, called mname *)
-PROCEDURE Pushi*(m: TroffMacros.Macro; mname: INTEGER; flags: SET);
+(* pushi: reads m's text next, or standard input if m is NIL (.rd), in
+   a new frame, nxf, called mname *)
+PROCEDURE Push(m: TroffMacros.Macro; mname: INTEGER; flags: SET);
 VAR p: Frame;
 BEGIN
   p := nxf;
@@ -653,8 +658,22 @@ BEGIN
   TroffEnv.env.pendt := 0; ch := 0;
   frame := nxf; nxf := NewFrame();
   p.contp := m;
-  TroffMacros.Open(ip, m)
+  IF m # NIL THEN TroffMacros.Open(ip, m) ELSE TroffMacros.OpenTty(ip) END
+END Push;
+
+(* pushi: reads m's text next, in a new frame, nxf, called mname *)
+PROCEDURE Pushi*(m: TroffMacros.Macro; mname: INTEGER; flags: SET);
+BEGIN
+  Push(m, mname, flags)
 END Pushi;
+
+(* pushi(-1, mname, 0), for .rd: reads standard input next, in a new
+   frame, nxf, called mname, until rdtty ends it *)
+PROCEDURE PushTty*(mname: INTEGER);
+BEGIN
+  ResetUtf8(ttyDec);
+  Push(NIL, mname, {})
+END PushTty;
 
 (* popi: ends the frame being read, and gives the ch it saved. A loop
    whose condition was true (LoopNext) is read again from its start,
@@ -671,13 +690,51 @@ BEGIN
   c := p.pch;
   IF LoopNext IN p.loopf THEN
     d := ch; ch := c;
-    Pushi(p.contp, p.mname, p.flags);
+    Push(p.contp, p.mname, p.flags);
     c := 0; ch := d
   END;
   (* LOOP_FREE's ffree is the collector's. FLAG_PARAGRAPH is the
      paragraphs' (Phase 7.5). *)
   RETURN c
 END Popi;
+
+(* rdtty: the next character .rd reads from standard input, decoded as
+   UTF-8 as a file's is (getch0): a bad sequence is told of, and the
+   byte that showed it bad read on, less its top bit (#4b; the C's
+   mbtowc on the bytes so far lost up to MB_CUR_MAX - 1 bytes after
+   it). Two newlines in a row, or the input's end, end it: its frame
+   is popped, the ch it saved dropped, and 0 given. The C's rbf then
+   pops the frame below too, losing the rest of a macro .rd is in;
+   here it is read on (#3b, as groff). A byte 0 ends it as rbf's popi
+   does, giving the ch its frame saved. *)
+PROCEDURE RdTty(): Tchar;
+VAR buf: ARRAY 1 OF CHAR; n: LONGINT; err: UnixErrors.Error;
+  b, r, wc: INTEGER; c: Tchar; ignored: BOOLEAN;
+BEGIN
+  LOOP
+    IF ~UnixFiles.Read(0, buf, 0, 1, n, err) OR (n # 1) THEN EXIT END;
+    b := ORD(buf[0]);
+    IF b = Nl THEN INC(tty) ELSE tty := 1 END;
+    IF tty = 3 THEN EXIT END;
+    r := Utf8(ttyDec, b, wc);
+    IF (r = Utf8Byte) & (b = 0) THEN RETURN Popi()
+    ELSIF r = Utf8Byte THEN RETURN b
+    ELSIF r = Utf8Wide THEN RETURN TroffChars.With(wc, TroffChars.CopyBit)
+    ELSIF r = Utf8Bad THEN
+      (* as getch0 does: the byte that showed it bad, less its top bit,
+         filtered if not printable; a 0 or 7FH is dropped *)
+      IllSeq(wc, TRUE, FALSE);
+      c := b MOD 80H;
+      IF (c >= 20H) & (c < 7FH) THEN RETURN c END;
+      c := Filter(SHORT(c), ignored);
+      IF ignored THEN IllSeq(b MOD 80H, FALSE, FALSE) END;
+      IF (c # 0) & (c # 7FH) THEN RETURN c END
+    END
+  END;
+  ResetUtf8(ttyDec);
+  c := Popi(); tty := 0;
+  RETURN 0
+END RdTty;
 
 (* Files *)
 
@@ -811,7 +868,9 @@ BEGIN
             & ejectWait(frame.pframe.tailCnt) THEN
           RETURN 0
         END;
-        IF ~app THEN i := Popi() END
+        IF TroffMacros.IsTty(ip) THEN i := RdTty()
+        ELSIF ~app THEN i := Popi()
+        END
       END
     ELSE
       have := FileByte(b);
@@ -1381,7 +1440,7 @@ BEGIN
 END CaseNx;
 
 (* .pso command: reads what the shell's command writes, as .so a
-   file's *)
+   file's; the command is the line's characters in UTF-8 *)
 PROCEDURE CasePso*;
 VAR i: Tchar; c, k: INTEGER; cmd: UnixProcesses.Command;
   p: UnixProcesses.Process; err: UnixErrors.Error; s: String;
@@ -1397,10 +1456,15 @@ BEGIN
   LOOP
     i := Getch(); c := TroffChars.Cbits(i);
     IF (c = Nl) OR (c = 0) OR abandoned THEN EXIT END;
-    IF k + 1 >= LEN(nextf^) THEN
+    IF k + 7 >= LEN(nextf^) THEN
       NEW(s, 2 * LEN(nextf^)); COPY(nextf^, s^); nextf := s
     END;
-    nextf[k] := CHR(c MOD 100H); INC(k)
+    (* a character as UTF-8 (#5b, as groff), where the C took its low
+       byte *)
+    IF ~(TroffChars.IsCopy(i) & (c >= 80H)
+        & TroffMacros.PutUtf8(c, nextf^, k)) THEN
+      nextf[k] := CHR(c MOD 100H); INC(k)
+    END
   END;
   nextf[k] := 0X;
   IF abandoned THEN RETURN END;
@@ -1511,7 +1575,7 @@ BEGIN
   ndone := FALSE; abandoned := FALSE; exiting := FALSE; error := 0;
   em := 0; maxRecursionDepth := MaxRecursionDepth; maxTailDepth := 0; xflag := 1; gflag := 0;
   fc := TroffChars.Imp; tabch := 9; ldrch := TroffChars.Leader; flss := 0;
-  stdi := FALSE;
+  stdi := FALSE; tty := 0; ResetUtf8(ttyDec);
   NEW(pbbuf, NC); pbp := 0; lastpbp := 0;
   TroffMacros.Stop(ip);
   stk := NewFrame(); frame := stk; nxf := NewFrame();

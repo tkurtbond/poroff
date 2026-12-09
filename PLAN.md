@@ -3371,6 +3371,84 @@ Found on the way:
     0.19.0 (`CaseWhile` skips to the condition in copy mode and
     returns at a bare line; `TroffLoopTest`; docs/user/differences.md).
 
+**Chunk 4** (2026-12-09, on atla, poc 0.19.0): a new module,
+`src/TroffStreams.Mod` (CDDL; n5.c's `tmtmcwr`, `casetm`, `casetmc`,
+`caseerrprint`, `caseab`, `open1`, `getstream`, `write1`,
+`caseclose` and `caserd`, n1.c's `casesy`), entered in TroffMain for
+`.tm`, `.tmc`, `.errprint`, `.ab`, `.open`, `.opena`, `.write`,
+`.writec`, `.writem`, `.close`, `.rd`, `.sy` and `.pm`
+(`TroffMacros.Pm`); TroffMain's `flusho` hook moved there, with a
+`dropOutput` hook for `.ab`. In TroffInput, `.rd`'s frame
+(`PushTty`, the C's `pushi(-1, ...)`) and `rdtty`, and `rbf`'s
+reading of it; in TroffMacros, a `Reader` of standard input
+(`OpenTty`, `IsTty`) and `PutUtf8`, exported for `.tm`.
+`test/TroffStreamsTest.Mod` runs `TroffMain.Run` over nine documents,
+with standard input for `.rd`, and matches the reference troff's
+messages, statuses, the files the streams write and what `.sy`'s
+commands write (`troff -z`, C.UTF-8) byte for byte, apart from the
+user's choices below; its text lines
+are checked against the C's calls of `text()` in the debug build.
+valgrind is clean on it (children traced). Found on the way:
+
+- `.tm` and its kin write at most `NTM - 5 - MB_CUR_MAX` bytes (4085
+  in glibc's UTF-8, where `MB_CUR_MAX` is 6) and `.sy` runs at most
+  `NTM - 2` (4094); the main loop's `flushi` drops the rest of the
+  line, so there is no text line (gdb, 2026-12-09). groff 1.25.0
+  writes all of a long `.tm` line.
+- `.tm` writes a character read in copy mode as UTF-8 with `wctomb`,
+  which in glibc encodes up to 7FFFFFFF (5 and 6 bytes past 1FFFFF)
+  and refuses only surrogates; TroffMacros' encoder for `.pm` and
+  `.watch` stopped at 10FFFF and now does the same (`PutUtf8`).
+  Under xflag 0 a character is its low byte; otherwise one that isn't
+  plain is written as the escape that makes it (`\&`, `\{`, `\e`,
+  `\-`, ...), and a motion not at all.
+- `.writem` writes a macro's text as it is stored, line by line; a
+  name that isn't there gets "no such request" under `mac`.
+- `getstream` finds the first of two streams of the same name, and
+  `.close` removes that one. A stream whose file can't be opened
+  stays, with descriptor -1, after "can't open file", and `done(2)`
+  ends troff: the C's writes to it fail with `EBADF`, poroff's are
+  skipped. `.close` closes its file, which the C leaves open (fixed,
+  invisible).
+- `.rd` prompts (its argument and a colon, or a bell) only when
+  standard input is a terminal (`iflg`, the first of 0, 1, 2 that
+  `ttyname` knows, is 0); troff's `-q` is ignored. It reads standard
+  input as a macro's text up to two newlines in a row, or its end.
+  `rbf`, seeing `rdtty`'s 0 after it has popped `.rd`'s frame, pops
+  again: in a macro, the rest of the macro is lost.
+- `rdtty` decodes with `mbtowc` on the bytes read so far, so a byte
+  that can't begin UTF-8 is gathered with the next ones up to
+  `MB_CUR_MAX`, then "illegal byte sequence" names the first, and the
+  last is given less its top bit: `\377abcdefgh` reads as `efgh`,
+  where the same line in a file reads as `abcdefgh`.
+- `.sy`, like `.pso`, takes each character's low byte (`char`), so
+  `é` reaches the shell as the byte E9.
+- `.ab` exits with status 0, after the output not yet written is
+  dropped; a bare `.ab` writes "User Abort" as a message, and then an
+  empty line.
+- The test's one text line the C doesn't make is the newline after an
+  `.open` whose file can't be opened: the C's `done` ends troff in
+  `tbreak`, the line builder's (7.5), which the test doesn't have.
+- Odd behaviour, raised with the user 2026-12-09, who chose #1b,
+  #2a, #3b, #4b and #5b, done that day (docs/user/differences.md but
+  #2):
+  - #1: `.ab` exits with status 0, and a bare `.ab` says "troff: User
+    Abort; line n, file f" and writes an empty line. groff 1.25.0's
+    troff exits with 1 and a bare `.ab` writes nothing. #1b: as groff.
+  - #2: a bare `.errprint` writes "troff: ; line n, file f". groff
+    writes nothing. #2a: the C's kept.
+  - #3: `.rd` in a macro loses the rest of the macro. groff goes on
+    with it. #3b: it goes on; `rdtty` pops `.rd`'s frame, dropping
+    the `ch` it saved as the C does, and `getch0` doesn't pop again.
+  - #4: `.rd` loses a byte that isn't UTF-8 and the four after it.
+    groff passes the byte through. #4b: `.rd`'s input is decoded as a
+    file's, with the same messages (`A\377abcdefgh` reads as
+    `Aabcdefgh`, `C\303x` as `Cx`, as the reference reads them from a
+    file).
+  - #5: `.sy` and `.pso` (Phase 7.3) pass a non-ASCII character to the
+    shell as its low byte. groff passes UTF-8. #5b: UTF-8, for both
+    (`TroffMacros.PutUtf8`).
+
 ### Phase 7.5: Filling and adjusting
 
 - `n7.c`'s line builder: fill and no-fill, adjust modes, breaks,

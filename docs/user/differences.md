@@ -1513,3 +1513,38 @@ byte. poroff, as groff 1.25.0 does, says "while: missing argument"
 under the `missing` class and goes on with the next line.
 
 Test: `TroffLoopTest`.
+
+### `.ab`'s status, and a bare `.ab` (PLAN.md, Phase 7.4, chunk 4, #1b)
+
+heirloom's troff exits with status 0 after `.ab`, and a bare `.ab`
+writes "troff: User Abort; line n, file f" and then an empty line.
+poroff, as groff 1.25.0's troff does, exits with status 1, and a bare
+`.ab` writes nothing. `.ab` with a message writes it as before.
+
+Test: `TroffStreamsTest`.
+
+### `.rd` in a macro (PLAN.md, Phase 7.4, chunk 4, #3b)
+
+When `.rd`'s input ends, heirloom's troff pops its frame and then the
+one below it, so in a macro the rest of the macro is lost. poroff,
+as groff 1.25.0 does, goes on with the macro.
+
+Test: `TroffStreamsTest`.
+
+### Bytes that aren't UTF-8 in `.rd`'s input (PLAN.md, Phase 7.4, chunk 4, #4b)
+
+heirloom's troff decodes `.rd`'s input with `mbtowc` on the bytes
+read so far, so a bad byte is gathered with up to five after it, and
+those bytes are lost: `A\377abcdefgh` reads as `Aefgh`. poroff decodes
+it as heirloom decodes a file, with the same messages: the bad byte
+is dropped and the rest read on, `Aabcdefgh`.
+
+Test: `TroffStreamsTest`.
+
+### Non-ASCII in `.sy` and `.pso` (PLAN.md, Phase 7.4, chunk 4, #5b)
+
+heirloom's troff gives the shell each character's low byte, so `é`
+reaches it as the byte E9. poroff, as groff 1.25.0 does, gives it
+UTF-8.
+
+Test: `TroffStreamsTest`.
