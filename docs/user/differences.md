@@ -1469,3 +1469,37 @@ a blank line between `a` and `b`. poroff, as groff 1.25.0 does, just
 ends the line there, and sets `a b`.
 
 Test: `TroffMainTest`.
+
+### `.if f` (PLAN.md, Phase 7.4, chunk 2, #1b)
+
+heirloom's manual says `.if fF` accepts the rest of the line if the
+floating-point expression F is greater than 0, with `xflag` set, but
+heirloom's troff reads F as an integer expression and tests a
+floating-point value it never sets, so `.if f` is always false and
+`.if !f` always true. poroff does what the manual says:
+`.if f0.3+0.3>0.5` is true. groff 1.25.0 has no `f` condition.
+
+Test: `TroffCondTest`.
+
+### Long strings in a comparison (PLAN.md, Phase 7.4, chunk 2, #2b)
+
+heirloom's troff keeps at most 1279 characters of the first string of
+a comparison (`.if 'a'b'`). The rest of it is read as the second
+string, with a warning of a missing delimiter, so two equal strings
+longer than that compare unequal. poroff, like groff 1.25.0, has no
+limit.
+
+Test: `TroffCondTest`.
+
+### `.el` after more than one `.ie` (PLAN.md, Phase 7.4, chunk 2, #3b)
+
+heirloom's troff keeps only the last `.ie`'s result for `.el`. poroff
+keeps a stack of them, as groff 1.25.0 does: each `.ie` pushes and
+each `.el` pops, and an `.el` with none left is false. They differ
+only when the `.el`s don't come in the stack's order. After `.ie 0 A`,
+`.ie 1 B`, `.el C`, `.el D`, heirloom sets B, and poroff and groff
+set B and D. A macro with its own `.ie` and `.el`, called between an
+outer `.ie 0` and its `.el`, loses the outer `.el` in heirloom, but
+not in poroff or groff.
+
+Test: `TroffCondTest`.

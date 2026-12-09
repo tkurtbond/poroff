@@ -87,11 +87,11 @@ MODULE TroffEscapes;
 (* TroffEscapes: the escapes getch does out of copy mode, the last two
    of its switches: TroffCopy's other hook. From n1.c: getch's switches
    after copy mode's, setuc (\U), setgA (\A, \I), setB (\B), issame,
-   setxon (\X), setyon (\Y); n9.c: setz (\z), readpenalty, getpenalty,
-   setpenalty and setdpenal (\j, \J), mkxfunc, pushinlev and popinlev
-   (\@{, \@}), storerq, fetchrq; n4.c: moflo; and troff.d/t6.c: vmot,
-   hmot, mot (\v, \h), sethl (\u, \r, \d), makem, xlss (\x). CDDL, as
-   they are.
+   setxon (\X), setyon (\Y); n9.c: setz (\z), eat, readpenalty,
+   getpenalty, setpenalty and setdpenal (\j, \J), mkxfunc, pushinlev
+   and popinlev (\@{, \@}), storerq, fetchrq; n4.c: moflo; and
+   troff.d/t6.c: vmot, hmot, mot (\v, \h), sethl (\u, \r, \d),
+   makem, xlss (\x). CDDL, as they are.
 
    The escapes that need a font's widths, the sizes and fonts, or the
    line builder (\s, \f, \H, \S, \w, \0, \(, \[, \C, \N, \l, \L, \D,
@@ -176,6 +176,18 @@ PROCEDURE NoDelim(d: Tchar);
 BEGIN
   TroffInput.NoDelim(SHORT(d MOD 100H))
 END NoDelim;
+
+(* eat: the input up to the delimiter c, or the line's end; the
+   character it stopped at. A missing delimiter (but a space) is
+   warned of. *)
+PROCEDURE Eat*(c: Tchar): Tchar;
+VAR i: Tchar;
+BEGIN
+  REPEAT i := TroffInput.Getch()
+  UNTIL IsSame(i, c) OR (TroffChars.Cbits(i) = Nl);
+  IF (TroffChars.Cbits(c) # ORD(" ")) & ~IsSame(i, c) THEN NoDelim(c) END;
+  RETURN i
+END Eat;
 
 (* Motions *)
 

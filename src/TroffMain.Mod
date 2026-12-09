@@ -93,7 +93,7 @@ MODULE TroffMain;
 (* TroffMain: troff's requests, and its main loop. From ni.c:
    initcontab; n3.c: longrequests, and _growcontab's entering of them;
    n1.c: mainloop, casexflag, casecp; n5.c: casecc, casec2, caseem,
-   casenop (caseif(3)'s reading on), getev, and caseev's and caseevc's
+   casenop (through TroffCond's ReadRest), getev, and caseev's and caseevc's
    reading of their argument; n4.c: _setn's .x, .y and .ev. CDDL, as
    they are.
 
@@ -112,7 +112,8 @@ MODULE TroffMain;
 
 IMPORT C := TroffChars, I := TroffInput, Ma := TroffMacros,
   E := TroffEnv, Cp := TroffCopy, Es := TroffEscapes, N := TroffNum,
-  R := TroffRegs, Msg := TroffMsg, Names := TroffNames, RoffStrings;
+  R := TroffRegs, Msg := TroffMsg, Names := TroffNames,
+  Cond := TroffCond, RoffStrings;
 
 CONST
   Nl = 10;
@@ -180,29 +181,13 @@ BEGIN
   I.em := I.Getrq({0})
 END CaseEm;
 
-(* caseif(3), from its label i2: the rest of the line read as input,
-   past its spaces and conditional braces. nflush keeps the main loop
-   from flushing it. *)
-PROCEDURE ReadRest;
-VAR i: Tchar;
-BEGIN
-  REPEAT
-    I.noschr := 0;
-    I.bol := TRUE;
-    REPEAT i := I.Getch() UNTIL C.Cbits(i) # ORD(" ");
-    I.bol := FALSE
-  UNTIL C.Cbits(i) # C.Left;
-  I.ch := i;
-  I.nflush := TRUE
-END ReadRest;
-
 (* .nop: casenop. With nothing after it, the C pushes its newline
    back, which the main loop reads as a blank text line; here, as in
    groff, the line just ends (the user's #1b, PLAN.md, Phase 7.4,
    chunk 1). *)
 PROCEDURE CaseNop;
 BEGIN
-  ReadRest;
+  Cond.ReadRest;
   IF C.Cbits(I.ch) = Nl THEN I.ch := 0 END
 END CaseNop;
 
@@ -409,8 +394,9 @@ PROCEDURE InitContab;
 VAR xfunc: ARRAY 2 OF CHAR;
 BEGIN
   Rq("ds", Cp.CaseDs); Rq("as", Cp.CaseAs); Rq("sp", NIL); Rq("ft", NIL);
-  Rq("ps", NIL); Rq("vs", NIL); Rq("nr", N.CaseNr); Rq("if", NIL);
-  Rq("ie", NIL); Rq("el", NIL); Rq("po", NIL); Rq("tl", NIL);
+  Rq("ps", NIL); Rq("vs", NIL); Rq("nr", N.CaseNr);
+  Rq("if", Cond.CaseIf); Rq("ie", Cond.CaseIe); Rq("el", Cond.CaseEl);
+  Rq("po", NIL); Rq("tl", NIL);
   Rq("tm", NIL); Rq("bp", NIL); Rq("ch", NIL); Rq("pn", NIL);
   Rq("br", NIL); Rq("ti", NIL); Rq("ne", NIL); Rq("nf", NIL);
   Rq("ce", NIL); Rq("rj", NIL); Rq("fi", NIL); Rq("in", NIL);

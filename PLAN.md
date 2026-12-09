@@ -3193,8 +3193,8 @@ The chunks:
    lines through a hook for 7.5. With them `.cc`, `.c2`, `.nop`,
    `.xflag`, `.em`, and the readings of `.ev` and `.evc` (`getev`
    into TroffEnv's `Ev` and `Evc`).
-2. Conditionals (n5.c): `caseif` for `.if`, `.ie` and `.el`, with the
-   ie stack; conditional braces and `eatblk`; the conditions:
+2. Conditionals (n5.c): `caseif` for `.if`, `.ie` and `.el`, with
+   `.ie`'s state for `.el`; conditional braces and `eatblk`; the conditions:
    numbers, `!`, `f` (floating-point comparison), `e` and `o`, `n`
    and `t`, `c` and `F` through hooks for fonts (7.7), `d` and `r`
    (with the warnings they turn off), `v`, and `cmpstr`'s string
@@ -3256,6 +3256,67 @@ under a trap overflows the stack first). Found on the way:
     groff, the same day: the newline isn't pushed back, so the line
     just ends. `.while` and `.chomp`, which share caseif(3)'s reading,
     are unchanged. Done, and tested in `TroffMainTest`.
+
+**Chunk 2** (2026-12-09, on atla, poc 0.19.0): `src/TroffCond.Mod`
+(CDDL; n5.c's `caseif`, `caseie`, `caseel`, `eatblk` and `cmpstr`,
+with `caseif(3)`'s reading on, `ReadRest`, moved there from
+TroffMain), and n9.c's `eat` in TroffEscapes. `test/TroffCondTest.Mod`
+runs `TroffMain.Run` over three documents and matches the reference
+troff's `.tm` lines, messages and statuses (`troff -z`, C.UTF-8) byte
+for byte, apart from the user's choices #1b, #2b and #3b below, whose
+messages are checked by hand; its text lines are checked by hand
+against `troff -a`.
+valgrind is clean on it (children traced). Found on the way:
+
+- There is no ie stack: the C keeps one `static int el`, set by `.ie`
+  and cleared by `.el`, so an `.el` goes with whichever `.ie` ran
+  last, and a second `.el` is false. The plan's "ie stack" was
+  wrong for the C. groff 1.25.0 does keep a stack, and poroff now
+  does too (#3b).
+- A false branch is eaten raw in copy mode (`getch0`), counting
+  escapes: `\{` and `\}` (one escape) open and close blocks, and an
+  escaped newline joins the next line to the branch. `falsef` keeps
+  `\n+` and `\n-` from stepping. A `\{` the input never closes eats
+  to the input's end; with the abandon state, `EatBlock` stops there.
+- When a string comparison's second string misses its delimiter,
+  `eat` reads to the end of the line, newline included, and the false
+  branch's `eatblk` then eats the next line too; so does a first
+  string that runs to the line's end. groff 1.25.0 does the same.
+  Under xflag 1 the missing delimiter isn't warned of.
+- `c`, `d`, `r` and `F` are conditions only under xflag; at 0 they
+  are string delimiters. `c` of a special character needs the
+  characters' table (7.7), and `F` goes through a hook,
+  `TroffCond.fontExists`, which 7.7 fills in; the reference's
+  "Can't load font" for an unknown font is 7.7's, as `setfp` says it.
+- `.if !f 0.5` (a space after `f`) is not a number, so it is the
+  condition `' '`, false, negated: the rest of the line is read as
+  text.
+- `cmpstr`'s "too-long string compare." can't be reached: its loop
+  stops a character short. A string of more than 1279 characters
+  loses its 1280th, is warned of as missing its delimiter (under
+  xflag), and compares unequal.
+- Odd behaviours, raised with the user 2026-12-09, and decided that day:
+  #1b, #2b and #3b, done 2026-12-09 on atla with poc 0.19.0 (TroffNum's
+  `Atof0`, TroffCond, `TroffCondTest`; docs/user/differences.md):
+  - #1: `.if f` is always false (and `.if !f` always true), whatever
+    its expression, because `atof0` reads an integer expression and
+    returns its floating value, which is never set (Phase 7.3, chunk
+    3). The manual (doc/troff) says `.if fF` accepts the rest of the
+    line if the floating-point expression F > 0. groff has no `f`
+    condition. #1a keep the C; #1b compare F as a floating-point
+    expression, as the manual says.
+  - #2: a string of more than 1279 characters in a comparison
+    compares unequal (above). groff has no limit. #2a keep the C;
+    #2b no limit.
+  - #3 (raised 2026-12-09): `.el` takes the last `.ie`'s result, where
+    groff 1.25.0 keeps a stack of them, each `.ie` pushing and each
+    `.el` popping. They agree when the `.el`s come in the order of a
+    stack, but not otherwise: after `.ie 0 A`, `.ie 1 B`, `.el C`,
+    `.el D`, the reference sets only B and groff sets B and D. A
+    macro with its own `.ie`/`.el` called between an outer `.ie 0`
+    and its `.el` loses the outer `.el` in the reference, but not in
+    groff. Neither warns, even under `groff -ww`. #3a keep the C;
+    #3b a stack, as groff.
 
 ### Phase 7.5: Filling and adjusting
 

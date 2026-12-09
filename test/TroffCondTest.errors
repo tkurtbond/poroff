@@ -1,0 +1,69 @@
+c1
+if 1
+if !0
+expr
+frac
+e
+t
+!n
+str eq
+empty
+quote delim
+!str
+ie 1
+el
+block 1
+block 2
+after
+after continued
+el block
+el block 2 \}
+na 5
+x 1
+x 2
+double brace
+after esc esc
+after empty if
+after if 1 bare
+after if 0 bare
+nested
+after blocks
+end
+c2
+c a
+not c space
+after c bare
+d M
+d long
+d tm
+!d N
+r r
+!r q
+F R
+F B
+F 1
+after d bare
+after r bare
+after F bare
+el of inner
+f0.5
+!f0.5-0.6
+next f
+f1
+next f1
+f sum
+Q
+el of P
+I true
+el of R
+troff: no such register undefined; line 69, file c2.tr; page 1
+troff: ' delimiter missing; line 70, file c2.tr; page 1
+troff: ' delimiter missing; line 72, file c2.tr; page 1
+eq
+next
+next
+next
+next
+eq 1280
+next
+end

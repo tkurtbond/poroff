@@ -577,14 +577,15 @@ BEGIN
   RETURN a.n
 END Atoi0;
 
-(* atof0: as atoi0, for a floating-point expression; but the C reads it
-   as an integer one, so it is always 0 (PLAN.md, Phase 7.3, chunk 3:
-   .if f's, for Phase 7.4 to settle) *)
+(* atof0: as atoi0, for a floating-point expression. The C reads it as
+   an integer one, and returns the floating value it never set, so that
+   .if f is always false; poroff reads it as the manual says .if f does
+   (PLAN.md, Phase 7.4, chunk 2, #1b) *)
 PROCEDURE Atof0*(): LONGREAL;
 VAR a: Acc;
 BEGIN
   whitexpr := 0; parlevel := 0;
-  INC(TroffInput.lgf); Atoi0x(FALSE, a); DEC(TroffInput.lgf);
+  INC(TroffInput.lgf); Atoi0x(TRUE, a); DEC(TroffInput.lgf);
   RETURN a.f
 END Atof0;
 
