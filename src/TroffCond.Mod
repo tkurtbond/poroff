@@ -48,9 +48,11 @@ MODULE TroffCond;
  * contributors.
  *)
 
-(* TroffCond: the conditionals. From n5.c: caseif (.if; .ie and .el are
-   caseie and caseel, caseif(1) and caseif(2); caseif(3), reading the
-   rest of a line, is ReadRest), eatblk, cmpstr. CDDL, as it is.
+(* TroffCond: the conditionals and the loops. From n5.c: caseif (.if;
+   .ie and .el are caseie and caseel, caseif(1) and caseif(2);
+   caseif(3), reading the rest of a line, is ReadRest), eatblk, cmpstr,
+   casewhile, casebreak, casecontinue, casereturn and casechomp. CDDL,
+   as it is.
 
    A condition true, the rest of the line is read as input (ReadRest);
    false, it is eaten in copy mode up to its newline, and so is every
@@ -67,11 +69,19 @@ MODULE TroffCond;
    The C compares strings of at most 1279 characters; poroff's have no
    bound (#2b).
 
+   .while copies its line, and the lines its conditional blocks run
+   on to, into a text of its own, after a control character and the
+   name XFUNC, which is .if's (TroffMain), and reads it in a frame
+   named Loop that starts as LoopEval. .if then finds the loop's
+   condition true (LoopNext: the text is read again when it ends, by
+   TroffInput.Popi) or false (LoopFree: the loop is done). .break,
+   .continue and .return end the frames above a loop, or a macro.
+
    What the conditions c and F need of the characters and the fonts
    (Phase 7.7) comes through glyph's getch with tryglf, and the hook
    fontExists. *)
 
-IMPORT SYSTEM, C := TroffChars, I := TroffInput, E := TroffEnv,
+IMPORT SYSTEM, RoffDiag, RoffStrings, Names := TroffNames, C := TroffChars, I := TroffInput, E := TroffEnv,
   Cp := TroffCopy, Es := TroffEscapes, N := TroffNum, R := TroffRegs,
   Ma := TroffMacros, Msg := TroffMsg;
 
@@ -93,6 +103,8 @@ TYPE
 VAR
   fontExists*: PROCEDURE (name: INTEGER): BOOLEAN;  (* findft(name, 0)
     # -1: the font is mounted, or can be; NIL, none is *)
+  chomp*: BOOLEAN;  (* .chomp: the next output line joins the one
+    after it, for the line builder (Phase 7.5) to clear *)
   elses: Else;  (* the .ies' stack, the latest first: in place of
     caseif's static el *)
 
@@ -313,6 +325,135 @@ BEGIN
   If(2)
 END CaseEl;
 
+(* Loops *)
+
+(* casewhile: .while c, its condition and the rest of its line, and
+   the lines of the conditional blocks begun in it, copied (copy mode,
+   and clonef for the escapes copy mode reads) into a text, read as a
+   loop. The input's end ends the copying, with no loop.
+
+   A bare .while is said to be missing its argument, under missing,
+   and does nothing, as groff's (PLAN.md, Phase 7.4, chunk 3, #1b).
+   The C copies its newline alone, so the caseif of its text names
+   the request PAIR(XFUNC, 0), a control-K, reads past the text's end
+   for a string comparison, and eats the next line. The spaces before
+   the condition are skipped in copy mode, as the copying reads it. *)
+PROCEDURE CaseWhile*;
+VAR c: Tchar; k, level: INTEGER; d: Ma.Def; m: Ma.Macro;
 BEGIN
-  fontExists := NIL; elses := NIL
+  INC(I.copyf); INC(Cp.clonef);
+  IF I.Skip(TRUE) OR I.abandoned THEN
+    DEC(I.copyf); DEC(Cp.clonef); RETURN
+  END;
+  (* The C first writes out a diversion's buffer (dip != d), which it
+     shares with the loop's text: Phase 7.6's *)
+  m := Ma.NewText(d);
+  Ma.Put(d, Es.MkXFunc(C.CC, 0)); Ma.Put(d, C.XFunc); Ma.Put(d, ORD(" "));
+  level := 0;
+  REPEAT
+    I.nlflg := FALSE;
+    c := I.Getch(); k := C.Cbits(c);
+    IF k = C.Left THEN INC(level) ELSIF k = C.Right THEN DEC(level) END;
+    Ma.Put(d, c)
+  UNTIL I.nlflg & (level <= 0) OR I.abandoned;
+  DEC(I.copyf); DEC(Cp.clonef);
+  IF I.abandoned THEN RETURN END;
+  IF (level < 0) & Msg.Warns(Msg.WarnDelim) THEN
+    Msg.Begin; RoffDiag.Int(-level); RoffDiag.String(" excess delimiter(s)");
+    Msg.End
+  END;
+  Ma.Put(d, 0);
+  I.Pushi(m, I.Loop, {})
+END CaseWhile;
+
+PROCEDURE PutLastRq;
+VAR n: RoffStrings.String;
+BEGIN
+  n := Names.Name(Names.lastrq); RoffDiag.String(n^)
+END PutLastRq;
+
+(* casecontinue: .continue n (break FALSE) and .break n (TRUE), the n
+   loops (1 if not a number above 0) about the request: the frames
+   above the nth are ended, the n-1 loops among them not to be read
+   again, and the nth is read again from its start, or, breaking, not.
+   With fewer loops than n, those there are are broken. *)
+PROCEDURE Continue(break: BOOLEAN);
+VAR i, j: INTEGER; s: I.Frame; c: Tchar;
+BEGIN
+  INC(N.noscale);
+  IF I.Skip(FALSE) THEN i := 1
+  ELSE
+    i := N.Hatoi();
+    IF (i <= 0) OR N.nonumb THEN i := 1 END
+  END;
+  DEC(N.noscale);
+  IF I.abandoned THEN RETURN END;
+  j := 0; s := I.frame;
+  LOOP
+    IF s = I.stk THEN EXIT END;
+    IF s.loopf # {} THEN
+      INC(j);
+      IF j >= i THEN EXIT END
+    END;
+    s := s.pframe
+  END;
+  IF j # i THEN
+    IF i = 1 THEN
+      IF Msg.Warns(Msg.WarnRange) THEN
+        Msg.Begin; PutLastRq; RoffDiag.String(" outside loop"); Msg.End
+      END;
+      RETURN
+    END;
+    IF Msg.Warns(Msg.WarnRange) THEN
+      Msg.Begin; PutLastRq; RoffDiag.String(": breaking out of ");
+      RoffDiag.Int(j); RoffDiag.String(" current loop levels but ");
+      RoffDiag.Int(i); RoffDiag.String(" requested"); Msg.End
+    END;
+    break := TRUE; i := j
+  END;
+  I.Flushi; I.nflush := TRUE;
+  (* as in the C, the ch each frame saved is let go *)
+  WHILE (i > 1) OR break & (i > 0) DO
+    IF I.frame.loopf # {} THEN I.frame.loopf := {I.LoopFree}; DEC(i) END;
+    c := I.Popi()
+  END;
+  IF i = 1 THEN
+    WHILE I.frame.loopf = {} DO c := I.Popi() END;
+    c := I.Popi()
+  END
+END Continue;
+
+(* .break: casebreak *)
+PROCEDURE CaseBreak*;
+BEGIN
+  Continue(TRUE)
+END CaseBreak;
+
+(* .continue: casecontinue(0) *)
+PROCEDURE CaseContinue*;
+BEGIN
+  Continue(FALSE)
+END CaseContinue;
+
+(* casereturn: .return, the loops about it ended, and then the frame
+   below them, the macro's: at the top, nothing *)
+PROCEDURE CaseReturn*;
+VAR c: Tchar;
+BEGIN
+  I.Flushi; I.nflush := TRUE;
+  WHILE I.frame.loopf # {} DO
+    I.frame.loopf := {I.LoopFree}; c := I.Popi()
+  END;
+  c := I.Popi()
+END CaseReturn;
+
+(* casechomp: .chomp, and the rest of its line read as input *)
+PROCEDURE CaseChomp*;
+BEGIN
+  chomp := TRUE;
+  ReadRest
+END CaseChomp;
+
+BEGIN
+  fontExists := NIL; elses := NIL; chomp := FALSE
 END TroffCond.

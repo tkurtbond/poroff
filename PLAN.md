@@ -3318,6 +3318,59 @@ valgrind is clean on it (children traced). Found on the way:
     groff. Neither warns, even under `groff -ww`. #3a keep the C;
     #3b a stack, as groff.
 
+**Chunk 3** (2026-12-09, on atla, poc 0.19.0): in `src/TroffCond.Mod`,
+n5.c's `casewhile`, `casebreak`, `casecontinue`, `casereturn` and
+`casechomp`; in TroffInput, `popi`'s pushing again of a loop frame
+marked `LOOP_NEXT`; in TroffMacros, `NewText` for the loop's text.
+`test/TroffLoopTest.Mod` runs `TroffMain.Run` over two documents and
+matches the reference troff's `.tm` lines, messages and statuses
+(`troff -z`, C.UTF-8) byte for byte; its text lines are checked
+against the C's calls of `text()` in a debug build of the reference
+(`-O0 -g`, from 2e9b0c6). valgrind is clean on it (children traced).
+Found on the way:
+
+- Under xflag 1, troff's default, `.while` is `.wh`, the trap request:
+  `maybemore` reads a name past two characters only at xflag 2 and
+  above, so a document must set xflag 2 or 3 (as `.do xflag 3`) for
+  its loops; the test has both. The reference's packages on alerik
+  and artos do the same.
+- `.while` copies its condition and body in copy mode into a text,
+  `CC` as an XFUNC character, XFUNC, a space, then the line and the
+  lines of the blocks begun in it, and pushes it as a `LOOP` frame.
+  The main loop takes the XFUNC `CC` as a control character and XFUNC
+  as the request `PAIR(XFUNC, 0)`, which is `caseif(0)`. That frame's
+  `LOOP_EVAL` makes a true condition mark it `LOOP_NEXT`, which
+  `popi` pushes again at the text's end, and a false one `LOOP_FREE`.
+- `.break n` and `.continue n` count loops out from the innermost,
+  as the manual says ("Break out of n nested while loops"):
+  `.continue 2` in an inner loop goes on with the outer one. groff
+  1.25.0 ignores the count. With more levels than there are loops,
+  the reference breaks out of them all, warning under `range`; with
+  none, it says "break outside loop" under `range` and does nothing.
+- `.return` ends the loops about it, then the frame below them: in a
+  macro the macro, at the top level nothing.
+- A line of `\}` alone in a loop's block is a text line, its `RIGHT`
+  dropped by the line builder, each time round the loop. The C's first
+  `text()` only begins page 1 and is called again for the same line.
+- `.chomp` is `caseif(3)`'s reading of the rest of the line, with the
+  `chomp` flag set: its effect on the line it ends is 7.5's
+  (`TroffCond.chomp`).
+- A bare `.while` writes a text of its newline alone; `caseif` then
+  says "missing argument" (under `missing`) with the request's name
+  as `macname(PAIR(XFUNC, 0))`, a control-K byte, and `cmpstr`, with
+  the newline as its delimiter, reads past the text's end, is false,
+  and `eatblk` eats the next line of the input. A bare `.if` finds its
+  line ended and is true with nothing to do.
+- Odd behaviour, raised with the user 2026-12-09:
+  - #1: a bare `.while` eats the next line, silently unless `.warn`,
+    and its message names the request as a control-K byte. groff
+    1.25.0 warns "while loop request expects arguments" (`missing`)
+    and goes on with the next line. #1a keep the C; #1b as groff:
+    "while: missing argument" under `missing`, and the next line read.
+    The user chose #1b the same day; done 2026-12-09 on atla with poc
+    0.19.0 (`CaseWhile` skips to the condition in copy mode and
+    returns at a bare line; `TroffLoopTest`; docs/user/differences.md).
+
 ### Phase 7.5: Filling and adjusting
 
 - `n7.c`'s line builder: fill and no-fill, adjust modes, breaks,

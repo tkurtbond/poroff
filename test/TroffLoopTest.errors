@@ -1,0 +1,41 @@
+w1
+loop 1
+loop 2
+loop 3
+block 1
+block 2
+two
+block 3
+after block
+cb 1
+cb 2
+cb 4
+nest 1 1
+nest 2 1
+nest 3 1
+nb 1 1
+after nb
+troff: break outside loop; line 41, file w1.tr; page 1
+troff: continue outside loop; line 42, file w1.tr; page 1
+troff: break: breaking out of 1 current loop levels but 3 requested; line 48, file w1.tr; page 1
+
+after break 3
+M arg
+Mk 1 arg
+after M
+A x 1
+A x 2
+after 0
+after top return
+chomp
+troff: while: missing argument; line 74, file w1.tr; page 1
+after bare while
+brace 1 \}
+brace 2 \}
+troff: 2 excess delimiter(s); line 79, file w1.tr; page 1
+excess
+end 3
+u
+after bare while
+xflag 2 1
+xflag 2 2

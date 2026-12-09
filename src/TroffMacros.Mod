@@ -478,6 +478,18 @@ BEGIN
   RETURN TRUE
 END Finds;
 
+(* casewhile's alloc: an entry in no table, for a loop's text, which
+   d then writes from its start. Its frame names it (LOOP); nothing
+   else can, so nothing clears it. *)
+PROCEDURE NewText*(VAR d: Def): Macro;
+VAR p: Macro;
+BEGIN
+  p := NewEntry(NIL, -1); p.body := NewBody();
+  d.old := NIL; d.new := p; d.apptr := -1; d.body := p.body; d.pos := 0;
+  d.soff := NIL;
+  RETURN p
+END NewText;
+
 PROCEDURE ^ PrWatch*(p: Macro; rq: INTEGER; prc: BOOLEAN);
 
 (* Moves the text appended in d down over the 0 at d.apptr *)

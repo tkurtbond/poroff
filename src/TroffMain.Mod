@@ -417,7 +417,7 @@ BEGIN
   Rq("pm", NIL); Rq("pi", NIL); Rq("uf", NIL); Rq("pc", NIL);
   Rq("ht", NIL); Rq("cf", NIL); Rq("sy", NIL); Rq("lf", I.CaseLf);
   Rq("db", NIL);
-  xfunc[0] := CHR(C.XFunc); xfunc[1] := 0X; Rq(xfunc, NIL);
+  xfunc[0] := CHR(C.XFunc); xfunc[1] := 0X; Rq(xfunc, Cond.CaseIf);
   Rq("cp", CaseCp)
 END InitContab;
 
@@ -427,9 +427,9 @@ BEGIN
   Rq("adjletpen", NIL); Rq("adjpenalty", NIL); Rq("aln", N.CaseAln);
   Rq("als", NIL); Rq("asciify", NIL); Rq("bleedat", NIL); Rq("blm", NIL);
   Rq("brnl", NIL); Rq("brpnl", NIL); Rq("box", NIL); Rq("boxa", NIL);
-  Rq("break", NIL); Rq("breakchar", NIL); Rq("brp", NIL); Rq("char", NIL);
-  Rq("chomp", NIL); Rq("chop", NIL); Rq("close", NIL);
-  Rq("connectchar", NIL); Rq("continue", NIL); Rq("cropat", NIL);
+  Rq("break", Cond.CaseBreak); Rq("breakchar", NIL); Rq("brp", NIL); Rq("char", NIL);
+  Rq("chomp", Cond.CaseChomp); Rq("chop", NIL); Rq("close", NIL);
+  Rq("connectchar", NIL); Rq("continue", Cond.CaseContinue); Rq("cropat", NIL);
   Rq("dch", NIL); Rq("dwh", NIL); Rq("ecs", Cp.CaseEcs);
   Rq("ecr", Cp.CaseEcr); Rq("elppen", NIL); Rq("elpchar", NIL);
   Rq("errprint", NIL); Rq("escoff", Cp.CaseEscoff);
@@ -452,7 +452,7 @@ BEGIN
   Rq("overrunpenalty", NIL); Rq("padj", NIL); Rq("papersize", NIL);
   Rq("psbb", NIL); Rq("pshape", NIL); Rq("pso", I.CasePso);
   Rq("rchar", NIL); Rq("recursionlimit", N.CaseRecursionLimit);
-  Rq("return", NIL); Rq("rhang", NIL); Rq("rhanglevel", NIL);
+  Rq("return", Cond.CaseReturn); Rq("rhang", NIL); Rq("rhanglevel", NIL);
   Rq("rnn", N.CaseRnn); Rq("sentchar", NIL); Rq("shc", NIL);
   Rq("shift", Cp.CaseShift); Rq("spacewidth", NIL); Rq("spreadwarn", NIL);
   Rq("substring", NIL); Rq("tmc", NIL); Rq("track", NIL);
@@ -460,7 +460,7 @@ BEGIN
   Rq("trnt", NIL); Rq("unformat", NIL); Rq("unwatch", NIL);
   Rq("unwatchn", N.CaseUnwatchn); Rq("vpt", NIL); Rq("warn", N.CaseWarn);
   Rq("watch", NIL); Rq("watchlength", NIL); Rq("watchn", N.CaseWatchn);
-  Rq("while", NIL); Rq("wrdspc", NIL); Rq("write", NIL);
+  Rq("while", Cond.CaseWhile); Rq("wrdspc", NIL); Rq("write", NIL);
   Rq("writec", NIL); Rq("writem", NIL); Rq("wscalc", NIL);
   Rq("wsmark", NIL); Rq("wsmin", NIL); Rq("wswarn", NIL);
   Rq("xflag", CaseXflag)

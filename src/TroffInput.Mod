@@ -656,18 +656,27 @@ BEGIN
   TroffMacros.Open(ip, m)
 END Pushi;
 
-(* popi: ends the frame being read, and gives the ch it saved *)
+(* popi: ends the frame being read, and gives the ch it saved. A loop
+   whose condition was true (LoopNext) is read again from its start,
+   in a frame that saves the same ch, and then 0 is given: the read
+   ahead of the frame below waits under the loop. *)
 PROCEDURE Popi*(): Tchar;
-VAR p: Frame;
+VAR p: Frame; c, d: Tchar;
 BEGIN
   IF frame = stk THEN RETURN 0 END;
   p := frame;
   IF p.contp # NIL THEN TroffMacros.Close(ip) END;
   frame := p.pframe;
   ip := p.pip; TroffEnv.env.pendt := p.ppendt; lastpbp := p.lastpbp;
-  (* LOOP_NEXT and FLAG_PARAGRAPH are the loops' and the paragraphs'
-     (Phase 7.3, chunk 4; Phase 7) *)
-  RETURN p.pch
+  c := p.pch;
+  IF LoopNext IN p.loopf THEN
+    d := ch; ch := c;
+    Pushi(p.contp, p.mname, p.flags);
+    c := 0; ch := d
+  END;
+  (* LOOP_FREE's ffree is the collector's. FLAG_PARAGRAPH is the
+     paragraphs' (Phase 7.5). *)
+  RETURN c
 END Popi;
 
 (* Files *)

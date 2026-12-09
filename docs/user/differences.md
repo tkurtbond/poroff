@@ -1503,3 +1503,13 @@ outer `.ie 0` and its `.el`, loses the outer `.el` in heirloom, but
 not in poroff or groff.
 
 Test: `TroffCondTest`.
+
+### A bare `.while` (PLAN.md, Phase 7.4, chunk 3, #1b)
+
+heirloom's troff copies a bare `.while`'s newline as the loop, whose
+condition then reads past it: the next line of the input is eaten,
+and under `.warn` the message names the request with a control-K
+byte. poroff, as groff 1.25.0 does, says "while: missing argument"
+under the `missing` class and goes on with the next line.
+
+Test: `TroffLoopTest`.
