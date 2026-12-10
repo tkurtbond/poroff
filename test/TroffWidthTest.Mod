@@ -139,7 +139,7 @@ MODULE TroffWidthTest;
 
 IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
   UnixProcesses, C := TroffChars, I := TroffInput, Ma := TroffMacros,
-  E := TroffEnv, T := TroffMain, W := TroffWidth;
+  E := TroffEnv, T := TroffMain, W := TroffWidth, G := TroffGlyphs;
 
 CONST
   Scenarios = 2;
@@ -245,9 +245,9 @@ BEGIN
   File(k, name);
   I.AddFile(name);
   T.text := Text;
-  Ma.minus := 400; Ma.acute := 401; Ma.grave := 402; Ma.under := 403;
   I.Init("ps");
   IF ~W.Init(RoffStrings.New(FontDir), "ps") THEN RoffDiag.Exit(1) END;
+  G.Init;
   E.Start;  (* the environments made from env, as init does *)
   T.Run;
   RoffOut.Flush;

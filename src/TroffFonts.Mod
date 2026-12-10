@@ -76,7 +76,7 @@ IMPORT UnixErrors, UnixFiles, S := RoffStrings, RoffArgs, RoffDiag,
   RoffInput, RoffDev, RoffAfm, RoffFontMap, RoffUnimap,
   RoffOtf,  (* not called: it makes itself RoffAfm's OpenType reader *)
   C := TroffChars, I := TroffInput, Msg := TroffMsg, Nm := TroffNames,
-  N := TroffNum;
+  N := TroffNum, Ma := TroffMacros;
 
 CONST
   NFont = 10;  (* the positions there are to begin with, past 0 *)
@@ -355,7 +355,10 @@ BEGIN
   cAcute := FindCh("aa"); cGrave := FindCh("ga");
   cUnder := FindCh("ul"); cRooten := FindCh("rn");
   cBoxrule := FindCh("br"); cLefthand := FindCh("lh");
-  cDagger := FindCh("dg")
+  cDagger := FindCh("dg");
+  (* MINUS and its kin: \-, \', \` and \_ in copy mode and \U *)
+  Ma.minus := cMinus; Ma.acute := cAcute; Ma.grave := cGrave;
+  Ma.under := cUnder
 END SpecNames;
 
 (* Mounting *)

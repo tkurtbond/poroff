@@ -418,7 +418,7 @@ END Resume;
 
 (* illseq: wc a byte ignored, or with first, a bad sequence's first byte,
    or with name, a byte that ends a name *)
-PROCEDURE IllSeq(wc: INTEGER; first, name: BOOLEAN);
+PROCEDURE IllSeq*(wc: INTEGER; first, name: BOOLEAN);
 BEGIN
   IF TroffMsg.Warns(TroffMsg.WarnInput) THEN
     TroffMsg.Begin;

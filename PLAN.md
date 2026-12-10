@@ -474,7 +474,18 @@ ports the tool.
   `.warn` asks for them or not. (Phase 7.)
 - **troff passes `%U` to `vfprintf`**: n9.c, line 1259,
   `errprint("ignoring '%U' in input", wc)`; `%U` is no `printf`
-  conversion. (Phase 7.)
+  conversion. t6.c, line 2859, has the same: "no glyph available for
+  %U". poroff keeps n9.c's and prints the code in t6.c's (Phase 7.7,
+  chunk 1, #1b). (Phase 7.)
+- **un2tr's last search reuses its counter**: t6.c, line 2840,
+  `i = ufmap(c, i, fp)` sets `i`, the font position of the loop at
+  line 2837, to 0 when the font hasn't the code, so the search of the
+  special fonts goes from `smnt` to 1 and stays at 1. Fixed in poroff
+  (Phase 7.7, chunk 1, #2b).
+- **`\N` of a negative code**: t6.c, line 840, `setabs` checks only
+  the top of `n`, so a negative code is a character before the
+  device's, and then a motion. Fixed in poroff, an error (Phase 7.7,
+  chunk 1, #3b).
 - **`-m` with `TROFFMACS` set**: a missing package gives no "Cannot
   find library" (n1.c, 254-264: the `TROFFMACS` branch has no `else`),
   and troff goes on, says "cannot open file <TROFFMACS><name>" later,
@@ -3754,7 +3765,13 @@ Findings (2026-12-09):
   takes `tr2un` once, as `alph` does (docs/user/differences.md). The
   earlier check that a single one set h.tr the same proved nothing:
   poroff doesn't read `\(` until 7.7 (`setch`), so h.tr's
-  `.hcode a\(:a` gives a the code of `(`.
+  `.hcode a\(:a` gives a the code of `(`. Correction (Phase 7.7,
+  chunk 1, 2026-12-10): devps has no `\(:a`, `\(:o` or `\(:u`, so
+  that example gave x, y and z the code of a space alike, and showed
+  nothing of `maplow`. With `.hcode x\[adieresis] y\[odieresis]
+  z\[udieresis]` and `.hw prex-lude`, the reference breaks none of
+  the three words, "prexlude" among them; poroff breaks "prexlude"
+  alone (TroffGlyphsTest, `hw.tr`).
 
 Fixed under decision 11, besides the three above (TroffHyph's first
 comment has them all): `digram` and `suffix` cap `hyptr` at NHYP as
@@ -3778,6 +3795,9 @@ Left for later:
   (`setch`): in 7.7, add the `.hcode x\(:a y\(:o z\(:u`, `.hw
   pre-xlude` case to TroffHyphTest's h.tr, where poroff should break
   only "prexlude", and check h.tr's `.hcode a\(:a` again with a real ä.
+  Done in Phase 7.7, chunk 1 (2026-12-10), with characters devps has,
+  in TroffGlyphsTest (`hw.tr`, `hw2.tr`); words above 7FH are its
+  `u2.tr`.
 
 Chunk 6 is done (2026-12-10, on atla, poc 0.19.0). `src/TroffFill.Mod`
 has n5.c's `.nm` (with `getnm`), `.nn` and `.mc`; `src/TroffLine.Mod`
@@ -3916,6 +3936,97 @@ Phase 7.6 is done (2026-12-10, poc 0.19.0).
 - The ligatures fill in TroffInput's `ligature` hook (`getlg`, with
   `lg`) and mark `gchtab` through `TroffInput.Mark(k, LgBit, ...)` as
   `addlig` does (Phase 7.3, chunk 1).
+
+The chunks (2026-12-10), each checked byte for byte against the
+reference's ditroff. `.char` and its kin, `.pi`, `.lc_ctype` and
+`.psbb` stay 8.4's; kerning and `.track` stay 8.2's:
+
+1. Characters by name and number (t6.c, t10.c, n1.c): `\(`, `\[`,
+   `\C`, `\N` (`setch`, `setabs`, `findch`, `specnames`), characters
+   above 7FH (`setuc0`, `un2tr`, `tr2un`, `ufmap`), the special fonts'
+   search (`findft`, `onfont`), `.fallback` and `.hidechar`; and what
+   7.5 left for `\(`: the classes' and `.tc`'s and `.lc`'s arguments,
+   and TroffHyphTest's `.hcode` cases.
+2. Font requests (t6.c, n5.c): `.tr`, `.trin`, `.trnt`, `.ftr`,
+   `.bd`, `.cs`, `.fzoom`, `.fspacewidth`, `.spacewidth`.
+3. Ligatures (t6.c, n7.c, n8.c): `.lg`, `.flig`, `.fdeferlig`,
+   `getlg` through TroffInput's hook, `addlig`, `dellig`, `setlig`,
+   and the ligatures in `.unformat` and `.asciify` (`lgrevtab`) and in
+   hyphenation.
+4. Drawing and the device's commands (n9.c, t6.c, t10.c): `\l`, `\L`,
+   `\D`, `\b`, `\o`, `\Z`; `\X`, `\Y`, `\P`'s `OLT`, `\A`, `\T`, `\W`;
+   `.papersize`, `.mediasize`, `.cropat`, `.trimat`, `.bleedat`.
+5. troff's command line (n1.c's `main`, `src/troff.Mod`), `-o`'s page
+   list and `-a`'s `outascii`, with case tests in `test/cases/troff`.
+
+#### Phase 7.7, chunk 1: characters by name and number
+
+`src/TroffGlyphs.Mod` (t6.c's `setch`, `setabs`, `postchar1`,
+`postchar`, `ufmap`, `un2tr`, `setuc0`, `casefallback`,
+`casehidechar`; n1.c's name search for `\U`) fills TroffEscapes's
+`setch`, `setabs` and `special` hooks and TroffInput's `setuc0`, and
+registers `.fallback` and `.hidechar`. `.char` and its kin stay 8.4's.
+The font tests (TroffWidthTest to TroffTitleTest) now set it up in
+their children.
+
+Found and fixed in poroff:
+
+- `MINUS`, and the codes of `\'`, `` \` `` and `\_` (TroffMacros's
+  `minus`, `acute`, `grave`, `under`), were never set from the device:
+  the tests set stand-ins (400 to 403). TroffFonts's `SpecNames` now
+  sets them, as `c_minus` and its kin are; the tests that load no
+  fonts keep the stand-ins. `\U'2D'` showed it.
+- TroffOut's `pnc` put out an empty name for the extra one after the
+  device's (`nchtab - 1`), which the C's `chtab` points at the start of
+  `chname`, the device's first name: `\N'-1'` was `Chy` in both then
+  (it is an error in poroff now, #3b below).
+
+Differences, under decision 11 (docs/user/differences.md):
+
+- `\N'0'` to `\N'31'` on an AFM font: the C reads `fitab[f][-32]`
+  to `fitab[f][-1]` (t6.c:256, t10.c:735), and the reference crashed.
+  poroff takes such a character for one not on the font
+  (TroffGlyphsTest's `n0.tr`, expected output poroff's).
+- `.hcode` of letters to special characters, then `.hw`: the user's
+  fix of 7.5, chunk 5, now tested (above, and TroffGlyphsTest's
+  `hw.tr` and `hw2.tr`). TroffHyphTest's `h.tr`, with a real ä now,
+  sets what the reference sets alone on that paragraph, which is
+  clean under valgrind (its digram tables are static, so a read past
+  them is not seen).
+
+Three of the C's behaviours, raised with the user, who chose to fix
+each toward groff (2026-12-10, "do #1b #2b #3b"; in
+docs/user/differences.md):
+
+- #1b: un2tr prints "no glyph available for %U" with `%U` as it is,
+  the same `errprint` bug as n9.c's "ignoring '%U'" (Upstream bugs).
+  poroff prints the code, "no glyph available for U+263A". groff
+  says "special character 'u263A' not defined".
+- #2b: un2tr's last search of the special fonts reuses `i`, the font,
+  for `ufmap`'s result, so it searches smnt, then 1 over and over.
+  poroff searches every position, as groff searches every special
+  font. Only a code that a font's Unicode table has and no glyph name
+  gives (an OpenType font's) gets that far, so no devps test reaches
+  it; it is not tested.
+- #3b: `\N` of a negative code: `setabs` checks only the top, so
+  `\N'-1'` is the device's extra name, `\N'-2'` its last, and lower
+  ones are other characters and then motions (after `\N'-300'` the
+  reference puts out `V-8376607`). poroff says "negative character
+  code in \N: -1" and sets nothing, as groff ("expected nonnegative
+  indexed character value; got -1") does.
+
+Tested in `test/TroffGlyphsTest.Mod`: `\(xx`, `\[name]` (the
+device's names and the AFM fonts' PostScript names), `\C`, `\N`, `\U`,
+UTF-8 text in R, I, CW and S, un2tr's spaces and hyphens, the special
+fonts and fallbacks, `.fallback`, `.hidechar`, `.nr .g 1`'s names,
+the warnings, `\(` in `.tc` and `.lc`, `c` of special characters in
+`.if`, and hyphenation of words above 7FH. It matches the reference
+troff's ditroff and messages byte for byte (2026-12-10, poc 0.19.0),
+apart from `n0.tr`, `hw.tr`, `hw2.tr`, `n2.tr`, `neg.tr` and the
+"no glyph" messages, which are poroff's, checked by hand. valgrind is clean on all 32 troff tests on atla (children
+traced, 2026-12-10). `make test` passes on atla and on the five x86 BSD
+hosts (2026-12-10, poc 0.19.0); rackhir waits for the end of Phase
+7.7 (AGENTS.md, "Testing on the BSD hosts").
 
 ### Phase 7.8: The core corpus
 

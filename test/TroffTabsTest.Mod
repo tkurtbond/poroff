@@ -3,7 +3,7 @@ MODULE TroffTabsTest;
    (through getch), .ta, .tc, .lc, .fc and the .tabs and .S registers:
    left, right and centred stops, relative stops and T's repeats,
    leaders with .lc and the fill characters of .tc (\( in their
-   arguments is Phase 7.7's), \t and \a, text past the last stop,
+   arguments is TroffGlyphsTest's), \t and \a, text past the last stop,
    tabs in no-fill text, in a macro, in another
    environment, at another size and font and in \w, fields with no
    pad, with one to eleven, with no end on the line and wider than
@@ -217,7 +217,7 @@ MODULE TroffTabsTest;
 IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
   UnixProcesses, I := TroffInput, Ma := TroffMacros,
   E := TroffEnv, T := TroffMain, W := TroffWidth, O := TroffOut,
-  L := TroffLine, Fi := TroffFill, Tb := TroffTabs, Hy := TroffHyph;
+  L := TroffLine, Fi := TroffFill, Tb := TroffTabs, Hy := TroffHyph, G := TroffGlyphs;
 
 CONST
   Scenarios = 5;
@@ -301,10 +301,9 @@ VAR name: ARRAY 16 OF CHAR;
 BEGIN
   File(k, name);
   I.AddFile(name);
-  Ma.minus := 400; Ma.acute := 401; Ma.grave := 402; Ma.under := 403;
   I.Init("ps");
   IF ~W.Init(RoffStrings.New(FontDir), "ps") THEN RoffDiag.Exit(1) END;
-  O.Init; L.Init; Fi.Init; Tb.Init; Hy.Init;
+  O.Init; L.Init; Fi.Init; Tb.Init; Hy.Init; G.Init;
   E.Start;  (* the environments made from env, as init does *)
   T.Run;
   RoffOut.Flush;

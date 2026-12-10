@@ -1675,24 +1675,65 @@ Test: `TroffHyphTest`.
 ### `.hcode` of a letter to a special character (decision 11)
 
 heirloom's troff, after `.hcode a\(:a`, looks up the digram tables
-with a code outside a to z for each `a`, reading outside the tables,
-and broke `ac-commodating` by what it found there. poroff's tables
-give no break for such a code, so the word is not hyphenated.
+with a code outside a to z for each `a`, reading outside the tables.
+poroff's tables give no break for such a code. On TroffHyphTest's
+paragraph the two set the same (`ac-commodating`), but where heirloom
+breaks such a word elsewhere depends on what lies past its tables.
 
-Test: `TroffHyphTest` (until poroff reads `\(`, in Phase 7.7, the
-test's `a` gets the code of `(`, also outside a to z).
+Test: `TroffHyphTest`.
 
 ### `.hcode` to special characters, and `.hw`
 
 heirloom's troff converts an `.hcode`'s code from 128 to Unicode
 twice when it compares words (`maplow`), taking the Unicode code the
-first gives for a troff one, so different characters can come to the
-same code. After `.hcode x\(:a y\(:o z\(:u` and `.hw pre-xlude`,
-it breaks "prezlude" as `pre-zlude` too, by the exception for
-"prexlude". poroff converts once, as heirloom does when it decides
-what is a letter, so the exception holds for "prexlude" alone.
+first gives for a troff one. After `.hcode x\[adieresis]
+y\[odieresis] z\[udieresis]` and `.hw prex-lude`, at `.ll 0.3i`, it
+breaks none of "prexlude", "prezlude" and "preylude", not even the
+word it was given. poroff converts once, as heirloom does when it
+decides what is a letter, and breaks "prexlude" alone, as `prex-lude`.
 
-Test: none yet: poroff reads `\(` from Phase 7.7, which adds one.
+Test: `TroffGlyphsTest` (`hw.tr`, and `hw2.tr` with `.hcode é\[eacute]`).
+
+### `\N` of a code below 32 (decision 11)
+
+heirloom's troff, given `\N'0'` to `\N'31'` on a font from an AFM
+file, reads before the start of the font's table of characters, and
+crashed. poroff takes such a character for one not on the font: it is
+as wide as a space, and is put out as `N0` and so on.
+
+Test: `TroffGlyphsTest` (`n0.tr`).
+
+### `\N` of a negative code (PLAN.md, Phase 7.7, chunk 1, #3b)
+
+heirloom's troff checks only the top of `\N`'s code, so `\N'-1'` is
+the device's extra name (`Chy` in the ditroff), `\N'-2'` its last
+name, and lower codes are other characters and then garbage motions
+(after `\N'-300'` it puts out `V-8376607`). poroff, as groff does,
+gives an error, "negative character code in \N: -1", and sets
+nothing.
+
+Test: `TroffGlyphsTest` (`n2.tr`, `neg.tr`).
+
+### "no glyph available" names the code (PLAN.md, Phase 7.7, chunk 1, #1b)
+
+heirloom's troff, warning of a Unicode character no font has, prints
+"no glyph available for %U", with the `%U` as it is: it is no
+`printf` conversion. poroff prints the code: "no glyph available for
+U+263A".
+
+Test: `TroffGlyphsTest` (`b.tr`, `u1.tr`, `g1.tr`, their messages).
+
+### A Unicode character on the special fonts (PLAN.md, Phase 7.7, chunk 1, #2b)
+
+heirloom's troff, in its last search for a Unicode character, reuses
+the font position as the search's result, so it looks on the first
+special font and then on font 1 over and over, never on the other
+special fonts. poroff looks on every font from the first special one
+on, as groff looks on every special font. Only a code that a font's
+Unicode table has but no glyph name gives (an OpenType font's) comes
+this far, so devps's fonts don't show it.
+
+Test: none; devps's fonts don't reach it.
 
 ### A last input line with no newline (PLAN.md, Phase 7.6, chunk 4, #1b)
 

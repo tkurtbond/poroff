@@ -34,9 +34,9 @@ MODULE TroffCondTest;
      takes what the last .ie left: c2.tr's el of P and el of R.
 
    The child's fontExists, for F, knows the fonts R, B and 1, which
-   the reference's devps has; the fonts themselves are Phase 7.7's,
-   and so is c of a special character (\(xx, \[name]), which needs
-   the characters' table (TroffEscapes.setch).
+   the reference's devps has; this test loads no fonts, so c of a
+   special character (\(xx, \[name]), which needs the device's
+   characters, is TroffGlyphsTest's.
 
    The documents, ~ standing for 1279 a's:
 

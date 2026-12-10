@@ -25,14 +25,12 @@ MODULE TroffHyphTest;
      it were upper case, and reads suftab[-17]; the reference crashes
      (n8.c:377). poroff finds no suffix for a code outside a to z,
      and the digrams break the word as "Under0stand-ing".
-   - .hcode a\(:a. maplow gives a the code tr2un makes of the code
-     tr2un made of a-umlaut's (n8.c:424-425), which is no letter from
-     a to z, and dilook then reads outside its tables with it
-     (n8.c:519): the reference broke "ac-commodating" by what it found
-     there. poroff's dilook gives 0 for a code outside a to z, and the
-     paragraph is not hyphenated. Until \( is read (setch, Phase 7.7),
-     poroff's getch gives "(" for it, so a's code here is "(", also
-     outside a to z.
+   - .hcode a\(:a. The C's maplow took tr2un twice (n8.c:424-425),
+     the second reading a-umlaut's Unicode code as a troff one, and
+     dilook then read outside its tables (n8.c:519). poroff takes it
+     once, as alph does, and its dilook gives 0 for a code outside a
+     to z. The reference, on this paragraph alone, is clean under
+     valgrind and sets what poroff does (2026-12-10).
 
    The documents' words avoid the ligatures (fi, fl, ff), which are
    Phase 7.7's. .pl and the traps are Phase 7.6's, so e.tr and g.tr
@@ -249,7 +247,7 @@ MODULE TroffHyphTest;
 IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
   UnixProcesses, I := TroffInput, Ma := TroffMacros,
   E := TroffEnv, T := TroffMain, W := TroffWidth, O := TroffOut,
-  L := TroffLine, Fi := TroffFill, Tb := TroffTabs, Hy := TroffHyph;
+  L := TroffLine, Fi := TroffFill, Tb := TroffTabs, Hy := TroffHyph, G := TroffGlyphs;
 
 CONST
   Scenarios = 8;
@@ -324,10 +322,9 @@ VAR name: ARRAY 16 OF CHAR;
 BEGIN
   File(k, name);
   I.AddFile(name);
-  Ma.minus := 400; Ma.acute := 401; Ma.grave := 402; Ma.under := 403;
   I.Init("ps");
   IF ~W.Init(RoffStrings.New(FontDir), "ps") THEN RoffDiag.Exit(1) END;
-  O.Init; L.Init; Fi.Init; Tb.Init; Hy.Init;
+  O.Init; L.Init; Fi.Init; Tb.Init; Hy.Init; G.Init;
   E.Start;  (* the environments made from env, as init does *)
   T.Run;
   RoffOut.Flush;

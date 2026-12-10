@@ -362,8 +362,11 @@ BEGIN
     END
   ELSE
     Put("C");
-    (* the empty name after the device's is the C's chname's first *)
-    IF k - 128 < F.dev.nnames THEN PutStr(F.dev.names[k - 128]^) END;
+    (* the empty name after the device's points, in the C's chtab, at
+       chname's start: the device's first name (\N'-1') *)
+    IF k - 128 < F.dev.nnames THEN PutStr(F.dev.names[k - 128]^)
+    ELSIF F.dev.nnames > 0 THEN PutStr(F.dev.names[0]^)
+    END;
     Put(0AX)
   END
 END Pnc;

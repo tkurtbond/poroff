@@ -165,6 +165,13 @@ Phase 7.6, pages, is done (2026-12-10, poc 0.19.0). Its new module is
 reference troff's ditroff byte for byte, apart from the differences
 the user agreed to. valgrind is clean on the troff tests, and they
 pass on the six BSD hosts.
+Of Phase 7.7, the typesetter device, chunk 1 is done (2026-12-10,
+poc 0.19.0): `src/TroffGlyphs.Mod`, characters by name, number and
+Unicode code (`\(`, `\[`, `\C`, `\N`, `\U`, UTF-8 text, the special
+fonts, `.fallback`, `.hidechar`). `test/TroffGlyphsTest.Mod` matches
+the reference troff byte for byte, apart from the differences the
+user agreed to (#1b, #2b, #3b among them). valgrind is clean on the
+troff tests, and they pass on the five x86 BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -299,6 +306,14 @@ pdftotext` was checked on each. rackhir is arm64, the only non-x86
 host. In other projects it is used only after asking, since it builds
 packages. The user named it for poroff's testing on 2026-11-23, but
 don't run anything heavy there while it may be building.
+
+rackhir is slow, so (the user's rule, 2026-12-10) each chunk is
+tested on the five x86 hosts, and rackhir is added at the end of
+each phase and on any chunk that changes floating-point code
+(RoffReals, dpost's arithmetic, eqn's sizes, pic, grap), where arm64
+can differ (fused multiply-adds, NaN signs, out-of-range
+conversions). Say which hosts a run used: "the five x86 BSD hosts"
+or "the six".
 
 Log in by `ssh <host>`, or `ssh root@<host>` for root. Put
 `/usr/pkg/bin:/usr/local/bin` on `PATH` and use `gmake`. Copy the

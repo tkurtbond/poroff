@@ -75,7 +75,7 @@ MODULE TroffOutTest;
      two
 
      e.tr (%C3%A9 the two bytes of e acute in UTF-8, only in \!'s
-     text: in a text line it is un2tr's, Phase 7.7's):
+     text: in a text line it is un2tr's, TroffGlyphsTest's):
      .nf
      cafe
      \!caf%C3%A9 \(em x
@@ -98,7 +98,7 @@ MODULE TroffOutTest;
 IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
   UnixProcesses, C := TroffChars, I := TroffInput, Ma := TroffMacros,
   E := TroffEnv, T := TroffMain, W := TroffWidth, O := TroffOut,
-  L := TroffLine;
+  L := TroffLine, G := TroffGlyphs;
 
 CONST
   Scenarios = 6;
@@ -175,10 +175,9 @@ VAR name: ARRAY 16 OF CHAR;
 BEGIN
   File(k, name);
   I.AddFile(name);
-  Ma.minus := 400; Ma.acute := 401; Ma.grave := 402; Ma.under := 403;
   I.Init("ps");
   IF ~W.Init(RoffStrings.New(FontDir), "ps") THEN RoffDiag.Exit(1) END;
-  O.Init; L.Init;
+  O.Init; L.Init; G.Init;
   E.Start;  (* the environments made from env, as init does *)
   T.Run;
   RoffOut.Flush;
