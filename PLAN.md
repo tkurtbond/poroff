@@ -3570,6 +3570,50 @@ Left for later:
 - `\(`, `\[` and `\N` (`setch`, `setabs`) go to 7.7.
 - `.kernpair`, `.kernafter` and `.kernbefore` in `getkw` go to 8.2.
 
+Chunk 2 is done (2026-12-09, on atla, poc 0.19.0). `src/TroffOut.Mod`
+has t10.c's ditroff writer: `ptinit`'s header (`x T`, `x res`,
+`x init`), `newpage` with its `p`, `x font`, `s`, `f` and
+`x X LC_CTYPE` lines, `ptout`, `ptout0`, `ptps`, `ptfont`, `ptlead`,
+`pttrailer` and `ptstop`, with n2.c's `pchar`, `pchar1`, `flusho` and
+`outtp` (`\!`'s text). `src/TroffLine.Mod` has n7.c's `newline`
+without its traps, `eject`, `tbreak` (with its adjusting loop, though
+only no-fill lines reach it yet), `nofill`, `text` as far as no-fill
+text, `storeline`, `horiz`, `chkpn` and `findt`; n5.c's `.br`, `.sp`
+(negative and `|` distances too), `.nf`, `.fi`, `.ls` and `.fl` (which
+was to be chunk 6's); n4.c's registers `.v .p .t .o .l .i .n .a .h .d
+.u .L .P .vpt .pn .int .ns`; and n2.c's `done` and `done1` through
+TroffInput's hooks. `nl` starts at -1, as `init0` and `init2` set it,
+so the first text line begins page 1. As in the C, `print` (`.P`) is
+a count: the first page's `print++` makes it 2.
+`test/TroffOutTest.Mod` matches the reference troff's ditroff
+(`troff -F` with the build tree's fonts) byte for byte, with its
+messages and statuses, on six documents: no-fill text with `.sp`,
+`.ls` (and its bounds), `.br`, `.fl`, `\!`, `\x`, `\c`, kerned pairs,
+font and size changes and the registers; a page run past its foot,
+where with no traps the page ends only when a line's baseline is past
+it; `.nf` after `.fi`; `\!` with a UTF-8 byte, `\%`, `\&` and `\e`;
+and a document with no text, which writes only the header and the
+trailer. valgrind is clean on it, and `make test` passes on atla.
+
+Left for later, past those named in the two modules' first comments:
+
+- A character above 7FH in a text line: `getch`'s `setuc0`, through
+  `un2tr`, `ufmap` and the unimap, goes to 7.7 with `\(` and `\[`.
+  Until then such a character's code is taken for a special
+  character's index (U+00E9 comes out as `\(ap`).
+- `-o`'s page list (`pnlist`, `chkpn`) and `-a`'s `outascii` go to
+  7.7 with troff's command line (the user's choice, 2026-12-09). Only
+  `-o`'s default, every page, is tested.
+
+The user chose (2026-12-09):
+
+- **#1a:** `\!`'s text keeps the C's bytes. `outtp` writes a character
+  that copy mode made from an escape as its internal code, so
+  `\!a\%b\&c` writes `a`, 024, `b`, 022, `c`; groff 1.25.0 writes
+  `a\%b\&c`. poroff writes what the C does, and the test expects it.
+  To be explored further later: which other escapes leak so, and
+  whether dpost or anything after it is ever troubled by them.
+
 ### Phase 7.6: Pages
 
 - Traps, diversions and their traps, `.bp`, `.ne`, `.sv`, `.os`,
@@ -3582,6 +3626,9 @@ Left for later:
   fonts and mounting, ligatures, `\N`, `\(xx`, `\[name]`, special
   fonts, and ditroff output, past what 7.5 brought forward (its
   chunks 1 and 2).
+- troff's command line (n1.c's `main` and its options, `src/troff.Mod`),
+  with `-o`'s page list and `-a`'s `outascii` (the user's choice,
+  2026-12-09), so that 7.8's corpus can run.
 - The ligatures fill in TroffInput's `ligature` hook (`getlg`, with
   `lg`) and mark `gchtab` through `TroffInput.Mark(k, LgBit, ...)` as
   `addlig` does (Phase 7.3, chunk 1).

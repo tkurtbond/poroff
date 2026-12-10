@@ -1,0 +1,974 @@
+a.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cH
+h7220ce
+h4440cl
+h2780cl
+h2780co
+wh8330cw
+h7120co
+h5000cr
+h3330cl
+h2780cd
+n12000 0
+H72000
+wV24000
+h6660cl
+h2780ce
+h4440ca
+h4440cd
+h5000ci
+h2780cn
+h5000cg
+wh8330cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+h4440cs
+n12000 0
+H72000
+V48000
+ca
+h4440cf
+h3330ct
+h2780ce
+h4440cr
+wh6660cs
+h3890cp
+n12000 0
+H72000
+V72000
+cu
+h5000cp
+n12000 0
+H72000
+V12000
+ct
+h2780co
+h5000cp
+n12000 0
+H72000
+V24000
+cd
+h5000co
+h5000cu
+h5000cb
+h5000cl
+h2780ce
+n12000 0
+H72000
+V48000
+cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+h4440cd
+n12000 0
+H72000
+V72000
+cs
+h3890ci
+h2780cn
+h5000cg
+h5000cl
+h2780ce
+n12000 0
+H72000
+f3
+V84000
+cb
+h5560co
+h5000cl
+h2780cd
+ws12
+h8890cb
+h6672ci
+h3336cg
+ws10
+h9330ct
+h3330ce
+h4440cx
+h5000ct
+n12000 0
+transparent line
+H72000
+V96000
+cA
+h5770cV
+wh10250cT
+h5750co
+wh8030cW
+h9350ca
+wh8330ck
+h5460ce
+h4440cr
+h4290cn
+h5560ce
+h4440cd
+n12000 0
+H72000
+V114000
+cx
+h5000cy
+n18000 0
+H72000
+V126000
+ca
+h5000cb
+n12000 6000
+H72000
+V228000
+ca
+h5000ct
+wh6660c3
+h5000ci
+n12000 0
+H72000
+V240000
+cl
+h2780ca
+h5000cs
+h3890ct
+n12000 0
+x trailer
+V792000
+x stop
+status 0
+b.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c1
+n12000 0
+H72000
+V24000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c2
+n12000 0
+H72000
+V36000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c3
+n12000 0
+H72000
+V48000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c4
+n12000 0
+H72000
+V60000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c5
+n12000 0
+H72000
+V72000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c6
+n12000 0
+H72000
+V84000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c7
+n12000 0
+H72000
+V96000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c8
+n12000 0
+H72000
+V108000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c9
+n12000 0
+H72000
+V120000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c1
+h5000c0
+n12000 0
+H72000
+V132000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c1
+h5000c1
+n12000 0
+H72000
+V144000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c1
+h5000c2
+n12000 0
+H72000
+V156000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c1
+h5000c3
+n12000 0
+H72000
+V168000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c1
+h5000c4
+n12000 0
+H72000
+V180000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c1
+h5000c5
+n12000 0
+H72000
+V192000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c1
+h5000c6
+n12000 0
+H72000
+V204000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c1
+h5000c7
+n12000 0
+H72000
+V216000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c1
+h5000c8
+n12000 0
+H72000
+V228000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c1
+h5000c9
+n12000 0
+H72000
+V240000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c2
+h5000c0
+n12000 0
+H72000
+V252000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c2
+h5000c1
+n12000 0
+H72000
+V264000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c2
+h5000c2
+n12000 0
+H72000
+V276000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c2
+h5000c3
+n12000 0
+H72000
+V288000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c2
+h5000c4
+n12000 0
+H72000
+V300000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c2
+h5000c5
+n12000 0
+H72000
+V312000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c2
+h5000c6
+n12000 0
+H72000
+V324000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c2
+h5000c7
+n12000 0
+H72000
+V336000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c2
+h5000c8
+n12000 0
+H72000
+V348000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c2
+h5000c9
+n12000 0
+H72000
+V360000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c3
+h5000c0
+n12000 0
+H72000
+V372000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c3
+h5000c1
+n12000 0
+H72000
+V384000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c3
+h5000c2
+n12000 0
+H72000
+V396000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c3
+h5000c3
+n12000 0
+H72000
+V408000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c3
+h5000c4
+n12000 0
+H72000
+V420000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c3
+h5000c5
+n12000 0
+H72000
+V432000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c3
+h5000c6
+n12000 0
+H72000
+V444000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c3
+h5000c7
+n12000 0
+H72000
+V456000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c3
+h5000c8
+n12000 0
+H72000
+V468000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c3
+h5000c9
+n12000 0
+H72000
+V480000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c4
+h5000c0
+n12000 0
+H72000
+V492000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c4
+h5000c1
+n12000 0
+H72000
+V504000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c4
+h5000c2
+n12000 0
+H72000
+V516000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c4
+h5000c3
+n12000 0
+H72000
+V528000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c4
+h5000c4
+n12000 0
+H72000
+V540000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c4
+h5000c5
+n12000 0
+H72000
+V552000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c4
+h5000c6
+n12000 0
+H72000
+V564000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c4
+h5000c7
+n12000 0
+H72000
+V576000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c4
+h5000c8
+n12000 0
+H72000
+V588000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c4
+h5000c9
+n12000 0
+H72000
+V600000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c5
+h5000c0
+n12000 0
+H72000
+V612000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c5
+h5000c1
+n12000 0
+H72000
+V624000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c5
+h5000c2
+n12000 0
+H72000
+V636000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c5
+h5000c3
+n12000 0
+H72000
+V648000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c5
+h5000c4
+n12000 0
+H72000
+V660000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c5
+h5000c5
+n12000 0
+H72000
+V672000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c5
+h5000c6
+n12000 0
+H72000
+V684000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c5
+h5000c7
+n12000 0
+H72000
+V696000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c5
+h5000c8
+n12000 0
+H72000
+V708000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c5
+h5000c9
+n12000 0
+H72000
+V720000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c6
+h5000c0
+n12000 0
+H72000
+V732000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c6
+h5000c1
+n12000 0
+H72000
+V744000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c6
+h5000c2
+n12000 0
+H72000
+V756000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c6
+h5000c3
+n12000 0
+H72000
+V768000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c6
+h5000c4
+n12000 0
+H72000
+V780000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c6
+h5000c5
+n12000 0
+H72000
+V792000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c6
+h5000c6
+n12000 0
+V792000
+p2
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c6
+h5000c7
+n12000 0
+H72000
+V24000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c6
+h5000c8
+n12000 0
+H72000
+V36000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c6
+h5000c9
+n12000 0
+H72000
+V48000
+cl
+h2780ci
+h2780cn
+h5000ce
+wh7770c7
+h5000c0
+n12000 0
+x trailer
+V792000
+x stop
+status 0
+c.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+co
+h5000cn
+h5000ce
+n12000 0
+H72000
+V24000
+ct
+h2780cw
+h7120co
+n12000 0
+H72000
+V60000
+ct
+h2780ch
+h5000cr
+h3330ce
+h4440ce
+n12000 0
+H72000
+V96000
+cf
+h3330co
+h5000cu
+h5000cr
+h3330cs
+h3890ce
+h4190cv
+h4850ce
+h4440cn
+n12000 0
+x trailer
+V792000
+x stop
+status 0
+d.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+co
+h5000cn
+h5000ce
+n12000 0
+H72000
+V168000
+ct
+h2780cw
+h7120co
+n12000 0
+x trailer
+V792000
+x stop
+status 0
+e.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cc
+h4440ca
+h4440cf
+h3330ce
+n12000 0
+café \(em x
+abc\
+H72000
+V24000
+cz
+h4440ce
+h4440cr
+h3330co
+n12000 0
+H72000
+V36000
+ce
+h4440cl
+h2780ce
+h4190cv
+h4850ce
+h4440cn
+n12000 0
+H72000
+V168000
+cn
+h5000ce
+h4290cg
+n12000 0
+H72000
+V288001
+ce
+h4440cn
+h5000cd
+n12000 0
+x trailer
+V792000
+x stop
+status 0
+f.tr
+x T ps
+x res 72000 1 1
+x init
+x trailer
+V0
+x stop
+status 0

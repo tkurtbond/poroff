@@ -270,7 +270,7 @@ END AddCt;
 (* getcw: the width of the character i + 32 in xfont at xpts. A
    character not on xfont is looked for on its fallbacks, then on the
    fonts from the special font on; one on none of them is a space. *)
-PROCEDURE Getcw(i: INTEGER): INTEGER;
+PROCEDURE Getcw*(i: INTEGER): INTEGER;
 VAR k, j, ii, jj, t, ofont, cd, x, s, r: INTEGER; nocache, found: BOOLEAN;
   z, zv: LONGREAL; p, q: F.Pos; tr: F.Track;
 BEGIN
@@ -375,6 +375,24 @@ BEGIN
   END;
   RETURN k
 END Getcw;
+
+(* ptout0's look in the cache: TRUE, with the width w of the character
+   k at xfont and xpts and its track in lasttrack, if it is there and
+   nothing would make it otherwise; then, as the C's, the font's .bd
+   and .cs are taken as none. Unlike width's look, the space's
+   environment is not checked. *)
+PROCEDURE CachedWidth*(k: INTEGER; VAR w: INTEGER): BOOLEAN;
+BEGIN
+  Room(k - 32);
+  IF (widcache[k-32].fontpts = xfont + xpts * 256) & (setwdf = 0)
+      & (kern = 0) & (horscale = 0) THEN
+    w := widcache[k-32].width;
+    lasttrack := widcache[k-32].track;
+    bd := 0; cs := 0;
+    RETURN TRUE
+  END;
+  RETURN FALSE
+END CachedWidth;
 
 (* width: the width of j, set at its font and size *)
 PROCEDURE Width*(j: Tchar): INTEGER;
