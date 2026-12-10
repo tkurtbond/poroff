@@ -76,8 +76,7 @@ MODULE TroffLine;
    storelsh.
 
    Not here yet, each with the chunk or phase that brings it:
-   hyphenation (hyphen, Phase 7.5, chunk 5), tabs, leaders and fields
-   (chunk 4), .nm's numbers (donum, chunk 6), the letter spacing's and
+   .nm's numbers (donum, chunk 6), the letter spacing's and
    shrinking's adjusting (letshrink, letgrow: Phase 8.2), the
    paragraphs (parword, parfmt, pgchars, pa, padj, .dpenal's
    penalties: Phase 8.3), the split of a ligature at a hyphen (Phase
@@ -93,7 +92,7 @@ MODULE TroffLine;
 IMPORT SYSTEM, RoffDiag, RoffReals, C := TroffChars, I := TroffInput,
   N := TroffNum, R := TroffRegs, E := TroffEnv, Es := TroffEscapes,
   W := TroffWidth, F := TroffFonts, T := TroffMain, Cond := TroffCond,
-  Msg := TroffMsg, O := TroffOut;
+  Msg := TroffMsg, O := TroffOut, Hy := TroffHyph;
 
 CONST
   LnSize = 680;  (* LNSIZE: line's first size *)
@@ -541,14 +540,6 @@ BEGIN
   RETURN InClass(E.env.nhych, k)
 END Nhychar;
 
-(* alph, as far as dv needs it: a letter. The C's takes .hcode's codes,
-   which hyphenation brings (Phase 7.5, chunk 5); dv matters only with
-   gemu *)
-PROCEDURE Alph(k: INTEGER): BOOLEAN;
-BEGIN
-  RETURN (k >= ORD("a")) & (k <= ORD("z")) OR (k >= ORD("A")) & (k <= ORD("Z"))
-END Alph;
-
 (* ishyp: the word may be hyphenated before word[wp], hyptr[hyp] says;
    then hyp is moved past it *)
 PROCEDURE Ishyp(wp: INTEGER): BOOLEAN;
@@ -758,7 +749,7 @@ BEGIN
               IF hyp > E.NHYP - 1 THEN hyp := E.NHYP - 1 END
             END
           ELSE
-            dv := Alph(j) OR (j >= ORD("0")) & (j <= ORD("9"))
+            dv := Hy.Alph(j) OR (j >= ORD("0")) & (j <= ORD("9"))
           END;
           IF (I.xflag # 0) & Nhychar(j) THEN E.env.hyoff := 2 END
         END
@@ -844,8 +835,7 @@ END Getword;
    after a breaking character, the best break with .minss (optlinep's)
    is kept.
 
-   Not here yet: hyphen(), which finds a word's hyphen points (Phase
-   7.5, chunk 5); the ligature broken in two at a hyphen (lgs, lge,
+   Not here yet: the ligature broken in two at a hyphen (lgs, lge,
    lgw: Phase 7.7); parword (.ad p, .padj: Phase 8.3) *)
 PROCEDURE Movword(): BOOLEAN;
 CONST M1 = 0; M1a = 1; M2 = 2; M3 = 3; M4 = 4; M5 = 5;
@@ -882,8 +872,19 @@ BEGIN
   END;
   IF E.env.wdhyf = -1 THEN E.env.wdhyf := E.env.hyf END;
   E.env.wsp := 0;
-  (* hyphen(wp), when the word is too long and may be hyphenated:
-     Phase 7.5, chunk 5 *)
+  (* the word's hyphen points, if it won't fit and may be hyphenated *)
+  IF (E.env.minsps # 0) & (E.env.ad # 0) & (E.env.admod = 0) THEN
+    x := E.env.minsps
+  ELSE x := E.env.sps
+  END;
+  IF (E.env.wne > E.env.nel - E.env.adspc) & (E.env.hyoff = 0)
+      & (E.env.wdhyf # 0)
+      & ((E.env.hlm < 0) OR (E.env.hlc < E.env.hlm))
+      & ((E.env.nwd = 0)
+        OR (E.env.nel + E.env.lsplow + E.env.lshlow - E.env.adspc > 3 * x))
+      & (~ODD(E.env.wdhyf DIV 2) OR (Findt1() > E.env.lss)) THEN
+    Hy.Hyphen(wp)
+  END;
   savwch := E.env.wch;
   hyp := 0;
   nhyp := 0;

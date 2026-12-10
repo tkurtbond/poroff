@@ -1,0 +1,31 @@
+hy=0.hy] hlm=0.hlm] hlc=0.hlc] hylen=0.hylen] shc=0.shc] lpfx=0.lpfx]
+hy=0.hy]
+ht
+hlm=0.hlm]
+shc=0.shc]
+hylen=0.hylen]
+lpfx=0.lpfx]
+hcode
+hy=1 hlm=-1 hlc=0 hylen=5 shc=€ lpfx=
+hy=0
+ht
+hlm=1
+shc=+
+hylen=12
+lpfx=>>
+hcode
+hy=0
+hy=1
+hy=2
+hy=4
+hy=8
+hy=16
+hy=32
+hy=48
+hy=12
+hy=14
+hy=60
+hlm=0
+hlc=0
+hlc=0
+lpfx=quoted

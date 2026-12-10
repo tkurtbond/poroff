@@ -1,7 +1,8 @@
 MODULE RoffCtype;
 (* RoffCtype: what the C tools learn of a character from glibc's
    C.UTF-8 locale (iswprint, wcwidth), which the reference runs under
-   (PLAN.md, "Testing"). col needs both, and nroff's widths will.
+   (PLAN.md, "Testing"). col needs both, and nroff's widths will;
+   troff's hyphenation needs iswalpha, iswalnum, iswupper and towlower.
 
    glibc builds its tables from the Unicode data by rules of its own;
    these are those rules, read from what glibc 2.43 answers for every
@@ -21,6 +22,16 @@ MODULE RoffCtype;
      calls Ambiguous; the rest have 1.
    The data is pounicode's (Unicode 18.0), newer than glibc 2.43's:
    characters assigned since are printable here and not there.
+
+   For the classes and towlower (Phase 7.5, chunk 5): a letter
+   (iswalpha) is a character Unicode calls Alphabetic, or a decimal
+   digit (Nd) other than 0 to 9; iswalnum adds 0 to 9; an upper-case
+   letter (iswupper) is one Unicode calls Uppercase (so the circled
+   letters and the Roman numerals) or one with a lower case, as the
+   title-case letters have; towlower is Unicode's simple mapping. This
+   matches glibc 2.43 for every value from 0 to 10FFFFH that Unicode
+   16.0, glibc's, assigns (2026-12-09); the characters assigned since
+   are letters here and not there.
 
    Values above 10FFFFH, which glibc's decoder makes of 4- to 6-byte
    sequences up to 7FFFFFFFH, are neither.
@@ -73,5 +84,33 @@ PROCEDURE IsPrint*(r: INTEGER): BOOLEAN;
 BEGIN
   RETURN (r # 0) & (Width(r) >= 0)
 END IsPrint;
+
+(* iswalpha(r) *)
+PROCEDURE IsAlpha*(r: INTEGER): BOOLEAN;
+BEGIN
+  IF (r < 0) OR (r > MaxRune) THEN RETURN FALSE END;
+  RETURN Unicode.IsAlphabetic(r)
+    OR (Unicode.Category(r) = Unicode.Nd) & ((r < ORD("0")) OR (r > ORD("9")))
+END IsAlpha;
+
+(* iswalnum(r) *)
+PROCEDURE IsAlnum*(r: INTEGER): BOOLEAN;
+BEGIN
+  RETURN (r >= ORD("0")) & (r <= ORD("9")) OR IsAlpha(r)
+END IsAlnum;
+
+(* towlower(r) *)
+PROCEDURE ToLower*(r: INTEGER): INTEGER;
+BEGIN
+  IF (r < 0) OR (r > MaxRune) THEN RETURN r END;
+  RETURN Unicode.ToLower(r)
+END ToLower;
+
+(* iswupper(r) *)
+PROCEDURE IsUpper*(r: INTEGER): BOOLEAN;
+BEGIN
+  IF (r < 0) OR (r > MaxRune) THEN RETURN FALSE END;
+  RETURN Unicode.IsUppercase(r) OR (Unicode.ToLower(r) # r)
+END IsUpper;
 
 END RoffCtype.

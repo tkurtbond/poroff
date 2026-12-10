@@ -367,7 +367,7 @@ MODULE TroffFillTest;
 IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
   UnixProcesses, I := TroffInput, Ma := TroffMacros,
   E := TroffEnv, T := TroffMain, W := TroffWidth, O := TroffOut,
-  L := TroffLine, Fi := TroffFill;
+  L := TroffLine, Fi := TroffFill, Hy := TroffHyph;
 
 CONST
   Scenarios = 12;
@@ -453,7 +453,7 @@ BEGIN
   Ma.minus := 400; Ma.acute := 401; Ma.grave := 402; Ma.under := 403;
   I.Init("ps");
   IF ~W.Init(RoffStrings.New(FontDir), "ps") THEN RoffDiag.Exit(1) END;
-  O.Init; L.Init; Fi.Init;
+  O.Init; L.Init; Fi.Init; Hy.Init;
   E.Start;  (* the environments made from env, as init does *)
   T.Run;
   RoffOut.Flush;

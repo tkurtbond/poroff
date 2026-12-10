@@ -55,7 +55,7 @@ MODULE TroffFonts;
    tables troff keeps for each, and the requests that mount fonts. From
    t10.c: growfonts, ptinit's reading of the device and its fonts,
    specnames and findch; t6.c: setfp, nextfp, findft, casefp, casefps,
-   onefont, getfontpath, checkenminus and loadafm; afm.c: makefont;
+   onefont, getfontpath, checkenminus, loadafm and tr2un; afm.c: makefont;
    n9.c: morechars. CDDL, as they are.
 
    The C keeps a table for each thing a position has (fontbase, fontab,
@@ -73,7 +73,7 @@ MODULE TroffFonts;
    to clear yet. *)
 
 IMPORT UnixErrors, UnixFiles, S := RoffStrings, RoffArgs, RoffDiag,
-  RoffInput, RoffDev, RoffAfm, RoffFontMap,
+  RoffInput, RoffDev, RoffAfm, RoffFontMap, RoffUnimap,
   RoffOtf,  (* not called: it makes itself RoffAfm's OpenType reader *)
   C := TroffChars, I := TroffInput, Msg := TroffMsg, Nm := TroffNames,
   N := TroffNum;
@@ -255,6 +255,34 @@ BEGIN
   IF (t # NIL) & (i >= 0) & (i < LEN(t^)) THEN RETURN t[i] END;
   RETURN 0
 END Fitab;
+
+(* tr2un: the Unicode character the troff character i is in font f, or
+   -1. A code below 128 is itself (below 32, none); another is looked
+   for in the font's AFM: its unitab, then its glyph's name in the
+   names Unicode knows. The C reads fontbase[f], fitab and nametab with
+   no check of f or i; here a position not mounted, or an entry past
+   its table, has none (decision 11). *)
+PROCEDURE Tr2un*(i, f: INTEGER): INTEGER;
+VAR a: RoffAfm.Font; n, u: INTEGER; c: LONGINT;
+BEGIN
+  IF i < 32 THEN RETURN -1
+  ELSIF i < 128 THEN RETURN i
+  END;
+  IF (f >= 0) & (f <= nfonts) & pos[f].mounted & (pos[f].afmpos > 0)
+      & (pos[f].afm # NIL) THEN
+    a := pos[f].afm;
+    u := RoffAfm.Unicode(a, i);
+    IF u # 0 THEN RETURN u END;
+    IF i - 32 >= nchtab + 128 THEN DEC(i, nchtab + 128) END;
+    n := RoffAfm.Fitab(a, i - 32);
+    IF (n < a.nchars) & (a.names # NIL) & (n >= 0) & (n < LEN(a.names^))
+        & (a.names[n] # NIL) THEN
+      c := RoffUnimap.Code(a.names[n]^);
+      IF c >= 0 THEN RETURN SHORT(c) END
+    END
+  END;
+  RETURN -1
+END Tr2un;
 
 (* The name of the font rq, as a request's: macname *)
 PROCEDURE Name*(rq: INTEGER): String;

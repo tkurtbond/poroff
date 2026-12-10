@@ -3707,6 +3707,66 @@ The user chose (2026-12-09), each listed in `docs/user/differences.md`:
   or newline. Under the limit the two agree, as the test's 500-tchar
   entry shows.
 
+Chunk 5 is done (2026-12-09, on atla, poc 0.19.0). `src/TroffHyph.Mod`
+has n8.c's classic hyphenation: `hyphen` (without its dictionary's
+branch), `punct`, `alph`, `maplow`, `vowel`, `chkvow`, `exword`,
+`suffix`, `digram` and `dilook`, with hytab.c's digram tables and
+suftab.c's suffixes; n8.c's `.hw` and `.ht`; n5.c's `.hy`, `.nh`,
+`.hlm`, `.hcode`, `.shc`, `.hylen`, `.hc` and `.lpfx`; and n4.c's
+registers `.hy`, `.hlm`, `.hlc`, `.shc`, `.hylen` and `.lpfx`.
+TroffLine's `movword` calls `hyphen` as the C does, and `getword` takes
+TroffHyph's `alph`. `test/TroffHyphTest.Mod` matches the reference
+troff's ditroff byte for byte, with its messages and statuses, on
+seven documents, and an eighth, whose expected output is poroff's,
+checked by hand, holds the three fixes below that show. They cover
+`.hy`'s modes, `.nh`, `.ht`, `.hlm` and `.hlc`, `.hw` (its forms, an
+empty word, words with plural s), `.shc`, `.hylen`, `.hc` and `\%`,
+`.lpfx`, `.hcode` (letters, a digit given a letter's code, and words
+with motions in them), the registers under xflag 1 and 3, and 80 lines
+of words taken at random from a dictionary (and, while it was written,
+3000 such words at four line lengths, which matched too). valgrind is
+clean on each of its scenarios, and `make test` passes on atla.
+
+Findings (2026-12-09):
+
+- `TroffEnv`'s `OHC`, `\%`'s code, was 24, where tdef.h's `024` is
+  octal: 20. So `\%` was not taken for the hyphenation character
+  until now. Fixed; no earlier test changed with it. TroffFillTest and
+  TroffTabsTest now call `TroffHyph.Init`, which their `.nh` needs.
+- `.hcode 0a`, then a word with `0` in it to hyphenate, crashes the
+  reference: `suffix` folds the `0` as if it were upper case and reads
+  `suftab[-17]` (n8.c:377, found with a `-O2 -g` build; at `-O0` it
+  doesn't crash). `.lpfx "x` leaves the prefix's first entry unset, so
+  the reference sets whatever was there (garbage motions, and crashes
+  in longer documents). `.hcode a\(:a` makes `dilook` read outside its
+  tables, so the reference broke "ac-commodating" by what it found
+  there. All three are decision 11's, fixed (below).
+- `.hw -`, an empty word, ends the exception list, in the reference
+  and in poroff; groff 1.25.0 aborts on it (assertion `i > 0' in
+  `read_hyphenation_exception_word`).
+- `maplow` takes `tr2un` twice of an `.hcode`'s code from 128, `alph`
+  once. It is kept: with a single one, h.tr's `.hcode a\(:a` is set
+  the same, both giving a code outside a to z.
+
+Fixed under decision 11, besides the three above (TroffHyph's first
+comment has them all): `digram` and `suffix` cap `hyptr` at NHYP as
+`exword` and `getword` do; `dilook` gives 0 for a code outside a to z
+(A to Z taken as lower case), and its one-row `bxh` table is read as
+that row; `.hw` alone leaves an ended, empty list; `tr2un` is bounded.
+casehw's "exception word list full.", written when realloc fails, is
+left out.
+
+Left for later:
+
+- `.hy 2` (no hyphen on a page's last line) asks `findt` how far the
+  next trap or the page's foot is, which needs `.pl` and the traps:
+  7.6. With `.pl 1.5i` the reference leaves the page's last line
+  unhyphenated, where poroff, its page still 11i, hyphenates it.
+- A word with characters above 7FH (`.hcode` of them, UTF-8 words)
+  needs `getch`'s `setuc0`: 7.7.
+- The ligatures in words (`fi`, `ff`, `fl`; `alph`'s and `exword`'s
+  ligature branches through TroffInput's `ligature` hook): 7.7.
+
 ### Phase 7.6: Pages
 
 - Traps, diversions and their traps, `.bp`, `.ne`, `.sv`, `.os`,

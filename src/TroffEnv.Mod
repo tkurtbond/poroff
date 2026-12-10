@@ -127,7 +127,7 @@ CONST
   Nil* = -1;  (* an index that points nowhere: NULL *)
 
   PS = 10;  FT = 1;  (* the first point size and font *)
-  OHC = 24;  IMP = 4;  (* \% and the impossible character, tdef.h's *)
+  OHC = 20;  IMP = 4;  (* \% and the impossible character, tdef.h's 024 and 04 *)
 
   (* what Ev did *)
   Done* = 0;

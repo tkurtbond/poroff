@@ -1651,3 +1651,32 @@ groff 1.25.0 does, ends the table at the `T`, so `.tabs` shows
 `72000u`.
 
 Test: `TroffTabsTest`.
+
+### `.lpfx` with a leading quote (decision 11)
+
+heirloom's troff, reading `.lpfx "x`, skips the quote by going on to
+the prefix's second entry, so its first is never set: the prefix
+begins with whatever memory held there, which `.tm \n[.lpfx]` shows
+and which set garbage motions, or crashed, in longer documents.
+poroff leaves the quote out, so the prefix is `x`.
+
+Test: `TroffHyphTest`.
+
+### `.hcode` of a digit, then a word to hyphenate (decision 11)
+
+heirloom's troff, after `.hcode 0a`, hyphenating a word with `0` in
+it at its end, takes the `0` for a capital letter to look up its
+suffixes and reads outside its suffix table: built with `-O2`, it
+crashed. poroff finds no suffixes for a code outside a to z, and the
+digrams break the word (`Under0stand-ing`).
+
+Test: `TroffHyphTest`.
+
+### `.hcode` of a letter to a special character (decision 11)
+
+heirloom's troff, after `.hcode a\(:a`, looks up the digram tables
+with a code outside a to z for each `a`, reading outside the tables,
+and broke `ac-commodating` by what it found there. poroff's tables
+give no break for such a code, so the word is not hyphenated.
+
+Test: `TroffHyphTest`.
