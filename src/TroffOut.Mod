@@ -59,7 +59,7 @@ MODULE TroffOut;
  *)
 
 (* TroffOut: troff's output, ditroff. From n2.c: pchar, pchar1, outtp,
-   oput, flusho; t10.c: ptinit's header, ptout, ptout0, pnc, okern,
+   oput, flusho, caseoutput; t10.c: ptinit's header, ptout, ptout0, pnc, okern,
    pthorscale, pttrack, ptps, ptfont, ptfpcmd, ptlead, ptesc,
    ptsupplyfont, ptlocale, newpage, pttrailer and ptstop. CDDL, as they
    are.
@@ -663,6 +663,23 @@ BEGIN
   RETURN s
 END Locale;
 
+(* caseoutput: .output's text, read in copy mode, put straight into
+   the output, a leading " dropped, up to its newline, which goes too *)
+PROCEDURE CaseOutput;
+VAR i: Tchar;
+BEGIN
+  INC(I.copyf);
+  IF ~I.Skip(FALSE) THEN
+    i := I.Getch();
+    IF C.Cbits(i) = ORD('"') THEN i := I.Getch() END;
+    WHILE (i # 0) & ~I.abandoned DO
+      Outtp(i);
+      IF C.Cbits(i) = 0AH THEN i := 0 ELSE i := I.Getch() END
+    END
+  END;
+  DEC(I.copyf)
+END CaseOutput;
+
 (* ptinit's output, and the hooks of this layer; after TroffWidth's
    Init *)
 PROCEDURE Init*;
@@ -670,7 +687,7 @@ BEGIN
   F.mountedHook := Mounted; F.suppliedHook := Supplied;
   I.realpage := RealPage; I.stop := Stop;
   St.flusho := Flusho; St.dropOutput := DropOutput;
-  T.transparent := Transparent;
+  T.transparent := Transparent; T.Set("output", CaseOutput);
   po := F.inch;  (* PO *)
   IF ascii THEN RETURN END;
   PutStr("x T "); PutStr(F.devname^); Put(0AX);

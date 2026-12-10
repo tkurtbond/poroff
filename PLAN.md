@@ -3779,6 +3779,29 @@ Left for later:
   pre-xlude` case to TroffHyphTest's h.tr, where poroff should break
   only "prexlude", and check h.tr's `.hcode a\(:a` again with a real ä.
 
+Chunk 6 is done (2026-12-10, on atla, poc 0.19.0). `src/TroffFill.Mod`
+has n5.c's `.nm` (with `getnm`), `.nn` and `.mc`; `src/TroffLine.Mod`
+has n7.c's `donum`, which `tbreak` calls when `lnmod` is set (the
+margin character was already in `tbreak`, from chunk 3);
+`src/TroffOut.Mod` has n2.c's `.output`. `.fl` came with chunk 2.
+`test/TroffNmTest.Mod` matches the reference troff's ditroff byte for
+byte, with its messages and statuses, on three documents: `.nm` with
+absolute, relative and negative numbers, its step, separation and
+indent, an argument not a number, and alone; `.nn` with a count and
+with none; numbers in no-fill text, at another size, past three digits
+and in another environment; `.mc` with and without a distance, a
+negative one and one not a number, removed alone and while a line is
+being filled (the line still gets it), in no-fill text, with an
+indent and with `.ce`; and `.output` with text, a leading quote, copy
+mode's `\n` and `\f`, and nothing. No difference from the reference
+was found, and nothing was left out.
+
+valgrind is clean on all 26 troff tests on atla (children traced,
+2026-12-10), and `make test` passes on atla and the six BSD hosts
+(2026-12-10), the first run there of chunks 2 to 6.
+
+Phase 7.5 is done (2026-12-10, poc 0.19.0).
+
 ### Phase 7.6: Pages
 
 - Traps, diversions and their traps, `.bp`, `.ne`, `.sv`, `.os`,

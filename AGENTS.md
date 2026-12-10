@@ -23,7 +23,7 @@ translated from the C keeps that C's licence and its header (decision
 
 ## Status
 
-As of 2026-12-09: the research, PLAN.md, this file and README.md
+As of 2026-12-10: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
 the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
@@ -135,6 +135,25 @@ They match the reference troff on the documents in
 `TroffStreamsTest` and `TroffStringsTest`, apart from the differences
 the user agreed to. valgrind is clean on the troff tests, and they
 pass on the six BSD hosts.
+Phase 7.5, the line builder, is done (2026-12-10, poc 0.19.0). Its
+modules are:
+
+- `src/TroffFonts.Mod` and `src/TroffWidth.Mod`: fonts, mounting,
+  sizes and widths (t6.c), brought forward from 7.7.
+- `src/TroffOut.Mod`: the ditroff output (n2.c, t10.c), and
+  `.output`.
+- `src/TroffLine.Mod`: lines, words, breaks and no-fill text, and
+  `newline` without traps (n7.c), with `.nm`'s numbers.
+- `src/TroffFill.Mod`: the requests of filling and adjusting, and
+  `.nm`, `.nn` and `.mc` (n5.c).
+- `src/TroffTabs.Mod`: tabs, leaders and fields.
+- `src/TroffHyph.Mod`: the classic hyphenation (n8.c).
+
+Their tests (`test/TroffWidthTest.Mod`, `TroffOutTest`,
+`TroffFillTest`, `TroffTabsTest`, `TroffHyphTest`, `TroffNmTest`)
+match the reference troff's ditroff byte for byte, apart from the
+differences the user agreed to. valgrind is clean on the troff tests,
+and they pass on the six BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

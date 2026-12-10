@@ -75,8 +75,9 @@ MODULE TroffLine;
    (maybreak, nhychar, the sentence ends), with getlsp, storelsp and
    storelsh.
 
-   Not here yet, each with the chunk or phase that brings it:
-   .nm's numbers (donum, chunk 6), the letter spacing's and
+   And n7.c's donum, .nm's line numbers.
+
+   Not here yet, each with the chunk or phase that brings it: the letter spacing's and
    shrinking's adjusting (letshrink, letgrow: Phase 8.2), the
    paragraphs (parword, parfmt, pgchars, pa, padj, .dpenal's
    penalties: Phase 8.3), the split of a ligature at a hyphen (Phase
@@ -1059,6 +1060,40 @@ END Movword;
 
 (* Breaks *)
 
+(* fnumb's writer: pchar, which counts no width *)
+PROCEDURE PcharW(c: Tchar): INTEGER;
+BEGIN
+  O.Pchar(c); RETURN 0
+END PcharW;
+
+(* donum: .nm's number of the line, right-aligned in three digits'
+   width with ni digits' before it and nms after, or as much space
+   when .nn skips it or the line isn't a multiple of ndf *)
+PROCEDURE Donum;
+VAR i, nw: INTEGER; ln: R.Reg;
+BEGIN
+  ln := R.Get(R.LN);
+  nw := W.Width(Or(ORD("1"), E.env.nmbits));
+  IF E.env.nn # 0 THEN
+    DEC(E.env.nn);
+    INC(E.env.un, nw * (3 + E.env.nms + E.env.ni));
+    RETURN
+  END;
+  i := E.env.ndf; IF i < 1 THEN i := 1 END;
+  IF ln.val MOD i # 0 THEN  (* nonzero as C's % is, if ln < 0 too *)
+    INC(ln.val);
+    INC(E.env.un, nw * (3 + E.env.nms + E.env.ni));
+    RETURN
+  END;
+  i := 0;
+  IF ln.val < 100 THEN INC(i) END;
+  IF ln.val < 10 THEN INC(i) END;
+  Horiz(nw * (E.env.ni + i));
+  i := R.Format(ln.val, 0, E.env.nmbits, PcharW);
+  INC(E.env.un, nw * E.env.nms);
+  INC(ln.val)
+END Donum;
+
 PROCEDURE ^ Text*;
 
 (* tbreak: the line output, adjusted if brflg is 1 *)
@@ -1101,7 +1136,7 @@ BEGIN
     E.env.line[E.env.linep] := 0
   END;
   O.dip.nls := 0;
-  (* .nm's numbers (donum): not here yet *)
+  IF E.env.lnmod # 0 THEN Donum END;
   E.env.lastl := E.env.ne;
   IF brflg # 1 THEN
     totout := 0;

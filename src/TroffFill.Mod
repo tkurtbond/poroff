@@ -63,8 +63,9 @@ MODULE TroffFill;
    chkin, casein, casell, caselt, caseti, casebrp, casespreadwarn,
    casecu, caseul, caseuf, caseit, caseitc, propchar and the five class
    requests it serves (.sentchar, .transchar, .breakchar, .nhychar,
-   .connectchar); and n4.c's registers .j .k .kc .ce .rj .brnl .brpnl
-   .cht .cdp .in .lt and those of the classes. CDDL, as they are.
+   .connectchar), casemc, casenm, getnm and casenn; and n4.c's
+   registers .j .k .kc .ce .rj .brnl .brpnl .cht .cdp .in .lt and those
+   of the classes. CDDL, as they are.
 
    Not here yet: the paragraphs (.ad p's setting, padj, pgchars,
    pgwords: Phase 8.3), which casein and caseti also break for, and
@@ -73,7 +74,7 @@ MODULE TroffFill;
 
 IMPORT C := TroffChars, I := TroffInput, N := TroffNum, R := TroffRegs,
   E := TroffEnv, W := TroffWidth, F := TroffFonts, T := TroffMain,
-  Msg := TroffMsg, L := TroffLine, RoffDiag;
+  Msg := TroffMsg, L := TroffLine, Es := TroffEscapes, RoffDiag;
 
 CONST
   UlFont = 2;  (* ULFONT: .ul's font, at first *)
@@ -440,6 +441,71 @@ BEGIN
   END
 END RegConnectchar;
 
+(* casemc: .mc's margin character and its distance from the line's
+   right end. icf counts the lines it has been put on: .mc alone
+   removes it, but from a line already begun only once that line is
+   out (tbreak clears ic when icf is 0) *)
+PROCEDURE CaseMc;
+VAR i: INTEGER;
+BEGIN
+  IF E.env.icf > 1 THEN E.env.ic := 0 END;
+  E.env.icf := 0;
+  IF I.Skip(FALSE) THEN RETURN END;
+  E.env.ic := I.Getch();
+  E.env.icf := 1;
+  IF I.Skip(FALSE) THEN END;
+  i := N.Hnumb0();
+  IF i < 0 THEN i := 0 END;
+  IF ~N.nonumb THEN E.env.ics := i END
+END CaseMc;
+
+(* getnm: one of .nm's numbers into p, at least min, if given *)
+PROCEDURE Getnm(VAR p: INTEGER; min: INTEGER);
+VAR i: INTEGER; c: C.Tchar;
+BEGIN
+  c := Es.Eat(ORD(" "));
+  IF I.Skip(FALSE) THEN RETURN END;
+  i := N.Int(N.Atoi0());
+  IF N.nonumb THEN RETURN END;
+  IF i < min THEN i := min END;
+  p := i
+END Getnm;
+
+(* casenm: .nm's line numbers on, from the number given (or ln as it
+   is), with its step, separation and indent; off with no argument *)
+PROCEDURE CaseNm;
+VAR i: INTEGER; ln: R.Reg;
+BEGIN
+  E.env.lnmod := 0; E.env.nn := 0;
+  IF I.Skip(FALSE) THEN RETURN END;
+  E.env.lnmod := 1;
+  INC(N.noscale);
+  ln := R.Get(R.LN);
+  i := N.Inumb(ln.val);
+  IF ~N.nonumb THEN
+    IF i < 0 THEN i := 0 END;
+    ln.val := i
+  END;
+  R.Watched(ln);
+  Getnm(E.env.ndf, 1);
+  Getnm(E.env.nms, 0);
+  Getnm(E.env.ni, 0);
+  N.noscale := 0;
+  E.env.nmbits := E.env.chbits
+END CaseNm;
+
+(* casenn: the next n lines not numbered, 1 at least *)
+PROCEDURE CaseNn;
+VAR i: INTEGER;
+BEGIN
+  INC(N.noscale);
+  IF I.Skip(FALSE) THEN END;
+  i := N.Hatoi();
+  IF i < 1 THEN i := 1 END;
+  E.env.nn := i;
+  N.noscale := 0
+END CaseNn;
+
 (* the requests and registers; after TroffLine's Init *)
 PROCEDURE Init*;
 BEGIN
@@ -453,6 +519,7 @@ BEGIN
   T.Set("itc", CaseItc); T.Set("sentchar", CaseSentchar);
   T.Set("transchar", CaseTranschar); T.Set("breakchar", CaseBreakchar);
   T.Set("nhychar", CaseNhychar); T.Set("connectchar", CaseConnectchar);
+  T.Set("mc", CaseMc); T.Set("nm", CaseNm); T.Set("nn", CaseNn);
   R.Enter(".j", RegJ); R.Enter(".k", RegK); R.Enter(".kc", RegKc);
   R.Enter(".ce", RegCe); R.Enter(".rj", RegRj); R.Enter(".brnl", RegBrnl);
   R.Enter(".brpnl", RegBrpnl); R.Enter(".cht", RegCht);
