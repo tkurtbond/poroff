@@ -3497,16 +3497,91 @@ passes on atla and the six BSD hosts.
   spaces, tabs, leaders and fields, centring, underlining, `.ti`,
   `.in`, `.ll`, and the classic (suffix-table) hyphenation.
 
+The line builder measures every character with t6.c's `width`, puts
+its lines out through n2.c's `pchar` to t10.c's ditroff writer, and
+ends each line with n7.c's `newline`: the widths and the output were
+7.7's, and `newline` 7.6's. So 7.5 brings forward what of them the
+line builder needs, and its cases are compared with the reference's
+ditroff (`troff` without `-z`), as 7.8's documents will be (the user
+chose #1a, 2026-12-09, over a trace with made-up widths checked by
+hand, or doing 7.7 first). The chunks:
+
+1. Widths and fonts (t6.c): `width`, `getcw`, `xbits`, the width
+   cache, `setfont` (`.ft`, `\f`), `setps` (`.ps`, `\s`), `.fp` and
+   the mounting of devps's fonts from `DESC` and their AFM files
+   through RoffDev and RoffAfm; TroffEscapes' hooks for `\w`, `\0`,
+   `\s` and `\f` filled in. Checked with `troff -z` alone, through
+   `\w'...'` and its registers, `\n(.f`, `\n(.s` and the `.tm` lines.
+2. Output: n2.c's `pchar` and `pchar1`, t10.c's `ptinit`, `ptout`,
+   `ptout0` and the trailer (ditroff), `newline` with no traps, and
+   no-fill text (`nofill`) with `.br`, `.sp`, `.nf`, `.fi` and `.ls`.
+   From here on the cases are compared with the reference's
+   ditroff.
+3. Filling and adjusting (n7.c, n5.c): `text`, `getword`, `movword`,
+   `storeword`, `tbreak`, `setnel`, `horiz`; `.ad`, `.na`, `.ce`,
+   `.rj`, `.ti`, `.in`, `.ll`, `.lt`, `.brp`, `.brnl`, `.brpnl`,
+   `.spreadwarn`, `.cu`, `.ul`, `.it` and `.itc`, and the character
+   classes (`.sentchar`, `.transchar`, `.breakchar`, `.nhychar`,
+   `.connectchar`).
+4. Tabs, leaders and fields: `.ta`, `.tc`, `.lc`, `.fc`.
+5. The classic hyphenation (n8.c): `hyphen`, `suffix`, `digram`,
+   `exword`; `.hy`, `.nh`, `.hw`, `.hlm`, `.hcode`, `.shc`,
+   `.hylen`, `.hc`, `.lpfx`. `.hylang` and `.hypp` stay in 8.1.
+6. `.nm`, `.nn`, `.mc`, `.fl` and `.output`. Then valgrind over the
+   tests, the six BSD hosts, and AGENTS.md.
+
+Chunk 1 is done (2026-12-09, on atla, poc 0.19.0). `src/TroffFonts.Mod`
+has the font positions and their tables, the mounting of devps's
+`DESC` fonts (RoffDev, RoffAfm), `findft`, `setfp`, `.fp` and `.fps`.
+`src/TroffWidth.Mod` has `width`, `getcw`, `xbits`, the width cache,
+`getkw` and `kernadjust` with the AFM fonts' pairs, `.ps`, `\s`, `.ft`,
+`\f`, `\H`, `\S` and `\w`, with the registers of sizes and fonts.
+`TroffWidth.Init` sets ptinit's sizes and spaces in the environment and
+takes the font directory, as `-F` will need. It also replaces
+TroffNum's `em` with the one for sizes in units.
+`test/TroffWidthTest.Mod` matches the reference troff's `-z` messages
+(and its `-a` text lines) on two documents, one under xflag 3 and one
+under the default xflag 1, apart from the three choices below. They
+cover `\w` and its registers, kerned pairs, the sizes in all their
+forms, the fonts by name, by position and `P`, a font that isn't
+there, `.if F`, and an unterminated `\w`. valgrind is clean on the
+test, and `make test` passes on atla.
+The user chose (2026-12-09), each listed in `docs/user/differences.md`:
+
+- **#1a:** an unterminated `\w'abc`. The C ends it at the newline and
+  pushes the width back after that newline. So `.nr a \w'abc` finds
+  its line ended, leaves `a` unchanged, and the width becomes text
+  with the next line joined on. groff sets `a` but loses the next
+  line. poroff puts the newline back after the width, so `a` gets the
+  width and the next line is read as itself.
+- **#2b:** `.if F`. The C's `findft` mounts the font to test it, at
+  the next free position. That puts up `\n[.fp]`, puts an `x font`
+  line in the output, and writes "Can't load font" for a font not
+  there, each time. As in groff, `TroffFonts.Known` only answers: it
+  is true if the font is mounted or its font file can be read.
+- **#3b:** `.ft XX` and `\fX` of a font that isn't there. The C's
+  `setfont`, after `findft` fails, tries `setfp(0, ...)` on the same
+  file, which fails again and writes "Can't load font" a second time.
+  poroff leaves that try out, so the message is written once.
+
+Left for later:
+
+- `.char`'s characters in `width` (`charout`) go to 7.7 with `.char`.
+- `\(`, `\[` and `\N` (`setch`, `setabs`) go to 7.7.
+- `.kernpair`, `.kernafter` and `.kernbefore` in `getkw` go to 8.2.
+
 ### Phase 7.6: Pages
 
 - Traps, diversions and their traps, `.bp`, `.ne`, `.sv`, `.os`,
-  `.pl`, `.po`, `.tl`, the page number, end of input.
+  `.pl`, `.po`, `.tl`, the page number, end of input. `newline`'s
+  traps and `eject` are added to 7.5's `newline`.
 
 ### Phase 7.7: The typesetter device
 
 - `t6.c` and `t10.c` on the font modules of Phase 5: widths, sizes,
   fonts and mounting, ligatures, `\N`, `\(xx`, `\[name]`, special
-  fonts, and ditroff output.
+  fonts, and ditroff output, past what 7.5 brought forward (its
+  chunks 1 and 2).
 - The ligatures fill in TroffInput's `ligature` hook (`getlg`, with
   `lg`) and mark `gchtab` through `TroffInput.Mark(k, LgBit, ...)` as
   `addlig` does (Phase 7.3, chunk 1).

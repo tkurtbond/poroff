@@ -1,0 +1,42 @@
+w=22220 ct=3 sb=0 st=10000 .w=3330 rst=6830 rsb=-100
+AV=13090 To=10310 sp=20540
+.s=10 .ps=10000 .f=1 .psr=10000 .sr=10
+B12 w=27336 .f=3 .s=12 .b=0
+I 26664 .f=2
+P .f=3
+bare .f=2
+bare ps .s=10
+v 12770 sb=0 st=12500 ct=1 rst=4410 rsb=-2060
+HB 24450 .f=7
+CW 30000 .f=5
+troff: Can't load font ../lib/poroff/doctools/font/devps/XX; line 30, file a.tr
+XX .f=5
+.s=7.3 .ps=7300 .psr=7300 .sr=7.3
+.s=9.3
+.s=8.3
+.s=4
+esc 16992 11328 20768 13216 8496 9768 .s=10
+font 34230 10000 .f=1
+.ss=12 .sss=12 .minss=12 .letss=0 .fp=11 .b=0 .fzoom=0
+asc=6830 desc=-2170
+Ty 10310 rst=6620 rsb=-2180 ct=3
+fp5 18000 .f=5 .fp=11
+mot 98379 7000 0
+has B
+no QQ
+unterminated 13880
+.s=11.5 .ps=11500
+.s=144
+s0 72000
+has CI
+no QQ again
+fp=11
+text done
+esc 16992 11328 20768 13216 9768 24500
+troff: Can't load font ../lib/poroff/doctools/font/devps/[; line 8, file b.tr
+font 28880 22230
+ps 7.3 7
+ps 2i 144
+I AV 11170
+after
+end

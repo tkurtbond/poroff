@@ -1558,3 +1558,38 @@ does, makes `B2` an alias of the text `B1` names, so it outlives
 `B1`.
 
 Test: `TroffStringsTest`.
+
+### An unterminated `\w` (PLAN.md, Phase 7.5, chunk 1, #1a)
+
+heirloom's troff ends `\w'abc`, with no closing delimiter, at the
+line's newline, and then reads the width after that newline. So
+`.nr a \w'abc` finds its line ended before the number and leaves `a`
+as it was. The width becomes text, with the next line joined onto it.
+groff 1.25.0 sets `a` to the width, but then loses the next line.
+poroff puts the newline back after the width: `a` gets the width, and
+the next line is read as itself. In a text line, `x \w'ab` ends where
+the line does. The "delimiter missing" warning is unchanged (`-w
+delim`).
+
+Test: `TroffWidthTest`.
+
+### `.if F` of a font that isn't mounted (PLAN.md, Phase 7.5, chunk 1, #2b)
+
+heirloom's troff tests a font by mounting it at the next free
+position. So `.if F CI` mounts CI, which puts up `\n[.fp]` and puts an
+`x font` line in the output even if CI is never used. `.if F QQ`, for
+a font that isn't there, writes "Can't load font" each time it is
+tested. poroff, as groff 1.25.0 does, only answers. The font counts
+if it is mounted, or if its font file can be read. Nothing is mounted
+and nothing is written.
+
+Test: `TroffWidthTest`.
+
+### `.ft` and `\f` of a font that isn't there (PLAN.md, Phase 7.5, chunk 1, #3b)
+
+heirloom's troff, failing to mount the font at the next position,
+tries to mount it at position 0 from the same file, and so writes
+"Can't load font" twice. poroff writes it once, as groff 1.25.0
+writes its error once.
+
+Test: `TroffWidthTest`.
