@@ -104,8 +104,10 @@ MODULE TroffEnv;
    so it isn't ported.
 
    The C's line, word and paragraph arrays are arrays here, and its
-   pointers into them (linep, wordp, wdend, wdstart, pendw, hyptr[])
-   are indexes; an index of Nil is the C's NULL. A record assignment
+   pointers into them (linep, wordp, wdend, wdstart, pendw) are
+   indexes; an index of Nil is the C's NULL. hyptr's pointers carry a
+   kind of hyphen in their two low bits, so an entry is 4 * the index
+   + the kind, and 0 is the C's NULL (no hyphen is ever at word[0]). A record assignment
    copies the arrays' pointers, as the C's struct copy does.
 
    Environments 0, 1 and 2 are numbered, as the C keeps them in
@@ -204,7 +206,7 @@ TYPE
     nlpfx*, shc*: INTEGER;
     stopch*: Tchar;
     cht*, cdp*, maxcht*, maxcdp*, wdhyf*: INTEGER;
-    hyptr*: ARRAY NHYP OF INTEGER;  (* in word *)
+    hyptr*: ARRAY NHYP OF INTEGER;  (* in word, 4 * index + kind *)
     tabtab*: ARRAY NTAB OF INTEGER;
     sentch*, transch*, breakch*, nhych*, connectch*,
     elpch*: ARRAY NSENT OF INTEGER;
@@ -290,7 +292,7 @@ BEGIN
   e.hcode := NIL; e.nhcode := 0; e.lpfx := NIL; e.nlpfx := 0;
   e.shc := 0; e.stopch := 0;
   e.cht := 0; e.cdp := 0; e.maxcht := 0; e.maxcdp := 0; e.wdhyf := 0;
-  FOR i := 0 TO NHYP - 1 DO e.hyptr[i] := Nil END;
+  FOR i := 0 TO NHYP - 1 DO e.hyptr[i] := 0 END;
   FOR i := 0 TO NTAB - 1 DO e.tabtab[i] := 0 END;
   FOR i := 0 TO NSENT - 1 DO
     e.sentch[i] := 0; e.transch[i] := 0; e.breakch[i] := 0;

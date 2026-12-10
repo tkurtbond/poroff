@@ -1593,3 +1593,24 @@ tries to mount it at position 0 from the same file, and so writes
 writes its error once.
 
 Test: `TroffWidthTest`.
+
+### A negative `.ss` or `.minss` (PLAN.md, Phase 7.5, chunk 3, #1b)
+
+heirloom's troff keeps only a space size's low seven bits, so `.ss -5`
+makes spaces of 123/36 em, and `.minss -4` a minimum of 124/36.
+poroff, as groff 1.25.0 does, ignores a negative size, the word
+space's and the sentence space's (`.ss N M` under `-x`) each on its
+own. Under `-w range` it writes "ignoring negative space size -5",
+or "sentence space" or "minimum space" in place of "space".
+
+Test: `TroffFillTest`.
+
+### `.brnl` and `.brpnl` with a bad number (PLAN.md, Phase 7.5, chunk 3, #2b)
+
+heirloom's troff, given a number it can't read or a negative one,
+takes `.brpnl`'s value for either request (its code reads `p ? brpnl
+: brpnl`). So `.brpnl 3` then `.brnl x` makes `.brnl` 3. In poroff
+each request keeps its own value, as the code meant. groff has
+neither request.
+
+Test: `TroffFillTest`.

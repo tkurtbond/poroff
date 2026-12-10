@@ -3614,6 +3614,49 @@ The user chose (2026-12-09):
   To be explored further later: which other escapes leak so, and
   whether dpost or anything after it is ever troubled by them.
 
+Chunk 3 is done (2026-12-09, on atla, poc 0.19.0). `src/TroffLine.Mod` now
+has n7.c's filling: `text`, `getword`, `movword`, `storeword`, the
+sentence ends, the classes (`maybreak`, `nhychar`), `getlsp`,
+`storelsp` and `storelsh`, the spaces that begin a line (`lss`, `lsn`),
+`\p`, `\c` across a filled line, `.it`'s count, `.spreadwarn`'s
+message, and `tbreak` with the adjusting of filled lines.
+`src/TroffFill.Mod` has n5.c's `.ad` (with `.ad p`'s `pa`, which `.j`
+shows), `.na`, `.ce`, `.rj`, `.ti`, `.in`, `.ll`, `.lt` (with
+`chkin`'s range warnings), `.brp`, `.brnl`, `.brpnl`, `.spreadwarn`,
+`.ul`, `.cu`, `.uf`, `.it`, `.itc` and the five class requests, with
+n4.c's registers for them. `.ss` and `.minss` (t6.c's `casess`), which
+no chunk named but filling needs, went into `src/TroffWidth.Mod`.
+`totout` starts at 1, as ni.c sets it: it decides which spaces get
+the units an adjusted line has left over.
+`test/TroffFillTest.Mod` matches the reference troff's ditroff byte for
+byte, with its messages and statuses, on twelve documents, apart from
+`.ab`'s status (Phase 7.4, chunk 4, #1b) and the user's choices below,
+whose expected output is poroff's, checked by hand. Its documents begin with
+`.nh` (hyphenation is chunk 5's), and their words avoid `fi`, `fl` and
+`ff`, whose ligatures are 7.7's. valgrind is clean on each of its
+scenarios, and `make test` passes on atla.
+
+Left for later, past those named in the modules' first comments:
+
+- `.ad p`'s paragraphs (`padj`, `parword`, `.dpenal`) go to 8.3: `.ad
+  p` sets `pa` and `.j`, but the text is set as if it did not.
+- `.letadj`'s `letshrink` and `letgrow`, and `.lsm`, `.wsmark` and
+  `.wswarn`, go to 8.2.
+- `\(` and `\[` in the classes' arguments go to 7.7.
+
+The user chose (2026-12-09), each listed in `docs/user/differences.md`:
+
+- **#1b:** a negative `.ss` or `.minss`. The C keeps only the size's
+  low seven bits (`& 0177`), so `.ss -5` made spaces of 123/36 em.
+  As in groff 1.25.0, poroff ignores a negative size, the word
+  space's and the sentence space's each on its own, with a warning
+  under `-w range`. (A size above 127 is still taken modulo 128, as
+  the C does; groff takes it whole.)
+- **#2b:** `.brnl x` or `.brpnl x`, a bad number. The C's `_brnl`
+  takes `brpnl`'s value for either request (`p ? brpnl : brpnl`), so
+  `.brpnl 3` then `.brnl x` made `.brnl` 3. poroff keeps each
+  request's own value. groff has neither request.
+
 ### Phase 7.6: Pages
 
 - Traps, diversions and their traps, `.bp`, `.ne`, `.sv`, `.os`,

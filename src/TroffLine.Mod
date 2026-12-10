@@ -62,32 +62,42 @@ MODULE TroffLine;
  * contributors.
  *)
 
-(* TroffLine: troff's output lines and pages. From n7.c: tbreak, text
-   (as far as no-fill text), nofill, callsp, ckul, storeline, newline
-   (without its traps), chkpn, findt, findt1, eject, horiz, adjbit,
-   sethtdp, leftend and setrhang (without .lhang's and .rhang's
-   tables); n5.c: casesp, casenf, casefi, casels, casefl, and .br
-   (tbreak); n4.c's registers .v .p .t .o .l .i .n .a .h .d .u .L .P
-   .vpt .pn .int .ns; n2.c's done and done1, as TroffInput's hooks.
-   CDDL, as they are.
+(* TroffLine: troff's output lines and pages. From n7.c: tbreak, text,
+   nofill, callsp, ckul, storeline, newline (without its traps), chkpn,
+   findt, findt1, eject, horiz, adjbit, sethtdp, leftend and setrhang
+   (without .lhang's and .rhang's tables); n5.c: casesp, casenf,
+   casefi, casels, casefl, and .br (tbreak); n4.c's registers .v .p .t
+   .o .l .i .n .a .h .d .u .L .P .vpt .pn .int .ns, lss and lsn; n2.c's
+   done and done1, as TroffInput's hooks. CDDL, as they are.
 
-   Not here yet, each with the chunk or phase that brings it: filled
-   text (getword, movword, the adjusting in text, Phase 7.5, chunk 3),
-   the paragraphs (parfmt, pgchars), .nm's numbers (donum), .blm
-   (blmac), the traps (newline's after nl2, .wh, .ch, .dt, .it), the
-   diversions (dip # d: Phase 7.6), .lhang and .rhang, .char's
-   characters in the letter spacing, -s's stops (dostop) and -o's
-   list, which is only pnlist's first -1 so far.
+   And n7.c's filling: getword, movword, storeword, text, setnel's
+   use, .it's count of input lines, and the character classes
+   (maybreak, nhychar, the sentence ends), with getlsp, storelsp and
+   storelsh.
+
+   Not here yet, each with the chunk or phase that brings it:
+   hyphenation (hyphen, Phase 7.5, chunk 5), tabs, leaders and fields
+   (chunk 4), .nm's numbers (donum, chunk 6), the letter spacing's and
+   shrinking's adjusting (letshrink, letgrow: Phase 8.2), the
+   paragraphs (parword, parfmt, pgchars, pa, padj, .dpenal's
+   penalties: Phase 8.3), the split of a ligature at a hyphen (Phase
+   7.7), .lsm (lsmac), .wsmark and .wswarn, .blm (blmac), the traps
+   (newline's after nl2, .wh, .ch, .dt), the diversions (dip # d:
+   Phase 7.6), .lhang and .rhang, .char's characters in the letter
+   spacing, -s's stops (dostop) and -o's list, which is only pnlist's
+   first -1 so far.
 
    storeline's "Line overflow." is the C's message when realloc fails,
    which here would halt; it is left out. *)
 
-IMPORT C := TroffChars, I := TroffInput, N := TroffNum, R := TroffRegs,
-  E := TroffEnv, Es := TroffEscapes, W := TroffWidth, T := TroffMain,
-  Cond := TroffCond, Msg := TroffMsg, O := TroffOut;
+IMPORT SYSTEM, RoffDiag, RoffReals, C := TroffChars, I := TroffInput,
+  N := TroffNum, R := TroffRegs, E := TroffEnv, Es := TroffEscapes,
+  W := TroffWidth, F := TroffFonts, T := TroffMain, Cond := TroffCond,
+  Msg := TroffMsg, O := TroffOut;
 
 CONST
   LnSize = 680;  (* LNSIZE: line's first size *)
+  WdSize = 540;  (* WDSIZE: word's first size *)
   LaFact = 10000;  (* LAFACT *)
   NPN = 20;  (* the numbers in -o's list *)
   PnEnd = -32767;  (* the list's end *)
@@ -116,6 +126,12 @@ VAR
     line *)
   over: BOOLEAN;  (* line overflowed: storeline's *)
   sfont*: INTEGER;  (* the font before .ul and .cu *)
+  spreadwarn*: BOOLEAN;  (* .spreadwarn's: warn of wide spaces *)
+  spreadlimit*: INTEGER;  (* and how wide *)
+  spcnt: INTEGER;  (* the spaces that begin a line: text's *)
+  glss, lsn: INTEGER;  (* their width and number: \n[lss], \n[lsn] *)
+  hyp: INTEGER;  (* in E.env.hyptr *)
+  nhyp: INTEGER;  (* the hyphen points movword has put in the line *)
 
 (* C's /, toward 0 *)
 PROCEDURE CDiv(a, b: INTEGER): INTEGER;
@@ -381,9 +397,668 @@ BEGIN
   UNTIL (NL() = 0) OR trap
 END Eject;
 
+(* Words: getword, storeword and movword, with maybreak, nhychar,
+   ishyp, and the letter spacing's sums (storelsp, storelsh) *)
+
+(* t's bits and u's *)
+PROCEDURE Or(t, u: Tchar): Tchar;
+BEGIN
+  RETURN SYSTEM.VAL(Tchar, SYSTEM.VAL(SYSTEM.SET64, t)
+    + SYSTEM.VAL(SYSTEM.SET64, u))
+END Or;
+
+(* sfmask: t's size and font alone *)
+PROCEDURE Sfmask(t: Tchar): Tchar;
+BEGIN
+  RETURN C.SetSfbits(0, C.Sfbits(t))
+END Sfmask;
+
+(* line[q], or 0 where the line has nothing *)
+PROCEDURE LineAt(q: INTEGER): Tchar;
+BEGIN
+  IF (E.env.line # NIL) & (q >= 0) & (q < LEN(E.env.line^)) THEN
+    RETURN E.env.line[q]
+  END;
+  RETURN 0
+END LineAt;
+
+PROCEDURE PutLine(q: INTEGER; c: Tchar);
+BEGIN
+  IF (E.env.line # NIL) & (q >= 0) & (q < LEN(E.env.line^)) THEN
+    E.env.line[q] := c
+  END
+END PutLine;
+
+(* word[q], or 0 where the word has nothing *)
+PROCEDURE WordAt(q: INTEGER): Tchar;
+BEGIN
+  IF (E.env.word # NIL) & (q >= 0) & (q < LEN(E.env.word^)) THEN
+    RETURN E.env.word[q]
+  END;
+  RETURN 0
+END WordAt;
+
+PROCEDURE PutWord(q: INTEGER; c: Tchar);
+BEGIN
+  IF (E.env.word # NIL) & (q >= 0) & (q < LEN(E.env.word^)) THEN
+    E.env.word[q] := c
+  END
+END PutWord;
+
+(* adflg with the bits b set *)
+PROCEDURE SetAdflg(b: SET);
+BEGIN
+  E.env.adflg := ORD(SYSTEM.VAL(SET, E.env.adflg) + b)
+END SetAdflg;
+
+PROCEDURE ClearAdflg(b: SET);
+BEGIN
+  E.env.adflg := ORD(SYSTEM.VAL(SET, E.env.adflg) - b)
+END ClearAdflg;
+
+(* getlsp: what c adds to the letter spacing's room (.lspmin,
+   .lspmax). .char's characters (the CHAR xfunc, through charout) are
+   not here yet: they add nothing *)
+PROCEDURE Getlsp(c: Tchar): INTEGER;
+BEGIN
+  IF (E.env.ad = 0) OR (E.env.admod # 0) OR C.IsMot(c) OR C.IsZbit(c)
+      OR (C.Cbits(c) <= ORD(" ")) OR C.IsXFunc(c, C.Char) THEN
+    RETURN 0
+  END;
+  RETURN C.Sbits(c) DIV 2
+END Getlsp;
+
+(* storelsp: c's letter spacing added to the line's (taken away, if
+   neg) *)
+PROCEDURE Storelsp(c: Tchar; neg: BOOLEAN);
+VAR s: INTEGER;
+BEGIN
+  IF C.IsXFunc(c, C.FldMark) THEN
+    E.env.lsplow := 0; E.env.lsphigh := 0; E.env.lspnc := 0;
+    IF neg THEN DEC(E.env.fldcnt) ELSE INC(E.env.fldcnt) END
+  ELSE
+    s := Getlsp(c);
+    IF s # 0 THEN
+      IF neg THEN s := -s END;
+      INC(E.env.lsplow, CDiv(s * E.env.lspmin, LaFact));
+      INC(E.env.lsphigh, CDiv(s * E.env.lspmax, LaFact));
+      IF neg THEN DEC(E.env.lspnc) ELSE INC(E.env.lspnc) END
+    END
+  END
+END Storelsp;
+
+(* storelsh: c, w wide, added to the room for the letters' shrinking
+   and growing (.lshmin, .lshmax) *)
+PROCEDURE Storelsh(c: Tchar; w: INTEGER);
+BEGIN
+  IF C.IsXFunc(c, C.FldMark) THEN
+    E.env.lshlow := 0; E.env.lshhigh := 0; E.env.lshwid := 0
+  ELSIF (E.env.ad # 0) & (E.env.admod = 0) & ~C.IsMot(c) & ~C.IsZbit(c)
+      & (C.Cbits(c) > ORD(" ")) & (w # 0) THEN  (* getlsh *)
+    INC(E.env.lshwid, w);
+    E.env.lshlow := CDiv(E.env.lshwid * E.env.lshmin, LaFact);
+    E.env.lshhigh := CDiv(E.env.lshwid * E.env.lshmax, LaFact)
+  END
+END Storelsh;
+
+(* the characters of a class (.breakchar and the others): IMP first
+   if it is empty, 0 first if it is the default *)
+PROCEDURE InClass(VAR a: ARRAY OF INTEGER; k: INTEGER): BOOLEAN;
+VAR i: INTEGER;
+BEGIN
+  i := 0;
+  WHILE (i < E.NSENT) & (a[i] # 0) DO
+    IF a[i] = k THEN RETURN TRUE END;
+    INC(i)
+  END;
+  RETURN FALSE
+END InClass;
+
+(* maybreak: a line may break after c. dv: the character before is a
+   letter or a digit, which matters with gemu *)
+PROCEDURE Maybreak(c: Tchar; dv: BOOLEAN): BOOLEAN;
+VAR k: INTEGER;
+BEGIN
+  IF C.IsBlbit(c) THEN RETURN TRUE END;
+  IF C.IsZbit(c) THEN RETURN FALSE END;
+  k := C.Cbits(c);
+  IF E.env.breakch[0] = C.Imp THEN RETURN FALSE
+  ELSIF E.env.breakch[0] = 0 THEN
+    RETURN (~N.gemu OR dv) & ((k = ORD("-")) OR (k = F.cEmdash))
+  END;
+  RETURN InClass(E.env.breakch, k)
+END Maybreak;
+
+(* nhychar: a word with c in it is not hyphenated *)
+PROCEDURE Nhychar(c: Tchar): BOOLEAN;
+VAR k: INTEGER;
+BEGIN
+  k := C.Cbits(c);
+  IF E.env.nhych[0] = C.Imp THEN RETURN FALSE
+  ELSIF E.env.nhych[0] = 0 THEN
+    RETURN (E.env.hyext = 0) & ((k = ORD("-")) OR (k = F.cEmdash))
+  END;
+  RETURN InClass(E.env.nhych, k)
+END Nhychar;
+
+(* alph, as far as dv needs it: a letter. The C's takes .hcode's codes,
+   which hyphenation brings (Phase 7.5, chunk 5); dv matters only with
+   gemu *)
+PROCEDURE Alph(k: INTEGER): BOOLEAN;
+BEGIN
+  RETURN (k >= ORD("a")) & (k <= ORD("z")) OR (k >= ORD("A")) & (k <= ORD("Z"))
+END Alph;
+
+(* ishyp: the word may be hyphenated before word[wp], hyptr[hyp] says;
+   then hyp is moved past it *)
+PROCEDURE Ishyp(wp: INTEGER): BOOLEAN;
+VAR yes: BOOLEAN; h, ws, wd: INTEGER;
+BEGIN
+  yes := FALSE;
+  IF hyp < E.NHYP THEN h := E.env.hyptr[hyp] ELSE h := 0 END;
+  IF (E.env.hyoff # 1) & (h # 0) & (h DIV 4 = wp)
+      & ~C.IsZbit(WordAt(wp)) THEN
+    ws := E.env.wdstart; wd := E.env.wdend; h := E.env.wdhyf;
+    IF (ws = E.Nil)
+        OR (wp > ws + 1) & (wp < wd)
+          & (~ODD(h DIV 4) OR (wp < wd - 1))  (* 04: not the last 2 *)
+          & (~ODD(h DIV 8) OR (wp > ws + 2))  (* 010: nor the first 2 *)
+        OR ODD(h DIV 16) & (wp = wd)  (* 020: the last allowed *)
+        OR ODD(h DIV 32) & (wp = ws + 1)  (* 040: the first allowed *)
+    THEN
+      yes := TRUE
+    END;
+    INC(hyp)
+  END;
+  RETURN yes
+END Ishyp;
+
+(* storeword: c, w wide (w -1: its width), put in the word. The C's
+   "Word overflow." is its message when realloc fails, which here
+   would halt; it is left out. .dpenal's penalties (wdpenal) are
+   Phase 8.3's *)
+PROCEDURE Storeword(c: Tchar; w: INTEGER);
+VAR k: Tchars; j: INTEGER;
+BEGIN
+  IF (E.env.wordp = E.Nil) OR (E.env.wordp >= E.env.wdsize - 3) THEN
+    IF E.env.wdsize # 0 THEN INC(E.env.wdsize, 100)
+    ELSE E.env.wdsize := WdSize
+    END;
+    NEW(k, E.env.wdsize);
+    IF E.env.word # NIL THEN
+      FOR j := 0 TO SHORT(LEN(E.env.word^)) - 1 DO k[j] := E.env.word[j] END
+    END;
+    IF E.env.wordp = E.Nil THEN E.env.wordp := 0 END;
+    E.env.word := k
+  END;
+  (* PENALTY and DPENAL, .dpenal's: Phase 8.3 *)
+  IF C.IsXFunc(c, C.Penalty) OR C.IsXFunc(c, C.DPenal) THEN RETURN END;
+  IF w = -1 THEN w := W.Width(c) END;
+  W.widthp := w;
+  Sethtdp;
+  INC(E.env.wne, w);
+  E.env.word[E.env.wordp] := c; INC(E.env.wordp);
+  INC(E.env.wch)
+END Storeword;
+
+(* sentence ends: the default, when sentch is empty *)
+PROCEDURE IsSentEnd(k: INTEGER): BOOLEAN;
+BEGIN
+  IF E.env.sentch[0] = 0 THEN
+    RETURN (k = ORD(".")) OR (k = ORD("?")) OR (k = ORD("!"))
+      OR (k = ORD(":"))
+  END;
+  RETURN InClass(E.env.sentch, k)
+END IsSentEnd;
+
+(* the characters a sentence's end is seen through *)
+PROCEDURE IsTransChar(k: INTEGER): BOOLEAN;
+BEGIN
+  IF E.env.transch[0] = C.Imp THEN RETURN FALSE
+  ELSIF E.env.transch[0] = 0 THEN
+    RETURN (k = ORD('"')) OR (k = ORD("'")) OR (k = ORD(")"))
+      OR (k = ORD("]")) OR (k = ORD("*")) OR (k = F.cDagger)
+  END;
+  RETURN InClass(E.env.transch, k)
+END IsTransChar;
+
+(* getword: the next word read into word, with the spaces before it;
+   TRUE if there was none, the line ending first. If x, a word waiting
+   (pendw, after \c) is taken as it is. With \c, the word waits and
+   getword returns TRUE.
+
+   groff's .padj (padj) and the paragraphs' STRETCH and PENALTY are
+   Phase 8.3's; the EUC and nroff code is not ported *)
+PROCEDURE Getword(x: BOOLEAN): BOOLEAN;
+CONST G0 = 0; G1 = 1; Rtn = 2;
+VAR j, k, w, n, wp, oev, lastsp, st: INTEGER;
+  i, nexti, gotspc, t: Tchar;
+  noword, inword, dv, skip: BOOLEAN;
+BEGIN
+  dv := FALSE; noword := FALSE; inword := FALSE;
+  i := 0; k := 0; gotspc := 0; n := 0; j := 0; lastsp := ORD(" ");
+  IF x & (E.env.pendw # E.Nil) THEN
+    PutWord(E.env.pendw, 0);
+    st := Rtn
+  ELSIF E.env.pendw # E.Nil THEN
+    E.env.wordp := E.env.pendw;
+    st := G1
+  ELSE
+    hyp := 0;
+    E.env.wordp := 0;
+    over := FALSE; E.env.wne := 0; E.env.wch := 0;
+    E.env.hyoff := 0;
+    E.env.wdhyf := -1;
+    st := G0;
+    LOOP  (* the word's first character *)
+      i := I.Getch();
+      IF I.abandoned THEN RETURN FALSE END;
+      j := C.Cbits(i);
+      IF j = Nl THEN
+        E.env.wne := 0; E.env.wch := 0;
+        noword := TRUE;
+        (* the word ends here, so that rtn's look at it reads no
+           earlier word's (decision 11) *)
+        PutWord(E.env.wordp, 0);
+        st := Rtn;
+        EXIT
+      ELSIF j = E.env.ohc THEN
+        E.env.hyoff := 1  (* not hyphenated *)
+      ELSIF (j = ORD(" ")) & ~C.IsZbit(i) THEN
+        lastsp := j;
+        INC(n);
+        IF C.IsAdjSpc(i) THEN w := 0
+        ELSIF (I.xflag # 0) & (E.env.seflg # 0) & (E.env.sesspsz = 0) THEN
+          i := C.With(i, C.ZBit);
+          w := 0
+        ELSIF (I.xflag # 0) & (E.env.seflg # 0) & (E.env.sesspsz # 0)
+            & (n = 1) THEN
+          IF E.env.spbits # 0 THEN
+            i := C.With(Or(lastsp, E.env.spbits), C.SentSp);
+            w := W.Width(i)
+          ELSE w := E.env.ses
+          END
+        ELSIF (E.env.spbits # 0) & (I.xflag # 0) THEN
+          i := Or(lastsp, E.env.spbits);
+          w := W.Width(i)
+        ELSE w := E.env.sps
+        END;
+        E.env.cht := 0; E.env.cdp := 0;
+        Storeword(i, w);
+        AddHP(w);
+        (* the C asks !isadjspc of the code alone, which is always so *)
+        W.widthp := w;
+        gotspc := i;
+        E.env.spbits := Sfmask(i)
+      ELSE
+        IF gotspc # 0 THEN
+          k := W.KernAdjust(gotspc, i);
+          AddHP(k);
+          INC(E.env.wne, k);
+          INC(W.widthp, k)
+        END;
+        EXIT
+      END
+    END;
+    IF st = G0 THEN
+      E.env.seflg := 0;
+      IF (E.env.spbits # 0) & (I.xflag # 0) THEN
+        t := Or(lastsp, E.env.spbits);
+        w := W.Width(t)
+      ELSE
+        t := Or(lastsp, E.env.chbits);
+        w := E.env.sps
+      END;
+      E.env.cdp := 0; E.env.cht := 0;
+      IF chompend THEN chompend := FALSE ELSE Storeword(t, w + k) END;
+      IF E.env.spflg # 0 THEN
+        IF (I.xflag = 0) OR (E.env.ses # 0) THEN
+          Storeword(C.With(t, C.SentSp), E.env.ses)
+        END;
+        E.env.spflg := 0
+      END;
+      IF E.env.nwd = 0 THEN E.env.wsp := E.env.wne END
+    END
+  END;
+  WHILE st # Rtn DO
+    skip := st = G1;
+    IF st = G0 THEN  (* g0: i, j its code, is the word's next *)
+      IF E.env.ninlev # 0 THEN E.env.wdhyf := E.env.hyf END;
+      IF j = C.Cont THEN
+        E.env.pendw := E.env.wordp;
+        I.nflush := FALSE;
+        I.Flushi;
+        RETURN TRUE
+      END;
+      IF E.env.hyoff # 1 THEN
+        IF j = E.env.ohc THEN
+          skip := TRUE;
+          IF ~inword & (I.xflag # 0) THEN E.env.hyoff := 1
+          ELSE
+            E.env.hyoff := 2;
+            E.env.hyptr[hyp] := E.env.wordp * 4;
+            INC(hyp);
+            IF hyp > E.NHYP - 1 THEN hyp := E.NHYP - 1 END;
+            IF C.IsBlbit(i) & (E.env.wordp > 0) THEN
+              PutWord(E.env.wordp - 1,
+                C.With(WordAt(E.env.wordp - 1), C.BlBit))
+            END
+          END
+        ELSE
+          IF Maybreak(j, dv) THEN
+            IF E.env.wordp > 1 THEN
+              IF I.xflag = 0 THEN E.env.hyoff := 2 END;
+              IF N.gemu & (hyp > 0) & (E.env.hyptr[hyp - 1] = E.env.wordp * 4)
+                  & ((C.Cbits(WordAt(E.env.wordp - 1)) = ORD("-"))
+                    OR (C.Cbits(WordAt(E.env.wordp - 1)) = F.cEmdash)) THEN
+                DEC(hyp)
+              END;
+              E.env.hyptr[hyp] := (E.env.wordp + 1) * 4;
+              INC(hyp);
+              IF hyp > E.NHYP - 1 THEN hyp := E.NHYP - 1 END
+            END
+          ELSE
+            dv := Alph(j) OR (j >= ORD("0")) & (j <= ORD("9"))
+          END;
+          IF (I.xflag # 0) & Nhychar(j) THEN E.env.hyoff := 2 END
+        END
+      END
+    END;
+    IF ~skip THEN
+      j := W.Width(i);
+      AddHP(j);
+      Storeword(i, j);
+      oev := E.ev;
+      nexti := I.Getch();
+      IF I.abandoned THEN RETURN FALSE END;
+      IF E.ev = oev THEN
+        IF C.Cbits(nexti) = Nl THEN t := Or(ORD(" "), E.env.chbits)
+        ELSE t := nexti
+        END;
+        k := W.KernAdjust(i, t);
+        INC(E.env.wne, k);
+        INC(W.widthp, k);
+        AddHP(k)
+      END
+    ELSE  (* g1 *)
+      nexti := I.Getch();
+      IF I.abandoned THEN RETURN FALSE END
+    END;
+    i := nexti; j := C.Cbits(i);
+    IF N.gemu & ((j = C.Filler) OR (j = C.Unpad)) THEN inword := FALSE
+    ELSIF ~C.IsMot(i) & (j # E.env.ohc) THEN inword := TRUE
+    END;
+    IF (j # Nl) & (j # ORD(" ")) OR C.IsMot(i) OR C.IsZbit(i)
+        OR C.IsAdjSpc(i) THEN
+      st := G0
+    ELSE
+      (* a sentence's end: an extra space after the word *)
+      wp := E.env.wordp - 1;
+      IF E.env.sentch[0] # C.Imp THEN
+        LOOP
+          IF wp < 0 THEN EXIT END;
+          j := C.Cbits(WordAt(wp)); DEC(wp);
+          IF ~C.IsTrans(WordAt(wp + 1)) & ~IsTransChar(j) THEN
+            IF IsSentEnd(j) THEN
+              IF I.nlflg THEN INC(E.env.spflg) ELSE INC(E.env.seflg) END
+            END;
+            EXIT
+          END
+        END
+      END;
+      PutWord(E.env.wordp, 0);
+      IF I.xflag # 0 THEN AddHP(W.Width(i)) ELSE AddHP(E.env.sps) END;
+      st := Rtn
+    END
+  END;
+  (* rtn *)
+  IF C.Sfbits(i) # 0 THEN E.env.spbits := Sfmask(i)
+  ELSIF i = Nl THEN E.env.spbits := E.env.chbits
+  END;
+  (* a word all of digits is not hyphenated. The C asks iszbit and
+     isadjspc of a space's code alone, which never are *)
+  wp := 0;
+  LOOP
+    t := WordAt(wp);
+    IF t = 0 THEN EXIT END;
+    j := C.Cbits(t);
+    IF (j # ORD(" ")) & (j # C.Stretch)
+        & ((j > 255) OR ((j < ORD("0")) OR (j > ORD("9"))) & (j # ORD("-")))
+    THEN
+      EXIT
+    END;
+    INC(wp)
+  END;
+  IF t = 0 THEN E.env.hyoff := 1 END;
+  E.env.wdstart := E.Nil;
+  E.env.wordp := 0;
+  E.env.pendw := E.Nil;
+  IF hyp < E.NHYP THEN E.env.hyptr[hyp] := 0 END;
+  INC(hyp);
+  E.SetNel;
+  RETURN noword
+END Getword;
+
+(* movword: the word moved to the line, as much of it as fits; TRUE if
+   the line is full. Where a word is broken, at a hyphen point or
+   after a breaking character, the best break with .minss (optlinep's)
+   is kept.
+
+   Not here yet: hyphen(), which finds a word's hyphen points (Phase
+   7.5, chunk 5); the ligature broken in two at a hyphen (lgs, lge,
+   lgw: Phase 7.7); parword (.ad p, .padj: Phase 8.3) *)
+PROCEDURE Movword(): BOOLEAN;
+CONST M1 = 0; M1a = 1; M2 = 2; M3 = 3; M4 = 4; M5 = 5;
+VAR w, wp, lastlp, lp, savwch, hys, stretches, mnel, st, x: INTEGER;
+  i, lasti, hc, e: Tchar;
+  wholewd, hyphenated, opt, optwholewd: BOOLEAN;
+  optlinep, optwp, optnc, optnel, optne, optadspc, optwne, optwch,
+  optlsplow, optlsphigh, optlspnc, optfldcnt, optlshwid, optlshlow,
+  optlshhigh: INTEGER;
+BEGIN
+  lasti := 0; stretches := 0; wholewd := FALSE; hyphenated := FALSE;
+  opt := FALSE; optwholewd := FALSE;
+  optlinep := 0; optwp := 0; optnc := 0; optnel := 0; optne := 0;
+  optadspc := 0; optwne := 0; optwch := 0; optlsplow := 0;
+  optlsphigh := 0; optlspnc := 0; optfldcnt := 0; optlshwid := 0;
+  optlshlow := 0; optlshhigh := 0;
+  over := FALSE;
+  wp := E.env.wordp;
+  IF E.env.nwd = 0 THEN  (* the spaces before a line's first word *)
+    LOOP
+      i := WordAt(wp); INC(wp);
+      IF (C.Cbits(i) # ORD(" ")) OR C.IsZbit(i) THEN EXIT END;
+      DEC(E.env.wch);
+      IF I.xflag # 0 THEN DEC(E.env.wne, W.Width(i))
+      ELSE DEC(E.env.wne, E.env.sps)
+      END;
+      IF (I.xflag # 0) & (E.env.linep > 0) THEN Storeline(AdjBit(i), 0) END
+    END;
+    DEC(wp);
+    IF wp > E.env.wordp THEN
+      DEC(E.env.wne, W.KernAdjust(WordAt(wp - 1), WordAt(wp)))
+    END;
+    Leftend(WordAt(wp), (E.env.admod # 1) & (E.env.admod # 2), TRUE)
+  END;
+  IF E.env.wdhyf = -1 THEN E.env.wdhyf := E.env.hyf END;
+  E.env.wsp := 0;
+  (* hyphen(wp), when the word is too long and may be hyphenated:
+     Phase 7.5, chunk 5 *)
+  savwch := E.env.wch;
+  hyp := 0;
+  nhyp := 0;
+  WHILE (hyp < E.NHYP) & (E.env.hyptr[hyp] # 0)
+      & (E.env.hyptr[hyp] <= wp * 4) DO
+    INC(hyp)
+  END;
+  WHILE E.env.wch # 0 DO
+    IF Ishyp(wp) THEN
+      Storeline(C.SetSbits(C.Imp, E.env.hyptr[hyp - 1] MOD 4), 0);
+      INC(nhyp)
+    END;
+    i := WordAt(wp); INC(wp);
+    W.minflg := (E.env.minspsz # 0) & (E.env.ad # 0) & (E.env.admod = 0);
+    w := W.Width(i);
+    Storelsh(i, W.rawwidth);
+    INC(E.env.adspc, W.minspc);
+    INC(w, W.KernAdjust(i, WordAt(wp)));
+    DEC(E.env.wne, w);
+    DEC(E.env.wch);
+    IF (C.Cbits(i) = C.Stretch) & (C.Cbits(lasti) # C.Stretch) THEN
+      INC(stretches)
+    END;
+    lasti := i;
+    Storeline(i, w);
+    IF E.env.letsps # 0 THEN Storelsp(i, FALSE) END
+  END;
+  PutLine(E.env.linep, WordAt(wp));
+  lastlp := E.env.linep;
+  IF (E.env.ad # 0) & (E.env.admod = 0) THEN
+    mnel := (E.env.sps - E.env.minsps) * E.env.nwd
+  ELSE mnel := 0
+  END;
+  IF E.env.nwd # 0 THEN x := E.env.nwd ELSE x := 1 END;
+  IF (E.env.nel >= 0)
+      OR (E.env.nel + E.env.lsplow + E.env.lshlow >= 0)
+        & (E.env.lspnc - x > 0) THEN
+    IF (E.env.nel >= 0) & (E.env.nwd # 0) & (E.env.nel - E.env.adspc < 0)
+          & (CDiv(E.env.nel, E.env.nwd) < E.env.sps)
+        OR (E.env.nel < 0)
+          & (E.env.nel + E.env.lsplow + E.env.lshlow >= 0) THEN
+      wholewd := TRUE  (* to m0 *)
+    ELSE
+      INC(E.env.nwd, stretches + 1);
+      IF (E.env.nel - E.env.adspc < 0) & (E.env.nwd > 1) THEN
+        SetAdflg({0, 2})
+      END;
+      IF E.env.spbits # 0 THEN e := E.env.spbits ELSE e := Sfmask(lasti) END;
+      w := W.KernAdjust(lasti, Or(ORD(" "), e));
+      INC(E.env.ne, w);
+      DEC(E.env.nel, w);
+      RETURN FALSE  (* the line isn't full *)
+    END
+  END;
+  (* m0 *)
+  IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := F.cHyphen END;
+  W.Xbits(hc, 1);
+  hys := W.Width(hc);
+  IF wholewd THEN st := M1a ELSE st := M1 END;
+  LOOP
+    CASE st OF
+    | M1:
+      st := -1;
+      IF nhyp = 0 THEN
+        IF E.env.nwd = 0 THEN st := M3
+        ELSIF E.env.wch = savwch THEN
+          IF opt THEN st := M2 ELSE st := M4 END
+        END
+      END;
+      IF st = -1 THEN
+        DEC(E.env.linep);
+        IF C.SetSbits(LineAt(E.env.linep), 0) # C.Imp THEN st := M5
+        ELSE
+          DEC(nhyp);
+          IF (nhyp = 0) & (E.env.nwd = 0) THEN st := M2
+          ELSIF E.env.nel + E.env.lsplow + E.env.lshlow < hys THEN
+            DEC(E.env.nc);
+            st := M1
+          ELSIF E.env.nel >= mnel + hys THEN st := M2
+          ELSE
+            wholewd := FALSE;
+            st := M1a
+          END
+        END
+      END
+    | M1a:
+      IF wholewd THEN x := 0 ELSE x := hys END;
+      IF (E.env.minspsz # 0) & (E.env.ad # 0) & (E.env.admod = 0)
+            & (E.env.wch < savwch) & (E.env.nwd # 0)
+            & (CDiv(E.env.nel, E.env.nwd) > 0) & (E.env.nel < mnel)
+          OR (E.env.nel + E.env.lsplow + E.env.lshlow >= x)
+            & (E.env.nel < x) THEN
+        opt := TRUE;
+        optlinep := E.env.linep; optwp := wp; optnc := E.env.nc;
+        optnel := E.env.nel; optne := E.env.ne; optadspc := E.env.adspc;
+        optwne := E.env.wne; optwch := E.env.wch;
+        optlsplow := E.env.lsplow; optlsphigh := E.env.lsphigh;
+        optlspnc := E.env.lspnc; optfldcnt := E.env.fldcnt;
+        optlshwid := E.env.lshwid; optlshlow := E.env.lshlow;
+        optlshhigh := E.env.lshhigh;
+        optwholewd := wholewd;
+        IF ~wholewd THEN DEC(E.env.nc) END;
+        st := M1
+      ELSIF wholewd THEN
+        wholewd := FALSE;
+        st := M1
+      ELSE st := M2
+      END
+    | M2:
+      IF opt & (3 * ABS(optnel - mnel) < 5 * ABS(E.env.nel - mnel)) THEN
+        E.env.linep := optlinep; wp := optwp; E.env.nc := optnc;
+        E.env.nel := optnel; E.env.ne := optne; E.env.adspc := optadspc;
+        E.env.wne := optwne; E.env.wch := optwch;
+        E.env.lsplow := optlsplow; E.env.lsphigh := optlsphigh;
+        E.env.lspnc := optlspnc; E.env.fldcnt := optfldcnt;
+        E.env.lshwid := optlshwid; E.env.lshlow := optlshlow;
+        E.env.lshhigh := optlshhigh;
+        wholewd := optwholewd;
+        IF wholewd THEN st := M3 END
+      ELSIF opt & (E.env.wch = savwch) & (nhyp = 0) THEN st := M4
+      END;
+      IF st = M2 THEN
+        IF ~Maybreak(LineAt(E.env.linep - 1), TRUE) THEN  (* the hyphen *)
+          i := Or(Sfmask(LineAt(E.env.linep - 1)), hc);
+          PutLine(E.env.linep, i);
+          w := -W.KernAdjust(LineAt(E.env.linep - 1), LineAt(E.env.linep + 1));
+          INC(w, W.KernAdjust(LineAt(E.env.linep - 1), i));
+          INC(w, W.Width(i));
+          Storelsh(i, W.rawwidth);
+          INC(w, W.KernAdjust(i, Or(ORD(" "), Sfmask(i))));
+          DEC(E.env.nel, w);
+          INC(E.env.ne, w);
+          IF E.env.letsps # 0 THEN Storelsp(i, FALSE) END;
+          INC(E.env.linep);
+          hyphenated := TRUE
+        END;
+        st := M3
+      END
+    | M3:
+      INC(E.env.nwd);
+      st := M4
+    | M4:
+      IF (E.env.letsps # 0) & (E.env.linep > 0) THEN
+        Storelsp(LineAt(E.env.linep - 1), TRUE)
+      END;
+      ClearAdflg({0});
+      SetAdflg({2});
+      E.env.wordp := wp;
+      IF hyphenated THEN INC(E.env.hlc) ELSE E.env.hlc := 0 END;
+      RETURN TRUE  (* the line is full *)
+    | M5:  (* the line's last character back to the word *)
+      DEC(E.env.nc);
+      i := LineAt(E.env.linep);
+      W.minflg := (E.env.minspsz # 0) & (E.env.ad # 0) & (E.env.admod = 0);
+      w := W.Width(i);
+      Storelsh(i, -W.rawwidth);
+      DEC(E.env.adspc, W.minspc);
+      lp := E.env.linep + 1;
+      WHILE (lp < lastlp) & (C.Cbits(LineAt(lp)) = C.Imp) DO INC(lp) END;
+      IF LineAt(lp) # 0 THEN e := LineAt(lp) ELSE e := Or(ORD(" "), Sfmask(i)) END;
+      INC(w, W.KernAdjust(i, e));
+      DEC(E.env.ne, w);
+      INC(E.env.nel, w);
+      INC(E.env.wne, w);
+      INC(E.env.wch);
+      DEC(wp);
+      IF E.env.letsps # 0 THEN Storelsp(i, TRUE) END;
+      st := M1
+    END
+  END
+END Movword;
+
 (* Breaks *)
 
-PROCEDURE ^ Text;
+PROCEDURE ^ Text*;
 
 (* tbreak: the line output, adjusted if brflg is 1 *)
 PROCEDURE Tbreak*;
@@ -402,10 +1077,14 @@ BEGIN
   IF NL() = -1 THEN Newline(TRUE); RETURN END;  (* dip = d *)
   IF (E.env.nc = 0) & (E.env.pgchars = 0) THEN
     E.SetNel;
-    IF E.env.wch = 0 THEN RETURN END
-    (* a word waiting: getword and movword, chunk 3 *)
+    IF E.env.wch = 0 THEN RETURN END;
+    IF E.env.pendw # E.Nil THEN
+      IF Getword(TRUE) THEN END
+    END;
+    IF Movword() THEN END
   ELSIF (E.env.pendw # E.Nil) & (brflg = 0) THEN
-    (* getword and movword, chunk 3 *)
+    IF Getword(TRUE) THEN END;
+    IF Movword() THEN END
   ELSIF (brflg = 0) & ODD(E.env.adflg) THEN
     IF ~ODD(E.env.adflg DIV 2) THEN INC(E.env.adflg, 2) END;
     Text;
@@ -635,28 +1314,169 @@ BEGIN
   E.env.pendnf := 0; I.nflush := FALSE
 END Nofill;
 
-(* text: a text line, which begins at TroffInput.ch *)
-PROCEDURE Text;
-VAR hp: R.Reg;
+(* text: a text line, which begins at TroffInput.ch; filled, or
+   no-fill's. Called by tbreak, with adflg's 2, to adjust the line
+   again (recadj). The C's .lsm (lsmac), the letter spacing's and
+   shrinking's adjusting (letshrink, letgrow: Phase 8.2), and .wsmark
+   and .wswarn are not here yet *)
+PROCEDURE Text*;
+CONST T1 = 0; T2 = 1; T3 = 2; T4 = 3; Mv = 4; T5 = 5; Adj = 6; Tb = 7;
+  T6 = 8; Rtn = 9; Rr = 10;
+VAR i, lasti: Tchar; c, k, st: INTEGER; recadj: BOOLEAN; hp: R.Reg;
+  b: ARRAY 32 OF CHAR; x: LONGREAL;
 BEGIN
-  (* adflg's 2, the adjusting of a filled line: chunk 3 *)
-  E.env.adflg := 0;
-  I.nflush := TRUE;
-  hp := R.Get(R.HP); hp.val := 0;
-  IF NL() = -1 THEN  (* dip = d *)
-    Newline(TRUE)
+  lasti := 0; k := 0; recadj := FALSE;
+  IF ODD(E.env.adflg DIV 2) THEN
+    ClearAdflg({0, 1});
+    recadj := TRUE;
+    st := Adj
   ELSE
-    E.SetNel;
-    IF (E.env.ce # 0) OR (E.env.rj # 0) OR (E.env.fi = 0) THEN Nofill
+    E.env.adflg := 0;
+    I.nflush := TRUE;
+    hp := R.Get(R.HP); hp.val := 0;
+    IF NL() = -1 THEN  (* dip = d *)
+      Newline(TRUE);
+      st := Rr
     ELSE
-      (* filled text: chunk 3. The line is read past. *)
-      I.nflush := FALSE; I.Flushi; I.nflush := FALSE
+      E.SetNel;
+      IF (E.env.ce # 0) OR (E.env.rj # 0) OR (E.env.fi = 0) THEN
+        Nofill;
+        st := Rr
+      ELSIF E.env.pendw # E.Nil THEN st := T4
+      ELSIF E.env.pendt # 0 THEN
+        IF spcnt # 0 THEN st := T2 ELSE st := T3 END
+      ELSE
+        INC(E.env.pendt);
+        IF spcnt # 0 THEN st := T2
+        ELSE  (* the spaces that begin the line *)
+          LOOP
+            i := I.Getch();
+            IF I.abandoned THEN RETURN END;
+            c := C.Cbits(i);
+            IF (c # ORD(" ")) & (c # C.Stretch) OR C.IsZbit(i) THEN EXIT END;
+            IF ~C.IsAdjSpc(i) THEN
+              INC(spcnt);
+              IF I.xflag # 0 THEN W.widthp := W.Width(i)
+              ELSE W.widthp := E.env.sps
+              END;
+              Sethtdp;
+              AddHP(W.widthp);
+              lasti := i
+            END
+          END;
+          IF lasti # 0 THEN
+            k := W.KernAdjust(lasti, i);
+            AddHP(k);
+            INC(W.widthp, k)
+          END;
+          IF I.nlflg THEN st := T1
+          ELSE
+            I.ch := i;
+            IF spcnt # 0 THEN st := T2 ELSE st := T3 END
+          END
+        END
+      END
     END
   END;
-  IF I.abandoned THEN RETURN END;
-  IF Cond.chomp THEN
-    Cond.chomp := FALSE;
-    chompend := TRUE
+  LOOP
+    IF I.abandoned THEN RETURN END;
+    CASE st OF
+    | T1:  (* an empty line *)
+      I.nflush := FALSE; E.env.pendt := 0; I.ch := 0; spcnt := 0;
+      Callsp;
+      st := Rr
+    | T2:  (* a line begun with spaces: a break, and an indent *)
+      lsn := spcnt;
+      glss := spcnt * E.env.sps + k;
+      Tbreak;
+      IF I.abandoned THEN RETURN END;
+      IF (E.env.nc # 0) OR (E.env.wch # 0) THEN st := Rtn
+      ELSE
+        INC(E.env.un, glss);
+        spcnt := 0;
+        E.SetNel;
+        IF trap THEN st := Rtn
+        ELSIF I.nlflg THEN st := T1
+        ELSE st := T3
+        END
+      END
+    | T3:
+      IF (E.env.spread # 0) & (E.env.brpnl = 0) THEN st := T5
+      ELSIF (E.env.pendw # E.Nil) OR (E.env.wch = 0) THEN st := T4
+      ELSE st := Mv
+      END
+    | T4:
+      IF Getword(FALSE) THEN
+        IF I.abandoned THEN RETURN END;
+        IF E.env.pendw = E.Nil THEN
+          IF (E.env.brnl # 0) OR (E.env.brpnl # 0) & (E.env.spread # 0) THEN
+            st := Tb
+          ELSIF E.env.brpnl # 0 THEN st := T5
+          ELSE st := T6
+          END
+        ELSE st := T6
+        END
+      ELSIF I.abandoned THEN RETURN
+      ELSE st := Mv
+      END
+    | Mv:
+      IF Movword() THEN st := T5 ELSE st := T3 END
+    | T5:
+      IF I.nlflg THEN E.env.pendt := 0 END;
+      st := Adj
+    | Adj:  (* the line full: its spaces adjusted *)
+      E.env.adsp := 0; E.env.adrem := 0;
+      IF E.env.ad # 0 THEN
+        Setrhang;
+        IF E.env.nwd = 1 THEN E.env.adsp := E.env.nel
+        ELSE E.env.adsp := CDiv(E.env.nel, E.env.nwd - 1)
+        END;
+        E.env.adsp := CDiv(E.env.adsp, N.hor) * N.hor;
+        E.env.adrem := E.env.nel - E.env.adsp * (E.env.nwd - 1);
+        IF (E.env.admod = 0) & (E.env.nwd = 1) & Msg.Warns(Msg.WarnBreak) THEN
+          Msg.Error("can't break line")
+        ELSIF (E.env.admod = 0) & spreadwarn
+            & (E.env.adsp >= spreadlimit) THEN
+          Msg.Begin;
+          RoffDiag.String("spreadlimit exceeded, ");
+          (* the C's EM, a double here, not made an int *)
+          x := E.env.adsp;
+          RoffReals.G(x / W.EmPts(E.env.pts), b);
+          RoffDiag.String(b);
+          RoffDiag.String("m");
+          Msg.End
+        END
+      END;
+      brflg := 1;
+      st := Tb
+    | Tb:
+      Tbreak;
+      IF I.abandoned THEN RETURN END;
+      E.env.spread := 0;
+      IF ~trap & ~recadj & (E.env.brnl = 0) & (E.env.brpnl = 0) THEN st := T3
+      ELSE
+        IF (E.env.brnl > 0) & (E.env.brnl < MAX(INTEGER)) THEN
+          DEC(E.env.brnl)
+        END;
+        IF (E.env.brpnl > 0) & (E.env.brpnl < MAX(INTEGER)) THEN
+          DEC(E.env.brpnl)
+        END;
+        IF ~I.nlflg THEN st := Rtn ELSE st := T6 END
+      END
+    | T6:
+      E.env.pendt := 0;
+      Ckul;
+      st := Rtn
+    | Rtn:
+      I.nflush := FALSE;
+      st := Rr
+    | Rr:
+      IF Cond.chomp THEN
+        Cond.chomp := FALSE;
+        chompend := TRUE
+      END;
+      EXIT
+    END
   END
 END Text;
 
@@ -737,7 +1557,10 @@ END EjectWait;
 PROCEDURE DoneWords;
 BEGIN
   O.dip := O.d;
-  (* .wbt's word (wbt) and a word waiting (getword(1)): chunk 3 *)
+  (* .wbt's word (wbt): not here yet *)
+  IF E.env.pendw # E.Nil THEN
+    IF Getword(TRUE) THEN END
+  END;
   E.env.pendnf := 0
 END DoneWords;
 
@@ -788,6 +1611,8 @@ PROCEDURE RegU(VAR v: R.Value); BEGIN v.i := E.env.fi END RegU;
 PROCEDURE RegLs(VAR v: R.Value); BEGIN v.i := E.env.ls END RegLs;
 PROCEDURE RegVpt(VAR v: R.Value); BEGIN v.i := vpt END RegVpt;
 PROCEDURE RegNs(VAR v: R.Value); BEGIN v.i := O.dip.nls END RegNs;
+PROCEDURE RegLss(VAR v: R.Value); BEGIN v.i := glss END RegLss;
+PROCEDURE RegLsn(VAR v: R.Value); BEGIN v.i := lsn END RegLsn;
 
 PROCEDURE RegPrint(VAR v: R.Value);
 BEGIN
@@ -815,6 +1640,7 @@ END RegInt;
 PROCEDURE Init*;
 BEGIN
   pl := 11 * N.inch;
+  spreadlimit := 3 * N.em();  (* init2's *)
   SetNL(-1);  (* init0, init2: no page begun *)
   T.Set("br", CaseBr); T.Set("sp", CaseSp0); T.Set("fi", CaseFi);
   T.Set("nf", CaseNf); T.Set("ls", CaseLs); T.Set("fl", CaseFl);
@@ -824,6 +1650,7 @@ BEGIN
   R.Enter(".d", RegD); R.Enter(".u", RegU); R.Enter(".L", RegLs);
   R.Enter(".P", RegPrint); R.Enter(".vpt", RegVpt);
   R.Enter(".pn", RegPn); R.Enter(".int", RegInt); R.Enter(".ns", RegNs);
+  R.Enter("lss", RegLss); R.Enter("lsn", RegLsn);
   T.text := Text; T.ejectDue := EjectDue; T.eject := MainEject;
   T.noEject := NoEject;
   I.doneWords := DoneWords; I.doneBreak := DoneBreak;
@@ -833,9 +1660,10 @@ END Init;
 
 BEGIN
   pl := 0; vpt := 1; ejf := 0; ejl := 0; trap := FALSE; brflg := 0;
-  totout := 0; pfrom := 1; pto := 10000;
+  totout := 1; pfrom := 1; pto := 10000;
   pnlist[0] := -1;
   FOR pnp := 1 TO NPN - 1 DO pnlist[pnp] := 0 END;
   pnp := 0; npn := 1; npnflg := FALSE; nofeed := FALSE;
-  chompend := FALSE; over := FALSE; sfont := 0
+  chompend := FALSE; over := FALSE; sfont := 0; spreadwarn := FALSE;
+  spreadlimit := 0; spcnt := 0; glss := 0; lsn := 0; hyp := 0; nhyp := 0
 END TroffLine.

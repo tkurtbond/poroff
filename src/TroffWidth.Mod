@@ -56,7 +56,7 @@ MODULE TroffWidth;
 (* TroffWidth: the widths of characters, and the point size and font
    they are set in. From t6.c: width, zapwcache, getcw, abscw, onfont,
    fvert2pts, getascender, getdescender, kernadjust, getkw, xbits,
-   caseps, casps1, findps, mchbits, setps, setht, setslant, caseft,
+   casess, caseminss, caseps, casps1, findps, mchbits, setps, setht, setslant, caseft,
    setfont, setwd, getfzoom, pts2u and u2pts; t10.c: ptinit's settings
    of the environment; n4.c: the registers of sizes and fonts (.s, .f,
    .w, .b, .ascender, .descender, .fp, .ss, .sss, .minss, .letss,
@@ -73,7 +73,7 @@ MODULE TroffWidth;
 IMPORT SYSTEM, RoffAfm, S := RoffStrings,
   C := TroffChars, I := TroffInput, Ma := TroffMacros, N := TroffNum,
   R := TroffRegs, E := TroffEnv, Es := TroffEscapes, F := TroffFonts,
-  T := TroffMain, Cond := TroffCond;
+  T := TroffMain, Cond := TroffCond, Msg := TroffMsg, RoffDiag;
 
 CONST
   Space = 32;
@@ -140,7 +140,7 @@ BEGIN
 END U2pts;
 
 (* EMPTS: an em of the size u, before it is made an int *)
-PROCEDURE EmPts(u: INTEGER): LONGREAL;
+PROCEDURE EmPts*(u: INTEGER): LONGREAL;
 BEGIN
   RETURN (F.inch * U2pts(u) + 36) / 72
 END EmPts;
@@ -613,6 +613,68 @@ BEGIN
 END Casps1;
 
 (* .ps n: in points; with -x, a unit may be given *)
+(* A negative space size ignored, under -w range, as groff does (the
+   user's choice, Phase 7.5, chunk 3, #1b): the C takes its low seven
+   bits, so that .ss -5 made spaces of 123/36 em *)
+PROCEDURE NegativeSize(what: ARRAY OF CHAR; i: INTEGER);
+BEGIN
+  IF Msg.Warns(Msg.WarnRange) THEN
+    Msg.Begin;
+    RoffDiag.String("ignoring negative "); RoffDiag.String(what);
+    RoffDiag.String(" size "); RoffDiag.Int(i);
+    Msg.End
+  END
+END NegativeSize;
+
+(* casess: .ss N [M], or .minss N (min). M, the sentence space, is
+   read only under -x, and only by .ss. A negative N or M is ignored
+   on its own, with a warning *)
+PROCEDURE Ss(min: BOOLEAN);
+VAR i, j: INTEGER;
+BEGIN
+  INC(N.noscale);
+  IF I.Skip(~min) THEN E.env.minsps := 0; E.env.minspsz := 0
+  ELSE
+    i := N.Hatoi();
+    IF (i # 0) & ~N.nonumb THEN
+      IF (I.xflag # 0) & ~min & ~I.Skip(FALSE) THEN
+        j := N.Hatoi();
+        IF N.nonumb THEN (* the C leaves it *)
+        ELSIF j < 0 THEN NegativeSize("sentence space", j)
+        ELSE
+          E.env.sesspsz := j MOD 128; E.env.spacesz := E.env.sesspsz;
+          ZapWCache(TRUE);
+          E.env.ses := Width(C.SetCbits(E.env.chbits, Space))
+        END
+      END;
+      IF i < 0 THEN
+        IF min THEN NegativeSize("minimum space", i)
+        ELSE NegativeSize("space", i)
+        END
+      ELSIF min THEN
+        j := E.env.spacesz;
+        E.env.minspsz := i MOD 128; E.env.spacesz := E.env.minspsz;
+        ZapWCache(TRUE);
+        E.env.minsps := Width(C.SetCbits(E.env.chbits, Space));
+        E.env.spacesz := j;
+        ZapWCache(FALSE);
+        E.env.sps := Width(C.SetCbits(E.env.chbits, Space))
+      ELSE
+        E.env.spacesz := i MOD 128;
+        ZapWCache(FALSE);
+        E.env.sps := Width(C.SetCbits(E.env.chbits, Space));
+        IF E.env.minspsz > E.env.spacesz THEN
+          E.env.minsps := 0; E.env.minspsz := 0
+        END
+      END
+    END
+  END;
+  N.noscale := 0
+END Ss;
+
+PROCEDURE CaseSs; BEGIN Ss(FALSE) END CaseSs;
+PROCEDURE CaseMinss; BEGIN Ss(TRUE) END CaseMinss;
+
 PROCEDURE CasePs;
 VAR i: INTEGER;
 BEGIN
@@ -947,6 +1009,7 @@ BEGIN
   T.newCache := ZapSpace;
   Cond.fontExists := FontExists;
   T.Set("ft", CaseFt); T.Set("ps", CasePs);
+  T.Set("ss", CaseSs); T.Set("minss", CaseMinss);
   T.Set("fp", F.CaseFp0); T.Set("fps", F.CaseFps);
   R.Enter(".s", RegS); R.Enter(".f", RegF); R.Enter(".w", RegW);
   R.Enter(".b", RegB); R.Enter(".ascender", RegAscender);
