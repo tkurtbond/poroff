@@ -172,7 +172,7 @@ BEGIN
 END IsSame;
 
 (* The delimiter missing: nodelim's %c of the tchar, its low byte *)
-PROCEDURE NoDelim(d: Tchar);
+PROCEDURE NoDelim*(d: Tchar);
 BEGIN
   TroffInput.NoDelim(SHORT(d MOD 100H))
 END NoDelim;

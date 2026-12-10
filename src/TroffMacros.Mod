@@ -1053,6 +1053,13 @@ BEGIN
   INCL(p.flags, FlagUsed)
 END Open;
 
+(* p's text read with no FLAG_USED, as rbf reads it for ptyon (\Y):
+   the reader is not closed *)
+PROCEDURE OpenText*(VAR r: Reader; p: Macro);
+BEGIN
+  r.m := p; r.body := p.body; r.pos := 0; r.tty := FALSE
+END OpenText;
+
 (* The next tchar, or 0 at the end, where the reader stays *)
 PROCEDURE Read*(VAR r: Reader): Tchar;
 VAR c: Tchar;

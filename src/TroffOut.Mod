@@ -58,11 +58,12 @@ MODULE TroffOut;
  * contributors.
  *)
 
-(* TroffOut: troff's output, ditroff. From n2.c: pchar, pchar1, outtp,
-   oput, flusho, caseoutput; n5.c: casepo; t10.c: ptinit's header, ptout, ptout0, pnc, okern,
-   pthorscale, pttrack, ptps, ptfont, ptfpcmd, ptlead, ptesc,
-   ptsupplyfont, ptlocale, newpage, pttrailer and ptstop. CDDL, as they
-   are.
+(* TroffOut: troff's output, ditroff. From n2.c: pchar, pchar1,
+   outtp, outmb, outascii, oput, flusho, caseoutput; n5.c: casepo;
+   t10.c: ptinit's header, ptout, ptout0, pnc, okern, pthorscale,
+   pttrack, ptps, ptfont, ptfpcmd, ptlead, ptesc, ptsupplyfont,
+   ptlocale, ptanchor, _ptlink, ptyon, ptpapersize, ptcut, newpage,
+   pttrailer and ptstop. CDDL, as they are.
 
    The output is kept in obuf, as the C keeps it, and written to
    standard output when it is full and at flusho: .ab drops what is
@@ -74,11 +75,13 @@ MODULE TroffOut;
    text goes to its macro through its Def, where the C writes it at
    offset, the place it shares with everything that writes a text.
 
-   Not here yet, each with the phase that brings it: -a's output
-   (outascii, 7.7, with troff's command line), \X's XON ... XOFF and \D's
-   drawing (7.7), .char's characters (CHAR, 7.7), .olt's (OLT), anchors
-   and links (ANCHOR, LINKON, ..., 7.7), \Y (YON, 7.7), .papersize and
-   .cropat's kin (ptpapersize, ptcut, 7.7), and -s's stops (dostop).
+   \X's text goes out through outascii, as the C's does; -a's output
+   is Phase 7.7's, with troff's command line. The anchors and links,
+   the paper's boxes and \P's macros (olt) are kept here, where the
+   output needs them; TroffDevice makes them.
+
+   Not here yet, each with the phase that brings it: .char's
+   characters (CHAR, 8.4), and -s's stops (dostop).
    html is never set. *)
 
 IMPORT RoffOut, RoffReals, RoffAfm, RoffArgs, S := RoffStrings,
@@ -92,10 +95,12 @@ CONST
   LaFact = 10000;  (* LAFACT: letter shapes in 1/LAFACT *)
   Nl = 10;
   NTrap* = 20;  (* NTRAP: the traps of a page or a diversion *)
+  Given* = 0;  Media* = 1;  (* a Box's flag *)
 
 TYPE
   Tchar = C.Tchar;
   Tchars = POINTER TO ARRAY OF Tchar;
+  Ints* = POINTER TO ARRAY OF INTEGER;
 
   EnvPtr* = POINTER TO E.Env;
 
@@ -121,6 +126,21 @@ TYPE
       page's foot if negative *)
   END;
 
+  (* \A's anchor, or \T's or \W's link: struct ref *)
+  Ref* = POINTER TO RefDesc;
+  RefDesc* = RECORD
+    cnt*: INTEGER;  (* its number, in the XFUNC's size bits *)
+    name*: S.String;
+    next*: Ref
+  END;
+
+  (* .papersize's (val[2], val[3]), or .trimat's and its kin's: struct
+     box. Set if Given is in flag; .mediasize's has Media too. *)
+  Box* = RECORD
+    val*: ARRAY 4 OF INTEGER;
+    flag*: SET
+  END;
+
 VAR
   obuf: ARRAY ObufSz OF CHAR;
   obufp: INTEGER;
@@ -141,6 +161,15 @@ VAR
   mhorscale: LONGREAL;  (* the horizontal scale it has *)
   mzoom: REAL;  (* the zoom it has *)
   locale: S.String;  (* ptlocale's lp *)
+  anchors*, links*, ulinks*: Ref;  (* \A's, \T's and \W's, the last
+    made first *)
+  mediasize*, trimat*, bleedat*, cropat*: Box;
+  linkout: INTEGER;  (* the link being output: its number *)
+  linkU: BOOLEAN;  (* it is a \W link, a ULink *)
+  linkhp: INTEGER;  (* where it began, or where the line did *)
+  olt*: Ints;  (* \P's macros, for newline *)
+  nolt*: INTEGER;
+  oltNext: BOOLEAN;  (* an OLT was output: the next tchar is its RQ *)
   (* pchar's: an HX was seen, the next motion its \x; in \X; in \D *)
   hx, xon, drawfcn: BOOLEAN;
 
@@ -223,6 +252,62 @@ BEGIN
   IF C.IsCopy(i) THEN j := j MOD 100H ELSE j := j MOD 80H END;
   IF j # 0 THEN Put(CHR(j)) END
 END Outtp;
+
+(* outmb: i's character in UTF-8, through its font's Unicode code (or
+   its own code, read in copy mode); failing that \(xx, the first two
+   letters of its name *)
+PROCEDURE Outmb(i: Tchar);
+VAR j, f, wc, n, k: INTEGER; buf: ARRAY 8 OF CHAR;
+BEGIN
+  j := C.Cbits(i);
+  IF j < 7FH THEN Put(CHR(j)); RETURN END;
+  IF C.IsCopy(i) THEN wc := j
+  ELSE
+    f := C.Fbits(i);
+    IF f = 0 THEN f := E.env.font END;
+    wc := F.Tr2un(j, f)
+  END;
+  n := 0;
+  IF (wc # -1) & Ma.PutUtf8(wc, buf, n) THEN
+    FOR k := 0 TO n - 1 DO Put(buf[k]) END
+  ELSIF j < 128 + F.nchtab THEN
+    Put("\"); Put("(");
+    (* the empty name after the device's is chname's start, as Pnc's *)
+    IF j - 128 < F.dev.nnames THEN k := j - 128 ELSE k := 0 END;
+    IF F.dev.nnames > 0 THEN
+      n := 0;
+      WHILE (n < 2) & (n < LEN(F.dev.names[k]^)) & (F.dev.names[k][n] # 0X) DO
+        Put(F.dev.names[k][n]); INC(n)
+      END
+    END
+  END
+END Outmb;
+
+(* outascii: i "in best-guess ascii": \X's text, and -a's output *)
+PROCEDURE Outascii(i: Tchar);
+VAR j, f, k: INTEGER; r: Ma.Codes; t: Tchar;
+BEGIN
+  j := C.Cbits(i);
+  f := C.Fbits(i);
+  IF j = C.Filler THEN RETURN END;
+  IF C.IsAdjSpc(i) THEN RETURN END;
+  IF C.IsMot(i) THEN Put(" "); RETURN END;
+  IF (j < 7FH) & (j >= ORD(" ")) OR (j = Nl) THEN Put(CHR(j)); RETURN END;
+  IF f = 0 THEN f := W.xfont END;
+  r := NIL;
+  IF C.IsLig(i) & (Ma.ligature # NIL) THEN r := Ma.ligature(f, j) END;
+  IF j = C.DrawFcn THEN PutStr("\D")
+  ELSIF (j = F.cHyphen) OR (j = F.cMinus) THEN Put("-")
+  ELSIF j = C.XOn THEN PutStr("\X")
+  ELSIF r # NIL THEN
+    (* sfmask(i): a ligature has its size and font, or chbits's *)
+    IF C.Sfbits(i) = 0 THEN t := E.env.chbits ELSE t := C.SetSfbits(0, C.Sfbits(i)) END;
+    k := 0;
+    WHILE r[k] # 0 DO Outmb(C.SetCbits(t, r[k])); INC(k) END
+  ELSIF j = C.WordSp THEN (* "nothing at all" *)
+  ELSIF j > 7FH THEN Outmb(i)
+  END
+END Outascii;
 
 (* The parts of the output *)
 
@@ -346,6 +431,67 @@ BEGIN
   PutStr("x X LC_CTYPE "); PutStr(locale^); Put(0AX)
 END Ptlocale;
 
+(* ptpapersize: .papersize's or .mediasize's size *)
+PROCEDURE PtPaperSize*;
+BEGIN
+  IF ascii OR (mediasize.flag = {}) THEN RETURN END;
+  PutStr("x X PaperSize "); PutInt(mediasize.val[2]); Put(" ");
+  PutInt(mediasize.val[3]); Put(" ");
+  IF Media IN mediasize.flag THEN Put("1") ELSE Put("0") END;
+  Put(0AX)
+END PtPaperSize;
+
+PROCEDURE Cut1(name: ARRAY OF CHAR; VAR b: Box);
+VAR k: INTEGER;
+BEGIN
+  IF b.flag # {} THEN
+    PutStr("x X "); PutStr(name);
+    FOR k := 0 TO 3 DO Put(" "); PutInt(b.val[k]) END;
+    Put(0AX)
+  END
+END Cut1;
+
+(* ptcut: .trimat's, .bleedat's and .cropat's boxes *)
+PROCEDURE PtCut*;
+BEGIN
+  IF ascii THEN RETURN END;
+  Cut1("TrimAt", trimat); Cut1("BleedAt", bleedat); Cut1("CropAt", cropat)
+END PtCut;
+
+(* The ref numbered n in the list r, or NIL *)
+PROCEDURE FindRef(r: Ref; n: INTEGER): Ref;
+BEGIN
+  WHILE (r # NIL) & (r.cnt # n) DO r := r.next END;
+  RETURN r
+END FindRef;
+
+(* ptanchor: \A's anchor n, where the output is *)
+PROCEDURE PtAnchor(n: INTEGER);
+VAR r: Ref;
+BEGIN
+  IF ascii THEN RETURN END;
+  r := FindRef(anchors, n);
+  IF r # NIL THEN
+    PutStr("x X Anchor "); PutInt(vpos + lead - E.env.lss); Put(",");
+    PutInt(hpos + esc); Put(" "); PutStr(r.name^); Put(0AX)
+  END
+END PtAnchor;
+
+(* _ptlink: the link n of the list r, a Link or a ULink: its box, from
+   where it began to where the output is, a point under the base line to
+   8/10 of the size above it *)
+PROCEDURE PtLink(n: INTEGER; r: Ref; type: ARRAY OF CHAR);
+BEGIN
+  IF ascii THEN RETURN END;
+  r := FindRef(r, n);
+  IF r # NIL THEN
+    PutStr("x X "); PutStr(type); Put(" ");
+    PutInt(linkhp); Put(","); PutInt(vpos + F.inch DIV 72); Put(",");
+    PutInt(hpos + esc); Put(","); PutInt(vpos - E.env.pts * 8 DIV 10);
+    Put(" "); PutStr(r.name^); Put(0AX)
+  END
+END PtLink;
+
 (* pnc: the character k, not ASCII, by its name: a device's, a
    PostScript name of the AFM font a, or its number on its font *)
 PROCEDURE Pnc(k: INTEGER; a: RoffAfm.Font);
@@ -389,6 +535,97 @@ BEGIN
   RETURN W.GetKw(oline[p], oline[j])
 END Okern;
 
+(* ptout0's drawing function at oline[p], its type at p + 1, its
+   character at p + 2 and its arguments, motions, from p + 3 to its
+   closing DRAWFCN, written as a D command; the place after it. The C
+   reads an argument past the closing DRAWFCN (the next character's
+   bits, or what lies past the line); here it is 0 (decision 11), as is
+   the closing DRAWFCN's own (the C's 15 and more) read as one. *)
+PROCEDURE Draw(p: INTEGER): INTEGER;
+VAR e, n, c, k, dx, dy, dx2, dy2: INTEGER;
+
+  (* argument n, from 3, or 0 *)
+  PROCEDURE Arg(n: INTEGER): INTEGER;
+  VAR v: INTEGER;
+  BEGIN
+    IF p + n >= e THEN RETURN 0 END;
+    v := C.AbsMot(oline[p + n]);
+    IF C.IsNMot(oline[p + n]) THEN v := -v END;
+    RETURN v
+  END Arg;
+
+BEGIN
+  e := p + 3;
+  WHILE (e < olinep) & (C.Cbits(oline[e]) # C.DrawFcn) DO INC(e) END;
+  dx := Arg(3); dy := Arg(4);
+  IF p + 1 < e THEN c := C.Cbits(oline[p + 1]) ELSE c := 0 END;
+  IF (c = ORD(C.DrawCircle)) OR (c = ORD(C.DrawCircleFi)) THEN
+    Put("D"); Put(CHR(c)); Put(" "); PutInt(dx); Put(0AX);  (* dx is the
+      diameter *)
+    INC(hpos, dx)
+  ELSIF (c = ORD(C.DrawEllipse)) OR (c = ORD(C.DrawEllipseFi)) THEN
+    Put("D"); Put(CHR(c)); Put(" "); PutInt(dx); Put(" "); PutInt(dy);
+    Put(0AX);
+    INC(hpos, dx)
+  ELSIF c = ORD(C.DrawLine) THEN
+    IF p + 2 < e THEN k := C.Cbits(oline[p + 2]) ELSE k := ORD(".") END;
+    PutStr("Dl "); PutInt(dx); Put(" "); PutInt(dy); Put(" ");
+    IF k < 128 THEN Put(CHR(k))
+    ELSIF k - 128 < F.dev.nnames THEN PutStr(F.dev.names[k - 128]^)
+    ELSIF F.dev.nnames > 0 THEN PutStr(F.dev.names[0]^)
+    END;
+    Put(0AX);
+    INC(hpos, dx); INC(vpos, dy)
+  ELSIF c = ORD(C.DrawArc) THEN
+    dx2 := Arg(5); dy2 := Arg(6);
+    PutStr("Da "); PutInt(dx); Put(" "); PutInt(dy); Put(" ");
+    PutInt(dx2); Put(" "); PutInt(dy2); Put(0AX);
+    INC(hpos, dx + dx2); INC(vpos, dy + dy2)
+  ELSE
+    (* a spline, or "something else; copy it like spline" *)
+    Put("D"); Put(CHR(c MOD 100H)); Put(" "); PutInt(dx); Put(" "); PutInt(dy);
+    INC(hpos, dx); INC(vpos, dy);
+    IF e > p + 4 THEN
+      n := 5;
+      WHILE p + n < e DO
+        dx := Arg(n); dy := Arg(n + 1);
+        Put(" "); PutInt(dx); Put(" "); PutInt(dy);
+        INC(hpos, dx); INC(vpos, dy);
+        INC(n, 2)
+      END
+    END;
+    Put(0AX)
+  END;
+  RETURN e + 1
+END Draw;
+
+(* ptyon: \Y's macro i, its text as \X's is, a newline in it as a
+   newline and a "+", one at its end left out *)
+PROCEDURE PtYon(i: INTEGER);
+VAR m: Ma.Macro; r: Ma.Reader; c: Tchar; nl: INTEGER;
+BEGIN
+  m := Ma.FindMx(i);
+  IF (m = NIL) OR (m.body = NIL) THEN Ma.NoSuch(i); RETURN END;
+  IF W.xfont # W.mfont THEN Ptfont END;
+  IF (W.xpts # W.mpts) OR (F.pos[W.xfont].zoom # mzoom) THEN Ptps END;
+  IF lead # 0 THEN Ptlead END;
+  IF esc # 0 THEN Ptesc END;
+  PutStr("x X ");
+  Ma.OpenText(r, m);
+  nl := 0;
+  c := Ma.Read(r);
+  WHILE c # 0 DO
+    IF C.Cbits(c) # Nl THEN
+      WHILE nl > 0 DO Put(0AX); Put("+"); DEC(nl) END;
+      Outascii(c)
+    ELSE INC(nl)
+    END;
+    c := Ma.Read(r)
+  END;
+  WHILE nl > 1 DO Put(0AX); Put("+"); DEC(nl) END;
+  Put(0AX)
+END PtYon;
+
 (* ptout0: the character at oline[p], output; the next one's place *)
 PROCEDURE Ptout0(p: INTEGER): INTEGER;
 VAR i: Tchar; j, k, w, f: INTEGER; z: BOOLEAN; a: RoffAfm.Font;
@@ -404,10 +641,19 @@ BEGIN
     RETURN p + 1
   END;
   IF k = C.XOn THEN
-    (* \X's: Phase 7.7. Its characters are dropped, to its XOFF. *)
+    IF W.xfont # W.mfont THEN Ptfont END;
+    IF (W.xpts # W.mpts) OR (F.pos[W.xfont].zoom # mzoom) THEN Ptps END;
+    IF lead # 0 THEN Ptlead END;
+    IF esc # 0 THEN Ptesc END;
+    PutStr("x X ");
+    (* "not guaranteed of finding a XOFF if a word overflow error
+       occured, so also bound this loop by olinep" *)
     INC(p);
-    WHILE (p < olinep) & (C.Cbits(oline[p]) # C.XOff) DO INC(p) END;
-    IF p < olinep THEN INC(p) END;
+    WHILE (p < olinep) & (C.Cbits(oline[p]) # C.XOff) DO
+      Outascii(oline[p]); INC(p)
+    END;
+    Put(0AX);
+    IF (p < olinep) & (C.Cbits(oline[p]) = C.XOff) THEN INC(p) END;
     RETURN p
   END;
   IF k = C.CharHt THEN
@@ -443,9 +689,21 @@ BEGIN
     ELSIF f = C.NLetSp THEN W.lettrack := -C.Sbits(i)
     ELSIF f = C.LetSh THEN W.horscale := 1 + C.Sbits(i) / LaFact
     ELSIF f = C.NLetSh THEN W.horscale := 1 - C.Sbits(i) / LaFact
+    ELSIF f = C.Anchor THEN PtAnchor(C.Sbits(i))
+    ELSIF (f = C.LinkOn) OR (f = C.ULinkOn) THEN
+      linkout := C.Sbits(i); linkhp := hpos + esc; linkU := f = C.ULinkOn
+    ELSIF f = C.LinkOff THEN PtLink(C.Sbits(i), links, "Link"); linkout := 0
+    ELSIF f = C.ULinkOff THEN
+      PtLink(C.Sbits(i), ulinks, "ULink"); linkout := 0
+    ELSIF f = C.Indent THEN
+      IF linkout # 0 THEN INC(linkhp, C.Sbits(i)) END
+    ELSIF f = C.YOn THEN
+      (* the macro's name, an RQ, is the next tchar *)
+      IF p + 1 >= olinep THEN RETURN p + 1 END;
+      PtYon(Es.FetchRq(oline[p + 1]));
+      RETURN p + 2
     END;
-    (* INDENT moves a link's start; the links, anchors, \Y and .char's
-       characters are Phase 7.7's *)
+    (* .char's characters (CHAR) are Phase 8.4's *)
     RETURN p + 1
   END;
   IF C.Sfbits(i) = W.oldbits THEN W.xfont := W.pfont; W.xpts := W.ppts
@@ -485,11 +743,8 @@ BEGIN
   END;
   INC(esc, j);
   IF k = C.DrawFcn THEN
-    (* \D's drawing: Phase 7.7. It is skipped, to its end. *)
     IF esc # 0 THEN Ptesc END;
-    j := p + 3;
-    WHILE (j < olinep) & (C.Cbits(oline[j]) # C.DrawFcn) DO INC(j) END;
-    RETURN j + 1
+    RETURN Draw(p)
   ELSIF k < 128 THEN
     (* "try to go faster and compress output" *)
     IF (esc > 0) & (esc < 100) THEN
@@ -549,15 +804,38 @@ BEGIN
   b := dip.blss + E.env.lss;
   INC(lead, dip.blss + E.env.lss);
   dip.blss := 0;
+  IF linkout # 0 THEN linkhp := hpos END;
   k := 0;
   WHILE k < olinep DO k := Ptout0(k) END;
   olinep := 0;
   INC(lead, dip.alss);
   a := dip.alss;
   dip.alss := 0;
+  (* a link going on to the next line: its part on this one, as a Link
+     even if it is \W's, as in the C *)
+  (* the C writes a link that runs on past the line as a Link of the
+     links list, a \W one too, naming the \T link of its number; poroff
+     writes a ULink of its own (decision of 2026-12-10, Phase 7.7,
+     chunk 4, #2b) *)
+  IF linkout # 0 THEN
+    IF linkU THEN PtLink(linkout, ulinks, "ULink")
+    ELSE PtLink(linkout, links, "Link")
+    END
+  END;
   Put("n"); PutInt(b); Put(" "); PutInt(a); Put(0AX)  (* "be nice to
     chuck" *)
 END Ptout;
+
+PROCEDURE GrowOlt;
+VAR o: Ints; k: INTEGER;
+BEGIN
+  IF olt = NIL THEN NEW(olt, 4)
+  ELSE
+    NEW(o, 2 * LEN(olt^));
+    FOR k := 0 TO nolt - 1 DO o[k] := olt[k] END;
+    olt := o
+  END
+END GrowOlt;
 
 (* pchar1: i output, or into the diversion *)
 PROCEDURE Pchar1*(i: Tchar);
@@ -581,7 +859,14 @@ BEGIN
   END;
   IF noOut THEN RETURN END;
   IF tflg THEN Outtp(i); RETURN END;
-  (* .olt's OLT, and .char's CHAR under -a: Phase 7.7 *)
+  IF C.IsXFunc(i, C.Olt) THEN
+    (* \P's: its macro's name, an RQ, is the next tchar *)
+    IF (olt = NIL) OR (nolt = LEN(olt^)) THEN GrowOlt END;
+    oltNext := TRUE;
+    RETURN
+  END;
+  (* .char's CHAR under -a: Phase 8.4 *)
+  IF oltNext THEN olt[nolt] := Es.FetchRq(i); INC(nolt); oltNext := FALSE END;
   IF ascii THEN (* outascii: Phase 7.7 *) ELSE Ptout(i) END
 END Pchar1;
 
@@ -659,7 +944,8 @@ BEGIN
   END;
   Ptps;
   Ptfont;
-  (* ptpapersize and ptcut: Phase 7.7 *)
+  PtPaperSize;
+  PtCut;
   Ptlocale(NIL)
 END NewPage;
 
@@ -687,7 +973,7 @@ BEGIN
   Ptsupplyfont(fontname, supply)
 END Supplied;
 
-PROCEDURE RealPage(): INTEGER;
+PROCEDURE RealPage*(): INTEGER;
 BEGIN
   RETURN realpage
 END RealPage;
@@ -761,6 +1047,10 @@ BEGIN
   d := NewDiv();
   dip := d; ralss := 0; po := 0; po1 := 0;
   hpos := 0; vpos := 0; esc := 0; lead := 0; realpage := 0;
+  anchors := NIL; links := NIL; ulinks := NIL;
+  mediasize.flag := {}; trimat.flag := {}; bleedat.flag := {};
+  cropat.flag := {};
+  linkout := 0; linkU := FALSE; linkhp := 0; olt := NIL; nolt := 0; oltNext := FALSE;
   NEW(oline, LnSize); olinep := 0;
   mtrack := 0; mhorscale := 0; mzoom := 0; locale := NIL;
   hx := FALSE; xon := FALSE; drawfcn := FALSE

@@ -471,7 +471,10 @@ ports the tool.
 - **troff's name reading tests a constant**: n1.c, lines 1686 and
   1716, test `WARN_INPUT` itself, a nonzero flag, where n9.c, line
   1253, tests `warn & WARN_INPUT`; so those warnings are given whether
-  `.warn` asks for them or not. (Phase 7.)
+  `.warn` asks for them or not. poroff gives them only under `.warn`'s
+  input class, as the C means and as groff, which is silent by
+  default, agrees (the user's choice, Phase 7.7, chunk 4, #3b).
+  (Phase 7.)
 - **troff passes `%U` to `vfprintf`**: n9.c, line 1259,
   `errprint("ignoring '%U' in input", wc)`; `%U` is no `printf`
   conversion. t6.c, line 2859, has the same: "no glyph available for
@@ -508,6 +511,28 @@ ports the tool.
   point inside a character when that font has no table, which would
   crash (read in the C, not run).
   Fixed in poroff (decision 11; Phase 7.7, chunk 3).
+- **`\l` of a character of no width**: n9.c, line 147, `length / w`
+  with `w` 0 (`a\l'1i` at the end of a line, the newline its
+  character) dies of SIGFPE. groff draws nothing, silently; poroff
+  draws nothing and says "cannot draw a line of a zero-width
+  character" (Phase 7.7, chunk 4, #1b).
+- **`\D` reads past a short drawing**: t10.c's `ptout0` reads the
+  arguments a drawing should have whether they were given or not,
+  writing what an earlier line left there (`a\D'c'b` gives `Dc 15`);
+  `\D'e'` leaves its two motions unset, and `\o` writes its 0 past
+  `o[NOV]`. poroff reads an argument not given as 0, as groff does,
+  and fixes the others (decision 11; Phase 7.7, chunk 4).
+- **An unended `\A`, `\T` or `\W` name**: t6.c, `getref`, reads on
+  past the line, where `getch` gives newlines (`nlflg`) for ever,
+  until `realloc` fails and `np[i] = c` (line 2924) crashes. poroff
+  ends the name at the newline, as `\X` ends (decision 11; Phase 7.7,
+  chunk 4).
+- **A `\W` link over a line end is a Link**: t10.c's `ptout` writes
+  the link still open at the end of a line with `_ptlink(linkout,
+  links, "Link")` whichever began it, so a `\W` link is a Link there,
+  named from the `\T` links by its number (another link's name, or
+  nothing). poroff writes a ULink of its own (Phase 7.7, chunk 4,
+  #2b).
 - **`-m` with `TROFFMACS` set**: a missing package gives no "Cannot
   find library" (n1.c, 254-264: the `TROFFMACS` branch has no `else`),
   and troff goes on, says "cannot open file <TROFFMACS><name>" later,
@@ -2465,8 +2490,8 @@ Found on the way:
   shifting a `HUGEINT` 1 instead.
 - upstream: in n1.c's `getach` and `getxch` (lines 1686 and 1716),
   `else if (WARN_INPUT)` tests the constant, not
-  `warn & WARN_INPUT`, so it is always true. For Phase
-  7.3 to settle.
+  `warn & WARN_INPUT`, so it is always true. Settled in Phase 7.7,
+  chunk 4 (#3b): poroff warns only under `.warn`.
 - upstream: `makerq` reads `name[1]` of an empty name. No caller gives
   one (they are `setnr`'s and `setnrf`'s literal names and `.als`'s
   `makerq(NULL)`); TroffNames.Make gives 0 for it (decision 11).
@@ -3976,7 +4001,7 @@ reference's ditroff. `.char` and its kin, `.pi`, `.lc_ctype` and
    and the ligatures in `.unformat` and `.asciify` (`lgrevtab`) and in
    hyphenation.
 4. Drawing and the device's commands (n9.c, t6.c, t10.c): `\l`, `\L`,
-   `\D`, `\b`, `\o`, `\Z`; `\X`, `\Y`, `\P`'s `OLT`, `\A`, `\T`, `\W`;
+   `\D`, `\b`, `\o`; `\X`, `\Y`, `\P`'s `OLT`, `\A`, `\T`, `\W`;
    `.papersize`, `.mediasize`, `.cropat`, `.trimat`, `.bleedat`.
 5. troff's command line (n1.c's `main`, `src/troff.Mod`), `-o`'s page
    list and `-a`'s `outascii`, with case tests in `test/cases/troff`.
@@ -4152,6 +4177,62 @@ atla, as are TroffFontReqsTest, TroffHyphTest, TroffFillTest,
 TroffPageTest and TroffDivTest. `make test` passes on atla and on
 the five x86 BSD hosts (2026-12-10, poc 0.19.0).
 
+#### Phase 7.7, chunk 4: drawing and the device's commands
+
+`src/TroffDraw.Mod` (n9.c's `connectchar`, `setline`, `setov`,
+`setbra`, `setvline`, `setdraw`) fills TroffEscapes's hooks for
+`\l`, `\L`, `\o`, `\b` and `\D`, pushing back the characters and
+motions that draw them; TroffOut's `ptout0` writes `\D`'s `DRAWFCN`
+as a D command and `\X`'s text through `outascii`.
+`src/TroffDevice.Mod` (t6.c's `getref`, `setanchor`, `_setlink`,
+`setlink`, `setulink`, `setpapersize`, `casepapersize`,
+`casemediasize`, `cutat`, `casetrimat`, `casebleedat`,
+`casecropat`; n5.c's `setolt`) fills the hooks for `\A`, `\T`, `\W`
+and `\P` and registers `.papersize`, `.mediasize`, `.trimat`,
+`.bleedat` and `.cropat`. TroffOut gained t10.c's `ptanchor`,
+`_ptlink`, `ptyon` (`\Y`), `ptpapersize` and `ptcut`, the lists and
+boxes they write from, and `pchar1`'s `OLT`; TroffLine's `newline`
+calls `\P`'s macros, the last first, once a line is on the page (not
+in a diversion); TroffMacros' `OpenText` reads `\Y`'s macro without
+marking it used. `\Z` moved to Phase 8.4 with `.char` (the user,
+2026-12-10).
+
+Long names: the documents begin `.do xflag 3`, without which the
+reference reads `.papersize` as `.pa` (and `.xflag 3` as `.xf`); a
+debug build of the reference (`-O0 -g`, from a `git archive`) showed
+it, with `control()`'s names.
+
+The user's choices (2026-12-10): #1b, `\l` of a character of no
+width draws nothing and says so, where the C dies (groff is silent);
+#2b, a `\W` link over a line end is a ULink of its own, where the C
+writes a Link named from the `\T` links; #3b, "motion terminates
+name" and "illegal character terminates name" only under `.warn`'s
+input class, as poroff has given them since 7.3, where the C always
+gives them (Upstream bugs). Listed in `docs/user/differences.md`;
+the expected files they change are poroff's, checked by hand.
+
+Under decision 11: `\D`'s arguments read past, the ellipse's motions
+unset, `\o`'s `o[NOV]`, and an unended `getref` name (Upstream bugs).
+
+Found and fixed in poroff: TroffWidth's `GetKw` looked at
+`F.pos[fbits]` before it checked for an `XFUNC`, whose font bits are
+its function, so a link marker next to a letter (a ULink's, 22)
+halted with "index out of range"; it now checks first, as the C's
+`||` does. A `\T` or `\W` in a link's name ends the link, as in the
+C, which sets `linkin` before `getref`; doing it after made each one
+begin another, without end.
+
+Tested in `test/TroffDrawTest.Mod` (`\l`, `\L`, `\o`, `\b`, `\D`,
+`\X`) and `test/TroffDeviceTest.Mod` (anchors, links over lines and
+nested, `\P`, `\Y`, the paper sizes and boxes). They match the
+reference troff's ditroff and messages byte for byte apart from
+decision 11's `drawbad.tr`, `anchorbad.tr`, `linkbad.tr` and
+`anchorlink.tr`, #1b's `lzero.tr`, #2b's `anchor.tr`, `ulink.tr` and
+`ulink2.tr`, and #3b's `anchor.tr` messages (2026-12-10, poc 0.19.0).
+valgrind is clean on all the troff tests, and `make test` passes on
+atla and the five x86 BSD hosts (2026-12-10). Phase 7.7, chunk 4 is
+done.
+
 ### Phase 7.8: The core corpus
 
 - `-ms` and `-man` documents, tbl output (Phase 4) and the upstream
@@ -4179,7 +4260,9 @@ the five x86 BSD hosts (2026-12-10, poc 0.19.0).
 ### Phase 8.4: The other requests
 
 - The long-named requests in `n3.c`'s table that the core left out,
-  `.char` and friends, colour, `.pi`, `.sy`, `.open`, `.write`,
+  `.char` and friends (with `\Z`, which is built on `.char`'s
+  `prepchar` and `charout`, and the `CHAR` output; moved from 7.7,
+  chunk 4, by the user, 2026-12-10), colour, `.pi`, `.sy`, `.open`, `.write`,
   `.close` (through pounix), `.lc_ctype` as decision 3 says.
 
 ### Phase 8.5: The macro packages and manuals

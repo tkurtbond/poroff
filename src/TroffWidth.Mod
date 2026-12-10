@@ -506,11 +506,13 @@ BEGIN
     IF f = 0 THEN f := xfont END
   END;
   i := C.Cbits(c); j := C.Cbits(e);
-  p := F.pos[f];
-  IF (i = C.Slant) OR (j = C.Slant) OR (i = C.XFunc) OR (j = C.XFunc)
-      OR (p.cs # 0) THEN
+  (* an XFUNC's font bits are its function, so the font is looked at
+     only after *)
+  IF (i = C.Slant) OR (j = C.Slant) OR (i = C.XFunc) OR (j = C.XFunc) THEN
     RETURN 0
   END;
+  p := F.pos[f];
+  IF p.cs # 0 THEN RETURN 0 END;
   k := 0;
   IF (i >= 32) & (j >= 32) THEN
     n := p.afmpos - 1;

@@ -1,0 +1,816 @@
+anchor.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cS
+h5560co
+h5000cm
+h7780ce
+wh7770ct
+h2780ce
+h4290cx
+h5000ct
+wx X Anchor 0,116290 first
+h6110ch
+h5000ce
+h4440cr
+h3330ce
+wh7770ca
+h4440cn
+h5000cd
+wx X Anchor 0,154600 sec ond
+h8330ct
+h2780ch
+h5000ce
+h4440cr
+h3330ce
+h4440c.
+n12000 0
+H72000
+x X Anchor 12000,72000 
+V24000
+cE
+h6110cm
+h7780cp
+h5000ct
+h2780cy
+h4350c.
+n12000 0
+H72000
+V48000
+cL
+h6110ci
+h2780cn
+h5000ck
+wh8330ct
+h2780ch
+h5000ci
+h2780cs
+wh7220cl
+h2780ci
+h2780cn
+h5000ck
+x X Link 94220,49000,127560,40000 http://a.example/
+wh8330ca
+h4440cn
+h5000cd
+wh8330ct
+h2780ch
+h5000ci
+h2780cs
+wh7220co
+h5000cn
+h5000ce
+x X ULink 148660,49000,180880,40000 #sec
+wh7770cd
+h5000co
+h5000cn
+h5000ce
+h4440c.
+n12000 0
+H72000
+V60000
+cU
+h7220cn
+h5000cn
+h5000ca
+h4440cm
+h7780ce
+h4440cd
+wh8330ct
+h2780ce
+h4290cx
+h5000ct
+x X Link 114210,61000,129060,52000 
+wh6110ce
+h4440cn
+h5000cd
+h5000c.
+n12000 0
+H72000
+V72000
+cA
+wh11327cl
+h2780co
+h5000cn
+h5000cg
+wh9107cl
+h2780ci
+h2780cn
+h5000ck
+wh9107ct
+h2780ch
+h5000ca
+h4440ct
+wh6887cr
+h3330cu
+h5000cn
+h5000cs
+wh7997co
+h5000cn
+wh9107ca
+h4440cn
+h5000cd
+wh9107co
+h5000cn
+wh9107ca
+h4440cc
+h4440cr
+h3330co
+h5000cs
+h3890cs
+wh7998ct
+h2780ch
+h5000ce
+wh8548cl
+h2780ci
+h2780cn
+h5000ce
+h4440c,
+wh6608cs
+h3890co
+x X Link 105214,73000,288000,64000 long
+n12000 0
+H72000
+V84000
+ct
+h2780ch
+h5000ca
+h4440ct
+wh7196ci
+h2780ct
+wh7196cg
+h5000co
+h5000ce
+h4440cs
+wh8306co
+h4850cv
+h4850ce
+h4440cr
+wh7746ct
+h2780ch
+h5000ce
+wh8856ce
+h4440cn
+h5000cd
+wh9416co
+h5000cf
+wh7746ct
+h2780ch
+h5000ce
+wh8856cl
+h2780ci
+h2780cn
+h5000ce
+wh8856ca
+h4440cn
+h5000cd
+wh9416co
+h5000cn
+wh9415ct
+h2780co
+wh9415ct
+h2780ch
+h5000ce
+x X Link 72000,85000,288000,76000 long
+n12000 0
+H72000
+V96000
+cn
+h5000ce
+h4290cx
+h5000ct
+x X Link 72000,97000,89070,88000 long
+wh6110ca
+h4440cn
+h5000cd
+wh8330cs
+h3890ct
+h2780co
+h5000cp
+h5000cs
+h3890c.
+n12000 0
+H72000
+V108000
+cI
+h3330cn
+wh8330ca
+wh7770cl
+h2780ci
+h2780cn
+h5000ck
+wh8330c'
+h3150ct
+h2780cw
+h7120co
+h5000c'
+h3330cn
+h5000ce
+h4440cs
+h3890ct
+h2780ce
+h4440cd
+h5000ce
+h4440cn
+h5000cd
+h5000c.
+x X ULink 157250,109000,174190,100000 more
+n12000 0
+x trailer
+V792000
+x stop
+status 0
+anchorbad.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cT
+h5410ce
+h4290cx
+h5000ct
+wx X Anchor 0,92810 x
+wh9440cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+x trailer
+V792000
+x stop
+status 0
+linkbad.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cT
+h5410ce
+h4290cx
+h5000ct
+wwh9440cm
+h7780co
+h5000cr
+h3330ce
+x X Link 92810,13000,116690,4000 x
+n12000 0
+x trailer
+V792000
+x stop
+status 0
+anchorlink.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cI
+h3330cn
+wx X Anchor 0,83660 a
+n12000 0
+x trailer
+V792000
+x stop
+status 0
+ulink.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cA
+wh10965cp
+h5000cl
+h2780ca
+h4440ci
+h2780cn
+wh8745cl
+h2780ci
+h2780cn
+h5000ck
+x X Link 82965,13000,122270,4000 L1
+wh8746ct
+h2780ch
+h5000ce
+h4440cn
+wh8746ca
+wh8186cl
+h2780co
+h5000cn
+h5000cg
+wh8746cu
+h5000cl
+h2780ci
+h2780cn
+h5000ck
+wh8746ct
+h2780ch
+h5000ca
+h4440ct
+x X ULink 146982,13000,216000,4000 #u
+n12000 0
+H72000
+V24000
+cr
+h3330cu
+h5000cn
+h5000cs
+wh7348co
+h5000cn
+wh8458ca
+h4440cn
+h5000cd
+wh8458co
+h5000cn
+wh8458co
+h4850cv
+h4850ce
+h4440cr
+wh6787ct
+h2780ch
+h5000ce
+wh7897ce
+h4440cn
+h5000cd
+wh8457co
+h5000cf
+wh6787ct
+h2780ch
+h5000ce
+x X ULink 72000,25000,216000,16000 #u
+n12000 0
+H72000
+V36000
+cl
+h2780ci
+h2780cn
+h5000ce
+x X ULink 72000,37000,87000,28000 #u
+wh7770cd
+h5000co
+h5000cn
+h5000ce
+h4440c.
+n12000 0
+x trailer
+V792000
+x stop
+status 0
+ulink2.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cA
+wh10637ca
+wh7857cl
+h2780co
+h5000cn
+h5000cg
+wh8417cu
+h5000cl
+h2780ci
+h2780cn
+h5000ck
+wh8417ct
+h2780ch
+h5000ca
+h4440ct
+wh6198cr
+h3330cu
+h5000cn
+h5000cs
+wh7308co
+h5000cn
+wh8418ca
+h4440cn
+h5000cd
+wh8418co
+h5000cn
+x X ULink 82637,13000,216000,4000 #u
+n12000 0
+H72000
+V24000
+co
+h4850cv
+h4850ce
+h4440cr
+wh6660ct
+h2780ch
+h5000ce
+wh7770ce
+h4440cn
+h5000cd
+wh8330co
+h5000cf
+wh6660ct
+h2780ch
+h5000ce
+wh7770cl
+h2780ci
+h2780cn
+h5000ce
+x X ULink 72000,25000,168330,16000 #u
+wh7770cd
+h5000co
+h5000cn
+h5000ce
+h4440c.
+n12000 0
+x trailer
+V792000
+x stop
+status 0
+olt.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cF
+h5560ci
+h2780cr
+h3330cs
+h3890ct
+wh6110cl
+h2780ci
+h2780cn
+h5000ce
+wh7770cw
+h7220ci
+h2780ct
+h2780ch
+wh8330ca
+wh7770ct
+h2780cr
+h3330ca
+h4440cp
+h5000c.
+n12000 0
+H72000
+V24000
+cS
+h5560ce
+h4440cc
+h4440co
+h5000cn
+h5000cd
+wwh11660ca
+h4440cn
+h5000cd
+wwh11660cb
+h5000co
+h5000ct
+h2780ch
+h5000c.
+n12000 0
+H72000
+V36000
+cI
+h3330cn
+wh8330ca
+wh7770cd
+h5000ci
+h2530cv
+h4850ce
+h4440cr
+h3330cs
+h3890ci
+h2780co
+h5000cn
+wwh11660ch
+h5000ce
+h4440cr
+h3330ce
+h4440c.
+wwh12490cn
+h5000co
+wh8330cs
+h3890cu
+h5000cc
+h4440ch
+wh8330cm
+h7780ca
+h4440cc
+h4440cr
+h3330co
+h5000c.
+n12000 0
+H72000
+V48000
+cD
+h7220co
+h5000cn
+h5000ce
+h4440c.
+n12000 0
+x trailer
+V792000
+x stop
+status 0
+yon.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cT
+h5410ce
+h4290cx
+h5000ct
+wh6110x X first line
++second line
++
++after blank
+wh3330cm
+h7780co
+h5000cr
+h3330ce
+wh7770x X a string
+wh3330ca
+h4440cn
+h5000cd
+wh8330x X 
+wh3330ca
+h4440cn
+h5000cd
+wwh11660ce
+h4440cn
+h5000cd
+h5000c.
+n12000 0
+H72000
+V24000
+x X 
++
+wh3330cd
+h5000co
+h5000cn
+h5000ce
+h4440c.
+n12000 0
+x trailer
+V792000
+x stop
+status 0
+paper.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X PaperSize 595000 842000 0
+x X LC_CTYPE C.UTF-8
+x X TrimAt 1000 2000 3000 4000
+x X TrimAt 1000 2000 3000 4000
+x X BleedAt 72000 144000 216000 288000
+H72000
+V12000
+cT
+h5410ce
+h4290cx
+h5000ct
+wh6110co
+h5000cn
+wh8330ca
+h4440c4
+h5000c.
+n12000 0
+V842000
+p2
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X PaperSize 595000 842000 0
+x X TrimAt 1000 2000 3000 4000
+x X BleedAt 72000 144000 216000 288000
+x X LC_CTYPE C.UTF-8
+x X PaperSize 612000 792000 1
+x X PaperSize 612000 992000 1
+x X PaperSize 288000 360000 1
+H36000
+V12000
+cM
+h8890co
+h5000cr
+h3330ce
+wh7770ct
+h2780ce
+h4290cx
+h5000ct
+h2780c.
+n12000 0
+V360000
+p3
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X PaperSize 288000 360000 1
+x X TrimAt 1000 2000 3000 4000
+x X BleedAt 72000 144000 216000 288000
+x X LC_CTYPE C.UTF-8
+x X PaperSize 162000 230000 1
+x X TrimAt 1000 2000 3000 4000
+x X BleedAt 72000 144000 216000 288000
+x X CropAt 1000 2000 3000 4000
+H20250
+V12000
+cL
+h6110ca
+h4440cs
+h3890ct
+h2780c.
+n12000 0
+x trailer
+V230000
+x stop
+status 0
+paper0.tr
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
+x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
+x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+s10
+f1
+x X PaperSize 1224000 792000 1
+x X TrimAt 0 0 100000 200000
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cT
+h5410ce
+h4290cx
+h5000ct
+h2780c.
+n12000 0
+x trailer
+V792000
+x stop
+status 0

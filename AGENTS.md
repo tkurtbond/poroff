@@ -186,6 +186,14 @@ hyphen inside it (TroffLine's `movword`), and `.lg 2` making only
 two-character ligatures, as groff does (#1b). `test/TroffLigTest.Mod`
 matches the reference troff byte for byte, apart from #1b, it is
 clean under valgrind, and the tests pass on the five x86 BSD hosts.
+Chunk 4 is done (2026-12-10, poc 0.19.0): `src/TroffDraw.Mod`
+(`\l`, `\L`, `\o`, `\b`, `\D`) and `src/TroffDevice.Mod` (`\A`,
+`\T`, `\W`, `\P`, `.papersize`, `.mediasize`, `.trimat`, `.bleedat`,
+`.cropat`), with TroffOut writing them and `\X` and `\Y`; `\Z` moved
+to Phase 8.4 with `.char`. `test/TroffDrawTest.Mod` and
+`test/TroffDeviceTest.Mod` match the reference troff byte for byte,
+apart from #1b, #2b, #3b and decision 11's fixes, they are clean
+under valgrind, and the tests pass on the five x86 BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

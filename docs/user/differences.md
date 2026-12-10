@@ -1760,6 +1760,56 @@ shows only with an OpenType font or ligatures made by `.flig`.
 
 Test: `TroffLigTest` (`chain.tr`).
 
+### `\l` of a character of no width (PLAN.md, Phase 7.7, chunk 4, #1b)
+
+`\l` draws its line by repeating a character, and divides the line's
+length by the character's width to count them. heirloom's troff does
+not check for a width of 0, and dies of a division by zero
+(`a\l'1i` at the end of a line, whose newline becomes the character).
+poroff draws nothing there and says "cannot draw a line of a
+zero-width character". groff draws nothing and says nothing.
+
+Test: `TroffDrawTest` (`lzero.tr`).
+
+### A `\W` link over the end of a line (PLAN.md, Phase 7.7, chunk 4, #2b)
+
+A link still open at the end of a line is written there and begun
+again on the next. heirloom's troff writes it there as a `Link`
+whether `\T` or `\W` began it, so a `\W` link becomes a `Link` named
+from the `\T` links by its own number: another link's name, or none.
+poroff writes a `ULink` with the `\W` link's own name.
+
+Test: `TroffDeviceTest` (`anchor.tr`, `ulink.tr`, `ulink2.tr`).
+
+### "terminates name" warnings (PLAN.md, Phase 7.7, chunk 4, #3b)
+
+"motion terminates name" and "illegal character terminates name"
+belong to `.warn`'s input class (16384), which is off by default.
+heirloom's troff tests the class's constant rather than `.warn`'s
+value, so it always gives them: a `\W` inside a `\T` name, for one.
+poroff gives them only when `.warn` asks, as groff does.
+
+Test: `TroffDeviceTest` (`anchor.tr`, whose messages are poroff's).
+
+### `\D` with too few arguments (decision 11)
+
+heirloom's troff writes the arguments a drawing should have whether
+or not they were given, taking the missing ones from what an earlier
+drawing left (`a\D'c'b` gives `Dc 15`), and `\D'e'` writes motions
+it never set. poroff writes 0 for an argument not given.
+
+Test: `TroffDrawTest` (`drawbad.tr`).
+
+### An unended `\A`, `\T` or `\W` name (decision 11)
+
+heirloom's troff reads such a name on past the end of the line,
+without end, until it runs out of memory and crashes. poroff ends the
+name at the newline, as an unended `\X` ends, with the "missing
+delimiter" message.
+
+Test: `TroffDeviceTest` (`anchorbad.tr`, `linkbad.tr`; `anchorlink.tr`
+for a `\T` inside an anchor's name).
+
 ### A last input line with no newline (PLAN.md, Phase 7.6, chunk 4, #1b)
 
 heirloom's troff, when the input ends without a newline, meets the

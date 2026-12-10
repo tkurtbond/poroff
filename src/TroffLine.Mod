@@ -82,10 +82,9 @@ MODULE TroffLine;
    letter spacing's and shrinking's adjusting (letshrink, letgrow:
    Phase 8.2), the paragraphs (parword, parfmt, pgchars, pa, padj,
    .dpenal's penalties: Phase 8.3), .lsm (lsmac), .wsmark and
-   .wswarn, .wbt's word at the end (Phase 7.6, chunk 4), .olt's traps (nolt: Phase 7.7),
-   .lhang and .rhang, .char's characters in the letter spacing, -s's
-   stops (dostop) and -o's list, which is only pnlist's first -1 so
-   far.
+   .wswarn, .wbt's word at the end (Phase 7.6, chunk 4), .lhang and
+   .rhang, .char's characters in the letter spacing, -s's stops
+   (dostop) and -o's list, which is only pnlist's first -1 so far.
 
    storeline's "Line overflow." is the C's message when realloc fails,
    which here would halt; it is left out. *)
@@ -475,8 +474,14 @@ BEGIN
       END;
       IF I.Control(O.dip.mlist[j], FALSE) THEN trap := TRUE END
     END
+  END;
+  (* \P's macros, the last first, once the line is on the page *)
+  IF (O.nolt > 0) & (O.dip = O.d) THEN
+    FOR i := O.nolt - 1 TO 0 BY -1 DO
+      IF I.Control(O.olt[i], FALSE) THEN trap := TRUE END
+    END;
+    O.nolt := 0; O.olt := NIL
   END
-  (* .olt's macros (nolt): Phase 7.7 *)
 END Newline;
 
 (* eject: the page ended, at the frame whose tail_cnt is tailCnt *)
