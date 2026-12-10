@@ -81,9 +81,8 @@ MODULE TroffLine;
    Not here yet, each with the chunk or phase that brings it: the
    letter spacing's and shrinking's adjusting (letshrink, letgrow:
    Phase 8.2), the paragraphs (parword, parfmt, pgchars, pa, padj,
-   .dpenal's penalties: Phase 8.3), the split of a ligature at a hyphen
-   (Phase 7.7), .lsm (lsmac), .wsmark and .wswarn, .wbt's word at the
-   end (Phase 7.6, chunk 4), .olt's traps (nolt: Phase 7.7),
+   .dpenal's penalties: Phase 8.3), .lsm (lsmac), .wsmark and
+   .wswarn, .wbt's word at the end (Phase 7.6, chunk 4), .olt's traps (nolt: Phase 7.7),
    .lhang and .rhang, .char's characters in the letter spacing, -s's
    stops (dostop) and -o's list, which is only pnlist's first -1 so
    far.
@@ -94,7 +93,8 @@ MODULE TroffLine;
 IMPORT SYSTEM, RoffDiag, RoffReals, C := TroffChars, I := TroffInput,
   N := TroffNum, R := TroffRegs, E := TroffEnv, Es := TroffEscapes,
   W := TroffWidth, F := TroffFonts, T := TroffMain, Cond := TroffCond,
-  Msg := TroffMsg, O := TroffOut, Hy := TroffHyph, Cp := TroffCopy;
+  Msg := TroffMsg, O := TroffOut, Hy := TroffHyph, Cp := TroffCopy,
+  Ma := TroffMacros, Lg := TroffLig;
 
 CONST
   LnSize = 680;  (* LNSIZE: line's first size *)
@@ -948,19 +948,21 @@ END Getword;
    after a breaking character, the best break with .minss (optlinep's)
    is kept.
 
-   Not here yet: the ligature broken in two at a hyphen (lgs, lge,
-   lgw: Phase 7.7); parword (.ad p, .padj: Phase 8.3) *)
+   Not here yet: parword (.ad p, .padj: Phase 8.3) *)
 PROCEDURE Movword(): BOOLEAN;
 CONST M1 = 0; M1a = 1; M2 = 2; M3 = 3; M4 = 4; M5 = 5;
 VAR w, wp, lastlp, lp, savwch, hys, stretches, mnel, st, x: INTEGER;
-  i, lasti, hc, e: Tchar;
+  i, lasti, hc, e, lgs, lge, optlgs, optlge: Tchar;
   wholewd, hyphenated, opt, optwholewd: BOOLEAN;
   optlinep, optwp, optnc, optnel, optne, optadspc, optwne, optwch,
   optlsplow, optlsphigh, optlspnc, optfldcnt, optlshwid, optlshlow,
-  optlshhigh: INTEGER;
+  optlshhigh, lgw, lgr, optlgw, optlgr, s, n: INTEGER;
+  ip: Ma.Codes;
 BEGIN
   lasti := 0; stretches := 0; wholewd := FALSE; hyphenated := FALSE;
   opt := FALSE; optwholewd := FALSE;
+  lgs := 0; lge := 0; lgw := 0; lgr := 0;
+  optlgs := 0; optlge := 0; optlgw := 0; optlgr := 0;
   optlinep := 0; optwp := 0; optnc := 0; optnel := 0; optne := 0;
   optadspc := 0; optwne := 0; optwch := 0; optlsplow := 0;
   optlsphigh := 0; optlspnc := 0; optfldcnt := 0; optlshwid := 0;
@@ -1071,12 +1073,40 @@ BEGIN
         DEC(E.env.linep);
         IF C.SetSbits(LineAt(E.env.linep), 0) # C.Imp THEN st := M5
         ELSE
+          (* a hyphen point s letters into a ligature, the character
+             after the IMP: the ligature is split there, its first
+             letters (lgs) ending this line before the hyphen, the rest
+             (lge) left to begin the word again. The C takes the
+             letters from lgrevtab[f] even when the font has none, and
+             crashes (decision 11). *)
+          i := LineAt(E.env.linep + 1);
+          s := C.Sbits(LineAt(E.env.linep)); ip := NIL;
+          IF s # 0 THEN ip := Lg.Rev(C.Fbits(i), C.Cbits(i)) END;
+          IF ip # NIL THEN
+            lgs := C.With(Or(Lg.Strlg(C.Fbits(i), ip^, 0, s), Sfmask(i)),
+              C.AutoLig);
+            n := 0;
+            WHILE (s + n < LEN(ip^)) & (ip[s + n] # 0) DO INC(n) END;
+            lge := C.With(Or(Lg.Strlg(C.Fbits(i), ip^, s, n), Sfmask(i)),
+              C.AutoLig);
+            lgw := W.Width(lgs);
+            lgr := W.rawwidth;
+            IF E.env.linep - 1 >= E.env.wordp THEN
+              (* as the C has it: the kerning of i, and of the
+                 character after the IMP, with the one before it *)
+              INC(lgw, W.KernAdjust(i, LineAt(E.env.linep - 1)));
+              DEC(lgw, W.KernAdjust(LineAt(E.env.linep + 1),
+                LineAt(E.env.linep - 1)))
+            END
+          ELSE
+            lgs := 0; lge := 0; lgw := 0
+          END;
           DEC(nhyp);
           IF (nhyp = 0) & (E.env.nwd = 0) THEN st := M2
-          ELSIF E.env.nel + E.env.lsplow + E.env.lshlow < hys THEN
+          ELSIF E.env.nel + E.env.lsplow + E.env.lshlow < hys + lgw THEN
             DEC(E.env.nc);
             st := M1
-          ELSIF E.env.nel >= mnel + hys THEN st := M2
+          ELSIF E.env.nel >= mnel + hys + lgw THEN st := M2
           ELSE
             wholewd := FALSE;
             st := M1a
@@ -1084,13 +1114,14 @@ BEGIN
         END
       END
     | M1a:
-      IF wholewd THEN x := 0 ELSE x := hys END;
+      IF wholewd THEN x := 0 ELSE x := hys + lgw END;
       IF (E.env.minspsz # 0) & (E.env.ad # 0) & (E.env.admod = 0)
             & (E.env.wch < savwch) & (E.env.nwd # 0)
             & (CDiv(E.env.nel, E.env.nwd) > 0) & (E.env.nel < mnel)
           OR (E.env.nel + E.env.lsplow + E.env.lshlow >= x)
             & (E.env.nel < x) THEN
         opt := TRUE;
+        optlgs := lgs; optlge := lge; optlgw := lgw; optlgr := lgr;
         optlinep := E.env.linep; optwp := wp; optnc := E.env.nc;
         optnel := E.env.nel; optne := E.env.ne; optadspc := E.env.adspc;
         optwne := E.env.wne; optwch := E.env.wch;
@@ -1108,6 +1139,7 @@ BEGIN
       END
     | M2:
       IF opt & (3 * ABS(optnel - mnel) < 5 * ABS(E.env.nel - mnel)) THEN
+        lgs := optlgs; lge := optlge; lgw := optlgw; lgr := optlgr;
         E.env.linep := optlinep; wp := optwp; E.env.nc := optnc;
         E.env.nel := optnel; E.env.ne := optne; E.env.adspc := optadspc;
         E.env.wne := optwne; E.env.wch := optwch;
@@ -1120,6 +1152,11 @@ BEGIN
       ELSIF opt & (E.env.wch = savwch) & (nhyp = 0) THEN st := M4
       END;
       IF st = M2 THEN
+        IF lgs # 0 THEN
+          PutWord(wp, lge);
+          Storeline(lgs, lgw);
+          Storelsh(lgs, lgr)
+        END;
         IF ~Maybreak(LineAt(E.env.linep - 1), TRUE) THEN  (* the hyphen *)
           i := Or(Sfmask(LineAt(E.env.linep - 1)), hc);
           PutLine(E.env.linep, i);

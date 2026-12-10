@@ -412,7 +412,7 @@ END CaseTl;
    font and size. As in the C, the test for the line's end is of c,
    the character before this one, as the last pass left it. *)
 PROCEDURE Unformat(VAR t: ARRAY OF C.Tchar; n: INTEGER; VAR d: Ma.Def);
-VAR j, f: INTEGER; c: C.Tchar; noout, skip: BOOLEAN;
+VAR j, f, k: INTEGER; c: C.Tchar; noout, skip: BOOLEAN; lig: Ma.Codes;
 BEGIN
   c := 0; noout := FALSE; j := 0;
   WHILE j < n DO
@@ -440,9 +440,23 @@ BEGIN
     END;
     IF ~skip THEN
       IF asciify & ~C.IsMot(c) & (C.Cbits(c) # C.Slant) THEN
-        (* a ligature as its letters (lgrevtab): Phase 7.7 *)
-        c := C.Cbits(c)
-      END;
+        lig := NIL;
+        IF C.IsLig(c) & (Ma.ligature # NIL) THEN
+          lig := Ma.ligature(C.Fbits(c), C.Cbits(c))
+        END;
+        IF lig # NIL THEN  (* a ligature as its letters (lgrevtab) *)
+          k := 0;
+          WHILE lig[k] # 0 DO
+            IF ~noout THEN Ma.Put(d, lig[k]) END;
+            INC(k)
+          END;
+          skip := TRUE
+        ELSE
+          c := C.Cbits(c)
+        END
+      END
+    END;
+    IF ~skip THEN
       (* .trin's character back for the one it made. The C reads
          trintab[c] of \/ (SLANT) too, with its font and size, past the
          table (decision 11): here only a code in the table is. *)

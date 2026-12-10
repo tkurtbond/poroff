@@ -67,8 +67,9 @@ MODULE TroffFonts;
    trtab and trnttab (.tr's), and each position's fitab and ftr. The
    width cache, TroffWidth's, grows as it finds them longer.
 
-   Ligatures (setlig, lgtab) are Phase 7.7's: a position keeps the
-   ligatures its font has, but nothing is done with them yet. The
+   A position keeps the ligatures its font has; TroffLig's tables of
+   them are set, as the C's setlig sets them, through the setlig hook
+   when a font is mounted. The
    kerning pairs of .kernpair (ktable) are Phase 8.2's: kzap has nothing
    to clear yet. *)
 
@@ -161,6 +162,8 @@ VAR
   mountedHook*: Mounted;  (* ptfpcmd, once a page has begun *)
   suppliedHook*: Supplied;  (* ptsupplyfont, likewise *)
   zapwcache*: Zapper;  (* TroffWidth's *)
+  setlig*: PROCEDURE (f: INTEGER);  (* TroffLig's: f's ligatures those
+    of its font *)
 
 PROCEDURE NewInts(n, fill: INTEGER): Ints;
 VAR t: Ints; i: INTEGER;
@@ -577,6 +580,7 @@ BEGIN
   FOR i := 0 TO a.fichars - 1 DO
     IF i < nchars THEN p.fitab[i] := RoffAfm.Fitab(a, i) END
   END;
+  IF setlig # NIL THEN setlig(nf) END;
   Reset(nf);
   INC(nafm);
   IF nf > nfonts THEN nfonts := nf END;
@@ -638,7 +642,8 @@ BEGIN
        alone if there were none (decision 11) *)
     IF (r # 1) & (pos[at].width = NIL) THEN MakeFont(at, NIL, 1) END
   ELSE
-    MakeFont(at, d, d.nwfont MOD 100H)
+    MakeFont(at, d, d.nwfont MOD 100H);
+    IF setlig # NIL THEN setlig(at) END
   END;
   RETURN f
 END MountDevFont;
@@ -854,5 +859,5 @@ BEGIN
   fontdir := NIL; devname := NIL; fontmap := NIL; pstab := NIL;
   nchtab := 0; inch := 72000; unitwidth := 1; nchars := 0;
   trtab := NIL; trnttab := NIL; trintab := NIL; codes := NIL; reads := NIL; nafm := 0;
-  mountedHook := NIL; suppliedHook := NIL; zapwcache := NIL
+  mountedHook := NIL; suppliedHook := NIL; zapwcache := NIL; setlig := NIL
 END TroffFonts.

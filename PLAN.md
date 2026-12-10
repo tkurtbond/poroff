@@ -494,6 +494,20 @@ ports the tool.
   indexes `trintab` with `c`, which the lines before leave with its
   font and size when it is `SLANT`, far past the table. poroff reads
   only a code in the table (decision 11; Phase 7.7, chunk 2).
+- **`.lg 2` lets three-character ligatures through**: t6.c, `getlg`,
+  counts from 1 and returns when `++n > lgn`, so with `lgn` 2 a
+  chain's second step (`ffi`, `ffl`) is still taken; the manual
+  (doc.tr, line 4927) and groff allow only two characters. Fixed in
+  poroff (Phase 7.7, chunk 3, #1b).
+- **The ligature tables' C bugs**: `getflig` bounds `from[]` and
+  `pb[]` by their size in bytes, not entries, and reads `from[i+1]`,
+  never set, for the old numeric form; `addlig` reads
+  `fitab[f][LIG_FF-32]` and the like where the code is `NOCODE` as an
+  unsigned short; `dellig` frees `lgrevtab[f][-1]`, or through a null
+  `lgrevtab[f]`; `movword` reads `lgrevtab[fbits(i)]` at a hyphen
+  point inside a character when that font has no table, which would
+  crash (read in the C, not run).
+  Fixed in poroff (decision 11; Phase 7.7, chunk 3).
 - **`-m` with `TROFFMACS` set**: a missing package gives no "Cannot
   find library" (n1.c, 254-264: the `TROFFMACS` branch has no `else`),
   and troff goes on, says "cannot open file <TROFFMACS><name>" later,
@@ -4088,6 +4102,55 @@ ditroff and messages byte for byte, apart from #1b in `bd.tr`
 (2026-12-10, poc 0.19.0), and is clean under valgrind on atla.
 `make test` passes on atla and on the five x86 BSD hosts
 (2026-12-10, poc 0.19.0).
+
+#### Phase 7.7, chunk 3: ligatures
+
+`src/TroffLig.Mod` (t6.c's `getlg`, `strlg`, `caselg`, `addlig`,
+`dellig`, `setlig`, `getflig`, `caseflig`, `casefdeferlig`) keeps
+`lgtab`, the chains by font position, and `lgrevtab`, each
+ligature's letters, and fills three hooks: TroffInput's `ligature`
+(`getlg`, which `getch` calls for a character marked `LgBit`),
+TroffMacros' `ligature` (the letters, for `.asciify` and hyphenation)
+and a new one, TroffFonts' `setlig`, which `MountDevFont` and
+`LoadAfm` call, as `setfp` and `loadafm` call `setlig`, so the
+ligatures follow the font mounted (`.fp 5 R` brings R's; a failed
+mount, by the C's reading, doesn't call it). TroffPage's `.asciify` now spells a
+ligature out (n3.c, 2033-2038), and TroffLine's `movword` splits a
+ligature at a hyphen point inside it (n7.c, 1137-1160, 1174-1204):
+the letters before the point end the line before the hyphen (`lgs`),
+the rest begin the next (`lge`), and the fit tests count `lgs`'s
+width. A hyphen point falls inside a ligature only through `.hw` until
+`.hylang` (8.1), whose `hyext` also makes `alph` take a ligature as a
+letter. The reference hyphenates such a word at the default xflag but
+not under `.do xflag 3`, and poroff matches it in both.
+
+The user's choice (2026-12-10), #1b: `.lg 2` sets two-character
+ligatures only, as the manual says and groff does (groff -Tdvi gives
+`ff` then `i` for "office"); the C's `getlg` lets a third character
+through (Upstream bugs). Listed in `docs/user/differences.md`;
+`chain.tr`'s expected output is poroff's, checked by hand. It shows
+only with a font that has `ffi` or `ffl` (OpenType, or `.flig`):
+devps's AFM fonts have only `fi` and `fl`.
+
+Under decision 11: the bugs in Upstream bugs, "The ligature tables'
+C bugs".
+
+Not here: `outascii`'s ligatures (n2.c, 313, `-a`) are chunk 5's;
+hyphenhnj's (n8.c, 611) 8.1's; the paragraphs' (n7.c, 3327) 8.3's.
+The tests other than TroffLigTest and TroffFontReqsTest set their
+text without TroffLig, so with no ligatures; their documents have
+none to make.
+
+Tested in `test/TroffLigTest.Mod`: `.lg`, ligatures following
+`.fp`, `.flig` (chains, a step missing, deleting and a cut chain,
+the warnings, the old numeric form, `-12`, `+`), `.fdeferlig`,
+`.asciify`, and the split at a hyphen under `.ad b`, `.ad l`,
+`.minss`, in italic and in a diversion. It matches the reference
+troff's ditroff and messages byte for byte, apart from #1b in
+`chain.tr` (2026-12-10, poc 0.19.0), and is clean under valgrind on
+atla, as are TroffFontReqsTest, TroffHyphTest, TroffFillTest,
+TroffPageTest and TroffDivTest. `make test` passes on atla and on
+the five x86 BSD hosts (2026-12-10, poc 0.19.0).
 
 ### Phase 7.8: The core corpus
 

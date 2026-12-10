@@ -179,6 +179,13 @@ the font requests (`.tr`, `.trin`, `.trnt`, `.ftr`, `.bd`, `.cs`,
 xflag, as groff does (#1b). `test/TroffFontReqsTest.Mod` matches the
 reference troff byte for byte, apart from #1b, it is clean under
 valgrind, and the tests pass on the five x86 BSD hosts.
+Chunk 3 is done (2026-12-10, poc 0.19.0): `src/TroffLig.Mod`,
+ligatures (`.lg`, `.flig`, `.fdeferlig`, the ligatures of the font
+mounted), with `.asciify` spelling them out, a ligature split at a
+hyphen inside it (TroffLine's `movword`), and `.lg 2` making only
+two-character ligatures, as groff does (#1b). `test/TroffLigTest.Mod`
+matches the reference troff byte for byte, apart from #1b, it is
+clean under valgrind, and the tests pass on the five x86 BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

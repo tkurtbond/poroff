@@ -1,0 +1,14 @@
+troff: ligature step missing; line 3, file flig.tr; page 1
+troff: ligature step missing; line 8, file flig.tr; page 1
+troff: ligature step missing; line 12, file flig.tr; page 1
+troff: ligature step missing; line 14, file flig.tr; page 1
+troff: ligature step missing; line 17, file flig.tr; page 1
+troff: ligature step missing; line 18, file flig.tr; page 1
+troff: Can't load font ../lib/poroff/doctools/font/devps/XX; line 20, file flig.tr; page 1
+troff: short ligature has no effect; line 12, file fligw.tr; page 1
+troff: flig: missing argument; line 12, file fligw.tr; page 1
+troff: short ligature has no effect; line 7, file defer.tr; page 1
+fine flow ab abc
+troff: deleted ligature cuts chain; line 13, file chain.tr; page 1
+abcd abc ab office
+xx xx xx dif€

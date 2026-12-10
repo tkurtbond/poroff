@@ -1749,6 +1749,17 @@ found through `.fallback` is still tested as heirloom tests it.
 
 Test: `TroffFontReqsTest` (`bd.tr`; `bdx.tr` for `.xflag 0`).
 
+### `.lg 2` (PLAN.md, Phase 7.7, chunk 3, #1b)
+
+`.lg 2` sets only two-character ligatures, as heirloom's manual says
+and groff does. heirloom's troff also sets three-character ones, such
+as `ffi` and `ffl`, and stops only at four. So with a font that has
+`ff` and `ffi`, "office" under `.lg 2` is o, `ff`, i in poroff and o,
+`ffi` in heirloom. devps's AFM fonts have only `fi` and `fl`, so it
+shows only with an OpenType font or ligatures made by `.flig`.
+
+Test: `TroffLigTest` (`chain.tr`).
+
 ### A last input line with no newline (PLAN.md, Phase 7.6, chunk 4, #1b)
 
 heirloom's troff, when the input ends without a newline, meets the

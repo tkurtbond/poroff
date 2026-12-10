@@ -11,10 +11,10 @@ MODULE TroffFontReqsTest;
 
    .spacewidth can show nothing on devps, where an AFM font's own space
    is its width table's (afm.c:1013); the test reaches its code, not an
-   effect. .bd S1 F N emboldens only under .xflag 0 (the bdx scenario,
-   from which a document cannot return: .do is no request there), since
-   under xflag getcw tests xfont = sbold after setting xfont to the
-   special font (PLAN.md, Phase 7.7, chunk 2).
+   effect. .bd S1 F N emboldens a special character while F is current
+   in every mode, as groff does, where the C does it only under
+   .xflag 0 (the bdx scenario, which matches): bd.tr's expected output
+   is poroff's (PLAN.md, Phase 7.7, chunk 2, #1b; differences.md).
 
      tr1.tr:
      .nf
@@ -211,7 +211,7 @@ IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
   UnixProcesses, I := TroffInput, Ma := TroffMacros,
   E := TroffEnv, T := TroffMain, W := TroffWidth, O := TroffOut,
   L := TroffLine, Fi := TroffFill, Tb := TroffTabs, Hy := TroffHyph,
-  Pg := TroffPage, G := TroffGlyphs, FR := TroffFontReqs;
+  Pg := TroffPage, G := TroffGlyphs, FR := TroffFontReqs, Lg := TroffLig;
 
 CONST
   Scenarios = 10;
@@ -302,6 +302,7 @@ BEGIN
   I.AddFile(name);
   I.Init("ps");
   IF ~W.Init(RoffStrings.New(FontDir), "ps") THEN RoffDiag.Exit(1) END;
+  Lg.Init;
   O.Init; L.Init; Fi.Init; Tb.Init; Hy.Init; Pg.Init; G.Init; FR.Init;
   E.Start;  (* the environments made from env, as init does *)
   T.Run;
