@@ -271,8 +271,8 @@ END AddCt;
    character not on xfont is looked for on its fallbacks, then on the
    fonts from the special font on; one on none of them is a space. *)
 PROCEDURE Getcw*(i: INTEGER): INTEGER;
-VAR k, j, ii, jj, t, ofont, cd, x, s, r: INTEGER; nocache, found: BOOLEAN;
-  z, zv: LONGREAL; p, q: F.Pos; tr: F.Track;
+VAR k, j, ii, jj, t, ofont, cd, x, s, r: INTEGER;
+  nocache, found, special: BOOLEAN; z, zv: LONGREAL; p, q: F.Pos; tr: F.Track;
 BEGIN
   bd := 0; nocache := FALSE; ofont := xfont; z := 1; cd := 0;
   p := F.pos[xfont];
@@ -296,7 +296,7 @@ BEGIN
     k := CDiv(LONG(k) * j + 6, 12);
     lastrst := 0; lastrsb := 0
   ELSIF found THEN  (* not on xfont *)
-    nocache := TRUE; found := FALSE;
+    nocache := TRUE; found := FALSE; special := FALSE;
     IF p.fallback # NIL THEN
       jj := 0;
       WHILE ~found & (jj < LEN(p.fallback^)) & (p.fallback[jj] # 0) DO
@@ -317,7 +317,7 @@ BEGIN
             (* the C sets the font only with -x, the postprocessor
                finding it otherwise as troff did *)
             IF I.xflag # 0 THEN xfont := ii END;
-            found := TRUE
+            found := TRUE; special := TRUE
           END
         END;
         IF ~found THEN INC(jj); ii := ii MOD F.nfonts + 1 END
@@ -327,7 +327,15 @@ BEGIN
       q := F.pos[ii];
       k := q.width[j];
       Bbox(ii, j);
-      IF xfont = F.sbold THEN bd := q.bd END;
+      (* .bd S F N: a special font's character is emboldened while F
+         is the font it was asked for in. The C tests xfont, which -x
+         has just made the special font, so outside .xflag 0 this
+         held only for F = S itself; poroff tests the font asked for,
+         as groff does (PLAN.md, Phase 7.7, chunk 2, #1b). A fallback
+         font is tested as the C does. *)
+      IF special & (ofont = F.sbold) OR ~special & (xfont = F.sbold) THEN
+        bd := q.bd
+      END;
       IF setwdf # 0 THEN AddCt(ii, j) END
     ELSE  (* a space's width, of xfont *)
       k := p.width[0]; lastrst := 0; lastrsb := 0
@@ -588,7 +596,7 @@ BEGIN
 END Mchbits;
 
 (* findps: the size nearest i that the device has *)
-PROCEDURE FindPs(i: INTEGER): INTEGER;
+PROCEDURE FindPs*(i: INTEGER): INTEGER;
 VAR j, k: INTEGER;
 BEGIN
   IF F.dev.anysize & (I.xflag # 0) THEN

@@ -1735,6 +1735,20 @@ this far, so devps's fonts don't show it.
 
 Test: none; devps's fonts don't reach it.
 
+### `.bd S F N` under the default `-x` (PLAN.md, Phase 7.7, chunk 2, #1b)
+
+`.bd S F N` emboldens a character taken from the special font while F
+is the current font. heirloom's troff does this only under
+`.xflag 0`. Otherwise it first moves the character onto the special
+font and then tests whether that font is F, which it never is unless
+F is the special font itself. poroff tests the font the character was
+asked for in, as groff does. So with `.ft S`, `.bd S1 S 4` and
+`\(dg` (S has no dagger), poroff puts out `f9 Cdg h3Cdg`, where
+heirloom puts out `f9 Cdg`. Under `.xflag 0` the two agree. A font
+found through `.fallback` is still tested as heirloom tests it.
+
+Test: `TroffFontReqsTest` (`bd.tr`; `bdx.tr` for `.xflag 0`).
+
 ### A last input line with no newline (PLAN.md, Phase 7.6, chunk 4, #1b)
 
 heirloom's troff, when the input ends without a newline, meets the

@@ -172,6 +172,13 @@ fonts, `.fallback`, `.hidechar`). `test/TroffGlyphsTest.Mod` matches
 the reference troff byte for byte, apart from the differences the
 user agreed to (#1b, #2b, #3b among them). valgrind is clean on the
 troff tests, and they pass on the five x86 BSD hosts.
+Chunk 2 is done (2026-12-10, poc 0.19.0): `src/TroffFontReqs.Mod`,
+the font requests (`.tr`, `.trin`, `.trnt`, `.ftr`, `.bd`, `.cs`,
+`.fzoom`, `.fspacewidth`, `.spacewidth`), with `.asciify` giving
+`.trin`'s characters back, and `.bd S F N` emboldening under every
+xflag, as groff does (#1b). `test/TroffFontReqsTest.Mod` matches the
+reference troff byte for byte, apart from #1b, it is clean under
+valgrind, and the tests pass on the five x86 BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

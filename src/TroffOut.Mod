@@ -280,7 +280,7 @@ END Pttrack;
 
 (* ptps: the size xpts, the nearest of the device's not smaller, or
    its largest; any size, under -x, if the device has them *)
-PROCEDURE Ptps;
+PROCEDURE Ptps*;
 VAR i, j, k: INTEGER; s: LONGREAL; z: REAL; found, any: BOOLEAN;
 BEGIN
   i := W.xpts;

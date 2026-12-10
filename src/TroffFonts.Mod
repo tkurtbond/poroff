@@ -149,6 +149,8 @@ VAR
   inch*, unitwidth-: INTEGER;  (* Inch, Unitwidth *)
   nchars-: INTEGER;  (* NCHARS *)
   trtab*, trnttab*: Ints;  (* .tr's and .trnt's, by character code *)
+  trintab*: Ints;  (* .trin's, the other way: the code .asciify gives
+    back for a translated one, 0 for none *)
   codes: RoffAfm.Codes;  (* troff's codes for PostScript names *)
   reads: Read;  (* the fonts read, last first: afmtab *)
   nafm: INTEGER;  (* the fonts read *)
@@ -224,6 +226,7 @@ BEGIN
   WHILE nnc <= n DO nnc := nnc * 2 END;
   trtab := GrowInts(trtab, nnc, TRUE);
   trnttab := GrowInts(trnttab, nnc, TRUE);
+  trintab := GrowInts(trintab, nnc, FALSE);
   I.GchGrow(nnc);
   FOR i := 0 TO nfonts DO
     pos[i].fitab := GrowInts(pos[i].fitab, nnc, FALSE);
@@ -458,7 +461,7 @@ END GetFontPath;
    \- and \(en, as PostScript's endash is both; .ftr makes the other
    it. The C tests ftrtab[f][c_minus-32], which, just made the
    identity, is not 0. *)
-PROCEDURE CheckEnMinus(f: INTEGER);
+PROCEDURE CheckEnMinus*(f: INTEGER);
 VAR p: Pos;
 
   PROCEDURE Set(i, c: INTEGER);
@@ -800,8 +803,11 @@ BEGIN
   fontdir := dir; devname := name;
   nchars := FirstNChars;
   trtab := NewInts(nchars, 0); trnttab := NewInts(nchars, 0);
+  trintab := NewInts(nchars, 0);
   FOR i := 0 TO nchars - 1 DO trtab[i] := i; trnttab[i] := i END;
+  (* init1 *)
   trtab[C.Unpad] := ORD(" "); trtab[C.Stretch] := ORD(" ");
+  trnttab[C.Unpad] := ORD(" "); trnttab[C.Stretch] := ORD(" ");
   codes := RoffAfm.NewCodes(); reads := NIL; nafm := 0;
   smnt := 0; sbold := 0; nfonts := 0; pos := NIL;
   Grow(NFont + 1);
@@ -847,6 +853,6 @@ BEGIN
   pos := NIL; nfonts := 0; smnt := 0; sbold := 0; dev := NIL;
   fontdir := NIL; devname := NIL; fontmap := NIL; pstab := NIL;
   nchtab := 0; inch := 72000; unitwidth := 1; nchars := 0;
-  trtab := NIL; trnttab := NIL; codes := NIL; reads := NIL; nafm := 0;
+  trtab := NIL; trnttab := NIL; trintab := NIL; codes := NIL; reads := NIL; nafm := 0;
   mountedHook := NIL; suppliedHook := NIL; zapwcache := NIL
 END TroffFonts.

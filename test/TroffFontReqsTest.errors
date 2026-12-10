@@ -1,0 +1,4 @@
+troff: Can't load font ../lib/poroff/doctools/font/devps/Q; line 14, file ftr.tr; page 1
+troff: Can't load font ../lib/poroff/doctools/font/devps/Q; line 19, file bd.tr; page 1
+troff: Can't load font ../lib/poroff/doctools/font/devps/Q; line 11, file cs.tr; page 1
+troff: ignoring negative space width -5; line 13, file fsw.tr; page 1

@@ -486,6 +486,14 @@ ports the tool.
   the top of `n`, so a negative code is a character before the
   device's, and then a motion. Fixed in poroff, an error (Phase 7.7,
   chunk 1, #3b).
+- **`.bd S F N` with F not found**: t6.c, lines 1785-1802, goes on to
+  `bd1` with `j` -1 from `findft` and sets `bdtab[-1]`, before the
+  table. Fixed in poroff, which sets nothing (decision 11; Phase 7.7,
+  chunk 2).
+- **`.asciify` reads `trintab` with a whole `\/`**: n3.c, line 2043,
+  indexes `trintab` with `c`, which the lines before leave with its
+  font and size when it is `SLANT`, far past the table. poroff reads
+  only a code in the table (decision 11; Phase 7.7, chunk 2).
 - **`-m` with `TROFFMACS` set**: a missing package gives no "Cannot
   find library" (n1.c, 254-264: the `TROFFMACS` branch has no `else`),
   and troff goes on, says "cannot open file <TROFFMACS><name>" later,
@@ -4027,6 +4035,59 @@ apart from `n0.tr`, `hw.tr`, `hw2.tr`, `n2.tr`, `neg.tr` and the
 traced, 2026-12-10). `make test` passes on atla and on the five x86 BSD
 hosts (2026-12-10, poc 0.19.0); rackhir waits for the end of Phase
 7.7 (AGENTS.md, "Testing on the BSD hosts").
+
+#### Phase 7.7, chunk 2: font requests
+
+`src/TroffFontReqs.Mod` (n5.c's `casetr`, `casetrin`, `casetrnt`;
+t6.c's `caseftr`, `casebd`, `casecs`, `casefzoom`,
+`casefspacewidth`, `casespacewidth`; afm.c's `unitconv`) registers
+the nine requests. The tables they fill were TroffFonts's already, and
+TroffWidth and TroffOut read them; TroffFonts gains `trintab`, and
+TroffPage's `.asciify` now gives back `.trin`'s characters through it.
+TroffWidth's `FindPs` and TroffOut's `Ptps` are exported for `.cs` and
+`.fzoom`.
+
+Found and fixed in poroff: TroffFonts set `trtab` of `UNPAD` and
+`STRETCH` to a space but not `trnttab`, as `init1` does.
+
+Under decision 11 (Upstream bugs): `.bd S F N` with F not found sets
+nothing, where the C writes `bdtab[-1]`; `.asciify` reads `trintab`
+only with a code in the table.
+
+What the tests can't show on devps:
+
+- `.spacewidth`: an AFM font's own space width is `fontab[f][0]`
+  (afm.c:1013), so both of `getcw`'s branches give the same width.
+  The test shows only that it is read.
+
+Traced on 2026-12-10 against the reference: `.bd S1 F N` does
+embolden under `.xflag 0`. The character must come from a special
+font while F is current, as `\(dg` does on S, which lacks it, and it
+is struck twice on F. `getcw` reads `sbold` and `bdtab` when the line
+is output, so a later `.bd S1 G N` on the same filled line changes
+what is emboldened. Under xflag 0, `.do` is not a request and long
+names are cut to two letters (`.xflag` is read as `.xf`), so a
+document cannot leave xflag 0. poroff does the same under xflag 0
+(the test's `bdx` scenario, which matches the reference).
+
+The user's choice (2026-12-10), #1b: `.bd S F N` emboldens a
+special font's character while F is the font it was asked for in,
+under every xflag, as groff does. The C's `getcw` sets `xfont` to the
+special font when xflag isn't 0, before it tests `xfont == sbold`
+(t6.c, lines 292-308), so that test held only when F was the special
+font itself. poroff's `Getcw` tests the asked-for font (`ofont`) for
+the special fonts, and the fallback font, as the C does, for
+`.fallback`'s. Listed in `docs/user/differences.md`; `bd.tr`'s
+expected output is poroff's, checked by hand (`Cdg h3Cdg` on f9).
+
+Tested in `test/TroffFontReqsTest.Mod`: `.tr` (pairs, an odd one,
+names, a newline, a motion), `.trin` with `.asciify`, `.trnt` with
+`\!`, `.ftr`, `.bd`, `.cs`, `.fzoom`, `.fspacewidth` (with a negative
+width's warning) and `.spacewidth`. It matches the reference troff's
+ditroff and messages byte for byte, apart from #1b in `bd.tr`
+(2026-12-10, poc 0.19.0), and is clean under valgrind on atla.
+`make test` passes on atla and on the five x86 BSD hosts
+(2026-12-10, poc 0.19.0).
 
 ### Phase 7.8: The core corpus
 

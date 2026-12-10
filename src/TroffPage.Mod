@@ -58,7 +58,7 @@ MODULE TroffPage;
 IMPORT RoffDiag, C := TroffChars, I := TroffInput, Ma := TroffMacros, Cp := TroffCopy,
   Nm := TroffNames, Msg := TroffMsg, N := TroffNum, R := TroffRegs, E := TroffEnv,
   T := TroffMain, L := TroffLine, O := TroffOut, W := TroffWidth,
-  Str := TroffStrings;
+  Str := TroffStrings, F := TroffFonts;
 
 CONST
   Nl = 0AH;
@@ -443,7 +443,14 @@ BEGIN
         (* a ligature as its letters (lgrevtab): Phase 7.7 *)
         c := C.Cbits(c)
       END;
-      (* .asciify's .trin (trintab): Phase 7.7 *)
+      (* .trin's character back for the one it made. The C reads
+         trintab[c] of \/ (SLANT) too, with its font and size, past the
+         table (decision 11): here only a code in the table is. *)
+      IF asciify & ~C.IsMot(c) & (F.trintab # NIL) & (c >= 0)
+          & (c < LEN(F.trintab^))
+          & (F.trintab[C.Cbits(c)] # 0) THEN
+        c := F.trintab[C.Cbits(c)]
+      END;
       IF ~noout THEN Ma.Put(d, c) END
     END;
     INC(j)
