@@ -1693,3 +1693,17 @@ it breaks "prezlude" as `pre-zlude` too, by the exception for
 what is a letter, so the exception holds for "prexlude" alone.
 
 Test: none yet: poroff reads `\(` from Phase 7.7, which adds one.
+
+### A last input line with no newline (PLAN.md, Phase 7.6, chunk 4, #1b)
+
+heirloom's troff, when the input ends without a newline, meets the
+end while it reads the last word, and ends the input there. The words
+before it are set, but the last word is lost, and an empty page
+follows: `One line`, unterminated, sets "One" alone. A last request
+is lost too: `.tm hi` prints nothing. poroff ends the last line, as
+groff does, so it sets "One line" on one page and runs the request,
+as heirloom does when the newline is there. A file read by `.so`
+with no final newline still runs on into the next line, in both.
+
+Test: `TroffTitleTest` (`en4`, `en6`, `en7`, `en8`: their expected
+output is the reference's for the same files with a newline added).

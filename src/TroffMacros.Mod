@@ -138,6 +138,9 @@ TYPE
       or the entry appended to (PLAN.md, Phase 7.2, chunk 2, #2a) *)
   END;
 
+  (* Rewrite's filter: writes into d what it makes of t[0..n-1] *)
+  Rewriter* = PROCEDURE (VAR t: ARRAY OF Tchar; n: INTEGER; VAR d: Def);
+
   (* a text being read, by a frame of the input: rbf from where pushi
      puts it. The C's frame names the entry, whose text a clrmn may
      free under it; here the reader holds the text. *)
@@ -864,6 +867,23 @@ BEGIN
     END
   END
 END Substring;
+
+(* caseunformat's frame: i's text, copied, written again through f
+   into i, made anew (finds), as a new definition of it; nosuch's
+   message if i has no text *)
+PROCEDURE Rewrite*(i: INTEGER; f: Rewriter);
+VAR p: Macro; t: Tchars; d: Def; k: INTEGER;
+BEGIN
+  p := Text(i);
+  IF p # NIL THEN
+    t := Copy(p.body, k);
+    IF Finds(i, TRUE, FALSE, {}, d) THEN
+      f(t^, k, d);
+      Put(d, 0);
+      Renew(d, i)
+    END
+  END
+END Rewrite;
 
 (* caseindex: the place of the first s[0..ns-1] in i's text, compared
    by their characters (cbits), in n, by Knuth, Morris and Pratt's

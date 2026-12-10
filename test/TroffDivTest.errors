@@ -1,0 +1,26 @@
+z=[] d=-1
+in z=[AA] d=12000 h=12000 dilev=0.dilev]
+out dn=63600 dl=180000 z=[] d=-1
+da dn=12000 dl=93480
+inner dilev=0.dilev] z=CC
+back z=BB dn=12000
+outer dn=24000 dl=52940
+end
+t=21600
+dwh trap at d=24000
+dt trap at dn=0 d=36000 z=XX
+after bp d=48000
+dn=48000
+nl=156000
+box dilev=1 ll=108000 in=14400
+after ll=216000 in=0
+in MM
+S=x\ey
+pm: total 6, macros 6, space 6
+dilev=0
+dilev=2 z=A2
+dilev=3 z=A3
+dilev=1 z=A1
+dilev=0 z=[]
+dilev=0
+troff: .di outside active diversion; line 17, file d3.tr

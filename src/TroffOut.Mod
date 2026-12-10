@@ -59,7 +59,7 @@ MODULE TroffOut;
  *)
 
 (* TroffOut: troff's output, ditroff. From n2.c: pchar, pchar1, outtp,
-   oput, flusho, caseoutput; t10.c: ptinit's header, ptout, ptout0, pnc, okern,
+   oput, flusho, caseoutput; n5.c: casepo; t10.c: ptinit's header, ptout, ptout0, pnc, okern,
    pthorscale, pttrack, ptps, ptfont, ptfpcmd, ptlead, ptesc,
    ptsupplyfont, ptlocale, newpage, pttrailer and ptstop. CDDL, as they
    are.
@@ -69,8 +69,10 @@ MODULE TroffOut;
    not yet written, and a message is written after what came before
    it.
 
-   The diversions are Phase 7.6's: dip is always d for now, and its
-   record has only the fields this layer and the line builder use.
+   The diversions: d is the page, and dip what the output goes to, the
+   page or the diversion being made (TroffPage's .di). A diversion's
+   text goes to its macro through its Def, where the C writes it at
+   offset, the place it shares with everything that writes a text.
 
    Not here yet, each with the phase that brings it: -a's output
    (outascii, 7.7, with troff's command line), \X's XON ... XOFF and \D's
@@ -89,20 +91,34 @@ CONST
   LnSize = 680;  (* LNSIZE: oline's first size *)
   LaFact = 10000;  (* LAFACT: letter shapes in 1/LAFACT *)
   Nl = 10;
+  NTrap* = 20;  (* NTRAP: the traps of a page or a diversion *)
 
 TYPE
   Tchar = C.Tchar;
   Tchars = POINTER TO ARRAY OF Tchar;
 
-  (* a diversion, or the page: struct d. Phase 7.6 adds the rest. *)
+  EnvPtr* = POINTER TO E.Env;
+
+  (* a diversion, or the page: struct d *)
   Div* = POINTER TO DivDesc;
   DivDesc* = RECORD
+    def*: Ma.Def;  (* the text it goes to: op *)
+    curd*: INTEGER;  (* its name: \n(.z *)
+    flss*: INTEGER;  (* the FLSS's not yet followed by their space *)
+    boxenv*: EnvPtr;  (* .box's: the environment to go back to *)
+    prev*: Div;  (* the one it is made in: d[dilev-1] *)
     alss*, blss*: INTEGER;  (* the space after and before the line
       being output (\x) *)
     nls*: INTEGER;  (* the space since the last line of text: .ns *)
     hnl*: INTEGER;  (* the highest place reached: \n(.h *)
     maxl*: INTEGER;  (* the widest line: \n(dl *)
-    dnl*: INTEGER  (* the diversion's depth: \n(dn *)
+    dnl*: INTEGER;  (* the diversion's depth: \n(dn *)
+    mkline*: INTEGER;  (* where .mk marked, for .rt *)
+    dimac*, ditrap*: INTEGER;  (* .dt's trap: its macro and place *)
+    ditf*: BOOLEAN;  (* and it was sprung *)
+    mlist*: ARRAY NTrap OF INTEGER;  (* the traps' macros, 0 for none *)
+    nlist*: ARRAY NTrap OF INTEGER  (* and where they are, from the
+      page's foot if negative *)
   END;
 
 VAR
@@ -115,7 +131,7 @@ VAR
     in the C, which .P shows *)
   d*, dip*: Div;  (* the page, and where the output goes *)
   ralss*: INTEGER;  (* the last \x after the line: \n(.a *)
-  po*: INTEGER;  (* the page offset: .po's *)
+  po*, po1: INTEGER;  (* the page offset: .po's, and the one before *)
   hpos, vpos: INTEGER;  (* where the output is on the page *)
   esc, lead: INTEGER;  (* the motions not yet output *)
   realpage: INTEGER;  (* the pages begun *)
@@ -132,6 +148,18 @@ VAR
 
 (* oput: c into obuf, written out when full *)
 PROCEDURE ^ Flusho*;
+
+(* a diversion with nothing in it, nor traps *)
+PROCEDURE NewDiv*(): Div;
+VAR p: Div; k: INTEGER;
+BEGIN
+  NEW(p);
+  p.alss := 0; p.blss := 0; p.nls := 0; p.hnl := 0; p.maxl := 0;
+  p.dnl := 0; p.mkline := 0; p.dimac := 0; p.ditrap := 0; p.ditf := FALSE;
+  p.curd := 0; p.flss := 0; p.boxenv := NIL; p.prev := NIL;
+  FOR k := 0 TO NTrap - 1 DO p.mlist[k] := 0; p.nlist[k] := 0 END;
+  RETURN p
+END NewDiv;
 
 PROCEDURE Put(c: CHAR);
 BEGIN
@@ -530,8 +558,20 @@ END Ptout;
 
 (* pchar1: i output, or into the diversion *)
 PROCEDURE Pchar1*(i: Tchar);
+VAR c: INTEGER;
 BEGIN
-  (* dip # d: the diversions, Phase 7.6 *)
+  IF dip # d THEN
+    (* An FLSS's space, the next tchar, is a number, not a character,
+       and is not marked *)
+    c := C.Cbits(i);
+    IF i = C.Flss THEN INC(dip.flss)
+    ELSIF dip.flss > 0 THEN DEC(dip.flss)
+    ELSIF ~C.IsMot(i) & ((c > 32) OR (c = C.XFunc)) & ~tflg THEN
+      i := C.With(i, C.DiBit)
+    END;
+    Ma.Put(dip.def, i);
+    RETURN
+  END;
   IF ~tflg & (print = 0) THEN
     IF C.Cbits(i) = Nl THEN dip.alss := 0; dip.blss := 0 END;
     RETURN
@@ -682,12 +722,27 @@ END CaseOutput;
 
 (* ptinit's output, and the hooks of this layer; after TroffWidth's
    Init *)
+(* casepo: .po, the page offset; the next line moves to it *)
+PROCEDURE CasePo;
+VAR i: INTEGER;
+BEGIN
+  IF I.Skip(FALSE) THEN i := po1
+  ELSE
+    i := N.Hnumb(po);
+    IF i < 0 THEN i := 0 END
+  END;
+  po1 := po;
+  po := i;
+  IF ~ascii THEN INC(esc, po - po1) END
+END CasePo;
+
 PROCEDURE Init*;
 BEGIN
   F.mountedHook := Mounted; F.suppliedHook := Supplied;
   I.realpage := RealPage; I.stop := Stop;
   St.flusho := Flusho; St.dropOutput := DropOutput;
   T.transparent := Transparent; T.Set("output", CaseOutput);
+  T.Set("po", CasePo);
   po := F.inch;  (* PO *)
   IF ascii THEN RETURN END;
   PutStr("x T "); PutStr(F.devname^); Put(0AX);
@@ -700,9 +755,8 @@ END Init;
 BEGIN
   obufp := 0; noOut := FALSE; ascii := FALSE; tflg := FALSE;
   print := 1;
-  NEW(d); d.alss := 0; d.blss := 0; d.nls := 0; d.hnl := 0; d.maxl := 0;
-  d.dnl := 0;
-  dip := d; ralss := 0; po := 0;
+  d := NewDiv();
+  dip := d; ralss := 0; po := 0; po1 := 0;
   hpos := 0; vpos := 0; esc := 0; lead := 0; realpage := 0;
   NEW(oline, LnSize); olinep := 0;
   mtrack := 0; mhorscale := 0; mzoom := 0; locale := NIL;

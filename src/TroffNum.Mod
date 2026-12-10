@@ -203,8 +203,8 @@ BEGIN
   RETURN SHORT((LONG(inch) * TroffEnv.env.pts + 36) DIV 72)
 END Em;
 
-(* the vertical place: nl's, where the C takes a diversion's dnl
-   when one is being made *)
+(* the vertical place: nl's; TroffLine's Place takes a diversion's
+   dnl when one is being made *)
 PROCEDURE VPos(): INTEGER;
 VAR p: TroffRegs.Reg;
 BEGIN

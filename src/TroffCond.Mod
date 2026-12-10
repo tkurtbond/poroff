@@ -346,7 +346,8 @@ BEGIN
     DEC(I.copyf); DEC(Cp.clonef); RETURN
   END;
   (* The C first writes out a diversion's buffer (dip != d), which it
-     shares with the loop's text: Phase 7.6's *)
+     shares with the loop's text; here each text has its own Def, so
+     there is nothing to write out *)
   m := Ma.NewText(d);
   Ma.Put(d, Es.MkXFunc(C.CC, 0)); Ma.Put(d, C.XFunc); Ma.Put(d, ORD(" "));
   level := 0;

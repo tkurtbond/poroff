@@ -3808,6 +3808,102 @@ Phase 7.5 is done (2026-12-10, poc 0.19.0).
   `.pl`, `.po`, `.tl`, the page number, end of input. `newline`'s
   traps and `eject` are added to 7.5's `newline`.
 
+7.5 left `newline`, `eject`, `findt` and the done hooks in
+`src/TroffLine.Mod` with no traps and no diversions, and `pchar1`
+in `src/TroffOut.Mod` with only the page. The chunks, each checked
+byte for byte against the reference's ditroff:
+
+1. The page (n5.c, t6.c): `.pl`, `.po`, `.vs`, `.pn`, `.bp`, `.ne`,
+   `.sv`, `.os`, `.mk`, `.rt`, `.ns`, `.rs`, with the `.v`, `.p`,
+   `.o`, `.t` and `.ns` registers.
+2. Page traps (n5.c, n7.c): `.wh`, `.ch`, `.vpt`, `findn`, `findn1`
+   and `findt`'s traps, `newline`'s `nlt` calling the trap macros,
+   "Trap botch", and 7.5's deferred `.hy 2` at the page's end.
+3. Diversions (n3.c, n2.c, n7.c): `.di`, `.da`, `.box`, `.boxa`,
+   `pchar1` into a diversion, `newline`'s diversion branch, `.dt`,
+   `.dwh`, `.dch`, `.z`, `dn`, `dl`, `\!` and `.wbt`'s word, and the
+   loops' diversion buffer.
+4. `.tl` (with `.pc`'s page character), `.unformat`, `.asciify`,
+   `.blm`, and the end of input with traps and diversions (`done`'s
+   kin, `.em`). Then valgrind over the tests, the six BSD hosts, and
+   AGENTS.md.
+
+Chunk 1 is done (2026-12-10, on atla, poc 0.19.0). `src/TroffPage.Mod`
+has `.pl`, `.pn`, `.bp`, `.ne`, `.sv`, `.os`, `.mk`, `.rt`, `.rs`
+and `.ns`; `.po` is TroffOut's (it moves `esc`), `.vs` TroffWidth's.
+TroffOut's `Div` has `.mk`'s place and the trap lists, made by
+`NewDiv`. `test/TroffPageTest.Mod` matches the reference's ditroff
+and messages byte for byte.
+
+Chunk 2 is done (2026-12-10, on atla, poc 0.19.0). TroffLine's
+`findt` counts the traps (and a diversion's `.dt` one, for chunk 3),
+`findn` and `findn1` find them, and `newline` springs them through
+`TroffInput.Control`, with "Trap botch." ending the output as the
+C's `done2(-5)` does; `eject` does nothing in a diversion. TroffPage
+has `.wh`, `.ch`, `.dwh`, `.dch` (the page's traps until chunk 3) and
+`.vpt`. `test/TroffTrapTest.Mod` matches the reference byte for byte,
+and with it 7.5's deferred `.hy 2`, which leaves the line before a
+trap unhyphenated. `.olt`'s macros, which `newline` also calls, are
+7.7's, with `OLT`.
+
+Chunk 3 is done (2026-12-10, on atla, poc 0.19.0). TroffPage has
+`.di`, `.da`, `.box`, `.boxa` and `.dt`, and the `.z` and `.dilev`
+registers. The diversions being made are a stack of TroffOut's `Div`s,
+each with the one it is made in (`prev`, the C's `d[dilev-1]`), its
+name, its `FLSS` count and `.box`'s environment to go back to; each
+writes to its own macro's `Def`, so the C's `offset`, and the loops'
+saving of it, have no counterpart. `pchar1` writes into the
+diversion, marking with `DIBIT` what isn't a motion or transparent;
+`newline`'s diversion branch keeps `dnl` and springs `.dt`'s trap;
+`.dwh` and `.dch` set the diversion's traps. `test/TroffDivTest.Mod`
+matches the reference's ditroff and messages byte for byte, under
+`.do xflag 3` where it uses the extensions: under the default
+`xflag 1`, names longer than two letters (`.box`, `.dwh`, `.warn`) and
+`\n[...]` are not there (checked with a debug build of the
+reference). Found on the way: `.tr` is not yet ported (7.7), so a
+test that uses it shows a difference that is no bug; TroffDivTest
+leaves it out. The C's `wbt(0)` in `done` (a diversion still being
+made at the end of input) is chunk 4's.
+
+Chunk 4 is done (2026-12-10, on atla, poc 0.19.0). TroffPage has `.tl`, with `.pc`'s character as
+the page number in `%`'s format, and `.unformat` and `.asciify`,
+which rewrite a diversion through TroffMacros' new `Rewrite` (the
+C's `caseunformat`'s loop is the filter it is given). TroffLine has
+`.blm`. `sfmask` is now the C's: an `XFUNC`, a slant or a character
+with no size and font takes the environment's. The C's `wbt(0)` in
+`done` has nothing to do here: a diversion's text is always followed
+by zeros. `test/TroffTitleTest.Mod` matches the reference's ditroff
+and messages byte for byte. It covers `.tl` at page traps, in a
+diversion, with `\w`, more than three parts and a motion as its
+delimiter; `.unformat` and `.asciify`, including a hyphenated word;
+`.blm` both in fill mode and in no-fill mode; and the end of input
+with `.em`, `.ex`, traps and a diversion left open. Found on the way:
+the reference's `.em` macro, if it reads a diversion still being
+made, reads what it appends to and loops forever, so the test closes
+the diversion first.
+
+A last input line with no newline (#1b, the user's choice,
+2026-12-10). The C's `getch0` reaches the end of the input inside
+`getword`, and `done` sets the line with the words before the last
+one. So `One line`, unterminated, sets "One", loses "line", and
+starts an empty second page. A last request is lost too (`.tm hi`
+prints nothing). groff sets "One line" on one page and runs the
+request. Chosen: #1b, groff's way, rather than #1a, the reference's.
+TroffInput's `NextFile`, at the end of all the input after a last
+byte that isn't a newline, gives a newline first (`inputEnded`). A
+`.so` file with no final newline still joins onto the next line, as
+it does in both. TroffTitleTest's `en4`, `en6`, `en7` and `en8` have
+no final newline; their expected output is the reference's for the
+same files with one, which poroff's output matched byte for byte
+before that output was made the expected one. Listed in
+`docs/user/differences.md`.
+
+valgrind is clean on all 31 troff tests on atla (children traced,
+2026-12-10), and `make test` passes on atla and the six BSD hosts
+(2026-12-10), the first run there of Phase 7.6.
+
+Phase 7.6 is done (2026-12-10, poc 0.19.0).
+
 ### Phase 7.7: The typesetter device
 
 - `t6.c` and `t10.c` on the font modules of Phase 5: widths, sizes,

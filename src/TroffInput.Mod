@@ -137,7 +137,7 @@ CONST
   (* a frame's loopf *)
   LoopFree* = 0;  LoopNext* = 1;  LoopEval* = 2;
   (* the flags of a frame: TroffRegs's *)
-  FlagString = 1;  FlagDiversion = 3;  FlagParagraph = 5;
+  FlagString = 1;  FlagDiversion* = 3;  FlagParagraph = 5;
 
   (* what gchtab marks, as a SET's elements: Special for the 001 of
      _gchtab (\b, newline, RPT, FLSS, f), and the C's bits *)
@@ -218,6 +218,9 @@ VAR
   donef*: INTEGER;  (* the input is done with: 1, or -1 while .em's
     macro or the last page's traps are read *)
   ndone*: BOOLEAN;  (* the last page is being ended *)
+  lastByte: INTEGER;  (* the last byte FileByte gave *)
+  inputEnded: BOOLEAN;  (* the files are at their end, and a newline
+    has been given for their unterminated last line *)
   abandoned*: BOOLEAN;  (* the C would longjmp or exit: see above *)
   exiting-: BOOLEAN;  (* and exit: Exit *)
   error*: INTEGER;  (* troff's exit status: what EndInput and the like
@@ -769,8 +772,16 @@ END PopF;
 (* nextfile: the next file to read, in ifile, or TRUE if a .so's file
    ended and the one that did it goes on. At the end of the files given,
    the input is done, or standard input is read if no file was given
-   (less -m's) or -i. *)
-PROCEDURE NextFile(): BOOLEAN;
+   (less -m's) or -i.
+
+   atEnd is TRUE when a file has been read to its end. If that is the
+   end of all the input, and its last line has no newline, one is given
+   first (inputEnded): the C instead meets the end inside getword and
+   ends the input there, losing the last word or request, and starting
+   an empty page. groff ends the line, as poroff does (decision of
+   2026-12-10, Phase 7.6). A .so's file still runs on into the next
+   line, in both. *)
+PROCEDURE NextFile(atEnd: BOOLEAN): BOOLEAN;
 VAR p: String; r: RoffInput.Reader; err: UnixErrors.Error; take: BOOLEAN;
 BEGIN
   LOOP
@@ -785,7 +796,13 @@ BEGIN
       DEC(nfiles);
       IF nfiles < 0 THEN
         DEC(nfo, mflg);
-        IF (nfo # 0) & ~stdi THEN EndInput(0); RETURN FALSE END;
+        IF (nfo # 0) & ~stdi THEN
+          IF atEnd & (lastByte # Nl) THEN
+            INC(nfo, mflg); INC(nfiles); inputEnded := TRUE;
+            RETURN FALSE
+          END;
+          EndInput(0); RETURN FALSE
+        END;
         INC(nfo);
         SetCD(0); ifile := NIL; stdi := FALSE; mflg := 0;
         cfname[ifi] := RoffStrings.New("<standard input>");
@@ -835,7 +852,7 @@ BEGIN
   END;
   ibufp := 0; eibuf := 0;
   IF nfo = 0 THEN
-    IF NextFile() THEN
+    IF NextFile(FALSE) THEN
       IF TroffMacros.Reading(ip) THEN RETURN FALSE END;
       IF ibufp < eibuf THEN b := ORD(ibuf[ibufp]); INC(ibufp); RETURN TRUE END
     END
@@ -843,10 +860,13 @@ BEGIN
   LOOP
     IF abandoned THEN RETURN FALSE END;
     nx := 0;
-    IF ReadByte(b) THEN RETURN TRUE END;
-    IF NextFile() THEN
+    IF inputEnded THEN inputEnded := FALSE
+    ELSIF ReadByte(b) THEN lastByte := b; RETURN TRUE
+    END;
+    IF NextFile(TRUE) THEN
       IF TroffMacros.Reading(ip) THEN RETURN FALSE END;
       IF ibufp < eibuf THEN b := ORD(ibuf[ibufp]); INC(ibufp); RETURN TRUE END
+    ELSIF inputEnded THEN lastByte := Nl; b := Nl; RETURN TRUE
     END
   END
 END FileByte;
@@ -1432,7 +1452,7 @@ BEGIN
   INC(nx);
   IF nmfi > 0 THEN DEC(nmfi) END;
   mfiles[nmfi] := RoffStrings.New(nextf^);
-  b := NextFile();
+  b := NextFile(FALSE);
   IF abandoned THEN RETURN END;
   nlflg := TRUE; tailflg := FALSE;
   TroffMacros.Stop(ip); TroffEnv.env.pendt := 0;
@@ -1572,6 +1592,7 @@ BEGIN
   ch := 0; nlflg := FALSE; tailflg := FALSE; copyf := 0; raw := 0;
   init := TRUE; app := FALSE; lgf := 0; charf := FALSE; noschr := 0;
   bol := FALSE; argdelim := 0; nflush := FALSE; donef := 0;
+  lastByte := Nl; inputEnded := FALSE;
   ndone := FALSE; abandoned := FALSE; exiting := FALSE; error := 0;
   em := 0; maxRecursionDepth := MaxRecursionDepth; maxTailDepth := 0; xflag := 1; gflag := 0;
   fc := TroffChars.Imp; tabch := 9; ldrch := TroffChars.Leader; flss := 0;

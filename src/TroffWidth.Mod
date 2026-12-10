@@ -56,7 +56,7 @@ MODULE TroffWidth;
 (* TroffWidth: the widths of characters, and the point size and font
    they are set in. From t6.c: width, zapwcache, getcw, abscw, onfont,
    fvert2pts, getascender, getdescender, kernadjust, getkw, xbits,
-   casess, caseminss, caseps, casps1, findps, mchbits, setps, setht, setslant, caseft,
+   casess, caseminss, caseps, casps1, casevs, findps, mchbits, setps, setht, setslant, caseft,
    setfont, setwd, getfzoom, pts2u and u2pts; t10.c: ptinit's settings
    of the environment; n4.c: the registers of sizes and fonts (.s, .f,
    .w, .b, .ascender, .descender, .fp, .ss, .sss, .minss, .letss,
@@ -695,6 +695,27 @@ BEGIN
   Casps1(i)
 END CasePs;
 
+(* casevs: .vs, the vertical spacing, in points if no unit is given,
+   at least one basic unit *)
+PROCEDURE CaseVs;
+VAR i: INTEGER;
+BEGIN
+  IF I.Skip(FALSE) THEN END;
+  INC(N.vflag);
+  N.dfact := F.inch; N.dfactd := 72; N.res := N.vert;
+  i := N.Inumb(E.env.lss);
+  IF N.nonumb THEN i := E.env.lss1 END;
+  IF (I.xflag # 0) & (i < 0) THEN
+    IF Msg.Warns(Msg.WarnRange) THEN
+      Msg.Error("negative vertical spacing ignored")
+    END;
+    i := E.env.lss1
+  END;
+  IF i < N.vert THEN i := N.vert END;
+  E.env.lss1 := E.env.lss;
+  E.env.lss := i
+END CaseVs;
+
 PROCEDURE IsDigit(c: INTEGER): BOOLEAN;
 BEGIN
   RETURN (c >= ORD("0")) & (c <= ORD("9"))
@@ -1009,6 +1030,7 @@ BEGIN
   T.newCache := ZapSpace;
   Cond.fontExists := FontExists;
   T.Set("ft", CaseFt); T.Set("ps", CasePs);
+  T.Set("vs", CaseVs);
   T.Set("ss", CaseSs); T.Set("minss", CaseMinss);
   T.Set("fp", F.CaseFp0); T.Set("fps", F.CaseFps);
   R.Enter(".s", RegS); R.Enter(".f", RegF); R.Enter(".w", RegW);

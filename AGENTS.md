@@ -154,6 +154,17 @@ Their tests (`test/TroffWidthTest.Mod`, `TroffOutTest`,
 match the reference troff's ditroff byte for byte, apart from the
 differences the user agreed to. valgrind is clean on the troff tests,
 and they pass on the six BSD hosts.
+Phase 7.6, pages, is done (2026-12-10, poc 0.19.0). Its new module is
+`src/TroffPage.Mod`: the page (`.pl`, `.pn`, `.bp`, `.ne`, `.sv`,
+`.os`, `.mk`, `.rt`, `.ns`, `.rs`), the traps (`.wh`, `.ch`, `.dwh`,
+`.dch`, `.vpt`), the diversions (`.di`, `.da`, `.box`, `.boxa`,
+`.dt`), `.tl`, `.unformat` and `.asciify`. TroffLine's `newline`,
+`eject` and `findt` gained the traps and diversions, and TroffOut's
+`pchar1` writes into diversions. Their tests (`test/TroffPageTest.Mod`,
+`TroffTrapTest`, `TroffDivTest`, `TroffTitleTest`) match the
+reference troff's ditroff byte for byte, apart from the differences
+the user agreed to. valgrind is clean on the troff tests, and they
+pass on the six BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

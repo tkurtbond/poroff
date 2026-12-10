@@ -1,0 +1,18 @@
+hp=0
+dn=12000 dl=0
+pm: total 3, macros 3, space 4
+pm: total 3, macros 3, space 4
+done
+BL called nl=24000
+BL called nl=54000
+BL called nl=54000
+nf E
+fi E
+BL called nl=126000
+EM nl=60000 dn=0 z=[OP]
+EM nl=69600
+FO at nl=108000 pn=1
+EM
+FO at nl=108000
+FO
+last request

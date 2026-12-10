@@ -1,0 +1,29 @@
+hd at 0 on 1
+t=60000 nl=156000
+hd at 0 on 2
+removed t=108000 nl=108000
+t=72000 nl=108000
+fo at 180000
+hd at 0 on 3
+mid at 72000
+t=84000 nl=96000
+vpt=1
+vpt=0
+nl=228000 %=3
+hd at 0 on 4
+nl=36000
+vpt=1
+t=108000
+troff: cannot plant trap.; line 62, file t.tr; page 4
+
+troff: cannot plant trap.; line 62, file t.tr; page 4
+
+troff: cannot plant trap.; line 62, file t.tr; page 4
+
+troff: cannot plant trap.; line 62, file t.tr; page 4
+
+t=108000
+t=108000
+fo at 180000
+nl=0 %=5
+fo at 180000

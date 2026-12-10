@@ -1,0 +1,35 @@
+vs=14000 pl=216000 o=36000
+o=36000
+o=0
+vs=12000
+vs=1
+vs=12000
+vs=1
+nl=0 %=2 pn=3
+pn=7
+%=7
+%=3
+%=4
+pn=2
+%=0
+nl=0 t=72000
+nl=0 t=72000
+pl=792000
+ns bp %=1
+rs bp %=2
+nl=12000
+after ne nl=0 %=2
+ne nl=0
+sv nl=36000
+sv big nl=36000
+nl=0 %=3
+os nl=0
+mk nl=0
+rt nl=0
+r=12000
+rt nl=12000
+rt nl=12000
+rt pending nl=0
+ns sp nl=12000 ns=1
+rs sp nl=24000 ns=0
+sv nl=24000

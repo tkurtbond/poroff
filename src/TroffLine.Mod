@@ -63,12 +63,13 @@ MODULE TroffLine;
  *)
 
 (* TroffLine: troff's output lines and pages. From n7.c: tbreak, text,
-   nofill, callsp, ckul, storeline, newline (without its traps), chkpn,
-   findt, findt1, eject, horiz, adjbit, sethtdp, leftend and setrhang
-   (without .lhang's and .rhang's tables); n5.c: casesp, casenf,
-   casefi, casels, casefl, and .br (tbreak); n4.c's registers .v .p .t
-   .o .l .i .n .a .h .d .u .L .P .vpt .pn .int .ns, lss and lsn; n2.c's
-   done and done1, as TroffInput's hooks. CDDL, as they are.
+   nofill, callsp, ckul, storeline, newline (its traps, not yet its
+   diversions'), chkpn, findn1, findt, _findt, findt1, eject, horiz,
+   adjbit, sethtdp, leftend and setrhang (without .lhang's and .rhang's
+   tables); n5.c: findn, casesp, casenf, casefi, casels, casefl, and
+   .br (tbreak); n4.c's registers .v .p .t .o .l .i .n .a .h .d .u .L
+   .P .vpt .pn .int .ns, lss and lsn; n2.c's done and done1, as
+   TroffInput's hooks. CDDL, as they are.
 
    And n7.c's filling: getword, movword, storeword, text, setnel's
    use, .it's count of input lines, and the character classes
@@ -77,15 +78,15 @@ MODULE TroffLine;
 
    And n7.c's donum, .nm's line numbers.
 
-   Not here yet, each with the chunk or phase that brings it: the letter spacing's and
-   shrinking's adjusting (letshrink, letgrow: Phase 8.2), the
-   paragraphs (parword, parfmt, pgchars, pa, padj, .dpenal's
-   penalties: Phase 8.3), the split of a ligature at a hyphen (Phase
-   7.7), .lsm (lsmac), .wsmark and .wswarn, .blm (blmac), the traps
-   (newline's after nl2, .wh, .ch, .dt), the diversions (dip # d:
-   Phase 7.6), .lhang and .rhang, .char's characters in the letter
-   spacing, -s's stops (dostop) and -o's list, which is only pnlist's
-   first -1 so far.
+   Not here yet, each with the chunk or phase that brings it: the
+   letter spacing's and shrinking's adjusting (letshrink, letgrow:
+   Phase 8.2), the paragraphs (parword, parfmt, pgchars, pa, padj,
+   .dpenal's penalties: Phase 8.3), the split of a ligature at a hyphen
+   (Phase 7.7), .lsm (lsmac), .wsmark and .wswarn, .wbt's word at the
+   end (Phase 7.6, chunk 4), .olt's traps (nolt: Phase 7.7),
+   .lhang and .rhang, .char's characters in the letter spacing, -s's
+   stops (dostop) and -o's list, which is only pnlist's first -1 so
+   far.
 
    storeline's "Line overflow." is the C's message when realloc fails,
    which here would halt; it is left out. *)
@@ -93,7 +94,7 @@ MODULE TroffLine;
 IMPORT SYSTEM, RoffDiag, RoffReals, C := TroffChars, I := TroffInput,
   N := TroffNum, R := TroffRegs, E := TroffEnv, Es := TroffEscapes,
   W := TroffWidth, F := TroffFonts, T := TroffMain, Cond := TroffCond,
-  Msg := TroffMsg, O := TroffOut, Hy := TroffHyph;
+  Msg := TroffMsg, O := TroffOut, Hy := TroffHyph, Cp := TroffCopy;
 
 CONST
   LnSize = 680;  (* LNSIZE: line's first size *)
@@ -109,6 +110,7 @@ TYPE
 
 VAR
   pl*: INTEGER;  (* the page length: .pl's *)
+  defaultpl*: INTEGER;  (* .papersize's length, .pl's default if not 0 *)
   vpt*: INTEGER;  (* the traps are sprung (.vpt): 1, 0, or -1 once a
     page was ejected with them off *)
   ejf: INTEGER;  (* a page is to end: eject's *)
@@ -122,6 +124,7 @@ VAR
   npn*: INTEGER;  (* the next page's number, .pn's *)
   npnflg*: BOOLEAN;  (* and it is set *)
   nofeed*: BOOLEAN;  (* no trailer at the end (-q's kin) *)
+  blmac: INTEGER;  (* .blm's macro, called for an empty line, or 0 *)
   chompend: BOOLEAN;  (* .chomp's line was joined: nofill starts no new
     line *)
   over: BOOLEAN;  (* line overflowed: storeline's *)
@@ -142,17 +145,24 @@ BEGIN
 END CDiv;
 
 (* numtab[NL].val *)
-PROCEDURE NL(): INTEGER;
+PROCEDURE NL*(): INTEGER;
 VAR r: R.Reg;
 BEGIN
   r := R.Get(R.NL); RETURN r.val
 END NL;
 
-PROCEDURE SetNL(v: INTEGER);
+PROCEDURE SetNL*(v: INTEGER);
 VAR r: R.Reg;
 BEGIN
   r := R.Get(R.NL); r.val := v
 END SetNL;
+
+(* where the output is: the depth of the diversion being made, or the
+   place on the page *)
+PROCEDURE Place*(): INTEGER;
+BEGIN
+  IF O.dip # O.d THEN RETURN O.dip.dnl ELSE RETURN NL() END
+END Place;
 
 PROCEDURE AddHP(v: INTEGER);
 VAR r: R.Reg;
@@ -161,7 +171,7 @@ BEGIN
 END AddHP;
 
 (* horiz: a horizontal motion of i output *)
-PROCEDURE Horiz(i: INTEGER);
+PROCEDURE Horiz*(i: INTEGER);
 BEGIN
   N.vflag := 0;
   IF i # 0 THEN O.Pchar(Es.Makem(i)) END
@@ -279,20 +289,70 @@ END Ckul;
 
 (* The page *)
 
-(* findt: the distance from a to the next trap, or the page's end *)
-PROCEDURE Findt(a: INTEGER): INTEGER;
-VAR k: INTEGER;
+(* _findt: Findt's, and newline's with maydi FALSE, so that a
+   diversion's .dt trap is not counted *)
+PROCEDURE Findt0(dp: O.Div; a: INTEGER; maydi: BOOLEAN): INTEGER;
+VAR i, j, k: INTEGER;
 BEGIN
-  k := MAX(INTEGER);  (* the traps: not here yet *)
-  IF pl - a < k THEN k := pl - a END;
+  k := MAX(INTEGER);
+  IF (O.dip # O.d) & maydi THEN
+    i := O.dip.ditrap - a;
+    IF (O.dip.dimac # 0) & (i > 0) THEN k := i END
+  END;
+  FOR i := 0 TO O.NTrap - 1 DO
+    IF dp.mlist[i] # 0 THEN
+      j := dp.nlist[i];
+      IF (j < 0) & (dp = O.d) THEN INC(j, pl) END;
+      DEC(j, a);
+      IF (j > 0) & (j < k) THEN k := j END
+    END
+  END;
+  IF (dp = O.d) & (pl - a < k) THEN k := pl - a END;
   RETURN k
+END Findt0;
+
+(* findt: the distance from a to the next trap of dp, or to the page's
+   end *)
+PROCEDURE Findt*(dp: O.Div; a: INTEGER): INTEGER;
+BEGIN
+  RETURN Findt0(dp, a, TRUE)
 END Findt;
 
-(* findt1: the distance to the next trap from where the page is *)
-PROCEDURE Findt1(): INTEGER;
+(* findt1: the distance to the next trap from where the page, or the
+   diversion, is *)
+PROCEDURE Findt1*(): INTEGER;
 BEGIN
-  RETURN Findt(NL())
+  RETURN Findt(O.dip, Place())
 END Findt1;
+
+(* findn: the trap of dp planted at i, or NTrap *)
+PROCEDURE Findn*(dp: O.Div; i: INTEGER): INTEGER;
+VAR k: INTEGER;
+BEGIN
+  k := 0;
+  WHILE (k < O.NTrap) & ~((dp.nlist[k] = i) & (dp.mlist[k] # 0)) DO
+    INC(k)
+  END;
+  RETURN k
+END Findn;
+
+(* findn1: the trap of dp at a, a page's traps planted from its foot
+   counted from its top, or NTrap *)
+PROCEDURE Findn1(dp: O.Div; a: INTEGER): INTEGER;
+VAR i, j: INTEGER;
+BEGIN
+  i := 0;
+  LOOP
+    IF i = O.NTrap THEN EXIT END;
+    IF dp.mlist[i] # 0 THEN
+      j := dp.nlist[i];
+      IF (j < 0) & (dp = O.d) THEN INC(j, pl) END;
+      IF j = a THEN EXIT END
+    END;
+    INC(i)
+  END;
+  RETURN i
+END Findn1;
 
 (* chkpn: the next pages to print, from -o's list *)
 PROCEDURE Chkpn;
@@ -314,10 +374,37 @@ END Chkpn;
 (* newline: the line output, and the place on the page moved past it
    (a FALSE); a new page begun if it is at its end, or if a is TRUE *)
 PROCEDURE Newline*(a: BOOLEAN);
-VAR j, nlss, opn: INTEGER; pn: R.Reg;
+VAR i, j, nl, nlss, opn: INTEGER; pn: R.Reg;
 BEGIN
-  IF ~a THEN
-    (* dip # d: the diversions, Phase 7.6 *)
+  nlss := 0;
+  IF ~a & (O.dip # O.d) THEN
+    (* Into the diversion go the line's spaces, each as an FLSS, its
+       space and a newline, which read back are the space flss *)
+    j := E.env.lss;
+    O.Pchar1(C.Flss);
+    IF I.flss # 0 THEN E.env.lss := SHORT(I.flss) END;
+    i := E.env.lss + O.dip.blss; nlss := i;
+    INC(O.dip.dnl, i);
+    O.Pchar1(i);
+    O.Pchar1(Nl);
+    E.env.lss := j;
+    O.dip.blss := 0; I.flss := 0;
+    IF O.dip.alss # 0 THEN
+      O.Pchar1(C.Flss);
+      O.Pchar1(O.dip.alss);
+      O.Pchar1(Nl);
+      INC(O.dip.dnl, O.dip.alss);
+      INC(nlss, O.dip.alss);
+      O.dip.alss := 0
+    END;
+    (* .dt's trap, sprung once; trap is left as it was if not *)
+    IF (vpt > 0) & (O.dip.ditrap # 0) & ~O.dip.ditf
+        & (O.dip.dnl >= O.dip.ditrap) & (O.dip.dimac # 0) THEN
+      IF I.Control(O.dip.dimac, FALSE) THEN
+        trap := TRUE; O.dip.ditf := TRUE
+      END
+    END
+  ELSIF ~a THEN
     j := E.env.lss;
     IF I.flss # 0 THEN E.env.lss := SHORT(I.flss) END;
     nlss := O.dip.alss + O.dip.blss + E.env.lss;
@@ -367,16 +454,36 @@ BEGIN
     IF O.print # 0 THEN O.NewPage(pn.val) END
     (* -s's stops: not here yet *)
   END;
-  (* nl2 *)
-  trap := FALSE
-  (* nlt: the traps, not here yet *)
+  IF O.dip = O.d THEN (* nl2 *) trap := FALSE END;
+  (* nlt: the trap at the line's new place, or passed by its space *)
+  nl := Place();
+  IF vpt <= 0 THEN (* no traps *)
+  ELSIF nl = 0 THEN
+    j := Findn(O.dip, 0);
+    IF j # O.NTrap THEN
+      IF I.Control(O.dip.mlist[j], FALSE) THEN trap := TRUE END
+    END
+  ELSE
+    i := Findt0(O.dip, nl - nlss, FALSE);
+    IF i <= nlss THEN
+      j := Findn1(O.dip, nl - nlss + i);
+      IF j = O.NTrap THEN
+        O.Flusho;
+        Msg.Error("Trap botch.");
+        I.EndOutput(-5);
+        RETURN
+      END;
+      IF I.Control(O.dip.mlist[j], FALSE) THEN trap := TRUE END
+    END
+  END
+  (* .olt's macros (nolt): Phase 7.7 *)
 END Newline;
 
 (* eject: the page ended, at the frame whose tail_cnt is tailCnt *)
 PROCEDURE Eject*(tailCnt: INTEGER);
 VAR savlss: INTEGER;
 BEGIN
-  (* dip # d: Phase 7.6 *)
+  IF O.dip # O.d THEN RETURN END;
   IF vpt = 0 THEN
     IF I.donef = 0 THEN
       Msg.Error("page not ejected because traps are disabled");
@@ -390,7 +497,7 @@ BEGIN
   IF trap THEN RETURN END;
   REPEAT  (* e1 *)
     savlss := E.env.lss;
-    E.env.lss := Findt(NL());
+    E.env.lss := Findt(O.d, NL());
     Newline(FALSE);
     IF I.abandoned THEN RETURN END;
     E.env.lss := savlss
@@ -407,9 +514,14 @@ BEGIN
     + SYSTEM.VAL(SYSTEM.SET64, u))
 END Or;
 
-(* sfmask: t's size and font alone *)
-PROCEDURE Sfmask(t: Tchar): Tchar;
+(* sfmask: t's size and font alone, or the environment's (chbits) if
+   it has none, or is XFUNC or SLANT (.char's characters, whose own the
+   C takes from charout: Phase 7.7) *)
+PROCEDURE Sfmask*(t: Tchar): Tchar;
 BEGIN
+  IF (t = C.XFunc) OR (t = C.Slant) OR (C.Sfbits(t) = 0) THEN
+    RETURN E.env.chbits
+  END;
   RETURN C.SetSfbits(0, C.Sfbits(t))
 END Sfmask;
 
@@ -1110,7 +1222,7 @@ VAR pad, k, p, resol: INTEGER; j, c: Tchar; cb: INTEGER; minflg: BOOLEAN;
 BEGIN
   trap := FALSE;
   IF E.env.nb # 0 THEN RETURN END;
-  IF NL() = -1 THEN Newline(TRUE); RETURN END;  (* dip = d *)
+  IF (O.dip = O.d) & (NL() = -1) THEN Newline(TRUE); RETURN END;
   IF (E.env.nc = 0) & (E.env.pgchars = 0) THEN
     E.SetNel;
     IF E.env.wch = 0 THEN RETURN END;
@@ -1169,9 +1281,10 @@ BEGIN
     j := At(p); INC(p);
     cb := C.Cbits(j);
     IF ((cb = ORD(" ")) OR (cb = C.Stretch))
-        & ~C.IsZbit(j) & ~C.IsAdjSpc(j) THEN
-      (* (xflag && !fi && dilev) also goes to std: the diversions'
-         levels, Phase 7.6 *)
+        & ~C.IsZbit(j) & ~C.IsAdjSpc(j)
+        & ~((I.xflag # 0) & (E.env.fi = 0) & (Cp.dilev # 0)) THEN
+      (* under -x, a space of no-fill text being diverted goes out as
+         the space it is, not as the motion that pads it *)
       pad := 0;
       IF p > 1 THEN INC(pad, W.KernAdjust(At(p - 2), At(p - 1))) END;
       REPEAT
@@ -1233,8 +1346,7 @@ BEGIN
   E.SetNel;
   Newline(FALSE);
   IF I.abandoned THEN RETURN END;
-  (* dip = d *)
-  IF NL() > O.dip.hnl THEN O.dip.hnl := NL() END;
+  IF Place() > O.dip.hnl THEN O.dip.hnl := Place() END;
   k := E.env.ls - 1;
   WHILE (k > 0) & ~trap DO
     Newline(FALSE);
@@ -1262,7 +1374,7 @@ BEGIN
   IF j = 0 THEN RETURN END;
   IF i < j THEN j := i END;
   savlss := E.env.lss;
-  i := NL();  (* dip = d *)
+  i := Place();
   IF i + j < 0 THEN j := -i END;
   E.env.lss := j;
   Newline(FALSE);
@@ -1276,9 +1388,20 @@ VAR i: INTEGER;
 BEGIN
   IF I.flss # 0 THEN i := SHORT(I.flss) ELSE i := E.env.lss END;
   I.flss := 0;
-  (* .blm's macro: not here yet *)
-  CaseSp(i)
+  (* in no-fill text read back from a diversion, an empty line is
+     space, not .blm's *)
+  IF (blmac # 0) & ((E.env.fi # 0) OR ~(I.FlagDiversion IN I.frame.flags))
+  THEN
+    IF I.Control(blmac, FALSE) THEN END
+  ELSE CaseSp(i)
+  END
 END Callsp;
+
+(* caseblm: .blm [name], the macro for an empty line, or none *)
+PROCEDURE CaseBlm;
+BEGIN
+  IF ~I.Skip(FALSE) THEN blmac := I.Getrq({0}) ELSE blmac := 0 END
+END CaseBlm;
 
 (* nofill: a line of no-fill text, or .ce's or .rj's *)
 PROCEDURE Nofill;
@@ -1370,7 +1493,7 @@ BEGIN
     E.env.adflg := 0;
     I.nflush := TRUE;
     hp := R.Get(R.HP); hp.val := 0;
-    IF NL() = -1 THEN  (* dip = d *)
+    IF (O.dip = O.d) & (NL() = -1) THEN
       Newline(TRUE);
       st := Rr
     ELSE
@@ -1593,7 +1716,10 @@ END EjectWait;
 PROCEDURE DoneWords;
 BEGIN
   O.dip := O.d;
-  (* .wbt's word (wbt): not here yet *)
+  (* The C's "if (woff) wbt(0)" ends the open block of a diversion
+     still being made with a 0. Here nothing is left to end: a
+     diversion's text is always followed by zeros (its new space is
+     zeroed, and a nested one's start writes a 0 and steps back). *)
   IF E.env.pendw # E.Nil THEN
     IF Getword(TRUE) THEN END
   END;
@@ -1642,7 +1768,7 @@ PROCEDURE RegI(VAR v: R.Value); BEGIN v.i := E.env.in END RegI;
 PROCEDURE RegN(VAR v: R.Value); BEGIN v.i := E.env.lastl END RegN;
 PROCEDURE RegA(VAR v: R.Value); BEGIN v.i := O.ralss END RegA;
 PROCEDURE RegH(VAR v: R.Value); BEGIN v.i := O.dip.hnl END RegH;
-PROCEDURE RegD(VAR v: R.Value); BEGIN v.i := NL() END RegD;  (* dip = d *)
+PROCEDURE RegD(VAR v: R.Value); BEGIN v.i := Place() END RegD;
 PROCEDURE RegU(VAR v: R.Value); BEGIN v.i := E.env.fi END RegU;
 PROCEDURE RegLs(VAR v: R.Value); BEGIN v.i := E.env.ls END RegLs;
 PROCEDURE RegVpt(VAR v: R.Value); BEGIN v.i := vpt END RegVpt;
@@ -1676,9 +1802,10 @@ END RegInt;
 PROCEDURE Init*;
 BEGIN
   pl := 11 * N.inch;
+  N.vpos := Place;
   spreadlimit := 3 * N.em();  (* init2's *)
   SetNL(-1);  (* init0, init2: no page begun *)
-  T.Set("br", CaseBr); T.Set("sp", CaseSp0); T.Set("fi", CaseFi);
+  T.Set("blm", CaseBlm); T.Set("br", CaseBr); T.Set("sp", CaseSp0); T.Set("fi", CaseFi);
   T.Set("nf", CaseNf); T.Set("ls", CaseLs); T.Set("fl", CaseFl);
   R.Enter(".v", RegV); R.Enter(".p", RegP); R.Enter(".t", RegT);
   R.Enter(".o", RegO); R.Enter(".l", RegL); R.Enter(".i", RegI);
@@ -1695,11 +1822,11 @@ BEGIN
 END Init;
 
 BEGIN
-  pl := 0; vpt := 1; ejf := 0; ejl := 0; trap := FALSE; brflg := 0;
+  pl := 0; defaultpl := 0; vpt := 1; ejf := 0; ejl := 0; trap := FALSE; brflg := 0;
   totout := 1; pfrom := 1; pto := 10000;
   pnlist[0] := -1;
   FOR pnp := 1 TO NPN - 1 DO pnlist[pnp] := 0 END;
   pnp := 0; npn := 1; npnflg := FALSE; nofeed := FALSE;
-  chompend := FALSE; over := FALSE; sfont := 0; spreadwarn := FALSE;
+  blmac := 0; chompend := FALSE; over := FALSE; sfont := 0; spreadwarn := FALSE;
   spreadlimit := 0; spcnt := 0; glss := 0; lsn := 0; hyp := 0; nhyp := 0
 END TroffLine.
