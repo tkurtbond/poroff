@@ -1614,3 +1614,40 @@ each request keeps its own value, as the code meant. groff has
 neither request.
 
 Test: `TroffFillTest`.
+
+### A relative tab stop after a right or centred one (PLAN.md, Phase 7.5, chunk 4, #1b)
+
+heirloom's troff, reading `.ta 1i 2iR +1i`, adds the previous entry
+with its `R` bit to the relative stop, so the stop comes out as 0 and
+ends the table there: `.tabs` shows `72000u 144000uR`. poroff, as
+groff 1.25.0 does, adds only the previous stop's distance, so the
+third stop is at 3i.
+
+Test: `TroffTabsTest`.
+
+### A field's size (PLAN.md, Phase 7.5, chunk 4, #2b)
+
+heirloom's troff reads at most nine pad characters and 512 characters
+of a field. Past that it stops reading the field, sets the rest as
+text, and may write "zero field width.". poroff, as groff 1.25.0 does,
+reads a field to its end whatever its size.
+
+Test: `TroffTabsTest`.
+
+### A right or centred tab's text (PLAN.md, Phase 7.5, chunk 4, #3b)
+
+heirloom's troff aligns at most 509 characters of the text after a
+right or centred tab, and sets the rest after them as ordinary text.
+poroff, as groff 1.25.0 does, aligns the whole text up to the next
+tab, leader or newline.
+
+Test: `TroffTabsTest`.
+
+### `.ta` with nothing after a `T` (decision 11)
+
+heirloom's troff, reading `.ta 1i T`, repeats an entry of its table
+that was never set (a read of memory it hadn't written). poroff, as
+groff 1.25.0 does, ends the table at the `T`, so `.tabs` shows
+`72000u`.
+
+Test: `TroffTabsTest`.

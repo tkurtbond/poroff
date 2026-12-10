@@ -202,7 +202,7 @@ END MoFlo;
 
 (* sabsmot, the macro: with -x, a motion too large is moflo's; without,
    its bits as they come *)
-PROCEDURE SAbsMot(n: HUGEINT): Tchar;
+PROCEDURE SAbsMot*(n: HUGEINT): Tchar;
 BEGIN
   IF (TroffInput.xflag # 0) & (n > TroffChars.MaxMot) THEN RETURN MoFlo() END;
   RETURN TroffChars.SAbsMot(n)

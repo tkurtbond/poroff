@@ -3657,6 +3657,56 @@ The user chose (2026-12-09), each listed in `docs/user/differences.md`:
   `.brpnl 3` then `.brnl x` made `.brnl` 3. poroff keeps each
   request's own value. groff has neither request.
 
+Chunk 4 is done (2026-12-09, on atla, poc 0.19.0). `src/TroffTabs.Mod`
+has n9.c's `setfield` (tabs, leaders and fields, through TroffInput's
+`setfield` hook) and n5.c's `.ta`, `.tc`, `.lc` and `.fc`, with n4.c's
+`.tabs` and `.S` registers. `TroffEscapes.SAbsMot` is now exported for
+it. `test/TroffTabsTest.Mod` matches the reference troff's ditroff
+byte for byte, with its messages and statuses, on five documents,
+apart from the user's choices below and the fix below them, whose
+expected output is poroff's, checked by hand. Its documents cover
+`.ta`'s forms, `.tabs`, `.S`, leaders, `.lc`, `.tc`, fields (9, 10
+and 11 pads, an unended one, one of no width), right and centred
+tabs' text of 500 and 600 characters, text past the last
+stop, tabs in a macro, in another environment and in no-fill text,
+and a tab stop past 23 bits under `-x`, where the motion is capped as
+in the C. valgrind is clean on each of its scenarios, and `make test`
+passes on atla.
+
+Findings (2026-12-09):
+
+- `\t` and `\a` are given raw by `getch` (n1.c), not as the tab and
+  leader characters, so they set nothing in the reference, as in
+  groff 1.25.0 (which calls them non-interpreted). The tests use real
+  tab and leader characters.
+- `.ta 1i T`, a `T` with nothing after it, reads an uninitialised
+  entry of the C's repeat list (valgrind on the reference shows it).
+  Under decision 11 poroff ends the table at the `T`, repeating
+  nothing, as groff does; `.tabs` then shows `72000u`.
+- A field wider than its stop moves back by a negative motion, which
+  the C writes as an absolute `H` before the line's start, and its
+  spaces may break it over lines. The reference does this with fields
+  under its limit too; poroff does the same.
+
+Left for later:
+
+- `\(` and `\[` in `.tc`'s and `.lc`'s arguments go to 7.7.
+
+The user chose (2026-12-09), each listed in `docs/user/differences.md`:
+
+- **#1b:** a relative stop after a right or centred one (`.ta 1i 2iR
+  +1i`). The C adds the previous entry with its `R` or `C` bit, so the
+  stop came out as 0 and ended the table. poroff, as groff 1.25.0,
+  adds only the previous stop's distance, so the stop is 3i.
+- **#2b:** a field's size. The C reads at most nine pads and 512
+  tchars of a field, sets the rest as text and may write "zero field
+  width."; poroff, as groff 1.25.0, has no bound on either.
+- **#3b:** a right or centred tab's text. The C aligns at most 509
+  tchars of it and sets the rest after them as ordinary text; poroff,
+  as groff 1.25.0, aligns the whole text up to the next tab, leader
+  or newline. Under the limit the two agree, as the test's 500-tchar
+  entry shows.
+
 ### Phase 7.6: Pages
 
 - Traps, diversions and their traps, `.bp`, `.ne`, `.sv`, `.os`,
