@@ -1679,4 +1679,17 @@ with a code outside a to z for each `a`, reading outside the tables,
 and broke `ac-commodating` by what it found there. poroff's tables
 give no break for such a code, so the word is not hyphenated.
 
-Test: `TroffHyphTest`.
+Test: `TroffHyphTest` (until poroff reads `\(`, in Phase 7.7, the
+test's `a` gets the code of `(`, also outside a to z).
+
+### `.hcode` to special characters, and `.hw`
+
+heirloom's troff converts an `.hcode`'s code from 128 to Unicode
+twice when it compares words (`maplow`), taking the Unicode code the
+first gives for a troff one, so different characters can come to the
+same code. After `.hcode x\(:a y\(:o z\(:u` and `.hw pre-xlude`,
+it breaks "prezlude" as `pre-zlude` too, by the exception for
+"prexlude". poroff converts once, as heirloom does when it decides
+what is a letter, so the exception holds for "prexlude" alone.
+
+Test: none yet: poroff reads `\(` from Phase 7.7, which adds one.

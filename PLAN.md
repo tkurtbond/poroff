@@ -3744,9 +3744,17 @@ Findings (2026-12-09):
 - `.hw -`, an empty word, ends the exception list, in the reference
   and in poroff; groff 1.25.0 aborts on it (assertion `i > 0' in
   `read_hyphenation_exception_word`).
-- `maplow` takes `tr2un` twice of an `.hcode`'s code from 128, `alph`
-  once. It is kept: with a single one, h.tr's `.hcode a\(:a` is set
-  the same, both giving a code outside a to z.
+- `maplow` takes `tr2un` twice of an `.hcode`'s code from 128
+  (n8.c:424-425), `alph` once: the second reads the Unicode code the
+  first gave as a troff code, so different characters can get the same
+  code. After `.hcode x\(:a y\(:o z\(:u` and `.hw pre-xlude`, at
+  `.ll 0.3i`, the reference breaks "prexlude" and "prezlude" alike
+  (`pre-`), both x and z coming to -1, but not "preylude". It was kept
+  at first, as invisible; the user had it fixed (2026-12-09): poroff
+  takes `tr2un` once, as `alph` does (docs/user/differences.md). The
+  earlier check that a single one set h.tr the same proved nothing:
+  poroff doesn't read `\(` until 7.7 (`setch`), so h.tr's
+  `.hcode a\(:a` gives a the code of `(`.
 
 Fixed under decision 11, besides the three above (TroffHyph's first
 comment has them all): `digram` and `suffix` cap `hyptr` at NHYP as
@@ -3766,6 +3774,10 @@ Left for later:
   needs `getch`'s `setuc0`: 7.7.
 - The ligatures in words (`fi`, `ff`, `fl`; `alph`'s and `exword`'s
   ligature branches through TroffInput's `ligature` hook): 7.7.
+- `maplow`'s single `tr2un` (above) can't be tested until `\(` is read
+  (`setch`): in 7.7, add the `.hcode x\(:a y\(:o z\(:u`, `.hw
+  pre-xlude` case to TroffHyphTest's h.tr, where poroff should break
+  only "prexlude", and check h.tr's `.hcode a\(:a` again with a real ä.
 
 ### Phase 7.6: Pages
 

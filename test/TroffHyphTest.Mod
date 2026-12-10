@@ -30,7 +30,9 @@ MODULE TroffHyphTest;
      a to z, and dilook then reads outside its tables with it
      (n8.c:519): the reference broke "ac-commodating" by what it found
      there. poroff's dilook gives 0 for a code outside a to z, and the
-     paragraph is not hyphenated.
+     paragraph is not hyphenated. Until \( is read (setch, Phase 7.7),
+     poroff's getch gives "(" for it, so a's code here is "(", also
+     outside a to z.
 
    The documents' words avoid the ligatures (fi, fl, ff), which are
    Phase 7.7's. .pl and the traps are Phase 7.6's, so e.tr and g.tr

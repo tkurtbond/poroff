@@ -90,11 +90,13 @@ MODULE TroffHyph;
    iswalpha, here RoffCtype's), and an .hcode's code is taken as it is,
    not made lower case (maplow).
 
-   maplow gives an .hcode's code from 128 as tr2un of tr2un of it
-   (n8.c:424-425), where alph takes tr2un of it once. That is kept:
-   for .hcode a\(:a, either is a code outside a to z, which the
-   tables give no break, so the two read the same words alike (as
-   TroffHyphTest's h.tr shows with devps's R).
+   maplow takes tr2un of an .hcode's code from 128 once, as alph does.
+   The C takes it again (n8.c:425) of the Unicode code the first gave,
+   reading that as a troff code, so different characters could get the
+   same code: after .hcode x\(:a z\(:u and .hw pre-xlude, the
+   reference broke "prezlude" as "pre-zlude" too, both x and z coming
+   to -1. Fixed (the user's choice, 2026-12-09); it can't be tested
+   until \( is read (setch, Phase 7.7).
 
    Not here: .hylang and .hypp, and the dictionary hyphenation
    (hyphenhnj, libhnj) they bring (Phase 8.1). hyext, which .hylang
@@ -245,9 +247,10 @@ BEGIN
   i := C.Cbits(t); f := C.Fbits(t);
   IF ~C.IsMot(t) & (i < E.env.nhcode) & (E.env.hcode[i] # 0) THEN
     h := E.env.hcode[i];
-    (* tr2un twice for a code from 128, as the C has it *)
+    (* tr2un once, as alph takes it: the C takes it again of what the
+       first gave (n8.c:425), a Unicode code read as a troff one *)
     IF h >= 128 THEN h := F.Tr2un(h, f) END;
-    RETURN F.Tr2un(h, f)
+    RETURN h
   ELSIF ~C.IsMot(t) & (i >= 128) THEN
     i := F.Tr2un(i, f);
     IF i = 17FH THEN i := ORD("s") END;  (* long s *)
