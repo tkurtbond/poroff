@@ -1,0 +1,5 @@
+troff: glyph b not in font R; line 4, file kernwarn.in; page 1
+troff: glyph \(ru not in font R; line 4, file kernwarn.in; page 1
+troff: glyph \(*a not in font R; line 4, file kernwarn.in; page 1
+troff: glyph \(*b not in font R; line 4, file kernwarn.in; page 1
+troff: glyph \(*a not in font R; line 6, file kernwarn.in; page 1

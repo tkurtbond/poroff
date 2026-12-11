@@ -1,0 +1,16 @@
+.do xflag 3
+.warn 1
+.nf
+.kernpair R a\fIb\(ru\(*a\fR R b\fI\(*b\fR 100
+a\(*ab
+.kernafter R A\fI\(*a\fRB 300 C -50
+AB Cb
+.kernbefore R V 100 W\(*w 50
+AV AW
+.kernafter R
+.kernafter R A
+.kernafter R A 100 B
+AV BV
+.kernafter XX A 10
+.fp 1 R
+AV ab

@@ -75,7 +75,7 @@ IMPORT Platform, Calendar, Clocks, Instants, TimeZones,
   T := TroffMain, F := TroffFonts, W := TroffWidth, O := TroffOut,
   L := TroffLine, Fi := TroffFill, Tb := TroffTabs, Hy := TroffHyph,
   Pg := TroffPage, G := TroffGlyphs, FR := TroffFontReqs,
-  Lg := TroffLig, Dr := TroffDraw, Dv := TroffDevice;
+  Lg := TroffLig, Dr := TroffDraw, Dv := TroffDevice, K := TroffKern;
 
 CONST
   Version = "poroff troff, 0.0.0 (prerelease)";
@@ -335,7 +335,7 @@ BEGIN
   I.Init(devname^);
   IF ~W.Init(fontdir, devname^) THEN RoffDiag.Exit(1) END;
   Lg.Init; Dr.Init; Dv.Init;
-  O.Init; L.Init; Fi.Init; Tb.Init; Hy.Init; Pg.Init; G.Init; FR.Init;
+  O.Init; L.Init; Fi.Init; Tb.Init; Hy.Init; Pg.Init; G.Init; FR.Init; K.Init;
   IF pages THEN L.SetPages(pnlist) END;
   Date;
   R.SetNr(".g", I.gflag, 0);

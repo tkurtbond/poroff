@@ -200,14 +200,19 @@ BEGIN
 END CaseFzoom;
 
 (* _unitconv(n) with unitsPerEm 1000: n, in thousandths of an em, in
-   the device's units for its unitwidth *)
-PROCEDURE Unitconv(n: INTEGER): INTEGER;
+   the device's units for its unitwidth. The C's division truncates,
+   as here; its int overflows where this is clamped. *)
+PROCEDURE Unitconv*(n: INTEGER): INTEGER;
 VAR d: LONGINT; uw, res: INTEGER;
 BEGIN
   uw := F.dev.unitwidth; res := F.dev.res;
   IF (res # 72000) & (LONG(uw) * res # 72000) THEN
-    d := LONG(n) * uw * res DIV 72 DIV 1000;
-    IF d > MAX(INTEGER) THEN n := MAX(INTEGER) ELSE n := SHORT(d) END
+    d := ABS(LONG(n) * uw * res) DIV 72 DIV 1000;
+    IF n < 0 THEN d := -d END;
+    IF d > MAX(INTEGER) THEN n := MAX(INTEGER)
+    ELSIF d < MIN(INTEGER) THEN n := MIN(INTEGER)
+    ELSE n := SHORT(d)
+    END
   END;
   RETURN n
 END Unitconv;

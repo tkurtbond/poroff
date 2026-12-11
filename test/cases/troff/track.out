@@ -1,0 +1,122 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+ca
+h4440cb
+h5000cc
+wh7770cd
+h5000ce
+h4440cf
+n12000 0
+H72000
+V24000
+x X Track 1500
+ca
+h5940cb
+h6500cc
+wh10770cd
+h6500ce
+h5940cf
+n12000 0
+H72000
+s6
+x X Track 1000
+V36000
+ca
+h3664cb
+h4000cc
+wh6662cd
+h4000ce
+h3664cf
+n12000 0
+H72000
+s12
+x X Track 2000
+V48000
+ca
+h7328cb
+h8000cc
+wh13324cd
+h8000ce
+h7328cf
+n12000 0
+H72000
+s20
+x X Track 3000
+V60000
+ca
+h11880cb
+h13000cc
+wh21540cd
+h13000ce
+h11880cf
+n12000 0
+H72000
+s10
+x X Track 999
+V72000
+ca
+h5439cb
+h5999cc
+wh9768cd
+h5999ce
+h5439cf
+n12000 0
+H72000
+V84000
+ca
+h5439cb
+h5999cc
+wh9768cd
+h5999ce
+h5439cf
+n12000 0
+H72000
+V96000
+ca
+h5439cb
+h5999cc
+wh9768cd
+h5999ce
+h5439cf
+n12000 0
+H72000
+V108000
+x X Track -2000
+ca
+h2440cb
+h3000cc
+wh3770cd
+h3000ce
+h2440cf
+n12000 0
+H72000
+V120000
+x X Track 0
+ca
+h4440cb
+h5000cc
+wh7770cd
+h5000ce
+h4440cf
+n12000 0
+x trailer
+V792000
+x stop

@@ -1978,3 +1978,37 @@ drops that digit, which can't mean a break. No upstream dictionary has
 such a pattern.
 
 Test: `test/TroffHnjDumpTest.Mod`, `test/hnj/edge.dic`.
+
+### A glyph named in `.kernpair`'s warnings (PLAN.md, Phase 8.2, chunk 1, #1b)
+
+`.kernpair`, `.kernafter` and `.kernbefore` warn, under `.warn` with
+its char class (1), of each glyph in their lists that is on another
+font than the one named (after a `\f`, say): "glyph %C not in font
+%s". heirloom's troff writes these through the C library's `printf`,
+where `%C` is a wide character, not through troff's own formatter,
+where `%C` names a troff character. So a glyph named by the device,
+such as `\(ru`, comes out as the Unicode character of troff's internal
+code for it (U+0092 for `\(ru` on devps), a byte sequence that means
+nothing. poroff names it as troff's `%C` would: itself if ASCII, `\(`
+and its name, or `U+XXXX`.
+
+Test: `test/cases/troff/kernwarn`.
+
+### The name of an OpenType font with no PostScript name (PLAN.md, Phase 8.2, chunk 1, #2b)
+
+An OpenType or TrueType font with no PostScript name is called troff's
+name for it with `.TTF` after it, in `.feature`'s messages and in the
+ditroff's `x X SupplyFont`. heirloom's troff takes that name from the
+two bytes of its internal code for the name, which are the name only
+if it has one or two letters: `.fp 5 Feat feat.ttf` makes `~.TTF`,
+or another byte, depending on how many long names came before.
+poroff uses the whole name, `Feat.TTF`; for a name of one or two
+letters it is the same as heirloom's.
+
+Test: `test/cases/troff/supplyttf` (a two-letter name).
+
+### `.feature`'s name of 1022 characters or more (decision 11)
+
+`.feature` reads a feature's tag into a buffer of 1024 bytes, and a
+tag that fills it leaves a byte unset, which is then compared.
+poroff keeps the first 1022 characters.

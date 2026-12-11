@@ -14,6 +14,9 @@
 # test/hnj/sup.ttf: a font with a letter past the BMP, for
 # test/TroffHylangTest.
 #
+# test/otf/troff/feat.ttf: a font with features and kerning, for
+# troff's .feature and kerning cases.
+#
 # Only the fields that RoffOtf reads are filled in; checksums are 0.
 #
 # Part of poroff's tests: BSD 3-Clause (LICENSE).
@@ -931,8 +934,26 @@ def hnj(d):
               cm=cmap([(3, 10, c12)])))
 
 
+def troff_feat(d):
+    # for troff's .feature and kerning (test/cases/troff/feature*,
+    # kern*), a font the reference reads whole: smcp makes a and o
+    # small capitals, c2sc A, case T; GPOS kerns A V by -80 and T o by
+    # -40
+    dflt = (b"DFLT", script(0xFFFF, [0, 1, 2]))
+    write(d + "/feat.ttf", layttf([
+        gsub([dflt], [(b"smcp", [0]), (b"c2sc", [1]), (b"case", [2])],
+             [(1, [single2(cov1([AA, O]), [ASC, OSC])]),
+              (1, [single2(cov1([A]), [ASC2])]),
+              (1, [single2(cov1([T]), [V])])]),
+        gpos([(b"DFLT", script(0xFFFF, [0]))], [(b"kern", [0])],
+             [(2, [pairpos1(cov1([A, T]), 0x4, 0,
+                            [[(V, (-80,), ())], [(O, (-40,), ())]])])])]))
+
+
 def main():
     hnj("test/hnj")
+    os.makedirs("test/otf/troff", exist_ok=True)
+    troff_feat("test/otf/troff")
     os.makedirs("test/otf/hand", exist_ok=True)
     oracle("test/otf")
     oracle_cff("test/otf")

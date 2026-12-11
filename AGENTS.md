@@ -300,7 +300,9 @@ PLAN.md, "Testing", has the details. In short:
   `ok   - `/`FAIL - `) and the case tests (`test/cases/<tool>/<name>.in`
   with `.args`, `.out`, `.err`, `.status`) through `tools/runcases`.
   A case runs as `tool [args] name.in`, or, if an empty `name.stdin`
-  is there, as `tool [args] < name.in`. Expected `.err` and `.status`
+  is there, as `tool [args] < name.in`; a `name.env` holds words
+  `NAME=value` put in its environment (`TROFFONTS=../../otf/troff`).
+  Expected `.err` and `.status`
   are left out when empty or 0. An empty `name.differs` marks a case
   that shows a difference listed in `docs/user/differences.md`: its
   expected files are poroff's, checked by hand.

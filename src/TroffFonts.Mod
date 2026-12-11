@@ -69,9 +69,9 @@ MODULE TroffFonts;
 
    A position keeps the ligatures its font has; TroffLig's tables of
    them are set, as the C's setlig sets them, through the setlig hook
-   when a font is mounted. The
-   kerning pairs of .kernpair (ktable) are Phase 8.2's: kzap has nothing
-   to clear yet. *)
+   when a font is mounted. The kerning pairs of .kernpair (t6.c's
+   ktable, kadd, klook's search and kzap) are here too, for kzap undoes
+   a position's when a font is mounted there. *)
 
 IMPORT UnixErrors, UnixFiles, S := RoffStrings, RoffArgs, RoffDiag,
   RoffInput, RoffDev, RoffAfm, RoffFontMap, RoffUnimap,
@@ -84,6 +84,7 @@ CONST
   ExtraFont = 500;  (* EXTRAFONT: position 0's room, with its tables *)
   FontSize = 36;  (* sizeof(struct Font), which ptinit takes from it *)
   FirstNChars = 1024;  (* NCHARS before morechars grows it *)
+  Kprime = 1021;  (* kprime: .kernpair's buckets *)
 
 TYPE
   String = S.String;
@@ -116,6 +117,14 @@ TYPE
     zoom*: REAL;  (* .fzoom, 0 for none *)
     fallback*: Ints;  (* .fallback's fonts, ending in 0, or NIL *)
     track*: Track;
+    (* .lhang's, .rhang's, .kernafter's and .kernbefore's: lhangtab,
+       rhangtab, kernafter and kernbefore, by character code, in
+       thousandths of an em made device units; NIL for none set. The
+       C's are NCHARS long when made, and not grown by morechars, so
+       it reads and writes past them for a character made after
+       (decision 11): here they grow to be written, and a code past
+       one's end has 0. *)
+    lhang*, rhang*, kernafter*, kernbefore*: Ints;
     read: Read  (* the AFM read, whose kernfont is this one's, or NIL *)
   END;
   Positions = POINTER TO ARRAY OF Pos;
@@ -130,6 +139,16 @@ TYPE
     a: RoffAfm.Font;
     kernfont: INTEGER;
     next: Read
+  END;
+
+  (* a pair of .kernpair: c on the font cf then d on df, kerned by n;
+     the C's struct knode, whose c and d are the tchars of the two
+     characters with their fonts *)
+  Knode = POINTER TO KnodeDesc;
+  KnodeDesc = RECORD
+    c, cf, d, df, n: INTEGER;
+    zapped: BOOLEAN;  (* kzap's n = INT_MAX *)
+    next: Knode
   END;
 
   (* ptfpcmd and ptsupplyfont, the output's (Phase 7.5, chunk 2) *)
@@ -155,6 +174,7 @@ VAR
     back for a translated one, 0 for none *)
   codes: RoffAfm.Codes;  (* troff's codes for PostScript names *)
   reads: Read;  (* the fonts read, last first: afmtab *)
+  ktable: POINTER TO ARRAY OF Knode;  (* .kernpair's, or NIL *)
   nafm: INTEGER;  (* the fonts read *)
   (* specnames' characters *)
   cHyphen*, cEmdash*, cEndash*, cRule*, cMinus*, cFi*, cFl*, cFf*,
@@ -216,7 +236,9 @@ BEGIN
     p[i].bd := 0; p[i].cs := 0; p[i].ccs := 0; p[i].zoom := 0;
     p[i].fallback := NIL;
     p[i].track.s1 := 0; p[i].track.n1 := 0;
-    p[i].track.s2 := 0; p[i].track.n2 := 0; p[i].read := NIL
+    p[i].track.s2 := 0; p[i].track.n2 := 0;
+    p[i].lhang := NIL; p[i].rhang := NIL;
+    p[i].kernafter := NIL; p[i].kernbefore := NIL; p[i].read := NIL
   END;
   pos := p
 END Grow;
@@ -370,9 +392,79 @@ END SpecNames;
 
 (* Mounting *)
 
-(* kzap: .kernpair's pairs of f's characters undone; Phase 8.2 *)
+(* .kernpair's pairs *)
+
+(* khash: a pair's bucket. The C's multiplies the two tchars; which
+   bucket a pair is in changes nothing found, as a bucket's pairs are
+   searched for the very pair. *)
+PROCEDURE Khash(c, cf, d, df: INTEGER): INTEGER;
+VAR h: HUGEINT;
+BEGIN
+  h := ((LONG(c) * 64 + cf) * 65599 + LONG(d) * 64 + df) MOD Kprime;
+  RETURN SHORT(SHORT(h))
+END Khash;
+
+(* kadd: c on cf then d on df kerned by n, in device units; the pair
+   added last is the one found *)
+PROCEDURE Kadd*(c, cf, d, df, n: INTEGER);
+VAR kn: Knode; h: INTEGER;
+BEGIN
+  IF ktable = NIL THEN NEW(ktable, Kprime) END;
+  h := Khash(c, cf, d, df);
+  NEW(kn); kn.c := c; kn.cf := cf; kn.d := d; kn.df := df; kn.n := n;
+  kn.zapped := FALSE; kn.next := ktable[h]; ktable[h] := kn
+END Kadd;
+
+(* klook's search: TRUE, with its kerning in n, if c on cf then d on df
+   is a pair of .kernpair's and not undone since *)
+PROCEDURE Klook*(c, cf, d, df: INTEGER; VAR n: INTEGER): BOOLEAN;
+VAR kp: Knode;
+BEGIN
+  IF ktable = NIL THEN RETURN FALSE END;
+  kp := ktable[Khash(c, cf, d, df)];
+  WHILE (kp # NIL) & ~((kp.c = c) & (kp.cf = cf) & (kp.d = d) & (kp.df = df)) DO
+    kp := kp.next
+  END;
+  IF (kp # NIL) & ~kp.zapped THEN n := kp.n; RETURN TRUE END;
+  RETURN FALSE
+END Klook;
+
+(* kzap: .kernpair's pairs with a character on f undone, as a font is
+   mounted there *)
 PROCEDURE Kzap(f: INTEGER);
+VAR kp: Knode; i: INTEGER;
+BEGIN
+  IF ktable = NIL THEN RETURN END;
+  FOR i := 0 TO Kprime - 1 DO
+    kp := ktable[i];
+    WHILE kp # NIL DO
+      IF (kp.cf = f) OR (kp.df = f) THEN kp.zapped := TRUE END;
+      kp := kp.next
+    END
+  END
 END Kzap;
+
+(* The entry for code c of a table of .lhang, .rhang, .kernafter or
+   .kernbefore: 0 if there is none *)
+PROCEDURE Single*(t: Ints; c: INTEGER): INTEGER;
+BEGIN
+  IF (t # NIL) & (c >= 0) & (c < LEN(t^)) THEN RETURN t[c] END;
+  RETURN 0
+END Single;
+
+(* t's entry for code c set to n, t made, or grown, to hold it *)
+PROCEDURE SetSingle*(VAR t: Ints; c, n: INTEGER);
+VAR m: INTEGER;
+BEGIN
+  IF c < 0 THEN RETURN END;
+  IF t = NIL THEN
+    m := nchars;
+    IF m <= c THEN m := c + 1 END;
+    t := NewInts(m, 0)
+  ELSIF c >= LEN(t^) THEN t := GrowInts(t, c + 1, FALSE)
+  END;
+  t[c] := n
+END SetSingle;
 
 (* What setfp and loadafm reset of the position nf *)
 PROCEDURE Reset(nf: INTEGER);
@@ -382,6 +474,8 @@ BEGIN
   p.bd := 0; p.cs := 0; p.ccs := 0; p.zoom := 0; p.fallback := NIL;
   p.track.s1 := 0; p.track.n1 := 0; p.track.s2 := 0; p.track.n2 := 0;
   p.ftr := Identity();
+  (* .kernafter's and .kernbefore's stay, as in the C *)
+  p.lhang := NIL; p.rhang := NIL;
   Kzap(nf)
 END Reset;
 
@@ -555,6 +649,11 @@ BEGIN
       RETURN 0
     END;
     a := RoffAfm.New(path^, file, spec, dev, codes);
+    (* troff's name for it, which an OpenType font with no PostScript
+       name is named by (.feature's messages, x X SupplyFont). The C
+       keeps rq's two bytes, its own name only if it has one or two
+       letters. *)
+    a.namefont := Name(rq);
     IF ~RoffAfm.Get(a, buf^, size) THEN RETURN -1 END;
     MoreChars(a.nchars + 32 + 1 + 128 - 32 + nchtab + 32 + nchtab + 128
       + codes.max + 1);
@@ -814,7 +913,7 @@ BEGIN
   (* init1 *)
   trtab[C.Unpad] := ORD(" "); trtab[C.Stretch] := ORD(" ");
   trnttab[C.Unpad] := ORD(" "); trnttab[C.Stretch] := ORD(" ");
-  codes := RoffAfm.NewCodes(); reads := NIL; nafm := 0;
+  codes := RoffAfm.NewCodes(); reads := NIL; nafm := 0; ktable := NIL;
   smnt := 0; sbold := 0; nfonts := 0; pos := NIL;
   Grow(NFont + 1);
   RoffDev.report := Report; RoffAfm.report := Report;

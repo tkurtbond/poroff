@@ -242,7 +242,10 @@ are assigned.
   the reference with the same `tools/runcase` (`tools/mkcase`, or
   `make case TOOL=<tool> NAME=<name>`) and committed, so `make test`
   needs no reference and runs on every host. An empty `<name>.stdin`
-  makes the case run as `<tool> [args] < <name>.in`. An empty
+  makes the case run as `<tool> [args] < <name>.in`, and a
+  `<name>.env`'s words (`NAME=value`) are put in its environment, as
+  `TROFFONTS=../../otf/troff` for troff to find a test font (Phase
+  8.2). An empty
   `<name>.differs` marks a case showing a deliberate difference
   (decision 2): its expected files are poroff's, checked by hand, and
   `mkcase` refuses to remake them.
@@ -4639,6 +4642,100 @@ Found in the reference, not reproduced:
 - Kerning (`.kern`, AFM and OpenType pairs), letter spacing and
   tracking, hanging punctuation, character protrusion, the adjustment
   limits.
+
+#### Survey (2026-12-11, atla, poc 0.19.0)
+
+- Already ported by 7.5 and 7.7: the AFM and OpenType pairs in
+  `getkw` (TroffWidth's `GetKw`, `KernAdjust`, with `kern` set from
+  the xflag as `ptinit` does), `kernadjust`'s calls throughout the
+  line builder, `.track`'s table in `getcw` (`lasttrack`), the output
+  of `x X Track` and `x X HorScale`, `storelsp`, `storelsh` and
+  tbreak's letter spacing and shrinking from `lspcur` and `lshcur`,
+  and the environment's fields for all of this phase's settings.
+- Not yet (t6.c unless named): `.kern`, `.fkern`, `.kernpair` (its
+  hash table, `kadd`, `klook`, `findchar`, and `kzap` when a font is
+  mounted again), `.kernafter` and `.kernbefore` (`kernsingle`, and
+  their part in `getkw`), `.track`, `.feature` (an OpenType font's
+  GSUB single substitutions into `.ftr`'s table); `.lhang` and
+  `.rhang` (`kernsingle` again; n7.c's `setlhang`, and `setrhang`'s
+  hang); `.letadj`, `.letspc`, `.letshp`, `.letcalc`, `.letstren`,
+  `.letthresh` and `.wrdspc`, which drive n7.c's `letshrink` and
+  `letgrow` (two ways, `_gr` and, under `.letcalc` 1 to 4, `_rf`),
+  with `lspcomp` and `let_spclen`; `.lsm` (n5.c; a line's leading
+  spaces call a macro in place of breaking); `.wsmark` and `.wswarn`
+  (n7.c's word-space ratio, put in the margin character or warned
+  of); and the registers `.lshmin`, `.lshmax`, `.lspmin`, `.lspmax`,
+  `.letss`, `.wsmark`, `.wswarn`, `.wswarnlwr` and `.wswarnupr` (n4.c).
+- Left to 8.3, as only the paragraph-at-once code reads them: `.letpen`,
+  `.rhanglevel`, `.wscalc`, `.wsmin`, `.linepenalty`, `.looseness`,
+  `.adjpenalty`, `.overrunpenalty`, `.lastlinestretch`, `.elppen`,
+  `.exhyp`, `.pshape`, and `.padj` itself.
+- Memory bugs in the C, to fix (decision 11): `getfeature` leaves its
+  name's last byte but one unset when the name fills the buffer, and
+  then compares it; `kernsingle` allocates its table by the size of a
+  pointer, not of an int (more than it needs, harmless).
+
+#### Chunks
+
+1. Kerning and tracking: `.kern`, `.fkern`, `.kernpair`, `.kernafter`,
+   `.kernbefore` (TroffWidth's `GetKw`), `.track` and `.feature`.
+2. Hanging punctuation: `.lhang`, `.rhang` (TroffLine's `Setlhang`,
+   `Setrhang`).
+3. Letter spacing and shrinking: `.letadj`, `.letspc`, `.letshp`,
+   `.letcalc`, `.letstren`, `.letthresh`, `.wrdspc`, `letshrink`,
+   `letgrow`, and their registers.
+4. `.lsm`, `.wsmark` and `.wswarn`, and their registers; valgrind,
+   the BSD hosts (rackhir among them, as chunk 3 is floating point).
+
+#### Chunk 1 (2026-12-11, atla, poc 0.19.0)
+
+`src/TroffKern.Mod`: `.kern`, `.fkern`, `.kernpair`, `.kernafter`,
+`.kernbefore`, `.track` and `.feature` (t6.c). TroffFonts holds
+`.kernpair`'s pairs (`kadd`, `klook`, and `kzap` when a position is
+mounted again) and each position's `kernafter`, `kernbefore`, `lhang`
+and `rhang` tables; TroffWidth gained `findchar` (a character's font
+among the fallbacks and specials, for `klook`) and `getkw`'s use of
+the pairs and the tables. The cases `kern`, `kernpair`, `kernwarn`,
+`track`, `feature` and `supplyttf` match the reference's ditroff byte
+for byte, apart from #1b; valgrind is clean over troff's 61 cases, and the
+tests pass on the five x86 BSD hosts.
+`feature` and `supplyttf` read `test/otf/troff/feat.ttf`
+(`tools/mkotftests`: GSUB `smcp`, `c2sc` and `case`, GPOS pairs),
+found through `TROFFONTS`, which a case's new `<name>.env` sets
+(`tools/runcase`).
+
+Findings:
+
+- A pair given by `.kernpair` replaces the AFM font's kerning for
+  it, and `.fkern` doesn't limit it. `.kernafter` and `.kernbefore`
+  add to either, and stay over a font mounted again (as in the C),
+  where `.kernpair`'s pairs and `.lhang`'s and `.rhang`'s tables go.
+- A character after a missing glyph (`\[u00E9]` not on the font)
+  ends `.kernpair`'s list, and the rest of the line is then read as
+  the next arguments, as in the C; poroff follows it.
+- `_unitconv` truncates its division: TroffFontReqs' `Unitconv`
+  rounded, and now truncates as the C does (no case changed, as it
+  is the identity on devps).
+- An OpenType font with no PostScript name was named after its file
+  (`feat.TTF`), not troff's name (`GS.TTF`), in `x X SupplyFont`
+  since Phase 7.7: TroffFonts' `LoadAfm` now gives RoffAfm the name
+  (`namefont`). Test: `supplyttf`.
+- `casekernpair` sets the global `unitsPerEm` to 1000, harmless as
+  each font read sets it again.
+- Decision 11: `getfeature`'s unset byte (above) fixed; `n1.c`'s `%C`
+  reads `chtab[-1]` for code 0177, which poroff writes as itself.
+
+Odd behaviours (the user's choices, 2026-12-11):
+
+1. The glyph in "glyph %C not in font %s" (`.kernpair`,
+   `.kernafter`, `.kernbefore`) is written by the C library's
+   `vfprintf`, whose `%C` is a wide character: `\(ru` comes out as
+   U+0092, its internal code. (a) Keep it; **(b) name it as troff's
+   own `%C` does (`\(ru`, `U+XXXX`)**. Chosen: #1b.
+2. An OpenType font with no PostScript name is named from its
+   request code's two bytes: junk for a name of three letters or more
+   (`~.TTF`). (a) Keep the two bytes; **(b) troff's whole name**.
+   Chosen: #2b.
 
 ### Phase 8.3: Paragraph-at-once adjustment
 

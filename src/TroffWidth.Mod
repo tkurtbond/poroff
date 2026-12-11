@@ -67,8 +67,10 @@ MODULE TroffWidth;
    copy of minflg for getcw, is minWas.
 
    Not here yet: .char's characters (charout) and \(, \[, \C and \N
-   (setch, setabs) are Phase 7.7's, and the kerning of .kernpair,
-   .kernafter and .kernbefore is 8.2's; html is never set. *)
+   (setch, setabs) are Phase 7.7's; html is never set. getkw kerns by
+   .kernpair's pairs (TroffFonts' table, which klook searches through
+   findchar here) and .kernafter's and .kernbefore's tables, which
+   TroffKern's requests fill. *)
 
 IMPORT SYSTEM, RoffAfm, S := RoffStrings,
   C := TroffChars, I := TroffInput, Ma := TroffMacros, N := TroffNum,
@@ -490,7 +492,51 @@ END Descender;
 
 (* Kerning *)
 
-(* getkw: the kerning of c then e, of an AFM font's pairs *)
+(* findchar: the font c is found on, as getcw finds it: its own, or,
+   if c is not there, the first of its fallbacks, then of the fonts
+   from the special one on, that has it; -1 if none has. A space, and a
+   code past the device's names, are taken to be on their own. *)
+PROCEDURE FindChar(c: Tchar): INTEGER;
+VAR f, i, ii, jj: INTEGER; p: F.Pos;
+BEGIN
+  f := C.Fbits(c);
+  i := C.Cbits(c) - 32;
+  IF (i + 32 # Space) & (i > 0) & (i < F.nchtab + 128 - 32) & (F.Fitab(f, i) = 0) THEN
+    p := F.pos[f];
+    IF p.fallback # NIL THEN
+      jj := 0;
+      WHILE (jj < LEN(p.fallback^)) & (p.fallback[jj] # 0) DO
+        ii := F.FindFt(p.fallback[jj], FALSE);
+        IF (ii >= 0) & (F.Fitab(ii, i) # 0) THEN RETURN ii END;
+        INC(jj)
+      END
+    END;
+    IF F.smnt # 0 THEN
+      ii := F.smnt;
+      FOR jj := 0 TO F.nfonts - 1 DO
+        IF F.pos[ii].mounted & (F.Fitab(ii, i) # 0) THEN RETURN ii END;
+        ii := ii MOD F.nfonts + 1
+      END
+    END;
+    RETURN -1
+  END;
+  RETURN f
+END FindChar;
+
+(* klook: TRUE, with its kerning in k, if c then e, each on the font
+   findchar finds it on, are a pair of .kernpair's. findchar's 0 for a
+   character on no font matches no pair, as .kernpair adds none of
+   code 0. *)
+PROCEDURE Klook(c, e: Tchar; VAR k: INTEGER): BOOLEAN;
+VAR cf, ef: INTEGER;
+BEGIN
+  cf := FindChar(c); ef := FindChar(e);
+  RETURN (cf >= 0) & (ef >= 0)
+    & F.Klook(C.Cbits(c), cf, C.Cbits(e), ef, k)
+END Klook;
+
+(* getkw: the kerning of c then e: .kernpair's for the pair, or else
+   their AFM font's, and .kernafter's for c and .kernbefore's for e *)
 PROCEDURE GetKw*(c, e: Tchar): INTEGER;
 VAR f, g, i, j, k, n, s, ci, ej: INTEGER; p: F.Pos;
 BEGIN
@@ -516,13 +562,17 @@ BEGIN
   k := 0;
   IF (i >= 32) & (j >= 32) THEN
     n := p.afmpos - 1;
-    IF (n >= 0) & (n = F.pos[g].afmpos - 1) & (p.kernfont >= 0) THEN
+    IF Klook(c, e, k) THEN
+    ELSIF (n >= 0) & (n = F.pos[g].afmpos - 1) & (p.kernfont >= 0) THEN
       ci := i - 32; ej := j - 32;
       IF ci >= F.nchtab + 128 THEN DEC(ci, F.nchtab + 128) END;
       IF ej >= F.nchtab + 128 THEN DEC(ej, F.nchtab + 128) END;
       k := RoffAfm.Kern(p.afm, ci, ej);
       IF ABS(k) < p.kernfont THEN k := 0 END
-    END
+    END;
+    (* by the fonts c and e have, not f, which may be xfont *)
+    IF j > 32 THEN INC(k, F.Single(F.pos[C.Fbits(c)].kernafter, i)) END;
+    IF i > 32 THEN INC(k, F.Single(F.pos[C.Fbits(e)].kernbefore, j)) END
   END;
   IF k # 0 THEN
     k := Scale(k, 1, s);

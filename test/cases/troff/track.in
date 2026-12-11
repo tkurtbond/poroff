@@ -1,0 +1,24 @@
+.do xflag 3
+.nf
+abc def
+.track R 8 1 16 3
+abc def
+.ps 6
+abc def
+.ps 12
+abc def
+.ps 20
+abc def
+.ps 10
+.track R 8 1p 16i 0.5
+abc def
+.track R 8 1 16
+abc def
+.track R 8 x 16 3
+abc def
+.track XX 8 1 16 3
+.track R
+.track R 10 -2 10 -2
+abc def
+.track R 0 0 0 0
+abc def

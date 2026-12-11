@@ -1,0 +1,19 @@
+.do xflag 3
+.nf
+.fp 5 GS feat.ttf
+.ft GS
+aAoTAV To
+.feature GS smcp
+aAoTAV To
+.feature GS -smcp
+aAoT
+.feature GS +smcp case
+aAoT
+.feature GS -case c2sc
+aAoT
+.feature GS nosuch
+.feature R smcp
+.feature GS
+.feature
+.fkern GS 0
+AV To

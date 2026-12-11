@@ -11,7 +11,9 @@
 #
 #     TOOL [the words of CASE.args] < CASE.in
 #
-# for a tool that reads only standard input, such as col. Writes its
+# for a tool that reads only standard input, such as col. If there is a
+# file CASE.env, its words (NAME=value, such as TROFFONTS=../../otf/troff
+# to find a case's own fonts) are put in the tool's environment. Writes its
 # standard output to OUTBASE.out, its standard error to OUTBASE.err, both
 # normalized (tools/normalize), and its exit status to OUTBASE.status.
 # Used by mkcase, with the reference, and runcases, with poroff, so both
@@ -35,14 +37,16 @@ name=$(basename "$case")
 [ -f "$name.in" ] || { echo "runcase: no $case.in" >&2; exit 2; }
 args=
 [ -f "$name.args" ] && args=$(cat "$name.args")
+vars=
+[ -f "$name.env" ] && vars=$(cat "$name.env")
 
-# $args is split into words on purpose
+# $args and $vars are split into words on purpose
 # shellcheck disable=SC2086
 if [ -f "$name.stdin" ]; then
-  PATH=$bindir:$PATH "$tool" $args < "$name.in" \
+  env $vars PATH="$bindir:$PATH" "$tool" $args < "$name.in" \
     > "$outbase.raw" 2> "$outbase.rawerr"
 else
-  PATH=$bindir:$PATH "$tool" $args "$name.in" < /dev/null \
+  env $vars PATH="$bindir:$PATH" "$tool" $args "$name.in" < /dev/null \
     > "$outbase.raw" 2> "$outbase.rawerr"
 fi
 echo $? > "$outbase.status"
