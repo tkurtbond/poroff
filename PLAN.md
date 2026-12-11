@@ -536,9 +536,10 @@ ports the tool.
 - **`-m` with `TROFFMACS` set**: a missing package gives no "Cannot
   find library" (n1.c, 254-264: the `TROFFMACS` branch has no `else`),
   and troff goes on, says "cannot open file <TROFFMACS><name>" later,
-  formats its input, and exits 2. Without `TROFFMACS` it says "Cannot
-  find library -m<name>" and exits 2 at once. Where the later message
-  comes from is not yet traced. (Phase 7.)
+  and exits 2 without setting any text. Without `TROFFMACS` it says "Cannot
+  find library -m<name>" and exits 2 at once. Traced in Phase 7.7,
+  chunk 5: `tryfile` leaves the failed path in `mfiles`, and
+  `nextfile` can't open it. Kept.
 
 ## Phase 3: The small filters [done]
 
@@ -4232,6 +4233,78 @@ decision 11's `drawbad.tr`, `anchorbad.tr`, `linkbad.tr` and
 valgrind is clean on all the troff tests, and `make test` passes on
 atla and the five x86 BSD hosts (2026-12-10). Phase 7.7, chunk 4 is
 done.
+
+#### Phase 7.7, chunk 5: troff's command line
+
+`src/troff.Mod` (n1.c's `main`, `init2`, `cvtime`, `getpn`, `ctoi`;
+t10.c's `dostop`): the options as the C reads them (`-F`, `-`,
+`-i`, `-q`, `-n`, `-u`, `-s`, `-t`, `-r`, `-d`, `-m`, `-c`, `-o`,
+`-T`, `-x`, `-X`, `-z`, `-a`, `-f`, `-#`, `-V`), `TYPESETTER` and
+`TROFFMACS`, the start's registers (`.g`, `$$`, and the date's `dy`,
+`dw`, `yr`, `mo`, `hours`, `minutes`, `seconds`, `year`, from
+poDateTime), then the modules' `Init`s and TroffMain's loop.
+TroffOut's `pchar1` calls `outascii` under `-a`; TroffLine takes
+`-o`'s list (`getpn`) and `-s`'s stops (`dpn`, `dostop`).
+
+Found in the C (2026-12-11):
+
+- `npnflg` starts at 1 (ni.c), so the first page takes `npn`, which
+  `-n` sets; poroff's TroffLine started it FALSE, which gave the same
+  pages without `-n` but would have made `-n` do nothing. Now 1.
+- `-z` falls through into `-a`'s case (`ascii`, `nofeed`): kept.
+- `-F` with nothing attached takes the next argument as the font
+  directory, whatever it is: kept.
+- `-o` with too many numbers exits with `done3(-3)`, status 253: kept.
+- With `TROFFMACS` set, `tryfile` leaves the path it tried in
+  `mfiles[nmfi]` even when it fails, and `mflg` counts it, so
+  `nextfile` tries to open it, says "cannot open file
+  <TROFFMACS><name>", and exits 2 before any text is set (traced
+  2026-12-11; Upstream bugs, Phase 2): kept, a consequence of the
+  search, not a fault.
+
+The user's choices (2026-12-11):
+
+- #1b: `-V` prints `poroff troff, 0.0.0 (prerelease)`, where the
+  reference prints `Heirloom doctools troff, release 191015`.
+- #2b: "Cannot find library -m<name>" without the blank line after it
+  (the C's message ends in its own `\n`, and `errprint` adds one);
+  the wording and status 2 stay.
+- #3b: `-r` or `-d` with a one-character name and nothing after it
+  (`-ra`) is read as groff reads it, an empty value, where the C says
+  "wrong options" and ignores it.
+- #4a: no signals are caught, so SIGHUP, SIGINT, SIGPIPE or SIGTERM
+  kill troff (status 128+n), where the C exits quietly with status 1.
+  pounix can't catch signals yet (its `000-todo.org`).
+- #5a: `-a` doesn't `chmod` the terminal (n1.c's `mesg`, which also
+  reads an uninitialised `stat` buffer when there is no terminal).
+
+Also in this chunk:
+
+- n4.c's built-ins that need the command line: `.A` (`-a`), `.T`
+  (`-T` given), `.V` and `.H` (the device's units) in TroffDevice,
+  `.F` (the file being read) in TroffInput, `.X` (`-x`'s value, when
+  not 0) and `.Y` (troff's revision, 8.77, under an xflag) in
+  TroffMain. `$$` is poc's `Platform.PID`.
+- `-u<n>` emboldens font position 3 by n (0 to 50; `initbdtab[3]`),
+  as `.bd 3 n` would, until a font is mounted there: TroffFonts'
+  `initbd`.
+- Decision 11: with `TROFFMACS` set, a `-m` not found under it leaves
+  a slot of `mfiles` unset that `nextfile` reads later (`-mfoo -mbar
+  -mm.tmac`, only `m.tmac` there: "cannot open file" of stray bytes,
+  status 2). poroff's slots start empty, and an empty one reads no
+  file (docs/user/differences.md). The finding above, when the last
+  `-m` is the one not found, is unchanged and still the same in both.
+
+Results (2026-12-11, poc 0.19.0, atla): the reference and poroff run
+the same, output, messages and status, over every option above, alone
+and together (`-o`'s lists up to 18 numbers, `-s` with `-f` and `-o`,
+`-r` and `-d` long and short, `-m` with and without `TROFFMACS`, `-`
+and `-i` from standard input, the registers in every `-x`), apart
+from #1b, #2b, #3b and the `mfiles` fix. 41 cases in
+`test/cases/troff` (three `.differs`: `version`, `m-nosuch`,
+`r-one`). `make test` passes, and valgrind is clean over the 41 cases
+and the `mfiles` run, and the tests pass on the six BSD hosts
+(2026-12-11). Phase 7.7, chunk 5 is done, and with it Phase 7.7.
 
 ### Phase 7.8: The core corpus
 

@@ -118,6 +118,7 @@ IMPORT C := TroffChars, I := TroffInput, Ma := TroffMacros,
 
 CONST
   Nl = 10;
+  Revision = "8.77";  (* version.c's revision, which .Y gives *)
   Looping = 20;  (* the pages a macro's end may end in a row before
     "job looping" *)
 
@@ -235,6 +236,20 @@ PROCEDURE GetY(VAR v: R.Value);
 BEGIN
   IF I.gflag # 0 THEN v.kind := R.None ELSE v.i := E.env.un END
 END GetY;
+
+(* .X and .Y (n4.c): under an xflag, the xflag and the C's version
+   (version.c's revision, which macros may test, kept); else the user's *)
+PROCEDURE GetBigX(VAR v: R.Value);
+BEGIN
+  IF I.xflag # 0 THEN v.i := I.xflag ELSE v.kind := R.None END
+END GetBigX;
+
+PROCEDURE GetBigY(VAR v: R.Value);
+BEGIN
+  IF I.xflag # 0 THEN v.kind := R.Text; R.PutString(v.text, Revision)
+  ELSE v.kind := R.None
+  END
+END GetBigY;
 
 PROCEDURE GetEvName(VAR v: R.Value);
 VAR s: RoffStrings.String;
@@ -470,5 +485,6 @@ BEGIN
   text := NIL; transparent := NIL; ejectDue := NIL; eject := NIL;
   noEject := NIL; newCache := NIL;
   InitContab; LongRequests;
-  R.Enter(".x", GetX); R.Enter(".y", GetY); R.Enter(".ev", GetEvName)
+  R.Enter(".x", GetX); R.Enter(".y", GetY); R.Enter(".ev", GetEvName);
+  R.Enter(".X", GetBigX); R.Enter(".Y", GetBigY)
 END TroffMain.

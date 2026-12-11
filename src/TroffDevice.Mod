@@ -51,8 +51,8 @@ MODULE TroffDevice;
 (* TroffDevice: the device's commands that troff passes on in its
    output. From t6.c: getref, setanchor (\A), _setlink, setlink (\T),
    setulink (\W), setpapersize, casepapersize, casemediasize, cutat,
-   casetrimat, casebleedat and casecropat; n5.c: setolt (\P). CDDL, as
-   they are.
+   casetrimat, casebleedat and casecropat; n5.c: setolt (\P); n4.c:
+   the registers .A, .T, .V and .H. CDDL, as they are.
 
    \A, \T and \W each give an extended function, XFUNC, its number in
    the size bits, and keep its name in TroffOut's lists, which ptout0
@@ -97,6 +97,7 @@ VAR
     function's static cnt *)
   linkin: INTEGER;  (* in a link, \T's or \W's: its number, -1 if it
     has no name; 0 if not in one *)
+  dotT*: INTEGER;  (* the -T options given (nii.c's dotT), for .T *)
 
 (* The low 32 bits of t: the C's int, which getref keeps a tchar in *)
 PROCEDURE Low32(t: Tchar): Tchar;
@@ -304,8 +305,21 @@ BEGIN
   CutAt(O.cropat)
 END CaseCropAt;
 
+(* n4.c's .A, .T, .V and .H: -a, the -T options given (dotT), and
+   the device's vertical and horizontal resolutions *)
+PROCEDURE RegA(VAR v: R.Value);
+BEGIN
+  IF O.ascii THEN v.i := 1 END
+END RegA;
+
+PROCEDURE RegT(VAR v: R.Value); BEGIN v.i := dotT END RegT;
+PROCEDURE RegV(VAR v: R.Value); BEGIN v.i := N.vert END RegV;
+PROCEDURE RegH(VAR v: R.Value); BEGIN v.i := N.hor END RegH;
+
 PROCEDURE Init*;
 BEGIN
+  R.Enter(".A", RegA); R.Enter(".T", RegT);
+  R.Enter(".V", RegV); R.Enter(".H", RegH);
   anchorCnt := 0; linkCnt := 0; ulinkCnt := 0; linkin := 0;
   Es.setanchor := SetAnchor; Es.setlink := SetLink;
   Es.setulink := SetULink; Cp.olt := SetOlt;
@@ -315,7 +329,7 @@ BEGIN
 END Init;
 
 BEGIN
-  npapersizes := 0;
+  dotT := 0; npapersizes := 0;
   Size("executive", 518, 756); Size("letter", 612, 792);
   Size("legal", 612, 992); Size("ledger", 1224, 792);
   Size("tabloid", 792, 1224);

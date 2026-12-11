@@ -1,0 +1,5 @@
+.\" troff with no options: one page of text
+Hello, \f2world\fP \(em a line or two of text, filled and adjusted
+to the default line length, with \(bu a bullet and fi ligatures.
+.sp
+Page \n%.

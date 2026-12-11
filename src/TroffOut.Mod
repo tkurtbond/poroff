@@ -63,7 +63,7 @@ MODULE TroffOut;
    t10.c: ptinit's header, ptout, ptout0, pnc, okern, pthorscale,
    pttrack, ptps, ptfont, ptfpcmd, ptlead, ptesc, ptsupplyfont,
    ptlocale, ptanchor, _ptlink, ptyon, ptpapersize, ptcut, newpage,
-   pttrailer and ptstop. CDDL, as they are.
+   pttrailer, ptstop and dostop. CDDL, as they are.
 
    The output is kept in obuf, as the C keeps it, and written to
    standard output when it is full and at flusho: .ab drops what is
@@ -75,13 +75,13 @@ MODULE TroffOut;
    text goes to its macro through its Def, where the C writes it at
    offset, the place it shares with everything that writes a text.
 
-   \X's text goes out through outascii, as the C's does; -a's output
-   is Phase 7.7's, with troff's command line. The anchors and links,
+   \X's text, and all of it under -a, goes out through outascii, as
+   the C's does. The anchors and links,
    the paper's boxes and \P's macros (olt) are kept here, where the
    output needs them; TroffDevice makes them.
 
    Not here yet, each with the phase that brings it: .char's
-   characters (CHAR, 8.4), and -s's stops (dostop).
+   characters (CHAR, 8.4).
    html is never set. *)
 
 IMPORT RoffOut, RoffReals, RoffAfm, RoffArgs, S := RoffStrings,
@@ -867,7 +867,7 @@ BEGIN
   END;
   (* .char's CHAR under -a: Phase 8.4 *)
   IF oltNext THEN olt[nolt] := Es.FetchRq(i); INC(nolt); oltNext := FALSE END;
-  IF ascii THEN (* outascii: Phase 7.7 *) ELSE Ptout(i) END
+  IF ascii THEN Outascii(i) ELSE Ptout(i) END
 END Pchar1;
 
 (* pchar: i output, its code through .tr (or .trnt, if transparent) and
@@ -954,6 +954,24 @@ PROCEDURE Pttrailer*;
 BEGIN
   PutStr("x trailer"); Put(0AX)
 END Pttrailer;
+
+(* dostop (t10.c): -s's stop, after its pages: the page ended (with a
+   trailer unless nofeed), "x pause" for the postprocessor, and the
+   output's state forgotten, so the next page sets it all again *)
+PROCEDURE Dostop*(nofeed: BOOLEAN);
+BEGIN
+  IF ascii THEN RETURN END;
+  Ptlead;
+  vpos := 0;
+  IF ~nofeed THEN Pttrailer END;
+  Ptlead;
+  PutStr("x pause"); Put(0AX);
+  Flusho;
+  W.mpts := 0; W.mfont := 0;
+  Ptesc;
+  esc := po;
+  hpos := 0; vpos := 0
+END Dostop;
 
 (* done2's: the output ended *)
 PROCEDURE Stop;

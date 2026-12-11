@@ -23,7 +23,7 @@ translated from the C keeps that C's licence and its header (decision
 
 ## Status
 
-As of 2026-12-10: the research, PLAN.md, this file and README.md
+As of 2026-12-11: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
 the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
@@ -194,6 +194,14 @@ to Phase 8.4 with `.char`. `test/TroffDrawTest.Mod` and
 `test/TroffDeviceTest.Mod` match the reference troff byte for byte,
 apart from #1b, #2b, #3b and decision 11's fixes, they are clean
 under valgrind, and the tests pass on the five x86 BSD hosts.
+Chunk 5 is done (2026-12-11, poc 0.19.0): `src/troff.Mod`, troff's
+command line (n1.c's `main`: its options, `TYPESETTER`, `TROFFMACS`,
+the date's registers, `-o`'s pages, `-s`'s stops, `-a`'s
+`outascii`), with the built-ins `.A`, `.T`, `.V`, `.H`, `.F`, `.X`,
+`.Y` and `$$`. Its 41 cases in `test/cases/troff` match the
+reference troff, apart from #1b (`-V`), #2b, #3b, #4a (no signals
+caught yet), #5a and a decision-11 fix; they are clean under
+valgrind, and the tests pass on the six BSD hosts. Phase 7.7 is done.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

@@ -1823,3 +1823,61 @@ with no final newline still runs on into the next line, in both.
 
 Test: `TroffTitleTest` (`en4`, `en6`, `en7`, `en8`: their expected
 output is the reference's for the same files with a newline added).
+
+### `-V` (PLAN.md, Phase 7.7, chunk 5, #1b)
+
+heirloom's troff prints `Heirloom doctools troff, release 191015`.
+poroff's prints `poroff troff, 0.0.0 (prerelease)`.
+
+Test: `test/cases/troff/version`.
+
+### "Cannot find library" (PLAN.md, Phase 7.7, chunk 5, #2b)
+
+heirloom's troff, given `-m` of a package it can't find, prints
+"Cannot find library -m<name>" and then a blank line, since the
+message ends in its own newline and the printing adds another.
+poroff prints the message without the blank line. The wording and the
+status, 2, are the same.
+
+Test: `test/cases/troff/m-nosuch`.
+
+### `-r` and `-d` with a name and no value (PLAN.md, Phase 7.7, chunk 5, #3b)
+
+heirloom's troff says "wrong options" for `-ra` or `-db` (a
+one-character name and nothing after it) and ignores the option.
+poroff reads it as groff does: `-ra` is `.nr a` and `-db` is `.ds b`,
+with an empty value.
+
+Test: `test/cases/troff/r-one`.
+
+### Signals (PLAN.md, Phase 7.7, chunk 5, #4a)
+
+heirloom's troff catches SIGHUP, SIGINT, SIGPIPE and SIGTERM, and
+exits quietly with status 1. poroff catches none of them yet, so a
+signal kills it, with the shell's status for the signal (128 plus its
+number). This waits on pounix, which can't catch signals yet.
+
+No test.
+
+### `-a` and the terminal (PLAN.md, Phase 7.7, chunk 5, #5a)
+
+heirloom's troff, under `-a`, turns off messages to the terminal
+(`mesg`, a `chmod` of the tty) while it runs, and gives them back at
+the end. poroff leaves the terminal alone.
+
+No test.
+
+### More than one `-m` with `TROFFMACS` set (decision 11)
+
+heirloom's troff counts every `-m` as a macro file to read, but with
+`TROFFMACS` set, a package that isn't found under it takes no slot of
+its own (the next `-m` writes over its path), so the slots at the end
+are never set, and troff later reads their garbage as file names:
+`-mfoo -mbar -mm.tmac`, with only `m.tmac` found, says "cannot open
+file" with a name of stray bytes, and exits 2. poroff leaves those
+slots empty and reads no file for them, so it sets the document with
+`m.tmac`, status 0. When only the last `-m` is not found, both say
+"cannot open file" with its path and exit 2.
+
+Test: none, as it depends on `TROFFMACS`; checked by hand on atla,
+2026-12-11.

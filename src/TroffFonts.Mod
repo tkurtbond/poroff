@@ -140,6 +140,7 @@ TYPE
 VAR
   pos-: Positions;  (* by position, 0 .. Nfont - 1 *)
   nfonts*: INTEGER;  (* the last position used *)
+  initbd*: INTEGER;  (* -u: initbdtab[3] *)
   smnt*: INTEGER;  (* the special font's position, or 0 *)
   sbold*: INTEGER;  (* the font .bd S makes bold, or 0 *)
   dev-: RoffDev.Device;
@@ -839,6 +840,9 @@ BEGIN
   END;
   SpecNames;
   Grow(nfonts + 1);
+  (* ptinit's initbdtab: -u's emboldening of position 3, which the
+     mounting below sets to 0 again, as in the C *)
+  pos[3].bd := initbd;
   FOR i := 1 TO nfonts DO
     d := dev.fonts[i - 1];
     label := ORD(d.name[0]);
@@ -859,5 +863,6 @@ BEGIN
   fontdir := NIL; devname := NIL; fontmap := NIL; pstab := NIL;
   nchtab := 0; inch := 72000; unitwidth := 1; nchars := 0;
   trtab := NIL; trnttab := NIL; trintab := NIL; codes := NIL; reads := NIL; nafm := 0;
-  mountedHook := NIL; suppliedHook := NIL; zapwcache := NIL; setlig := NIL
+  mountedHook := NIL; suppliedHook := NIL; zapwcache := NIL; setlig := NIL;
+  initbd := 0
 END TroffFonts.

@@ -83,8 +83,7 @@ MODULE TroffLine;
    Phase 8.2), the paragraphs (parword, parfmt, pgchars, pa, padj,
    .dpenal's penalties: Phase 8.3), .lsm (lsmac), .wsmark and
    .wswarn, .wbt's word at the end (Phase 7.6, chunk 4), .lhang and
-   .rhang, .char's characters in the letter spacing, -s's stops
-   (dostop) and -o's list, which is only pnlist's first -1 so far.
+   .rhang and .char's characters in the letter spacing.
 
    storeline's "Line overflow." is the C's message when realloc fails,
    which here would halt; it is left out. *)
@@ -99,8 +98,8 @@ CONST
   LnSize = 680;  (* LNSIZE: line's first size *)
   WdSize = 540;  (* WDSIZE: word's first size *)
   LaFact = 10000;  (* LAFACT *)
-  NPN = 20;  (* the numbers in -o's list *)
-  PnEnd = -32767;  (* the list's end *)
+  NPN* = 20;  (* the numbers in -o's list *)
+  PnEnd* = -32767;  (* the list's end *)
   Nl = 10;
 
 TYPE
@@ -121,8 +120,12 @@ VAR
   pnlist: ARRAY NPN OF INTEGER;
   pnp: INTEGER;  (* in pnlist *)
   npn*: INTEGER;  (* the next page's number, .pn's *)
-  npnflg*: BOOLEAN;  (* and it is set *)
-  nofeed*: BOOLEAN;  (* no trailer at the end (-q's kin) *)
+  npnflg*: BOOLEAN;  (* and it is set: TRUE at first, as in the C, so
+    the first page is npn whatever % is *)
+  nofeed*: BOOLEAN;  (* no trailer at the end, nor at -s's stops (-a,
+    -f) *)
+  stop*: INTEGER;  (* -s: stop after so many pages, or 0 *)
+  dpn: INTEGER;  (* the pages since the last stop *)
   blmac: INTEGER;  (* .blm's macro, called for an empty line, or 0 *)
   chompend: BOOLEAN;  (* .chomp's line was joined: nofill starts no new
     line *)
@@ -370,6 +373,18 @@ BEGIN
   END
 END Chkpn;
 
+(* the end of getpn (n1.c): -o's list, ended by PnEnd, made the pages
+   to print. Called once the output is set up (O.Init), which sets
+   print to 1. *)
+PROCEDURE SetPages*(list-: ARRAY OF INTEGER);
+VAR k: INTEGER;
+BEGIN
+  k := 0;
+  WHILE (k < NPN) & (k < LEN(list)) DO pnlist[k] := list[k]; INC(k) END;
+  O.print := 0; pnp := 0;
+  IF pnlist[0] # PnEnd THEN Chkpn END
+END SetPages;
+
 (* newline: the line output, and the place on the page moved past it
    (a FALSE); a new page begun if it is at its end, or if a is TRUE *)
 PROCEDURE Newline*(a: BOOLEAN);
@@ -450,8 +465,11 @@ BEGIN
       ELSE EXIT
       END
     END;
-    IF O.print # 0 THEN O.NewPage(pn.val) END
-    (* -s's stops: not here yet *)
+    IF O.print # 0 THEN O.NewPage(pn.val) END;
+    IF (stop # 0) & (O.print # 0) THEN
+      INC(dpn);
+      IF dpn >= stop THEN dpn := 0; O.Dostop(nofeed) END
+    END
   END;
   IF O.dip = O.d THEN (* nl2 *) trap := FALSE END;
   (* nlt: the trap at the line's new place, or passed by its space *)
@@ -1868,7 +1886,7 @@ BEGIN
   totout := 1; pfrom := 1; pto := 10000;
   pnlist[0] := -1;
   FOR pnp := 1 TO NPN - 1 DO pnlist[pnp] := 0 END;
-  pnp := 0; npn := 1; npnflg := FALSE; nofeed := FALSE;
+  pnp := 0; npn := 1; npnflg := TRUE; nofeed := FALSE; stop := 0; dpn := -1;
   blmac := 0; chompend := FALSE; over := FALSE; sfont := 0; spreadwarn := FALSE;
   spreadlimit := 0; spcnt := 0; glss := 0; lsn := 0; hyp := 0; nhyp := 0
 END TroffLine.

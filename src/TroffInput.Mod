@@ -1567,6 +1567,13 @@ BEGIN
   nx := mflg
 END Init;
 
+(* .F (n4.c): the name of the file being read, empty if none *)
+PROCEDURE GetF(VAR v: TroffRegs.Value);
+BEGIN
+  v.kind := TroffRegs.Text;
+  IF cfname[ifi] # NIL THEN TroffRegs.PutString(v.text, cfname[ifi]^) END
+END GetF;
+
 PROCEDURE InitGchtab;
 VAR k: INTEGER;
 BEGIN
@@ -1619,5 +1626,6 @@ BEGIN
   charDefined := NIL; setchar := NIL; setuc0 := NIL; ejectWait := NIL;
   hatoi := NIL; realpage := NIL; collect := NIL;
   TroffMsg.where := Where; TroffMsg.stack := StackDump;
-  TroffRegs.frame := FrameRegs; TroffMacros.local := FrameMacros
+  TroffRegs.frame := FrameRegs; TroffMacros.local := FrameMacros;
+  TroffRegs.Enter(".F", GetF)
 END TroffInput.
