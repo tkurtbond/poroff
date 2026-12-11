@@ -281,8 +281,12 @@ are assigned.
   `nroff -Tlocale`, ...): when the text differs but the setter, run by
   the reference over each side, makes the same, the run is "same when
   set", for agreed differences that change the text but not the page.
-- **`make valgrind`** runs the case tests under memcheck with the
-  sibling projects' `poc-gc.supp`.
+- **`make valgrind`** (atla; it needs valgrind) runs every tool's case
+  tests again, each run under memcheck (`tools/vgcases`), with the
+  sibling projects' `poc-gc.supp` (`test/poc-gc.supp`), and fails on a
+  memory error, a block lost, a descriptor open at exit
+  (`tools/vgfds`) or an output that differs. `VGTOOLS=<tool>` limits
+  it to one tool.
 - **The BSD hosts** run `gmake test` at the end of each phase from
   Phase 3 on (AGENTS.md, "Testing on the BSD hosts").
 
@@ -3376,7 +3380,10 @@ valgrind is clean on it (children traced). Found on the way:
     macro with its own `.ie`/`.el` called between an outer `.ie 0`
     and its `.el` loses the outer `.el` in the reference, but not in
     groff. Neither warns, even under `groff -ww`. #3a keep the C;
-    #3b a stack, as groff.
+    #3b a stack, as groff. (Phase 7.8, chunk 2, #2: the stack kept,
+    as the manual and heirloom before 2015 have it, the macro
+    packages' unfinished chains ended, and an `.el` with none left
+    warned of under `el`.)
 
 **Chunk 3** (2026-12-09, on atla, poc 0.19.0): in `src/TroffCond.Mod`,
 n5.c's `casewhile`, `casebreak`, `casecontinue`, `casereturn` and
@@ -4308,10 +4315,171 @@ and the `mfiles` run, and the tests pass on the six BSD hosts
 
 ### Phase 7.8: The core corpus
 
-- `-ms` and `-man` documents, tbl output (Phase 4) and the upstream
-  `doc/quickstart` document, compared with the reference. podoc's
+- `-ms` and `-man` documents and tbl output (Phase 4), compared with
+  the reference (quickstart moved to Phase 8.5, below). podoc's
   ms output goes through `make compare` from here on.
 - `make valgrind` on the troff cases.
+
+#### Survey (2026-12-11, atla, poc 0.19.0)
+
+Before the chunks, troff was run over the documents at hand, with
+`TROFFMACS` pointed at the reference's `tmac` for both sides, and
+the ditroff compared byte for byte:
+
+- Upstream's `test/tbl` documents (the twelve `.roff`, `tbl.roff`,
+  `ND.roff -ms`, `tbl.doc -ms`, `mm.roff -mm`): all the same.
+- Upstream's 24 man pages (`*.[1-8]` and `*.[1-8].in`), `-man`:
+  `man.7` differs where it uses characters made by `.char` in
+  `tmac.gchar` (`\(la` and its kin), which waits for `.char` (Phase
+  8.4). (The survey's first count, 40 pages, was wrong, and the ten
+  mdoc pages were read with `-man`, not `-mandoc`: chunk 2 sets them
+  as they should be.)
+- 47 podoc ms files (its 46 `test/cases/*.ms` and
+  `data/templates/default.ms`), through `tbl | eqn | troff -ms`: the
+  ditroff is the same in all 47. Standard error differs only by the
+  agreed single "Can't load font" (Phase 7.5, chunk 1, #3b), from
+  podoc's `\f[CR]`: the reference writes each such line twice.
+- `doc/quickstart`, and the `just`, `fonts` and `troff` manuals,
+  differ: they use `.char`, `.hylang`, `.kernafter`, `.kernbefore`,
+  `.rhang`, `.track`, `.lc_ctype` and other Phase 8 requests.
+- Requests still unported: `.pi`, `.cf`, `.db`, `.char`, `.fchar`,
+  `.rchar`, `.lc_ctype`, `.psbb`, and Phase 8.1 to 8.3's. The `s`,
+  `m` and `e` packages use none of them; `an` uses only `.char`.
+
+Found by the survey and fixed: a backspace in the text (n1.c's
+`getch`, `k == '\b'`) is a motion back by a space's width in the
+current font and size. TroffInput's `Getch` had the hook, but nothing
+set it; TroffWidth's `Backspace` now does (`eqnchar.7`'s `O\b+`).
+Case `backspace`.
+
+Also: `GNUmakefile` unexports `TROFFMACS`, `TYPESETTER` and
+`TROFFONTS`, so a user's environment can't change the tests' results
+(`m-nosuch` failed with `TROFFMACS` set).
+
+#### Choices (the user, 2026-12-11)
+
+- #1a: `doc/quickstart` moves to Phase 8.5, with the manuals, and
+  `man.7` waits for `.char` (Phase 8.4); `.char` isn't brought
+  forward.
+- #2b: podoc's ms files are copied into poroff, with a note saying
+  where they come from, rather than read from a podoc checkout.
+- #3a: the reference's doubled "Can't load font" message is halved by
+  `tools/reffix`, in standard error, as a mechanical difference.
+
+#### Chunks
+
+1. The macro packages: upstream's `tmac.d`, the 47 files its
+   `Makefile.mk` installs, in `data/doctools/tmac`, the ten `.in`
+   files given their paths by `tools/installdata` (now given LIBDIR,
+   where the tools will find the data), and `tools/normalize` mapping
+   the macro directory as it maps the font directory.
+2. The corpus: troff `-ms`, `-man` and `-mm` runs in
+   `test/corpus.txt`, over upstream's tbl tests and man pages and
+   podoc's ms files, with `tools/reffix` halving the "Can't load
+   font" lines.
+3. `make valgrind` on the troff cases (in the end every tool's).
+
+#### Chunk 1 (2026-12-11, atla, poc 0.19.0)
+
+The 47 files `make` puts in `build/lib/poroff/doctools/tmac` are the
+reference's installed ones but for the paths (`diff -r`, the paths
+made the same), and `make install` writes `$(LIBDIR)`'s paths into
+them. With no `TROFFMACS`, each troff reading its own packages,
+`tbl ND.roff | troff -ms`, `tbl tbl.doc | troff -ms`,
+`tbl mm.roff | troff -mm`, and `tbl.1` and `mdoc.7` with `-man`
+give the same ditroff and messages. `pm.in`'s `.pi @LIBDIR@/pm`
+names upstream's `pm` program, which poroff doesn't have yet (mpm,
+Phase 16); `.pi` itself is unported. The licences are in LICENSE,
+"Data".
+
+#### Chunk 2 (2026-12-11, atla, poc 0.19.0)
+
+`test/corpus.txt` gained troff runs over upstream's `test/tbl`
+documents (`-ms`, `-mm`), its man pages through `tbl | eqn | troff
+-mandoc`, and podoc's 47 ms files in `test/podoc` (#2b, with a
+README saying where they come from), and `tools/compare` and
+`tools/mkcase` halve the reference's doubled "Can't load font"
+through `tools/reffix -e` (#3a).
+
+Found: every mdoc page differed. `.It` read its arguments twice and
+said ".BL -tag: Argument expected after .It". The cause is #3b of
+Phase 7.4, chunk 2, poroff's stack of `.ie`s: `doc.in`'s `aT` ends a
+chain with `.el .ie` and no last `.el`, which leaves an entry on the
+stack, and `.It`'s outer `.el` takes it after an `.ie`/`.el` pair
+inside its branch. The single flag forgives this, since a finished
+pair clears it.
+
+The manual (`doc/troff`) describes a stack ("a subsequent and
+matching el ... ie-el pairs may be nested"), as Unix troff and groff
+have one. Heirloom had one too, `iflist` and `ifx`, warning
+".el without matching .ie" under the class `el`, until upstream's
+7987d6a (2015-06-10, ".ie/.el simplified and bug fixed") put the
+single `static int el` in its place, just after two changes to mdoc.
+
+- #2 (raised 2026-12-11, chosen by the user that day): #1 the C's
+  single flag; #2 keep the stack, as the manual says, and end the
+  macro packages' unfinished chains; #3 keep the stack and leave the
+  mdoc pages out of the corpus. Done 2026-12-11:
+  - The five `.ie`s with no `.el` in the packages, found by a
+    script over the 47 files (its other hits read by hand: lines
+    continued by `\`, and macros that define macros), became `.if`s,
+    each with a comment: `doc.in`'s `aT` and `Ft`, `doc-common`'s
+    `Dt`, and `mmn`'s and `mmt`'s `RD`. An `.ie` with no `.el` means
+    what `.if` does, under either rule.
+  - An `.el` with the stack empty is warned of under the class `el`
+    (16), as heirloom did before 7987d6a; `el` is off by default.
+  - Cases `mdoc-tag` (the reference's) and `el-warn` (poroff's,
+    checked by hand: `.differs`).
+- `pm.in`'s `EQ` has an `.el` after an `.if` (`.if "\\$3"" .ds EE
+  ...`, `.el .ds EE \\h'\\$3'`): with the single flag, the `.el` takes
+  whatever `.ie` ran last, and with the stack, whatever is left on
+  it, so `.EQ I` sets `EE` wrongly or not at all. An upstream bug,
+  fixed (the user, 2026-12-11): the `.if` is an `.ie`, marked with a
+  comment. Case `pm-eq` (poroff's, checked by hand: the reference
+  gives `EE` empty, then `\h''`, where poroff gives `\h'3m'` and
+  `\h'|10n'`). `-mpm`'s "Can't load font" for a font named by a
+  no-break space (`IZ`) is the reference's too.
+
+With them, 7 of the 10 mdoc pages are the same. `picpack.1`,
+`addbib.1` and `mdoc.7` differ only where they use `\(la`, `\(ra`
+and `\(oq`, which `g.in` makes with `.char`, and in the spacing of
+those lines; they leave the corpus until Phase 8.4, as `man.7` does.
+`make compare` (2026-12-11): every troff run the same but the
+manuals (Phase 8.5), and the three dpost runs of the manuals, as
+before. `make test` passes on atla and on the five x86 BSD hosts
+(2026-12-11, 44 troff cases; 45 with `pm-eq`).
+
+#### Chunk 3 (2026-12-11, atla, poc 0.19.0, valgrind 3.27.1)
+
+`make valgrind`, over every tool's cases, not only troff's:
+
+- `tools/vgcases BINDIR TOOL OUTDIR` runs `tools/runcases` with a
+  wrapper for the tool that runs valgrind over it by its bare name, so
+  the messages and the expected files are unchanged, and checks each
+  run's log. Options: `--leak-check=full`, definite and indirect leaks
+  counted as errors (poc's collector frees the Oberon heap, so a lost
+  block would be the C parts'), `--track-fds=yes`.
+- `test/poc-gc.supp` is pounix's (from polibfyaml): the collector's
+  reads of stack words never set, and two descriptor uses of
+  sssd and pounix. `tools/vgfds` is pounix's `test/vg-fds.sh`: no
+  descriptor open at exit but those inherited and the runtime's.
+- The first run found no memory error and no lost block, but 80 runs
+  (tbl's every file, dpost's error exits, troff's `-o` ending early)
+  ended with the input named on the command line still open. The C
+  leaves that to the system too, and nothing is lost, but it would
+  hide a descriptor leaked on the way (`.so`, `.nx`, the streams). So
+  `RoffInput` keeps a list of the Readers open, and `RoffDiag.Exit`
+  closes them through a hook (`closeInputs`, RoffInput's `CloseAll`):
+  no tool ends with its input open, whatever path it ends by.
+
+Results (2026-12-11): `make valgrind` passes, 343 runs (checknr 26, col
+24, dpost 183, soelim 13, tbl 52, troff 45), every output the
+expected one and every log clean. `make compare` with every tool
+under valgrind (a wrapper directory as its BINDIR, by hand): 133 of
+140 runs the same, as without it, and all 140 logs clean, 90 of them
+troff's, the manuals' included. `make test` passes on atla and on
+the six BSD hosts (2026-12-11, rackhir included, at the phase's end).
+Phase 7.8 is done.
 
 ## Phase 8: troff, heirloom's extensions
 
@@ -4337,11 +4505,17 @@ and the `mfiles` run, and the tests pass on the six BSD hosts
   `prepchar` and `charout`, and the `CHAR` output; moved from 7.7,
   chunk 4, by the user, 2026-12-10), colour, `.pi`, `.sy`, `.open`, `.write`,
   `.close` (through pounix), `.lc_ctype` as decision 3 says.
+- `man.7` (`-man`), whose `tmac.gchar` characters wait for `.char`
+  (Phase 7.8, #1a), joins the corpus, and so do `picpack.1`,
+  `addbib.1` and `mdoc.7` (`-mandoc`), whose `\(la`, `\(ra` and
+  `\(oq` `g.in` makes with `.char` (Phase 7.8, chunk 2).
 
 ### Phase 8.5: The macro packages and manuals
 
-- me, mm, mdoc, and upstream's `doc/` documents (fonts, just, troff),
-  the largest real documents in the corpus.
+- me, mm, mdoc, and upstream's `doc/` documents (quickstart, fonts,
+  just, troff), the largest real documents in the corpus. quickstart
+  moved here from Phase 7.8 (its #1a): it uses `.char`, `.hylang`,
+  the kerning requests, `.rhang`, `.track` and `.lc_ctype`.
 
 ## Phase 9: nroff
 

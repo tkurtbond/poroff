@@ -1,15 +1,21 @@
 #!/bin/sh
-# installdata DATA DEST: copy poroff's data (DATA, the repository's
-# data/) into DEST (build/lib/poroff, or $(LIBDIR) for `make install`),
-# and make the links upstream's install makes (PLAN.md, decision 7),
-# so that DEST is laid out as upstream's LIBDIR:
+# installdata DATA DEST LIBDIR: copy poroff's data (DATA, the
+# repository's data/) into DEST (build/lib/poroff, or
+# $(DESTDIR)$(LIBDIR) for `make install`), and make what upstream's
+# install makes (PLAN.md, decision 7), so that DEST is laid out as
+# upstream's LIBDIR. LIBDIR is where the tools will find DEST: what
+# RoffConfig says.
 #
+# - the macro packages kept as name.in, which name their directories,
+#   are made into name, with @MACDIR@ (LIBDIR/doctools/tmac) and
+#   @LIBDIR@ put in as upstream's tmac.d/Makefile.mk puts them in
+#   (the first of each on a line);
 # - devpost's G, HM, HK and HL are H, and GI is HI;
 # - devps's postscript and charlib are devpost's;
 # - devpslow and devpsmed have only their own DESC: every other file is
 #   devps's.
 #
-# Upstream makes these links in troff/troff.d/font/Makefile.mk. They are
+# Upstream makes the links in troff/troff.d/font/Makefile.mk. They are
 # made here rather than kept in the repository, so that data/ holds
 # only plain files.
 #
@@ -17,15 +23,28 @@
 
 set -e
 case $# in
-2) ;;
-*) echo "usage: installdata DATA DEST" >&2; exit 2 ;;
+3) ;;
+*) echo "usage: installdata DATA DEST LIBDIR" >&2; exit 2 ;;
 esac
 data=$1
 dest=$2
+libdir=$3
 
 mkdir -p "$dest"
 # tar keeps modes and copies directories whole on every host
 (cd "$data" && tar -cf - .) | (cd "$dest" && tar -xf -)
+
+# a replacement for sed's s, with its delimiter ':', '\' and '&' escaped
+sedrepl() {
+  printf '%s\n' "$1" | sed 's/[:\\&]/\\&/g'
+}
+mac=$(sedrepl "$libdir/doctools/tmac")
+lib=$(sedrepl "$libdir")
+for f in "$dest"/doctools/tmac/*.in; do
+  [ -f "$f" ] || continue
+  sed "s:@MACDIR@:$mac:; s:@LIBDIR@:$lib:" "$f" > "${f%.in}"
+  rm -f "$f"
+done
 
 font=$dest/doctools/font
 if [ -d "$font/devpost" ]; then

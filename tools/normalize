@@ -9,6 +9,9 @@
 # - where the fonts were installed: an absolute path's directories before
 #   ".../font/dev<name>", as in ditroff's "x font" lines and troff's
 #   "Can't load font" message, become @LIB@;
+# - where the macro packages were installed: an absolute path's
+#   directories before ".../doctools/tmac", as in the .F register read
+#   in a package or the s package's \*(//, become @LIB@/tmac;
 # - dpost's dates, "%%CreationDate:" and the pdfmark's "/CreationDate";
 # - dpost's name for itself, "%%Creator:" and the pdfmark's "/Creator"
 #   (PLAN.md, Phase 6.2, choice 2).
@@ -17,6 +20,7 @@
 
 LC_ALL=C exec sed \
   -e 's|/[^ ;:]*/font/dev|@LIB@/font/dev|g' \
+  -e 's|/[^ ;:]*/doctools/tmac|@LIB@/tmac|g' \
   -e 's|^%%CreationDate: .*|%%CreationDate: @DATE@|' \
   -e 's|^\[ /CreationDate (D:[^)]*)|[ /CreationDate (D:@DATE@)|' \
   -e 's|^%%Creator: .*|%%Creator: @CREATOR@|' \

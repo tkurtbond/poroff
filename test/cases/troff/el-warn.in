@@ -1,0 +1,19 @@
+.el .tm el with no ie, not warned
+.do warn 16
+.el .tm el with no ie, warned
+.ie 0 .tm not ie
+.el .tm el of ie
+.el .tm second el, warned
+.de M
+.ie 0 .nr x 1
+.el .ie 0 .nr x 2
+..
+.ie 1 \{\
+.  M
+.  ie 1 .nr y 1
+.  el .nr y 2
+.\}
+.el .tm M's unfinished chain, its .ie taken by the outer .el
+.ie 1 .tm ie 1
+.el .tm not el
+Done.

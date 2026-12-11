@@ -61,6 +61,20 @@ tbl    @SRC@/test/tbl       tbl supermarket.roff ==> troff
 tbl    @SRC@/test/tbl       tbl tbl-backslash.roff ==> troff
 tbl    @SRC@/test/tbl       tbl tv.roff ==> troff
 tbl    @SRC@/test/tbl       tbl vi.roff ==> troff
+troff  @SRC@/test/tbl       tbl 1cell-allbox.roff | troff
+troff  @SRC@/test/tbl       tbl ab1.roff | troff
+troff  @SRC@/test/tbl       tbl ab2.roff | troff
+troff  @SRC@/test/tbl       tbl linienbsp.roff | troff
+troff  @SRC@/test/tbl       tbl mid-sq.roff | troff
+troff  @SRC@/test/tbl       tbl mm.roff | troff -mm
+troff  @SRC@/test/tbl       tbl ND.roff | troff -ms
+troff  @SRC@/test/tbl       tbl no-unicode.roff | troff
+troff  @SRC@/test/tbl       tbl n.roff | troff
+troff  @SRC@/test/tbl       tbl short-v.roff | troff
+troff  @SRC@/test/tbl       tbl supermarket.roff | troff
+troff  @SRC@/test/tbl       tbl tbl-backslash.roff | troff
+troff  @SRC@/test/tbl       tbl tv.roff | troff
+troff  @SRC@/test/tbl       tbl vi.roff | troff
 # dpost's runs below the manuals are also its cases corpus-* (Phase 6.4),
 # their ditroff with each AFM file's path made its name alone
 dpost  @SRC@/test/tbl       tbl 1cell-allbox.roff | troff | dpost
@@ -94,6 +108,81 @@ grap   @SRC@/test/grap      grap grap.roff
 pic    @SRC@/test/grap      grap grap.roff | pic
 troff  @SRC@/test/grap      grap grap.roff | pic | eqn | troff
 dpost  @SRC@/test/grap      grap grap.roff | pic | eqn | troff | dpost
+
+# upstream's manual pages, through -mandoc, which picks -man or -mdoc for
+# each, as they would be set (Phase 7.8). man.7 waits for .char (Phase
+# 8.4, Phase 7.8's #1a), and so do picpack.1, addbib.1 and mdoc.7,
+# whose \(la, \(ra and \(oq g.in makes with .char.
+troff  @SRC@/checknr                tbl checknr.1 | eqn | troff -mandoc
+troff  @SRC@/eqn/eqn.d              tbl eqn.1 | eqn | troff -mandoc
+troff  @SRC@/eqn/eqn.d              tbl eqnchar.7.in | eqn | troff -mandoc
+troff  @SRC@/grap                   tbl grap.1.in | eqn | troff -mandoc
+troff  @SRC@/pic                    tbl pic.1 | eqn | troff -mandoc
+troff  @SRC@/ptx                    tbl ptx.1.in | eqn | troff -mandoc
+troff  @SRC@/refer                  tbl lookbib.1.in | eqn | troff -mandoc
+troff  @SRC@/refer                  tbl refer.1.in | eqn | troff -mandoc
+troff  @SRC@/refer                  tbl roffbib.1.in | eqn | troff -mandoc
+troff  @SRC@/refer                  tbl sortbib.1 | eqn | troff -mandoc
+troff  @SRC@/soelim                 tbl soelim.1.in | eqn | troff -mandoc
+troff  @SRC@/tbl                    tbl tbl.1 | eqn | troff -mandoc
+troff  @SRC@/troff/nroff.d          tbl nroff.1.in | eqn | troff -mandoc
+troff  @SRC@/troff/troff.d/dhtml    tbl dhtml.1 | eqn | troff -mandoc
+troff  @SRC@/troff/troff.d/dpost.d  tbl dpost.1.in | eqn | troff -mandoc
+troff  @SRC@/troff/troff.d          tbl otfdump.1 | eqn | troff -mandoc
+troff  @SRC@/troff/troff.d/tmac.d   tbl mcolor.7.in | eqn | troff -mandoc
+troff  @SRC@/troff/troff.d/tmac.d   tbl mpictures.7 | eqn | troff -mandoc
+troff  @SRC@/troff/troff.d          tbl troff.1.in | eqn | troff -mandoc
+troff  @SRC@/vgrind                 tbl vgrind.1.in | eqn | troff -mandoc
+
+# podoc's ms output (test/podoc, copied from podoc: its README), set as
+# podoc's ms is meant to be: tbl, eqn, troff -ms (Phase 7.8).
+troff  @TEST@/podoc        tbl align-bad-meta.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl align-bad-option.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl align-cmd-beats-meta.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl align-elastic.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl align-fixed.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl align-hybrid.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl align-meta.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl align-none.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl align-template.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl blocks.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl default.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl edges.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl emoji-widths.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl filter-general-ms.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl filter-subs.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl grid-tables.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl highlight-bad-meta.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl highlight-bad-option.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl highlight-cmd.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl highlight-keywords-missing.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl highlight-keywords-nocolon.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl highlight-keywords-unknown.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl highlight-keywords.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl highlight-languages.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl highlight-meta.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl highlight-mono.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl highlight-proportional.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl html-extras.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl html-features.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl html-pagetitle.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl html-prefix.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl html-preserve.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl html-standalone.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl inc-deep.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl inline-basic.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl inlines.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl links.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl lists.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl ms-features.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl ms-pdf.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl ms-standalone.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl pdf-engine-missing.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl plain-columns.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl plain-wrap.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl tables.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl title-block-standalone.ms | eqn | troff -ms
+troff  @TEST@/podoc        tbl unicode-case.ms | eqn | troff -ms
 
 # refer (test/refer)
 refer  @SRC@/test/refer/32  printf '.[\nopenbsd\n.]\n' | refer -p bib

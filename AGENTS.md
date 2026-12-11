@@ -202,6 +202,12 @@ the date's registers, `-o`'s pages, `-s`'s stops, `-a`'s
 reference troff, apart from #1b (`-V`), #2b, #3b, #4a (no signals
 caught yet), #5a and a decision-11 fix; they are clean under
 valgrind, and the tests pass on the six BSD hosts. Phase 7.7 is done.
+Phase 7.8, the core corpus, is done (2026-12-11, poc 0.19.0): upstream's macro packages in `data/doctools/tmac` (six lines
+changed, marked "poroff (2026-12-11)"), the corpus's troff runs over
+upstream's tbl tests and man pages and podoc's ms files
+(`test/podoc`), every one the same as the reference's but the
+manuals' (Phase 8.5), and `make valgrind`, clean over every tool's
+cases on atla. The tests pass on the six BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -264,8 +270,8 @@ then `make` and `make install` again. Remove the build directory after.
 documents it): `make` builds each tool, one per lowercase main module
 `src/<tool>.Mod`, into `build/bin` (poc finds the other modules from
 the imports); `make test`, `make compare` (atla only), `make case`,
-`make clean`, `make install`, `make uninstall`. `make valgrind` is still
-to come. The data directory is written into the tools by a generated
+`make clean`, `make install`, `make uninstall`, and `make valgrind`
+(atla). The data directory is written into the tools by a generated
 module, `RoffConfig` (`tools/mkconfig`): the build tree's in `build/bin`
 and the tests, `$(PREFIX)/lib/poroff` in what `make install` installs,
 built apart in `build/install` (decision 7). `POC` from `PATH`; output under `build/`; `.NOTPARALLEL`;
@@ -292,20 +298,24 @@ PLAN.md, "Testing", has the details. In short:
   It needs no reference and runs on every host.
 - `make case TOOL=tbl NAME=box` makes a case's expected files with the
   reference (`tools/mkcase`), from a `.in` (and `.args`) already there.
+- `make valgrind` runs every tool's cases again, each run under
+  memcheck (`tools/vgcases`, `test/poc-gc.supp`), and fails on a memory
+  error, a block lost, a descriptor open at exit (`tools/vgfds`) or an
+  output that differs; `VGTOOLS=troff` runs one tool's.
 - `make compare` runs poroff and the reference over `test/corpus.txt`
   (`tools/compare`), keeping outputs and diffs in `build/compare`.
   A corpus line ending ` ==> <setter>` also counts a run as "same when
   set" if its text differs but the reference's setter (`troff -ms`
   and so on) makes the same of both sides.
 - Everything runs under `LC_ALL=C.UTF-8`, by bare command name, and
-  `tools/normalize` changes only font-directory paths and dpost's
-  dates, in standard output and standard error.
-- `tools/reffix` makes in the reference's standard output, for
-  `mkcase` and `compare` only, the agreed differences that show in
+  `tools/normalize` changes only the font and macro directories'
+  paths and dpost's dates, in standard output and standard error.
+- `tools/reffix` makes in the reference's standard output and error,
+  for `mkcase` and `compare` only, the agreed differences that show in
   nearly every document (for now, tbl's `.nr 31 \n(.f` lines and its
-  shares of a spanning entry's width, and the two lines of dpost's
-  color.ps that poroff fixes), so the
-  rest is still compared byte for byte.
+  shares of a spanning entry's width, the two lines of dpost's
+  color.ps that poroff fixes, and troff's doubled "Can't load font"),
+  so the rest is still compared byte for byte.
 
 A difference from the reference is a bug until the user agrees it is
 deliberate, and then it is listed in `docs/user/differences.md` with

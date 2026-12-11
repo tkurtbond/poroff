@@ -1,0 +1,4 @@
+troff: Can't load font @LIB@/font/devps/ ; line 976, file @LIB@/tmac/pm
+IZ 
+EE=[\h'3m']
+EE=[\h'|10n']

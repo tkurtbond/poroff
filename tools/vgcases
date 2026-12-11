@@ -1,0 +1,65 @@
+#!/bin/sh
+# vgcases BINDIR TOOL OUTDIR [CASEDIR]
+#
+# Runs TOOL's case tests (test/cases/TOOL by default) as tools/runcases
+# does, each under valgrind's memcheck, and fails if any case's output
+# differs from its expected files or valgrind finds anything in any
+# run: an error (a read or write outside a block, a jump on a value never
+# set, a bad free), a block lost (definitely or indirectly: poc's
+# collector frees the Oberon heap, so a lost block is the C parts'), or a
+# descriptor left open at exit (tools/vgfds). Results and valgrind's logs
+# go in OUTDIR.
+#
+# TOOL runs through a wrapper, OUTDIR/bin/TOOL, which runs valgrind over
+# BINDIR's TOOL by its bare name, so that the program's name in its
+# messages is still TOOL's alone and the expected files serve unchanged.
+# Children (troff's .sy, ...) aren't followed: they are the shell's.
+#
+# test/poc-gc.supp, from the sibling projects, hides only what poc's
+# conservative collector does by design: reads of stack words never set.
+
+if [ $# -lt 3 ]; then
+  echo "usage: vgcases BINDIR TOOL OUTDIR [CASEDIR]" >&2
+  exit 2
+fi
+here=$(cd "$(dirname "$0")" && pwd) || exit 2
+abs() { case $1 in /*) echo "$1" ;; *) echo "$(pwd)/$1" ;; esac; }
+bindir=$(abs "$1")
+tool=$2
+outdir=$(abs "$3")
+casedir=${4:-test/cases/$tool}
+supp=$here/../test/poc-gc.supp
+
+command -v valgrind > /dev/null || { echo "vgcases: no valgrind" >&2; exit 2; }
+[ -x "$bindir/$tool" ] || { echo "vgcases: no $bindir/$tool" >&2; exit 2; }
+# OUTDIR is made here, and only its own subdirectories are removed
+mkdir -p "$outdir" || exit 2
+rm -rf "$outdir/bin" "$outdir/vg" "$outdir/cases"
+mkdir -p "$outdir/bin" "$outdir/vg" || exit 2
+
+cat > "$outdir/bin/$tool" <<EOF
+#!/bin/sh
+PATH='$bindir':\$PATH exec valgrind --leak-check=full \\
+  --show-leak-kinds=definite,indirect --errors-for-leak-kinds=definite,indirect \\
+  --track-fds=yes --suppressions='$supp' \\
+  --log-file='$outdir/vg/%p.log' $tool "\$@"
+EOF
+chmod +x "$outdir/bin/$tool" || exit 2
+
+"$here/runcases" "$outdir/bin" "$tool" "$outdir/cases" "$casedir"
+status=$?
+
+runs=0
+bad=0
+for log in "$outdir"/vg/*.log; do
+  [ -f "$log" ] || continue
+  runs=$((runs + 1))
+  if ! grep -q 'ERROR SUMMARY: 0 errors' "$log" || ! "$here/vgfds" "$log"; then
+    echo "FAIL - valgrind: $(sed -n 's/^==[0-9]*== Command: //p' "$log") ($log)"
+    bad=$((bad + 1))
+  fi
+done
+echo "$tool: valgrind clean on $((runs - bad)) of $runs runs"
+[ $runs -gt 0 ] || status=1
+[ $bad -eq 0 ] || status=1
+exit $status

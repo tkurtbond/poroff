@@ -420,7 +420,7 @@ BEGIN
     IF i = 8 THEN RETURN -widthp
     ELSIF i = C.Presc THEN i := Ma.eschar
     ELSIF C.IsControl(i) THEN RETURN 0
-    ELSIF C.IsXFunc(j, C.Char) THEN RETURN 0  (* .char's: Phase 7.7 *)
+    ELSIF C.IsXFunc(j, C.Char) THEN RETURN 0  (* .char's: Phase 8.4 *)
     END
   ELSIF (i = Space) & C.IsSentSp(j) THEN
     minWas := FALSE; RETURN E.env.ses
@@ -1009,6 +1009,13 @@ BEGIN
   v.kind := R.Real; v.r := SHORT(U2pts(E.env.apts))
 END RegSr;
 
+(* getch's backspace (n1.c): a backspace in the text is a motion back
+   by a space's width in the current font and size *)
+PROCEDURE Backspace(): Tchar;
+BEGIN
+  RETURN Es.Makem(-Width(C.SetCbits(E.env.chbits, Space)))
+END Backspace;
+
 (* Starting *)
 
 (* ptinit's and init's settings: the device dev read from the font
@@ -1035,7 +1042,7 @@ BEGIN
   N.em := Em;
   Es.setps := SetPs; Es.setfont := SetFont0; Es.setwd := SetWd;
   Es.setht := SetHt; Es.setslant := SetSlant; Es.width := Width;
-  Es.mchbits := Mchbits;
+  Es.mchbits := Mchbits; I.backspace := Backspace;
   F.zapwcache := ZapWCache;
   T.newCache := ZapSpace;
   Cond.fontExists := FontExists;

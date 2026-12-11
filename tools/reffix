@@ -1,12 +1,13 @@
 #!/bin/sh
-# reffix TOOL < reference-output > fixed
+# reffix [-e] TOOL < reference-output > fixed
 #
-# Makes in the reference's standard output the deliberate differences
-# (docs/user/differences.md) that are the same in every document, so
-# that poroff can still be compared with it byte for byte everywhere
-# else. Applied by mkcase and compare to the reference's side only,
-# after tools/normalize. A difference that shows only in some inputs
-# gets a .differs case instead. For a tool with none, a copy.
+# Makes in the reference's standard output (or, with -e, its standard
+# error) the deliberate differences (docs/user/differences.md) that are
+# the same in every document, so that poroff can still be compared with
+# it byte for byte everywhere else. Applied by mkcase and compare to the
+# reference's side only, after tools/normalize. A difference that shows
+# only in some inputs gets a .differs case instead. For a tool with
+# none, a copy.
 #
 # tbl: the C saves the font, ".nr 31 \n(.f", before every row with an
 # entry; poroff's only before a row with a font in its format. Such a
@@ -32,13 +33,51 @@
 # again, which stops the printer. It is copied into the output of any
 # document that sets a color or a path, so the two lines are changed
 # there.
+#
+# troff, standard error: the C, failing to mount a font for .ft or \f,
+# tries again at position 0 and so writes "Can't load font" twice
+# (PLAN.md, Phase 7.5, chunk 1, #3b; Phase 7.8, #3a), each time with
+# the macros it is in, a line ending in a space after it. poroff writes
+# it once. So where such a message and its macro lines come twice in a
+# row, they are kept once; four, as from two \f[ on a line, become
+# two.
 
+err=
+if [ "$1" = -e ]; then
+  err=-e
+  shift
+fi
 if [ $# -ne 1 ]; then
-  echo "usage: reffix TOOL" >&2
+  echo "usage: reffix [-e] TOOL" >&2
   exit 2
 fi
 
-case $1 in
+case $err$1 in
+-etroff)
+  LC_ALL=C exec awk '
+    # the block that begins at line i: the message and its macro lines
+    function block(i,   b) {
+      b = line[i]
+      for (i++; i <= NR && line[i] ~ / $/; i++) b = b "\n" line[i]
+      return b
+    }
+    { line[NR] = $0 }
+    END {
+      i = 1
+      while (i <= NR) {
+        if (index(line[i], "Can'"'"'t load font ")) {
+          b = block(i); n = split(b, parts, "\n")
+          if (block(i + n) == b) {
+            print b
+            i += 2 * n
+            continue
+          }
+        }
+        print line[i++]
+      }
+    }' ;;
+-e*)
+  exec cat ;;
 tbl)
   LC_ALL=C exec awk '
     { line[NR] = $0 }

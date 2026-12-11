@@ -13,6 +13,11 @@
 # then it runs each tool's case tests, test/cases/<tool>/ (tools/runcases).
 # None of it needs the reference.
 #
+# `make valgrind` runs each tool's case tests again, each run under
+# valgrind's memcheck (tools/vgcases), and fails on any memory error, any
+# block lost, or any descriptor left open; VGTOOLS=<tool> limits it to one
+# tool. Its logs go in $(BUILD)/valgrind/<tool>/vg.
+#
 # `make compare` (atla) runs poroff and the reference side by side over
 # the corpus (tools/compare). `make case TOOL=<tool> NAME=<name>` makes a
 # case's expected output with the reference (tools/mkcase). The
@@ -33,8 +38,9 @@
 # built with it, in $(BUILD)/install.
 #
 # The data is kept in data/, laid out as it is installed, but for the
-# links upstream's install makes, which tools/installdata makes when it
-# copies data/ into $(BUILD)/lib/poroff and $(DESTDIR)$(LIBDIR).
+# links upstream's install makes and the macro packages' paths, which
+# tools/installdata makes when it copies data/ into $(BUILD)/lib/poroff
+# and $(DESTDIR)$(LIBDIR).
 #
 # The libraries poroff uses (pounicode, pounix, Ropes) are found in
 # $(POCLIBDIR), ~/.local/lib/poc by default, where their own makefiles
@@ -69,6 +75,11 @@ unexport POC_LIBRARY_PATH
 # host (checked 2026-11-23).
 export LC_ALL := C.UTF-8
 
+# troff's environment (n1.c's main): a user's would change what the
+# cases and the corpus give, for poroff and the reference alike. A
+# corpus line that needs one sets it itself.
+unexport TROFFMACS TYPESETTER TROFFONTS
+
 SRCS := $(wildcard src/*.Mod)
 TOOLS := $(patsubst src/%.Mod,%,$(wildcard src/[a-z]*.Mod))
 TESTS := $(patsubst test/%.Mod,%,$(wildcard test/*Test.Mod))
@@ -77,7 +88,7 @@ TESTS := $(patsubst test/%.Mod,%,$(wildcard test/*Test.Mod))
 DATA := $(shell find data -type f)
 DATA_STAMP := $(BUILD)/lib/poroff.stamp
 
-.PHONY: all test compare case install uninstall clean FORCE
+.PHONY: all test valgrind compare case install uninstall clean FORCE
 .NOTPARALLEL:
 .SECONDEXPANSION:
 
@@ -85,7 +96,7 @@ all: $(TOOLS:%=$(BUILD)/bin/%) $(DATA_STAMP)
 
 $(DATA_STAMP): $(DATA) tools/installdata
 	rm -rf $(BUILD)/lib/poroff
-	tools/installdata data $(BUILD)/lib/poroff
+	tools/installdata data $(BUILD)/lib/poroff $(CURDIR)/$(BUILD)/lib/poroff
 	touch $@
 
 # RoffConfig for the build tree and for the installation, each rewritten
@@ -149,6 +160,13 @@ $(BUILD)/cases/%.passed: $(BUILD)/bin/% $$(wildcard test/cases/$$*/*) \
 	tools/runcases $(BUILD)/bin $* $(BUILD)/cases/$*
 	touch $@
 
+VGTOOLS ?= $(TOOLS)
+
+valgrind: all
+	@st=0; for t in $(VGTOOLS); do \
+	  tools/vgcases $(BUILD)/bin $$t $(BUILD)/valgrind/$$t || st=1; \
+	done; exit $$st
+
 compare: all
 	tools/compare $(REFERENCE) $(BUILD)/bin $(BUILD)/compare
 
@@ -165,7 +183,7 @@ install: $(TOOLS:%=$(BUILD)/install/bin/%)
 	  install -m 755 $(BUILD)/install/bin/$$t $(DESTDIR)$(BINDIR)/$$t || exit 1; \
 	done
 	rm -rf $(DESTDIR)$(LIBDIR)
-	tools/installdata data $(DESTDIR)$(LIBDIR)
+	tools/installdata data $(DESTDIR)$(LIBDIR) $(LIBDIR)
 
 uninstall:
 	for t in $(TOOLS); do rm -f $(DESTDIR)$(BINDIR)/$$t; done

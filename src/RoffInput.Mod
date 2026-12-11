@@ -12,12 +12,19 @@ MODULE RoffInput;
    never call ferror; tbl does, and reports strerror's message, so the
    Reader keeps it (failed, error).
 
+   The Readers open are kept in a list, and RoffDiag.Exit closes them
+   (CloseAll, its hook), so that no tool ends with its input open,
+   whatever path it ends by: the C tools leave that to the system, but
+   then valgrind's --track-fds (make valgrind) couldn't tell a file
+   left open at the end from one leaked on the way (PLAN.md, Phase 7.8,
+   chunk 3).
+
    Halts (AGENTS.md, "Halt codes"): 103, a read from a Reader that is
    closed.
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
-IMPORT UnixFiles, UnixErrors, RoffStrings;
+IMPORT UnixFiles, UnixErrors, RoffStrings, RoffDiag;
 
 CONST
   BufSize = 8192;
@@ -35,15 +42,20 @@ TYPE
     fd: LONGINT;
     open: BOOLEAN;
     buf: ARRAY BufSize OF CHAR;
-    pos, len: LONGINT
+    pos, len: LONGINT;
+    next: Reader  (* in the list of those open *)
   END;
+
+VAR
+  opened: Reader;  (* the Readers open, the last opened first *)
 
 PROCEDURE Init(r: Reader; name-: ARRAY OF CHAR; fd: LONGINT);
 BEGIN
   r.name := RoffStrings.New(name);
   r.eof := FALSE; r.line := 0; r.fd := fd; r.open := TRUE;
   r.failed := FALSE; r.error := "";
-  r.pos := 0; r.len := 0
+  r.pos := 0; r.len := 0;
+  r.next := opened; opened := r
 END Init;
 
 (* Opens the file path as r, or gives FALSE, r NIL, and err, whose text
@@ -148,10 +160,28 @@ END IsDirectory;
 
 (* Closes r; standard input stays open, as the C tools leave it *)
 PROCEDURE Close*(r: Reader);
+  VAR p: Reader;
 BEGIN
   ASSERT(r.open, Closed);
   IF r.fd # StdIn THEN UnixFiles.Close(r.fd) END;
-  r.open := FALSE
+  r.open := FALSE;
+  IF opened = r THEN
+    opened := r.next
+  ELSE
+    p := opened;
+    WHILE p.next # r DO p := p.next END;
+    p.next := r.next
+  END;
+  r.next := NIL
 END Close;
 
+(* Closes every Reader still open; RoffDiag.Exit's hook *)
+PROCEDURE CloseAll;
+BEGIN
+  WHILE opened # NIL DO Close(opened) END
+END CloseAll;
+
+BEGIN
+  opened := NIL;
+  RoffDiag.closeInputs := CloseAll
 END RoffInput.

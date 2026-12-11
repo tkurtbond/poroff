@@ -33,6 +33,9 @@ VAR
   open: BOOLEAN;
   msg: Buffer;
   len: LONGINT;
+  (* RoffInput's CloseAll, if a tool reads through it; a hook, as
+     RoffInput sends its messages through this module *)
+  closeInputs*: PROCEDURE;
 
 (* Sets the name messages begin with, such as the C's progname *)
 PROCEDURE SetName*(s-: ARRAY OF CHAR);
@@ -144,15 +147,18 @@ BEGIN
   open := FALSE; len := 0
 END End;
 
-(* Writes out standard output and ends the tool with code *)
+(* Writes out standard output, closes the inputs still open, and ends
+   the tool with code *)
 PROCEDURE Exit*(code: INTEGER);
 BEGIN
   ASSERT(~open, NoMessage);
   RoffOut.Flush;
+  IF closeInputs # NIL THEN closeInputs END;
   Platform.Exit(code)
 END Exit;
 
 BEGIN
+  closeInputs := NIL;
   name := RoffStrings.New("");
   status := 0; open := FALSE; len := 0;
   NEW(msg, 256)

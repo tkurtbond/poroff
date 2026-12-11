@@ -1,0 +1,80 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cA
+wh10550cb
+h5000ca
+h4440cc
+h4440ck
+h5000cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+h4440c:
+wh6110cO
+h3890c+
+wh8970ca
+h4440cn
+h5000cd
+wh8330cx
+f10
+h1670Cul
+wf1
+h8330ch
+h5000ce
+h4440cr
+h3330ce
+h4440c.
+wf2
+h10492cI
+h3330ct
+h2780ca
+h5000cl
+h2780ci
+h2780cc
+wh7770cO
+h3890c/
+wh6110ct
+h2780co
+h5000co
+h5000c.
+ws14
+h10492cB
+h8554ci
+h3892cg
+wh11662ca
+h2338cb
+h6440c.
+n12000 0
+H72000
+V24000
+cN
+h9338co
+wh11662Cfi
+h7000cl
+h3892cl
+wh8554ca
+H105460
+cz
+n12000 0
+x trailer
+V792000
+x stop

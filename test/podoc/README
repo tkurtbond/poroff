@@ -1,0 +1,10 @@
+The *.ms files here are copied from podoc (~/Repos/Oberon/podoc), at
+its commit 5e45f80 (2026-12-10): podoc's test/cases/*.ms, the ms it
+writes for its case tests, and its data/templates/default.ms. They are
+podoc's output, not written for poroff, and are kept here (PLAN.md,
+Phase 7.8, #2b) so that `make compare` can run troff -ms over them
+without a podoc checkout. To bring them up to date, copy them again
+from podoc and change the commit named here.
+
+podoc is under the BSD 3-Clause License, Copyright (c) 2026, T. Kurt
+Bond, as poroff's own files are (LICENSE).

@@ -103,3 +103,28 @@ installed it at 2e9b0c6:
 - devhtml: upstream's devhtml/*.in and DESC, with what devhtml's
   makefont (Copyright (c) 2015, Carsten Kunze; BSD 2-Clause) appends
   to them. Upstream states no licence for the files themselves.
+
+data/doctools/tmac holds the macro packages upstream installs, from
+troff/troff.d/tmac.d at 2e9b0c6 (those kept as name.in have their
+paths put in by tools/installdata, as upstream's Makefile.mk does),
+each with its header:
+
+- CDDL 1.0 (LICENSE.d/OPENSOLARIS.LICENSE), from OpenSolaris: the ms
+  package (s.in and ms.*, with portions from Berkeley and .QS and .QE
+  from Plan 9 under the Lucent Public License 1.02), bib.in, the me
+  package (e.in, *.me), the mm package (m.in, mmn, mmt), v and vgrind.
+- Caldera International (LICENSE.d/CALDERA.LICENSE): an.in, naa, taa.
+- Berkeley (LICENSE.d/BERKELEY.LICENSE): andoc.in, doc.in,
+  doc-common, doc-ditroff.in, doc-nroff, doc-syms.
+- Lucent Public License 1.02 (LICENSE.d/LUCENT.LICENSE), from Plan 9:
+  color, pictures, pm.in, ptx, srefs.
+- an-ext: Copyright (C) 2007-2014 Free Software Foundation, Inc., "You
+  may freely use, modify and/or distribute this file", with changes by
+  Carsten Kunze.
+- g.in, padj, safe (Gunnar Ritter) and tmac.gchar (Carsten Kunze):
+  upstream states no licence for these files.
+
+poroff changes six lines of them, each marked with a comment
+beginning "poroff (2026-12-11)": an .ie no .el follows becomes an .if,
+in doc.in, doc-common, mmn and mmt (PLAN.md, Phase 7.8, chunk 2, #2),
+and an .if an .el follows becomes an .ie, in pm.in.

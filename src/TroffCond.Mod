@@ -61,10 +61,14 @@ MODULE TroffCond;
 
    .ie leaves the opposite of its condition for an .el. The C keeps
    one, which the next .ie replaces and .el clears; poroff keeps a stack
-   of them, as groff does, each .ie pushing and each .el popping, so
-   that an .ie and .el in a macro called between an .ie and its .el
-   don't take the outer .el's (PLAN.md, Phase 7.4, chunk 2, #3b). An .el
-   with none left is false.
+   of them, as the manual (doc/troff: "ie-el pairs may be nested"),
+   heirloom before 2015 (upstream's 7987d6a) and groff do, each .ie
+   pushing and each .el popping, so that an .ie and .el in a macro
+   called between an .ie and its .el don't take the outer .el's
+   (PLAN.md, Phase 7.4, chunk 2, #3b; Phase 7.8, #2). An .el with none
+   left is false, and is warned of under the class el, as heirloom's
+   caseel did before 7987d6a. The macro packages' .ie chains that had
+   no last .el, which the single flag forgave, end in .if instead.
 
    The C compares strings of at most 1279 characters; poroff's have no
    bound (#2b).
@@ -225,7 +229,11 @@ VAR not, flt, true: BOOLEAN; i, j: Tchar; w, rq: INTEGER; pn: R.Reg;
 BEGIN
   IF x = 2 THEN
     not := FALSE;
-    IF elses = NIL THEN true := FALSE
+    IF elses = NIL THEN
+      true := FALSE;
+      IF Msg.Warns(Msg.WarnEl) THEN
+        Msg.Begin; RoffDiag.String(".el without matching .ie"); Msg.End
+      END
     ELSE true := elses.true; elses := elses.next
     END
   ELSE

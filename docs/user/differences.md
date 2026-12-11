@@ -1500,9 +1500,35 @@ only when the `.el`s don't come in the stack's order. After `.ie 0 A`,
 `.ie 1 B`, `.el C`, `.el D`, heirloom sets B, and poroff and groff
 set B and D. A macro with its own `.ie` and `.el`, called between an
 outer `.ie 0` and its `.el`, loses the outer `.el` in heirloom, but
-not in poroff or groff.
+not in poroff or groff. The stack is what troff's manual describes
+("ie-el pairs may be nested"), and what heirloom had until 2015.
 
-Test: `TroffCondTest`.
+An `.ie` with no `.el` stays on poroff's stack, for the next `.el` to
+take, where heirloom's next `.ie` or `.el` forgets it. Five such
+`.ie`s in heirloom's macro packages are `.if`s in poroff's (below).
+An `.el` with no `.ie` left is warned of under the class `el` (16),
+as heirloom did before 2015; heirloom now says nothing.
+
+Tests: `TroffCondTest`, `test/cases/troff/el-warn`.
+
+### The macro packages' `.ie`s with no `.el` (PLAN.md, Phase 7.8, chunk 2, #2)
+
+`doc.in`'s `aT` and `Ft`, `doc-common`'s `Dt`, and `mmn`'s and
+`mmt`'s `RD` each have an `.ie` that no `.el` follows. In poroff's
+packages they are `.if`s, which mean the same, so that poroff's stack
+of `.ie`s (above) doesn't give them to a later `.el`: in mdoc, `.It`
+would read its arguments twice. Each is marked with a comment.
+
+Test: `test/cases/troff/mdoc-tag`.
+
+### pm's `.EQ I` (PLAN.md, Phase 7.8, chunk 2)
+
+`pm`'s `EQ` sets `EE` with an `.if` and an `.el`, where an `.ie` was
+meant, so heirloom's `.el` takes whatever `.ie` ran last, and `.EQ I`
+sets `EE` wrongly or not at all. In poroff's `pm` the `.if` is an
+`.ie`, marked with a comment.
+
+Test: `test/cases/troff/pm-eq`.
 
 ### A bare `.while` (PLAN.md, Phase 7.4, chunk 3, #1b)
 

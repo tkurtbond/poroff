@@ -1,0 +1,8 @@
+.Dd May 1, 2005
+.Dt X 1
+.Os
+.Sh FILES
+.Bl -tag -width /usr/ucblib/x
+.It Pa /usr/ucblib/x
+text
+.El
