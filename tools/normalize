@@ -21,6 +21,7 @@
 LC_ALL=C exec sed \
   -e 's|/[^ ;:]*/font/dev|@LIB@/font/dev|g' \
   -e 's|/[^ ;:]*/doctools/tmac|@LIB@/tmac|g' \
+  -e 's|/[^ ;:]*/doctools/hyphen|@LIB@/hyphen|g' \
   -e 's|^%%CreationDate: .*|%%CreationDate: @DATE@|' \
   -e 's|^\[ /CreationDate (D:[^)]*)|[ /CreationDate (D:@DATE@)|' \
   -e 's|^%%Creator: .*|%%Creator: @CREATOR@|' \

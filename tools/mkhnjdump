@@ -1,0 +1,56 @@
+#!/bin/sh
+# mkhnjdump [-o DIR] SRC: builds the C oracle for TroffHnj (PLAN.md,
+# Phase 8.1), tools/hnjdump.c, which #includes upstream's
+# troff/libhnj/hyphen.c from SRC (on atla,
+# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools), copied and
+# patched with tools/hnjdump.patch (the differences the user agreed
+# to).
+#
+# With -o DIR it puts hnjdump in DIR and stops, for comparing by hand.
+# Without it, it runs it as TroffHnjDumpTest runs, in build/test, over
+# the same dictionaries and word lists in the same order, and writes
+# test/TroffHnjDumpTest.expected. Run it from the top of the tree,
+# after `make test` has made build/lib/poroff; check what it wrote
+# before committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE). hnjdump.c and the
+# patch are LGPL.
+
+out=
+if [ "$1" = -o ] && [ $# -eq 3 ]; then
+  out=$2
+  shift 2
+fi
+if [ $# -ne 1 ]; then
+  echo "usage: mkhnjdump [-o DIR] SRC" >&2
+  exit 2
+fi
+src=$1
+top=$(pwd)
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkhnjdump.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+h=$src/troff/libhnj
+mkdir "$tmp/inc" &&
+cp "$h/hyphen.c" "$tmp/inc" &&
+(cd "$tmp/inc" && patch -s -p1) < tools/hnjdump.patch || exit 2
+cc -O2 -w -I"$tmp/inc" -I"$h" -I"$src/include" -o "$tmp/hnjdump" \
+  tools/hnjdump.c "$h/hnjalloc.c" || exit 2
+if [ -n "$out" ]; then
+  mkdir -p "$out" && cp "$tmp/hnjdump" "$out" || exit 2
+  exit 0
+fi
+
+[ -d build/lib/poroff ] || { echo "mkhnjdump: no build/lib/poroff" >&2; exit 2; }
+mkdir -p build/test
+cd build/test || exit 2
+d=../lib/poroff/doctools/hyphen
+t=../../test/hnj
+{
+  for l in de_DE de_DE@traditional en_US fr_FR it_IT la_VA nl_NL; do
+    "$tmp/hnjdump" $l $d/hyph_$l.dic $t/$l.words || exit 2
+  done
+  for e in edge.dic empty.dic cset.dic nosuch.dic; do
+    "$tmp/hnjdump" $e $t/$e $t/edge.words || exit 2
+  done
+} > "$top/test/TroffHnjDumpTest.expected" || exit 2

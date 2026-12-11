@@ -208,6 +208,15 @@ upstream's tbl tests and man pages and podoc's ms files
 (`test/podoc`), every one the same as the reference's but the
 manuals' (Phase 8.5), and `make valgrind`, clean over every tool's
 cases on atla. The tests pass on the six BSD hosts.
+Phase 8.1, hyphenation with patterns, is done (2026-12-11, poc
+0.19.0): `src/TroffHnj.Mod` (libhnj, LGPL) matches upstream's
+`hyphen.c` through `tools/hnjdump.c` (`tools/mkhnjdump`) on its
+seven dictionaries (`data/doctools/hyphen`), and TroffHyph's
+`.hylang`, `.hypp` and their registers match the reference troff's
+ditroff in `test/cases/troff/hylang*`, apart from the differences the
+user agreed to (#1b, #2b, #3b, and chunk 2's #1b). `.hylang` needs
+`.do xflag 3`. valgrind is clean, and the tests pass on the six BSD
+hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

@@ -72,13 +72,14 @@ MODULE TroffHyph;
  * contributors.
  *)
 
-(* TroffHyph: troff's classic hyphenation, the one used with no
-   .hylang. From n8.c: hyphen (without its dictionary's branch), punct,
-   alph, caseht, casehw, exword, suffix, maplow, vowel, chkvow, digram
-   and dilook; hytab.c's digram tables and suftab.c's suffixes; n5.c:
-   casehy, casenh, casehlm, casehcode, caseshc, casehylen, casehc and
-   caselpfx; n4.c's registers .hy, .hlm, .hlc, .shc, .hylen and .lpfx.
-   CDDL, as they are.
+(* TroffHyph: troff's hyphenation, the classic one and .hylang's
+   dictionaries. From n8.c: hyphen, punct, alph, caseht, casehw,
+   exword, suffix, maplow, vowel, chkvow, digram, dilook, casehylang,
+   addc and hyphenhnj; hytab.c's digram tables and suftab.c's
+   suffixes; n5.c: casehy, casenh, casehlm, casehcode, caseshc,
+   casehylen, casehc, caselpfx and casehypp; n4.c's registers .hy,
+   .hlm, .hlc, .shc, .hylen, .lpfx, .hylang and .hypp to .hypp4.
+   CDDL, as they are. The dictionaries themselves are TroffHnj's.
 
    hyphen marks a word's hyphen points in hyptr, first from .hw's
    words (exword), then from the suffixes it knows (suffix), and
@@ -98,9 +99,13 @@ MODULE TroffHyph;
    to -1. Fixed (the user's choice, 2026-12-09); it can't be tested
    until \( is read (setch, Phase 7.7).
 
-   Not here: .hylang and .hypp, and the dictionary hyphenation
-   (hyphenhnj, libhnj) they bring (Phase 8.1). hyext, which .hylang
-   sets, is always 0 so far; its branches are ported all the same.
+   .hylang is an extension request: without .do xflag 3 the main loop
+   never calls it, so the classic hyphenation applies.
+
+   A word whose letters include one above U+FFFF, which addc can't
+   put into the dictionary's bytes, was left without hyphen points in
+   the C. Here (the user's choice #3b, 2026-12-11) the word is split
+   at such letters and each part is hyphenated on its own.
 
    Memory bugs in the C, fixed (PLAN.md, decision 11):
    - digram and suffix put any number of hyphen points in hyptr, which
@@ -114,6 +119,13 @@ MODULE TroffHyph;
    - suffix indexes suftab by the word's last code, less 'a' once one
      from A to Z is made lower case: a code that .hcode makes a letter,
      outside a to z, read outside suftab; here it has no suffixes.
+   - hyphenhnj's buffers held 12 * (wdend - wdstart) + 1 bytes, one
+     too few for a word of one letter (its ending 0 was written past
+     them), and with .hy 48 an empty part between two hyphens
+     ("a--b") gave wdend < wdstart, a negative size, and a write
+     through the null pointer malloc gave: the reference segfaults.
+     Here the buffers are sized from the bytes the word needs, and an
+     empty part is skipped.
    - casehw's first word list was not ended until a word was stored,
      so .hw alone left exword to read what malloc gave; here it is
      ended at once.
@@ -134,7 +146,8 @@ MODULE TroffHyph;
 
 IMPORT SYSTEM, RoffCtype, C := TroffChars, I := TroffInput,
   N := TroffNum, R := TroffRegs, E := TroffEnv, F := TroffFonts,
-  Cp := TroffCopy, Ma := TroffMacros, T := TroffMain;
+  Cp := TroffCopy, Ma := TroffMacros, T := TroffMain, Msg := TroffMsg,
+  Hnj := TroffHnj, RoffData, RoffDiag, RoffStrings;
 
 CONST
   Thresh = 160;  (* THRESH: digram's threshold, .ht's default *)
@@ -149,6 +162,7 @@ CONST
   Mark = 80H;
   NSuf = 2137;  (* suftab's bytes *)
   Nl = 10;
+  PenalScale = 1.0D0 / 50;  (* PENALSCALE *)
 
 TYPE
   Tchar = C.Tchar;
@@ -444,6 +458,158 @@ BEGIN
   END
 END Digram;
 
+(* The dictionary's hyphenation, with .hylang *)
+
+PROCEDURE IsDigit(t: Tchar): BOOLEAN;
+VAR c: INTEGER;
+BEGIN
+  c := C.Cbits(t);
+  RETURN (c >= ORD("0")) & (c <= ORD("9"))
+END IsDigit;
+
+(* addc: the code m (or, m 0, word[wp]'s), with word[wp]'s size and
+   font, put in cb at n as UTF-8 of its maplow, with distance in wpos
+   for its first byte and -1000 for the others; FALSE for a code
+   above U+FFFF, or not above 0, which isn't put *)
+PROCEDURE AddC(m, wp, distance: INTEGER; VAR cb: ARRAY OF CHAR;
+    VAR wpos: ARRAY OF INTEGER; VAR n: INTEGER): BOOLEAN;
+VAR t: Tchar;
+BEGIN
+  IF m # 0 THEN t := C.SetSfbits(m, C.Sfbits(W(wp))) ELSE t := W(wp) END;
+  m := Maplow(t);
+  IF (m > 0) & (m <= 7FH) THEN
+    cb[n] := CHR(m); wpos[n] := distance; INC(n)
+  ELSIF (m >= 80H) & (m <= 7FFH) THEN
+    cb[n] := CHR(m DIV 64 MOD 32 + 0C0H); wpos[n] := distance; INC(n);
+    cb[n] := CHR(m MOD 64 + 80H); wpos[n] := -1000; INC(n)
+  ELSIF (m >= 800H) & (m <= 0FFFFH) THEN
+    cb[n] := CHR(m DIV 4096 MOD 16 + 0E0H); wpos[n] := distance; INC(n);
+    cb[n] := CHR(m DIV 64 MOD 64 + 80H); wpos[n] := -1000; INC(n);
+    cb[n] := CHR(m MOD 64 + 80H); wpos[n] := -1000; INC(n)
+  ELSE RETURN FALSE
+  END;
+  RETURN TRUE
+END AddC;
+
+(* the dictionary's breaks in word[from .. to], whose bytes, as AddC
+   puts them, n at most *)
+PROCEDURE HnjPart(from, to, n: INTEGER);
+VAR cb, hb: POINTER TO ARRAY OF CHAR; wpos: E.Ints;
+  wp, i, j, k, m, f: INTEGER; lig: Ma.Codes;
+BEGIN
+  NEW(cb, n + 1); NEW(hb, n + 1); NEW(wpos, n + 1);
+  j := 0;
+  FOR wp := from TO to DO
+    m := C.Cbits(W(wp)); f := C.Fbits(W(wp));
+    IF C.IsLig(W(wp)) THEN lig := Ligature(f, m) ELSE lig := NIL END;
+    IF lig # NIL THEN
+      i := 0;
+      WHILE (i < LEN(lig^)) & (lig[i] # 0) DO
+        IF i = 0 THEN k := wp ELSE k := -i END;
+        IF ~AddC(lig[i], wp, k, cb^, wpos^, j) THEN RETURN END;
+        INC(i)
+      END
+    ELSIF ~AddC(0, wp, wp, cb^, wpos^, j) THEN RETURN
+    END
+  END;
+  cb[j] := 0X; wpos[j] := -1000;
+  Hnj.Hyphenate(E.env.dicthnj(Hnj.Dict), cb^, j, hb^);
+  k := from;
+  FOR i := 0 TO j - 1 DO
+    IF wpos[i + 1] >= 0 THEN k := wpos[i + 1] END;
+    IF ODD(ORD(hb[i]) - ORD("0")) & (wpos[i + 1] >= -3) THEN
+      IF wpos[i + 1] >= 0 THEN Add(wpos[i + 1], 0)
+      ELSE Add(k, -wpos[i + 1])
+      END
+    END
+  END
+END HnjPart;
+
+(* the bytes AddC may put for word[wp], at most *)
+PROCEDURE Bytes(wp: INTEGER): INTEGER;
+VAR lig: Ma.Codes;
+BEGIN
+  IF C.IsLig(W(wp)) THEN
+    lig := Ligature(C.Fbits(W(wp)), C.Cbits(W(wp)));
+    IF lig # NIL THEN RETURN 3 * SHORT(LEN(lig^)) END
+  END;
+  RETURN 3
+END Bytes;
+
+(* hyphenhnj: the dictionary's breaks in word[wdstart .. wdend].
+   A character whose code is above U+FFFF (#3b) splits it: each part
+   on either side, if it is long enough, is hyphenated alone, as groff
+   takes such a character for a non-letter; the C gave the word no
+   breaks. Its buffers are as long as the word needs (decision 11). *)
+PROCEDURE HyphenHnj;
+VAR wp, from, n, m: INTEGER; lig: Ma.Codes; big: BOOLEAN;
+
+  PROCEDURE Part(to: INTEGER);
+  BEGIN
+    IF (from <= to)
+        & ((E.env.wdhyf DIV 16 MOD 4 # 0) OR (from + 3 <= to)) THEN
+      HnjPart(from, to, n)
+    END
+  END Part;
+
+BEGIN
+  from := E.env.wdstart; n := 0;
+  FOR wp := E.env.wdstart TO E.env.wdend DO
+    big := FALSE;
+    IF C.IsLig(W(wp)) THEN
+      lig := Ligature(C.Fbits(W(wp)), C.Cbits(W(wp)))
+    ELSE lig := NIL
+    END;
+    IF lig = NIL THEN big := Maplow(W(wp)) > 0FFFFH
+    ELSE
+      m := 0;
+      WHILE ~big & (m < LEN(lig^)) & (lig[m] # 0) DO
+        big := Maplow(C.SetSfbits(lig[m], C.Sfbits(W(wp)))) > 0FFFFH;
+        INC(m)
+      END
+    END;
+    IF big THEN Part(wp - 1); from := wp + 1; n := 0
+    ELSE INC(n, Bytes(wp))
+    END
+  END;
+  Part(E.env.wdend)
+END HyphenHnj;
+
+(* hyphen's branch with .hylang: each part of the word between its
+   hyphens and em dashes, from its first letter to the letter before
+   its next non-letter or digit, hyphenated by .hw's words or by the
+   dictionary, with a hyphen point after each hyphen or em dash *)
+PROCEDURE HyphenDict;
+VAR i, c, ws, we: INTEGER;
+BEGIN
+  ws := E.env.wdstart; we := E.env.wdend;
+  i := ws;
+  LOOP
+    c := C.Cbits(W(i));
+    IF (c = ORD("-")) OR (c = F.cEmdash) OR (i = we) THEN
+      WHILE (E.env.wdstart <= i)
+          & (Punct(W(E.env.wdstart)) OR IsDigit(W(E.env.wdstart))) DO
+        INC(E.env.wdstart)
+      END;
+      E.env.wdend := E.env.wdstart;
+      WHILE (E.env.wdend <= i) & Alph(W(E.env.wdend))
+          & ~IsDigit(W(E.env.wdend)) DO
+        INC(E.env.wdend)
+      END;
+      DEC(E.env.wdend); hyend := E.env.wdend;
+      IF ((E.env.wdhyf DIV 16 MOD 4 # 0)
+          OR (E.env.wdstart + 3 <= E.env.wdend)) & ~Exword() THEN
+        HyphenHnj
+      END;
+      E.env.wdstart := i + 1;
+      IF i < we THEN Add(i + 1, 0) END
+    END;
+    IF i > we THEN EXIT END;
+    INC(i)
+  END;
+  E.env.wdstart := ws; E.env.wdend := we
+END HyphenDict;
+
 (* hyphen: the hyphen points of the word at wp, in E.env.hyptr, in
    order and ended by 0, if it is a word: letters, with only
    punctuation around them *)
@@ -466,8 +632,9 @@ BEGIN
   END;
   hyp := 0; E.env.hyptr[0] := 0;
   E.env.hyoff := 2;
-  (* with .hylang, the dictionary's hyphenation: Phase 8.1 *)
-  IF ~Exword() & ~Suffix() THEN Digram END;
+  IF E.env.dicthnj # NIL THEN HyphenDict
+  ELSIF ~Exword() & ~Suffix() THEN Digram
+  END;
   E.env.hyptr[hyp] := 0;
   IF E.env.hyptr[0] # 0 THEN  (* a bubble sort, as the C's *)
     REPEAT
@@ -652,6 +819,64 @@ BEGIN
   END
 END CaseLpfx;
 
+(* .hylang name: hyphenation by the dictionary HYPDIR/hyph_name.dic,
+   or the file name if it has a "/" in it; with no name, the classic
+   hyphenation. The C freed the old name, which .evc may have shared
+   with another environment, which then read it freed (decision 11);
+   here a name is never changed, only replaced. *)
+PROCEDURE CaseHylang;
+VAR c, n, k: INTEGER; name, q, path: RoffStrings.String; slash: BOOLEAN;
+  d: Hnj.Dict;
+BEGIN
+  E.env.dicthnj := NIL; E.env.hylang := NIL; E.env.hyext := 0;
+  IF I.Skip(FALSE) THEN END;
+  NEW(name, 8); n := 0; slash := FALSE;
+  REPEAT
+    c := I.Getach();
+    IF n >= LEN(name^) THEN
+      NEW(q, 2 * LEN(name^));
+      FOR k := 0 TO n - 1 DO q[k] := name[k] END;
+      name := q
+    END;
+    name[n] := CHR(c); INC(n);
+    IF c = ORD("/") THEN slash := TRUE END
+  UNTIL c = 0;
+  IF n = 1 THEN RETURN END;
+  IF slash THEN path := name
+  ELSE
+    path := RoffStrings.Concat3(RoffData.hypDir^, "/hyph_", name^);
+    path := RoffStrings.Concat(path^, ".dic")
+  END;
+  d := Hnj.Load(path^);
+  IF d = NIL THEN
+    Msg.Begin; RoffDiag.String("Can't load "); RoffDiag.String(path^);
+    Msg.End
+  ELSE
+    E.env.hylang := RoffStrings.New(name^); E.env.dicthnj := d;
+    E.env.hyext := 1
+  END
+END CaseHylang;
+
+(* .hypp p1 p2 p3 p4: the penalties of hyphenating, each scaled as a
+   penalty is; those left out are 0, one not a number left as it was *)
+PROCEDURE CaseHypp;
+VAR t: REAL;
+BEGIN
+  IF I.Skip(FALSE) THEN
+    E.env.hypp := 0; E.env.hypp2 := 0; E.env.hypp3 := 0; E.env.hypp4 := 0;
+    RETURN
+  END;
+  t := N.Atop(); IF ~N.nonumb THEN E.env.hypp := t END;
+  IF I.Skip(FALSE) THEN
+    E.env.hypp2 := 0; E.env.hypp3 := 0; E.env.hypp4 := 0; RETURN
+  END;
+  t := N.Atop(); IF ~N.nonumb THEN E.env.hypp2 := t END;
+  IF I.Skip(FALSE) THEN E.env.hypp3 := 0; E.env.hypp4 := 0; RETURN END;
+  t := N.Atop(); IF ~N.nonumb THEN E.env.hypp3 := t END;
+  IF I.Skip(FALSE) THEN E.env.hypp4 := 0; RETURN END;
+  t := N.Atop(); IF ~N.nonumb THEN E.env.hypp4 := t END
+END CaseHypp;
+
 (* The registers *)
 
 PROCEDURE RegHy(VAR v: R.Value); BEGIN v.i := E.env.hyf END RegHy;
@@ -679,15 +904,41 @@ BEGIN
   END
 END RegLpfx;
 
+PROCEDURE RegHylang(VAR v: R.Value);
+VAR k: INTEGER;
+BEGIN
+  v.kind := R.Text;
+  IF E.env.hylang # NIL THEN
+    k := 0;
+    WHILE E.env.hylang[k] # 0X DO
+      R.Put(v.text, ORD(E.env.hylang[k])); INC(k)
+    END
+  END
+END RegHylang;
+
+(* a penalty as .hypp gave it: the C's hypp / PENALSCALE *)
+PROCEDURE Penalty(p: REAL; VAR v: R.Value);
+BEGIN
+  v.kind := R.Real; v.r := SHORT(p / PenalScale)
+END Penalty;
+
+PROCEDURE RegHypp(VAR v: R.Value); BEGIN Penalty(E.env.hypp, v) END RegHypp;
+PROCEDURE RegHypp2(VAR v: R.Value); BEGIN Penalty(E.env.hypp2, v) END RegHypp2;
+PROCEDURE RegHypp3(VAR v: R.Value); BEGIN Penalty(E.env.hypp3, v) END RegHypp3;
+PROCEDURE RegHypp4(VAR v: R.Value); BEGIN Penalty(E.env.hypp4, v) END RegHypp4;
+
 PROCEDURE Init*;
 BEGIN
   T.Set("hy", CaseHy); T.Set("nh", CaseNh); T.Set("hw", CaseHw);
   T.Set("ht", CaseHt); T.Set("hlm", CaseHlm); T.Set("hcode", CaseHcode);
   T.Set("shc", CaseShc); T.Set("hylen", CaseHylen); T.Set("hc", CaseHc);
-  T.Set("lpfx", CaseLpfx);
+  T.Set("lpfx", CaseLpfx); T.Set("hylang", CaseHylang);
+  T.Set("hypp", CaseHypp);
   R.Enter(".hy", RegHy); R.Enter(".hlm", RegHlm); R.Enter(".hlc", RegHlc);
   R.Enter(".hylen", RegHylen); R.Enter(".shc", RegShc);
-  R.Enter(".lpfx", RegLpfx)
+  R.Enter(".lpfx", RegLpfx); R.Enter(".hylang", RegHylang);
+  R.Enter(".hypp", RegHypp); R.Enter(".hypp2", RegHypp2);
+  R.Enter(".hypp3", RegHypp3); R.Enter(".hypp4", RegHypp4)
 END Init;
 
 (* The tables *)

@@ -1,0 +1,140 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 X @LIB@/font/devps/../../../../../../test/hnj/sup.ttf 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+s10
+f5
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cr
+h4400ce
+h3490cp
+h4260cr
+h4400ce
+h3490cs
+h4470ce
+h3490cn
+h4120ct
+h4540ca
+h3210Chy
+n12000 0
+H72000
+V24000
+ct
+h4540ci
+h3770co
+h4190cn
+h4120Chy
+n12000 0
+H72000
+V36000
+ca
+h3210cl
+h3980CPSu1D400
+h5030ci
+h3770cz
+h4960ca
+h3210ct
+h4540ci
+h3770co
+h4190cn
+n12000 0
+H72000
+V48000
+ci
+h3770cn
+h4120ct
+h4540ce
+h3490cr
+h4400cn
+h4120ca
+h3210Chy
+n12000 0
+H72000
+V60000
+ct
+h4540ci
+h3770co
+h4190cn
+h4120Chy
+n12000 0
+H72000
+V72000
+ca
+h3210cl
+h3980CPSu1D400
+h5030ci
+h3770cz
+h4960ca
+h3210ct
+h4540ci
+h3770co
+h4190cn
+n12000 0
+H72000
+V84000
+cw
+h4750co
+h4190cr
+h4400cd
+h3420CPSu1D400
+h5030cx
+n12000 0
+H72000
+V96000
+CPSu1D400
+h5030cr
+h4400ce
+h3490cp
+h4260cr
+h4400ce
+h3490cs
+h4470ce
+h3490cn
+h4120Chy
+n12000 0
+H72000
+V108000
+ct
+h4540ca
+h3210ct
+h4540ci
+h3770co
+h4190cn
+h4120ca
+h3210cl
+n12000 0
+H72000
+V120000
+ca
+h3210cb
+h3280CPSu1D400
+h5030cc
+h3350cd
+n12000 0
+H72000
+V132000
+cx
+n12000 0
+H72000
+V144000
+ca
+h3210CPSu1D400
+h5030CPSu1D400
+h5030cb
+n12000 0
+x trailer
+V792000
+x stop

@@ -4488,6 +4488,152 @@ Phase 7.8 is done.
 - libhnj's Liang hyphenation with upstream's pattern files, `.hylang`,
   `.hypp` and the penalties.
 
+#### Survey (2026-12-11, atla, poc 0.19.0)
+
+- libhnj (`troff/libhnj/hyphen.c`, LGPL or MPL 1.0) loads a
+  dictionary into a finite-state machine: a trie of the patterns'
+  letters, built through a hash table, each state falling back to the
+  state of its longest proper suffix. `hnj_hyphen_hyphenate` runs
+  ".word." through it and gives a level for each byte; an odd one is
+  a break after that byte, never after the first byte nor in the last
+  two. It works on bytes, so on UTF-8.
+- The dictionaries: upstream's seven `hyphen.d/*.dic` (de_DE,
+  de_DE@traditional, en_US, fr_FR, it_IT, la_VA, nl_NL), the same as
+  the reference's `ucblib/doctools/hyphen`. Each begins with the
+  character set's line ("UTF-8", ignored); after it, a line is a
+  pattern or a `%` comment. Their longest lines are 74 to 76 bytes;
+  none has a second word on a line, blanks at a line's start, a `%`
+  after its start, a CR, an empty line, or a digit before a leading
+  `.`. Their licences are in LICENSE, "Data".
+- troff (n8.c): `.hylang name` loads `HYPDIR/hyph_<name>.dic`, or
+  `name` itself if it has a `/`; with no name, it goes back to the
+  classic hyphenation. It sets `hyext`, which makes `alph` take digits
+  and ligatures and `.nhychar` empty by default (all ported, under
+  `hyext`). A name that can't be loaded gives "Can't load <path>" and
+  leaves `.hylang` empty. `hyphen`'s dictionary branch splits the word
+  at `-` and em dashes, and `hyphenhnj` (with `addc`) hands each part
+  to libhnj as UTF-8, its ligatures spelled out, and maps the breaks
+  back to characters. `.hypp N M L [P]` (n5.c) sets the penalties,
+  which the registers `.hypp` to `.hypp4` give (n4.c); only the
+  paragraph-at-once adjusting reads them (n7.c, Phase 8.3).
+- The reference on a small document: with `.hylang en_US`, "Inter-
+  nationalization" and "repre-sentational" where the classic gives
+  "counterrevo-lutionary"; `.hypp 1 2.5 3` gives the registers `1 2.5
+  3 0`.
+- Memory bugs in the C, fixed (decision 11):
+  - `.evc` copies `.hylang`'s string pointer, and a later `.hylang` in
+    either environment frees it: valgrind shows the reference reading
+    freed memory (`.hylang en_US`, `.ev 1`, `.evc 0`, `.hylang en_US`,
+    `.ev`, `\n[.hylang]`).
+  - `hyphenhnj`'s buffers are 12 times the word's length less one,
+    plus one: one byte for a one-letter word, which `.hy 16` or 32 may
+    hyphenate; and for an empty part between two hyphens ("a--b"),
+    which `.hy 16` or 32 hands it too, a negative size, so malloc
+    gives NULL and `*cp = '\0'` writes through it: the reference
+    segfaults once such a word must be broken (chunk 2).
+  - `hnj_hyphen_load` writes `pattern[80]` for a 79-byte line.
+  - A digit before a leading `.` (`1.ab`) writes `hyphens[-1]`.
+
+#### Choices (the user, 2026-12-11)
+
+- #1b: a dictionary's lines are read whole, not in 80 bytes (the
+  first line's, in 20), which split a longer line into wrong
+  patterns. As no upstream dictionary has such a line, nothing they
+  give changes.
+- #2b: every pattern on a line is read, not the first alone, as TeX
+  and groff read them. A word beginning with `%` ends the line, as a
+  comment (where the C would have read it, after blanks at the line's
+  start, its pattern was empty, which does nothing). No upstream
+  dictionary has two words on a line.
+- #3b: a word with a character above U+FFFF is hyphenated in its parts
+  on either side of it, as groff treats such a character as a
+  non-letter; the C gives the whole word no breaks.
+
+#### Chunks
+
+1. libhnj: `src/TroffHnj.Mod` (LGPL), the dictionaries in
+   `data/doctools/hyphen`, and an oracle, `tools/hnjdump.c` built on
+   upstream's `hyphen.c` patched with #1b, #2b and decision 11's fix
+   (`tools/hnjdump.patch`, `tools/mkhnjdump`), against which
+   `test/TroffHnjDumpTest.Mod` checks the module.
+2. troff: `.hylang`, `hyphenhnj` and the dictionary branch of
+   `TroffHyph.Hyphen` (with #3b), `.hypp`, and the registers, checked
+   against the reference's ditroff; the five x86 BSD hosts, then
+   rackhir at the phase's end (`.hypp`'s registers are floating
+   point).
+
+#### Chunk 1 (2026-12-11, atla, poc 0.19.0)
+
+`src/TroffHnj.Mod` ports `hnj_hyphen_load` and `hnj_hyphen_hyphenate`
+by meaning: the states in an array, each with its transitions, match
+and fallback, and the hash table only while loading. `Load` gives NIL
+for a file that can't be opened; a read error ends the dictionary, as
+the C's `fgets` does (a directory, where it opens, was an empty
+dictionary on Linux, as the C's; chunk 2's #1b refuses it). The dictionaries are upstream's,
+unchanged, in `data/doctools/hyphen`.
+
+The oracle, `tools/hnjdump.c`, includes upstream's `hyphen.c`, copied
+and patched by `tools/mkhnjdump` with `tools/hnjdump.patch` (#1b,
+#2b, decision 11's `hyphens[-1]`), and prints each word's levels.
+`test/TroffHnjDumpTest.Mod` prints the module's the same way, over
+upstream's seven dictionaries, each with a word list in `test/hnj`
+(`tools/mkhnjwords`: 1500 words of `/usr/share/dict/words` for en_US;
+for the others, which have no word list on atla, 600 words each made
+of two or three of the dictionary's own patterns' letters), and
+`test/hnj`'s own dictionaries with `edge.words`: `edge.dic`, the
+reading's corners, `empty.dic`, `cset.dic` and one not there. It
+matches the oracle byte for byte, and is clean under valgrind.
+
+By hand, the oracle and the module (through a driver like the test)
+gave the same levels for each of 484,959 words (`/usr/share/dict/words`
+and the test's lists) with each of 30 dictionaries: upstream's seven
+and the 23 in atla's `/usr/share/hyphen` (libhyphen's, 46 of whose
+lines have two words, read under #2b).
+
+#### Chunk 2 (2026-12-11, atla, poc 0.19.0, valgrind 3.27.1)
+
+`src/TroffHyph.Mod` gains `.hylang` (`casehylang`), `.hypp`
+(`casehypp`), the registers `.hylang` and `.hypp` to `.hypp4` (the
+penalties over `PENALSCALE`, as reals), and `hyphen`'s dictionary
+branch with `hyphenhnj` and `addc`, through TroffHnj. A word with a
+character above U+FFFF is split there and its parts hyphenated alone
+(#3b); the buffers are sized from the bytes a part needs, and an empty
+part is skipped (decision 11).
+
+`.hylang` is an extension request: without `.do xflag 3` (or `-x3`)
+both troffs ignore it silently, and the classic hyphenation applies
+(`hylang-noxflag`).
+
+Its cases, `test/cases/troff/hylang*`, match the reference's ditroff
+and messages, apart from #3b (`hylang-sup`), #1b (`hylang-dir`) and
+the crash below (`hylang-empty`), whose expected files are poroff's, checked by hand:
+the registers, a name not found, a path with `/`, going back to the
+classic; `.evc`; ligatures (fi, ffi, ffl under `.hy 1` and 14, `.lg
+0`, italic); de_DE with umlauts and ß under `.hy 4` and 8, fr_FR,
+nl_NL with `.hcode`; hyphens, em dashes, digits, punctuation, `.hw`,
+`.hc` and `\%`; and a character the font hasn't. `tools/normalize`
+makes the hyphenation directory `@LIB@/hyphen`. Clean under valgrind
+(`make valgrind VGTOOLS=troff`, and TroffHnjDumpTest). The tests
+pass on the five x86 BSD hosts (2026-12-11, with #1b), and on rackhir
+(2026-12-11): the six. Phase 8.1 is done.
+
+Chosen (the user, 2026-12-11):
+
+- #1b: `.hylang` of a directory is refused as a file not found is
+  ("Can't load", `.hylang` empty, the classic hyphenation kept), as
+  groff refuses it; the C took it for an empty dictionary on Linux,
+  so no word broke, and read its bytes on NetBSD (`hylang-dir`).
+
+Found in the reference, not reproduced:
+
+- The empty part above: `.do xflag 3`, `.hylang en_US`, `.hy 48`,
+  `.ll 0.01i`, then `x a--b` segfaults; `x a-b` doesn't.
+- Loading `~/.fonts/Quivira.otf` (Quivira 4.1) segfaults, with no
+  hyphenation at all. Upstream's otf.c alone (`tools/afmdump.c`)
+  crashes on it too, and the oracle patched with Phase 5.3's agreed
+  fixes doesn't: it is one of the memory bugs RoffOtf already fixes.
+  poroff loads it and sets text in it.
+
 ### Phase 8.2: Microtypography
 
 - Kerning (`.kern`, AFM and OpenType pairs), letter spacing and

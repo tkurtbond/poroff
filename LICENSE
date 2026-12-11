@@ -75,6 +75,12 @@ upstream's unimap.c, and dpost.c's conv and devcntrl.
 BSD 2-Clause (Copyright (c) 2015, Carsten Kunze, its text in the
 module's header): RoffFontMap, in src/, from upstream's fontmap.c.
 
+GNU Library General Public License, version 2 or later (its successor,
+LGPL 2.1, in LICENSE.d/COPYING.LGPL), from libhnj, which is under it or
+the Mozilla Public License 1.0: TroffHnj, in src/, from upstream's
+troff/libhnj/hyphen.c; tools/hnjdump.c, a test oracle that includes
+that hyphen.c, and tools/hnjdump.patch, a patch to it.
+
 Berkeley (LICENSE.d/BERKELEY.LICENSE): checknr, soelim, tbl, TblInput,
 TblLine, TblPut, TblRead, TblRun, TblSpec, TblTable, TblTroff, TblVert,
 TblWidth, in src/.
@@ -128,3 +134,19 @@ poroff changes six lines of them, each marked with a comment
 beginning "poroff (2026-12-11)": an .ie no .el follows becomes an .if,
 in doc.in, doc-common, mmn and mmt (PLAN.md, Phase 7.8, chunk 2, #2),
 and an .if an .el follows becomes an .ie, in pm.in.
+
+data/doctools/hyphen holds the hyphenation dictionaries .hylang loads,
+upstream's troff/libhnj/hyphen.d at 2e9b0c6, unchanged, each made by
+Gunnar Ritter from TeX's patterns and carrying its notice:
+
+- LaTeX Project Public License, version 1 or later
+  (LICENSE.d/LPPL-1-0.LICENSE): hyph_de_DE.dic and
+  hyph_de_DE@traditional.dic (from dehyphn.tex and dehypht.tex),
+  hyph_it_IT.dic (ithyph.tex), hyph_la_VA.dic (lahyph.tex) and
+  hyph_nl_NL.dic (nehyph.tex).
+- hyph_en_US.dic, from Knuth's hyphen.tex: "Unlimited copying and
+  redistribution of this file are permitted as long as this file is
+  not modified", and a changed file may not be named hyphen.tex.
+- hyph_fr_FR.dic, from frhyph.tex: "available for free and can used
+  and redistributed asis for free. Modified versions should have
+  another name."

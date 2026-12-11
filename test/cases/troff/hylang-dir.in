@@ -1,0 +1,9 @@
+.\" .hylang of a directory: "Can't load" and the classic hyphenation,
+.\" as for a file not found (#1b); the reference took it for an empty
+.\" dictionary on Linux, and no word broke.
+.do xflag 3
+.ll 1i
+.hylang ../../hnj
+.tm [\n[.hylang]]
+representational internationalization counterrevolutionary
+.br

@@ -1907,3 +1907,74 @@ slots empty and reads no file for them, so it sets the document with
 
 Test: none, as it depends on `TROFFMACS`; checked by hand on atla,
 2026-12-11.
+
+### Long lines in a hyphenation dictionary (PLAN.md, Phase 8.1, #1b)
+
+heirloom's troff reads a `.hylang` dictionary's lines into 80 bytes
+(the first line, the character set's, into 20), so a longer line is
+read as two or more, the rest of it taken as patterns of their own; a
+79-byte line also writes a byte past its buffer. poroff reads each
+line whole. No upstream dictionary has a line longer than 76 bytes, so
+they hyphenate the same.
+
+Test: `test/TroffHnjDumpTest.Mod`, `test/hnj/edge.dic` (a 104-letter
+pattern, and a first line longer than 20 bytes).
+
+### Several patterns on a line of a hyphenation dictionary (PLAN.md, Phase 8.1, #2b)
+
+heirloom's troff reads one pattern from a dictionary's line, the
+first, up to the first blank (a byte up to a space), and ignores the
+rest of the line. poroff reads every pattern on the line, as TeX's
+`\patterns` and groff's `.hpf` do, up to a word that begins with `%`,
+which ends the line as a comment. No upstream dictionary has more than
+one word on a line.
+
+Test: `test/TroffHnjDumpTest.Mod`, `test/hnj/edge.dic`.
+
+### A letter past the BMP in a word hyphenated by a dictionary (PLAN.md, Phase 8.1, #3b)
+
+With `.hylang`, heirloom's troff hands a word to the dictionary as
+UTF-8 of at most three bytes a character, and gives up on a word with
+a character above U+FFFF (`\[u1D400]`, from a font that has it): the
+whole word gets no breaks. poroff splits the word at such characters
+and hyphenates each part on either side on its own, as groff takes
+such a character for a non-letter: with en_US,
+"representational\[u1D400]ization" can break as "representa-",
+"tion-" and "al\[u1D400]ization", where heirloom's can't break it.
+
+Test: `test/cases/troff/hylang-sup` (its font, `test/hnj/sup.ttf`,
+made by `tools/mkotftests`).
+
+### `.hylang` of a directory (PLAN.md, Phase 8.1, chunk 2, #1b)
+
+heirloom's troff opens the path `.hylang` gives and reads it as a
+dictionary, so a directory, on Linux, is an empty dictionary: no
+message, `\n[.hylang]` its name, the classic hyphenation off, and no
+word broken. (On NetBSD it reads the directory's bytes.) poroff
+refuses a directory as it does a file not found: "Can't load <path>",
+`.hylang` empty, and the classic hyphenation kept, on every system;
+groff refuses one too ("cannot open hyphenation pattern file").
+
+Test: `test/cases/troff/hylang-dir`.
+
+### An empty part between two hyphens with `.hylang` (decision 11)
+
+With `.hylang` and `.hy 16` or 32, which hyphenate short words,
+heirloom's troff hands each part of a word between hyphens and em
+dashes to the dictionary, an empty one ("a--b") too, and for that one
+asks malloc for a negative size and writes through the null pointer it
+gets: it crashes as soon as such a word must be broken. poroff skips
+an empty part, and breaks after each hyphen: "a-" and "-b". Its
+buffers for a one-letter part were also a byte short; poroff's are as
+long as the part needs.
+
+Test: `test/cases/troff/hylang-empty`.
+
+### A digit before a leading `.` in a hyphenation pattern (decision 11)
+
+A pattern such as `1.ab`, a level before the word's start, made
+heirloom's troff write a byte before its array of levels. poroff
+drops that digit, which can't mean a break. No upstream dictionary has
+such a pattern.
+
+Test: `test/TroffHnjDumpTest.Mod`, `test/hnj/edge.dic`.

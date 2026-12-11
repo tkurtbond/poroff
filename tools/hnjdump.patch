@@ -1,0 +1,75 @@
+--- a/hyphen.c
++++ b/hyphen.c
+@@ -239,9 +239,13 @@
+   HyphenDict *dict;
+   HashTab *hashtab;
+   FILE *f;
+-  char buf[80];
+-  char word[80];
+-  char pattern[80];
++  /* poroff: lines are read whole (getline), and every pattern on one
++     is read (PLAN.md, Phase 8.1, #1b, #2b) */
++  char *buf = NULL;
++  size_t bufsize = 0;
++  ssize_t len;
++  char *word, *pattern;
++  int start, k;
+   int state_num, last_state;
+   int i, j;
+   char ch;
+@@ -270,18 +274,24 @@
+ 
+   /* read in character set info */
+   for (i=0;i<MAX_NAME;i++) dict->cset[i]= 0;
+-  fgets(dict->cset,  sizeof(dict->cset),f);
+-  for (i=0;i<MAX_NAME;i++)
+-    if ((dict->cset[i] == '\r') || (dict->cset[i] == '\n'))
+-        dict->cset[i] = 0;
+-
+-  while (fgets (buf, sizeof(buf), f) != NULL)
++  if (getline (&buf, &bufsize, f) >= 0)
++  while ((len = getline (&buf, &bufsize, f)) >= 0)
+     {
+       if (buf[0] != '%')
++	for (k = 0;;)
+ 	{
++	  while (k < len && (unsigned char) buf[k] <= ' ')
++	    k++;
++	  if (k == len || buf[k] == '%')
++	    break;
++	  start = k;
++	  while (k < len && !((unsigned char) buf[k] <= ' '))
++	    k++;
++	  word = malloc (k - start + 1);
++	  pattern = malloc (k - start + 2);
+ 	  j = 0;
+ 	  pattern[j] = '0';
+-	  for (i = 0; ((buf[i] > ' ') || (buf[i] < 0)); i++)
++	  for (i = start; i < k; i++)
+ 	    {
+ 	      if (buf[i] >= '0' && buf[i] <= '9')
+ 		pattern[j] = buf[i];
+@@ -314,8 +324,11 @@
+ 	      state_num = hnj_get_state (dict, hashtab, word);
+ 	      hnj_add_trans (dict, state_num, last_state, ch);
+ 	    }
++	  free (word);
++	  free (pattern);
+ 	}
+     }
++  free (buf);
+ 
+   /* Could do unioning of matches here (instead of the preprocessor script).
+      If we did, the pseudocode would look something like this:
+@@ -480,7 +493,10 @@
+ 	  /* This is a linear search because I tried a binary search and
+ 	     found it to be just a teeny bit slower. */
+ 	  for (k = 0; match[k]; k++)
+-	    if (offset + k < word_size && hyphens[offset + k] < match[k])
++	    /* poroff: not before hyphens, for a digit before a leading
++	       "." (decision 11) */
++	    if (offset + k >= 0 && offset + k < word_size &&
++		hyphens[offset + k] < match[k])
+ 	      hyphens[offset + k] = match[k];
+ 	}
+ 

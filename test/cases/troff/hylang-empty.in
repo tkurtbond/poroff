@@ -1,0 +1,9 @@
+.\" An empty part between two hyphens under .hy 48: the reference
+.\" troff segfaults in hyphenhnj (decision 11); poroff skips it.
+.do xflag 3
+.ll 1.3i
+.hylang en_US
+.hy 48
+.ll 0.3i
+ab-cd abc-d a--b a-b-c-d-e-f-g x a\(em\(emb
+.br

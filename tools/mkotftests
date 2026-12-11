@@ -11,6 +11,9 @@
 # oracle can't show (a font it can't load in full yet; the memory bugs
 # fixed, which it reads past its buffer).
 #
+# test/hnj/sup.ttf: a font with a letter past the BMP, for
+# test/TroffHylangTest.
+#
 # Only the fields that RoffOtf reads are filled in; checksums are 0.
 #
 # Part of poroff's tests: BSD 3-Clause (LICENSE).
@@ -915,7 +918,21 @@ def hand(d):
                   + num(cstr) + b"\x11"), ws(5)))
 
 
+def hnj(d):
+    # for troff's .hylang (test/TroffHylangTest.Mod): space, hyphen and
+    # a to z, with U+1D400 (MATHEMATICAL BOLD CAPITAL A), a letter past
+    # the BMP, as libhnj's words can't hold it; glyphs 1 to 29, named in
+    # post 2.0, as the C names no glyph by a format 12 cmap alone
+    c12 = cmap12([(0x20, 0x20, 1), (0x2D, 0x2D, 2), (0x61, 0x7A, 3),
+                  (0x1D400, 0x1D400, 29)])
+    names = post2([0, 3, 16] + list(range(68, 94)) + [258], [b"u1D400"])
+    write(d + "/sup.ttf",
+          ttf(names, 30,
+              cm=cmap([(3, 10, c12)])))
+
+
 def main():
+    hnj("test/hnj")
     os.makedirs("test/otf/hand", exist_ok=True)
     oracle("test/otf")
     oracle_cff("test/otf")

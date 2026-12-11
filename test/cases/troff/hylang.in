@@ -1,0 +1,15 @@
+.do xflag 3
+.ll 2i
+.hylang en_US
+.hy 14
+\n[.hylang] \n[.hypp]
+.hypp 1 2.5 3
+\n[.hypp] \n[.hypp2] \n[.hypp3] \n[.hypp4]
+Internationalization of hyphenation with representational encyclopedias characteristically.
+.hylang xx_YY
+\n[.hylang]x
+.hylang /no/such
+.hylang en_US
+Superconductivity counterrevolutionary well-known extraordinary.
+.hylang
+Superconductivity counterrevolutionary.
