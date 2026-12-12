@@ -2024,3 +2024,17 @@ the limits it is written to allow. poroff compares the percents
 themselves, and accepts them.
 
 Test: `test/cases/troff/letter`.
+
+### `.wsmark` and `.wswarn` under `.mc` (PLAN.md, Phase 8.2, chunk 4, #1b)
+
+`.wsmark` and `.wswarn` put a character in the margin of a line
+adjusted, for the ratio of its word spaces to their width. heirloom's
+troff puts it in `.mc`'s margin character, which, while `.mc` is on,
+is not cleared after the line: the mark then replaced `.mc`'s own
+character, and stayed in the margin of the lines after, which it
+doesn't describe (lines not adjusted, not warned of, or after
+`.wsmark 0`), until `.mc` was given again. poroff puts the mark in the
+margin of its own line only, in place of `.mc`'s character, and
+`.mc`'s character on the others. Without `.mc` both are the same.
+
+Test: `test/cases/troff/wsmc`.

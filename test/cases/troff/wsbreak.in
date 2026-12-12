@@ -1,0 +1,10 @@
+.do xflag 3
+.ll 1i
+.warn 0
+.wswarn 2 99 100
+.wsmark
+Supercalifragilisticexpialidocious ab
+.br
+.warn 4
+Supercalifragilisticexpialidocious ab
+.br

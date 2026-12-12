@@ -4831,6 +4831,50 @@ Findings:
   range, and its products of ints are made in 64 bits (`MulDiv`).
   Test: `letnan`, which reaches it (checked with a trace).
 
+#### Chunk 4 (2026-12-11, atla, poc 0.19.0)
+
+In `src/TroffLetter.Mod`, `.wsmark` and `.wswarn` (t6.c) and the
+registers `.wsmark`, `.wswarn`, `.wswarnlwr` and `.wswarnupr` (n4.c);
+in TroffLine, `.lsm` (n5.c), its call in `text` in place of the break
+a line begun with spaces makes (with `lss` and `lsn` set), and
+`text`'s word-space ratio (`WordSpaces`, its bins `Bin`), called
+after `.spreadwarn`'s message as in the C, and not for a line that
+can't be broken. `RoffReals.F` is printf's `%f` for `.wswarn`'s
+message, rounded half-even from the exact value as glibc does
+(`test/RoffRealsTest.Mod`, its values from a C program on atla). The
+cases `wsmark` (the request alone, 0, 1, refused 2 and words, at two
+line lengths), `wswarn` (its limits, alone, out of range, not
+numbers, `.ad c`, `.na`, the messages), `wspage` (pages 1 to 3 after
+`.pn 5`: the message gives the page's count, not `\n%`, and
+`.minss`), `wsbreak` (a line of one word: 0 / 0, bin `f`, never
+warned of; and none for "can't break line") and `lsm` (two, four
+and one leading spaces, filled and not, `.lsm` alone and of a macro
+not defined, the registers in the macro) match the reference's
+ditroff byte for byte; `wsmc` is #1b's. valgrind is clean on troff's
+76 cases on atla, and the tests pass on the six BSD hosts (rackhir
+among them, as `RoffReals` changed and the phase ends), all on
+2026-12-11 with poc 0.19.0. Phase 8.2 is done.
+
+Findings:
+
+- `.wsmark` and `.wswarn` put their bin's character in `ic`, `.mc`'s
+  margin character, which tbreak clears after the line only while
+  `.mc` is off. Under `.mc`, then, the mark replaced `.mc`'s
+  character for good, and stood in the margin of later lines it
+  doesn't describe: lines not adjusted, not warned of under
+  `.wswarn 1`, or after `.wsmark 0`. GNU troff has neither request.
+  The user chose (2026-12-11) #1b, an upstream bug fixed: the mark is
+  kept apart (TroffLine's `wsbin`) and put in the margin of its own
+  line only, in place of `.mc`'s character (`wsmc`,
+  `docs/user/differences.md`), over #1a, keeping the C.
+- Upstream bug, fixed: `.wswarn`'s upper limit is taken if `n >=
+  wswarnlwr`, a percent compared with the lower limit as a ratio.
+  poroff compares the two as ratios. As the upper limit must also be
+  at least 100 and the lower is at most 1, both give the same, so it
+  shows nowhere.
+- `.wswarn`'s message gives `realpage`, the pages begun, not the
+  page's number.
+
 ### Phase 8.3: Paragraph-at-once adjustment
 
 - The paragraph-at-once formatter (`.padj`) and its penalties.

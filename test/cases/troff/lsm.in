@@ -1,0 +1,21 @@
+.do xflag 3
+.de LS
+.tm lsm: lss=\\n[lss] lsn=\\n[lsn] .k=\\n[.k] .n=\\n[.n]
+..
+.lsm LS
+  two leading
+    four leading
+plain line
+.nf
+   nofill leading
+.fi
+.lsm
+  after removing
+.lsm NOSUCH
+  undefined macro
+.lsm LS
+.ft B
+ \fIone in italic
+.ll 2i
+.in 1i
+ indented

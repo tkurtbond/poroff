@@ -1,0 +1,19 @@
+wswarn: wordspace bin A ratio 1.742342 on page 1
+wswarn: wordspace bin X ratio 2.099099 on page 1
+wswarn: wordspace bin 9 ratio 1.578979 on page 1
+wswarn: wordspace bin X ratio 4.720721 on page 1
+wswarn=2 lwr=66.7 upr=150
+wswarn=2 lwr=90 upr=110
+wswarn: wordspace bin 7 ratio 1.255255 on page 1
+wswarn: wordspace bin 6 ratio 1.228228 on page 1
+wswarn: wordspace bin A ratio 1.742342 on page 1
+wswarn: wordspace bin X ratio 2.099099 on page 1
+wswarn: wordspace bin 6 ratio 1.232432 on page 1
+wswarn: wordspace bin 9 ratio 1.578979 on page 1
+wswarn: wordspace bin X ratio 4.720721 on page 1
+wswarn=1 lwr=50.5 upr=300.25
+7 0 99: wswarn=2 lwr=50.5 upr=300.25
+-3 101 100: wswarn=0 lwr=50.5 upr=100
+xyz: wswarn=0 lwr=50.5 upr=100
+alone: wswarn=1
+100 100: lwr=100 upr=100

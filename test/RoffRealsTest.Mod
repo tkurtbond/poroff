@@ -1,6 +1,7 @@
 MODULE RoffRealsTest;
 (* Tests of RoffReals: what glibc's printf("%g") writes for each value
-   (made by a C program on atla, 2026-12-07).
+   (made by a C program on atla, 2026-12-07), and printf("%f") (the
+   same way, 2026-12-11).
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
@@ -25,6 +26,19 @@ BEGIN
   Check(x, want)
 END CheckReal;
 
+(* x as %f *)
+PROCEDURE CheckF(x: LONGREAL; want: ARRAY OF CHAR);
+  VAR s: ARRAY 400 OF CHAR;
+BEGIN
+  RoffReals.F(x, s);
+  IF S.Equal(s, want) THEN Out.String("ok   - ")
+  ELSE Out.String("FAIL - "); INC(failures)
+  END;
+  Out.String("%f "); Out.String(want);
+  IF ~S.Equal(s, want) THEN Out.String(" (got "); Out.String(s); Out.String(")") END;
+  Out.Ln
+END CheckF;
+
 PROCEDURE Specials;
   VAR zero, inf, nan, minusnan: LONGREAL; bits: HUGEINT;
 BEGIN
@@ -38,7 +52,11 @@ BEGIN
   Check(inf, "inf");
   Check(-inf, "-inf");
   Check(nan, "nan");
-  Check(minusnan, "-nan")
+  Check(minusnan, "-nan");
+  CheckF(-zero, "-0.000000");
+  CheckF(-inf, "-inf");
+  CheckF(nan, "nan");
+  CheckF(minusnan, "-nan")
 END Specials;
 
 BEGIN
@@ -73,5 +91,30 @@ BEGIN
   Check(0.000123456789, "0.000123457");
   Check(1234.5678, "1234.57");
   Check(0.000125, "0.000125");
+  CheckF(0, "0.000000");
+  CheckF(1, "1.000000");
+  CheckF(0.5D0, "0.500000");
+  CheckF(2.5D0, "2.500000");
+  CheckF(1.0D0/3, "0.333333");
+  CheckF(2.0D0/3, "0.666667");
+  CheckF(0.0000005D0, "0.000000");
+  CheckF(0.0000015D0, "0.000002");
+  CheckF(0.0000025D0, "0.000003");
+  CheckF(0.00000049D0, "0.000000");
+  CheckF(2.5D-7, "0.000000");
+  CheckF(1.0D-7, "0.000000");
+  CheckF(9.9999995D0, "9.999999");
+  CheckF(999999.9999995D0, "999999.999999");
+  CheckF(1.0D20, "100000000000000000000.000000");
+  CheckF(1.0D-300, "0.000000");
+  CheckF(4.9406564584124654D-324, "0.000000");
+  CheckF(0.1234565D0, "0.123456");
+  CheckF(12.25D0, "12.250000");
+  CheckF(-7.75D0, "-7.750000");
+  CheckF(1.0000005D0, "1.000001");
+  CheckF(123456.789D0, "123456.789000");
+  CheckF(0.9999996D0, "1.000000");
+  CheckF(1.5D-6, "0.000002");
+  CheckF(MAX(LONGREAL), "179769313486231570814527423731704356798070567525844996598917476803157260780028538760589558632766878171540458953514382464234321326889464182768467546703537516986049910576551282076245490090389328944075868508455133942304583236903222948165808559332123348274797826204144723168738177180919299881250404026184124858368.000000");
   IF failures # 0 THEN Out.Int(failures, 0); Out.String(" failed"); Out.Ln END
 END RoffRealsTest.

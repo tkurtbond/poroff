@@ -78,13 +78,13 @@ MODULE TroffLine;
    And n7.c's donum, .nm's line numbers.
 
    And n7.c's letter spacing's and shapes' adjusting: letshrink,
-   letgrow, their _gr and _rf ways, let_spclen and lspcomp.
+   letgrow, their _gr and _rf ways, let_spclen and lspcomp; and
+   text's .wsmark and .wswarn, and n5.c's caselsm (lsmac).
 
    Not here yet, each with the chunk or phase that brings it: the
    paragraphs (parword, parfmt, pgchars, pa, padj,
-   .dpenal's penalties: Phase 8.3), .lsm (lsmac), .wsmark and
-   .wswarn, .wbt's word at the end (Phase 7.6, chunk 4), and .char's
-   characters in the letter spacing.
+   .dpenal's penalties: Phase 8.3), .wbt's word at the end (Phase 7.6,
+   chunk 4), and .char's characters in the letter spacing.
 
    storeline's "Line overflow." is the C's message when realloc fails,
    which here would halt; it is left out. *)
@@ -128,6 +128,12 @@ VAR
   stop*: INTEGER;  (* -s: stop after so many pages, or 0 *)
   dpn: INTEGER;  (* the pages since the last stop *)
   blmac: INTEGER;  (* .blm's macro, called for an empty line, or 0 *)
+  lsmac: INTEGER;  (* .lsm's, called for a line begun with spaces, or 0 *)
+  wsbin: Tchar;  (* .wsmark's or .wswarn's bin for the line being broken,
+    or 0: the C puts it in .mc's ic, where it stayed under .mc, on lines
+    it didn't describe and in place of .mc's own character, an upstream
+    bug fixed (the user's #1b): tbreak puts it in place of ic for its
+    line only *)
   chompend: BOOLEAN;  (* .chomp's line was joined: nofill starts no new
     line *)
   over: BOOLEAN;  (* line overflowed: storeline's *)
@@ -1414,10 +1420,12 @@ BEGIN
     END
   END;
   IF E.env.hlc # 0 THEN O.Pchar(Es.MkXFunc(C.Hyphed, 0)) END;
-  IF E.env.ic # 0 THEN
+  c := E.env.ic;
+  IF wsbin # 0 THEN c := wsbin; wsbin := 0 END;
+  IF c # 0 THEN
     k := E.env.ll - E.env.un - E.env.lastl + E.env.ics;
     IF k > 0 THEN Horiz(k) END;
-    O.Pchar(E.env.ic)
+    O.Pchar(c)
   END;
   IF E.env.icf # 0 THEN INC(E.env.icf) ELSE E.env.ic := 0 END;
   E.env.ne := 0; E.env.nwd := 0;
@@ -1481,6 +1489,16 @@ PROCEDURE CaseBlm;
 BEGIN
   IF ~I.Skip(FALSE) THEN blmac := I.Getrq({0}) ELSE blmac := 0 END
 END CaseBlm;
+
+(* caselsm: .lsm [name], the macro for a line begun with spaces, in
+   place of a break and an indent, or none. Read as .char's characters
+   are not (lgf), as the C does *)
+PROCEDURE CaseLsm;
+BEGIN
+  INC(I.lgf);
+  IF ~I.Skip(FALSE) THEN lsmac := I.Getrq({0}) ELSE lsmac := 0 END;
+  DEC(I.lgf)
+END CaseLsm;
 
 (* nofill: a line of no-fill text, or .ce's or .rj's *)
 PROCEDURE Nofill;
@@ -1883,10 +1901,74 @@ BEGIN
   RETURN x
 END Letgrow;
 
+(* the bin of .wsmark's and .wswarn's ratio, as the C's text gives it *)
+PROCEDURE Bin(r: LONGREAL): CHAR;
+VAR ch: CHAR;
+BEGIN
+  IF r > 2.0D0 THEN ch := "X"
+  ELSIF r > 1.875D0 THEN ch := "C"
+  ELSIF r > 1.75D0 THEN ch := "B"
+  ELSIF r > 1.625D0 THEN ch := "A"
+  ELSIF r > 1.5D0 THEN ch := "9"
+  ELSIF r > 1.375D0 THEN ch := "8"
+  ELSIF r > 1.25D0 THEN ch := "7"
+  ELSIF r > 1.125D0 THEN ch := "6"
+  ELSIF r >= 0.9167D0 THEN ch := "5"
+  ELSIF r >= 0.8333D0 THEN ch := "4"
+  ELSIF r >= 0.75D0 THEN ch := "3"
+  ELSIF r >= 0.6667D0 THEN ch := "2"
+  ELSIF r >= 0.5833D0 THEN ch := "1"
+  ELSIF r >= 0.5D0 THEN ch := "0"
+  ELSIF r >= 0.4167D0 THEN ch := "b"
+  ELSIF r >= 0.3333D0 THEN ch := "c"
+  ELSIF r >= 0.25D0 THEN ch := "d"
+  ELSIF r >= 0.1667D0 THEN ch := "e"
+  ELSE ch := "f"  (* a NaN too, as in the C *)
+  END;
+  RETURN ch
+END Bin;
+
+(* .wsmark and .wswarn, for a line adjusted: the ratio of its word
+   spaces, adjusted, to their width unadjusted, put in the margin as
+   a bin's character for this line only (wsbin) (.wsmark), or of a
+   ratio out of .wswarn's limits, warned of (.wswarn 2) and put there. The C's,
+   in text; a line of one word gives 0 / 0, a NaN, bin "f", never
+   warned of *)
+PROCEDURE WordSpaces;
+VAR r: LONGREAL; warn: BOOLEAN; ch: CHAR;
+  b: ARRAY 400 OF CHAR;  (* %f of up to 1.8e308 *)
+BEGIN
+  IF ((E.env.wsmark # 0) OR (E.env.wswarn # 0)) & (E.env.admod = 0) THEN
+    IF E.env.minsps > 0 THEN r := D(E.env.adsp + E.env.minsps)
+    ELSE r := D(E.env.adsp + E.env.sps)
+    END;
+    r := r * (E.env.nwd - 1) / D(LetSpclen());
+    warn := (E.env.wswarn # 0)
+      & ((r <= E.env.wswarnlwr) OR (r >= E.env.wswarnupr));
+    IF warn OR (E.env.wsmark # 0) THEN
+      ch := Bin(r);
+      wsbin := ORD(ch);
+      IF (E.env.wswarn = 2) & warn THEN
+        RoffDiag.Start;
+        RoffDiag.String("wswarn: wordspace bin ");
+        RoffDiag.Char(ch);
+        RoffDiag.String(" ratio ");
+        RoffReals.F(r, b);
+        RoffDiag.String(b);
+        RoffDiag.String(" on page ");
+        IF I.realpage # NIL THEN RoffDiag.Int(I.realpage())
+        ELSE RoffDiag.Int(0)
+        END;
+        RoffDiag.Ln;
+        RoffDiag.End
+      END
+    END
+  END
+END WordSpaces;
+
 (* text: a text line, which begins at TroffInput.ch; filled, or
    no-fill's. Called by tbreak, with adflg's 2, to adjust the line
-   again (recadj). The C's .lsm (lsmac) and .wsmark and .wswarn are
-   not here yet *)
+   again (recadj) *)
 PROCEDURE Text*;
 CONST T1 = 0; T2 = 1; T3 = 2; T4 = 3; Mv = 4; T5 = 5; Adj = 6; Tb = 7;
   T6 = 8; Rtn = 9; Rr = 10;
@@ -1956,16 +2038,25 @@ BEGIN
     | T2:  (* a line begun with spaces: a break, and an indent *)
       lsn := spcnt;
       glss := spcnt * E.env.sps + k;
-      Tbreak;
-      IF I.abandoned THEN RETURN END;
-      IF (E.env.nc # 0) OR (E.env.wch # 0) THEN st := Rtn
-      ELSE
-        INC(E.env.un, glss);
+      IF lsmac # 0 THEN
+        (* .lsm's macro, which finds the spaces in lss and lsn, and the
+           line's first character read again, plain *)
         spcnt := 0;
-        E.SetNel;
-        IF trap THEN st := Rtn
-        ELSIF I.nlflg THEN st := T1
-        ELSE st := T3
+        I.ch := C.Cbits(I.ch);
+        IF I.Control(lsmac, FALSE) THEN END;
+        st := Rtn
+      ELSE
+        Tbreak;
+        IF I.abandoned THEN RETURN END;
+        IF (E.env.nc # 0) OR (E.env.wch # 0) THEN st := Rtn
+        ELSE
+          INC(E.env.un, glss);
+          spcnt := 0;
+          E.SetNel;
+          IF trap THEN st := Rtn
+          ELSIF I.nlflg THEN st := T1
+          ELSE st := T3
+          END
         END
       END
     | T3:
@@ -2028,7 +2119,9 @@ BEGIN
           RoffReals.G(x / W.EmPts(E.env.pts), b);
           RoffDiag.String(b);
           RoffDiag.String("m");
-          Msg.End
+          Msg.End;
+          WordSpaces
+        ELSE WordSpaces
         END
       END;
       brflg := 1;
@@ -2230,7 +2323,8 @@ BEGIN
   N.vpos := Place;
   spreadlimit := 3 * N.em();  (* init2's *)
   SetNL(-1);  (* init0, init2: no page begun *)
-  T.Set("blm", CaseBlm); T.Set("br", CaseBr); T.Set("sp", CaseSp0); T.Set("fi", CaseFi);
+  T.Set("blm", CaseBlm); T.Set("lsm", CaseLsm); T.Set("br", CaseBr);
+  T.Set("sp", CaseSp0); T.Set("fi", CaseFi);
   T.Set("nf", CaseNf); T.Set("ls", CaseLs); T.Set("fl", CaseFl);
   R.Enter(".v", RegV); R.Enter(".p", RegP); R.Enter(".t", RegT);
   R.Enter(".o", RegO); R.Enter(".l", RegL); R.Enter(".i", RegI);
@@ -2247,6 +2341,7 @@ BEGIN
 END Init;
 
 BEGIN
+  wsbin := 0;
   pl := 0; defaultpl := 0; vpt := 1; ejf := 0; ejl := 0; trap := FALSE; brflg := 0;
   totout := 1; pfrom := 1; pto := 10000;
   pnlist[0] := -1;

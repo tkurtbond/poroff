@@ -1,0 +1,4 @@
+lsm: lss=6660 lsn=2 .k=0 .n=0
+lsm: lss=13320 lsn=4 .k=47670 .n=0
+lsm: lss=3330 lsn=1 .k=130920 .n=63880
+lsm: lss=3330 lsn=1 .k=0 .n=183690

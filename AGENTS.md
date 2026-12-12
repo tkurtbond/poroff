@@ -217,6 +217,18 @@ ditroff in `test/cases/troff/hylang*`, apart from the differences the
 user agreed to (#1b, #2b, #3b, and chunk 2's #1b). `.hylang` needs
 `.do xflag 3`. valgrind is clean, and the tests pass on the six BSD
 hosts.
+Phase 8.2, microtypography, is done (2026-12-11, poc 0.19.0): in
+`src/TroffKern.Mod`, kerning, tracking and OpenType features
+(`.kern`, `.fkern`, `.kernpair`, `.kernafter`, `.kernbefore`,
+`.track`, `.feature`) and hanging punctuation (`.lhang`, `.rhang`,
+hung in TroffLine); in TroffLine, `.lsm`, and the word-space marks
+and warnings; in
+`src/TroffLetter.Mod`, letter spacing and shrinking (`.letadj`,
+`.letspc`, `.letshp`, `.letcalc`, `.letstren`, `.letthresh`,
+`.wrdspc`), `.wsmark`, `.wswarn` and their registers. Their cases in
+`test/cases/troff` match the reference troff's ditroff, apart from the
+differences the user agreed to. valgrind is clean, and the tests pass
+on the six BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

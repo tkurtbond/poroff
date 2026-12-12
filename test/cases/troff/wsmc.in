@@ -1,0 +1,18 @@
+.do xflag 3
+.ll 2i
+.mc |
+Now is the time for all good men to come to the aid of the party. A quick brown fox jumps over the lazy dog, and supercalifragilistic words make wide spaces in narrow columns indeed. Ab cd ef gh ij kl mn op qr st uv wx yz, then antidisestablishmentarianism again and again.
+.br
+.wsmark
+Now is the time for all good men to come to the aid of the party. A quick brown fox jumps over the lazy dog, and supercalifragilistic words make wide spaces in narrow columns indeed. Ab cd ef gh ij kl mn op qr st uv wx yz, then antidisestablishmentarianism again and again.
+.br
+.wsmark 0
+Now is the time for all good men to come to the aid of the party. A quick brown fox jumps over the lazy dog, and supercalifragilistic words make wide spaces in narrow columns indeed. Ab cd ef gh ij kl mn op qr st uv wx yz, then antidisestablishmentarianism again and again.
+.br
+.mc
+Now is the time for all good men to come to the aid of the party. A quick brown fox jumps over the lazy dog, and supercalifragilistic words make wide spaces in narrow columns indeed. Ab cd ef gh ij kl mn op qr st uv wx yz, then antidisestablishmentarianism again and again.
+.br
+.mc + 1m
+.wswarn 1
+Now is the time for all good men to come to the aid of the party. A quick brown fox jumps over the lazy dog, and supercalifragilistic words make wide spaces in narrow columns indeed. Ab cd ef gh ij kl mn op qr st uv wx yz, then antidisestablishmentarianism again and again.
+.br

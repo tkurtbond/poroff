@@ -1,6 +1,7 @@
 MODULE RoffReals;
 (* RoffReals: a real number as C's printf writes it with "%g", which
-   dpost uses for sizes and scales (a float, which C passes as a double).
+   dpost uses for sizes and scales (a float, which C passes as a double),
+   or with "%f", which troff's .wswarn uses for its ratios.
 
    %g writes the value to 6 significant digits, rounded from its exact
    binary value to the nearest, a tie to the even digit, as glibc does;
@@ -49,18 +50,11 @@ BEGIN
   WHILE carry > 0 DO d[len] := carry MOD 10; carry := carry DIV 10; INC(len) END
 END Mul;
 
-(* x as "%g" writes it, in s *)
-PROCEDURE G*(x: LONGREAL; VAR s: ARRAY OF CHAR);
-  VAR i: LONGINT; d: Digits; len, e, frac, top, k, exp, ndig: INTEGER;
-    m: HUGEINT; up, rest: BOOLEAN; kept: ARRAY Precision + 1 OF INTEGER;
+(* x, finite and more than 0, exactly in decimal: the digits
+   d[0 .. len-1], frac of them after the point *)
+PROCEDURE Exact(x: LONGREAL; VAR d: Digits; VAR len, frac: INTEGER);
+  VAR e, k: INTEGER; m: HUGEINT;
 BEGIN
-  i := 0; s[0] := 0X;
-  (* the sign bit, for -0 and -nan too *)
-  IF SYSTEM.VAL(HUGEINT, x) < 0 THEN Append(s, i, "-"); x := -x END;
-  IF x # x THEN AppendString(s, i, "nan"); RETURN END;
-  IF x > MAX(LONGREAL) THEN AppendString(s, i, "inf"); RETURN END;
-  IF x = 0 THEN Append(s, i, "0"); RETURN END;
-
   (* x = m * 2^e exactly, 2^52 <= m < 2^53: halving and doubling are
      exact for these x *)
   e := 0;
@@ -68,15 +62,36 @@ BEGIN
   WHILE x < Two52 DO x := x * 2; DEC(e) END;
   m := ENTIER(x);
 
-  (* its exact decimal value: the digits d[0 .. len-1], frac of them
-     after the point; m * 2^-k is m * 5^k / 10^k *)
+  (* m * 2^-k is m * 5^k / 10^k *)
   len := 0;
   REPEAT d[len] := SHORT(m MOD 10); m := m DIV 10; INC(len) UNTIL m = 0;
   IF e >= 0 THEN
     frac := 0; FOR k := 1 TO e DO Mul(d, len, 2) END
   ELSE
     frac := -e; FOR k := 1 TO -e DO Mul(d, len, 5) END
-  END;
+  END
+END Exact;
+
+(* the sign, and the words for a NaN and an infinity, as glibc writes
+   them; TRUE if x is one of those, written whole *)
+PROCEDURE Special(VAR x: LONGREAL; VAR s: ARRAY OF CHAR; VAR i: LONGINT): BOOLEAN;
+BEGIN
+  i := 0; s[0] := 0X;
+  (* the sign bit, for -0 and -nan too *)
+  IF SYSTEM.VAL(HUGEINT, x) < 0 THEN Append(s, i, "-"); x := -x END;
+  IF x # x THEN AppendString(s, i, "nan"); RETURN TRUE END;
+  IF x > MAX(LONGREAL) THEN AppendString(s, i, "inf"); RETURN TRUE END;
+  RETURN FALSE
+END Special;
+
+(* x as "%g" writes it, in s *)
+PROCEDURE G*(x: LONGREAL; VAR s: ARRAY OF CHAR);
+  VAR i: LONGINT; d: Digits; len, e, frac, top, k, exp, ndig: INTEGER;
+    up, rest: BOOLEAN; kept: ARRAY Precision + 1 OF INTEGER;
+BEGIN
+  IF Special(x, s, i) THEN RETURN END;
+  IF x = 0 THEN Append(s, i, "0"); RETURN END;
+  Exact(x, d, len, frac);
 
   (* the first Precision digits, rounded to the nearest, a tie to even *)
   top := len - 1; exp := top - frac;
@@ -128,5 +143,39 @@ BEGIN
     END
   END
 END G;
+
+(* x as "%f" writes it, in s: Precision digits after the point,
+   rounded from its exact value to the nearest, a tie to the even
+   digit, as glibc does *)
+PROCEDURE F*(x: LONGREAL; VAR s: ARRAY OF CHAR);
+  VAR i: LONGINT; d: Digits; len, frac, k, low: INTEGER; up, rest: BOOLEAN;
+BEGIN
+  IF Special(x, s, i) THEN RETURN END;
+  (* less than 1e-7 is 0.000000, and its digits wouldn't fit *)
+  IF x < 1.0D-7 THEN len := 1; frac := 0; d[0] := 0
+  ELSE Exact(x, d, len, frac)
+  END;
+  (* d[low] the last digit kept: zeros up to the point and past it,
+     and one more for a carry *)
+  low := frac - Precision;
+  WHILE len <= frac + 1 DO d[len] := 0; INC(len) END;
+  IF low > 0 THEN
+    rest := FALSE;
+    FOR k := 0 TO low - 2 DO IF d[k] # 0 THEN rest := TRUE END END;
+    up := (d[low - 1] > 5) OR (d[low - 1] = 5) & (rest OR ODD(d[low]));
+    IF up THEN
+      k := low;
+      WHILE d[k] = 9 DO d[k] := 0; INC(k) END;
+      INC(d[k]);
+      IF k = len THEN INC(len) END
+    END
+  END;
+  WHILE (len > frac + 1) & (d[len - 1] = 0) DO DEC(len) END;
+  FOR k := len - 1 TO frac BY -1 DO Append(s, i, CHR(ORD("0") + d[k])) END;
+  Append(s, i, ".");
+  FOR k := frac - 1 TO frac - Precision BY -1 DO
+    IF k >= 0 THEN Append(s, i, CHR(ORD("0") + d[k])) ELSE Append(s, i, "0") END
+  END
+END F;
 
 END RoffReals.

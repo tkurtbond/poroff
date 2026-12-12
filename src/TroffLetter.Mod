@@ -57,11 +57,12 @@ MODULE TroffLetter;
 
 (* TroffLetter: the requests of letter spacing and shapes, and of the
    word spaces' room. From t6.c: caseletadj, caseletspc, caseletshp,
-   caseletcalc, caseletstren, caseletthresh and casewrdspc; n4.c: the
-   registers .lshmin, .lshmax, .lspmin, .lspmax, .letcalc,
-   .letstren, .letthreshlwr, .letthreshupr, .wsupr and .wslwr (.letss
-   is TroffWidth's). CDDL, as they are. TroffLine's letshrink and
-   letgrow use what they set.
+   caseletcalc, caseletstren, caseletthresh, casewrdspc, casewsmark
+   and casewswarn; n4.c: the registers .lshmin, .lshmax, .lspmin,
+   .lspmax, .letcalc, .letstren, .letthreshlwr, .letthreshupr, .wsupr,
+   .wslwr, .wsmark, .wswarn, .wswarnlwr and .wswarnupr (.letss is
+   TroffWidth's). CDDL, as they are. TroffLine's letshrink, letgrow
+   and the word spaces' mark and warning use what they set.
 
    The limits are in 1/LAFACT of a letter's size: .letadj 95 18 98
    105 102's numbers are percents, read with dfact LAFACT/100, and
@@ -237,6 +238,52 @@ BEGIN
   END
 END CaseWrdspc;
 
+(* .wswarn [n [lwr [upr]]]: warn of a line's word spaces (n 2, in a
+   message, and in the margin; 1, in the margin only; 0, not), if
+   their ratio to their width is at most lwr or at least upr percent;
+   .wswarn alone is 1. lwr is more than 0 and at most 100, upr at
+   least 100 and lwr. The C compares upr, in percent, with lwr as a
+   ratio (n >= wswarnlwr), an upstream bug, fixed: as upr is at least
+   100 and lwr at most 1, both ways agree *)
+PROCEDURE CaseWswarn;
+VAR i: INTEGER; n: REAL;
+BEGIN
+  IF I.Skip(FALSE) THEN E.env.wswarn := 1
+  ELSE
+    i := N.Hatoi();
+    IF ~N.nonumb THEN
+      IF i <= 0 THEN E.env.wswarn := 0
+      ELSIF i = 1 THEN E.env.wswarn := 1
+      ELSE E.env.wswarn := 2
+      END
+    END;
+    IF ~I.Skip(FALSE) THEN
+      n := N.Atof();
+      IF ~N.nonumb & (n > 0) & (n <= 100) THEN
+        E.env.wswarnlwr := LONG(n) / 100.0D0
+      END
+    END;
+    IF ~I.Skip(FALSE) THEN
+      n := N.Atof();
+      IF ~N.nonumb & (LONG(n) / 100.0D0 >= E.env.wswarnlwr) & (n >= 100) THEN
+        E.env.wswarnupr := LONG(n) / 100.0D0
+      END
+    END
+  END
+END CaseWswarn;
+
+(* .wsmark [0|1]: mark each adjusted line's word spaces in the margin
+   (TroffLine's WordSpaces); alone, 1 *)
+PROCEDURE CaseWsmark;
+VAR n: INTEGER;
+BEGIN
+  IF I.Skip(FALSE) THEN E.env.wsmark := 1
+  ELSE
+    n := N.Hatoi();
+    IF ~N.nonumb & ((n = 0) OR (n = 1)) THEN E.env.wsmark := n END
+  END
+END CaseWsmark;
+
 (* The registers: n4.c's fl, a float, given as an int if it is one *)
 
 PROCEDURE Flt(x: LONGREAL; VAR v: R.Value);
@@ -284,18 +331,37 @@ PROCEDURE RegWslwr(VAR v: R.Value);
 BEGIN Flt(E.env.wslwr * 100, v)
 END RegWslwr;
 
+PROCEDURE RegWsmark(VAR v: R.Value);
+BEGIN v.i := E.env.wsmark
+END RegWsmark;
+
+PROCEDURE RegWswarn(VAR v: R.Value);
+BEGIN v.i := E.env.wswarn
+END RegWswarn;
+
+PROCEDURE RegWswarnlwr(VAR v: R.Value);
+BEGIN Flt(E.env.wswarnlwr * 100, v)
+END RegWswarnlwr;
+
+PROCEDURE RegWswarnupr(VAR v: R.Value);
+BEGIN Flt(E.env.wswarnupr * 100, v)
+END RegWswarnupr;
+
 PROCEDURE Init*;
 BEGIN
   T.Set("letadj", CaseLetadj); T.Set("letspc", CaseLetspc);
   T.Set("letshp", CaseLetshp); T.Set("letcalc", CaseLetcalc);
   T.Set("letstren", CaseLetstren); T.Set("letthresh", CaseLetthresh);
-  T.Set("wrdspc", CaseWrdspc);
+  T.Set("wrdspc", CaseWrdspc); T.Set("wsmark", CaseWsmark);
+  T.Set("wswarn", CaseWswarn);
   R.Enter(".lshmin", RegLshmin); R.Enter(".lshmax", RegLshmax);
   R.Enter(".lspmin", RegLspmin); R.Enter(".lspmax", RegLspmax);
   R.Enter(".letcalc", RegLetcalc); R.Enter(".letstren", RegLetstren);
   R.Enter(".letthreshlwr", RegLetthreshlwr);
   R.Enter(".letthreshupr", RegLetthreshupr);
-  R.Enter(".wsupr", RegWsupr); R.Enter(".wslwr", RegWslwr)
+  R.Enter(".wsupr", RegWsupr); R.Enter(".wslwr", RegWslwr);
+  R.Enter(".wsmark", RegWsmark); R.Enter(".wswarn", RegWswarn);
+  R.Enter(".wswarnlwr", RegWswarnlwr); R.Enter(".wswarnupr", RegWswarnupr)
 END Init;
 
 END TroffLetter.
