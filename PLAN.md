@@ -4737,6 +4737,35 @@ Odd behaviours (the user's choices, 2026-12-11):
    (`~.TTF`). (a) Keep the two bytes; **(b) troff's whole name**.
    Chosen: #2b.
 
+#### Chunk 2 (2026-12-11, atla, poc 0.19.0)
+
+`.lhang` and `.rhang` (t6.c's `caselhang`, `caserhang`, through
+TroffKern's `kernsingle`), and n7.c's `setlhang` and `setrhang`'s
+hang in TroffLine, with TroffWidth's `Hang` scaling a table's value
+to the current size. The cases `hang` (filled text at two sizes and
+in italic, `.ad r`, `.ad c`, `.ad l`, `.na`, no-fill, `.ce`, `.rj`, a
+negative hang, a remount clearing the tables) and `hang2` (missing
+arguments, a font that can't be loaded, a hanging character from
+another font, `.ti`, `.lpfx`, an overlong line, `.tl`) match the
+reference's ditroff byte for byte; valgrind is clean over troff's 63
+cases, and the tests pass on the five x86 BSD hosts. Without its
+`.lhang` and `.rhang` lines, `hang`'s output differs in 116 lines, so
+the cases reach the hang code.
+
+Findings:
+
+- As the manual says, a left hang is taken before the line's words
+  are fitted, a right hang after, added to the line's slack: a large
+  one opens holes, a negative one overprints. The left hang is not
+  taken under `.ad c` and `.ad r` (n7.c's `leftend` from `movword`),
+  nor in no-fill text under `.ce` and `.rj` (from `nofill`); the
+  right hang is taken under every mode but `.ad c`. poroff follows
+  the C.
+- n9.c's code that grows the tables when a character is defined past
+  `NCHARS` tests `lhangtab != NULL && rhangtab[i] != NULL`, mixing
+  its arrays; harmless, as t10.c allocates both together. poroff's
+  tables grow when written.
+
 ### Phase 8.3: Paragraph-at-once adjustment
 
 - The paragraph-at-once formatter (`.padj`) and its penalties.

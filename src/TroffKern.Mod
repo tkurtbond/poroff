@@ -55,8 +55,8 @@ MODULE TroffKern;
    casefeature; n1.c: errprint's %C. CDDL, as they are. The tables they
    fill are TroffFonts' (.kernpair's pairs, each position's kernafter,
    kernbefore, track and ftr), read by TroffWidth's getcw and getkw.
-   kernsingle fills .lhang's and .rhang's tables too, which are Phase
-   8.2, chunk 2's. *)
+   And caselhang and caserhang, kernsingle's too, whose tables
+   TroffLine's setlhang and setrhang read. *)
 
 IMPORT RoffDiag, RoffAfm, RoffStrings, C := TroffChars, I := TroffInput,
   Msg := TroffMsg, N := TroffNum, E := TroffEnv, F := TroffFonts,
@@ -66,7 +66,7 @@ CONST
   Space = 20H;
   NC = 1024;  (* getfeature's name holds NC - 2 characters *)
   (* kernsingle's tables *)
-  KernAfter* = 0; KernBefore* = 1; Lhang* = 2; Rhang* = 3;
+  KernAfter = 0; KernBefore = 1; Lhang = 2; Rhang = 3;
 
 TYPE
   Tchars = POINTER TO ARRAY OF C.Tchar;
@@ -238,7 +238,7 @@ END CaseKernpair;
    kerned by N thousandths of an em after it, each of ds by M, and so
    on, into the table of f that get gives (TroffFonts' kernafter,
    kernbefore, lhang or rhang) *)
-PROCEDURE KernSingle*(which: INTEGER);
+PROCEDURE KernSingle(which: INTEGER);
 VAR f, rq, a, n, j: INTEGER; twice: BOOLEAN; cp: Tchars; p: F.Pos;
 BEGIN
   INC(I.lgf);
@@ -268,6 +268,8 @@ END KernSingle;
 
 PROCEDURE CaseKernafter; BEGIN KernSingle(KernAfter) END CaseKernafter;
 PROCEDURE CaseKernbefore; BEGIN KernSingle(KernBefore) END CaseKernbefore;
+PROCEDURE CaseLhang; BEGIN KernSingle(Lhang) END CaseLhang;
+PROCEDURE CaseRhang; BEGIN KernSingle(Rhang) END CaseRhang;
 
 (* tracknum: a number of .track's, in points if it has no unit *)
 PROCEDURE TrackNum(): INTEGER;
@@ -372,7 +374,8 @@ BEGIN
   T.Set("kern", CaseKern); T.Set("fkern", CaseFkern);
   T.Set("kernpair", CaseKernpair); T.Set("kernafter", CaseKernafter);
   T.Set("kernbefore", CaseKernbefore); T.Set("track", CaseTrack);
-  T.Set("feature", CaseFeature)
+  T.Set("feature", CaseFeature); T.Set("lhang", CaseLhang);
+  T.Set("rhang", CaseRhang)
 END Init;
 
 END TroffKern.

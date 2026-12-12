@@ -1,0 +1,59 @@
+.do xflag 3
+.ll 2.5i
+.lhang R " 300 \(lq ( 200
+.rhang R . , 400 - 500 \(rq 300
+.lhang I " 250
+.rhang I . 100
+"Hello there," she said, quietly enough that the man in the
+corner could not hear, "the boat leaves at nine o'clock tonight-
+ward, and nobody else is coming with us." \(lqAnother quote.\(rq
+And (parenthetical text) at the start of lines, in time for the
+next line to begin with a parenthesis or a quote mark, as wanted.
+.sp
+.ps 14
+.vs 16
+"Larger text," she said, quietly enough that the man in the corner
+could not hear, "starts at the margin hanging a little farther out."
+.ps 10
+.vs 12
+.sp
+.ft I
+"Italic text," she said, quietly enough that the man in the corner
+could not hear, "starts at the margin hanging a little bit out."
+.ft R
+.sp
+.ad r
+"Right adjusted," she said, quietly enough that the man in the
+corner could not hear, "ends at the margin hanging out a bit."
+.sp
+.ad c
+"Centered," she said, quietly enough that the man in the corner
+could not hear, "ends at the margin hanging out a bit."
+.sp
+.ad l
+"Left," she said, quietly enough that the man in the corner
+could not hear, "ends at the margin hanging out a bit."
+.ad b
+.sp
+.na
+"Not adjusted," she said, quietly enough that the man in the
+corner could not hear, "ends at the margin hanging out a bit."
+.ad
+.sp
+.nf
+"No fill.
+(Also no fill.
+.fi
+.sp
+.ce
+"Centered line."
+.rj
+"Right-justified line."
+.sp
+.lhang R " -100
+"Negative hang, she said, quietly enough that the man in the corner
+could not hear, then went on talking for a while longer still.
+.br
+.fp 1 R
+"Remounted," she said, quietly enough that the man in the corner
+could not hear, "nothing hangs any longer at either side now."

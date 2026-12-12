@@ -65,8 +65,7 @@ MODULE TroffLine;
 (* TroffLine: troff's output lines and pages. From n7.c: tbreak, text,
    nofill, callsp, ckul, storeline, newline (its traps, not yet its
    diversions'), chkpn, findn1, findt, _findt, findt1, eject, horiz,
-   adjbit, sethtdp, leftend and setrhang (without .lhang's and .rhang's
-   tables); n5.c: findn, casesp, casenf, casefi, casels, casefl, and
+   adjbit, sethtdp, leftend, setlhang and setrhang; n5.c: findn, casesp, casenf, casefi, casels, casefl, and
    .br (tbreak); n4.c's registers .v .p .t .o .l .i .n .a .h .d .u .L
    .P .vpt .pn .int .ns, lss and lsn; n2.c's done and done1, as
    TroffInput's hooks. CDDL, as they are.
@@ -82,8 +81,8 @@ MODULE TroffLine;
    letter spacing's and shrinking's adjusting (letshrink, letgrow:
    Phase 8.2), the paragraphs (parword, parfmt, pgchars, pa, padj,
    .dpenal's penalties: Phase 8.3), .lsm (lsmac), .wsmark and
-   .wswarn, .wbt's word at the end (Phase 7.6, chunk 4), .lhang and
-   .rhang and .char's characters in the letter spacing.
+   .wswarn, .wbt's word at the end (Phase 7.6, chunk 4), and .char's
+   characters in the letter spacing.
 
    storeline's "Line overflow." is the C's message when realloc fails,
    which here would halt; it is left out. *)
@@ -222,15 +221,26 @@ BEGIN
   INC(E.env.nc)
 END Storeline;
 
-(* setlhang: a left-hanging character's motion; .lhang's table is not
-   here yet *)
+(* setlhang: c hung into the left margin by its .lhang, a motion put
+   before it *)
 PROCEDURE Setlhang(c: Tchar);
+VAR k, w: INTEGER;
+BEGIN
+  IF ~C.IsMot(c) & (C.Cbits(c) # C.Slant) & (C.Cbits(c) # C.XFunc) THEN
+    k := F.Single(F.pos[C.Fbits(c)].lhang, C.Cbits(c));
+    IF k # 0 THEN
+      w := W.Width(c);  (* sets xpts *)
+      k := W.Hang(k);
+      DEC(E.env.nel, k);
+      Storeline(Es.Makem(k), 0)
+    END
+  END
 END Setlhang;
 
 (* setrhang: the line's end, less the last character's track and its
-   kerning with a space (and its hang, with .rhang, not here yet) *)
+   kerning with a space, and its .rhang, if the line isn't centered *)
 PROCEDURE Setrhang;
-VAR j: INTEGER; c: Tchar;
+VAR j, k: INTEGER; c: Tchar;
 BEGIN
   IF E.env.nc > 0 THEN
     c := 0;
@@ -242,6 +252,13 @@ BEGIN
     j := W.Width(c);
     j := W.lasttrack;
     INC(j, W.KernAdjust(c, C.SetSfbits(ORD(" "), C.Sfbits(c))));
+    IF (E.env.admod # 1) & ~C.IsMot(c) THEN
+      k := F.Single(F.pos[W.xfont].rhang, C.Cbits(c));
+      IF k # 0 THEN
+        E.env.rhang := W.Hang(k);
+        INC(j, E.env.rhang)
+      END
+    END;
     DEC(E.env.ne, j);
     INC(E.env.nel, j)
   END

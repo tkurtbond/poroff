@@ -166,6 +166,13 @@ BEGIN
   RETURN Trunc((k * z * U2pts(s) + F.unitwidth DIV 2) / F.unitwidth)
 END Scale;
 
+(* (k * u2pts(xpts) + Unitwidth / 2) / Unitwidth: k thousandths of an
+   em (a .lhang's or .rhang's) at the size last measured, in units *)
+PROCEDURE Hang*(k: INTEGER): INTEGER;
+BEGIN
+  RETURN Scale(k, 1.0, xpts)
+END Hang;
+
 (* The width cache *)
 
 (* widcache, with room for the character i - 32 *)
