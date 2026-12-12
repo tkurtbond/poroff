@@ -84,6 +84,23 @@ BEGIN
   RETURN FALSE
 END Special;
 
+(* x stored as a double and read back. On 32-bit x86 poc's reals are
+   the x87's, whose registers keep a product or quotient with 64 bits
+   of mantissa, not a double's 53, until it is stored, and at -opt 1
+   and up a result may never be. Where the C truncates such a result,
+   that can decide it: 8757 * (2800 / 8757) is 2799.99... in doubles,
+   as the C has it on every host where its doubles are SSE's, but 2800
+   in the x87. poc makes SYSTEM.PUT and GET volatile, so the store
+   can't be left out, inlined or not (polout's LoutLibc.Double does
+   the same in C). *)
+PROCEDURE Double*(x: LONGREAL): LONGREAL;
+VAR v: LONGREAL;
+BEGIN
+  SYSTEM.PUT(SYSTEM.ADR(v), x);
+  SYSTEM.GET(SYSTEM.ADR(v), x);
+  RETURN x
+END Double;
+
 (* x as "%g" writes it, in s *)
 PROCEDURE G*(x: LONGREAL; VAR s: ARRAY OF CHAR);
   VAR i: LONGINT; d: Digits; len, e, frac, top, k, exp, ndig: INTEGER;

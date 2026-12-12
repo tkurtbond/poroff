@@ -2059,3 +2059,16 @@ two are the same, and dies of a floating-point exception. poroff gives
 the paragraph's width so far.
 
 Test: `test/cases/troff/para-kzero`.
+
+### The room for spacing letters out under `.wscalc` (PLAN.md, Phase 8.3, chunk 4, #1b)
+
+Under `.padj` with `.wscalc` 1 or more and `.letadj`, the cost of a
+line counts how far its letters may be spaced out and closed up.
+heirloom's troff adds each character's share of `.letadj`'s least
+letter space (`lspmin`) to the room for spacing it out, where the most
+(`lspmax`) is meant; the room is then negative or too small, the
+costs wrong, and the lines broken in other places. poroff counts
+`lspmax`. Without `.letadj` both are the same.
+
+Tests: `test/cases/troff/para-letpen-calc1` to `para-letpen-calc4`,
+`para-adjletpen`, `para-letshrink`.

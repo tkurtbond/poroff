@@ -1,0 +1,17 @@
+.do xflag 3
+.pl 50i
+.ll 2.2i
+.ad p
+.hy 1
+.letadj 95 98 1 102 105
+.letcalc 3
+.letpen 300
+.adjletpen 100 0.5
+.wscalc 1
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, and then the dog wakes up and chases the fox across the field, which is very large indeed. A paragraph set at once considers every line together, as Knuth and Plass described for TeX; it costs more but looks better than the greedy way. Extraordinarily, incomprehensibilities notwithstanding, typesetting characteristically demonstrates interdisciplinary considerations. well-known state-of-the-art anti-aliasing and so-called self-evident non-trivial co-operation
+.br
+.sp
+.wscalc 11
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, and then the dog wakes up and chases the fox across the field, which is very large indeed. A paragraph set at once considers every line together, as Knuth and Plass described for TeX; it costs more but looks better than the greedy way. Extraordinarily, incomprehensibilities notwithstanding, typesetting characteristically demonstrates interdisciplinary considerations. well-known state-of-the-art anti-aliasing and so-called self-evident non-trivial co-operation
+.br
+.sp

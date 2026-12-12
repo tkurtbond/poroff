@@ -23,7 +23,7 @@ translated from the C keeps that C's licence and its header (decision
 
 ## Status
 
-As of 2026-12-11: the research, PLAN.md, this file and README.md
+As of 2026-12-12: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
 the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
@@ -229,6 +229,16 @@ and warnings; in
 `test/cases/troff` match the reference troff's ditroff, apart from the
 differences the user agreed to. valgrind is clean, and the tests pass
 on the six BSD hosts.
+Phase 8.3, paragraph-at-once adjustment, is done (2026-12-12, poc
+0.20.0): in `src/TroffPara.Mod`, `.padj`'s settings and registers,
+the paragraph set at once (`parcomp`, `parpr`, `pbreak`, the traps
+sprung inside it) and `penalty_rf`'s `.wscalc` modes, with the
+adjacent penalties and letter adjustment. Its cases in
+`test/cases/troff/para-*` match the reference troff's ditroff, apart
+from the differences the user agreed to (#1b). `RoffReals.Double`
+rounds the letter adjustment's steps to doubles, so the x87 on i386
+gives what SSE does. valgrind is clean, and the tests pass on the
+six BSD hosts and sadric.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -266,7 +276,7 @@ they already settled:
 | Upstream home page | <https://n-t-roff.github.io/heirloom/doctools.html> |
 | The reference build (atla) | `/usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6`: commands in `ucb/`, data in `ucblib/doctools/`, man pages in `share/heirloom-doctools/man`. Not on `PATH` |
 | Upstream's manuals | `doc/troff`, `doc/fonts`, `doc/just`, `doc/quickstart` in the source, each with its `.ps` |
-| poc | `/usr/bin/poc` (0.19.0 on atla, 2026-12-09; the libraries poroff uses were installed again with it that day); `~/Repos/Oberon/Peaseblossom/doc/users-guide.md`, `reference-guide.md` |
+| poc | `/usr/bin/poc` (0.20.0 on atla, the six BSD hosts and sadric, 2026-12-12, e7fd1f17 on atla and the six; the libraries poroff uses were built again with it that day on each); `~/Repos/Oberon/Peaseblossom/doc/users-guide.md`, `reference-guide.md` |
 | Oberon-2 report | `~/Reference/Computer/Languages/Oberon/Oberon2.pdf` |
 | groff, to compare by hand | `groff` on `PATH` on atla (1.25.0) |
 
@@ -365,7 +375,10 @@ Each has poc, gmake and git. On 2026-11-23 heirloom-doctools, groff,
 ghostscript and poppler-utils were installed on each, as binary
 packages, as root (`pkg install` on FreeBSD, `pkgin install` on
 NetBSD, `pkg_add` on OpenBSD). `tbl | troff | dpost | ps2pdf |
-pdftotext` was checked on each. rackhir is arm64, the only non-x86
+pdftotext` was checked on each. OpenBSD's `grep` takes no `\|` in a
+basic expression, so GNU grep 3.11 was installed on jherek and cymoril
+on 2026-12-12 (`pkg_add ggrep`, as root), as `ggrep`; use `grep -E`
+with `|`, which every host's takes, or `ggrep` there. rackhir is arm64, the only non-x86
 host. In other projects it is used only after asking, since it builds
 packages. The user named it for poroff's testing on 2026-11-23, but
 don't run anything heavy there while it may be building.

@@ -59,7 +59,8 @@ MODULE TroffPara;
  *)
 
 (* TroffPara: troff's paragraphs set at once (.ad p, .padj), Knuth and
-   Plass's way. From n7.c: penalty, is_exhyp, getrhang, parcomp,
+   Plass's way. From n7.c: penalty, penalty_rf, addletadj, subletadj,
+   subletspc, addletshpraw, is_exhyp, getrhang, parcomp,
    parlgzero, makepgpenal, parword, pbreak, parpr and parfmt; n2.c:
    done's paragraph not yet broken (donep). CDDL, as they are.
 
@@ -84,9 +85,13 @@ MODULE TroffPara;
    (TroffInput's landing, the C's longjmp to the frame's jmp), and the
    main loop returns to pbreak.
 
-   Not yet here: .wscalc's other ways of costing a line (penalty_rf,
-   the adjacent lines' penalties and the letter spacing's room, 8.3's
-   chunk 4). *)
+   A line's cost is penalty's under .wscalc 0, the C's own way, and
+   penalty_rf's under the others (1 to 99: the C's curve with the
+   newer settings, powers of the stretch, TeX's and Knuth and Plass's),
+   with the room each line has for letter adjustment (addletadj and
+   its kin), which .letpen weighs, and, but under .wscalc 0, the
+   penalties for adjacent lines set very differently (.adjpenalty,
+   .adjletpen). *)
 
 IMPORT SYSTEM, RoffDiag, C := TroffChars, I := TroffInput,
   R := TroffRegs, E := TroffEnv, W := TroffWidth, F := TroffFonts,
@@ -106,6 +111,10 @@ TYPE
   Tchar = C.Tchar;
   Reals = POINTER TO ARRAY OF LONGREAL;
   Ints = E.Ints;
+  (* a line's or a word's room for letter adjustment: shrinking the
+     letters (lsh) and spacing them (lsp), at the least and the most *)
+  LetAdj = RECORD shmin, shmax, spmin, spmax: INTEGER END;
+  LetAdjs = POINTER TO ARRAY OF LetAdj;
 
 VAR
   donep*: BOOLEAN;  (* done is setting the paragraph not yet broken *)
@@ -416,6 +425,315 @@ BEGIN
   RETURN r
 END Getrhang;
 
+(* C's (int) of a double: toward 0. Only for values an INTEGER holds *)
+PROCEDURE Trunc(x: LONGREAL): INTEGER;
+BEGIN
+  IF x >= 0 THEN RETURN SHORT(ENTIER(x)) END;
+  RETURN -SHORT(ENTIER(-x))
+END Trunc;
+
+(* addletadj: c's room for shrinking (lsh) and letter spacing (lsp)
+   added to a's. The C adds getlsp(c) * lspmin to the room for
+   spacing out (llspmax), not lspmax: wrong logic, fixed here *)
+PROCEDURE AddLetAdj(c: Tchar; VAR a: LetAdj);
+VAR w, sp: INTEGER;
+BEGIN
+  w := W.Width(c);
+  w := Getlsh(c, W.rawwidth); sp := L.Getlsp(c);
+  INC(a.shmin, CDivAbs(w * E.env.lshmin, LaFact));
+  INC(a.shmax, CDivAbs(w * E.env.lshmax, LaFact));
+  INC(a.spmin, CDivAbs(sp * E.env.lspmin, LaFact));
+  INC(a.spmax, CDivAbs(sp * E.env.lspmax, LaFact))
+END AddLetAdj;
+
+(* subletadj: c's room taken from a's, lspmax fixed as in AddLetAdj *)
+PROCEDURE SubLetAdj(c: Tchar; VAR a: LetAdj);
+VAR w, sp: INTEGER;
+BEGIN
+  w := W.Width(c);
+  w := Getlsh(c, W.rawwidth); sp := L.Getlsp(c);
+  DEC(a.shmin, CDivAbs(w * E.env.lshmin, LaFact));
+  DEC(a.shmax, CDivAbs(w * E.env.lshmax, LaFact));
+  DEC(a.spmin, CDivAbs(sp * E.env.lspmin, LaFact));
+  DEC(a.spmax, CDivAbs(sp * E.env.lspmax, LaFact))
+END SubLetAdj;
+
+(* subletspc: c's letter spacing taken from a's (the line's last
+   letter has none after it), lspmax fixed as in AddLetAdj *)
+PROCEDURE SubLetSpc(c: Tchar; VAR a: LetAdj);
+VAR sp: INTEGER;
+BEGIN
+  sp := L.Getlsp(c);
+  DEC(a.spmin, CDivAbs(sp * E.env.lspmin, LaFact));
+  DEC(a.spmax, CDivAbs(sp * E.env.lspmax, LaFact))
+END SubLetSpc;
+
+(* addletshpraw: a hyphen wid wide's room for shrinking added to a's *)
+PROCEDURE AddLetShpRaw(wid: INTEGER; VAR a: LetAdj);
+BEGIN
+  INC(a.shmin, CDivAbs(wid * E.env.lshmin, LaFact));
+  INC(a.shmax, CDivAbs(wid * E.env.lshmax, LaFact))
+END AddLetShpRaw;
+
+(* penalty_rf: the cost of a line k wide with s of space, under
+   .wscalc 1 to 99. h1: it ends hyphenated; h2: after a hyphenated
+   line; h3: in the last word; h4: it is the last line, after a
+   hyphenated one; h5: it ends in an explicit hyphen (.exhyp). la: its
+   room for letter adjustment, spaces its spaces, chars its
+   characters; rhang: what it may hang past its end. rj: how far it
+   is stretched (> 0) or shrunk (< 0), 1 at the limits .wsupr and
+   .wslwr set; ladrj: the share of its letter adjustment, so measured
+   (the adjacent lines' penalties compare them) *)
+PROCEDURE PenaltyRf(k, s: INTEGER; h1, h2, h3, h4, h5: BOOLEAN;
+  la: LetAdj; spaces, chars, rhang: INTEGER;
+  VAR rj, ladrj: LONGREAL): LONGREAL;
+VAR t, arrj, p1, p2, p3, p4, adunits, adratio, ladpenalty: LONGREAL;
+  charlen, ladratio, ladunits, larrj, u, z, p: LONGREAL;
+  adjustednel, i, curvepwr: INTEGER;
+  adjusting: BOOLEAN;
+
+  (* C's int division of the letter calc 4's spaces' share, chars
+     never 0 here (each word has a character) *)
+  PROCEDURE Share(sp: INTEGER): INTEGER;
+  BEGIN
+    IF chars = 0 THEN RETURN 0 END;
+    RETURN CDivAbs(spaces * sp, chars)
+  END Share;
+
+BEGIN
+  adjusting := (E.env.ad # 0) & (E.env.admod = 0);
+  adjustednel := E.env.nel + rhang;
+  adunits := adjustednel - k;
+  ladrj := 0; ladpenalty := 0;
+  IF adjusting THEN
+    IF s <= 0 THEN
+      rj := InfPenalty; ladrj := InfPenalty; RETURN InfPenalty
+    END;
+    adratio := adunits / s;
+    IF adratio > 0 THEN arrj := adratio / (E.env.wsupr - 1.0)
+    ELSIF adratio < 0 THEN arrj := adratio / (1.0 - E.env.wslwr)
+    ELSE arrj := 0
+    END
+  ELSE
+    adratio := adunits / adjustednel;
+    arrj := adratio / (1.0 - E.env.wslwr)
+  END;
+  t := ABS(arrj);
+  IF (E.env.letsps # 0) & (E.env.letpen >= 1) & (E.env.letcalc > 0)
+      & (s > 0) & adjusting & (adunits # 0) THEN
+    charlen := k - s; ladunits := 0;
+    IF (adratio > 0) & (la.shmax + la.spmax > 0) THEN
+      u := la.shmax + la.spmax;
+      CASE E.env.letcalc OF
+      | 2, 4:
+        IF E.env.letthreshupr > 1.0 THEN
+          z := (E.env.letthreshupr - 1.0) * s;
+          IF adunits > z THEN ladunits := adunits - z END
+        ELSE ladunits := adunits
+        END;
+        IF E.env.letcalc = 4 THEN
+          ladunits := ladunits * (u / (u + Share(la.spmax)
+            + CDivAbs(s * E.env.lshmax, LaFact)))
+        END
+      | 1:
+        IF adratio > E.env.wsupr - 0.01 - 1.0 THEN
+          z := (E.env.wsupr - 0.01 - 1.0) * s;
+          IF adunits > z THEN ladunits := adunits - z END
+        END
+      | 3:
+        IF arrj >= 1.0 THEN ladunits := u
+        ELSIF 1.0 + adratio > E.env.letthreshupr THEN
+          z := (1.0 + adratio - E.env.letthreshupr)
+            / (E.env.wsupr - E.env.letthreshupr);
+          ladunits := z * u
+        END
+      ELSE
+      END;
+      IF ladunits # 0 THEN
+        IF E.env.letstren > 0 THEN ladunits := ladunits * E.env.letstren
+        ELSE ladunits := ladunits * charlen / k
+        END;
+        IF ladunits > u THEN ladunits := u END;
+        IF ladunits > adunits THEN ladunits := adunits END;
+        ladunits := Trunc(ladunits);
+        IF ladunits < 0 THEN ladunits := 0 END;
+        IF (E.env.letpen > 1) & (E.env.letpenupr > 0) THEN
+          ladrj := ladunits / charlen / E.env.letpenupr;
+          ladpenalty := ladrj * ladrj * E.env.letpen / 100.0
+        ELSE ladrj := 0; ladpenalty := 0
+        END
+      END;
+      ladratio := (adunits - ladunits) / s;
+      larrj := ladratio / (E.env.wsupr - 1.0)
+    ELSIF (adratio < 0) & (la.shmin + la.spmin > 0) THEN
+      u := -(la.shmin + la.spmin);
+      CASE E.env.letcalc OF
+      | 2, 4:
+        IF E.env.letthreshlwr < 1.0 THEN
+          z := (E.env.letthreshlwr - 1.0) * s;
+          IF adunits < z THEN ladunits := adunits - z END
+        ELSE ladunits := adunits
+        END;
+        IF E.env.letcalc = 4 THEN
+          ladunits := ladunits * (u / (u - Share(la.spmin)
+            - CDivAbs(s * E.env.lshmin, LaFact)))
+        END
+      | 1:
+        z := E.env.wslwr + 0.01 - 1.0;
+        IF adratio < z THEN
+          z := z * s;
+          IF adunits < z THEN ladunits := adunits - z END
+        END
+      | 3:
+        IF arrj <= -1.0 THEN ladunits := u
+        ELSIF 1.0 + adratio < E.env.letthreshlwr THEN
+          z := 1.0 + adratio - E.env.letthreshlwr;
+          z := z / (E.env.wslwr - E.env.letthreshlwr);
+          ladunits := z * u
+        END
+      ELSE
+      END;
+      IF ladunits # 0 THEN
+        IF E.env.letstren > 0 THEN ladunits := ladunits * E.env.letstren
+        ELSE ladunits := ladunits * charlen / k
+        END;
+        IF ladunits < u THEN ladunits := u END;
+        IF ladunits < adunits THEN ladunits := adunits END;
+        ladunits := Trunc(ladunits);
+        IF ladunits > 0 THEN ladunits := 0 END;
+        IF (E.env.letpen > 1) & (E.env.letpenlwr > 0) THEN
+          ladrj := ladunits / charlen / E.env.letpenlwr;
+          ladpenalty := ABS(ladrj * ladrj * E.env.letpen / 100.0);
+          IF ladrj > 0 THEN ladrj := -ladrj END
+        ELSE ladrj := 0; ladpenalty := 0
+        END
+      END;
+      ladratio := (adunits - ladunits) / s;
+      larrj := ladratio / (1.0 - E.env.wslwr)
+    ELSE
+      ladratio := adratio; larrj := arrj
+    END;
+    adratio := ladratio; arrj := larrj;
+    t := ABS(arrj)
+  END;
+  (* the hyphens' penalties: hypp's are kept as the input * PENALSCALE
+     (/ 50), so made back to the input / 100; under .wscalc 1, the C's
+     way, back to / 50 again (but p4). h3 comes before h4 *)
+  p1 := 0; p2 := 0; p3 := 0; p4 := 0;
+  IF h1 & (E.env.hypp # 0) THEN p1 := E.env.hypp / PenalScale / 100.0
+  ELSIF h5 & (E.env.exhyp # 0) THEN p1 := E.env.exhyp
+  END;
+  IF h2 & (E.env.hypp2 # 0) THEN p2 := E.env.hypp2 / PenalScale / 100.0 END;
+  IF h3 & (E.env.hypp3 # 0) THEN p3 := E.env.hypp3 / PenalScale / 100.0
+  ELSIF h4 & (E.env.hypp4 # 0) THEN p4 := E.env.hypp4 / PenalScale / 100.0
+  END;
+  IF E.env.wscalc <= 1 THEN
+    (* the C's curve, with the letter adjustment and the rest *)
+    t := t + (p1 + p2 + p3) * 100.0 * PenalScale;
+    t := t * t * t + p4
+  ELSIF (E.env.wscalc <= 9) OR (E.env.wscalc >= 20) THEN
+    (* t to a power, 2 to 9; with two digits, the first for lines
+       within the limits, the second for those beyond *)
+    IF E.env.wscalc <= 9 THEN curvepwr := E.env.wscalc
+    ELSE
+      IF t <= 1.0 THEN curvepwr := E.env.wscalc DIV 10
+      ELSE curvepwr := E.env.wscalc MOD 10
+      END;
+      IF curvepwr < 2 THEN curvepwr := 2 END
+    END;
+    p := t;
+    FOR i := 2 TO curvepwr DO p := p * t END;
+    t := p + p1 + p2 + p3 + p4
+  ELSIF E.env.wscalc = 10 THEN
+    (* TeX82's, in doubles *)
+    t := E.env.linepenalty + t * t * t;
+    t := t * t;
+    t := t + p1 * p1 + p2 + p3 + p4
+  ELSIF E.env.wscalc = 11 THEN
+    (* Knuth and Plass's paper's *)
+    t := E.env.linepenalty + t * t * t + p1;
+    t := t * t;
+    t := t + p2 + p3 + p4
+  ELSIF E.env.wscalc = 12 THEN
+    (* TeX's, without the line penalty *)
+    t := 0.10 + t * t * t;
+    t := t * t - 0.01;
+    t := t + p1 + p2 + p3 + p4
+  ELSE
+    (* 13 to 19: a square *)
+    t := t * t + p1 + p2 + p3 + p4
+  END;
+  t := t + ladpenalty;
+  IF E.env.wsmin > 0 THEN
+    IF adjusting THEN
+      IF 1.0 + adratio < E.env.wsmin THEN t := t + MaxPenalty END
+    ELSIF 1.0 - adratio < E.env.wsmin THEN t := t + MaxPenalty
+    END
+  END;
+  rj := arrj;
+  RETURN t
+END PenaltyRf;
+
+(* the class of a line stretched or shrunk by rj (penalty_rf's), for
+   .adjpenalty: how many of .adjthreshold's steps (or, with .adjpenalty's
+   upper threshold, of the steps the two thresholds make), -10 to 10.
+   The C converts the quotient to an int before it is limited, which
+   overflows for a line of one word (rj INFPENALTY) once a step is
+   under 1e9 / 2^31: undefined, INT_MIN on x86 (so -10), INT_MAX on
+   arm64. Limited first here, so 10 *)
+PROCEDURE AdjClass(rj: LONGREAL): INTEGER;
+VAR x: LONGREAL;
+BEGIN
+  IF (E.env.adjthreshupr > 1.0) & (E.env.adjthreshold < 1.0) THEN
+    IF rj >= 0 THEN
+      x := rj / ((E.env.adjthreshupr - 1.0) / (E.env.wsupr - 1.0))
+    ELSE
+      x := rj / ((1.0 - E.env.adjthreshold) / (1.0 - E.env.wslwr))
+    END
+  ELSE
+    x := rj / E.env.adjthreshold
+  END;
+  IF x >= 10 THEN RETURN 10
+  ELSIF x <= -10 THEN RETURN -10
+  ELSIF x # x THEN RETURN 0  (* a NaN: INT_MIN on x86, 0 on arm64 *)
+  END;
+  RETURN Trunc(x)
+END AdjClass;
+
+(* parcomp's penalties for adjacent lines, added to t: .adjpenalty's,
+   for a line set much looser or tighter than the one before (prevrj,
+   of a line before it if prevbrcnt > 0), and .adjletpen's, for one
+   whose letters are spaced out after one whose letters were shrunk,
+   or so the other way *)
+PROCEDURE AdjPenalties(VAR t: LONGREAL; rjay, lrj, prevrj, prevlrj: LONGREAL;
+  prevbrcnt: INTEGER; last: BOOLEAN);
+VAR cfc, pfc, afc: INTEGER; x, y: LONGREAL; tex: BOOLEAN;
+BEGIN
+  tex := (E.env.wscalc = 10) OR (E.env.wscalc = 11);
+  IF (E.env.adjpenalty # 0) & (E.env.adjthreshold > 0) THEN
+    cfc := AdjClass(rjay);
+    IF (cfc # 0) OR last OR tex THEN
+      IF prevbrcnt = 0 THEN prevrj := 0 END;
+      pfc := AdjClass(prevrj);
+      afc := ABS(cfc - pfc);
+      IF tex THEN
+        IF afc > 1 THEN t := t + E.env.adjpenalty END
+      ELSIF afc > 1 THEN t := t + E.env.adjpenalty * (afc - 1)
+      ELSIF (prevbrcnt = 0) & (afc = 1) THEN
+        t := t + E.env.adjpenalty / 2.0
+      END
+    END
+  END;
+  IF (E.env.letpen > 1) & (E.env.adjlapenalty > 0)
+      & (E.env.adjlathreshold > 0) & (prevbrcnt > 0)
+      & ((lrj > 0) & (prevlrj < 0) OR (lrj < 0) & (prevlrj > 0)) THEN
+    (* each to the sixth: 10^6 is MAXPENALTY *)
+    x := lrj / E.env.adjlathreshold; x := x * x * x; x := x * x;
+    y := prevlrj / E.env.adjlathreshold; y := y * y * y; y := y * y;
+    t := t + E.env.adjlapenalty * (x + y) / 2.0
+  END
+END AdjPenalties;
+
 (* the default characters .elpchar's penalty follows *)
 PROCEDURE ElpDefault(c: INTEGER): BOOLEAN;
 BEGIN
@@ -436,10 +754,20 @@ VAR cost: Reals; hypc, brcnt, prevbreak: Ints;
   curlooseness, newprevbreak, optlinecount, lsdiff: INTEGER;
   bestcost: LONGREAL;
   opt: Ints;
+  rjay, lrj: LONGREAL; rjays, lrjays: Reals;
+  wordla: LetAdjs; wordlength: Ints;
+  linela, dla: LetAdj; linenchars, linespaces, dlinechars: INTEGER;
 BEGIN
   NEW(cost, E.env.pgsize + 1); NEW(hypc, E.env.pgsize + 1);
   NEW(brcnt, E.env.pgsize + 1); NEW(prevbreak, E.env.pgsize);
-  FOR i := 0 TO E.env.pgsize DO hypc[i] := 0; brcnt[i] := 0 END;
+  (* the C's are malloc'd, and a line too long for its measure (j = i,
+     below) gets a count of breaks with no rjays: read after, it was
+     whatever the heap held; here 0, as for a first line *)
+  NEW(rjays, E.env.pgsize + 1); NEW(lrjays, E.env.pgsize + 1);
+  NEW(wordla, E.env.pgwords + 1); NEW(wordlength, E.env.pgwords + 1);
+  FOR i := 0 TO E.env.pgsize DO
+    hypc[i] := 0; brcnt[i] := 0; rjays[i] := 0; lrjays[i] := 0
+  END;
   FOR i := 0 TO E.env.pgsize - 1 DO prevbreak[i] := 0 END;
   lsx := 0; lsxmax := LsxMax;
   IF E.env.looseness # 0 THEN
@@ -447,7 +775,17 @@ BEGIN
     NEW(lsbrcnt, LsxMax + 1)
   END;
   last := E.env.pgwords - 1;
-  (* the C's cost[i] is cost[i + 1] here, and so for hypc and brcnt *)
+  (* each piece's room for letter adjustment, and its characters *)
+  FOR i := start TO last DO
+    wordla[i].shmin := 0; wordla[i].shmax := 0;
+    wordla[i].spmin := 0; wordla[i].spmax := 0;
+    wordlength[i] := 0;
+    FOR z := E.env.pgwordp[i] TO E.env.pgwordp[i + 1] - 1 DO
+      AddLetAdj(E.env.para[z], wordla[i]); INC(wordlength[i])
+    END
+  END;
+  (* the C's cost[i] is cost[i + 1] here, and so for hypc, brcnt,
+     rjays and lrjays *)
   FOR i := -1 TO start - 1 DO cost[i + 1] := 0 END;
   FOR i := start TO last DO cost[i + 1] := Huge END;
   FOR i := start TO last DO
@@ -464,6 +802,12 @@ BEGIN
     k := E.env.pgwordw[i] + Int(E.env.pglgsw[i]);
     m := E.env.pglsphc[i] + Int(E.env.pglgsh[i]);
     s := 0;
+    linela := wordla[i]; linenchars := wordlength[i]; linespaces := 0;
+    IF E.env.pglgsc[i] # 0 THEN
+      (* a ligature split at the piece's start: its part here *)
+      SubLetAdj(E.env.para[E.env.pgwordp[i]], linela);
+      AddLetAdj(E.env.pglgsc[i], linela)
+    END;
     j := i;
     LOOP
       IF j > last THEN EXIT END;
@@ -472,6 +816,12 @@ BEGIN
         INC(k, E.env.pgspacw[j] + E.env.pgwordw[j]);
         INC(m, E.env.pgadspc[j] + E.env.pglsphc[j]);
         INC(s, E.env.pgspacw[j]);
+        INC(linela.shmin, wordla[j].shmin);
+        INC(linela.shmax, wordla[j].shmax);
+        INC(linela.spmin, wordla[j].spmin);
+        INC(linela.spmax, wordla[j].spmax);
+        INC(linenchars, wordlength[j]);
+        IF E.env.pgspacw[j] # 0 THEN INC(linespaces) END;
         IF E.env.rhanglevel > 0 THEN
           c := E.env.para[E.env.pgwordp[j + 1] - 1];
           IF E.env.pghyphw[j] # 0 THEN
@@ -483,16 +833,50 @@ BEGIN
       END;
       v := k + E.env.pghyphw[j] + Int(E.env.pglgew[j]);
       IF v - m - Int(E.env.pglgeh[j]) <= E.env.nel + rhangunits THEN
-        (* .wscalc 0's cost; the others' are chunk 4's *)
-        IF (E.env.spread = 0) & (j = last) & (E.env.pgpenal[j] = 0) THEN
-          t := 0
+        rjay := 0; lrj := 0;
+        IF E.env.lastlinestretch # 0 THEN em := N.em() DIV 2
+        ELSE em := 0
+        END;
+        IF E.env.wscalc = 0 THEN
+          IF (E.env.spread = 0) & (j = last) & (E.env.pgpenal[j] = 0) THEN
+            t := 0
+          ELSE
+            t := Penalty(v, s, E.env.pghyphw[j] # 0,
+              (E.env.pghyphw[j] # 0) & (hypc[i] # 0),
+              (E.env.pghyphw[j] # 0) & (j >= E.env.pglastw))
+          END
+        ELSIF (E.env.spread = 0) & (j = last) & (E.env.pgpenal[j] = 0)
+            & (v < E.env.nel - em) THEN
+          (* a last line short enough costs only .hypp's fourth *)
+          t := hypc[i] * E.env.hypp4 / PenalScale / 100.0
         ELSE
-          t := Penalty(v, s, E.env.pghyphw[j] # 0,
+          (* what the line's end adds to its room: a ligature split
+             there, a hyphen, or the last letter's spacing taken away *)
+          dla.shmin := 0; dla.shmax := 0; dla.spmin := 0; dla.spmax := 0;
+          dlinechars := 0;
+          IF E.env.pglgew[j] # 0 THEN
+            INC(dlinechars); AddLetAdj(E.env.pglgec[j], dla)
+          END;
+          IF E.env.pghyphw[j] # 0 THEN
+            INC(dlinechars); AddLetShpRaw(E.env.pghyphw[j], dla)
+          ELSE
+            SubLetSpc(E.env.para[E.env.pgwordp[j + 1] - 1], dla)
+          END;
+          INC(dla.shmin, linela.shmin); INC(dla.shmax, linela.shmax);
+          INC(dla.spmin, linela.spmin); INC(dla.spmax, linela.spmax);
+          IF E.env.rhanglevel > 1 THEN z := rhangunits ELSE z := 0 END;
+          t := PenaltyRf(v, s, E.env.pghyphw[j] # 0,
             (E.env.pghyphw[j] # 0) & (hypc[i] # 0),
-            (E.env.pghyphw[j] # 0) & (j >= E.env.pglastw))
+            (E.env.pghyphw[j] # 0) & (j >= E.env.pglastw),
+            (j = last) & (hypc[i] # 0), IsExhyp(j),
+            dla, linespaces, linenchars + dlinechars, z, rjay, lrj)
         END;
         t := t + E.env.pgpenal[j];
         t := t + cost[i];
+        IF E.env.wscalc # 0 THEN
+          AdjPenalties(t, rjay, lrj, rjays[i], lrjays[i], brcnt[i],
+            j = last)
+        END;
         IF (E.env.elppen # 0) & (j < last) THEN
           cb := C.Cbits(E.env.para[E.env.pgwordp[j + 1] - 1]);
           IF E.env.elpch[0] # 0 THEN
@@ -511,9 +895,6 @@ BEGIN
         IF (E.env.wscalc # 10) & (E.env.wscalc # 11) THEN
           t := t + E.env.linepenalty
         ELSE
-          IF E.env.lastlinestretch # 0 THEN em := N.em() DIV 2
-          ELSE em := 0
-          END;
           IF (j = last) & (E.env.spread = 0) & (v < E.env.nel - em) THEN
             t := t + E.env.linepenalty * E.env.linepenalty
           END
@@ -555,7 +936,9 @@ BEGIN
             hypc[j + 1] := h;
             cost[j + 1] := t;
             prevbreak[j] := i;
-            brcnt[j + 1] := 1 + brcnt[i]
+            brcnt[j + 1] := 1 + brcnt[i];
+            rjays[j + 1] := rjay;
+            lrjays[j + 1] := lrj
           END
         END
       ELSE

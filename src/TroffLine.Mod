@@ -1644,6 +1644,13 @@ BEGIN
   END
 END Trunc;
 
+(* x rounded to a double, between the steps of a result the C
+   truncates, so that i386's x87 truncates what the C's doubles do
+   (RoffReals.Double) *)
+PROCEDURE Dbl(x: LONGREAL): LONGREAL;
+BEGIN RETURN RoffReals.Double(x)
+END Dbl;
+
 (* i as a double *)
 PROCEDURE D(i: INTEGER): LONGREAL;
 VAR x: LONGREAL;
@@ -1733,8 +1740,9 @@ BEGIN
   IF E.env.lshwid # 0 THEN
     IF E.env.lshlow < CDiv(-diff, 2) THEN E.env.lshcur := -E.env.lshmin
     ELSIF E.env.lsplow < CDiv(-diff, 2) THEN
-      E.env.lshcur := Trunc(D(diff - E.env.lsplow) / E.env.lshwid * LaFact)
-    ELSE E.env.lshcur := Trunc(D(diff) / 2 / E.env.lshwid * LaFact)
+      E.env.lshcur :=
+        Trunc(Dbl(Dbl(D(diff - E.env.lsplow) / E.env.lshwid) * LaFact))
+    ELSE E.env.lshcur := Trunc(Dbl(Dbl(D(diff) / 2 / E.env.lshwid) * LaFact))
     END;
     lshdiff := Lshdiff();
     DEC(E.env.nel, lshdiff);
@@ -1771,8 +1779,9 @@ BEGIN
   IF E.env.lshwid # 0 THEN
     IF E.env.lshhigh < CDiv(diff, 2) THEN E.env.lshcur := E.env.lshmax
     ELSIF E.env.lsphigh < CDiv(diff, 2) THEN
-      E.env.lshcur := Trunc(D(diff - E.env.lsphigh) / E.env.lshwid * LaFact)
-    ELSE E.env.lshcur := Trunc(D(diff) / 2 / E.env.lshwid * LaFact)
+      E.env.lshcur :=
+        Trunc(Dbl(Dbl(D(diff - E.env.lsphigh) / E.env.lshwid) * LaFact))
+    ELSE E.env.lshcur := Trunc(Dbl(Dbl(D(diff) / 2 / E.env.lshwid) * LaFact))
     END;
     lshdiff := Lshdiff();
     DEC(E.env.nel, lshdiff);
@@ -1844,11 +1853,11 @@ BEGIN
   u := D(lsp) + D(lsh);
   lspprop := 0.0; lshprop := 0.0;
   IF u >= 1.0 THEN
-    IF lsp # 0 THEN lspprop := D(lsp) / u END;
-    IF lsh # 0 THEN lshprop := D(lsh) / u END
+    IF lsp # 0 THEN lspprop := Dbl(D(lsp) / u) END;
+    IF lsh # 0 THEN lshprop := Dbl(D(lsh) / u) END
   END;
-  lspunits := Trunc(ladunits * lspprop);
-  lshunits := Trunc(ladunits * lshprop);
+  lspunits := Trunc(Dbl(ladunits * lspprop));
+  lshunits := Trunc(Dbl(ladunits * lshprop));
   IF lspunits > lsp THEN lspunits := lsp
   ELSIF lspunits < 0 THEN lspunits := 0
   END;
@@ -1884,14 +1893,14 @@ BEGIN
     E.env.lsplow, E.env.lshlow, lspunits, lshunits);
   lshunits := -lshunits; lspunits := -lspunits;
   IF E.env.lshwid # 0 THEN
-    E.env.lshcur := Trunc(D(lshunits) / E.env.lshwid * LaFact);
+    E.env.lshcur := Trunc(Dbl(Dbl(D(lshunits) / E.env.lshwid) * LaFact));
     lshdiff := Lshdiff();
     DEC(E.env.nel, lshdiff);
     INC(E.env.ne, lshdiff)
   ELSE lshdiff := 0
   END;
   IF E.env.lsplow # 0 THEN
-    E.env.lspcur := Trunc(D(lspunits) * E.env.lspmin / E.env.lsplow)
+    E.env.lspcur := Trunc(Dbl(D(lspunits) * E.env.lspmin / E.env.lsplow))
   ELSE E.env.lspcur := 0
   END;
   INC(E.env.ne, Lspcomp(lshdiff))
@@ -1912,7 +1921,7 @@ BEGIN
       E.env.wsupr - 1.0 - 0.01, E.env.lsphigh, E.env.lshmax, nsp),
     E.env.lsphigh, E.env.lshhigh, lspunits, lshunits);
   IF E.env.lshwid # 0 THEN
-    E.env.lshcur := Trunc(D(lshunits) / E.env.lshwid * LaFact);
+    E.env.lshcur := Trunc(Dbl(Dbl(D(lshunits) / E.env.lshwid) * LaFact));
     lshdiff := Lshdiff();
     DEC(E.env.nel, lshdiff);
     (* the C subtracts it, where letshrink_rf and letgrow_gr add it,
@@ -1921,7 +1930,7 @@ BEGIN
   ELSE E.env.lshcur := 0; lshdiff := 0
   END;
   IF E.env.lsphigh # 0 THEN
-    E.env.lspcur := Trunc(D(lspunits) * E.env.lspmax / E.env.lsphigh)
+    E.env.lspcur := Trunc(Dbl(D(lspunits) * E.env.lspmax / E.env.lsphigh))
   ELSE E.env.lspcur := 0
   END;
   RETURN Lspcomp(lshdiff)

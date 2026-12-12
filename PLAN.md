@@ -4921,7 +4921,8 @@ Findings:
   to land, so that the reads unwind as they do for `done`, and the
   nested `Run`, seeing it, returns instead of going on.
 - Upstream bugs seen, to fix as wrong logic: `addletadj`, `subletadj`
-  and `subletspc` add `getlsp(c) * lspmin` to `llspmax`, not `lspmax`;
+  and `subletspc` add `getlsp(c) * lspmin` to `llspmax`, not `lspmax`
+  (fixed, chunk 4, #1b);
   `growpgsize`'s test for a failed realloc names `pgwdin` three times
   and never `pgspacp` (out of memory halts here anyway).
 - Floating point throughout (`penalty_rf`, the costs as `double`), so
@@ -5050,6 +5051,72 @@ messages byte for byte; nine of them differed before (the `.dt` case
 was changed to read `.d`, which shows when the trap runs). valgrind
 is clean on troff's cases. `make test` passes on atla, the six BSD
 hosts and sadric (2026-12-12).
+
+#### Chunk 4 (2026-12-12, atla, poc 0.19.0, valgrind 3.27.1)
+
+TroffPara has `penalty_rf` (`PenaltyRf`) with all its modes:
+`.wscalc` 1, the cube of the spread plus the penalties; 2 to 9 and
+20 to 99, the spread to the power the mode gives (`curvepwr`); 10,
+TeX82's badness; 11, Knuth and Plass's paper's; 12, TeX's adapted;
+the others, the square. With them `.wsmin`, `.exhyp`, `.rhanglevel`
+(the hanging punctuation counted in the line's room), a short last
+line costing only its hyphen under `.lastlinestretch`, and the letter
+adjustment: each word's room to close its letters up and space them
+out (`addletadj`, `subletadj`, `subletspc`, `addletshpraw`, a
+ligature's and a hyphen's share), `.letcalc` 1 to 4, `.letstren`,
+`.letpen` and `.letthresh`. Under `.wscalc` 1 or more, `parcomp` adds
+the adjacent lines' penalties (`.adjpenalty`, by the classes of the
+lines' spreads, and `.adjletpen`, by the difference of their letter
+spacing).
+
+- #1b (the user's choice, 2026-12-12): `addletadj`, `subletadj` and
+  `subletspc` count `lspmax` in the room for spacing letters out,
+  not the C's `lspmin`; listed in `docs/user/differences.md`. With
+  the C's `lspmin` put back for the check, the six letter cases below
+  matched the reference byte for byte.
+- Decision 11: the class of a line's spread (`adjclass`) converts a
+  double to `int` that can be out of range or NaN (INT_MIN on x86, so
+  class -10, but 10 on arm64); poroff limits it to ±10 first, and a
+  NaN is class 0. `parcomp`'s arrays of the spreads before
+  (`rjays`, `lrjays`) are `malloc`ed and read before they are set;
+  poroff sets them to 0. Neither shows in a case
+  (`para-adjpenalty-one` reaches the conversion).
+- i386 (found on yishana and cymoril): `para-letpen-calc2` to `4`
+  differed, `Track 100` for 99. `Shares` truncates
+  `ladunits * (lsp / u)`, 8757 * (2800 / 8757) on one line, which is
+  2799.99... in doubles (atla, sadric, rackhir, the reference) and 2800
+  in the x87's registers, where poc keeps reals at `-opt 1` and up.
+  `RoffReals.Double` now stores a value as a double and reads it back,
+  through `SYSTEM.PUT` and `GET`, which poc makes volatile, as
+  polout's `LoutLibc.Double` does in C; TroffLine rounds each step of
+  the letter adjustment's truncated results through it (`Shares`, and
+  `lspcur` and `lshcur` in `letshrink_gr`, `letgrow_gr`,
+  `letshrink_rf` and `letgrow_rf`). Going through the bits with
+  `SYSTEM.VAL` did not do it, as LLVM drops the round trip. `-opt 0`
+  passed on cymoril too, but polout found it not enough on NetBSD,
+  and SSE2 is not an option, as a Pentium II is among poroff's
+  targets (the user, 2026-12-12).
+- Correction of a finding first reported to the user in this chunk,
+  that `minspc` is never set, so word spaces never shrink: it was wrong.
+  `width()` in `troff.d/t6.c` sets it under `.minss`, and TroffWidth
+  ports it; `para-minss` shows the word spaces shrinking
+  in `parcomp`, the same as the reference.
+
+The cases `test/cases/troff/para-wscalc*` (modes 1 to 12 and curves,
+`.hypp`, `.wsmin`, `.exhyp`, `.padj` with `.ad l`),
+`para-adjpenalty*`, `para-rhanglevel` and `para-minss` match the
+reference's ditroff byte for byte, each checked to reach its path by
+running it without its request; `para-letpen-calc1` to `4`,
+`para-adjletpen` and `para-letshrink` are `.differs` (#1b).
+
+On 2026-12-12 poc 0.20.0 was installed on atla, the six BSD hosts
+and sadric (e7fd1f17 on atla and the six), and pounicode, ArgParser,
+Ropes, pounix, pofonts and poDateTime were built again with it (on
+the hosts and sadric from a `git archive` of each one's HEAD, after
+its own tests passed there).
+With it, the tests pass on atla, valgrind is clean on troff's 126
+cases, and the tests pass on the six BSD hosts and sadric. Phase 8.3
+is done.
 
 ### Phase 8.4: The other requests
 
