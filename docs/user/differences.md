@@ -2038,3 +2038,14 @@ margin of its own line only, in place of `.mc`'s character, and
 `.mc`'s character on the others. Without `.mc` both are the same.
 
 Test: `test/cases/troff/wsmc`.
+
+### `.overrunpenalty`'s third argument with a sign (decision 11)
+
+`.overrunpenalty p t m` sets, as its third argument, the least
+overrun a line is penalized for. heirloom's troff reads it relative to
+a variable it never set, so `+1` or `-2.5` give a number left over on
+the stack (4273994 and 4238994 on atla). poroff reads it relative to
+the value before, as troff's other requests do, and keeps it at 0 or
+more.
+
+Test: `test/cases/troff/overrunrel`.

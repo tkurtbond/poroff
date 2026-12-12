@@ -115,6 +115,8 @@ VAR
   ejf: INTEGER;  (* a page is to end: eject's *)
   ejl: INTEGER;  (* the tail_cnt of the frame it ends at *)
   trap*: BOOLEAN;  (* a trap was sprung *)
+  padj*: INTEGER;  (* .padj's: the paragraphs set at once, troff's,
+    not the environment's *)
   brflg: INTEGER;  (* the break's kind: 1 adjusts, 2 is no-fill's *)
   totout: INTEGER;  (* the lines output since the last unadjusted one *)
   pfrom, pto: INTEGER;  (* the pages to print, -o's *)
@@ -2341,7 +2343,7 @@ BEGIN
 END Init;
 
 BEGIN
-  wsbin := 0;
+  wsbin := 0; padj := 0;
   pl := 0; defaultpl := 0; vpt := 1; ejf := 0; ejl := 0; trap := FALSE; brflg := 0;
   totout := 1; pfrom := 1; pto := 10000;
   pnlist[0] := -1;

@@ -1,0 +1,67 @@
+.do xflag 3
+.de P
+.tm \\$1: padj=\\n[.padj] wsmin=\\n[.wsmin] wscalc=\\n[.wscalc] lls=\\n[.lastlinestretch] orp=\\n[.overrunpenalty] ort=\\n[.overrunthreshold] orm=\\n[.overrunmin]
+.tm \\$1: lp=\\n[.linepenalty] loose=\\n[.looseness] elppen=\\n[.elppen] elpchar=\\n[.elpchar] adjp=\\n[.adjpenalty] adjt=\\n[.adjthreshold] adju=\\n[.adjthreshupr]
+.tm \\$1: adjla=\\n[.adjlapenalty] adjlat=\\n[.adjlathreshold] letpen=\\n[.letpen] lpl=\\n[.letpenlwr] lpu=\\n[.letpenupr] exhyp=\\n[.exhyp] rhl=\\n[.rhanglevel]
+.tm \\$1: hypp=\\n[.hypp] \\n[.hypp2] \\n[.hypp3] \\n[.hypp4] wslwr=\\n[.wslwr] wsupr=\\n[.wsupr] letcalc=\\n[.letcalc]
+..
+.P init
+.padj
+.wsmin 12.5
+.wscalc 3
+.lastlinestretch 5
+.overrunpenalty 30 50 2
+.linepenalty 7.5
+.looseness 9
+.elppen 3.3
+.elpchar ab ,
+.adjpenalty 20 0.05 0.5
+.adjlapenalty 12 0
+.letpen 3 40 160
+.exhyp 0.7
+.rhanglevel 2
+.P set
+.padj 0
+.wsmin -1
+.wscalc -4
+.lastlinestretch 0
+.overrunpenalty 1 0.5 3
+.looseness -7
+.elpchar
+.adjpenalty 5 10 200
+.adjletpen 6 3
+.letpen -2
+.rhanglevel 3
+.P set2
+.overrunpenalty 1 2 +1
+.overrunpenalty 1 2 1i
+.adjpenalty 5 10
+.P set3
+.wscalc 10
+.P wscalc10
+.wscalc 11
+.P wscalc11
+.wscalc 120
+.P wscalc120
+.wscalc 12
+.P wscalc12
+.wscalc 0
+.P wscalc0
+.wsmin
+.overrunpenalty
+.linepenalty
+.looseness
+.elppen
+.exhyp
+.rhanglevel
+.lastlinestretch
+.adjpenalty
+.adjlapenalty
+.letpen
+.wscalc
+.P none
+.wsmin x
+.looseness 2x
+.wscalc q
+.letpen 1 q 5
+.P bad

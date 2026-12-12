@@ -1,0 +1,9 @@
+.do xflag 3
+.overrunpenalty 1 50 2
+.tm orm=\n[.overrunmin]
+.overrunpenalty 1 50 +1
+.tm +1: orm=\n[.overrunmin]
+.overrunpenalty 1 50 -2.5
+.tm -2.5: orm=\n[.overrunmin]
+.overrunpenalty 1 50 -1
+.tm -1: orm=\n[.overrunmin]

@@ -4879,6 +4879,93 @@ Findings:
 
 - The paragraph-at-once formatter (`.padj`) and its penalties.
 
+#### Survey (2026-12-11, atla, poc 0.19.0)
+
+- Already ported: the environment's fields for all of it (the `pg`
+  arrays, `pshapes`, `pgchars`, `pa` and every setting), `\j`, `\J`
+  and `.dpenal` (TroffEscapes' `readpenalty`, `setdpenal`), `.hypp`
+  and its registers (8.1), `.ad p` setting `pa` under `-x`
+  (TroffFill), `.j` counting `pa`, and the letter-spacing helpers
+  `getlsp`, `storelsp`, `lspcomp` (8.2).
+- Not yet (n7.c unless named): the word penalties (`getword`'s
+  `PENALTY` before a `STRETCH` space under `.padj`, `storeword`'s
+  `wdpenal` from `PENALTY`, `DPENAL` and `dpenal`); `parword`, which
+  stores each word, split at its hyphens and break points, into the
+  paragraph (`para`, the `pg` arrays, `growpgsize`, `parlgzero`,
+  `makepgpenal`); `parcomp`, a Knuth–Plass dynamic programme over the
+  paragraph's break points (costs, `prevbreak`, hyphens in a row,
+  `.pshape`'s shapes, adjacent lines' penalties, `.looseness` with
+  its 250 nodes, `.elppen` and `.elpchar`, `.overrunpenalty`,
+  `.linepenalty`), its costs from `penalty` (`.wscalc 0`) or
+  `penalty_rf` (modes 1 to 12, `.wsmin`, `.letpen`, `.exhyp`,
+  `.rhanglevel`, the letter adjustment through `addletadj`,
+  `subletadj`, `subletspc`, `addletshpraw`); `parpr`, which puts out
+  the lines `parcomp` chose, computing again when `.in`, `.ll` or the
+  shape changes; `pbreak`, which breaks each line and, when a trap
+  springs, runs a main loop nested inside it; `parfmt`, around it all;
+  the calls from `tbreak`, `movword`, `casein`, `caseti`, `casell`,
+  `.k` (n4.c) and `done` (n2.c); the requests `.padj`, `.pshape`,
+  `.wscalc`, `.wsmin`, `.lastlinestretch`, `.overrunpenalty`,
+  `.linepenalty`, `.looseness`, `.elppen`, `.elpchar`, `.adjpenalty`,
+  `.adjlapenalty` (and its alias `.adjletpen`), `.letpen`, `.exhyp`,
+  `.rhanglevel` (t6.c, n5.c), and their registers (n4.c).
+- `padj` is troff's, not the environment's, unlike `pa`.
+- The nested main loop. `parfmt` pushes a frame marked
+  `FLAG_PARAGRAPH` with a `jmp_buf`; when `pbreak`'s `tbreak` springs
+  a trap, it runs `mainloop` again (which sets `sjbuf` afresh, so
+  `done`'s longjmps land in it, `pbreak` putting the old one back
+  after), and `popi`, popping a frame so that a paragraph's frame is on
+  top again, longjmps back to `pbreak` from wherever the trap's macro
+  ended. poroff has no longjmp: `TroffMain.Run` gets a frame to return
+  at, and `Popi` sets `abandoned` with the paragraph's frame as where
+  to land, so that the reads unwind as they do for `done`, and the
+  nested `Run`, seeing it, returns instead of going on.
+- Upstream bugs seen, to fix as wrong logic: `addletadj`, `subletadj`
+  and `subletspc` add `getlsp(c) * lspmin` to `llspmax`, not `lspmax`;
+  `growpgsize`'s test for a failed realloc names `pgwdin` three times
+  and never `pgspacp` (out of memory halts here anyway).
+- Floating point throughout (`penalty_rf`, the costs as `double`), so
+  rackhir is in every chunk from 2 on.
+
+#### Chunks
+
+1. The settings: `.padj`, `.pshape`, `.wscalc`, `.wsmin`,
+   `.lastlinestretch`, `.overrunpenalty`, `.linepenalty`,
+   `.looseness`, `.elppen`, `.elpchar`, `.adjpenalty`,
+   `.adjletpen`, `.letpen`, `.exhyp`, `.rhanglevel`, and their
+   registers, checked through the registers.
+2. The paragraph, without traps: `getword`'s and `storeword`'s
+   penalties, `parword`, `parcomp` with the classic `penalty`
+   (`.wscalc 0`), `parpr`, `pbreak`, `parfmt`, and the calls from
+   `tbreak`, `movword`, `.in`, `.ti`, `.ll`, `.k` and `done`.
+3. Traps inside a paragraph (the nested main loop), and `.pshape`'s
+   shapes.
+4. `penalty_rf` and the `.wscalc` modes, adjacent lines' penalties,
+   `.looseness`, `.elppen`, the overrun, the letter adjustment;
+   valgrind and the six BSD hosts.
+
+#### Chunk 1 (2026-12-11, atla, poc 0.19.0)
+
+The settings and their registers are in TroffFill (`.padj`,
+`.pshape`, `.elpchar`, with TroffEnv's `GrowPg`, `growpgsize`) and
+TroffLetter (the rest). `test/cases/troff/parsettings` gives each
+request its arguments, none, bad ones and ones out of range, and
+reads every register back, the same as the reference's messages.
+Found on the way:
+
+- The request is `.adjletpen` (n3.c); `adjlapenalty` is only the
+  register's name and the C function's.
+- `.wscalc` clamps to 0..99, and sets its defaults only for 0, 10,
+  11 and 12: `.wscalc 120` is 99, which keeps the settings before.
+- `caseoverrunpenalty` reads its third argument with `hnumb(&m)`, `m`
+  never set, so `+1` or `-2.5` are relative to a number left on the
+  stack (4273994 on atla). Fixed under decision 11: poroff reads it
+  relative to `.overrunmin`. `test/cases/troff/overrunrel` (marked
+  `.differs`), `docs/user/differences.md`.
+
+`make test` passes on atla and on the five x86 BSD hosts
+(2026-12-11).
+
 ### Phase 8.4: The other requests
 
 - The long-named requests in `n3.c`'s table that the core left out,

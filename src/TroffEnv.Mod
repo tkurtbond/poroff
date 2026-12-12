@@ -483,6 +483,48 @@ BEGIN
   END
 END SetNel;
 
+(* growpgsize: the paragraph's arrays of words, by 20 more, keeping
+   what they hold. The C's realloc failing is "out of memory justifying
+   paragraphs"; here NEW halts *)
+PROCEDURE GrowPg*;
+VAR n: INTEGER;
+
+  PROCEDURE GrowInts(VAR a: Ints);
+  VAR b: Ints; i: INTEGER;
+  BEGIN
+    NEW(b, n);
+    IF a # NIL THEN FOR i := 0 TO SHORT(LEN(a^)) - 1 DO b[i] := a[i] END END;
+    a := b
+  END GrowInts;
+
+  PROCEDURE GrowTchars(VAR a: Tchars);
+  VAR b: Tchars; i: INTEGER;
+  BEGIN
+    NEW(b, n);
+    IF a # NIL THEN FOR i := 0 TO SHORT(LEN(a^)) - 1 DO b[i] := a[i] END END;
+    a := b
+  END GrowTchars;
+
+  PROCEDURE GrowReals(VAR a: Reals);
+  VAR b: Reals; i: INTEGER;
+  BEGIN
+    NEW(b, n);
+    IF a # NIL THEN FOR i := 0 TO SHORT(LEN(a^)) - 1 DO b[i] := a[i] END END;
+    a := b
+  END GrowReals;
+
+BEGIN
+  INC(env.pgsize, 20); n := env.pgsize;
+  GrowInts(env.pgwordp); GrowInts(env.pgwordw); GrowInts(env.pghyphw);
+  GrowInts(env.pgadspc); GrowInts(env.pglsphc); GrowInts(env.pgopt);
+  GrowInts(env.pgspacp); GrowInts(env.pgspacw);
+  GrowTchars(env.pglgsc); GrowTchars(env.pglgec); GrowTchars(env.pglgsw);
+  GrowTchars(env.pglgew); GrowTchars(env.pglgsh); GrowTchars(env.pglgeh);
+  GrowInts(env.pgin); GrowInts(env.pgll); GrowInts(env.pgwdin);
+  GrowInts(env.pgwdll);
+  GrowInts(env.pgflags); GrowInts(env.pglno); GrowReals(env.pgpenal)
+END GrowPg;
+
 (* relsev: lets go of e's line, word and paragraph, and its .hcode *)
 PROCEDURE Release*(VAR e: Env);
 BEGIN

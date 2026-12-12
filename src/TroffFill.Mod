@@ -63,9 +63,10 @@ MODULE TroffFill;
    chkin, casein, casell, caselt, caseti, casebrp, casespreadwarn,
    casecu, caseul, caseuf, caseit, caseitc, propchar and the five class
    requests it serves (.sentchar, .transchar, .breakchar, .nhychar,
-   .connectchar), casemc, casenm, getnm and casenn; and n4.c's
-   registers .j .k .kc .ce .rj .brnl .brpnl .cht .cdp .in .lt and those
-   of the classes. CDDL, as they are.
+   .connectchar, .elpchar), casemc, casenm, getnm, casenn, casepadj
+   and casepshape; and n4.c's registers .j .k .kc .ce .rj .brnl .brpnl
+   .cht .cdp .in .lt .padj and those of the classes. CDDL, as they
+   are.
 
    Not here yet: the paragraphs (.ad p's setting, padj, pgchars,
    pgwords: Phase 8.3), which casein and caseti also break for, and
@@ -343,6 +344,45 @@ PROCEDURE CaseSentchar; BEGIN Propchar(E.env.sentch) END CaseSentchar;
 PROCEDURE CaseTranschar; BEGIN Propchar(E.env.transch) END CaseTranschar;
 PROCEDURE CaseBreakchar; BEGIN Propchar(E.env.breakch) END CaseBreakchar;
 PROCEDURE CaseNhychar; BEGIN Propchar(E.env.nhych) END CaseNhychar;
+PROCEDURE CaseElpchar; BEGIN Propchar(E.env.elpch) END CaseElpchar;
+
+(* .padj n: the paragraphs set at once (padj), 1 with no n *)
+PROCEDURE CasePadj;
+VAR n: INTEGER;
+BEGIN
+  IF I.Skip(FALSE) THEN L.padj := 1
+  ELSE
+    n := N.Hatoi();
+    IF ~N.nonumb THEN L.padj := n END
+  END
+END CasePadj;
+
+(* .pshape in ll in ll ...: the indents and lengths of a paragraph's
+   lines (pgin, pgll), each relative to the last; an ll left out is
+   .ll's. A bad number ends the list *)
+PROCEDURE CasePshape;
+VAR i, l, lastin, lastll: INTEGER;
+BEGIN
+  lastin := E.env.in; lastll := E.env.ll;
+  E.env.pshapes := 0;
+  IF I.Skip(FALSE) THEN RETURN END;
+  REPEAT
+    i := N.Hnumb(lastin);
+    IF i < 0 THEN i := 0 END;
+    IF N.nonumb THEN RETURN END;
+    IF I.Skip(FALSE) THEN l := E.env.ll
+    ELSE
+      l := N.Hnumb(lastll);
+      IF l < N.inch DIV 10 THEN l := N.inch DIV 10 END;
+      IF N.nonumb THEN RETURN END
+    END;
+    IF E.env.pshapes >= E.env.pgsize THEN E.GrowPg END;
+    Chkin(i, l, "");
+    E.env.pgin[E.env.pshapes] := i; E.env.pgll[E.env.pshapes] := l;
+    INC(E.env.pshapes);
+    lastin := i; lastll := l
+  UNTIL I.Skip(FALSE)
+END CasePshape;
 PROCEDURE CaseConnectchar;
 BEGIN
   Propchar(E.env.connectch)
@@ -389,6 +429,18 @@ BEGIN
   i := 0;
   WHILE (i < E.NSENT) & (a[i] # 0) DO R.Put(v.text, a[i]); INC(i) END
 END Class;
+
+PROCEDURE RegPadj(VAR v: R.Value); BEGIN v.i := L.padj END RegPadj;
+
+PROCEDURE RegElpchar(VAR v: R.Value);
+BEGIN
+  IF E.env.elpch[0] = 0 THEN
+    v.kind := R.Text; R.PutString(v.text, ".,;:!?'");
+    R.Put(v.text, 22H); R.PutString(v.text, ")]}")
+  ELSIF E.env.elpch[0] = C.Imp THEN v.kind := R.Text
+  ELSE Class(v, E.env.elpch)
+  END
+END RegElpchar;
 
 PROCEDURE RegSentchar(VAR v: R.Value);
 BEGIN
@@ -520,13 +572,16 @@ BEGIN
   T.Set("transchar", CaseTranschar); T.Set("breakchar", CaseBreakchar);
   T.Set("nhychar", CaseNhychar); T.Set("connectchar", CaseConnectchar);
   T.Set("mc", CaseMc); T.Set("nm", CaseNm); T.Set("nn", CaseNn);
+  T.Set("elpchar", CaseElpchar); T.Set("padj", CasePadj);
+  T.Set("pshape", CasePshape);
   R.Enter(".j", RegJ); R.Enter(".k", RegK); R.Enter(".kc", RegKc);
   R.Enter(".ce", RegCe); R.Enter(".rj", RegRj); R.Enter(".brnl", RegBrnl);
   R.Enter(".brpnl", RegBrpnl); R.Enter(".cht", RegCht);
   R.Enter(".cdp", RegCdp); R.Enter(".in", RegIn); R.Enter(".lt", RegLt);
   R.Enter(".sentchar", RegSentchar); R.Enter(".transchar", RegTranschar);
   R.Enter(".breakchar", RegBreakchar); R.Enter(".nhychar", RegNhychar);
-  R.Enter(".connectchar", RegConnectchar)
+  R.Enter(".connectchar", RegConnectchar);
+  R.Enter(".elpchar", RegElpchar); R.Enter(".padj", RegPadj)
 END Init;
 
 BEGIN
