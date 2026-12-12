@@ -5249,6 +5249,23 @@ is done.
   8.5), and the tests pass on the five x86 BSD hosts and sadric (for
   the move of `Strtod`).
 
+#### Chunk 3: the corpus's `man.7`, `picpack.1`, `addbib.1` and `mdoc.7` (2026-12-12, atla, poc 0.20.0)
+
+- The four pages join `test/corpus.txt`'s man pages, through
+  `tbl | eqn | troff -mandoc` as the others are: `man.7` with
+  `tmac.gchar`'s characters, and `picpack.1`, `addbib.1` and `mdoc.7`
+  with the `\(la`, `\(ra` and `\(oq` that `g.in` makes with `.char`.
+  All four are the same as the reference's, ditroff and standard
+  error, byte for byte (`mdoc.7`'s 75 bytes of messages are the
+  reference's too). No code changed: chunk 1's `.char` was what they
+  waited for.
+- `make compare`: 139 of 144 runs the same, the five that differ the
+  manuals' (Phase 8.5). valgrind is clean on poroff's troff over the
+  four pages' `tbl | eqn` output.
+
+Phase 8.4 is done (2026-12-12): the tests pass on the six BSD hosts
+(rackhir for the phase's end).
+
 ### Phase 8.5: The macro packages and manuals
 
 - me, mm, mdoc, and upstream's `doc/` documents (quickstart, fonts,

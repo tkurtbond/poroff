@@ -110,15 +110,17 @@ troff  @SRC@/test/grap      grap grap.roff | pic | eqn | troff
 dpost  @SRC@/test/grap      grap grap.roff | pic | eqn | troff | dpost
 
 # upstream's manual pages, through -mandoc, which picks -man or -mdoc for
-# each, as they would be set (Phase 7.8). man.7 waits for .char (Phase
-# 8.4, Phase 7.8's #1a), and so do picpack.1, addbib.1 and mdoc.7,
-# whose \(la, \(ra and \(oq g.in makes with .char.
+# each, as they would be set (Phase 7.8). man.7, picpack.1, addbib.1 and
+# mdoc.7 came with .char (Phase 8.4, chunk 3; Phase 7.8's #1a): g.in
+# makes their \(la, \(ra and \(oq with it.
 troff  @SRC@/checknr                tbl checknr.1 | eqn | troff -mandoc
 troff  @SRC@/eqn/eqn.d              tbl eqn.1 | eqn | troff -mandoc
 troff  @SRC@/eqn/eqn.d              tbl eqnchar.7.in | eqn | troff -mandoc
 troff  @SRC@/grap                   tbl grap.1.in | eqn | troff -mandoc
 troff  @SRC@/pic                    tbl pic.1 | eqn | troff -mandoc
 troff  @SRC@/ptx                    tbl ptx.1.in | eqn | troff -mandoc
+troff  @SRC@/picpack                tbl picpack.1 | eqn | troff -mandoc
+troff  @SRC@/refer                  tbl addbib.1 | eqn | troff -mandoc
 troff  @SRC@/refer                  tbl lookbib.1.in | eqn | troff -mandoc
 troff  @SRC@/refer                  tbl refer.1.in | eqn | troff -mandoc
 troff  @SRC@/refer                  tbl roffbib.1.in | eqn | troff -mandoc
@@ -129,7 +131,9 @@ troff  @SRC@/troff/nroff.d          tbl nroff.1.in | eqn | troff -mandoc
 troff  @SRC@/troff/troff.d/dhtml    tbl dhtml.1 | eqn | troff -mandoc
 troff  @SRC@/troff/troff.d/dpost.d  tbl dpost.1.in | eqn | troff -mandoc
 troff  @SRC@/troff/troff.d          tbl otfdump.1 | eqn | troff -mandoc
+troff  @SRC@/troff/troff.d/tmac.d   tbl man.7 | eqn | troff -mandoc
 troff  @SRC@/troff/troff.d/tmac.d   tbl mcolor.7.in | eqn | troff -mandoc
+troff  @SRC@/troff/troff.d/tmac.d   tbl mdoc.7 | eqn | troff -mandoc
 troff  @SRC@/troff/troff.d/tmac.d   tbl mpictures.7 | eqn | troff -mandoc
 troff  @SRC@/troff/troff.d          tbl troff.1.in | eqn | troff -mandoc
 troff  @SRC@/vgrind                 tbl vgrind.1.in | eqn | troff -mandoc

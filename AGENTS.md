@@ -256,6 +256,11 @@ cases in `test/cases/troff` (`cf*`, `psbb*`, `lc_ctype*`, `pi*`,
 files in `test/files`) match the reference's ditroff, apart from the
 `.differs` ones. valgrind is clean, and the tests pass on the five
 x86 BSD hosts and sadric.
+Chunk 3 is done (2026-12-12, poc 0.20.0): the corpus's `man.7`,
+`picpack.1`, `addbib.1` and `mdoc.7`, which waited for `.char`, are
+the same as the reference's in `make compare` (139 of 144, the other
+five the manuals', Phase 8.5), and the tests pass on the six BSD
+hosts. Phase 8.4 is done.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
