@@ -4673,7 +4673,9 @@ Found in the reference, not reproduced:
 - Memory bugs in the C, to fix (decision 11): `getfeature` leaves its
   name's last byte but one unset when the name fills the buffer, and
   then compares it; `kernsingle` allocates its table by the size of a
-  pointer, not of an int (more than it needs, harmless).
+  pointer, not of an int (the wrong size, which over-allocates on
+  64-bit hosts only by luck; poroff's `SetSingle` sizes it by its
+  elements).
 
 #### Chunks
 
@@ -4720,8 +4722,12 @@ Findings:
   (`feat.TTF`), not troff's name (`GS.TTF`), in `x X SupplyFont`
   since Phase 7.7: TroffFonts' `LoadAfm` now gives RoffAfm the name
   (`namefont`). Test: `supplyttf`.
-- `casekernpair` sets the global `unitsPerEm` to 1000, harmless as
-  each font read sets it again.
+- Upstream bug, fixed: `casekernpair` (and `kernsingle`) set the
+  global `unitsPerEm`, which belongs to the font being read, to 1000
+  to convert their own numbers. Each font read sets it again, so
+  nothing shows today, but it changes state that isn't theirs.
+  poroff's `Unitconv` takes its 1000 as a constant and changes
+  nothing shared.
 - Decision 11: `getfeature`'s unset byte (above) fixed; `n1.c`'s `%C`
   reads `chtab[-1]` for code 0177, which poroff writes as itself.
 
@@ -4761,10 +4767,69 @@ Findings:
   nor in no-fill text under `.ce` and `.rj` (from `nofill`); the
   right hang is taken under every mode but `.ad c`. poroff follows
   the C.
-- n9.c's code that grows the tables when a character is defined past
-  `NCHARS` tests `lhangtab != NULL && rhangtab[i] != NULL`, mixing
-  its arrays; harmless, as t10.c allocates both together. poroff's
-  tables grow when written.
+- Upstream bug, fixed: n9.c's code that grows the tables when a
+  character is defined past `NCHARS` guards `rhangtab[i]` with
+  `lhangtab != NULL`, the other table's test. t10.c happens to
+  allocate both together, so it shows nowhere today, but it is wrong.
+  poroff tests each table on its own: TroffFonts' `SetSingle` grows
+  the table it writes, and `Single` gives 0 past a table's end.
+
+#### Chunk 3 (2026-12-11, atla, poc 0.19.0)
+
+`src/TroffLetter.Mod`: `.letadj`, `.letspc`, `.letshp`, `.letcalc`,
+`.letstren`, `.letthresh` and `.wrdspc` (t6.c), and the registers
+`.lshmin`, `.lshmax`, `.lspmin`, `.lspmax`, `.letcalc`, `.letstren`,
+`.letthreshlwr`, `.letthreshupr`, `.wsupr` and `.wslwr` (n4.c). In
+TroffLine, n7.c's `letshrink` and `letgrow`, both ways (`_gr`, and
+`_rf` under `.letcalc` 1 to 4), with `lspcomp` and `let_spclen`,
+called from `text`'s adjusting as in the C. The cases `letter` (the
+requests' arguments, missing, out of range, not numbers, with scale
+indicators, and the registers), `letcalc0` to `letcalc4` (each way
+over filled text at two line lengths and two sizes, with `.letstren`
+0 and 50, `.letthresh`, `.wrdspc`, `.minss`, `.ss`, `.letshp`,
+`.letspc`, `\p`, `.ad l`, a word longer than the line, and `\n(.n`
+after each) and `letnan` match the reference's ditroff byte for byte.
+valgrind is clean on troff's 70 cases on atla, and the tests pass on
+the six BSD hosts (rackhir among them, as the chunk is floating
+point), all on 2026-12-11 with poc 0.19.0.
+
+Findings:
+
+- TroffOut set `x X HorScale` from a shape's `LETSH` as `1 + k /
+  LAFACT` with Oberon's `/` on two integers, a REAL, where the C's is
+  a double rounded to its float `horscale`: a glyph's width could then
+  be a unit off (seen in `letcalc4`, `HorScale 1.0636`). It is now
+  the C's: since 7.5, but reached only now.
+- `.wrdspc` sets its two limits only together, and only if the first
+  is 0 to 99 and the second 101 to 500 percent. The C divides them as
+  floats and compares them with doubles, so 99 (0.99 as a float, a
+  little more) and 101 (a little less) are refused: the limits it is
+  written to allow. The manual doesn't document `.wrdspc`, and GNU
+  troff has none. The user chose (2026-12-11) #1b, an upstream bug
+  fixed: poroff compares the percents themselves and accepts 99 and
+  101 (`letter`, `docs/user/differences.md`), over #1a, keeping the
+  C. Keeping it was also fragile: on yishana and cymoril (i386) poc
+  0.19.0's `SHORT` of a LONGREAL to a REAL compared at once did not
+  round to single precision (x87), so the C's refusal, copied there,
+  came out an acceptance; worth raising with poc.
+- Upstream bug, fixed: `letgrow_rf` subtracts the shapes' growth
+  from `ne`, where `letshrink_rf` and `letgrow_gr` add it, against
+  `nel`. `ne` is read after that only by tbreak's `lastl`, and only
+  when more than the line's width, which it can't be either way, so
+  it shows nowhere today, but it is wrong. poroff adds it.
+- Upstream bug, fixed: under `.letcalc 4`, `letshrink_rf` and
+  `letgrow_rf` divide by `lspnc`, the letters spaced, unguarded; the
+  shapes' room (`lshhigh`) with no letter spaced would crash. Every
+  character that gives the shapes room counts in `lspnc` today, so
+  only `.char`'s characters (Phase 8.4) could reach it. poroff takes
+  the term as 0.
+- Decision 11 (undefined behaviour, made defined): with no room in
+  either way (`.letadj 100 100 18 100 100`) under `.letcalc 4`, the
+  share is 0/0, a NaN, which the C converts to an int: x86 gives
+  `INT_MIN` and arm64 0, and both are then clamped to 0. poroff's
+  `Trunc` gives 0 for a NaN, and the nearest int for a value out of
+  range, and its products of ints are made in 64 bits (`MulDiv`).
+  Test: `letnan`, which reaches it (checked with a trace).
 
 ### Phase 8.3: Paragraph-at-once adjustment
 

@@ -77,9 +77,11 @@ MODULE TroffLine;
 
    And n7.c's donum, .nm's line numbers.
 
+   And n7.c's letter spacing's and shapes' adjusting: letshrink,
+   letgrow, their _gr and _rf ways, let_spclen and lspcomp.
+
    Not here yet, each with the chunk or phase that brings it: the
-   letter spacing's and shrinking's adjusting (letshrink, letgrow:
-   Phase 8.2), the paragraphs (parword, parfmt, pgchars, pa, padj,
+   paragraphs (parword, parfmt, pgchars, pa, padj,
    .dpenal's penalties: Phase 8.3), .lsm (lsmac), .wsmark and
    .wswarn, .wbt's word at the end (Phase 7.6, chunk 4), and .char's
    characters in the letter spacing.
@@ -1550,15 +1552,345 @@ BEGIN
   E.env.pendnf := 0; I.nflush := FALSE
 END Nofill;
 
+(* The letter spacing's and shapes' adjusting (n7.c: letshrink_gr,
+   letgrow_gr, let_spclen, letshrink_rf, letgrow_rf, letshrink,
+   letgrow, lspcomp). A line filled and adjusted (.ad b) whose word
+   spaces would shrink or grow too far takes some of the difference
+   in its letters instead: each letter spaced by up to .letadj's (or
+   .letspc's) share of its size (lspcur, in 1/LAFACT), and its shape
+   scaled by up to .letshp's (lshcur). .letcalc 0 takes it the old
+   way, half and half (the _gr procedures); 1 to 4, from the word
+   spaces' room (.wrdspc, .letthresh) and .letstren (the _rf ones). *)
+
+(* (int) x, toward 0: a NaN 0, and a value out of range the nearest
+   int, where the C's is undefined (x86's gives MIN(INTEGER), arm64's
+   0 for a NaN) *)
+PROCEDURE Trunc(x: LONGREAL): INTEGER;
+BEGIN
+  IF x # x THEN RETURN 0
+  ELSIF x >= MAX(INTEGER) THEN RETURN MAX(INTEGER)
+  ELSIF x <= MIN(INTEGER) THEN RETURN MIN(INTEGER)
+  ELSIF x >= 0 THEN RETURN SHORT(ENTIER(x))
+  ELSE RETURN -SHORT(ENTIER(-x))
+  END
+END Trunc;
+
+(* i as a double *)
+PROCEDURE D(i: INTEGER): LONGREAL;
+VAR x: LONGREAL;
+BEGIN
+  x := i; RETURN x
+END D;
+
+(* a * b DIV c toward 0, its product in 64 bits, where the C's int
+   may overflow *)
+PROCEDURE MulDiv(a, b, c: INTEGER): INTEGER;
+VAR p, q: LONGINT;
+BEGIN
+  p := LONG(a) * b;
+  IF (p >= 0) = (c > 0) THEN q := ABS(p) DIV ABS(c) ELSE q := -(ABS(p) DIV ABS(c)) END;
+  IF q > MAX(INTEGER) THEN RETURN MAX(INTEGER)
+  ELSIF q < MIN(INTEGER) THEN RETURN MIN(INTEGER)
+  END;
+  RETURN SHORT(q)
+END MulDiv;
+
+(* the word spaces between the line's words: nsp *)
+PROCEDURE Nsp(): INTEGER;
+BEGIN
+  IF E.env.nwd = 1 THEN RETURN 1 END;
+  RETURN E.env.nwd - 1
+END Nsp;
+
+(* lspcomp: the letter spacing lspcur gives the line, past its last
+   letter (lsplast) and since its last field mark, taken from nel; the
+   width it adds, with idiff, the shapes', given back. .char's
+   characters are not here yet (Phase 8.4): like getlsp, it leaves
+   them out *)
+PROCEDURE Lspcomp(idiff: INTEGER): INTEGER;
+VAR diff, i: INTEGER; c: Tchar;
+BEGIN
+  diff := 0;
+  FOR i := 0 TO E.env.nc - 1 DO
+    c := E.env.line[i];
+    IF ~C.IsMot(c) THEN
+      IF C.IsXFunc(c, C.FldMark) THEN diff := 0; E.env.lsplast := 0
+      ELSIF (C.Cbits(c) > ORD(" ")) & ~C.IsXFunc(c, C.Char) THEN
+        E.env.lsplast := MulDiv(C.Sbits(c) DIV 2, E.env.lspcur, LaFact);
+        INC(diff, E.env.lsplast)
+      END
+    END
+  END;
+  DEC(diff, E.env.lsplast);
+  DEC(E.env.nel, diff);
+  INC(E.env.ne, E.env.lsplast);
+  RETURN idiff + diff
+END Lspcomp;
+
+(* let_spclen: the width of the line's word spaces, sentence spaces
+   left out *)
+PROCEDURE LetSpclen(): INTEGER;
+VAR i, s, cb: INTEGER; c: Tchar;
+BEGIN
+  s := 0;
+  FOR i := 0 TO E.env.nc - 1 DO
+    c := E.env.line[i];
+    IF ~C.IsMot(c) & ~C.IsXFunc(c, C.FldMark) THEN
+      cb := C.Cbits(c);
+      IF ((cb = ORD(" ")) OR (cb = C.Stretch)) & ~C.IsSentSp(c) THEN
+        INC(s, W.Width(c))
+      END
+    END
+  END;
+  RETURN s
+END LetSpclen;
+
+(* the shapes' scale lshcur gives letters lshwid wide: lshdiff *)
+PROCEDURE Lshdiff(): INTEGER;
+BEGIN
+  RETURN Trunc(D(E.env.lshcur) / LaFact * E.env.lshwid)
+END Lshdiff;
+
+(* letshrink_gr: half the shrinking in the shapes, half in the
+   spacing, each as far as it goes *)
+PROCEDURE LetshrinkGr;
+VAR diff, nsp, lshdiff: INTEGER;
+BEGIN
+  nsp := Nsp();
+  diff := E.env.nel;
+  IF (E.env.lspnc # 0) & (E.env.lsplow # 0) THEN
+    INC(diff, MulDiv(E.env.nel, nsp, E.env.lspnc))
+  END;
+  IF E.env.lshwid # 0 THEN
+    IF E.env.lshlow < CDiv(-diff, 2) THEN E.env.lshcur := -E.env.lshmin
+    ELSIF E.env.lsplow < CDiv(-diff, 2) THEN
+      E.env.lshcur := Trunc(D(diff - E.env.lsplow) / E.env.lshwid * LaFact)
+    ELSE E.env.lshcur := Trunc(D(diff) / 2 / E.env.lshwid * LaFact)
+    END;
+    lshdiff := Lshdiff();
+    DEC(E.env.nel, lshdiff);
+    INC(E.env.ne, lshdiff)
+  ELSE lshdiff := 0
+  END;
+  DEC(diff, lshdiff);
+  IF E.env.lsplow # 0 THEN
+    E.env.lspcur := MulDiv(E.env.lspmin, diff, E.env.lsplow)
+  ELSE E.env.lspcur := 0
+  END;
+  INC(E.env.ne, Lspcomp(lshdiff))
+END LetshrinkGr;
+
+(* letgrow_gr: as letshrink_gr, growing, by what the letter space
+   (.letadj's) leaves beyond the word space *)
+PROCEDURE LetgrowGr(): INTEGER;
+VAR diff, n, nsp, lshdiff, s: INTEGER;
+BEGIN
+  nsp := Nsp();
+  IF ((E.env.lspnc - nsp <= 0) OR (E.env.lsphigh <= 0))
+      & (E.env.lshhigh <= 0) THEN
+    RETURN 0
+  END;
+  IF (E.env.minsps # 0) & (E.env.ad # 0) & (E.env.admod = 0) THEN
+    s := E.env.minsps
+  ELSE s := E.env.sps
+  END;
+  n := (E.env.letsps - s) * nsp;
+  diff := E.env.nel;
+  IF (E.env.lspnc # 0) & (E.env.lsphigh # 0) THEN
+    INC(diff, MulDiv(E.env.nel, nsp, E.env.lspnc) - n)
+  END;
+  IF E.env.lshwid # 0 THEN
+    IF E.env.lshhigh < CDiv(diff, 2) THEN E.env.lshcur := E.env.lshmax
+    ELSIF E.env.lsphigh < CDiv(diff, 2) THEN
+      E.env.lshcur := Trunc(D(diff - E.env.lsphigh) / E.env.lshwid * LaFact)
+    ELSE E.env.lshcur := Trunc(D(diff) / 2 / E.env.lshwid * LaFact)
+    END;
+    lshdiff := Lshdiff();
+    DEC(E.env.nel, lshdiff);
+    INC(E.env.ne, lshdiff)
+  ELSE lshdiff := 0
+  END;
+  DEC(diff, lshdiff);
+  IF diff > E.env.lsphigh THEN diff := E.env.lsphigh END;
+  IF E.env.lsphigh # 0 THEN
+    E.env.lspcur := MulDiv(E.env.lspmax, diff, E.env.lsphigh)
+  ELSE E.env.lspcur := 0
+  END;
+  RETURN Lspcomp(lshdiff)
+END LetgrowGr;
+
+(* The share of the difference .letcalc 1 to 4 put in the letters:
+   letshrink_rf's and letgrow_rf's common part, with diff made
+   positive, u the room in both ways, lsp the spacing's (lsplow or
+   lsphigh), lshlim the shapes' limit (lshmin or lshmax), thresh and
+   ws .letthresh's and .wrdspc's limit less 1 (1 less them,
+   shrinking), ws1 .letcalc 1's, a hundredth inside ws, s the word
+   spaces' width. The C divides by
+   lspnc under .letcalc 4 with no letter spaced (when only the shapes
+   may grow), and crashes; that term is 0 here *)
+PROCEDURE Ladunits(diff: INTEGER; s, u, thresh, ws, ws1: LONGREAL;
+  lsp, lshlim, nsp: INTEGER): LONGREAL;
+VAR xz, ladunits, maxspcunits, charlen, t: LONGREAL;
+BEGIN
+  CASE E.env.letcalc OF
+  | 2, 4:
+    xz := thresh * s;
+    IF diff > xz THEN ladunits := diff - xz ELSE ladunits := 0 END;
+    IF E.env.letcalc = 4 THEN
+      IF E.env.lspnc # 0 THEN t := D(MulDiv(nsp, lsp, E.env.lspnc))
+      ELSE t := 0
+      END;
+      ladunits := ladunits * (u / (u + t + s * D(lshlim) / LaFact))
+    END
+  | 1:
+    xz := ws1 * s;
+    IF diff > xz THEN ladunits := diff - xz ELSE ladunits := 0 END
+  | 3:
+    xz := thresh * s;
+    maxspcunits := ws * s;
+    IF (xz < diff) & (diff < maxspcunits) THEN
+      ladunits := (diff - xz) / (maxspcunits - xz) * u
+    ELSIF diff <= xz THEN ladunits := 0
+    ELSE ladunits := u
+    END
+  ELSE ladunits := 0
+  END;
+  IF E.env.letstren > 0.0 THEN ladunits := ladunits * E.env.letstren
+  ELSE
+    charlen := D(E.env.ll - E.env.un + E.env.rhang) - s - diff;
+    ladunits := ladunits * (charlen / (charlen + s))
+  END;
+  IF ladunits > u THEN ladunits := u END;
+  IF ladunits > diff THEN ladunits := diff END;
+  IF ladunits < 0 THEN ladunits := 0 END;
+  RETURN ladunits
+END Ladunits;
+
+(* the share in each of the two ways, lspunits and lshunits, within
+   their room low (lsplow, lsphigh) and lhigh (lshlow, lshhigh) *)
+PROCEDURE Shares(ladunits: LONGREAL; lsp, lsh: INTEGER;
+  VAR lspunits, lshunits: INTEGER);
+VAR u, lspprop, lshprop: LONGREAL;
+BEGIN
+  u := D(lsp) + D(lsh);
+  lspprop := 0.0; lshprop := 0.0;
+  IF u >= 1.0 THEN
+    IF lsp # 0 THEN lspprop := D(lsp) / u END;
+    IF lsh # 0 THEN lshprop := D(lsh) / u END
+  END;
+  lspunits := Trunc(ladunits * lspprop);
+  lshunits := Trunc(ladunits * lshprop);
+  IF lspunits > lsp THEN lspunits := lsp
+  ELSIF lspunits < 0 THEN lspunits := 0
+  END;
+  IF lshunits > lsh THEN lshunits := lsh
+  ELSIF lshunits < 0 THEN lshunits := 0
+  END
+END Shares;
+
+(* the word spaces' width for letshrink_rf and letgrow_rf, and the
+   difference, less what .minss lets the spaces shrink *)
+PROCEDURE RfDiff(VAR s: LONGREAL): INTEGER;
+VAR diff: INTEGER;
+BEGIN
+  IF E.env.nwd > 1 THEN s := D(LetSpclen()) ELSE s := D(E.env.sps) END;
+  diff := E.env.nel;
+  IF (E.env.minsps # 0) & (E.env.ad # 0) & (E.env.admod = 0) THEN
+    DEC(diff, Trunc(s - s * D(E.env.minsps) / E.env.sps))
+  END;
+  RETURN diff
+END RfDiff;
+
+(* letshrink_rf *)
+PROCEDURE LetshrinkRf;
+VAR diff, nsp, lshdiff, lspunits, lshunits: INTEGER; s: LONGREAL;
+BEGIN
+  nsp := Nsp();
+  diff := RfDiff(s);
+  IF diff >= 0 THEN RETURN END;
+  diff := -diff;
+  Shares(Ladunits(diff, s, D(E.env.lsplow) + D(E.env.lshlow),
+      1.0 - E.env.letthreshlwr, 1.0 - E.env.wslwr,
+      1.0 - E.env.wslwr + 0.01, E.env.lsplow, E.env.lshmin, nsp),
+    E.env.lsplow, E.env.lshlow, lspunits, lshunits);
+  lshunits := -lshunits; lspunits := -lspunits;
+  IF E.env.lshwid # 0 THEN
+    E.env.lshcur := Trunc(D(lshunits) / E.env.lshwid * LaFact);
+    lshdiff := Lshdiff();
+    DEC(E.env.nel, lshdiff);
+    INC(E.env.ne, lshdiff)
+  ELSE lshdiff := 0
+  END;
+  IF E.env.lsplow # 0 THEN
+    E.env.lspcur := Trunc(D(lspunits) * E.env.lspmin / E.env.lsplow)
+  ELSE E.env.lspcur := 0
+  END;
+  INC(E.env.ne, Lspcomp(lshdiff))
+END LetshrinkRf;
+
+(* letgrow_rf *)
+PROCEDURE LetgrowRf(): INTEGER;
+VAR diff, nsp, lshdiff, lspunits, lshunits: INTEGER; s: LONGREAL;
+BEGIN
+  nsp := Nsp();
+  IF ((E.env.lspnc <= nsp) OR (E.env.lsphigh <= 0))
+      & (E.env.lshhigh <= 0) THEN
+    RETURN 0
+  END;
+  diff := RfDiff(s);
+  Shares(Ladunits(diff, s, D(E.env.lsphigh) + D(E.env.lshhigh),
+      E.env.letthreshupr - 1.0, E.env.wsupr - 1.0,
+      E.env.wsupr - 1.0 - 0.01, E.env.lsphigh, E.env.lshmax, nsp),
+    E.env.lsphigh, E.env.lshhigh, lspunits, lshunits);
+  IF E.env.lshwid # 0 THEN
+    E.env.lshcur := Trunc(D(lshunits) / E.env.lshwid * LaFact);
+    lshdiff := Lshdiff();
+    DEC(E.env.nel, lshdiff);
+    (* the C subtracts it, where letshrink_rf and letgrow_gr add it,
+       against nel: an upstream bug, fixed *)
+    INC(E.env.ne, lshdiff)
+  ELSE E.env.lshcur := 0; lshdiff := 0
+  END;
+  IF E.env.lsphigh # 0 THEN
+    E.env.lspcur := Trunc(D(lspunits) * E.env.lspmax / E.env.lsphigh)
+  ELSE E.env.lspcur := 0
+  END;
+  RETURN Lspcomp(lshdiff)
+END LetgrowRf;
+
+(* letshrink: .letcalc's way. caseletcalc takes 0 to 4 only, so the
+   C's default branch can't be reached; it is kept *)
+PROCEDURE Letshrink;
+BEGIN
+  CASE E.env.letcalc OF
+  | 0: LetshrinkGr
+  | 1 .. 4: LetshrinkRf
+  ELSE
+    IF (E.env.nel < 0) & (E.env.lspnc # 0) THEN LetshrinkGr END
+  END
+END Letshrink;
+
+PROCEDURE Letgrow(): INTEGER;
+VAR x: INTEGER;
+BEGIN
+  x := 0;
+  CASE E.env.letcalc OF
+  | 0: x := LetgrowGr()
+  | 1 .. 4: x := LetgrowRf()
+  ELSE
+    IF E.env.adsp > E.env.letsps - E.env.sps THEN x := LetgrowGr() END
+  END;
+  RETURN x
+END Letgrow;
+
 (* text: a text line, which begins at TroffInput.ch; filled, or
    no-fill's. Called by tbreak, with adflg's 2, to adjust the line
-   again (recadj). The C's .lsm (lsmac), the letter spacing's and
-   shrinking's adjusting (letshrink, letgrow: Phase 8.2), and .wsmark
-   and .wswarn are not here yet *)
+   again (recadj). The C's .lsm (lsmac) and .wsmark and .wswarn are
+   not here yet *)
 PROCEDURE Text*;
 CONST T1 = 0; T2 = 1; T3 = 2; T4 = 3; Mv = 4; T5 = 5; Adj = 6; Tb = 7;
   T6 = 8; Rtn = 9; Rr = 10;
-VAR i, lasti: Tchar; c, k, st: INTEGER; recadj: BOOLEAN; hp: R.Reg;
+VAR i, lasti: Tchar; c, k, st, lim: INTEGER; recadj: BOOLEAN; hp: R.Reg;
   b: ARRAY 32 OF CHAR; x: LONGREAL;
 BEGIN
   lasti := 0; k := 0; recadj := FALSE;
@@ -1664,10 +1996,26 @@ BEGIN
       E.env.adsp := 0; E.env.adrem := 0;
       IF E.env.ad # 0 THEN
         Setrhang;
-        IF E.env.nwd = 1 THEN E.env.adsp := E.env.nel
-        ELSE E.env.adsp := CDiv(E.env.nel, E.env.nwd - 1)
+        IF (E.env.admod = 0) & (E.env.lspcur = 0) & (E.env.lshcur = 0)
+            & ((E.env.letcalc # 0) OR (E.env.nel < 0))
+            & (E.env.lspnc # 0) THEN
+          Letshrink
         END;
-        E.env.adsp := CDiv(E.env.adsp, N.hor) * N.hor;
+        (* the C's jst: the spaces' share again while letgrow takes
+           some in the letters *)
+        LOOP
+          IF E.env.nwd = 1 THEN E.env.adsp := E.env.nel
+          ELSE E.env.adsp := CDiv(E.env.nel, E.env.nwd - 1)
+          END;
+          E.env.adsp := CDiv(E.env.adsp, N.hor) * N.hor;
+          IF (E.env.admod = 0) & (E.env.lspcur = 0) & (E.env.lshcur = 0) THEN
+            IF E.env.letcalc = 0 THEN lim := E.env.letsps - E.env.sps
+            ELSE lim := 0
+            END;
+            IF (E.env.adsp <= lim) OR (Letgrow() = 0) THEN EXIT END
+          ELSE EXIT
+          END
+        END;
         E.env.adrem := E.env.nel - E.env.adsp * (E.env.nwd - 1);
         IF (E.env.admod = 0) & (E.env.nwd = 1) & Msg.Warns(Msg.WarnBreak) THEN
           Msg.Error("can't break line")

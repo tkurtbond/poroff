@@ -2012,3 +2012,15 @@ Test: `test/cases/troff/supplyttf` (a two-letter name).
 `.feature` reads a feature's tag into a buffer of 1024 bytes, and a
 tag that fills it leaves a byte unset, which is then compared.
 poroff keeps the first 1022 characters.
+
+### `.wrdspc 99` and `.wrdspc 10 101` (PLAN.md, Phase 8.2, chunk 3, #1b)
+
+`.wrdspc lwr upr` sets the least and most word space, in percent, for
+`.letcalc` 1 and 3, both together, if lwr is 0 to 99 and upr 101 to
+500. heirloom's troff makes each a float divided by 100 and compares
+it with the doubles 0.99 and 1.01; 0.99 as a float is a little more
+than the double, and 1.01 a little less, so it refuses 99 and 101,
+the limits it is written to allow. poroff compares the percents
+themselves, and accepts them.
+
+Test: `test/cases/troff/letter`.

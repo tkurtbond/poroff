@@ -687,8 +687,10 @@ BEGIN
     f := C.Fbits(i);
     IF f = C.LetSp THEN W.lettrack := C.Sbits(i)
     ELSIF f = C.NLetSp THEN W.lettrack := -C.Sbits(i)
-    ELSIF f = C.LetSh THEN W.horscale := 1 + C.Sbits(i) / LaFact
-    ELSIF f = C.NLetSh THEN W.horscale := 1 - C.Sbits(i) / LaFact
+    ELSIF f = C.LetSh THEN (* the C's horscale is a float: its double rounded *)
+      W.horscale := SHORT(1 + C.Sbits(i) / (LaFact * 1.0D0))
+    ELSIF f = C.NLetSh THEN
+      W.horscale := SHORT(1 - C.Sbits(i) / (LaFact * 1.0D0))
     ELSIF f = C.Anchor THEN PtAnchor(C.Sbits(i))
     ELSIF (f = C.LinkOn) OR (f = C.ULinkOn) THEN
       linkout := C.Sbits(i); linkhp := hpos + esc; linkU := f = C.ULinkOn

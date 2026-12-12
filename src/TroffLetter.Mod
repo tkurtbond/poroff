@@ -1,0 +1,301 @@
+MODULE TroffLetter;
+(*
+ * CDDL HEADER START
+ *
+ * The contents of this file are subject to the terms of the
+ * Common Development and Distribution License, Version 1.0 only
+ * (the "License").  You may not use this file except in compliance
+ * with the License.
+ *
+ * You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+ * or http://www.opensolaris.org/os/licensing.
+ * See the License for the specific language governing permissions
+ * and limitations under the License.
+ *
+ * When distributing Covered Code, include this CDDL HEADER in each
+ * file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+ * If applicable, add the following below this CDDL HEADER, with the
+ * fields enclosed by brackets "[]" replaced with your own identifying
+ * information: Portions Copyright [yyyy] [name of copyright owner]
+ *
+ * CDDL HEADER END
+ *)
+(*
+ * Copyright 1989 Sun Microsystems, Inc.  All rights reserved.
+ * Copyright 2003 Sun Microsystems, Inc.  All rights reserved.
+ * Use is subject to license terms.
+ *)
+(*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*)
+(*	  All Rights Reserved  	*)
+(*	from OpenSolaris "t6.c	1.9	05/06/08 SMI"	*)
+(*
+ * Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
+ *
+ * Sccsid @(#)t6.c	1.194 (gritter) 2/7/10
+ *)
+(*
+ * Changes Copyright (c) 2014, 2015 Carsten Kunze <carsten.kunze at arcor.de>
+ *)
+(*
+ * Portions Copyright (c) 2017 Roy Fisher
+ *)
+(*	from OpenSolaris "n4.c	1.8	05/06/08 SMI"	*)
+(*
+ * Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
+ *
+ * Sccsid @(#)n4.c	1.102 (gritter) 10/23/09
+ *)
+(*
+ * University Copyright- Copyright (c) 1982, 1986, 1988
+ * The Regents of the University of California
+ * All Rights Reserved
+ *
+ * University Acknowledgment- Portions of this document are derived from
+ * software developed by the University of California, Berkeley, and its
+ * contributors.
+ *)
+
+(* TroffLetter: the requests of letter spacing and shapes, and of the
+   word spaces' room. From t6.c: caseletadj, caseletspc, caseletshp,
+   caseletcalc, caseletstren, caseletthresh and casewrdspc; n4.c: the
+   registers .lshmin, .lshmax, .lspmin, .lspmax, .letcalc,
+   .letstren, .letthreshlwr, .letthreshupr, .wsupr and .wslwr (.letss
+   is TroffWidth's). CDDL, as they are. TroffLine's letshrink and
+   letgrow use what they set.
+
+   The limits are in 1/LAFACT of a letter's size: .letadj 95 18 98
+   105 102's numbers are percents, read with dfact LAFACT/100, and
+   kept as what they allow from 100%: lspmin 500 lets a letter's
+   space shrink by 5% of its size. *)
+
+IMPORT C := TroffChars, I := TroffInput, N := TroffNum, E := TroffEnv,
+  R := TroffRegs, W := TroffWidth, T := TroffMain;
+
+CONST
+  LaFact = 10000;  (* the C's LAFACT *)
+  Space = 20H;
+
+(* .letadj lmin smin smax lmax ...: the C's caseletadj. Its five
+   numbers are the letter space's least, the shapes' least, the word
+   space's size (in 1/36 em, unscaled), the shapes' most and the letter
+   space's most; none, or a first of 0, turns it off *)
+PROCEDURE CaseLetadj;
+VAR s, n, x, l, h: INTEGER;
+BEGIN
+  N.dfact := LaFact DIV 100;
+  IF I.Skip(FALSE) THEN n := 0 ELSE n := N.Hatoi() END;
+  IF n = 0 THEN
+    E.env.letspsz := 0; E.env.letsps := 0;
+    E.env.lspmin := 0; E.env.lspmax := 0;
+    E.env.lshmin := 0; E.env.lshmax := 0
+  ELSIF ~I.Skip(TRUE) THEN
+    N.dfact := LaFact DIV 100;
+    l := N.Hatoi();
+    IF ~I.Skip(TRUE) THEN
+      INC(N.noscale); s := N.Hatoi(); DEC(N.noscale);
+      IF ~I.Skip(TRUE) THEN
+        N.dfact := LaFact DIV 100;
+        x := N.Hatoi();
+        IF ~I.Skip(TRUE) THEN
+          N.dfact := LaFact DIV 100;
+          h := N.Hatoi();
+          E.env.letspsz := s;
+          E.env.lspmin := LaFact - n;
+          E.env.lspmax := x - LaFact;
+          E.env.lshmin := LaFact - l;
+          E.env.lshmax := h - LaFact;
+          s := E.env.spacesz;
+          E.env.spacesz := E.env.letspsz;
+          W.ZapWCache(TRUE);
+          E.env.letsps := W.Width(C.SetCbits(E.env.chbits, Space));
+          E.env.spacesz := s;
+          W.ZapWCache(TRUE);
+          E.env.sps := W.Width(C.SetCbits(E.env.chbits, Space));
+          W.ZapWCache(TRUE)
+        END
+      END
+    END
+  END;
+  N.dfact := 1
+END CaseLetadj;
+
+(* .letspc and .letshp: the least and the most, in percent, of the
+   letter space (lspmin, lspmax) or the shapes (lshmin, lshmax); one
+   not a number, or not above 0, is left *)
+PROCEDURE Limits(VAR min, max: INTEGER);
+VAR n: INTEGER;
+BEGIN
+  N.dfact := LaFact DIV 100;
+  N.noscale := 0;
+  IF ~I.Skip(TRUE) THEN
+    n := N.Hatoi();
+    IF ~N.nonumb & (n > 0) THEN min := LaFact - n END;
+    IF ~I.Skip(FALSE) THEN
+      N.dfact := LaFact DIV 100;
+      n := N.Hatoi();
+      IF ~N.nonumb & (n > 0) THEN max := n - LaFact END
+    END
+  END;
+  N.dfact := 1
+END Limits;
+
+PROCEDURE CaseLetspc;
+BEGIN
+  Limits(E.env.lspmin, E.env.lspmax)
+END CaseLetspc;
+
+PROCEDURE CaseLetshp;
+BEGIN
+  Limits(E.env.lshmin, E.env.lshmax)
+END CaseLetshp;
+
+(* .letcalc n: letshrink's and letgrow's way, 0 to 4 *)
+PROCEDURE CaseLetcalc;
+VAR n: INTEGER;
+BEGIN
+  N.noscale := 1;
+  IF ~I.Skip(FALSE) THEN
+    n := N.Hatoi();
+    IF ~N.nonumb & (n >= 0) & (n <= 4) THEN E.env.letcalc := n END
+  END;
+  N.noscale := 0
+END CaseLetcalc;
+
+(* .letstren n: the share, in percent, .letcalc 1 to 4 take in the
+   letters; 0 their share of the line's width; none 100 *)
+PROCEDURE CaseLetstren;
+VAR s: REAL;
+BEGIN
+  N.noscale := 1;
+  IF ~I.Skip(FALSE) THEN
+    s := N.Atof();
+    IF ~N.nonumb THEN
+      IF s < 0 THEN s := 0 END;
+      E.env.letstren := LONG(s) / 100
+    END
+  ELSE E.env.letstren := 1
+  END;
+  N.noscale := 0
+END CaseLetstren;
+
+(* .letthresh lwr upr: the word spaces' share, in percent, before
+   .letcalc 2 to 4 take some in the letters: lwr 1 to 100, upr 100 to
+   200 *)
+PROCEDURE CaseLetthresh;
+VAR n: REAL;
+BEGIN
+  N.noscale := 1;
+  IF ~I.Skip(FALSE) THEN
+    n := N.Atof();
+    IF ~N.nonumb THEN
+      IF n < 1 THEN n := 1 END;
+      IF n > 100 THEN n := 100 END;
+      E.env.letthreshlwr := LONG(n) / 100
+    END;
+    IF ~I.Skip(FALSE) THEN
+      n := N.Atof();
+      IF ~N.nonumb THEN
+        IF n < 100 THEN n := 100 END;
+        IF n > 200 THEN n := 200 END;
+        E.env.letthreshupr := LONG(n) / 100
+      END
+    END
+  END;
+  N.noscale := 0
+END CaseLetthresh;
+
+(* A percent of .wrdspc's as the C's float: lowin / 100.0, a double,
+   made a float again *)
+PROCEDURE Percent(x: REAL): REAL;
+BEGIN
+  RETURN SHORT(LONG(x) / 100)
+END Percent;
+
+(* .wrdspc lwr upr: the word spaces' least and most, in percent, for
+   .letcalc 1 and 3: set only both together, lwr 0 to 99 and upr 101
+   to 500. The C compares lwr / 100 and upr / 100, made floats, with
+   the doubles 0.99 and 1.01, so it refuses 99 (0.99 as a float is a
+   little more) and 101, the limits it is written to allow: an
+   upstream bug, fixed (#1b) by comparing the percents themselves,
+   which also gives every host the same answer *)
+PROCEDURE CaseWrdspc;
+VAR lowin, highin: REAL; ok: BOOLEAN;
+BEGIN
+  ok := FALSE;
+  IF ~I.Skip(FALSE) THEN
+    lowin := N.Atof(); ok := ~N.nonumb;
+    IF ~I.Skip(TRUE) THEN
+      highin := N.Atof();
+      ok := ok & ~N.nonumb & (lowin >= 0) & (lowin <= 99)
+        & (highin >= 101) & (highin <= 500)
+    ELSE ok := FALSE
+    END
+  END;
+  IF ok THEN
+    E.env.wslwr := Percent(lowin);
+    E.env.wsupr := Percent(highin)
+  END
+END CaseWrdspc;
+
+(* The registers: n4.c's fl, a float, given as an int if it is one *)
+
+PROCEDURE Flt(x: LONGREAL; VAR v: R.Value);
+BEGIN
+  v.kind := R.Real; v.r := SHORT(x)
+END Flt;
+
+PROCEDURE RegLshmin(VAR v: R.Value);
+BEGIN Flt(100 - E.env.lshmin / (LaFact / 100.0D0), v)
+END RegLshmin;
+
+PROCEDURE RegLshmax(VAR v: R.Value);
+BEGIN Flt(100 + E.env.lshmax / (LaFact / 100.0D0), v)
+END RegLshmax;
+
+PROCEDURE RegLspmin(VAR v: R.Value);
+BEGIN Flt(100 - E.env.lspmin / (LaFact / 100.0D0), v)
+END RegLspmin;
+
+PROCEDURE RegLspmax(VAR v: R.Value);
+BEGIN Flt(100 + E.env.lspmax / (LaFact / 100.0D0), v)
+END RegLspmax;
+
+PROCEDURE RegLetcalc(VAR v: R.Value);
+BEGIN v.i := E.env.letcalc
+END RegLetcalc;
+
+PROCEDURE RegLetstren(VAR v: R.Value);
+BEGIN Flt(E.env.letstren * 100, v)
+END RegLetstren;
+
+PROCEDURE RegLetthreshlwr(VAR v: R.Value);
+BEGIN Flt(E.env.letthreshlwr * 100, v)
+END RegLetthreshlwr;
+
+PROCEDURE RegLetthreshupr(VAR v: R.Value);
+BEGIN Flt(E.env.letthreshupr * 100, v)
+END RegLetthreshupr;
+
+PROCEDURE RegWsupr(VAR v: R.Value);
+BEGIN Flt(E.env.wsupr * 100, v)
+END RegWsupr;
+
+PROCEDURE RegWslwr(VAR v: R.Value);
+BEGIN Flt(E.env.wslwr * 100, v)
+END RegWslwr;
+
+PROCEDURE Init*;
+BEGIN
+  T.Set("letadj", CaseLetadj); T.Set("letspc", CaseLetspc);
+  T.Set("letshp", CaseLetshp); T.Set("letcalc", CaseLetcalc);
+  T.Set("letstren", CaseLetstren); T.Set("letthresh", CaseLetthresh);
+  T.Set("wrdspc", CaseWrdspc);
+  R.Enter(".lshmin", RegLshmin); R.Enter(".lshmax", RegLshmax);
+  R.Enter(".lspmin", RegLspmin); R.Enter(".lspmax", RegLspmax);
+  R.Enter(".letcalc", RegLetcalc); R.Enter(".letstren", RegLetstren);
+  R.Enter(".letthreshlwr", RegLetthreshlwr);
+  R.Enter(".letthreshupr", RegLetthreshupr);
+  R.Enter(".wsupr", RegWsupr); R.Enter(".wslwr", RegWslwr)
+END Init;
+
+END TroffLetter.

@@ -1,0 +1,73 @@
+.do xflag 3
+.ll 2.2i
+.letadj 95 90 18 105 110
+.letcalc 3
+.tm calc \n[.letcalc] \n[.lspmin] \n[.lspmax] \n[.lshmin] \n[.lshmax] \n[.letstren] \n[.letthreshlwr] \n[.letthreshupr] \n[.wsupr] \n[.wslwr] \n[.letss]
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, again and again, while the lazy dog sleeps through it all and dreams of nothing in particular.
+Typesetting with letter spacing makes the lines look even, though some readers find it distracting when the spaces are too wide or too narrow in a justified column.
+Supercalifragilisticexpialidocious words are hard to fit into narrow measures.
+.ll 1.5i
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, again and again, while the lazy dog sleeps through it all and dreams of nothing in particular.
+Typesetting with letter spacing makes the lines look even, though some readers find it distracting when the spaces are too wide or too narrow in a justified column.
+Supercalifragilisticexpialidocious words are hard to fit into narrow measures.
+.letadj 97 100 24 103 100
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, again and again, while the lazy dog sleeps through it all and dreams of nothing in particular.
+Typesetting with letter spacing makes the lines look even, though some readers find it distracting when the spaces are too wide or too narrow in a justified column.
+Supercalifragilisticexpialidocious words are hard to fit into narrow measures.
+.letstren 0
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, again and again, while the lazy dog sleeps through it all and dreams of nothing in particular.
+Typesetting with letter spacing makes the lines look even, though some readers find it distracting when the spaces are too wide or too narrow in a justified column.
+Supercalifragilisticexpialidocious words are hard to fit into narrow measures.
+.letstren 50
+.letthresh 30 150
+.wrdspc 80 120
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, again and again, while the lazy dog sleeps through it all and dreams of nothing in particular.
+Typesetting with letter spacing makes the lines look even, though some readers find it distracting when the spaces are too wide or too narrow in a justified column.
+Supercalifragilisticexpialidocious words are hard to fit into narrow measures.
+.tm ws \n[.wsupr] \n[.wslwr] \n[.letthreshlwr] \n[.letstren]
+.ll 2i
+.letadj 95 90 18 105 110
+.letstren 100
+.letthresh 100 100
+.ss 12
+.minss 0
+.ps 10
+.vs 12
+.ll 2i
+.letadj 95 90 18 105 110
+.letcalc 3
+Now is the time for all good men to\p
+.tm n1 \n(.n
+come to the aid of their partyxx yy.\p
+.tm n2 \n(.n
+Super califragilisticexpialidocious\p
+.tm n3 \n(.n
+Supercalifragilisticexpialidocious\p
+.tm n4 \n(.n
+.minss 8
+Now is the time for all good men to come to the aid of their party, the quick brown fox jumps.\p
+.tm n5 \n(.n
+.letstren 0
+.ss 14
+Now is the time for all good men to come to the aid of their party, the quick brown fox jumps.\p
+.tm n6 \n(.n
+.ad l
+Now is the time for all good men to come to the aid of their party, the quick brown fox jumps.
+.br
+.ad b
+.ps 14
+.vs 16
+Now is the time for all good men to come to the aid of their party, the quick brown fox jumps.
+.br
+.letshp 80 120
+.tm shp \n[.lshmin] \n[.lshmax] \n[.lspmin] \n[.lspmax]
+Now is the time for all good men to come to the aid of their party, the quick brown fox jumps.
+.br
+.letspc 93.5 106.5
+.tm spc \n[.lshmin] \n[.lshmax] \n[.lspmin] \n[.lspmax]
+Now is the time for all good men to come to the aid of their party, the quick brown fox jumps.
+.br
+.letadj 0
+.tm off \n[.lshmin] \n[.lshmax] \n[.lspmin] \n[.lspmax] \n[.letss]
+Now is the time for all good men to come to the aid of their party, the quick brown fox jumps.
+.br

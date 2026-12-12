@@ -1,0 +1,71 @@
+.do xflag 3
+.tm a \n[.lshmin] \n[.lshmax] \n[.lspmin] \n[.lspmax] \n[.letss] \n[.letcalc] \n[.letstren] \n[.letthreshlwr] \n[.letthreshupr] \n[.wsupr] \n[.wslwr]
+.letadj 95
+.tm b \n[.lshmin] \n[.lshmax] \n[.lspmin] \n[.lspmax] \n[.letss]
+.letadj 95 90
+.letadj 95 90 18
+.letadj 95 90 18 105
+.tm c \n[.lshmin] \n[.lshmax] \n[.lspmin] \n[.lspmax] \n[.letss]
+.letadj 95.5 90.25 18 105.125 110.3
+.tm d \n[.lshmin] \n[.lshmax] \n[.lspmin] \n[.lspmax] \n[.letss]
+.letadj 1i 2p 3 4m 5
+.tm e \n[.lshmin] \n[.lshmax] \n[.lspmin] \n[.lspmax] \n[.letss]
+.letadj x
+.tm f \n[.lshmin] \n[.lshmax] \n[.lspmin] \n[.lspmax] \n[.letss]
+.letadj 95 90 18 105 110
+.letspc
+.letspc 0 -3
+.letspc x 120
+.tm g \n[.lspmin] \n[.lspmax]
+.letshp 99
+.tm h \n[.lshmin] \n[.lshmax]
+.letshp 50 200x
+.tm i \n[.lshmin] \n[.lshmax]
+.letcalc 5
+.letcalc -1
+.letcalc 2.7
+.tm j \n[.letcalc]
+.letcalc x
+.letcalc
+.tm k \n[.letcalc]
+.letstren 33.3
+.tm l \n[.letstren]
+.letstren -5
+.tm m \n[.letstren]
+.letstren x
+.tm n \n[.letstren]
+.letstren
+.tm o \n[.letstren]
+.letthresh 0 300
+.tm p \n[.letthreshlwr] \n[.letthreshupr]
+.letthresh 33.3 133.3
+.tm q \n[.letthreshlwr] \n[.letthreshupr]
+.letthresh x y
+.letthresh 50
+.tm r \n[.letthreshlwr] \n[.letthreshupr]
+.wrdspc 50
+.tm s \n[.wslwr] \n[.wsupr]
+.wrdspc 50 x
+.wrdspc 98 102
+.tm t \n[.wslwr] \n[.wsupr]
+.wrdspc 0 500
+.tm u \n[.wslwr] \n[.wsupr]
+.wrdspc 33.3 133.3
+.tm v \n[.wslwr] \n[.wsupr]
+.wrdspc 99 200
+.tm w \n[.wslwr] \n[.wsupr]
+.wrdspc 10 101
+.tm x \n[.wslwr] \n[.wsupr]
+.wrdspc 10 501
+.wrdspc -1 200
+.wrdspc
+.tm y \n[.wslwr] \n[.wsupr]
+.ev 1
+.tm z \n[.lspmin] \n[.letcalc] \n[.wslwr]
+.ev
+.evc 1
+.ev 1
+.tm z2 \n[.lspmin] \n[.letcalc] \n[.wslwr]
+.ev
+.do xflag 1
+.tm xf \n[.lspmin]
