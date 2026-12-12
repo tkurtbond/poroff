@@ -1,0 +1,331 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+x X Track -6
+x X HorScale 0.9987
+cN
+h7204co
+h4737cw
+wh10542ci
+h2770cs
+wh7216ct
+h2770ch
+h4987ce
+wh7766ct
+h2770ci
+h2770cm
+h7763ce
+wh7766cf
+h3319co
+h4987cr
+wh6657ca
+h4428cl
+h2770cl
+wh6108cg
+h4987co
+h4987co
+h4987cd
+wh8325cm
+h7763ce
+h4428cn
+wh8325ct
+h2770co
+wh8325cc
+h4428co
+h4987cm
+h7763ce
+wh7766ct
+h2770co
+wh8325ct
+h2770ch
+h4987ce
+wh7767ca
+h4428ci
+h2770cd
+n12000 0
+H72000
+V24000
+x X Track 100
+x X HorScale 1.05
+co
+h5349cf
+wh6211ct
+h3018ch
+h5349ce
+h4761ci
+h3018cr
+wh6211cp
+h5349ca
+h4761cr
+h3596ct
+h3018cy
+h4699c.
+wh5159cT
+h6515ch
+h5349ce
+wh7376cq
+h5349cu
+h5349ci
+h3018cc
+h4761ck
+wh7965cb
+h5349cr
+h3596co
+h5099cw
+h7680cn
+wh7965cf
+h3596co
+h5349cx
+wh7965cj
+h3018cu
+h5349cm
+h8268cp
+h5349cs
+wh6800co
+h5199cv
+h5199ce
+h4761cr
+wh6212ct
+h3018ch
+h5349ce
+n12000 0
+H72000
+V36000
+cl
+h3018ca
+h4761cz
+h4761cy
+wh7596cd
+h5349co
+h5349cg
+h5349c,
+wh4971ca
+h4761cn
+h5349cd
+wh7596ct
+h3018ch
+h5349ce
+h4761cn
+wh7596ct
+h3018ch
+h5349ce
+wh7008cd
+h5349co
+h5349cg
+wh7596cw
+h7580ca
+h4761ck
+h5249ce
+h4761cs
+wh6431cu
+h5349cp
+wh7596ca
+h4761cn
+h5349cd
+wh7596cc
+h4761ch
+h5349ca
+h4761cs
+h4184ce
+h4761cs
+wh6432ct
+h3018ch
+h5349ce
+n12000 0
+H72000
+V48000
+cf
+h3596co
+h5349cx
+wh8460ca
+h4761cc
+h4761cr
+h3596co
+h5349cs
+h4184cs
+wh7296ct
+h3018ch
+h5349ce
+wh7873Cfi
+h5937ce
+h4761cl
+h3018cd
+h5349c,
+wh5836cw
+h7680ch
+h5349ci
+h3018cc
+h4761ch
+wh8461ci
+h3018cs
+wh7296cv
+h5199ce
+h4761cr
+h3596cy
+wh8461cl
+h3018ca
+h4761cr
+h3416cg
+h5349ce
+wh7873ci
+h3018cn
+h5349cd
+h5349ce
+h4761ce
+h4761cd
+h5349c.
+wh5286cA
+n12000 0
+H72000
+V60000
+x X Track -70
+x X HorScale 0.9833
+cp
+h4846ca
+h4295cr
+h3204ca
+h4295cg
+h4846cr
+h3204ca
+h4295cp
+h4846ch
+wh8285cs
+h3755ce
+h4295ct
+wh6103ca
+h4295ct
+wh6103co
+h4846cn
+h4846cc
+h4295ce
+wh7735cc
+h4295co
+h4846cn
+h4846cs
+h3755ci
+h2663cd
+h4846ce
+h4295cr
+h3204cs
+wh7195ce
+h4045cv
+h4696ce
+h4295cr
+h3204cy
+wh8286cl
+h2663ci
+h2663cn
+h4846ce
+wh7735ct
+h2663co
+h4846cg
+h4846ce
+h4295ct
+h2663ch
+h4846ce
+h4295cr
+h2804c,
+wh5828ca
+h4295cs
+n12000 0
+H72000
+V72000
+x X Track -32
+x X HorScale 0.9927
+cK
+h7135cn
+h4931cu
+h4931ct
+h2727ch
+wh8308ca
+h4375cn
+h4931cd
+wh8308cP
+h5487cl
+h2727ca
+h4375cs
+h3829cs
+wh7205cd
+h4931ce
+h4375cs
+h3829cc
+h4375cr
+h3273ci
+h2727cb
+h4931ce
+h4375cd
+wh8307cf
+h3273co
+h4931cr
+wh6469cT
+h5333ce
+h4375cX
+h7135c;
+wh6103ci
+h2727ct
+wh6103cc
+h4375co
+h4931cs
+h3829ct
+h2727cs
+wh7205cm
+h7691co
+h4931cr
+h3273ce
+wh7751cb
+h4731cu
+h4931ct
+n12000 0
+H72000
+V84000
+x X Track 0
+x X HorScale 1
+cl
+h2780co
+h5000co
+h5000ck
+h5000cs
+wh7220cb
+h5000ce
+h4440ct
+h2780ct
+h2780ce
+h4440cr
+wh6660ct
+h2780ch
+h5000ca
+h4440cn
+wh8330ct
+h2780ch
+h5000ce
+wh7770cg
+h5000cr
+h3330ce
+h4440ce
+h4440cd
+h5000cy
+wh8330cw
+h7120ca
+h4440cy
+h4350c.
+n12000 0
+x trailer
+V3600000
+x stop

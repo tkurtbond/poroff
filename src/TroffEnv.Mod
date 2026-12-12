@@ -125,6 +125,7 @@ CONST
   NTAB* = 40;  (* tab stops *)
   NSENT* = 40;  (* sentence-end characters, and the like *)
   Nil* = -1;  (* an index that points nowhere: NULL *)
+  PgNewIn* = 1;  PgNewLl* = 2;  (* pgflags: a word after .in, .ll *)
 
   PS = 10;  FT = 1;  (* the first point size and font *)
   OHC = 20;  IMP = 4;  (* \% and the impossible character, tdef.h's 024 and 04 *)

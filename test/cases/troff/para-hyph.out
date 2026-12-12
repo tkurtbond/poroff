@@ -1,0 +1,249 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cI
+h3330cn
+h5000ct
+h2780ce
+h4440cr
+h3330cn
+h5000ca
+h4440ct
+h2780ci
+h2780co
+h5000cn
+h5000ca
+h4440cl
+h2780ci
+h2780cz
+h4440ca
+h4440ct
+h2780ci
+h2780co
+h5000cn
+wh56240ca
+h4440cn
+h5000cd
+n12000 0
+H72000
+V24000
+ci
+h2780cn
+h5000cc
+h4440co
+h5000cm
+h7780cp
+h5000cr
+h3330ce
+h4440ch
+h5000ce
+h4440cn
+h5000cs
+h3890ci
+h2780cb
+h5000ci
+h2780cl
+h2780ci
+h2780ct
+h2780cy
+wh20700cc
+h4440ch
+h5000ca
+h4440cr
+h3330ca
+h4440cc
+h4440ct
+h2780ce
+h4440cr
+h3330ci
+h2780cz
+h4440ce
+n12000 0
+H72000
+V36000
+cb
+h4800cu
+h5000cr
+h3330ce
+h4440ca
+h4440cu
+h5000cc
+h4440cr
+h3330ca
+h4440ct
+h2780ci
+h2780cc
+wh15700co
+h5000cr
+h3150cg
+h4950ca
+h4440cn
+h5000ci
+h2780cz
+h4440ca
+h4440ct
+h2780ci
+h2780co
+h5000cn
+h5000cs
+h3890c,
+wh13760cn
+h5000co
+h5000ct
+h2780Chy
+n12000 0
+H72000
+V48000
+cw
+h7220ci
+h2780ct
+h2780ch
+h5000cs
+h3890ct
+h2780ca
+h4440cn
+h5000cd
+h5000ci
+h2780cn
+h5000cg
+wh17465ce
+h4290cx
+h5000ct
+h2780cr
+h3330ca
+h4440co
+h5000cr
+h3330cd
+h5000ci
+h2780cn
+h5000ca
+h4440cr
+h3330cy
+wh17465cc
+h4440ci
+h2780cr
+h3130Chy
+n12000 0
+H72000
+V60000
+cc
+h4440cu
+h5000cm
+h7780cs
+h3890ct
+h2780ca
+h4440cn
+h5000cc
+h4440ce
+h4440cs
+h3890c.
+n12000 0
+H72000
+V72000
+cI
+h3330cn
+h5000ct
+h2780ce
+h4440cr
+h3330cn
+h5000ca
+h4440ct
+h2780ci
+h2780co
+h5000cn
+h5000ca
+h4440cl
+h2780ci
+h2780cz
+h4440ca
+h4440ct
+h2780ci
+h2780co
+h5000cn
+wh56240ca
+h4440cn
+h5000cd
+n12000 0
+H72000
+V84000
+ci
+h2780cn
+h5000cc
+h4440co
+h5000cm
+h7780cp
+h5000cr
+h3330ce
+h4440ch
+h5000ce
+h4440cn
+h5000cs
+h3890ci
+h2780cb
+h5000ci
+h2780cl
+h2780ci
+h2780ct
+h2780cy
+wh20700cc
+h4440ch
+h5000ca
+h4440cr
+h3330ca
+h4440cc
+h4440ct
+h2780ce
+h4440cr
+h3330ci
+h2780cz
+h4440ce
+n12000 0
+H72000
+V96000
+cb
+h4800cu
+h5000cr
+h3330ce
+h4440ca
+h4440cu
+h5000cc
+h4440cr
+h3330ca
+h4440ct
+h2780ci
+h2780cc
+wh7770co
+h5000cr
+h3150cg
+h4950ca
+h4440cn
+h5000ci
+h2780cz
+h4440ca
+h4440ct
+h2780ci
+h2780co
+h5000cn
+h5000cs
+h3890c.
+n12000 0
+x trailer
+V3600000
+x stop

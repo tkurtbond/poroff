@@ -1,0 +1,10 @@
+.do xflag 3
+.pl 50i
+.ll 2i
+.ad p
+.hy 14
+Internationalization and incomprehensibility characterize bureaucratic organizations, notwithstanding extraordinary circumstances.
+.br
+.hy 0
+Internationalization and incomprehensibility characterize bureaucratic organizations.
+.br

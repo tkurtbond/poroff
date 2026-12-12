@@ -2049,3 +2049,13 @@ the value before, as troff's other requests do, and keeps it at 0 or
 more.
 
 Test: `test/cases/troff/overrunrel`.
+
+### `.k` in a paragraph with `.ll` the same as `.in` (decision 11)
+
+Under `.ad p` or `.padj`, before a line of the paragraph is out, `.k`
+is a value made up for -mm: the paragraph's width so far, modulo the
+line's length less the indent. heirloom's troff divides by 0 when the
+two are the same, and dies of a floating-point exception. poroff gives
+the paragraph's width so far.
+
+Test: `test/cases/troff/para-kzero`.

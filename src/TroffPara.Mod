@@ -1,0 +1,794 @@
+MODULE TroffPara;
+(*
+ * CDDL HEADER START
+ *
+ * The contents of this file are subject to the terms of the
+ * Common Development and Distribution License, Version 1.0 only
+ * (the "License").  You may not use this file except in compliance
+ * with the License.
+ *
+ * You can obtain a copy of the license at usr/src/OPENSOLARIS.LICENSE
+ * or http://www.opensolaris.org/os/licensing.
+ * See the License for the specific language governing permissions
+ * and limitations under the License.
+ *
+ * When distributing Covered Code, include this CDDL HEADER in each
+ * file and include the License file at usr/src/OPENSOLARIS.LICENSE.
+ * If applicable, add the following below this CDDL HEADER, with the
+ * fields enclosed by brackets "[]" replaced with your own identifying
+ * information: Portions Copyright [yyyy] [name of copyright owner]
+ *
+ * CDDL HEADER END
+ *)
+(*
+ * Copyright 2003 Sun Microsystems, Inc.  All rights reserved.
+ * Use is subject to license terms.
+ *)
+(*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*)
+(*	  All Rights Reserved  	*)
+(*	from OpenSolaris "n7.c	1.10	05/06/08 SMI"	*)
+(*
+ * Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
+ *
+ * Sccsid @(#)n7.c	1.181 (gritter) 6/19/11
+ *
+ * Portions Copyright (c) 2014, 2015 Carsten Kunze
+ *
+ * Portions Copyright (c) 2017 Roy Fisher
+ *)
+(*
+ * Copyright 1989 Sun Microsystems, Inc.  All rights reserved.
+ * Use is subject to license terms.
+ *)
+(*	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T	*)
+(*	  All Rights Reserved  	*)
+(*	from OpenSolaris "n2.c	1.9	05/06/08 SMI"	*)
+(*
+ * Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
+ *
+ * Sccsid @(#)n2.c	1.47 (gritter) 5/25/08
+ *)
+(*
+ * University Copyright- Copyright (c) 1982, 1986, 1988
+ * The Regents of the University of California
+ * All Rights Reserved
+ *
+ * University Acknowledgment- Portions of this document are derived from
+ * software developed by the University of California, Berkeley, and its
+ * contributors.
+ *)
+
+(* TroffPara: troff's paragraphs set at once (.ad p, .padj), Knuth and
+   Plass's way. From n7.c: penalty, is_exhyp, getrhang, parcomp,
+   parlgzero, makepgpenal, parword, pbreak, parpr and parfmt; n2.c:
+   done's paragraph not yet broken (donep). CDDL, as they are.
+
+   TroffLine hands each word to parword (its hook) in place of movword
+   while .ad p or .padj is on: the word goes into the paragraph's
+   arrays (E.env.para, pgwordp and the others), split at its hyphen
+   points and break characters into the pieces a line may end after.
+   When the paragraph is broken (tbreak, also its hook), parfmt finds
+   the breaks with the least cost (parcomp) and sets the lines
+   (parpr), each through tbreak.
+
+   The C's cost, hypc and brcnt are read at -1, so here their index is
+   one more than the word's. The cost is the C's long double; here it
+   is a LONGREAL, so a tie between two ways that differ only past a
+   double's precision may go the other way.
+
+   Not yet here: .wscalc's other ways of costing a line (penalty_rf,
+   the adjacent lines' penalties and the letter spacing's room, 8.3's
+   chunk 4), and the traps sprung while a paragraph is set out
+   (pbreak's mainloop, chunk 3). *)
+
+IMPORT SYSTEM, RoffDiag, C := TroffChars, I := TroffInput,
+  R := TroffRegs, E := TroffEnv, W := TroffWidth, F := TroffFonts,
+  N := TroffNum, Msg := TroffMsg, L := TroffLine, Hy := TroffHyph,
+  Lg := TroffLig, Ma := TroffMacros;
+
+CONST
+  LaFact = 10000;  (* LAFACT *)
+  InfPenalty0 = 1000000;  (* INFPENALTY0 *)
+  InfPenalty = 1.0D9;  (* INFPENALTY *)
+  MaxPenalty = 1.0D6;  (* MAXPENALTY *)
+  PenalScale = 1.0D0 / 50;  (* PENALSCALE *)
+  LsxMax = 250;  (* the looseness nodes kept *)
+  Huge = MAX(LONGREAL);  (* HUGE_VAL *)
+
+TYPE
+  Tchar = C.Tchar;
+  Reals = POINTER TO ARRAY OF LONGREAL;
+  Ints = E.Ints;
+
+VAR
+  donep*: BOOLEAN;  (* done is setting the paragraph not yet broken *)
+
+(* t, a tchar holding a width, as an INTEGER *)
+PROCEDURE Int(t: Tchar): INTEGER;
+BEGIN
+  RETURN SHORT(SHORT(t))
+END Int;
+
+(* the input's line number, .c *)
+PROCEDURE LineNo(): INTEGER;
+VAR r: R.Reg;
+BEGIN
+  r := R.Get(R.CD); RETURN r.val
+END LineNo;
+
+(* C's /, toward 0 *)
+PROCEDURE CDiv(a, b: INTEGER): INTEGER;
+BEGIN
+  IF (a < 0) # (b < 0) THEN RETURN -((-a) DIV b) END;
+  RETURN a DIV b
+END CDiv;
+
+PROCEDURE CDivAbs(a, b: INTEGER): INTEGER;
+BEGIN
+  IF b < 0 THEN RETURN CDiv(-a, -b) END;
+  RETURN CDiv(a, b)
+END CDivAbs;
+
+(* getlsh: what c, w wide, adds to the room for letters' shrinking *)
+PROCEDURE Getlsh(c: Tchar; w: INTEGER): INTEGER;
+BEGIN
+  IF (E.env.ad = 0) OR (E.env.admod # 0) OR C.IsMot(c) OR C.IsZbit(c)
+      OR (C.Cbits(c) <= ORD(" ")) THEN
+    RETURN 0
+  END;
+  RETURN w
+END Getlsh;
+
+(* getlsh(c, rawwidth) * lshmin / LAFACT, as parword adds it *)
+PROCEDURE Lsh(c: Tchar): INTEGER;
+BEGIN
+  RETURN CDivAbs(Getlsh(c, W.rawwidth) * E.env.lshmin, LaFact)
+END Lsh;
+
+(* wdpenal[q]: the penalty kept for the word's character q, or 0 *)
+PROCEDURE WdPenal(q: INTEGER): INTEGER;
+BEGIN
+  IF (E.env.wdpenal # NIL) & (q >= 0) & (q < LEN(E.env.wdpenal^)) THEN
+    RETURN E.env.wdpenal[q]
+  END;
+  RETURN 0
+END WdPenal;
+
+(* makepgpenal: a penalty as wdpenal keeps it (a \j's marked by
+   L.PenalSet, the C's 0x80000000) as the paragraph's cost *)
+PROCEDURE MakePgPenal(p: INTEGER): REAL;
+BEGIN
+  IF p >= L.PenalSet THEN DEC(p, L.PenalSet) END;
+  DEC(p, InfPenalty0 + 1);
+  IF p >= InfPenalty0 THEN RETURN SHORT(InfPenalty)
+  ELSIF p <= -InfPenalty0 THEN RETURN -SHORT(InfPenalty)
+  END;
+  RETURN SHORT(p * PenalScale)
+END MakePgPenal;
+
+(* parlgzero: no ligature split at word i *)
+PROCEDURE ParLgZero(i: INTEGER);
+BEGIN
+  E.env.pglgsc[i] := 0; E.env.pglgec[i] := 0; E.env.pglgsw[i] := 0;
+  E.env.pglgew[i] := 0; E.env.pglgsh[i] := 0; E.env.pglgeh[i] := 0
+END ParLgZero;
+
+(* the paragraph's characters, with room for one more *)
+PROCEDURE GrowPara;
+VAR k: E.Tchars; j: INTEGER;
+BEGIN
+  IF E.env.pgchars + 1 >= E.env.pgcsize THEN
+    INC(E.env.pgcsize, 600);
+    NEW(k, E.env.pgcsize);
+    FOR j := 0 TO E.env.pgchars - 1 DO k[j] := E.env.para[j] END;
+    E.env.para := k
+  END
+END GrowPara;
+
+(* and its spaces *)
+PROCEDURE GrowSpaces;
+VAR k: E.Tchars; j: INTEGER;
+BEGIN
+  IF E.env.pgspacs >= E.env.pgssize THEN
+    INC(E.env.pgssize, 60);
+    NEW(k, E.env.pgssize);
+    FOR j := 0 TO E.env.pgspacs - 1 DO k[j] := E.env.parsp[j] END;
+    E.env.parsp := k
+  END
+END GrowSpaces;
+
+(* a new piece of word begun at pgwords, which has room after it *)
+PROCEDURE NewWord;
+VAR n: INTEGER;
+BEGIN
+  n := E.env.pgwords;
+  E.env.pglno[n] := LineNo();
+  E.env.pgspacp[n] := E.env.pgspacs;
+  E.env.pgspacp[n + 1] := E.env.pgspacs;
+  E.env.pgspacw[n] := 0; E.env.pgwordw[n] := 0; E.env.pghyphw[n] := 0;
+  E.env.pgadspc[n] := 0; E.env.pglsphc[n] := 0; E.env.pgpenal[n] := 0;
+  E.env.pgwdin[n] := E.env.in; E.env.pgwdll[n] := E.env.ll;
+  E.env.pgflags[n] := 0
+END NewWord;
+
+(* parword: the word (at wordp, wch characters with the spaces before
+   it) put in the paragraph, in place of movword: a piece ends at each
+   hyphen point and after each character a line may break after *)
+PROCEDURE Parword;
+VAR a, c, w, wp, n, k, m: INTEGER; i, hc, e, s: Tchar; ip: Ma.Codes;
+BEGIN
+  IF E.env.pgwords + 1 >= E.env.pgsize THEN E.GrowPg END;
+  IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := F.cHyphen END;
+  E.env.pglastw := E.env.pgwords;
+  wp := E.env.wordp;
+  a := 0; w := 0;
+  n := E.env.pgwords;
+  E.env.pglno[n] := LineNo();
+  E.env.pgspacp[n] := E.env.pgspacs;
+  E.env.pgpenal[n] := 0;
+  E.env.pgwdin[n] := E.env.in;
+  E.env.pgwdll[n] := E.env.ll;
+  IF n = 0 THEN E.env.pgflags[n] := 0 END;
+  E.env.un1 := -1;
+  LOOP  (* the spaces before it *)
+    i := L.WordAt(wp); INC(wp);
+    c := C.Cbits(i);
+    IF ((c # ORD(" ")) & (c # C.Stretch)) OR C.IsZbit(i) THEN EXIT END;
+    DEC(E.env.wch);
+    W.minflg := (E.env.minspsz # 0) & (E.env.ad # 0) & (E.env.admod = 0);
+    INC(w, W.Width(i));
+    INC(a, W.minspc);
+    INC(w, W.KernAdjust(L.WordAt(wp - 1), L.WordAt(wp)));
+    GrowSpaces;
+    E.env.parsp[E.env.pgspacs] := i; INC(E.env.pgspacs);
+    IF c = C.Stretch THEN E.env.pgpenal[n] := SHORT(InfPenalty)
+    ELSIF WdPenal(wp - 1) # 0 THEN
+      E.env.pgpenal[n] := MakePgPenal(WdPenal(wp - 1))
+    END
+  END;
+  IF E.env.wch = 0 THEN RETURN END;
+  E.env.pgspacp[n + 1] := E.env.pgspacs;
+  DEC(wp);
+  IF (wp > E.env.wordp) & (E.env.pgchars > 0) THEN
+    (* the C kerns with wordp[0], the first space *)
+    INC(w, W.KernAdjust(E.env.para[E.env.pgchars - 1],
+      L.WordAt(E.env.wordp)))
+  END;
+  DEC(E.env.wne, w);
+  IF n # 0 THEN
+    E.env.pgspacw[n] := w + a; E.env.pgadspc[n] := a
+  ELSE
+    E.env.pgspacw[n] := 0; E.env.pgadspc[n] := 0
+  END;
+  E.env.pghyphw[n] := 0;
+  E.env.pglsphc[n] := 0;
+  E.env.pgwordw[n] := 0;
+  E.env.pgwordp[n] := E.env.pgchars;
+  INC(E.env.pgne, E.env.pgspacw[n]);
+  ParLgZero(n);
+  ParLgZero(n + 1);
+  IF E.env.wdhyf = -1 THEN E.env.wdhyf := E.env.hyf END;
+  IF (E.env.hyoff = 0) & (E.env.wdhyf # 0) & (E.env.hlm # 0) THEN
+    Hy.Hyphen(wp)
+  END;
+  L.hyp := 0;
+  L.nhyp := 0;
+  WHILE (L.hyp < E.NHYP) & (E.env.hyptr[L.hyp] # 0)
+      & (E.env.hyptr[L.hyp] <= wp * 4) DO
+    INC(L.hyp)
+  END;
+  WHILE E.env.wch # 0 DO
+    n := E.env.pgwords;
+    IF L.Ishyp(wp) & ~L.Maybreak(L.WordAt(wp - 1), TRUE) THEN
+      i := L.Or(L.Sfmask(L.WordAt(wp - 1)), hc);
+      w := W.Width(i);
+      INC(w, W.KernAdjust(L.WordAt(wp - 1), i));
+      E.env.pghyphw[n] := w;
+      (* a hyphen point k letters into a ligature: the ligature is
+         split there, its first letters (e) ending this piece before
+         the hyphen, the rest (s) beginning the next. The C indexes
+         lgrevtab[f] without checking that the font has one; Lg.Rev
+         gives NIL then (decision 11). *)
+      k := E.env.hyptr[L.hyp - 1] MOD 4;
+      ip := NIL;
+      IF k # 0 THEN
+        ip := Lg.Rev(C.Fbits(L.WordAt(wp)), C.Cbits(L.WordAt(wp)))
+      END;
+      IF ip # NIL THEN
+        e := C.With(L.Or(Lg.Strlg(C.Fbits(L.WordAt(wp)), ip^, 0, k),
+          L.Sfmask(L.WordAt(wp))), C.AutoLig);
+        E.env.pglgec[n] := e;
+        m := 0;
+        WHILE (k + m < LEN(ip^)) & (ip[k + m] # 0) DO INC(m) END;
+        s := C.With(L.Or(Lg.Strlg(C.Fbits(L.WordAt(wp)), ip^, k, m),
+          L.Sfmask(L.WordAt(wp))), C.AutoLig);
+        E.env.pglgsc[n + 1] := s;
+        E.env.pglgew[n] := W.Width(e);
+        E.env.pglgeh[n] := Lsh(e);
+        INC(E.env.pglgew[n], W.KernAdjust(L.WordAt(wp - 1), e));
+        INC(E.env.pghyphw[n], W.KernAdjust(e, i));
+        DEC(E.env.pghyphw[n], W.KernAdjust(L.WordAt(wp - 1), i));
+        E.env.pglgsw[n + 1] := W.Width(s);
+        E.env.pglgsh[n + 1] := Lsh(s);
+        DEC(E.env.pglgsw[n + 1], W.Width(L.WordAt(wp)));
+        DEC(E.env.pglgsh[n + 1], Lsh(L.WordAt(wp)));
+        INC(E.env.pglgsw[n + 1], W.KernAdjust(s, L.WordAt(wp + 1)));
+        DEC(E.env.pglgsw[n + 1],
+          W.KernAdjust(L.WordAt(wp), L.WordAt(wp + 1)))
+      END
+    END;
+    IF (E.env.pghyphw[n] # 0)
+        OR (wp > 0) & L.Maybreak(L.WordAt(wp - 1), TRUE) THEN
+      IF E.env.pghyphw[n] # 0 THEN
+        DEC(E.env.pghyphw[n], W.KernAdjust(L.WordAt(wp - 1), L.WordAt(wp)))
+      END;
+      INC(E.env.pgne, E.env.pgwordw[n]);
+      INC(E.env.pgwords); n := E.env.pgwords;
+      E.env.pgwordp[n] := E.env.pgchars;
+      IF n + 1 >= E.env.pgsize THEN E.GrowPg END;
+      NewWord;
+      ParLgZero(n + 1)
+    END;
+    i := L.WordAt(wp); INC(wp);
+    w := W.Width(i);
+    INC(E.env.pglsphc[n], Lsh(i));
+    INC(w, W.KernAdjust(i, L.WordAt(wp)));
+    DEC(E.env.wne, w);
+    DEC(E.env.wch);
+    INC(E.env.pgwordw[n], w);
+    IF E.env.letsps # 0 THEN
+      INC(E.env.pglsphc[n], CDivAbs(L.Getlsp(i) * E.env.lspmin, LaFact))
+    END;
+    GrowPara;
+    E.env.para[E.env.pgchars] := i; INC(E.env.pgchars);
+    IF WdPenal(wp - 1) # 0 THEN
+      E.env.pgpenal[n] := MakePgPenal(WdPenal(wp - 1))
+    END
+  END;
+  INC(E.env.pgne, E.env.pgwordw[E.env.pgwords]);
+  INC(E.env.pgwords); n := E.env.pgwords;
+  E.env.pgwordp[n] := E.env.pgchars;
+  E.env.pgspacw[n] := 0; E.env.pgwordw[n] := 0; E.env.pghyphw[n] := 0;
+  E.env.pgadspc[n] := 0; E.env.pglsphc[n] := 0; E.env.pgpenal[n] := 0;
+  E.env.pgwdin[n] := E.env.in; E.env.pgwdll[n] := E.env.ll;
+  E.env.pgflags[n] := 0;
+  ParLgZero(n);
+  IF E.env.spread # 0 THEN L.Tbreak END
+END Parword;
+
+(* penalty: the cost of a line k wide with s of space, the C's way
+   (.wscalc 0); h, h2 and h3: it ends hyphenated, after a hyphenated
+   line, or in the last word. In the C, a line not adjusted whose
+   nel / 10 is 0 is divided by 0, as here, poc's reals being IEEE's
+   and as silent as the C's: that gives infinity (MAXPENALTY, then)
+   or, if the line fits exactly, a NaN, a cost no comparison takes *)
+PROCEDURE Penalty(k, s: INTEGER; h, h2, h3: BOOLEAN): LONGREAL;
+VAR t, b: LONGREAL;
+BEGIN
+  t := E.env.nel - k;
+  IF t >= 0 THEN t := t * 5 / 3 ELSE t := -t END;
+  IF (E.env.ad # 0) & (E.env.admod = 0) THEN
+    b := s;
+    IF (k - s # 0)
+        & ((E.env.letsps # 0) OR (E.env.lshmin # 0) OR (E.env.lshmax # 0))
+    THEN
+      b := b + (k - s) / 100.0
+    END;
+    IF b # 0 THEN t := t / b END
+  ELSE
+    t := t / CDiv(E.env.nel, 10)
+  END;
+  IF h & (E.env.hypp # 0) THEN t := t + E.env.hypp END;
+  IF h2 & (E.env.hypp2 # 0) THEN t := t + E.env.hypp2 END;
+  IF h3 & (E.env.hypp3 # 0) THEN t := t + E.env.hypp3 END;
+  t := t * t * t;
+  IF t > MaxPenalty THEN t := MaxPenalty END;
+  RETURN t
+END Penalty;
+
+(* is_exhyp: piece j ends in an explicit hyphen, which .exhyp counts as
+   a hyphenation *)
+PROCEDURE IsExhyp(j: INTEGER): BOOLEAN;
+BEGIN
+  RETURN (C.Cbits(E.env.para[E.env.pgwordp[j + 1] - 1]) = ORD("-"))
+    & (E.env.exhyp # 0)
+END IsExhyp;
+
+(* getrhang: what a line ending in c may hang past its end: its track,
+   its kerning with a space and its .rhang *)
+PROCEDURE Getrhang(c: Tchar): INTEGER;
+VAR x, r: INTEGER;
+BEGIN
+  x := W.Width(c);
+  r := W.lasttrack;
+  INC(r, W.KernAdjust(c, L.Or(ORD(" "), L.Sfmask(c))));
+  IF (E.env.admod # 1) & ~C.IsMot(c) THEN
+    x := F.Single(F.pos[W.xfont].rhang, C.Cbits(c));
+    IF x # 0 THEN INC(r, W.Hang(x)) END
+  END;
+  RETURN r
+END Getrhang;
+
+(* the default characters .elpchar's penalty follows *)
+PROCEDURE ElpDefault(c: INTEGER): BOOLEAN;
+BEGIN
+  RETURN (c = ORD(".")) OR (c = ORD(",")) OR (c = ORD(";"))
+    OR (c = ORD(":")) OR (c = ORD("!")) OR (c = ORD("?"))
+    OR (c = ORD("'")) OR (c = ORD('"')) OR (c = ORD(")"))
+    OR (c = ORD("]")) OR (c = ORD("}"))
+END ElpDefault;
+
+(* parcomp: the paragraph's breaks from its piece start on, the ones
+   of least cost, into pgopt from pglnout on, and pglines *)
+PROCEDURE Parcomp(start: INTEGER);
+VAR cost: Reals; hypc, brcnt, prevbreak: Ints;
+  lscost: Reals; lsprevbreak, lsbrcnt: Ints;
+  t, x, ratio: LONGREAL;
+  i, j, k, m, h, v, s, lsx, lsxmax, rhangunits, last, z, em: INTEGER;
+  c, hc: Tchar; cb: INTEGER; found: BOOLEAN;
+  curlooseness, newprevbreak, optlinecount, lsdiff: INTEGER;
+  bestcost: LONGREAL;
+  opt: Ints;
+BEGIN
+  NEW(cost, E.env.pgsize + 1); NEW(hypc, E.env.pgsize + 1);
+  NEW(brcnt, E.env.pgsize + 1); NEW(prevbreak, E.env.pgsize);
+  FOR i := 0 TO E.env.pgsize DO hypc[i] := 0; brcnt[i] := 0 END;
+  FOR i := 0 TO E.env.pgsize - 1 DO prevbreak[i] := 0 END;
+  lsx := 0; lsxmax := LsxMax;
+  IF E.env.looseness # 0 THEN
+    NEW(lscost, LsxMax + 1); NEW(lsprevbreak, LsxMax + 1);
+    NEW(lsbrcnt, LsxMax + 1)
+  END;
+  last := E.env.pgwords - 1;
+  (* the C's cost[i] is cost[i + 1] here, and so for hypc and brcnt *)
+  FOR i := -1 TO start - 1 DO cost[i + 1] := 0 END;
+  FOR i := start TO last DO cost[i + 1] := Huge END;
+  FOR i := start TO last DO
+    IF E.env.pshapes # 0 THEN
+      j := brcnt[i];
+      IF j >= E.env.pshapes THEN j := E.env.pshapes - 1 END;
+      E.env.nel := E.env.pgll[j] - E.env.pgin[j]
+    ELSIF E.env.un # E.env.in THEN
+      E.env.nel := E.env.ll;
+      IF i > start THEN DEC(E.env.nel, E.env.in)
+      ELSE DEC(E.env.nel, E.env.un)
+      END
+    END;
+    k := E.env.pgwordw[i] + Int(E.env.pglgsw[i]);
+    m := E.env.pglsphc[i] + Int(E.env.pglgsh[i]);
+    s := 0;
+    j := i;
+    LOOP
+      IF j > last THEN EXIT END;
+      rhangunits := 0;
+      IF j > i THEN
+        INC(k, E.env.pgspacw[j] + E.env.pgwordw[j]);
+        INC(m, E.env.pgadspc[j] + E.env.pglsphc[j]);
+        INC(s, E.env.pgspacw[j]);
+        IF E.env.rhanglevel > 0 THEN
+          c := E.env.para[E.env.pgwordp[j + 1] - 1];
+          IF E.env.pghyphw[j] # 0 THEN
+            IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := F.cHyphen END;
+            c := L.Or(L.Sfmask(c), hc)
+          END;
+          rhangunits := Getrhang(c)
+        END
+      END;
+      v := k + E.env.pghyphw[j] + Int(E.env.pglgew[j]);
+      IF v - m - Int(E.env.pglgeh[j]) <= E.env.nel + rhangunits THEN
+        (* .wscalc 0's cost; the others' are chunk 4's *)
+        IF (E.env.spread = 0) & (j = last) & (E.env.pgpenal[j] = 0) THEN
+          t := 0
+        ELSE
+          t := Penalty(v, s, E.env.pghyphw[j] # 0,
+            (E.env.pghyphw[j] # 0) & (hypc[i] # 0),
+            (E.env.pghyphw[j] # 0) & (j >= E.env.pglastw))
+        END;
+        t := t + E.env.pgpenal[j];
+        t := t + cost[i];
+        IF (E.env.elppen # 0) & (j < last) THEN
+          cb := C.Cbits(E.env.para[E.env.pgwordp[j + 1] - 1]);
+          IF E.env.elpch[0] # 0 THEN
+            IF E.env.elpch[0] # C.Imp THEN
+              z := 0; found := FALSE;
+              WHILE ~found & (z < E.NSENT) & (E.env.elpch[z] # 0) DO
+                found := cb = E.env.elpch[z]; INC(z)
+              END;
+              IF found THEN t := t + E.env.elppen END
+            END
+          ELSIF ElpDefault(cb) THEN t := t + E.env.elppen
+          END
+        END;
+        (* the line's penalty for every line, but under .wscalc 10
+           and 11 (TeX's) only for a last line not adjusted *)
+        IF (E.env.wscalc # 10) & (E.env.wscalc # 11) THEN
+          t := t + E.env.linepenalty
+        ELSE
+          IF E.env.lastlinestretch # 0 THEN em := N.em() DIV 2
+          ELSE em := 0
+          END;
+          IF (j = last) & (E.env.spread = 0) & (v < E.env.nel - em) THEN
+            t := t + E.env.linepenalty * E.env.linepenalty
+          END
+        END;
+        (* a last line too short *)
+        IF (j = last) & (E.env.overrunpenalty > 0) THEN
+          IF v < E.env.overrunmin THEN t := t + MaxPenalty
+          ELSE
+            ratio := v / E.env.nel;
+            IF ratio < E.env.overrunthreshold THEN
+              x := ratio / E.env.overrunthreshold;
+              IF x < 0.001 THEN x := 0.001 END;
+              t := t + E.env.overrunpenalty / x
+            END
+          END
+        END;
+        (* the nodes .looseness picks from *)
+        IF (E.env.looseness # 0) & (j = last) & (lsxmax > 0) THEN
+          IF lsx < lsxmax THEN
+            INC(lsx);
+            lscost[lsx] := t;
+            lsprevbreak[lsx] := i;
+            lsbrcnt[lsx] := 1 + brcnt[i]
+          ELSE
+            Msg.Begin;
+            RoffDiag.String("maximum looseness nodes exceeded, using first ");
+            RoffDiag.Int(lsx);
+            Msg.End;
+            lsxmax := -1
+          END
+        END;
+        IF t <= cost[j + 1] THEN
+          IF (E.env.pghyphw[j] # 0) OR IsExhyp(j) THEN h := hypc[i] + 1
+          ELSE h := 0
+          END;
+          (* as the C says, not quite right: an earlier hyphen might
+             be the one to leave out; but good enough *)
+          IF (E.env.hlm < 0) OR (h <= E.env.hlm) THEN
+            hypc[j + 1] := h;
+            cost[j + 1] := t;
+            prevbreak[j] := i;
+            brcnt[j + 1] := 1 + brcnt[i]
+          END
+        END
+      ELSE
+        IF j = i THEN
+          cost[j + 1] := 1 + cost[i];
+          prevbreak[j] := i;
+          brcnt[j + 1] := 1 + brcnt[i]
+        END;
+        EXIT
+      END;
+      INC(j)
+    END
+  END;
+  IF E.env.looseness # 0 THEN
+    curlooseness := 0; newprevbreak := -1;
+    optlinecount := brcnt[last + 1];
+    bestcost := Huge;
+    FOR z := 1 TO lsx DO
+      lsdiff := lsbrcnt[z] - optlinecount;
+      IF (lsdiff = curlooseness) & (lscost[z] < bestcost)
+          OR (E.env.looseness <= lsdiff) & (lsdiff < curlooseness)
+          OR (E.env.looseness >= lsdiff) & (lsdiff > curlooseness) THEN
+        newprevbreak := lsprevbreak[z];
+        bestcost := lscost[z];
+        curlooseness := lsdiff
+      END
+    END;
+    IF newprevbreak >= 0 THEN prevbreak[last] := newprevbreak END;
+    E.env.looseness := 0
+  END;
+  (* the breaks, from the last back, then moved to pglnout + 1 on *)
+  E.env.pglines := 0;
+  opt := E.env.pgopt;
+  FOR z := E.env.pglnout TO E.env.pgsize - 1 DO opt[z] := 0 END;
+  i := last; j := last;
+  REPEAT
+    INC(E.env.pglines);
+    j := prevbreak[j];
+    opt[i] := j; DEC(i); DEC(j)
+  UNTIL (j < start) OR (i < E.env.pglnout);
+  FOR z := 0 TO E.env.pglines - 1 DO
+    IF i + 2 + z < E.env.pgsize THEN
+      opt[E.env.pglnout + 1 + z] := opt[i + 2 + z]
+    ELSE opt[E.env.pglnout + 1 + z] := 0
+    END
+  END;
+  opt[E.env.pglnout] := start
+END Parcomp;
+
+(* pbreak: a line of the paragraph output, spread if sprd. The traps
+   it springs are chunk 3's *)
+PROCEDURE Pbreak(sprd, lastf: BOOLEAN);
+VAR j: INTEGER;
+BEGIN
+  IF sprd THEN
+    E.env.adflg := ORD(SYSTEM.VAL(SET, E.env.adflg) + {0, 2})
+  END;
+  IF E.env.pshapes # 0 THEN
+    j := E.env.pglnout;
+    IF j >= E.env.pshapes THEN j := E.env.pshapes - 1 END;
+    E.env.un := E.env.pgin[j]
+  END;
+  I.nlflg := TRUE;
+  L.Tbreak;
+  INC(E.env.pglnout)
+END Pbreak;
+
+(* the line's hyphen, after its last piece's characters (and a
+   ligature's first letters), as parpr stores it *)
+PROCEDURE StoreHyphen(i: INTEGER; hc: Tchar; VAR lgs: Tchar);
+VAR e, c: Tchar; w: INTEGER;
+BEGIN
+  e := E.env.pglgec[i - 1];
+  IF e # 0 THEN
+    w := W.Width(e);
+    L.Storelsh(e, W.rawwidth);
+    INC(w, W.KernAdjust(E.env.para[E.env.pgwordp[i] - 1], e));
+    L.Storeline(e, w);
+    IF E.env.letsps # 0 THEN L.Storelsp(e, FALSE) END;
+    lgs := E.env.pglgsc[i]
+  ELSE
+    e := E.env.para[E.env.pgwordp[i] - 1]
+  END;
+  c := L.Or(L.Sfmask(e), hc);
+  w := W.Width(c);
+  L.Storelsh(c, W.rawwidth);
+  INC(w, W.KernAdjust(e, c));
+  L.Storeline(c, w);
+  IF E.env.letsps # 0 THEN L.Storelsp(c, FALSE) END
+END StoreHyphen;
+
+(* parpr: the paragraph's lines set and output, the breaks found again
+   wherever the indent or the line length changes *)
+PROCEDURE Parpr;
+VAR i, j, k, nw, w, stretches, spread0, savll, savin, savcd, lastin,
+  lastll, curin, curll, em, wc: INTEGER;
+  c, lastc, lgs, hc: Tchar; cd: R.Reg;
+BEGIN
+  spread0 := E.env.spread;
+  savll := E.env.ll; savin := E.env.in;
+  curin := 0; lastin := 0; curll := -1; lastll := 0;
+  cd := R.Get(R.CD);
+  savcd := cd.val;
+  IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := F.cHyphen END;
+  k := 0; nw := 0;
+  i := 0;
+  WHILE i < E.env.pgwords DO
+    lgs := 0;
+    cd.val := E.env.pglno[i];
+    IF (i = 0) OR ODD(E.env.pgflags[i] DIV E.PgNewIn) THEN lastin := E.env.pgwdin[i] END;
+    IF (i = 0) OR ODD(E.env.pgflags[i] DIV E.PgNewLl) THEN
+      lastll := E.env.pgwdll[i]
+    END;
+    IF (k = 0) OR (E.env.pgopt[k] = i) THEN
+      INC(k);
+      IF k > 1 THEN
+        IF E.env.pghyphw[i - 1] # 0 THEN StoreHyphen(i, hc, lgs) END;
+        Pbreak(TRUE, FALSE)
+      END;
+      IF E.env.pshapes # 0 THEN
+        IF k = 1 THEN Parcomp(0) END;
+        j := k - 1;
+        IF j >= E.env.pshapes THEN j := E.env.pshapes - 1 END;
+        E.env.ll := E.env.pgll[j];
+        E.env.un := E.env.pgin[j];
+        E.env.nel := E.env.ll - E.env.un
+      ELSIF (k > 1) & ((E.env.in # curin) OR (E.env.ll # curll)) THEN
+        savin := E.env.in; curin := savin; lastin := savin;
+        savll := E.env.ll; curll := savll; lastll := savll;
+        E.env.un := E.env.in;
+        E.env.nel := E.env.ll - E.env.un;
+        Parcomp(i)
+      ELSIF (lastin # curin) OR (lastll # curll) THEN
+        savin := lastin; E.env.in := lastin; curin := lastin;
+        savll := lastll; E.env.ll := lastll; curll := lastll;
+        IF k > 1 THEN E.env.un := E.env.in END;
+        E.env.nel := E.env.ll - E.env.un;
+        Parcomp(i)
+      END;
+      E.env.nel := E.env.ll - E.env.un;
+      nw := 1; E.env.nwd := 1;
+      L.Leftend(E.env.para[E.env.pgwordp[i]],
+        (E.env.admod # 1) & (E.env.admod # 2), TRUE)
+    ELSE
+      FOR j := E.env.pgspacp[i] TO E.env.pgspacp[i + 1] - 1 DO
+        c := E.env.parsp[j];
+        W.minflg := (E.env.minspsz # 0) & (E.env.ad # 0)
+          & (E.env.admod = 0);
+        w := W.Width(c);
+        INC(E.env.adspc, W.minspc);
+        IF (j = E.env.pgspacp[i]) & (i > 0) THEN
+          INC(w, W.KernAdjust(E.env.para[E.env.pgwordp[i] - 1], c))
+        END;
+        IF j = E.env.pgspacp[i + 1] - 1 THEN
+          INC(w, W.KernAdjust(c, E.env.para[E.env.pgwordp[i]]))
+        END;
+        L.Storeline(c, w);
+        E.env.spbits := L.Sfmask(c)
+      END;
+      IF E.env.pgspacp[i] # E.env.pgspacp[i + 1] THEN INC(E.env.nwd) END
+    END;
+    stretches := 0;
+    lastc := 0;
+    FOR j := E.env.pgwordp[i] TO E.env.pgwordp[i + 1] - 1 DO
+      IF lgs # 0 THEN c := lgs ELSE c := E.env.para[j] END;
+      lgs := 0;
+      w := W.Width(c);
+      L.Storelsh(c, W.rawwidth);
+      IF (j = E.env.pgwordp[i]) & (i > 0) & (nw > 1)
+          & (E.env.pgspacp[i] = E.env.pgspacp[i + 1]) THEN
+        INC(w, W.KernAdjust(E.env.para[j - 1], c))
+      END;
+      IF j < E.env.pgwordp[i + 1] - 1 THEN
+        INC(w, W.KernAdjust(c, E.env.para[j + 1]))
+      END;
+      L.Storeline(c, w);
+      IF (C.Cbits(c) = C.Stretch) & (C.Cbits(lastc) # C.Stretch) THEN
+        INC(stretches)
+      END;
+      lastc := c;
+      IF E.env.letsps # 0 THEN L.Storelsp(c, FALSE) END
+    END;
+    INC(E.env.nwd, stretches);
+    INC(nw);
+    INC(i)
+  END;
+  IF E.env.lastlinestretch # 0 THEN em := N.em() DIV 2 ELSE em := 0 END;
+  Pbreak((E.env.nel - E.env.adspc < em) & (E.env.nwd > 1)
+    OR (spread0 # 0), TRUE);
+  wc := E.env.pgwords;
+  IF ODD(E.env.pgflags[wc] DIV E.PgNewIn) THEN savin := E.env.pgwdin[wc] END;
+  IF ODD(E.env.pgflags[wc] DIV E.PgNewLl) THEN savll := E.env.pgwdll[wc] END;
+  E.env.pgwords := 0; E.env.pgchars := 0; E.env.pgspacs := 0;
+  E.env.pglines := 0; E.env.pgne := 0; E.env.pglastw := 0;
+  E.env.ll := savll;
+  E.env.in := savin; E.env.un := savin;
+  cd.val := savcd
+END Parpr;
+
+(* parfmt: the paragraph set and output, and what is left of .pshape's
+   shape kept for the next one, if it was broken by .brp *)
+PROCEDURE Parfmt;
+VAR nlflg: BOOLEAN; spread0, j, n: INTEGER;
+BEGIN
+  nlflg := I.nlflg;
+  spread0 := E.env.spread;
+  IF E.env.pgchars = 0 THEN RETURN END;
+  E.SetNel;
+  E.env.pglnout := 0;
+  Parpr;
+  I.nlflg := nlflg;
+  n := E.env.pglnout;
+  IF (spread0 = 1) & (E.env.pshapes > n) THEN
+    FOR j := 0 TO E.env.pshapes - n - 1 DO
+      E.env.pgin[j] := E.env.pgin[j + n];
+      E.env.pgll[j] := E.env.pgll[j + n]
+    END;
+    DEC(E.env.pshapes, n)
+  ELSE
+    E.env.pshapes := 0
+  END
+END Parfmt;
+
+(* done's: a paragraph not yet broken is set out *)
+PROCEDURE DoneBegin;
+BEGIN
+  IF (E.env.pgchars # 0) & (E.env.pglines = 0) THEN
+    donep := TRUE;
+    L.Tbreak;
+    donep := FALSE
+  END
+END DoneBegin;
+
+PROCEDURE Init*;
+BEGIN
+  L.parword := Parword;
+  L.parfmt := Parfmt;
+  I.doneBegin := DoneBegin
+END Init;
+
+BEGIN
+  donep := FALSE
+END TroffPara.

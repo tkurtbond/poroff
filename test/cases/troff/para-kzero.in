@@ -1,0 +1,8 @@
+.do xflag 3
+.pl 50i
+.ll 3i
+.in 3i
+.ad p
+Some words here
+.tm k=\n(.k
+.br

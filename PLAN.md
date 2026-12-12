@@ -4941,7 +4941,9 @@ Findings:
 3. Traps inside a paragraph (the nested main loop), and `.pshape`'s
    shapes.
 4. `penalty_rf` and the `.wscalc` modes, adjacent lines' penalties,
-   `.looseness`, `.elppen`, the overrun, the letter adjustment;
+   `.looseness`, `.elppen`, the overrun, the letter adjustment (of
+   these, `.looseness`, `.elppen` and the overrun were done in chunk
+   2, with `parcomp`);
    valgrind and the six BSD hosts.
 
 #### Chunk 1 (2026-12-11, atla, poc 0.19.0)
@@ -4965,6 +4967,56 @@ Found on the way:
 
 `make test` passes on atla and on the five x86 BSD hosts
 (2026-12-11).
+
+#### Chunk 2 (2026-12-11, atla, poc 0.19.0)
+
+The paragraph is `src/TroffPara.Mod` (`parword`, `parcomp` with the
+classic `penalty`, `parpr`, `pbreak`, `parfmt`, `makepgpenal`,
+`parlgzero`, and `done`'s `donep` through TroffInput's `doneBegin`),
+reached through two hooks in TroffLine: `movword` hands a word to
+`parword` and `tbreak` calls `parfmt`. TroffLine's `getword` and
+`storeword` keep the word penalties (`\j`, `\J`, `.dpenal`, and
+`.padj`'s `\~` as a space with an infinite penalty). TroffFill has
+`.in`'s and `.ti`'s early break, `.in`'s and `.ll`'s marks on the next
+word (`PG_NEWIN`, `PG_NEWLL`, now TroffEnv's `PgNewIn`, `PgNewLl`),
+`.brp` setting the paragraph, and `.k`'s fake value for -mm. Since
+`parcomp` is one piece, what chunk 4 listed of it came here too:
+`.pshape`'s shapes (`parpr`), `.looseness` and its 250 nodes,
+`.elppen` with `.elpchar`, `.overrunpenalty` and `.linepenalty`.
+Left for chunk 4: `penalty_rf` (`.wscalc` 1 to 12) and the letter
+adjustment's arrays.
+
+The cases `test/cases/troff/para*` (21) set paragraphs filled and
+adjusted under `.ad p` and `.padj`, with `.in`, `.ll`, `.ti`,
+`.pshape`, hyphens (made and in the text, `.exhyp`, `.hypp`),
+ligatures, `\j`, `\J`, `.brp`, `\p`, `.k`, the other adjustments,
+fonts and sizes, `.ev`, `.mc`, `.nm`, `.lhang`, `.rhang`, `.letadj`,
+a diversion, the costs, and the end of input with the paragraph not
+broken. They match the reference's ditroff byte for byte, but
+`para-kzero` (below), and differ from `.ad b`'s. Traps in a paragraph
+are chunk 3's: a footer trap sprung inside one still differs.
+valgrind is clean on troff's cases. Found on the way:
+
+- `.k` under `.ad p` or `.padj` is `pgne % (ll - in)`, which divides
+  by 0 when `.ll` is `.in`: the reference dies of a floating-point
+  exception (status 136). Fixed under decision 11: poroff gives
+  `pgne`. `test/cases/troff/para-kzero` (marked `.differs`),
+  `docs/user/differences.md`.
+- `parword` takes the ligature to split at a hyphen point from
+  `lgrevtab[f][c]` without checking that font `f` has a `lgrevtab`;
+  TroffLig's `Rev` gives NIL for it (decision 11). Not reached by a
+  test.
+- `parcomp`'s costs are `long double`s, poroff's are LONGREALs, so two
+  ways of breaking whose costs differ only past a double's precision
+  may be chosen the other way. None was seen.
+- In `penalty`, a line not adjusted whose `nel / 10` is 0 divides by
+  0, as a float: infinity (then `MAXPENALTY`) or, for a line that
+  fits exactly, NaN, which no comparison chooses. poc's reals are
+  IEEE's and silent too, so poroff does the same division.
+- `parword` kerns a word's first character against `wordp[0]`, the
+  space before it, as the reference does; kept.
+
+`make test` passes on atla and on the six BSD hosts (2026-12-11).
 
 ### Phase 8.4: The other requests
 

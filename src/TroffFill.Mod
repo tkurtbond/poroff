@@ -68,10 +68,9 @@ MODULE TroffFill;
    .cht .cdp .in .lt .padj and those of the classes. CDDL, as they
    are.
 
-   Not here yet: the paragraphs (.ad p's setting, padj, pgchars,
-   pgwords: Phase 8.3), which casein and caseti also break for, and
-   .k's fake value for -mm under them. .ad p sets pa, which .j shows,
-   but the text is set as if it did not. *)
+   Under .ad p and .padj, .in and .ti break the paragraph first if
+   none of its lines is out, .in and .ll mark the word they come
+   before for TroffPara, and .k gives -mm a fake value. *)
 
 IMPORT C := TroffChars, I := TroffInput, N := TroffNum, R := TroffRegs,
   E := TroffEnv, W := TroffWidth, F := TroffFonts, T := TroffMain,
@@ -180,9 +179,28 @@ BEGIN
   END
 END Chkin;
 
+(* the paragraph's next word marked as after .in or .ll (flag) *)
+PROCEDURE Mark(flag: INTEGER);
+VAR f: INTEGER;
+BEGIN
+  f := E.env.pgflags[E.env.pgwords];
+  IF ~ODD(f DIV flag) THEN E.env.pgflags[E.env.pgwords] := f + flag END
+END Mark;
+
+(* the paragraph set at once has text, but no line out yet *)
+PROCEDURE ParaPending(): BOOLEAN;
+BEGIN
+  RETURN ((E.env.pa # 0) OR (L.padj # 0)) & (E.env.pglines = 0)
+    & (E.env.pgchars # 0)
+END ParaPending;
+
 PROCEDURE CaseIn;
 VAR i: INTEGER;
 BEGIN
+  IF ParaPending() THEN
+    L.Tbreak;
+    IF I.abandoned THEN RETURN END
+  END;
   IF I.Skip(FALSE) THEN i := E.env.in1
   ELSE
     i := N.Hnumb(E.env.in);
@@ -193,9 +211,12 @@ BEGIN
   E.env.in1 := E.env.in;
   E.env.in := i;
   Chkin(E.env.in, E.env.ll, "");
-  IF E.env.nc = 0 THEN
+  IF (E.env.nc = 0) & (E.env.pgwords = 0) THEN
     E.env.un := E.env.in;
     E.SetNel
+  ELSIF E.env.pgwords # 0 THEN
+    Mark(E.PgNewIn);
+    E.env.pgwdin[E.env.pgwords] := E.env.in
   END
 END CaseIn;
 
@@ -210,7 +231,11 @@ BEGIN
   E.env.ll1 := E.env.ll;
   E.env.ll := i;
   Chkin(E.env.in, E.env.ll, "");
-  E.SetNel
+  E.SetNel;
+  IF E.env.pgwords # 0 THEN
+    Mark(E.PgNewLl);
+    E.env.pgwdll[E.env.pgwords] := E.env.ll
+  END
 END CaseLl;
 
 PROCEDURE CaseLt;
@@ -229,6 +254,10 @@ PROCEDURE CaseTi;
 VAR i: INTEGER;
 BEGIN
   IF I.Skip(TRUE) THEN RETURN END;
+  IF ParaPending() THEN
+    L.Tbreak;
+    IF I.abandoned THEN RETURN END
+  END;
   i := N.Hnumb(E.env.in);
   IF i < 0 THEN i := 0 END;
   L.Tbreak;
@@ -239,14 +268,17 @@ BEGIN
 END CaseTi;
 
 (* .brp: the line so far, adjusted, and the rest of the input line
-   thrown away *)
+   thrown away; a paragraph set at once is set, its last line adjusted *)
 PROCEDURE CaseBrp;
 BEGIN
-  IF E.env.nc # 0 THEN
+  IF (E.env.nc # 0) OR (E.env.pgchars # 0) THEN
     E.env.spread := 2;
     I.Flushi;
-    INC(E.env.pendt);
-    L.Text
+    IF E.env.pgchars # 0 THEN L.Tbreak
+    ELSE
+      INC(E.env.pendt);
+      L.Text
+    END
   ELSE L.Tbreak
   END
 END CaseBrp;
@@ -396,15 +428,26 @@ BEGIN
 END RegJ;
 
 (* .k: the line's width so far, and under -g the word or the space
-   waiting. Its fake value under .padj for -mm: Phase 8.3 *)
+   waiting. Under .ad p and .padj, before a line of the paragraph is
+   out, a fake value for -mm: the paragraph's width so far, modulo the
+   line's. With .ll as .in, where the C divides by 0, it is the width
+   (decision 11) *)
 PROCEDURE RegK(VAR v: R.Value);
 BEGIN
-  v.i := E.env.ne + E.env.adspc;
+  IF ((E.env.pa # 0) OR (L.padj # 0)) & (E.env.pglines = 0) THEN
+    IF E.env.ll = E.env.in THEN v.i := E.env.pgne
+    ELSE
+      v.i := ABS(E.env.pgne) MOD ABS(E.env.ll - E.env.in);  (* C's % *)
+      IF E.env.pgne < 0 THEN v.i := -v.i END
+    END;
+    IF (v.i = 0) & (E.env.pgne # 0) THEN v.i := 1 END
+  ELSE v.i := E.env.ne + E.env.adspc
+  END;
   IF I.gflag # 0 THEN
     IF (E.env.ce # 0) OR (E.env.rj # 0) OR (E.env.fi = 0) THEN
       IF E.env.pendnf # 0 THEN INC(v.i, E.env.wne - E.env.wsp) END
     ELSIF E.env.pendw # E.Nil THEN INC(v.i, E.env.wne - E.env.wsp)
-    ELSIF E.env.nwd # 0 THEN  (* or pgchars: Phase 8.3 *)
+    ELSIF (E.env.nwd # 0) OR (E.env.pgchars # 0) THEN
       INC(v.i, E.env.sps);
       IF (E.env.seflg # 0) OR (E.env.spflg # 0) THEN INC(v.i, E.env.ses) END
     END
