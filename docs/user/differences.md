@@ -2072,3 +2072,14 @@ costs wrong, and the lines broken in other places. poroff counts
 
 Tests: `test/cases/troff/para-letpen-calc1` to `para-letpen-calc4`,
 `para-adjletpen`, `para-letshrink`.
+
+### `.char \[name` with no `]` (decision 11)
+
+`.char`'s `\[name]` is read up to its `]`. heirloom's troff reads on
+past the line's end, where it is given newlines without end, and
+hangs (its count of the name's characters overflows, which C leaves
+undefined). poroff stops at the line's end, as `\[name` in text does:
+nothing is defined, and the missing `]` is reported as text's is,
+under the same warning.
+
+Test: `test/cases/troff/char-eol`.

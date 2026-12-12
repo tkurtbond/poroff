@@ -75,7 +75,8 @@ MODULE TroffWidth;
 IMPORT SYSTEM, RoffAfm, S := RoffStrings,
   C := TroffChars, I := TroffInput, Ma := TroffMacros, N := TroffNum,
   R := TroffRegs, E := TroffEnv, Es := TroffEscapes, F := TroffFonts,
-  T := TroffMain, Cond := TroffCond, Msg := TroffMsg, RoffDiag;
+  T := TroffMain, Cond := TroffCond, Msg := TroffMsg, RoffDiag,
+  Cp := TroffCopy, CT := TroffCharTab;
 
 CONST
   Space = 32;
@@ -106,7 +107,6 @@ VAR
   mfont*, mpts*: INTEGER;  (* xbits(i, 2)'s *)
   oldbits*: INTEGER;  (* that character's sfbits *)
   setwdf*: INTEGER;  (* \w is measuring *)
-  fmtchar*: INTEGER;  (* a character of a number's format is *)
   bd*, cs*, ccs*: INTEGER;  (* getcw's: the font's .bd, .cs, .cs size *)
   lettrack*: INTEGER;  (* the letter spacing of a line (Phase 8.2) *)
   horscale*: LONGREAL;  (* its horizontal scale, or 0 (Phase 8.2) *)
@@ -413,7 +413,7 @@ END CachedWidth;
 
 (* width: the width of j, set at its font and size *)
 PROCEDURE Width*(j: Tchar): INTEGER;
-VAR i, k: INTEGER;
+VAR i, k, n: INTEGER;
 BEGIN
   minWas := minflg; minflg := FALSE; minspc := 0;
   lasttrack := 0; rawwidth := 0; lastrst := 0; lastrsb := 0;
@@ -429,7 +429,17 @@ BEGIN
     IF i = 8 THEN RETURN -widthp
     ELSIF i = C.Presc THEN i := Ma.eschar
     ELSIF C.IsControl(i) THEN RETURN 0
-    ELSIF C.IsXFunc(j, C.Char) THEN RETURN 0  (* .char's: Phase 8.4 *)
+    ELSIF C.IsXFunc(j, C.Char) THEN
+      (* a .char's character: the width it was set at, with the line's
+         letter spacing, and .bd and .cs as for any character *)
+      n := CT.Index(j);
+      IF n < 0 THEN RETURN 0 END;
+      k := CT.charout[n].width + lettrack;
+      lastrst := CT.charout[n].height; lastrsb := -CT.charout[n].depth;
+      IF (bd # 0) & (Cp.fmtchar = 0) THEN INC(k, (bd - 1) * N.hor) END;
+      IF (cs # 0) & (Cp.fmtchar = 0) THEN k := cs END;
+      widthp := k;
+      RETURN k
     END
   ELSIF (i = Space) & C.IsSentSp(j) THEN
     minWas := FALSE; RETURN E.env.ses
@@ -460,8 +470,8 @@ BEGIN
       minWas := FALSE; minspc := Getcw(0) - k
     END;
     minWas := FALSE;
-    IF (bd # 0) & (fmtchar = 0) THEN INC(k, (bd - 1) * N.hor) END;
-    IF (cs # 0) & (fmtchar = 0) THEN k := cs END
+    IF (bd # 0) & (Cp.fmtchar = 0) THEN INC(k, (bd - 1) * N.hor) END;
+    IF (cs # 0) & (Cp.fmtchar = 0) THEN k := cs END
   END;
   widthp := k;
   RETURN k
@@ -547,6 +557,9 @@ END Klook;
 PROCEDURE GetKw*(c, e: Tchar): INTEGER;
 VAR f, g, i, j, k, n, s, ci, ej: INTEGER; p: F.Pos;
 BEGIN
+  (* a .char's character kerns as the one it stands for; once, as in
+     the C *)
+  c := CT.Ch1(c); e := CT.Ch1(e);
   lastkern := 0;
   IF (kern = 0) OR C.IsZbit(c) OR C.IsZbit(e) OR C.IsMot(c) OR C.IsMot(e) THEN
     RETURN 0
@@ -1123,6 +1136,6 @@ BEGIN
   minWas := FALSE; rawwidth := 0; lasttrack := 0; lastkern := 0;
   lastrst := 0; lastrsb := 0; xfont := 0; xpts := 0; pfont := 0;
   ppts := 0; mfont := 0; mpts := 0; oldbits := -1; setwdf := 0;
-  fmtchar := 0; bd := 0; cs := 0; ccs := 0; lettrack := 0;
+  bd := 0; cs := 0; ccs := 0; lettrack := 0;
   horscale := 0; kern := 0; spacewidth := FALSE
 END TroffWidth.

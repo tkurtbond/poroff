@@ -239,6 +239,14 @@ from the differences the user agreed to (#1b). `RoffReals.Double`
 rounds the letter adjustment's steps to doubles, so the x87 on i386
 gives what SSE does. valgrind is clean, and the tests pass on the
 six BSD hosts and sadric.
+Of Phase 8.4, chunk 1 is done (2026-12-12, poc 0.20.0):
+`src/TroffCharTab.Mod` and `src/TroffCharReqs.Mod`, `.char`,
+`.fchar`, `.rchar` and `\Z`, with the CHAR extended function's width,
+kerning, letter space and output in TroffWidth, TroffLine and
+TroffOut, and TroffGlyphs' look-ups of `.char`'s names. Its cases in
+`test/cases/troff/char-*` match the reference troff's ditroff, apart
+from a decision-11 fix (`char-eol`). valgrind is clean, and the tests
+pass on the five x86 BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

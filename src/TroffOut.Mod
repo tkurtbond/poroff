@@ -87,7 +87,8 @@ MODULE TroffOut;
 IMPORT RoffOut, RoffReals, RoffAfm, RoffArgs, S := RoffStrings,
   C := TroffChars, I := TroffInput, Ma := TroffMacros, N := TroffNum,
   E := TroffEnv, Es := TroffEscapes, F := TroffFonts, W := TroffWidth,
-  T := TroffMain, St := TroffStreams;
+  T := TroffMain, St := TroffStreams,
+  Cp := TroffCopy, CT := TroffCharTab;
 
 CONST
   ObufSz = 4096;  (* OBUFSZ *)
@@ -626,6 +627,71 @@ BEGIN
   Put(0AX)
 END PtYon;
 
+PROCEDURE ^ Pchar*(i: Tchar);
+PROCEDURE ^ Ptout0(p: INTEGER): INTEGER;
+
+(* The text of the .char character (or \Z) charout[n], up to its 0,
+   newline or FLSS, through pchar; as fmtchar, so .bd and .cs leave it
+   alone *)
+PROCEDURE PcharText(n: INTEGER);
+VAR b: Ma.Body; p, c: INTEGER; i: Tchar;
+BEGIN
+  INC(Cp.fmtchar);
+  b := CT.charout[n].op; p := 0;
+  IF b # NIL THEN
+    LOOP
+      IF p >= LEN(b.c^) THEN EXIT END;
+      i := b.c[p]; c := C.Cbits(i);
+      IF (i = 0) OR (c = Nl) OR (c = C.Flss) THEN EXIT END;
+      Pchar(i); INC(p)
+    END
+  END;
+  DEC(Cp.fmtchar)
+END PcharText;
+
+(* ptchar1: the .char character charout[n] output where the output is,
+   as a line of its own; the output then past it, by the width it was
+   set at (or .cs's), unless z *)
+PROCEDURE Ptchar1(n: INTEGER; z: BOOLEAN);
+VAR savoline: Tchars; savolinep, savhpos, savvpos, savlettrack, k: INTEGER;
+BEGIN
+  savoline := oline; savolinep := olinep;
+  NEW(oline, LnSize); olinep := 0;
+  savlettrack := W.lettrack; W.lettrack := 0;
+  savhpos := hpos + esc; savvpos := vpos + lead;
+  PcharText(n);
+  INC(Cp.fmtchar);
+  k := 0;
+  WHILE k < olinep DO k := Ptout0(k) END;
+  DEC(Cp.fmtchar);
+  oline := savoline; olinep := savolinep;
+  W.lettrack := savlettrack;
+  esc := savhpos - hpos;
+  IF ~z THEN
+    IF W.cs # 0 THEN INC(esc, W.cs)
+    ELSE INC(esc, CT.charout[n].width + W.lettrack)
+    END
+  END;
+  lead := savvpos - vpos
+END Ptchar1;
+
+(* ptchar: the .char character charout[n] output, twice under .bd *)
+PROCEDURE Ptchar(n: INTEGER; z: BOOLEAN);
+VAR savbd: INTEGER;
+BEGIN
+  Ptchar1(n, z);
+  IF W.bd # 0 THEN
+    DEC(W.bd, N.hor);
+    INC(esc, W.bd);
+    IF esc # 0 THEN Ptesc END;
+    savbd := W.bd; W.bd := 0;
+    Ptchar1(n, z);
+    W.bd := savbd;
+    IF C.IsZbit(CT.charout[n].ch) THEN DEC(esc, W.bd) END
+  END;
+  W.lettrack := 0
+END Ptchar;
+
 (* ptout0: the character at oline[p], output; the next one's place *)
 PROCEDURE Ptout0(p: INTEGER): INTEGER;
 VAR i: Tchar; j, k, w, f: INTEGER; z: BOOLEAN; a: RoffAfm.Font;
@@ -704,8 +770,10 @@ BEGIN
       IF p + 1 >= olinep THEN RETURN p + 1 END;
       PtYon(Es.FetchRq(oline[p + 1]));
       RETURN p + 2
+    ELSIF (f = C.Char) & (CT.Index(i) >= 0) THEN
+      Ptchar(C.Sbits(i), C.IsZbit(i));
+      IF ~C.IsZbit(i) THEN INC(esc, Okern(p)) END
     END;
-    (* .char's characters (CHAR) are Phase 8.4's *)
     RETURN p + 1
   END;
   IF C.Sfbits(i) = W.oldbits THEN W.xfont := W.pfont; W.xpts := W.ppts
@@ -731,7 +799,7 @@ BEGIN
   a := F.pos[W.xfont].afm;
   j := 0; z := FALSE;
   IF k # C.DrawFcn THEN
-    IF (W.cs # 0) & (W.fmtchar = 0) THEN
+    IF (W.cs # 0) & (Cp.fmtchar = 0) THEN
       IF W.bd # 0 THEN INC(w, (W.bd - 1) * N.hor) END;
       (* C's /, toward 0 *)
       IF W.cs >= w THEN j := (W.cs - w) DIV 2 ELSE j := -((w - W.cs) DIV 2) END;
@@ -739,7 +807,7 @@ BEGIN
       IF W.bd # 0 THEN DEC(w, (W.bd - 1) * N.hor) END
     END;
     IF C.IsZbit(i) THEN
-      IF (W.cs # 0) & (W.fmtchar = 0) THEN w := -j ELSE w := 0 END;
+      IF (W.cs # 0) & (Cp.fmtchar = 0) THEN w := -j ELSE w := 0 END;
       z := TRUE
     END
   END;
@@ -761,7 +829,7 @@ BEGIN
     IF esc # 0 THEN Ptesc END;
     Pnc(k, a)
   END;
-  IF (W.bd # 0) & (W.fmtchar = 0) THEN
+  IF (W.bd # 0) & (Cp.fmtchar = 0) THEN
     DEC(W.bd, N.hor);
     INC(esc, W.bd);
     IF esc # 0 THEN Ptesc END;
@@ -867,7 +935,11 @@ BEGIN
     oltNext := TRUE;
     RETURN
   END;
-  (* .char's CHAR under -a: Phase 8.4 *)
+  IF ascii & C.IsXFunc(i, C.Char) THEN
+    (* -a: a .char character's text, in place of it *)
+    IF CT.Index(i) >= 0 THEN PcharText(C.Sbits(i)) END;
+    RETURN
+  END;
   IF oltNext THEN olt[nolt] := Es.FetchRq(i); INC(nolt); oltNext := FALSE END;
   IF ascii THEN Outascii(i) ELSE Ptout(i) END
 END Pchar1;

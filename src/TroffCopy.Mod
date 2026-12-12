@@ -127,7 +127,8 @@ VAR
   tryglf*: INTEGER;  (* a glyph's name is being tried: tryglf *)
   defcf*: INTEGER;  (* a .char's text is being read: undefined escapes
     are copied *)
-  fmtchar*: INTEGER;  (* \newline gives a newline: fmtchar *)
+  fmtchar*: INTEGER;  (* a .char's character is being set or output:
+    \newline gives a newline, and .bd and .cs do nothing *)
   dilev*: INTEGER;  (* the diversions being made: \\ is then \e *)
   falsef*: INTEGER;  (* in a false branch: \n+ and \n- do not step *)
   prdblesc*: BOOLEAN;  (* \\ gives \e, as .ecs and groff's do *)

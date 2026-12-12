@@ -96,7 +96,8 @@ IMPORT SYSTEM, RoffDiag, RoffReals, C := TroffChars, I := TroffInput,
   N := TroffNum, R := TroffRegs, E := TroffEnv, Es := TroffEscapes,
   W := TroffWidth, F := TroffFonts, T := TroffMain, Cond := TroffCond,
   Msg := TroffMsg, O := TroffOut, Hy := TroffHyph, Cp := TroffCopy,
-  Ma := TroffMacros, Lg := TroffLig;
+  Ma := TroffMacros, Lg := TroffLig,
+  CT := TroffCharTab;
 
 CONST
   LnSize = 680;  (* LNSIZE: line's first size *)
@@ -573,11 +574,12 @@ BEGIN
     + SYSTEM.VAL(SYSTEM.SET64, u))
 END Or;
 
-(* sfmask: t's size and font alone, or the environment's (chbits) if
-   it has none, or is XFUNC or SLANT (.char's characters, whose own the
-   C takes from charout: Phase 7.7) *)
+(* sfmask: t's size and font alone (a .char's character's, those of
+   the character it stands for), or the environment's (chbits) if it
+   has none, or is XFUNC or SLANT *)
 PROCEDURE Sfmask*(t: Tchar): Tchar;
 BEGIN
+  t := CT.Ch(t);
   IF (t = C.XFunc) OR (t = C.Slant) OR (C.Sfbits(t) = 0) THEN
     RETURN E.env.chbits
   END;
@@ -628,15 +630,15 @@ BEGIN
 END ClearAdflg;
 
 (* getlsp: what c adds to the letter spacing's room (.lspmin,
-   .lspmax). .char's characters (the CHAR xfunc, through charout) are
-   not here yet: they add nothing *)
+   .lspmax); a .char's character, what the character it stands for
+   does *)
 PROCEDURE Getlsp*(c: Tchar): INTEGER;
 BEGIN
   IF (E.env.ad = 0) OR (E.env.admod # 0) OR C.IsMot(c) OR C.IsZbit(c)
-      OR (C.Cbits(c) <= ORD(" ")) OR C.IsXFunc(c, C.Char) THEN
+      OR (C.Cbits(c) <= ORD(" ")) & ~C.IsXFunc(c, C.Char) THEN
     RETURN 0
   END;
-  RETURN C.Sbits(c) DIV 2
+  RETURN C.Sbits(CT.Ch(c)) DIV 2
 END Getlsp;
 
 (* storelsp: c's letter spacing added to the line's (taken away, if
@@ -1450,9 +1452,9 @@ BEGIN
       IF ~C.IsMot(j) & C.IsXFunc(j, C.FldMark) THEN DEC(E.env.fldcnt)
       ELSIF (E.env.fldcnt = 0) & (E.env.nc # 0) & ~C.IsMot(j)
           & ~C.IsZbit(j) THEN
-        (* .char's characters, in the letter spacing: not here yet *)
-        IF (E.env.lspcur # 0) & (cb > ORD(" ")) THEN
-          k := CDiv(C.Sbits(j) DIV 2 * E.env.lspcur, LaFact);
+        IF (E.env.lspcur # 0) & ((cb > ORD(" ")) OR C.IsXFunc(j, C.Char))
+        THEN
+          k := CDiv(C.Sbits(CT.Ch(j)) DIV 2 * E.env.lspcur, LaFact);
           IF k >= 0 THEN c := Es.MkXFunc(C.LetSp, k)
           ELSE c := Es.MkXFunc(C.NLetSp, -k)
           END;
@@ -1680,9 +1682,8 @@ END Nsp;
 
 (* lspcomp: the letter spacing lspcur gives the line, past its last
    letter (lsplast) and since its last field mark, taken from nel; the
-   width it adds, with idiff, the shapes', given back. .char's
-   characters are not here yet (Phase 8.4): like getlsp, it leaves
-   them out *)
+   width it adds, with idiff, the shapes', given back. A .char's
+   character counts as the character it stands for. *)
 PROCEDURE Lspcomp(idiff: INTEGER): INTEGER;
 VAR diff, i: INTEGER; c: Tchar;
 BEGIN
@@ -1691,8 +1692,8 @@ BEGIN
     c := E.env.line[i];
     IF ~C.IsMot(c) THEN
       IF C.IsXFunc(c, C.FldMark) THEN diff := 0; E.env.lsplast := 0
-      ELSIF (C.Cbits(c) > ORD(" ")) & ~C.IsXFunc(c, C.Char) THEN
-        E.env.lsplast := MulDiv(C.Sbits(c) DIV 2, E.env.lspcur, LaFact);
+      ELSIF (C.Cbits(c) > ORD(" ")) OR C.IsXFunc(c, C.Char) THEN
+        E.env.lsplast := MulDiv(C.Sbits(CT.Ch(c)) DIV 2, E.env.lspcur, LaFact);
         INC(diff, E.env.lsplast)
       END
     END

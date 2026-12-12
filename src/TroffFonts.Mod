@@ -261,6 +261,14 @@ BEGIN
   nchars := nnc
 END MoreChars;
 
+(* ps2cc: troff's number for the PostScript name, given the next if
+   it has none and create, else 0 (_ps2cc) *)
+PROCEDURE PsCode*(name-: ARRAY OF CHAR; create: BOOLEAN): INTEGER;
+BEGIN
+  IF create THEN RETURN RoffAfm.CodeOf(codes, name) END;
+  RETURN RoffAfm.FindCode(codes, name)
+END PsCode;
+
 (* ftrans: c as .ftr translates it on f (twice, as the C does) *)
 PROCEDURE Ftrans*(f, c: INTEGER): INTEGER;
 VAR t: Ints;

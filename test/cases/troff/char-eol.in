@@ -1,0 +1,3 @@
+.do xflag 3
+.char \[ab
+next \[ab line

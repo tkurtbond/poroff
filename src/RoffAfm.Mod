@@ -317,6 +317,17 @@ BEGIN
   RETURN p.code
 END CodeOf;
 
+(* name's number in c, or 0 if it has none: _ps2cc(name, 0) *)
+PROCEDURE FindCode*(c: Codes; name-: ARRAY OF CHAR): INTEGER;
+  VAR p: Code; h: LONGINT;
+BEGIN
+  h := Pjw(name) MOD Psnprime;
+  p := c.tab[h];
+  WHILE (p # NIL) & ~RoffStrings.Equal(p.name^, name) DO p := p.next END;
+  IF p = NIL THEN RETURN 0 END;
+  RETURN p.code
+END FindCode;
+
 (* A font to read from the file at path, given as file, of the kinds in
    spec, for device d, with troff's codes (NIL to read it as dpost
    does) *)

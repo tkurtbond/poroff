@@ -57,15 +57,14 @@ MODULE TroffGlyphs;
    A name is looked for on the current font (by its AFM name), then on
    the fonts .fallback names for it, then on the fonts from the special
    font on; a Unicode code on the fonts' Unicode tables first, and then
-   by the names Unicode gives it. .char's characters (chartab, fchartab,
-   the C's _ps2cc(name, 0)) are Phase 8.4's: until then there are none,
-   so those branches of the C find nothing and are left out. html is
-   never set. *)
+   by the names Unicode gives it, and last among .char's characters
+   (TroffCharTab). A fallback .fchar is not taken from a fallback font
+   or a special one. html is never set. *)
 
 IMPORT S := RoffStrings, RoffDiag, RoffAfm, RoffUnimap,
   C := TroffChars, I := TroffInput, Msg := TroffMsg, N := TroffNum,
   E := TroffEnv, Es := TroffEscapes, F := TroffFonts, W := TroffWidth,
-  T := TroffMain, Cp := TroffCopy;
+  T := TroffMain, Cp := TroffCopy, CT := TroffCharTab;
 
 CONST
   NC = 1024;  (* setch's buffer: NC *)
@@ -128,7 +127,7 @@ BEGIN
       i := F.FindFt(fb[j], FALSE);
       IF i >= 0 THEN
         c := PostChar1(name, i);
-        IF c # 0 THEN f := i; RETURN c END
+        IF (c # 0) & ~CT.Fallback(c) THEN f := i; RETURN c END
       END;
       INC(j)
     END
@@ -138,7 +137,7 @@ BEGIN
     FOR j := 0 TO F.nfonts - 1 DO
       IF F.pos[i].mounted THEN
         c := PostChar1(name, i);
-        IF c # 0 THEN f := i; RETURN c END
+        IF (c # 0) & ~CT.Fallback(c) THEN f := i; RETURN c END
       END;
       i := i MOD F.nfonts + 1
     END
@@ -218,6 +217,14 @@ BEGIN
   IF (t = 0) & (k = ORD("(")) THEN
     c := PostChar(name, f);
     IF c # 0 THEN t := OnFont(c, f) END
+  END;
+  IF t = 0 THEN
+    (* a .char of a name no font has *)
+    c := F.PsCode(name, FALSE);
+    IF c # 0 THEN
+      c := c + F.nchtab + 128 + 32 + 128 - 32 + F.nchtab;
+      IF CT.Text(c) # NIL THEN t := c END
+    END
   END;
   IF (t = 0) & Msg.Warns(Msg.WarnChar) THEN
     Msg.Begin; RoffDiag.String("missing glyph \"); RoffDiag.Char(CHR(k));
@@ -338,6 +345,15 @@ BEGIN
       REPEAT
         j := PostChar(up.name^, fp);
         IF j # 0 THEN RETURN j END;
+        up := up.next
+      UNTIL up = NIL;
+      up := um;
+      REPEAT
+        j := F.PsCode(up.name^, FALSE);
+        IF j # 0 THEN
+          j := j + F.nchtab + 128 + 32 + 128 - 32 + F.nchtab;
+          IF CT.Text(j) # NIL THEN RETURN j END
+        END;
         up := up.next
       UNTIL up = NIL
     END;

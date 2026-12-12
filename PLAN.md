@@ -5130,6 +5130,63 @@ is done.
   `addbib.1` and `mdoc.7` (`-mandoc`), whose `\(la`, `\(ra` and
   `\(oq` `g.in` makes with `.char` (Phase 7.8, chunk 2).
 
+#### Survey (2026-12-12, atla, poc 0.20.0)
+
+- Every request in `ni.c`'s `initcontab` and `n3.c`'s `longrequests`
+  is entered, and all but eight have their actions. Still doing
+  nothing (TroffMain's `Unported`): `.char`, `.fchar`, `.rchar`,
+  `.cf`, `.pi`, `.psbb`, `.lc_ctype` and `.db`. `.sy`, `.open`,
+  `.opena`, `.write`, `.writec`, `.writem` and `.close` were done in
+  7.4 (TroffStreams). Colour has no request here: `\m` and `\M`
+  under `.cp` are "unimplemented" warnings, and TroffEscapes has them.
+- `.char`'s hooks are in place: TroffInput's `charDefined` and
+  `setchar` (getch's chartest), TroffMacros's `charOut` (the loops
+  that follow a CHAR to the character it stands for), TroffEscapes'
+  `setZ`. Not yet: `chartab`, `fchartab` and `charout`; `casechar`,
+  `casefchar`, `caserchar`, `prepchar`, `restchar`, `setchar`,
+  `setZ`, `sfmask` (n1.c); a CHAR's width (t6.c's `width`), its output
+  (t10.c's `ptchar1` and the CHAR case of `ptout`, n2.c's `pchar1`
+  under a diversion), `_ps2cc`'s names (t6.c, for `.char \(xx` and
+  `\[name]`, and TroffGlyphs' branches that look in `chartab`), and
+  the CHAR loops of n3.c, n5.c, n7.c and n8.c.
+- Chunks: (1) `.char`, `.fchar`, `.rchar`, `\Z` and the CHAR
+  extended function everywhere it goes; (2) `.cf`, `.pi`, `.psbb`,
+  `.lc_ctype` and `.db`; (3) the corpus's `man.7`, `picpack.1`,
+  `addbib.1` and `mdoc.7`.
+
+#### Chunk 1: `.char`, `.fchar`, `.rchar` and `\Z` (2026-12-12, atla, poc 0.20.0)
+
+- `src/TroffCharTab.Mod`: `chartab`, `fchartab` and `charout`, and
+  the CHAR extended function followed to the character it stands for
+  (`Ch1`, `Ch`). `src/TroffCharReqs.Mod`: `casechar`, `casefchar`,
+  `caserchar`, `prepchar`, `restchar`, `setchar` and `setZ` (n1.c),
+  through TroffInput's and TroffEscapes' hooks. The C's `newd` on the
+  stack is a diversion on the heap; `fmtchar` is TroffCopy's alone
+  (TroffWidth's copy went).
+- A CHAR's width and `.bd`/`.cs` (t6.c's `width`), `getkw`'s kerning
+  through it, `sfmask`, `getlsp`, `lspcomp` and `tbreak`'s letter
+  space (n7.c), its output (t10.c's `ptchar`, `ptchar1` and `ptout`'s
+  CHAR; n2.c's `pchar1` under `-a`). `_ps2cc(name, 0)`'s look-up is
+  RoffAfm's `FindCode` (TroffFonts' `PsCode`), for TroffGlyphs'
+  `setch` and `un2tr` branches that look in `chartab`; `postchar`
+  skips an `.fchar` on a fallback or special font.
+- The reference ignores `.char` without `.do xflag 3`, and so does
+  poroff (`char-noxflag`).
+- Upstream bug, fixed (decision 11): `.char \[name` with no `]` reads
+  on past the line's end, where `getch` gives newlines forever, and
+  hangs (its `int` count overflows, which C leaves undefined). poroff
+  stops at the line's end as `\[name` in text does
+  (`docs/user/differences.md`, `char-eol`).
+- Tests: `test/cases/troff/char-basic`, `char-ascii` (`-a`),
+  `char-misc` (the errors, recursion, sizes and fonts in the text,
+  kerning, `.padj`, tabs, `.tl`, `.fchar` with the glyph on a font,
+  motions, `.letadj`), `char-unicode` (UTF-8 input reaching a `.char`
+  through `un2tr`, `\C` and `\[name]` through `setch`; `\[u2302]`
+  gives nothing there, `.g` being off),
+  `char-errors`, `char-noxflag`, `char-eol`. All but `char-eol` match
+  the reference's ditroff byte for byte. valgrind is clean on the
+  troff tests, and they pass on the five x86 BSD hosts.
+
 ### Phase 8.5: The macro packages and manuals
 
 - me, mm, mdoc, and upstream's `doc/` documents (quickstart, fonts,
