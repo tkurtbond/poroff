@@ -59,8 +59,9 @@ MODULE TroffOut;
  *)
 
 (* TroffOut: troff's output, ditroff. From n2.c: pchar, pchar1,
-   outtp, outmb, outascii, oput, flusho, caseoutput; n5.c: casepo;
-   t10.c: ptinit's header, ptout, ptout0, pnc, okern, pthorscale,
+   outtp, outmb, outascii, oput, flusho, caseoutput, casepi and
+   n1.c's casecf's copying (CopyFile); n5.c: casepo; n9.c:
+   caselc_ctype; n4.c: the .lc_ctype register; t10.c: ptinit's header, ptout, ptout0, pnc, okern, pthorscale,
    pttrack, ptps, ptfont, ptfpcmd, ptlead, ptesc, ptsupplyfont,
    ptlocale, ptanchor, _ptlink, ptyon, ptpapersize, ptcut, newpage,
    pttrailer, ptstop and dostop. CDDL, as they are.
@@ -69,6 +70,15 @@ MODULE TroffOut;
    standard output when it is full and at flusho: .ab drops what is
    not yet written, and a message is written after what came before
    it.
+
+   .pi's filter is a pounix Process, its standard input the output's
+   descriptor (RoffOut.SetOutput). The C forks and leaves the child to
+   run on after troff ends; poroff waits for it at exit (ClosePipe,
+   through RoffDiag.closeOutput), so its output is all there when troff
+   returns. A name with no "/" is run from the current directory, as the
+   C's execl does, not looked for in PATH. If the program can't be run,
+   the C's child says so and troff's output goes to a pipe no one reads;
+   here troff says so, and the output is thrown away.
 
    The diversions: d is the page, and dip what the output goes to, the
    page or the diversion being made (TroffPage's .di). A diversion's
@@ -88,7 +98,8 @@ IMPORT RoffOut, RoffReals, RoffAfm, RoffArgs, S := RoffStrings,
   C := TroffChars, I := TroffInput, Ma := TroffMacros, N := TroffNum,
   E := TroffEnv, Es := TroffEscapes, F := TroffFonts, W := TroffWidth,
   T := TroffMain, St := TroffStreams,
-  Cp := TroffCopy, CT := TroffCharTab;
+  Cp := TroffCopy, CT := TroffCharTab, R := TroffRegs, TroffMsg, RoffDiag,
+  UnixProcesses, UnixErrors, UnixFiles;
 
 CONST
   ObufSz = 4096;  (* OBUFSZ *)
@@ -162,6 +173,10 @@ VAR
   mhorscale: LONGREAL;  (* the horizontal scale it has *)
   mzoom: REAL;  (* the zoom it has *)
   locale: S.String;  (* ptlocale's lp *)
+  ctype: S.String;  (* the locale troff is in, as setlocale(LC_CTYPE,
+    NULL) gives it: \n[.lc_ctype] *)
+  toolate: BOOLEAN;  (* something is written: .pi is too late *)
+  piped: UnixProcesses.Process;  (* .pi's program, or NIL *)
   anchors*, links*, ulinks*: Ref;  (* \A's, \T's and \W's, the last
     made first *)
   mediasize*, trimat*, bleedat*, cropat*: Box;
@@ -228,7 +243,9 @@ END PutG;
 PROCEDURE Flusho*;
 BEGIN
   IF obufp = 0 THEN RETURN END;
-  IF ~noOut THEN RoffOut.Bytes(obuf, obufp); RoffOut.Flush END;
+  IF ~noOut THEN
+    toolate := TRUE; RoffOut.Bytes(obuf, obufp); RoffOut.Flush
+  END;
   obufp := 0
 END Flusho;
 
@@ -431,6 +448,136 @@ BEGIN
   END;
   PutStr("x X LC_CTYPE "); PutStr(locale^); Put(0AX)
 END Ptlocale;
+
+(* The locale's name, as setlocale(LC_CTYPE, NULL) gives it once set
+   from the environment: LC_ALL, LC_CTYPE or LANG, the first not
+   empty, else C. The C library's would be C too if the locale named
+   is not installed; that is not looked at. *)
+PROCEDURE Locale(): S.String;
+VAR s: S.String;
+BEGIN
+  s := RoffArgs.Getenv("LC_ALL");
+  IF (s = NIL) OR (s[0] = 0X) THEN s := RoffArgs.Getenv("LC_CTYPE") END;
+  IF (s = NIL) OR (s[0] = 0X) THEN s := RoffArgs.Getenv("LANG") END;
+  IF (s = NIL) OR (s[0] = 0X) THEN s := S.New("C") END;
+  RETURN s
+END Locale;
+
+(* caselc_ctype: .lc_ctype name, the locale, given to the
+   postprocessor by x X LC_CTYPE; an empty name is the environment's.
+   Input and output stay UTF-8 whatever it is (decision 3). *)
+(* TRUE if the locale name's codeset, after its "." and before any
+   "@", is UTF-8 (UTF-8 or utf8, in either case) *)
+PROCEDURE IsUtf8(name-: ARRAY OF CHAR): BOOLEAN;
+VAR i, j: INTEGER; cs: ARRAY 8 OF CHAR; ch: CHAR;
+BEGIN
+  i := 0;
+  WHILE (name[i] # 0X) & (name[i] # ".") DO INC(i) END;
+  IF name[i] = 0X THEN RETURN FALSE END;
+  INC(i); j := 0;
+  WHILE (name[i] # 0X) & (name[i] # "@") & (j < LEN(cs) - 1) DO
+    ch := name[i];
+    IF (ch >= "a") & (ch <= "z") THEN ch := CHR(ORD(ch) - 32) END;
+    IF ch # "-" THEN cs[j] := ch; INC(j) END;
+    INC(i)
+  END;
+  cs[j] := 0X;
+  RETURN ((name[i] = 0X) OR (name[i] = "@")) & (cs = "UTF8")
+END IsUtf8;
+
+(* caselc_ctype: .lc_ctype name. poroff reads its input as UTF-8 under
+   every locale (decision 3), so the name is only a label: it is written
+   in the output and given by \n[.lc_ctype], with a warning if it isn't
+   a UTF-8 locale (#2b, PLAN.md, Phase 8.4, chunk 2). The C's setlocale
+   also tells whether the locale is installed, leaving the register
+   unchanged if not; poroff can't tell. *)
+PROCEDURE CaseLcCtype;
+VAR buf, n: S.String; c, i: INTEGER; b: BOOLEAN;
+BEGIN
+  b := I.Skip(TRUE);
+  NEW(buf, 16); i := 0;
+  LOOP
+    c := I.Getach() MOD 100H;
+    IF (c = 0) OR (c = ORD(" ")) OR (c = 0AH) THEN EXIT END;
+    IF i + 1 >= LEN(buf^) THEN
+      NEW(n, 2 * LEN(buf^)); COPY(buf^, n^); buf := n
+    END;
+    buf[i] := CHR(c); INC(i); buf[i] := 0X
+  END;
+  buf[i] := 0X;
+  IF buf[0] = 0X THEN ctype := Locale() ELSE ctype := buf END;
+  IF (buf[0] # 0X) & ~IsUtf8(buf^) THEN
+    TroffMsg.Begin; RoffDiag.String("lc_ctype: "); RoffDiag.String(buf^);
+    RoffDiag.String(" is not a UTF-8 locale; input is still read as UTF-8");
+    TroffMsg.End
+  END;
+  Ptlocale(buf)
+END CaseLcCtype;
+
+PROCEDURE RegLcCtype(VAR v: R.Value);
+VAR k: INTEGER;
+BEGIN
+  v.kind := R.Text; k := 0;
+  WHILE ctype[k] # 0X DO R.Put(v.text, ORD(ctype[k])); INC(k) END
+END RegLcCtype;
+
+(* casepi: .pi program, the output piped to program, run with no
+   arguments, if nothing has been written yet. As execl, the C looks
+   for it where it is named, not on PATH: a bare name is given here
+   as ./name, which is its argv[0] too. The C's child, if program
+   can't be run, says so and exits, and troff's output goes into a
+   pipe no one reads; here it is thrown away. *)
+PROCEDURE CasePi;
+VAR cmd: UnixProcesses.Command; err: UnixErrors.Error; name: S.String;
+  k: INTEGER;
+BEGIN
+  IF I.Skip(TRUE) THEN RETURN END;
+  IF toolate OR (I.Getname() = 0X) THEN
+    TroffMsg.Error("Pipe not created."); RETURN
+  END;
+  k := 0;
+  WHILE (I.nextf[k] # 0X) & (I.nextf[k] # "/") DO INC(k) END;
+  IF I.nextf[k] = "/" THEN name := S.New(I.nextf^)
+  ELSE name := S.Concat("./", I.nextf^)
+  END;
+  cmd := UnixProcesses.NewCommand(name^);
+  UnixProcesses.SetInput(cmd, UnixProcesses.pipe);
+  toolate := TRUE;
+  IF UnixProcesses.Start(cmd, piped, err) THEN RoffOut.SetOutput(piped.in)
+  ELSE
+    TroffMsg.Begin; RoffDiag.String("Cannot exec "); RoffDiag.String(I.nextf^);
+    TroffMsg.End;
+    RoffOut.SetOutput(-1)
+  END
+END CasePi;
+
+(* At the end, .pi's pipe is closed and its program waited for, so
+   that all it writes is written before troff exits (#1b) *)
+PROCEDURE ClosePipe;
+VAR err: UnixErrors.Error; b: BOOLEAN;
+BEGIN
+  IF piped = NIL THEN RETURN END;
+  RoffOut.SetOutput(-1);
+  UnixProcesses.CloseInput(piped);
+  b := UnixProcesses.Wait(piped, err);
+  UnixProcesses.Close(piped);
+  piped := NIL
+END ClosePipe;
+
+(* casecf's output: the file fd's bytes put straight into the output,
+   once the line is broken (TroffFileReqs) and the output brought to
+   the page offset, the size and the font. The C writes them past
+   no_out, as here. *)
+PROCEDURE CopyFile*(fd: LONGINT);
+VAR buf: ARRAY 512 OF CHAR; n: LONGINT; err: UnixErrors.Error;
+BEGIN
+  hpos := po; esc := E.env.un;
+  Ptesc; Ptlead; Ptps; Ptfont; Flusho;
+  WHILE UnixFiles.Read(fd, buf, 0, LEN(buf), n, err) & (n > 0) DO
+    RoffOut.Bytes(buf, n)
+  END;
+  RoffOut.Flush
+END CopyFile;
 
 (* ptpapersize: .papersize's or .mediasize's size *)
 PROCEDURE PtPaperSize*;
@@ -1070,20 +1217,6 @@ BEGIN
   RETURN realpage
 END RealPage;
 
-(* The locale's name, as setlocale(LC_CTYPE, NULL) gives it once set
-   from the environment: LC_ALL, LC_CTYPE or LANG, the first not
-   empty, else C. The C library's would be C too if the locale named
-   is not installed; that is not looked at. *)
-PROCEDURE Locale(): S.String;
-VAR s: S.String;
-BEGIN
-  s := RoffArgs.Getenv("LC_ALL");
-  IF (s = NIL) OR (s[0] = 0X) THEN s := RoffArgs.Getenv("LC_CTYPE") END;
-  IF (s = NIL) OR (s[0] = 0X) THEN s := RoffArgs.Getenv("LANG") END;
-  IF (s = NIL) OR (s[0] = 0X) THEN s := S.New("C") END;
-  RETURN s
-END Locale;
-
 (* caseoutput: .output's text, read in copy mode, put straight into
    the output, a leading " dropped, up to its newline, which goes too *)
 PROCEDURE CaseOutput;
@@ -1124,6 +1257,10 @@ BEGIN
   St.flusho := Flusho; St.dropOutput := DropOutput;
   T.transparent := Transparent; T.Set("output", CaseOutput);
   T.Set("po", CasePo);
+  T.Set("lc_ctype", CaseLcCtype); T.Set("pi", CasePi);
+  R.Enter(".lc_ctype", RegLcCtype);
+  RoffDiag.closeOutput := ClosePipe;
+  ctype := Locale();
   po := F.inch;  (* PO *)
   IF ascii THEN RETURN END;
   PutStr("x T "); PutStr(F.devname^); Put(0AX);
@@ -1134,7 +1271,7 @@ BEGIN
 END Init;
 
 BEGIN
-  obufp := 0; noOut := FALSE; ascii := FALSE; tflg := FALSE;
+  obufp := 0; noOut := FALSE; toolate := FALSE; piped := NIL; ascii := FALSE; tflg := FALSE;
   print := 1;
   d := NewDiv();
   dip := d; ralss := 0; po := 0; po1 := 0;

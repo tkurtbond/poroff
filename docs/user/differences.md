@@ -2083,3 +2083,34 @@ nothing is defined, and the missing `]` is reported as text's is,
 under the same warning.
 
 Test: `test/cases/troff/char-eol`.
+
+### `.pi`'s program is waited for (PLAN.md, Phase 8.4, chunk 2, #1b)
+
+heirloom's troff starts `.pi`'s program and never waits for it, so
+the program's output may come after troff has ended. poroff waits for
+it when troff ends, as groff does. If the program can't be run,
+heirloom's child process says "Cannot exec" and troff's output goes
+into a pipe no one reads; poroff says it, and throws the output away.
+
+Tests: `test/cases/troff/pi`, `pi-late`, `pi-quoted`, `pi-noexec`.
+
+### `.lc_ctype` is a label (PLAN.md, Phase 8.4, chunk 2, #2b)
+
+poroff reads its input as UTF-8 under every locale (decision 3).
+`.lc_ctype`'s name is written in the output and given by
+`\n[.lc_ctype]` as heirloom's troff does, with a warning if it isn't
+a UTF-8 locale. heirloom's troff, after `.lc_ctype C` or another
+locale that isn't UTF-8, reads its input as bytes; and it leaves
+`\n[.lc_ctype]` as it was for a locale that isn't installed, which
+poroff can't tell.
+
+Test: `test/cases/troff/lc_ctype-label`.
+
+### `-mpm` doesn't pipe its output to `pm` (PLAN.md, Phase 8.4, chunk 2, #3b)
+
+`tmac/pm` begins `.pi @LIBDIR@/pm`, upstream's `pm` program, which
+poroff doesn't have until mpm is ported (Phase 16.2). poroff's `pm`
+leaves that line out until then, so `-mpm` writes its ditroff to
+standard output.
+
+Test: `test/cases/troff/pm-eq`.

@@ -158,7 +158,7 @@ MODULE dpost;
    - As RoffDitroff reads them (Phase 6.1), a number that isn't there
      is an error, and lines are counted as they are. *)
 
-IMPORT SYSTEM, Strings, UnixErrors, UnixFiles, RoffArgs, RoffData, RoffDev, RoffDiag,
+IMPORT UnixErrors, UnixFiles, RoffArgs, RoffData, RoffDev, RoffDiag,
   RoffFontMap, RoffInput, RoffOut, D := RoffDitroff, Getopt := RoffGetopt,
   Reals := RoffReals, Date := DpostDate, F := DpostFont, Out := DpostOut,
   Request := DpostRequest, Supply := DpostSupply, S := RoffStrings, RoffAfm;
@@ -1157,130 +1157,6 @@ BEGIN
   END
 END TULink;
 
-(* strtod's double at s[i], i left after it, or unchanged if there is
-   none: blanks, a sign, then digits with a point and an exponent (if
-   digits follow its "e"), a hexadecimal one, with "0x", a point and a
-   "p" exponent, or "inf", "infinity" or "nan", with "(...)", in any
-   case. A decimal numeral of more than 500 bytes is 0. *)
-PROCEDURE Strtod(s-: ARRAY OF CHAR; VAR i: LONGINT): LONGREAL;
-  VAR j, k, m, n, e, digits: LONGINT; neg, sticky, point: BOOLEAN; x: LONGREAL;
-    bits, r, pow: HUGEINT; shift: LONGINT; buf: ARRAY 512 OF CHAR;
-
-  (* ch's value as a hex digit, or -1 *)
-  PROCEDURE Hex(ch: CHAR): INTEGER;
-  BEGIN
-    IF (ch >= "0") & (ch <= "9") THEN RETURN ORD(ch) - ORD("0")
-    ELSIF (CAP(ch) >= "A") & (CAP(ch) <= "F") THEN RETURN ORD(CAP(ch)) - ORD("A") + 10
-    ELSE RETURN -1
-    END
-  END Hex;
-
-  (* whether s[j ..] begins with word, in any case *)
-  PROCEDURE Word(word-: ARRAY OF CHAR): BOOLEAN;
-    VAR m: LONGINT;
-  BEGIN
-    m := 0;
-    WHILE (word[m] # 0X) & (CAP(s[j + m]) = word[m]) DO INC(m) END;
-    RETURN word[m] = 0X
-  END Word;
-
-BEGIN
-  j := i;
-  WHILE S.IsSpace(s[j]) DO INC(j) END;
-  neg := s[j] = "-";
-  IF (s[j] = "-") OR (s[j] = "+") THEN INC(j) END;
-  IF Word("INFINITY") OR Word("INF") THEN
-    IF Word("INFINITY") THEN i := j + 8 ELSE i := j + 3 END;
-    x := MAX(LONGREAL) * 2
-  ELSIF Word("NAN") THEN
-    i := j + 3; bits := 7FF8000000000000H; x := SYSTEM.VAL(LONGREAL, bits);
-    (* glibc also takes "nan(" letters, digits and "_" ")" *)
-    IF s[i] = "(" THEN
-      k := i + 1;
-      WHILE (CAP(s[k]) >= "A") & (CAP(s[k]) <= "Z") OR (s[k] >= "0") & (s[k] <= "9")
-          OR (s[k] = "_") DO
-        INC(k)
-      END;
-      IF s[k] = ")" THEN i := k + 1 END
-    END
-  ELSIF (s[j] = "0") & (CAP(s[j + 1]) = "X")
-      & ((Hex(s[j + 2]) >= 0) OR (s[j + 2] = ".") & (Hex(s[j + 3]) >= 0)) THEN
-    (* a hex float, its mantissa's first 60 bits in bits, with a sticky
-       last bit for any digit past them, so rounding it to a double
-       rounds once, as strtod does *)
-    k := j + 2; bits := 0; n := 0; sticky := FALSE; point := FALSE;
-    LOOP
-      IF Hex(s[k]) >= 0 THEN
-        IF bits < 1000000000000000H THEN
-          bits := bits * 16 + Hex(s[k]);
-          IF point THEN DEC(n, 4) END
-        ELSE
-          IF Hex(s[k]) # 0 THEN sticky := TRUE END;
-          IF ~point THEN INC(n, 4) END
-        END
-      ELSIF (s[k] = ".") & ~point THEN point := TRUE
-      ELSE EXIT
-      END;
-      INC(k)
-    END;
-    IF sticky THEN bits := bits + 1 - bits MOD 2 END;
-    (* rounded here to a double's 53 bits, to the nearest, ties to
-       even, so that converting it is exact: on 32-bit x86 the x87 can
-       keep all of the conversion's bits, past a double's, until a
-       later rounding (Phase 6.3, chunk 6) *)
-    shift := 0; pow := 1;
-    WHILE bits DIV pow >= 20000000000000H DO pow := pow * 2; INC(shift) END;
-    IF shift > 0 THEN
-      r := bits MOD pow; bits := bits DIV pow;
-      IF (r > pow DIV 2) OR (r = pow DIV 2) & ODD(bits) THEN INC(bits) END;
-      INC(n, shift)
-    END;
-    IF (CAP(s[k]) = "P") THEN
-      m := k + 1;
-      IF (s[m] = "-") OR (s[m] = "+") THEN INC(m) END;
-      IF (s[m] >= "0") & (s[m] <= "9") THEN
-        e := 0;
-        WHILE (s[m] >= "0") & (s[m] <= "9") DO
-          IF e < 100000 THEN e := e * 10 + ORD(s[m]) - ORD("0") END;
-          INC(m)
-        END;
-        IF s[k + 1] = "-" THEN e := -e END;
-        INC(n, e); k := m
-      END
-    END;
-    i := k; x := bits;
-    IF x # 0 THEN
-      WHILE (n > 0) & (x <= MAX(LONGREAL)) DO x := x * 2; DEC(n) END;
-      WHILE (n < 0) & (x # 0) DO x := x / 2; INC(n) END
-    END
-  ELSE
-    k := j; digits := 0;
-    WHILE (s[k] >= "0") & (s[k] <= "9") DO INC(k); INC(digits) END;
-    IF s[k] = "." THEN
-      INC(k);
-      WHILE (s[k] >= "0") & (s[k] <= "9") DO INC(k); INC(digits) END
-    END;
-    IF digits = 0 THEN RETURN 0 END;
-    IF (s[k] = "e") OR (s[k] = "E") THEN
-      n := k + 1;
-      IF (s[n] = "-") OR (s[n] = "+") THEN INC(n) END;
-      IF (s[n] >= "0") & (s[n] <= "9") THEN
-        k := n;
-        WHILE (s[k] >= "0") & (s[k] <= "9") DO INC(k) END
-      END
-    END;
-    i := k;
-    IF k - j > 500 THEN x := 0
-    ELSE
-      FOR n := j TO k - 1 DO buf[n - j] := s[n] END;
-      buf[k - j] := 0X;
-      Strings.StrToLongReal(buf, x)
-    END
-  END;
-  IF neg THEN x := -x END;
-  RETURN x
-END Strtod;
-
 (* x, a double, as the float it is cut to in C: rounded to the nearest,
    or inf beyond the largest float and half its last place *)
 PROCEDURE Float(x: LONGREAL): LONGREAL;
@@ -1301,7 +1177,7 @@ BEGIN
   s := NIL; len := 0; i := 0;
   FOR k := 0 TO 2 DO
     IF k > 0 THEN Put(s, len, " ") END;
-    Reals.G(Float(Strtod(text, i)), t);
+    Reals.G(Float(Reals.Strtod(text, i)), t);
     m := 0;
     WHILE t[m] # 0X DO Put(s, len, t[m]); INC(m) END
   END;
@@ -2448,7 +2324,7 @@ PROCEDURE PsInclude(name-: ARRAY OF CHAR; pageno: INTEGER;
   PROCEDURE Real(VAR x: LONGREAL): BOOLEAN;
     VAR j: LONGINT; y: LONGREAL;
   BEGIN
-    j := cp; y := Strtod(line^, j);
+    j := cp; y := Reals.Strtod(line^, j);
     IF j = cp THEN RETURN FALSE END;
     x := y; cp := j; RETURN TRUE
   END Real;
@@ -2739,7 +2615,7 @@ BEGIN
   p := 0; k := 0;
   WHILE (k < 4) & (p >= 0) DO
     IF k > 0 THEN INC(p) END;
-    i := p; x := Strtod(hwo^, i);
+    i := p; x := Reals.Strtod(hwo^, i);
     IF i > p THEN
       frame[k] := x;
       IF (hwo[i] = "i") OR (hwo[i] = ",") THEN frame[k] := x * res END
@@ -2766,7 +2642,7 @@ BEGIN
     | "w": whiteout := TRUE
     | "s": scaleboth := TRUE
     | "a":
-      i := k + 1; x := Strtod(flags^, i);
+      i := k + 1; x := Reals.Strtod(flags^, i);
       IF i > k + 1 THEN rot := x ELSE rot := rot + 90 END
     ELSE
     END;

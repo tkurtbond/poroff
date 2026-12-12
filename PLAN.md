@@ -5187,6 +5187,68 @@ is done.
   the reference's ditroff byte for byte. valgrind is clean on the
   troff tests, and they pass on the five x86 BSD hosts.
 
+#### Chunk 2: `.cf`, `.pi`, `.psbb`, `.lc_ctype` and `.db` (2026-12-12, atla, poc 0.20.0)
+
+- `src/TroffFileReqs.Mod`: `casecf` (n1.c), and `.psbb` (n9.c's
+  `casepsbb`, `getpsbb`, `psgetline`, `psskip`, `getcom`), with its
+  four registers `llx`, `lly`, `urx`, `ury`; `psskip` reads past the
+  bytes it skips where the C seeks. `.db` does nothing: the reference
+  is built without `DEBUG`, and its `casedb` is empty then. `.cf`'s
+  copying (TroffOut's `CopyFile`) writes the position, size and font
+  first, as the C's does (under `-a` no `V`), then the file's bytes.
+- TroffOut: `.pi` (n2.c's `casepi`), through a pounix Process whose
+  standard input RoffOut now writes to (`SetOutput`), and `.lc_ctype`
+  (n9.c's `caselc_ctype`) with `\n[.lc_ctype]` (n4.c), starting from
+  the environment's locale. dpost's `Strtod` moved to RoffReals, for
+  `.psbb`'s numbers.
+- `.psbb`'s "missing arguments" message ends in a newline, and
+  `errprint` adds the place after it, so the place is a line of its
+  own (`; line 2, file X`). The message is reached only by a line
+  that ends the file with no newline: with one, `strtod` reads the
+  newline as no number and leaves 0. poroff does the same
+  (`psbb-missing`). `.psbb` also raises `lgf` and never lowers it;
+  harmless, the main loop sets it again for each line.
+- Odd in the C, kept: `.pi` runs its program with `execl`, not
+  `execlp`, so a bare name isn't looked for on `PATH` but run from the
+  current directory (`.pi cat` is "Cannot exec cat"). poroff gives
+  pounix `./name` for a name with no `/`, which pounix would
+  otherwise look for on `PATH`. `.pi` once anything is written, or
+  with an empty name, is "Pipe not created."; `.pi` with no argument
+  is silent.
+- The user's choices (2026-12-12):
+  - #1b: the C forks `.pi`'s program and never waits for it, so its
+    output may come after troff has ended; poroff waits for it at
+    exit, as groff does (RoffDiag's `closeOutput`). If the program
+    can't be run the C's child says so and troff writes into a pipe
+    no one reads; poroff says so itself and throws the output away.
+    Cases `pi`, `pi-late`, `pi-quoted`, `pi-noexec` (`.differs`: the
+    reference's output races its child).
+  - #2b: poroff reads UTF-8 under every locale (decision 3), so
+    `.lc_ctype`'s name is a label, written in `x X LC_CTYPE` and given
+    by `\n[.lc_ctype]`, with a warning if it isn't a UTF-8 locale.
+    The reference, after `.lc_ctype C`, reads its input as bytes, and
+    leaves the register as it was for a locale not installed, which
+    poroff can't tell. Cases `lc_ctype` (the same as the reference's),
+    `lc_ctype-label` (`.differs`).
+  - #3b: `pm.in`'s `.pi @LIBDIR@/pm` names Plan 9's `pm` program,
+    which the reference installs in `ucblib` and poroff has not yet
+    (mpm, Phase 16.2); with `.pi` working, `-mpm` lost its output. The
+    line is commented out ("poroff (2026-12-12)") until mpm is ported.
+- `tools/vgcases`: `.pi`'s child, forked by troff, has a valgrind log
+  of its own. One that ends at its exec isn't counted; one whose exec
+  failed fails only on a memory error, not on the parent's blocks and
+  descriptors it exits with.
+- Tests: `test/cases/troff/cf`, `cf-ascii`, `cf-errors`, `psbb`
+  (`(atend)` and the trailer, `BeginDocument`, `BeginData`,
+  `BeginBinary`, `HiResBoundingBox`, CR line ends, a file that isn't
+  PostScript, no bounding box, no name), `psbb-missing`, `lc_ctype`,
+  `lc_ctype-label`, `pi`, `pi-late`, `pi-quoted`, `pi-noexec`, their
+  files in `test/files`. All but the `.differs` ones match the
+  reference byte for byte. valgrind is clean on the troff and dpost
+  tests, `make compare` is 135 of 140 (the five the manuals', Phase
+  8.5), and the tests pass on the five x86 BSD hosts and sadric (for
+  the move of `Strtod`).
+
 ### Phase 8.5: The macro packages and manuals
 
 - me, mm, mdoc, and upstream's `doc/` documents (quickstart, fonts,

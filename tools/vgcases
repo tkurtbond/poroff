@@ -14,6 +14,11 @@
 # BINDIR's TOOL by its bare name, so that the program's name in its
 # messages is still TOOL's alone and the expected files serve unchanged.
 # Children (troff's .sy, ...) aren't followed: they are the shell's.
+# A child that troff forks itself (.pi) has a log of its own, the
+# parent's log beside it. It ends when the child execs, and then it isn't
+# counted; or, if the exec fails, the child exits at once with the
+# parent's blocks and descriptors, so only a memory error (an invalid
+# access, a value never set, a bad free) fails it.
 #
 # test/poc-gc.supp, from the sibling projects, hides only what poc's
 # conservative collector does by design: reads of stack words never set.
@@ -53,8 +58,19 @@ runs=0
 bad=0
 for log in "$outdir"/vg/*.log; do
   [ -f "$log" ] || continue
+  parent=$(sed -n 's/^==[0-9]*== Parent PID: //p' "$log")
+  child=false
+  if [ -n "$parent" ] && [ -f "$outdir/vg/$parent.log" ]; then
+    grep -q 'ERROR SUMMARY' "$log" || continue
+    child=true
+  fi
   runs=$((runs + 1))
-  if ! grep -q 'ERROR SUMMARY: 0 errors' "$log" || ! "$here/vgfds" "$log"; then
+  if $child; then
+    if grep -E -q '== (Invalid|Conditional|Use of uninit|Syscall param|Mismatched|Source and dest)' "$log"; then
+      echo "FAIL - valgrind: child of $(sed -n 's/^==[0-9]*== Command: //p' "$log") ($log)"
+      bad=$((bad + 1))
+    fi
+  elif ! grep -q 'ERROR SUMMARY: 0 errors' "$log" || ! "$here/vgfds" "$log"; then
     echo "FAIL - valgrind: $(sed -n 's/^==[0-9]*== Command: //p' "$log") ($log)"
     bad=$((bad + 1))
   fi

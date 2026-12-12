@@ -203,7 +203,8 @@ reference troff, apart from #1b (`-V`), #2b, #3b, #4a (no signals
 caught yet), #5a and a decision-11 fix; they are clean under
 valgrind, and the tests pass on the six BSD hosts. Phase 7.7 is done.
 Phase 7.8, the core corpus, is done (2026-12-11, poc 0.19.0): upstream's macro packages in `data/doctools/tmac` (six lines
-changed, marked "poroff (2026-12-11)"), the corpus's troff runs over
+changed, marked "poroff (2026-12-11)"; `pm`'s `.pi` commented out on
+2026-12-12, Phase 8.4, chunk 2), the corpus's troff runs over
 upstream's tbl tests and man pages and podoc's ms files
 (`test/podoc`), every one the same as the reference's but the
 manuals' (Phase 8.5), and `make valgrind`, clean over every tool's
@@ -247,6 +248,14 @@ TroffOut, and TroffGlyphs' look-ups of `.char`'s names. Its cases in
 `test/cases/troff/char-*` match the reference troff's ditroff, apart
 from a decision-11 fix (`char-eol`). valgrind is clean, and the tests
 pass on the five x86 BSD hosts.
+Chunk 2 is done (2026-12-12, poc 0.20.0): `src/TroffFileReqs.Mod`,
+`.cf`, `.psbb` and `.db`, and in TroffOut `.pi` (through pounix,
+waited for at exit, #1b) and `.lc_ctype` (a label, warned of if not
+UTF-8, #2b); `tmac/pm`'s `.pi` is commented out until mpm (#3b). Its
+cases in `test/cases/troff` (`cf*`, `psbb*`, `lc_ctype*`, `pi*`,
+files in `test/files`) match the reference's ditroff, apart from the
+`.differs` ones. valgrind is clean, and the tests pass on the five
+x86 BSD hosts and sadric.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

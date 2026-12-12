@@ -1,0 +1,17 @@
+.do xflag 3
+.de S
+.psbb \\$1
+\\$1: \\n[llx] \\n[lly] \\n[urx] \\n[ury]
+.br
+..
+.S ../../files/atend.eps
+.S ../../files/miss.eps
+.S ../../files/notps.eps
+.S ../../files/nobb.eps
+.S ../../files/cr.eps
+.S ../../files/data.eps
+.S ../../files/atendnone.eps
+.S ../../files/hires.eps
+.S ../../files/a.eps
+.psbb
+.S

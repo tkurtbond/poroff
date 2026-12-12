@@ -1,0 +1,53 @@
+P: x T ps
+P: x res 72000 1 1
+P: x init
+P: V0
+P: p1
+P: x font 1 R @LIB@/font/devps/R.afm 4
+P: x font 2 I @LIB@/font/devps/I.afm 4
+P: x font 3 B @LIB@/font/devps/B.afm 4
+P: x font 4 BI @LIB@/font/devps/BI.afm 4
+P: x font 5 CW @LIB@/font/devps/CW.afm 4
+P: x font 6 H @LIB@/font/devps/H.afm 4
+P: x font 7 HB @LIB@/font/devps/HB.afm 4
+P: x font 8 HX @LIB@/font/devps/HX.afm 4
+P: x font 9 S1 @LIB@/font/devps/S1.afm 516
+P: x font 10 S @LIB@/font/devps/S.afm 1028
+P: s10
+P: f1
+P: x X LC_CTYPE C.UTF-8
+P: H72000
+P: V12000
+P: ch
+P: h5000ce
+P: h4440cl
+P: h2780cl
+P: h2780co
+P: wh8330cw
+P: h7120co
+P: h5000cr
+P: h3330cl
+P: h2780cd
+P: n12000 0
+P: V792000
+P: p2
+P: x font 1 R @LIB@/font/devps/R.afm 4
+P: x font 2 I @LIB@/font/devps/I.afm 4
+P: x font 3 B @LIB@/font/devps/B.afm 4
+P: x font 4 BI @LIB@/font/devps/BI.afm 4
+P: x font 5 CW @LIB@/font/devps/CW.afm 4
+P: x font 6 H @LIB@/font/devps/H.afm 4
+P: x font 7 HB @LIB@/font/devps/HB.afm 4
+P: x font 8 HX @LIB@/font/devps/HX.afm 4
+P: x font 9 S1 @LIB@/font/devps/S1.afm 516
+P: x font 10 S @LIB@/font/devps/S.afm 1028
+P: s10
+P: f1
+P: x X LC_CTYPE C.UTF-8
+P: H72000
+P: V12000
+P: cx
+P: n12000 0
+P: x trailer
+P: V792000
+P: x stop

@@ -6,6 +6,8 @@ MODULE RoffOut;
    reported here: the C tools never check fwrite or putchar either.
 
    RoffDiag flushes it before a tool exits, as exit flushes stdio.
+   It goes to standard output unless SetOutput sends it elsewhere
+   (troff's .pi).
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
@@ -18,20 +20,30 @@ CONST
 VAR
   buf: ARRAY BufSize OF CHAR;
   len: LONGINT;
+  fd: LONGINT;  (* where it is written; -1 for nowhere *)
 
 (* Writes out what is in the buffer *)
 PROCEDURE Flush*;
   VAR pos, n: LONGINT; err: UnixErrors.Error;
 BEGIN
   pos := 0;
+  IF fd < 0 THEN len := 0; RETURN END;
   (* a write may take less than it was given (a pipe); one that fails
      loses the rest, as stdio's does *)
-  WHILE (pos < len) & UnixFiles.Write(StdOut, buf, pos, len - pos, n, err)
+  WHILE (pos < len) & UnixFiles.Write(fd, buf, pos, len - pos, n, err)
       & (n > 0) DO
     INC(pos, n)
   END;
   len := 0
 END Flush;
+
+(* Writes what is in the buffer, then sends the output to the
+   descriptor d from now on, or nowhere if d is -1; d is not closed
+   here, nor is the one before it *)
+PROCEDURE SetOutput*(d: LONGINT);
+BEGIN
+  Flush; fd := d
+END SetOutput;
 
 PROCEDURE Char*(ch: CHAR);
 BEGIN
@@ -84,5 +96,5 @@ BEGIN
 END Ln;
 
 BEGIN
-  len := 0
+  len := 0; fd := StdOut
 END RoffOut.

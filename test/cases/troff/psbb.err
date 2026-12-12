@@ -1,0 +1,9 @@
+troff: ../../files/notps.eps is not a DSC-conforming PostScript document; line 9, file psbb.in; page 1
+S 
+troff: ../../files/nobb.eps lacks a %%BoundingBox: DSC comment; line 10, file psbb.in; page 1
+S 
+troff: ../../files/atendnone.eps lacks a %%BoundingBox: DSC comment; line 13, file psbb.in; page 1
+S 
+troff: can't open ; line 16, file psbb.in; page 1
+troff: can't open ; line 17, file psbb.in; page 1
+S 

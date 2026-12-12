@@ -1,0 +1,6 @@
+troff: missing arguments to %%BoundingBox: in ../../files/miss2.eps, line 2
+; line 2, file psbb-missing.in
+troff: ../../files/miss2.eps lacks a %%BoundingBox: DSC comment; line 2, file psbb-missing.in
+troff: missing arguments to %%HiResBoundingBox: in ../../files/miss3.eps, line 2
+; line 4, file psbb-missing.in; page 1
+troff: ../../files/miss3.eps lacks a %%BoundingBox: DSC comment; line 4, file psbb-missing.in; page 1

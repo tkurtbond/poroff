@@ -1,0 +1,4 @@
+.do xflag 3
+.pi
+.pi "../../files/mark.sh"
+hello
