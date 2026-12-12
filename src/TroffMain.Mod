@@ -351,8 +351,11 @@ BEGIN
   I.Flushi
 END Control;
 
-(* mainloop: reads the input, line by line, until troff is to exit *)
-PROCEDURE Run*;
+(* mainloop: reads the input, line by line, until troff is to exit,
+   or, if f is not NIL, until Popi comes down to f, a paragraph's frame
+   (its longjmp to f's jmp). Abandoned for another's frame, it returns
+   still abandoned, to the main loop below it. *)
+PROCEDURE Loop(f: I.Frame);
 VAR i: Tchar; j, tailCnt, ejects: INTEGER;
 BEGIN
   xflag0 := I.xflag;
@@ -360,6 +363,13 @@ BEGIN
     eileenct, for "Eileen's loop" *)
   LOOP
     IF I.abandoned THEN
+      IF I.landing # NIL THEN
+        IF I.landing = f THEN
+          I.landing := NIL; I.abandoned := FALSE; EXIT
+        ELSIF f # NIL THEN EXIT
+        END;
+        I.landing := NIL  (* not reached: no paragraph's frame below *)
+      END;
       (* the C's setjmp *)
       IF ~I.Resume() THEN EXIT END;
       ejects := 0
@@ -391,7 +401,19 @@ BEGIN
       END
     END
   END
+END Loop;
+
+PROCEDURE Run*;
+BEGIN
+  Loop(NIL)
 END Run;
+
+(* pbreak's mainloop, for the traps a paragraph's line sprang: until
+   their macros are read, down to f, the paragraph's frame *)
+PROCEDURE RunIn*(f: I.Frame);
+BEGIN
+  Loop(f)
+END RunIn;
 
 (* Entering the requests *)
 

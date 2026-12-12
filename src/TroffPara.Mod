@@ -76,15 +76,22 @@ MODULE TroffPara;
    is a LONGREAL, so a tie between two ways that differ only past a
    double's precision may go the other way.
 
+   A trap sprung by one of its lines is read at once, in a main loop of
+   its own (TroffMain.RunIn), as pbreak's mainloop does: parfmt pushes
+   a frame for the paragraph that reads nothing (pushi(-2, 0,
+   FLAG_PARAGRAPH)), the trap's macro is pushed above it, and when
+   Popi comes down to the paragraph's frame it abandons the reads
+   (TroffInput's landing, the C's longjmp to the frame's jmp), and the
+   main loop returns to pbreak.
+
    Not yet here: .wscalc's other ways of costing a line (penalty_rf,
    the adjacent lines' penalties and the letter spacing's room, 8.3's
-   chunk 4), and the traps sprung while a paragraph is set out
-   (pbreak's mainloop, chunk 3). *)
+   chunk 4). *)
 
 IMPORT SYSTEM, RoffDiag, C := TroffChars, I := TroffInput,
   R := TroffRegs, E := TroffEnv, W := TroffWidth, F := TroffFonts,
   N := TroffNum, Msg := TroffMsg, L := TroffLine, Hy := TroffHyph,
-  Lg := TroffLig, Ma := TroffMacros;
+  Lg := TroffLig, Ma := TroffMacros, T := TroffMain;
 
 CONST
   LaFact = 10000;  (* LAFACT *)
@@ -598,9 +605,12 @@ BEGIN
   opt[E.env.pglnout] := start
 END Parcomp;
 
-(* pbreak: a line of the paragraph output, spread if sprd. The traps
-   it springs are chunk 3's *)
-PROCEDURE Pbreak(sprd, lastf: BOOLEAN);
+(* pbreak: a line of the paragraph output, spread if sprd, and the
+   traps it sprang read, in a main loop of their own, down to s, the
+   paragraph's frame. lastf: the paragraph's last line. Abandoned
+   after, troff exits or another paragraph's frame was come down to:
+   the paragraph is left. *)
+PROCEDURE Pbreak(sprd, lastf: BOOLEAN; s: I.Frame);
 VAR j: INTEGER;
 BEGIN
   IF sprd THEN
@@ -613,7 +623,13 @@ BEGIN
   END;
   I.nlflg := TRUE;
   L.Tbreak;
-  INC(E.env.pglnout)
+  INC(E.env.pglnout);
+  IF L.trap & ~I.abandoned THEN
+    I.nlflg := TRUE;
+    (* done's paragraph (DoneBegin): its last page's traps *)
+    IF donep & lastf THEN I.donef := -1 END;
+    T.RunIn(s)
+  END
 END Pbreak;
 
 (* the line's hyphen, after its last piece's characters (and a
@@ -642,7 +658,7 @@ END StoreHyphen;
 
 (* parpr: the paragraph's lines set and output, the breaks found again
    wherever the indent or the line length changes *)
-PROCEDURE Parpr;
+PROCEDURE Parpr(s: I.Frame);
 VAR i, j, k, nw, w, stretches, spread0, savll, savin, savcd, lastin,
   lastll, curin, curll, em, wc: INTEGER;
   c, lastc, lgs, hc: Tchar; cd: R.Reg;
@@ -666,7 +682,8 @@ BEGIN
       INC(k);
       IF k > 1 THEN
         IF E.env.pghyphw[i - 1] # 0 THEN StoreHyphen(i, hc, lgs) END;
-        Pbreak(TRUE, FALSE)
+        Pbreak(TRUE, FALSE, s);
+        IF I.abandoned THEN RETURN END
       END;
       IF E.env.pshapes # 0 THEN
         IF k = 1 THEN Parcomp(0) END;
@@ -737,7 +754,8 @@ BEGIN
   END;
   IF E.env.lastlinestretch # 0 THEN em := N.em() DIV 2 ELSE em := 0 END;
   Pbreak((E.env.nel - E.env.adspc < em) & (E.env.nwd > 1)
-    OR (spread0 # 0), TRUE);
+    OR (spread0 # 0), TRUE, s);
+  IF I.abandoned THEN RETURN END;
   wc := E.env.pgwords;
   IF ODD(E.env.pgflags[wc] DIV E.PgNewIn) THEN savin := E.env.pgwdin[wc] END;
   IF ODD(E.env.pgflags[wc] DIV E.PgNewLl) THEN savll := E.env.pgwdll[wc] END;
@@ -751,14 +769,20 @@ END Parpr;
 (* parfmt: the paragraph set and output, and what is left of .pshape's
    shape kept for the next one, if it was broken by .brp *)
 PROCEDURE Parfmt;
-VAR nlflg: BOOLEAN; spread0, j, n: INTEGER;
+VAR nlflg: BOOLEAN; spread0, j, n: INTEGER; s: I.Frame;
 BEGIN
   nlflg := I.nlflg;
   spread0 := E.env.spread;
   IF E.env.pgchars = 0 THEN RETURN END;
   E.SetNel;
   E.env.pglnout := 0;
-  Parpr;
+  s := I.frame;
+  I.PushParagraph;
+  Parpr(I.frame);
+  (* abandoned, troff exits, or another paragraph's frame was come
+     down to: the C longjmp'd past *)
+  IF I.abandoned THEN RETURN END;
+  WHILE I.frame # s DO I.ch := I.Popi() END;
   I.nlflg := nlflg;
   n := E.env.pglnout;
   IF (spread0 = 1) & (E.env.pshapes > n) THEN

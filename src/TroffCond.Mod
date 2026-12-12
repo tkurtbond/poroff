@@ -422,12 +422,13 @@ BEGIN
   END;
   I.Flushi; I.nflush := TRUE;
   (* as in the C, the ch each frame saved is let go *)
-  WHILE (i > 1) OR break & (i > 0) DO
+  (* a paragraph's frame reached abandons (TroffInput.Popi) *)
+  WHILE ((i > 1) OR break & (i > 0)) & ~I.abandoned DO
     IF I.frame.loopf # {} THEN I.frame.loopf := {I.LoopFree}; DEC(i) END;
     c := I.Popi()
   END;
   IF i = 1 THEN
-    WHILE I.frame.loopf = {} DO c := I.Popi() END;
+    WHILE (I.frame.loopf = {}) & ~I.abandoned DO c := I.Popi() END;
     c := I.Popi()
   END
 END Continue;
@@ -450,7 +451,7 @@ PROCEDURE CaseReturn*;
 VAR c: Tchar;
 BEGIN
   I.Flushi; I.nflush := TRUE;
-  WHILE I.frame.loopf # {} DO
+  WHILE (I.frame.loopf # {}) & ~I.abandoned DO
     I.frame.loopf := {I.LoopFree}; c := I.Popi()
   END;
   c := I.Popi()

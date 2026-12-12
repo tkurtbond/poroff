@@ -137,7 +137,7 @@ CONST
   (* a frame's loopf *)
   LoopFree* = 0;  LoopNext* = 1;  LoopEval* = 2;
   (* the flags of a frame: TroffRegs's *)
-  FlagString = 1;  FlagDiversion* = 3;  FlagParagraph = 5;
+  FlagString = 1;  FlagDiversion* = 3;  FlagParagraph* = 5;
 
   (* what gchtab marks, as a SET's elements: Special for the 001 of
      _gchtab (\b, newline, RPT, FLSS, f), and the C's bits *)
@@ -223,6 +223,9 @@ VAR
     has been given for their unterminated last line *)
   abandoned*: BOOLEAN;  (* the C would longjmp or exit: see above *)
   exiting-: BOOLEAN;  (* and exit: Exit *)
+  landing*: Frame;  (* or, if not NIL, the paragraph's frame Popi came
+    down to: the C's longjmp to the frame's jmp, where parfmt's pbreak
+    ran a main loop for a trap's macro (TroffMain.RunIn) *)
   error*: INTEGER;  (* troff's exit status: what EndInput and the like
     are given, or'd *)
   em*: INTEGER;  (* .em's macro, 0 for none *)
@@ -670,6 +673,14 @@ BEGIN
   Push(m, mname, flags)
 END Pushi;
 
+(* pushi(-2, 0, FLAG_PARAGRAPH), for parfmt: a frame that reads
+   nothing, the paragraph's, that the main loops parfmt's traps run in
+   return to (landing) *)
+PROCEDURE PushParagraph*;
+BEGIN
+  Push(NIL, 0, {FlagParagraph}); TroffMacros.Stop(ip)
+END PushParagraph;
+
 (* pushi(-1, mname, 0), for .rd: reads standard input next, in a new
    frame, nxf, called mname, until rdtty ends it *)
 PROCEDURE PushTty*(mname: INTEGER);
@@ -685,7 +696,8 @@ END PushTty;
 PROCEDURE Popi*(): Tchar;
 VAR p: Frame; c, d: Tchar;
 BEGIN
-  IF frame = stk THEN RETURN 0 END;
+  (* abandoned, the C would have longjmp'd: nothing is popped *)
+  IF abandoned OR (frame = stk) THEN RETURN 0 END;
   p := frame;
   IF p.contp # NIL THEN TroffMacros.Close(ip) END;
   frame := p.pframe;
@@ -696,8 +708,12 @@ BEGIN
     Push(p.contp, p.mname, p.flags);
     c := 0; ch := d
   END;
-  (* LOOP_FREE's ffree is the collector's. FLAG_PARAGRAPH is the
-     paragraphs' (Phase 7.5). *)
+  (* LOOP_FREE's ffree is the collector's. Down to a paragraph's
+     frame, its trap's macro is done with: the C longjmps there, and
+     the pch is lost *)
+  IF FlagParagraph IN frame.flags THEN
+    landing := frame; abandoned := TRUE; c := 0
+  END;
   RETURN c
 END Popi;
 
@@ -1600,7 +1616,7 @@ BEGIN
   init := TRUE; app := FALSE; lgf := 0; charf := FALSE; noschr := 0;
   bol := FALSE; argdelim := 0; nflush := FALSE; donef := 0;
   lastByte := Nl; inputEnded := FALSE;
-  ndone := FALSE; abandoned := FALSE; exiting := FALSE; error := 0;
+  ndone := FALSE; abandoned := FALSE; exiting := FALSE; landing := NIL; error := 0;
   em := 0; maxRecursionDepth := MaxRecursionDepth; maxTailDepth := 0; xflag := 1; gflag := 0;
   fc := TroffChars.Imp; tabch := 9; ldrch := TroffChars.Leader; flss := 0;
   stdi := FALSE; tty := 0; ResetUtf8(ttyDec);

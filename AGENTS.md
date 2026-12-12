@@ -371,12 +371,28 @@ packages. The user named it for poroff's testing on 2026-11-23, but
 don't run anything heavy there while it may be building.
 
 rackhir is slow, so (the user's rule, 2026-12-10) each chunk is
-tested on the five x86 hosts, and rackhir is added at the end of
-each phase and on any chunk that changes floating-point code
-(RoffReals, dpost's arithmetic, eqn's sizes, pic, grap), where arm64
-can differ (fused multiply-adds, NaN signs, out-of-range
-conversions). Say which hosts a run used: "the five x86 BSD hosts"
-or "the six".
+tested on the five x86 hosts, and arm64 is added at the end of each
+phase and on any chunk that changes floating-point code (RoffReals,
+dpost's arithmetic, eqn's sizes, pic, grap), where arm64 can differ
+(fused multiply-adds, NaN signs, out-of-range conversions). Since
+2026-12-12 (the user's choice), a chunk's arm64 run is on **sadric**,
+and rackhir is kept for the end of each phase, for FreeBSD on arm64.
+Say which hosts a run used: "the five x86 BSD hosts", "the five and
+sadric", or "the six".
+
+**sadric** is a Raspberry Pi 400 (arm64, 4 cores, 4 GB) running
+Raspberry Pi OS (Debian), reachable only from home, as
+`ssh sadricstar`. It is Linux, so `make` is GNU make and no `PATH`
+change is needed; it has no heirloom-doctools and no valgrind. Its
+poc was 0.19.0 (8db37914) on 2026-12-12, when pounicode (027c296),
+ArgParser (7a5b7d8, which Ropes's poc build needs), Ropes (f285362),
+pounix (6ac3b87), pofonts (201ca69) and poDateTime (a842772) were
+installed there, each from a `git archive` of its HEAD after its own
+tests passed there. Run poroff's tests there as on the BSD hosts:
+
+    ssh sadricstar 'd=$(mktemp -d ~/tmp/poroff-t.XXXXXX) || exit 1
+      cd $d || exit 1; tar -xf - && make test; echo "gmake-exit: $?"
+      cd && rm -rf "$d"' < T/tree.tar > T/sadric.log 2>&1
 
 Log in by `ssh <host>`, or `ssh root@<host>` for root. Put
 `/usr/pkg/bin:/usr/local/bin` on `PATH` and use `gmake`. Copy the
@@ -387,13 +403,15 @@ work in a checkout on a host. From atla, all six at once:
 
     tar -cf T/tree.tar --exclude=./build --exclude=./.git .
     for h in alerik rackhir artos yishana jherek cymoril; do
-      ssh $h 'mkdir -p ~/tmp/poroff-t && cd ~/tmp/poroff-t && tar -xf - &&
-        PATH=/usr/pkg/bin:/usr/local/bin:$PATH gmake test;
-        echo "gmake-exit: $?"; cd && rm -rf ~/tmp/poroff-t' \
+      ssh $h 'd=$(mktemp -d ~/tmp/poroff-t.XXXXXX) || exit 1
+        cd $d || exit 1; tar -xf - &&
+        PATH=/usr/pkg/bin:/usr/local/bin:$PATH gmake test
+        echo "gmake-exit: $?"; cd && rm -rf "$d"' \
         < T/tree.tar > T/$h.log 2>&1 &
     done; wait
 
-with T a session directory under `/usr/local/sw/tmp`. Each host needs
+with T a session directory under `/usr/local/sw/tmp`. OpenBSD's
+`mktemp` needs at least six Xs. Each host needs
 pounicode, Ropes, pounix, pofonts and poDateTime installed for `-OC`
 in `~/.local/lib/poc`; pofonts was there at its 9bc2a0b on 2026-12-07,
 and poDateTime's `Calendar` and `TimeZones` were there for `-OC` on all

@@ -4994,8 +4994,8 @@ fonts and sizes, `.ev`, `.mc`, `.nm`, `.lhang`, `.rhang`, `.letadj`,
 a diversion, the costs, and the end of input with the paragraph not
 broken. They match the reference's ditroff byte for byte, but
 `para-kzero` (below), and differ from `.ad b`'s. Traps in a paragraph
-are chunk 3's: a footer trap sprung inside one still differs.
-valgrind is clean on troff's cases. Found on the way:
+were chunk 3's. valgrind is clean on troff's cases. Found on the
+way:
 
 - `.k` under `.ad p` or `.padj` is `pgne % (ll - in)`, which divides
   by 0 when `.ll` is `.in`: the reference dies of a floating-point
@@ -5017,6 +5017,39 @@ valgrind is clean on troff's cases. Found on the way:
   space before it, as the reference does; kept.
 
 `make test` passes on atla and on the six BSD hosts (2026-12-11).
+
+#### Chunk 3 (2026-12-11, atla, poc 0.19.0)
+
+A trap sprung by a line of a paragraph set at once is read when the
+line is output, before the next, as pbreak's nested `mainloop` reads
+it. `parfmt` pushes a frame for the paragraph that reads nothing
+(TroffInput's `PushParagraph`, the C's `pushi(-2, 0,
+FLAG_PARAGRAPH)`); `pbreak`, if `trap` is set, runs TroffMain's
+`RunIn` on it; and `Popi`, coming down to a frame with
+`FlagParagraph`, sets `abandoned` with that frame as `landing` (the
+C's `longjmp(*frame->jmp)`, losing the `ch` the popped frame saved).
+The reads unwind as they do for `done`, and `RunIn`, seeing its own
+frame, returns to `pbreak`; `parfmt` then pops down to the frame it
+began on. Abandoned for another frame, or to exit, the main loop
+returns abandoned still, and `parpr` and `parfmt` return at once, as
+the C's longjmp passes them. `done` inside the trap's macro lands in
+the nested loop, as the C's `sjbuf` (saved and set again by the nested
+`mainloop`) does, and that loop reads the rest of the input. `Popi`
+does nothing while abandoned (the C would have jumped already), and
+`.break`, `.continue` and `.return` stop popping then.
+`done`'s paragraph (`donep`) on its last line sets `donef` to -1, so
+that the last page's traps run as `.em`'s do.
+
+The cases `test/cases/troff/para-trap*` (10) set paragraphs across
+header and footer traps (`.tl`, `.ev`, `'bp`), with the input ending
+inside one, `.em`, text set by the trap's macro in the same
+environment and a paragraph of its own in another, `.dt` in a
+diversion, an undefined trap macro, `.ex` and `.return` in a trap,
+and `.pshape` across a page. They match the reference's ditroff and
+messages byte for byte; nine of them differed before (the `.dt` case
+was changed to read `.d`, which shows when the trap runs). valgrind
+is clean on troff's cases. `make test` passes on atla, the six BSD
+hosts and sadric (2026-12-12).
 
 ### Phase 8.4: The other requests
 
