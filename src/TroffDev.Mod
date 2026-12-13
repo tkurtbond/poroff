@@ -61,6 +61,13 @@ PROCEDURE (d: Device) Tr2un*(i, f: INTEGER): INTEGER;
 BEGIN HALT(106); RETURN 0
 END Tr2un;
 
+(* the character .char \[name] defines: troff's ps2cc, a code for
+   name kept for the run, or nroff's findch, else addch, the table's
+   name or a new one (n1.c's casechar) *)
+PROCEDURE (d: Device) CharCode*(name-: ARRAY OF CHAR): INTEGER;
+BEGIN HALT(106); RETURN 0
+END CharCode;
+
 (* ptout: put out the character c, which ends an output line if it is
    a newline *)
 PROCEDURE (d: Device) Ptout*(c: Tchar);

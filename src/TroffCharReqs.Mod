@@ -65,7 +65,7 @@ MODULE TroffCharReqs;
 
 IMPORT C := TroffChars, Dev := TroffDev, I := TroffInput, Ma := TroffMacros,
   Msg := TroffMsg, N := TroffNum, R := TroffRegs, E := TroffEnv,
-  Es := TroffEscapes, F := TroffFonts, W := TroffWidth, O := TroffOut,
+  Es := TroffEscapes, W := TroffWidth, O := TroffOut,
   L := TroffLine, T := TroffMain, Cp := TroffCopy, CT := TroffCharTab,
   FT := TroffFontTab;
 
@@ -119,7 +119,7 @@ BEGIN
       RETURN
     END;
     IF I.abandoned THEN RETURN END;
-    k := F.PsCode(name, TRUE) + FT.nchtab + 128 + 32 + 128 - 32 + FT.nchtab
+    k := Dev.dev.CharCode(name)
   ELSIF C.IsCopy(c) THEN
     c := I.setuc0(k); k := C.Cbits(c)
   END;

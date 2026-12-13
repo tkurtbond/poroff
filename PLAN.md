@@ -5569,7 +5569,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   memcheck by hand, are clean. The five x86 BSD hosts pass, since a
   directory read differs by system.
 
-#### Chunk 3: n6 (2026-12-12, atla, poc 0.20.0, in progress)
+#### Chunk 3: n6 (2026-12-12, atla, poc 0.20.0, done)
 
 - **Where the shared font state lives: #1b** (the user's choice,
   2026-12-12). The state both devices set and the shared code reads
@@ -5641,12 +5641,36 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
     font (above bit 32), so `\fBé\fP` wasn't bold (#4a). It shows
     only in the output, so its test comes with chunk 4. `\N` is left
     with no font, as troff's is.
-- **Still to raise:** `\N` with a negative code is the table's names
-  from the end and other characters (`x\N'-5'` sets `#` on -T37), as
-  troff's was before its #3b (Phase 7.7, chunk 1); poroff's terminal
-  keeps the C's for now, no wider than a cell. And `multi_locale` is
-  set in the C locale on glibc, where `é` under -Tlocale comes out as
-  the bytes stripped to 7 bits (`C)`), for chunk 4.
+- **Step 3: `.char`'s names.** n1.c's `casechar` takes `\[name]`'s
+  code from `ps2cc` in troff and from `findch`, else `addch`, in
+  nroff: the device's `CharCode` now gives it (TroffTypeset the
+  former, TroffTerminal the latter), so TroffCharReqs no longer adds
+  troff's special start itself. Under nroff, `.char \[em]` redefines
+  the table's own `em`, where troff's `ps2cc` makes a code apart from
+  the font's `em`. Found on the way: at the default xflag 1 both
+  programs read `.char` as `.ch` (`maybemore` reads no long names
+  below 2), so `.char` needs `.do` or xflag 2. In a request's `\w`,
+  nroff's `setwd` doesn't clear `noschr` as troff's does, so no
+  `.char` text is set there, and each width is the character's own.
+  `TroffTerminalTest`'s `c.tr` (37 and locale) matches the reference
+  nroff's messages byte for byte (atla, 2026-12-12, poc 0.20.0). The
+  rest of `.char` under nroff (`.fchar` doing nothing, no `onfont`,
+  the text set in the output) is chunk 5's.
+- **The user's choice #5b (2026-12-12, raised as #1b in its own
+  round):** `\N` with a negative code, which the C takes as the
+  table's names from the end and other characters (`x\N'-5'` set `#`
+  on -T37), is an error, "negative character code in \N: n", and sets
+  nothing, as troff's is (Phase 7.7, chunk 1, #3b) and as groff's is
+  (#5a was the C's). In `docs/user/differences.md` and `b.tr`.
+- **For chunk 4:** `multi_locale` is set in the C locale on glibc,
+  where `é` under -Tlocale comes out as the bytes stripped to 7 bits
+  (`C)`).
+- Checked (2026-12-12, atla, poc 0.20.0): `make test` passes (457 ok,
+  troff 159 of 159 cases), `make compare` gives 143 of 147, the other
+  four agreed, as before, `make valgrind VGTOOLS=troff` is clean (160
+  of 160), and `TroffTerminalTest` is clean under memcheck. Nothing
+  here touches floating point or the system, so atla alone. Chunk 3
+  is done.
 
 ### Phase 9.2: The nroff corpus
 

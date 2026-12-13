@@ -6,3 +6,7 @@ a.tr lp
 status 0
 b.tr 37
 status 0
+c.tr 37
+status 0
+c.tr locale
+status 0

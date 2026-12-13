@@ -2163,3 +2163,13 @@ stores the character in a type too small to hold the font: `\fBé\fP`
 isn't bold. poroff keeps the font, as groff does.
 
 Test: to come with nroff's output (PLAN.md, Phase 9.1, chunk 4).
+
+### `\N` with a negative code (PLAN.md, Phase 9.1, chunk 3, #5b)
+
+heirloom's nroff checks only that `\N`'s code isn't past its table,
+so a negative code is one of the table's names counted from the end,
+or another character: `x\N'-5'` sets `x#` on `-T37`. poroff gives an
+error, "negative character code in \N: -5", and sets nothing, as its
+troff does (Phase 7.7, chunk 1, #3b) and as groff does.
+
+Test: `test/TroffTerminalTest` (`b.tr`).

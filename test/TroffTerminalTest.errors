@@ -63,3 +63,11 @@ nroff: ] delimiter missing; line 7, file b.tr
 x=72
 sb=-40 st=0
 sb=0 st=33
+nroff: negative character code in \N: -5; line 13, file b.tr
+neg=48
+nroff: missing glyph \[baz]; line 11, file c.tr
+foo=24 em=48 a=24 bar=24 baz=0
+foo=24
+nroff: missing glyph \[baz]; line 11, file c.tr
+foo=0 em=24 a=24 bar=0 baz=0
+foo=0

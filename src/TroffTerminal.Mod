@@ -280,6 +280,15 @@ BEGIN
   n := N.Inumb(0);
   c := I.Getch();
   IF N.nonumb OR (n + FT.nchtab + Spec >= FT.nchars) THEN RETURN 0 END;
+  (* The C checks only the top, so a negative n is the table's names
+     from the end and then other characters (\N'-5' set # on -T37).
+     An error and nothing set, as troff's (TroffGlyphs) and groff's:
+     the user's choice #5b (PLAN.md, Phase 9.1, chunk 3). *)
+  IF n < 0 THEN
+    Msg.Begin; RoffDiag.String("negative character code in \N: ");
+    RoffDiag.Int(n); Msg.End;
+    RETURN 0
+  END;
   RETURN n + FT.nchtab + Spec
 END SetAbs;
 
@@ -695,6 +704,14 @@ END FindFt;
 PROCEDURE (d: Terminal) Tr2un*(i, f: INTEGER): INTEGER;
 BEGIN RETURN Tr2un(i)
 END Tr2un;
+
+PROCEDURE (d: Terminal) CharCode*(name-: ARRAY OF CHAR): INTEGER;
+  VAR k: INTEGER;
+BEGIN
+  k := Term.Find(t, name);
+  IF k = 0 THEN k := Term.Add(t, name) END;
+  RETURN k
+END CharCode;
 
 (* Starting *)
 

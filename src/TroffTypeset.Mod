@@ -7,7 +7,7 @@ MODULE TroffTypeset;
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
 IMPORT C := TroffChars, Dev := TroffDev, W := TroffWidth,
-  F := TroffFonts, O := TroffOut;
+  F := TroffFonts, O := TroffOut, FT := TroffFontTab;
 
 TYPE
   Tchar = C.Tchar;
@@ -32,6 +32,11 @@ END FindFt;
 PROCEDURE (d: Typesetter) Tr2un*(i, f: INTEGER): INTEGER;
 BEGIN RETURN F.Tr2un(i, f)
 END Tr2un;
+
+PROCEDURE (d: Typesetter) CharCode*(name-: ARRAY OF CHAR): INTEGER;
+BEGIN
+  RETURN F.PsCode(name, TRUE) + FT.nchtab + 128 + 32 + 128 - 32 + FT.nchtab
+END CharCode;
 
 PROCEDURE (d: Typesetter) Ptout*(c: Tchar);
 BEGIN O.Ptout(c)

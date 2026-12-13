@@ -24,7 +24,18 @@ MODULE TroffTerminalTest;
    then the line's newline, which takes the .tm after it. \[em and \[x
    with no ] before the blank warn of it (#2b). \w starts sb at 0, so
    the second \w's is 0, not the first's -40 (#3b). #4b, a non-ASCII
-   character's font, shows only in the output (chunk 4).
+   character's font, shows only in the output (chunk 4). \N with a
+   negative code is an error and sets nothing (#5b), so the width is
+   x's and y's; the reference's \N'-5' is # on 37, a cell more.
+
+   c.tr, read on 37 and locale, has .char under xflag 3 (n1.c's
+   casechar under NROFF): \[foo], a name the table hasn't, is made by
+   addch, and \[em] is the table's own, through the device's CharCode.
+   In a request's \w, nroff's setwd leaves noschr as it is, so no
+   .char's text is set there: each width is the character's own, a
+   cell for a name addch made (0 on locale, where a code past the
+   table's names takes wcwidth's width), as the reference nroff's
+   are; its messages are the reference's.
 
    The documents, a.tr:
 
@@ -103,10 +114,10 @@ MODULE TroffTerminalTest;
 IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
   UnixProcesses, I := TroffInput, E := TroffEnv,
   T := TroffMain, N := TroffNum, R := TroffRegs,
-  Terminal := TroffTerminal;
+  Terminal := TroffTerminal, CR := TroffCharReqs;
 
 CONST
-  Scenarios = 4;
+  Scenarios = 6;
   Max = 4096;  (* a document's bytes *)
   Tables = "../lib/poroff/doctools/nterm/tab.";  (* from build/test *)
 
@@ -165,8 +176,8 @@ END Remove;
 PROCEDURE Name(k: INTEGER; VAR s: ARRAY OF CHAR);
 BEGIN
   CASE k OF
-    1, 4: COPY("37", s)
-  | 2: COPY("locale", s)
+    1, 4, 5: COPY("37", s)
+  | 2, 6: COPY("locale", s)
   | 3: COPY("lp", s)
   END
 END Name;
@@ -174,7 +185,10 @@ END Name;
 (* The scenario k's file *)
 PROCEDURE File(k: INTEGER; VAR s: ARRAY OF CHAR);
 BEGIN
-  IF k = 4 THEN COPY("b.tr", s) ELSE COPY("a.tr", s) END
+  IF k = 4 THEN COPY("b.tr", s)
+  ELSIF k >= 5 THEN COPY("c.tr", s)
+  ELSE COPY("a.tr", s)
+  END
 END File;
 
 (* .v, .H and .V, as TroffLine and TroffDevice give them, whose Inits
@@ -192,6 +206,7 @@ BEGIN
   I.Init(name);
   status := Terminal.Init(Tables, name, TRUE, TRUE, FALSE);
   IF status # 0 THEN RoffDiag.Exit(status) END;
+  CR.Init;
   R.Enter(".v", RegV); R.Enter(".H", RegHor); R.Enter(".V", RegVert);
   E.Start;  (* the environments made from env, as init does *)
   T.Run;
@@ -272,7 +287,26 @@ BEGIN
   Add(".tm sb=\n[sb] st=\n[st]");
   Add(".nr a \w'x'");
   Add(".tm sb=\n[sb] st=\n[st]");
-  Save("b.tr")
+  Add(".nr a \w'x\N'-5'y'");
+  Add(".tm neg=\na");
+  Save("b.tr");
+  Begin;
+  Add(".do xflag 3");
+  Add(".warn +char");
+  Add(".char \[foo] abc");
+  Add(".char \[em] XYZ");
+  Add(".char a ZZ");
+  Add(".char \[bar] \[foo]\[foo]");
+  Add(".nr a \w'\[foo]'");
+  Add(".nr b \w'\[em]'");
+  Add(".nr c \w'a'");
+  Add(".nr d \w'\[bar]'");
+  Add(".nr e \w'\[baz]'");
+  Add(".tm foo=\na em=\nb a=\nc bar=\nd baz=\ne");
+  Add(".rchar \[foo]");
+  Add(".nr a \w'\[foo]'");
+  Add(".tm foo=\na");
+  Save("c.tr")
 END Documents;
 
 (* The parent: each scenario run as a child, in turn *)
@@ -303,7 +337,7 @@ BEGIN
     END;
     RoffOut.Ln
   END;
-  Remove("a.tr"); Remove("b.tr");
+  Remove("a.tr"); Remove("b.tr"); Remove("c.tr");
   RoffOut.Flush
 END Parent;
 
