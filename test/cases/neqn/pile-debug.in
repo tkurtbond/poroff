@@ -1,0 +1,3 @@
+.EQ
+pile { a above b above c } lpile { a above bb } rpile { aaa above b } cpile {x above y above z above w}
+.EN

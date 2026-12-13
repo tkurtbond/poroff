@@ -1,0 +1,22 @@
+.EQ
+size 14 x size 5 y size +2 z size -3 w
+.EN
+.EQ
+size 7.5 x size 30 { a b } c
+.EN
+.EQ
+gsize 12
+x
+.EN
+.EQ
+gsize 13.5
+x
+.EN
+.EQ
+gsize +2
+x size -1 y
+.EN
+.EQ
+gsize 7
+x
+.EN

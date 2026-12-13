@@ -1,0 +1,12 @@
+.EQ
+mark x = y
+.EN
+.EQ
+x lineup = z
+.EN
+.EQ
+lineup x
+.EN
+.EQ
+a mark b lineup c d
+.EN

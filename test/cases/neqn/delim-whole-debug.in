@@ -1,0 +1,12 @@
+.EQ
+left é x right ü
+.EN
+.EQ
+left \(*a { a over b } right \[*b]
+.EN
+.EQ
+left \C'*g' x right \e
+.EN
+.EQ
+left "→" pile { a above b above c } right a
+.EN

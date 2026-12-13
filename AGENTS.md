@@ -340,6 +340,15 @@ walked column by column) and the user's #1b and #2b (a delimiter
 outside ASCII, or a troff escape, stacked whole); upstream's
 `test/eqn` and the manuals' eqn runs are the same as the reference's
 in `make compare`. valgrind is clean, and the tests pass on the five x86 BSD hosts and sadric.
+Chunk 3 is done (2026-12-13, poc 0.20.0): neqn, one core with eqn
+(`src/EqnMain.Mod` under thin `src/eqn.Mod` and `src/neqn.Mod`,
+nroff's units chosen at run time, #3a), checkeq (`src/checkeq.Mod`),
+in-line delimiters and checkeq's delimiter taken as whole UTF-8
+characters (#1b, #2b), and eqnchar's tables in `data/doctools/pub`,
+`utf-8` made from pounicode's Unicode 18.0.0 by `tools/mkutf8pub`
+(#4b). neqn's 72 cases match the reference neqn apart from eqn's
+agreed differences, checkeq's 13 apart from #2b; valgrind is clean,
+and the tests pass on the five x86 BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

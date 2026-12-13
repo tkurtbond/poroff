@@ -1,0 +1,6 @@
+.EQ
+a << b >> c approx d cdot e ... f ,..., g
+.EN
+.EQ
+x >= y <= z != w -> u <- v == t +- s
+.EN

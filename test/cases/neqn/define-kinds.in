@@ -1,0 +1,6 @@
+.EQ
+define foo 'x sup 2'
+ndefine bar 'y sub 3'
+tdefine baz 'q over r'
+foo + bar + baz
+.EN

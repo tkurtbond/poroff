@@ -1,0 +1,7 @@
+.EQX
+.ENd
+$a$
+.EQ
+delimiters zz
+.EN
+zz

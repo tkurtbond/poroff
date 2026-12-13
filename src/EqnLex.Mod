@@ -39,8 +39,8 @@ MODULE EqnLex;
      delimiter: either ends the equation. getstr finds ".EN" also as
      ". EN" or ".  EN", and gives back what follows a "." that isn't
      ".EN" to be read again.
-   - ndefine is a define that is skipped, tdefine a define, as in
-     troff's eqn; include says it isn't implemented and goes on.
+   - ndefine is a define that is skipped, tdefine a define, in troff's
+     eqn, and the other way round in neqn; include says it isn't implemented and goes on.
 
    What it fixes (decision 11): a token or quoted string longer than
    its buffer, which the C writes past the end of (getstr's check
@@ -134,8 +134,12 @@ BEGIN
   Install(restbl, name, defn, 0)
 END Res;
 
-(* init_tbl: troff's keywords and reserved words, not neqn's *)
-PROCEDURE InitTables;
+(* init_tbl: the keywords and reserved words, troff's or, after
+   EqnIo.SetNeqn, neqn's, which differ in which of tdefine and ndefine
+   is skipped and in six reserved words a terminal can't set as troff
+   does *)
+PROCEDURE InitTables*;
+  VAR approx: ARRAY 8 OF CHAR;
 BEGIN
   Key("sub", EqnTables.SUB); Key("sup", EqnTables.SUP);
   Key(".EN", EqnIo.Eof);
@@ -156,7 +160,11 @@ BEGIN
   Key("bold", EqnTables.BOLD); Key("left", EqnTables.LEFT);
   Key("right", EqnTables.RIGHT); Key("delim", EqnTables.DELIM);
   Key("define", EqnTables.DEFINE);
-  Key("tdefine", EqnTables.DEFINE); Key("ndefine", EqnTables.NDEFINE);
+  IF EqnIo.neqn THEN
+    Key("tdefine", EqnTables.TDEFINE); Key("ndefine", EqnTables.DEFINE)
+  ELSE
+    Key("tdefine", EqnTables.DEFINE); Key("ndefine", EqnTables.NDEFINE)
+  END;
   Key("gsize", EqnTables.GSIZE); Key(".gsize", EqnTables.GSIZE);
   Key("gfont", EqnTables.GFONT); Key("include", EqnTables.INCLUDE);
   Key("up", EqnTables.UP); Key("down", EqnTables.DOWN);
@@ -173,11 +181,20 @@ BEGIN
   Res("prime", "\f1\(fm\fP"); Res("dollar", "\f1$\fP");
   Res("nothing", ""); Res("times", "\(mu"); Res("del", "\(gr");
   Res("grad", "\(gr");
-  Res("<<", "<\h'-.3m'<"); Res(">>", ">\h'-.3m'>");
-  Res("approx", "\v'-.2m'\z\(ap\v'.25m'\(ap\v'-.05m'");
-  Res("cdot", "\v'-.3m'.\v'.3m'");
-  Res("...", "\v'-.3m'\ .\ .\ .\ \v'.3m'");
-  Res(",...,", ",\ .\ .\ .\ ,\|");
+  IF EqnIo.neqn THEN
+    Res("<<", "<<"); Res(">>", ">>");
+    (* "~", a backspace, and "~" half a line down: two tildes stacked *)
+    approx := "~ \d~\u"; approx[1] := 08X;
+    Res("approx", approx);
+    Res("cdot", "\v'-.5'.\v'.5'");
+    Res("...", "..."); Res(",...,", ",...,")
+  ELSE
+    Res("<<", "<\h'-.3m'<"); Res(">>", ">\h'-.3m'>");
+    Res("approx", "\v'-.2m'\z\(ap\v'.25m'\(ap\v'-.05m'");
+    Res("cdot", "\v'-.3m'.\v'.3m'");
+    Res("...", "\v'-.3m'\ .\ .\ .\ \v'.3m'");
+    Res(",...,", ",\ .\ .\ .\ ,\|")
+  END;
   Res("alpha", "\(*a"); Res("ALPHA", "\(*A");
   Res("beta", "\(*b"); Res("BETA", "\(*B");
   Res("gamma", "\(*g"); Res("GAMMA", "\(*G");
@@ -268,7 +285,7 @@ BEGIN
   WHILE ~stop & (((c # ORD(" ")) & (c # 9)) OR (st = Sp)) & (c # 0AH) &
       (c # EqnIo.Eof) &
       (c # ORD("{")) & (c # ORD("}")) & (c # ORD('"')) & (c # ORD("~")) &
-      (c # ORD("^")) & (c # EqnIo.righteq) DO
+      (c # ORD("^")) & ~EqnIo.AtRight(c) DO
     IF c = ORD("\") THEN
       c := EqnIo.Gtc();
       IF c # ORD('"') THEN Put(s, p, "\"); INC(p) END
@@ -294,9 +311,13 @@ BEGIN
       END
     END
   END;
-  IF ~stop & ((c = ORD("{")) OR (c = ORD("}")) OR (c = ORD('"')) OR
-      (c = ORD("~")) OR (c = ORD("^")) OR (c = 9) OR (c = EqnIo.righteq)) THEN
+  IF stop THEN
+  ELSIF (c = ORD("{")) OR (c = ORD("}")) OR (c = ORD('"')) OR
+      (c = ORD("~")) OR (c = ORD("^")) OR (c = 9) THEN
     EqnIo.Putbak(c)
+  ELSIF (c # ORD(" ")) & (c # 0AH) & (c # EqnIo.Eof) THEN
+    (* the loop ended at the right delimiter, read whole *)
+    EqnIo.PutbakRight
   END;
   (* TF: a "." that didn't make ".EN" is one byte; the rest is read
      again *)
@@ -371,11 +392,7 @@ BEGIN
   IF Cstr(token, FALSE, Ssize) THEN
     TooLong("Bizarre delimiters at ", token, Ssize, "")
   END;
-  EqnIo.lefteq := EqnIo.Signed(token[0]);
-  EqnIo.righteq := EqnIo.Signed(token[1]);
-  IF (EqnIo.lefteq = ORD("o")) & (EqnIo.righteq = ORD("f")) THEN
-    EqnIo.lefteq := 0; EqnIo.righteq := 0
-  END
+  EqnIo.SetDelimiters(token^, 0)
 END Delim;
 
 (* globsize: "gsize n", the size of each equation from now *)
@@ -408,8 +425,8 @@ BEGIN
   EqnIo.eqnreg := 0;
   f := EqnIo.Signed(temp[0]);
   IF (f = ORD("r")) OR (f = ORD("R")) THEN f := EqnIo.Rom
-  ELSIF (f = ORD("i")) OR (f = ORD("I")) THEN f := EqnIo.Ital
-  ELSIF (f = ORD("b")) OR (f = ORD("B")) THEN f := EqnIo.Bld
+  ELSIF (f = ORD("i")) OR (f = ORD("I")) THEN f := EqnIo.ital
+  ELSIF (f = ORD("b")) OR (f = ORD("B")) THEN f := EqnIo.bld
   END;
   EqnIo.gfont := f;
   EqnIo.Str(".ft "); EqnIo.Chr(f); EqnIo.Ln;
@@ -450,7 +467,7 @@ BEGIN
       END;
       RETURN EqnTables.QTEXT
     END;
-    IF c = EqnIo.righteq THEN RETURN EqnIo.Eof END;
+    IF EqnIo.AtRight(c) THEN RETURN EqnIo.Eof END;
 
     EqnIo.Putbak(c);
     IF GetStr(token, Ssize) THEN RETURN EqnIo.Eof END;
@@ -491,6 +508,5 @@ END Lex;
 BEGIN
   NEW(token, Ssize + 2);
   token[0] := 0X;
-  lval.token := 0; lval.str := NIL;
-  InitTables
+  lval.token := 0; lval.str := NIL
 END EqnLex.

@@ -1,0 +1,158 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.	lex token = |left|
+.	lex token = |é|
+.	é is not a keyword
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S11 <- x; b=0,h=40,lf=1,rf=1
+.ds 11 "x
+.	lex token = |right|
+.	lex token = |ü|
+.	ü is not a keyword
+.ds 11 \|\v'0u'\b'éé'\v'0u'\*(11\|\v'0u'\b'üü'\v'0u'
+.	curly: h=40 b=0 n=1 v=0 l=é, r=ü
+.	answer <- S11, h=40,b=0
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.	lex token = |left|
+.	lex token = |\(*a|
+.	\(*a is not a keyword
+.	lex token = |a|
+.	a is not a keyword
+.	258text: S11 <- a; b=0,h=40,lf=1,rf=1
+.ds 11 "a
+.	lex token = |over|
+.	lex token = |b|
+.	b is not a keyword
+.	258text: S12 <- b; b=0,h=40,lf=1,rf=1
+.ds 12 "b
+.	b:bob: S11 <- S11 over S12; b=20, h=80
+.nr 11 \w'\s10\*(11'
+.nr 12 \w'\s10\*(12'
+.nr 13 \n(11
+.if \n(12>\n(13 .nr 13 \n(12
+.ds 11 \v'20u'\h'\n(13u-\n(12u/2u'\*(12\
+\h'-\n(12u-\n(11u/2u'\v'-40u'\*(11\
+\h'-\n(13u-\n(11u-2u/2u'\v'0u'\l'\n(13u'\v'20u'
+.	lex token = |right|
+.	lex token = |\[*b]|
+.	\[*b] is not a keyword
+.ds 11 \|\v'0u'\b'\(*a\(*a'\v'0u'\*(11\|\v'0u'\b'\[*b]\[*b]'\v'0u'
+.	curly: h=80 b=20 n=2 v=0 l=\(*a, r=\[*b]
+.	answer <- S11, h=80,b=20
+.ds 11 \f1\s10\*(11
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 80>\n(.v .ne 80u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.	lex token = |left|
+.	lex token = |\C'*g'|
+.	\C'*g' is not a keyword
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S11 <- x; b=0,h=40,lf=1,rf=1
+.ds 11 "x
+.	lex token = |right|
+.	lex token = |\e|
+.	\e is not a keyword
+.ds 11 \|\v'0u'\b'\C'*g'\C'*g''\v'0u'\*(11\|\v'0u'\b'\e\e'\v'0u'
+.	curly: h=40 b=0 n=1 v=0 l=\C'*g', r=\e
+.	answer <- S11, h=40,b=0
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.	lex token = |left|
+.	lex token = |pile|
+.	lex token = |a|
+.	a is not a keyword
+.	258text: S11 <- a; b=0,h=40,lf=1,rf=1
+.ds 11 "a
+.	lex token = |above|
+.	lex token = |b|
+.	b is not a keyword
+.	258text: S12 <- b; b=0,h=40,lf=1,rf=1
+.ds 12 "b
+.	lex token = |above|
+.	lex token = |c|
+.	c is not a keyword
+.	258text: S13 <- c; b=0,h=40,lf=1,rf=1
+.ds 13 "c
+.	S14 <- - pile of: S11 S12 S13;h=120 b=40
+.nr 11 \w'\s10\*(11'
+.nr 14 \n(11
+.nr 12 \w'\s10\*(12'
+.if \n(12>\n(14 .nr 14 \n(12
+.nr 13 \w'\s10\*(13'
+.if \n(13>\n(14 .nr 14 \n(13
+.ds 14 \v'40u'\h'0u*\n(14u'\
+\v'0u'\h'\n(14u-\n(13u/2u'\*(13\h'-\n(14u-\n(13u/2u'\v'0-40u'\
+\v'0u'\h'\n(14u-\n(12u/2u'\*(12\h'-\n(14u-\n(12u/2u'\v'0-40u'\
+\v'0u'\h'\n(14u-\n(11u/2u'\*(11\h'-\n(14u-\n(11u/2u'\v'0-40u'\
+\v'80u'\h'1u*\n(14u'
+.	lex token = |right|
+.	lex token = |a|
+.	a is not a keyword
+.ds 14 \|\v'0u'\b'→→→'\v'0u'\*(14\|\v'0u'\b'aaa'\v'0u'
+.	curly: h=120 b=40 n=3 v=0 l=→, r=a
+.	answer <- S14, h=120,b=40
+.ds 14 \x'0-20u'\f1\s10\*(14
+.ie \n(.X=0 .as 14 \s\n(99
+.el .as 14 \s[\n(99]
+.as 14 \f\n(98\x'20u'
+.nr 14 \w'\*(14'
+.nr MK 0
+.if 120>\n(.v .ne 120u
+.rn 14 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN

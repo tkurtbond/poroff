@@ -1,0 +1,15 @@
+.EQ
+delim $$
+.EN
+In line $x$ and $y z$ end.
+A line $a$ then \$ stuff $b$ end
+Two $a$$b$ next
+No equation here.
+.EQ
+x
+.EN
+Escapes \($a$ and \*($q$ and \f$x$ z
+.EQ
+delim off
+.EN
+After $x$ off.

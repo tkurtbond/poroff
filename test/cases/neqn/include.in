@@ -1,0 +1,4 @@
+.EQ
+include "x"
+x
+.EN

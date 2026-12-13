@@ -1,0 +1,3 @@
+.EQ
+sum from i=1 to n x sub i ~~ lim from {n -> inf} x ~ prod to n ~ union from { i from j } x
+.EN

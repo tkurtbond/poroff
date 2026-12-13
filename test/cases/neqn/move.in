@@ -1,0 +1,3 @@
+.EQ
+fwd 50 a up 30 b back 20 c down 40 d fwd 0 e up 1000 f
+.EN

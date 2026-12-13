@@ -1,0 +1,83 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.	lex token = |fwd|
+.	lex token = |50|
+.	50 is not a keyword
+.	lex token = |a|
+.	a is not a keyword
+.	258text: S11 <- a; b=0,h=40,lf=1,rf=1
+.ds 11 "a
+.	lex token = |up|
+.ds 11 \h'20u'\*(11
+.	move 11 dir 302 amt 20; h=40 b=0
+.	lex token = |30|
+.	30 is not a keyword
+.	lex token = |b|
+.	b is not a keyword
+.	258text: S12 <- b; b=0,h=40,lf=1,rf=1
+.ds 12 "b
+.	lex token = |back|
+.ds 12 \v'-20u'\*(12\v'20u'
+.	move 12 dir 299 amt 20; h=40 b=0
+.	e:eb: S11 <- S11 S12; b=0, h=40
+.as 11 "\^\*(12
+.	lex token = |20|
+.	20 is not a keyword
+.	lex token = |c|
+.	c is not a keyword
+.	258text: S12 <- c; b=0,h=40,lf=1,rf=1
+.ds 12 "c
+.	lex token = |down|
+.ds 12 \h'-20u'\*(12
+.	move 12 dir 301 amt 20; h=40 b=0
+.	e:eb: S11 <- S11 S12; b=0, h=40
+.as 11 "\^\*(12
+.	lex token = |40|
+.	40 is not a keyword
+.	lex token = |d|
+.	d is not a keyword
+.	258text: S12 <- d; b=0,h=40,lf=1,rf=1
+.ds 12 "d
+.	lex token = |fwd|
+.ds 12 \v'20u'\*(12\v'-20u'
+.	move 12 dir 300 amt 20; h=40 b=0
+.	e:eb: S11 <- S11 S12; b=0, h=40
+.as 11 "\^\*(12
+.	lex token = |0|
+.	0 is not a keyword
+.	lex token = |e|
+.	e is not a keyword
+.	258text: S12 <- e; b=0,h=40,lf=1,rf=1
+.ds 12 "e
+.	lex token = |up|
+.ds 12 \h'0u'\*(12
+.	move 12 dir 302 amt 0; h=40 b=0
+.	e:eb: S11 <- S11 S12; b=0, h=40
+.as 11 "\^\*(12
+.	lex token = |1000|
+.	1000 is not a keyword
+.	lex token = |f|
+.	f is not a keyword
+.	258text: S12 <- \^f\|; b=0,h=40,lf=1,rf=1
+.ds 12 "\^f\|
+.ds 12 \v'-400u'\*(12\v'400u'
+.	move 12 dir 299 amt 400; h=40 b=0
+.	e:eb: S11 <- S11 S12; b=0, h=40
+.as 11 "\^\*(12
+.	answer <- S11, h=40,b=0
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN

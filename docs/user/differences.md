@@ -2342,3 +2342,60 @@ names it so. GNU eqn rejects such delimiters ("there is no 'é'
 delimiter") and sets none.
 
 Tests: `eqn/delim-whole`, `eqn/delim-whole-debug`.
+
+### An in-line delimiter outside ASCII (the user's #1b, 2026-12-13)
+
+heirloom's eqn keeps the in-line delimiters of `delim` and `-d` as a
+byte each, signed chars that a byte of the file outside ASCII never
+equals, and takes them from the first two bytes of the argument: after
+`delim éü` the two delimiters are the two bytes of `é`, and
+`a éx sup 2ü b` is copied as text, unset. poroff takes each delimiter
+as a whole UTF-8 character and matches it whole, so the equation is
+set, as GNU eqn sets it. A delimiter in ASCII is matched as before.
+
+Tests: `eqn/inline-utf8`, `eqn/inline-utf8-one`, `eqn/opt-d-utf8`.
+
+## checkeq
+
+### A delimiter outside ASCII (the user's #2b, 2026-12-13)
+
+heirloom's checkeq takes the delimiter a line `delim` sets as one
+byte: after `delim éé` it counts every byte 0xC3, the first of `é`
+(in `ü` too), and writes that byte alone in its messages
+(`New delims` and two bytes 0xC3). poroff takes the whole UTF-8
+character, counts it whole and writes it whole (`New delims éé`), as
+eqn's in-line delimiters are (above). GNU has no checkeq.
+
+Test: `checkeq/utf8`.
+
+## neqn
+
+neqn is eqn's code with nroff's units (Phase 10.1, chunk 3, the
+user's #3a), so it differs from heirloom's neqn just as eqn differs
+from heirloom's eqn (above), and in no other way. Its cases are
+eqn's, run through neqn; those marked `.differs` in
+`test/cases/eqn` are marked so in `test/cases/neqn`.
+
+## eqnchar's tables
+
+### pub/utf-8 from Unicode 18.0.0 (the user's #4b, 2026-12-13)
+
+heirloom makes `pub/utf-8`, a table of the characters U+0000 to
+U+FFFF, by running `genutf8` in the C library's UTF-8 locale, so the
+table is that library's Unicode: on atla, glibc 2.43's. poroff makes
+it with `tools/mkutf8pub` from pounicode's Unicode 18.0.0, taking
+what is printable and how wide each character is by the rules glibc
+makes its own tables by. The two tables are the same but for the 29
+characters assigned since glibc's Unicode (U+0558, U+058B, U+058C,
+U+05C8, U+05C9, U+0B53, U+0B54, U+1ADE, U+1ADF, U+1AEC to U+1AF0,
+U+208F, U+209D to U+209F, U+20C2 to U+20C4, U+2E60 to U+2E63, U+A7DD,
+U+A7E2, U+AB6C, U+AB6D), which poroff's table shows and heirloom's
+leaves blank.
+
+The tables are installed in `doctools/pub` under poroff's library
+directory, beside its other data, not in upstream's `$(PREFIX)/pub`.
+No tool reads them: they are for people to read, and for documents to
+include (`eqnchar` with `.so`, or named to eqn).
+
+Test: `eqn/eqnchar`, `neqn/eqnchar` (eqn reading `eqnchar`, the same
+as the reference's).

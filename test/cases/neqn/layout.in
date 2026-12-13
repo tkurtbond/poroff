@@ -1,0 +1,19 @@
+.EQ
+size 14 { a over b } + sqrt { x sup 2 + y sup 2 } + sqrt { a over b over c }
+.EN
+.EQ
+left ( { a over b over c over d } right ) + left [ x right ]
++ left { pile { a above b above c above d } right }
+.EN
+.EQ
+int from 0 to inf x dx + sum from i=1 to n x sub i sup 2 + lim from {x -> 0} f
+.EN
+.EQ
+up 30 a down 75 b fwd 120 c back 49 d + x dot + y hat + z bar + w vec + v tilde + u dotdot
+.EN
+.EQ
+matrix { lcol { a above bb } ccol { 1 over 2 above c } rcol { d above e sub f } }
+.EN
+.EQ
+roman sin x + bold y + italic z + fat w + "string" + gfont R a
+.EN

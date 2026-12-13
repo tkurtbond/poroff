@@ -1,0 +1,4 @@
+neqn: fatal error: Unexpected end of input at abc
+.EN
+
+file nullfile.in, between lines 2 and 4

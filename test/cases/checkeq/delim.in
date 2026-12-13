@@ -1,0 +1,21 @@
+.EQ
+delim @@
+.EN
+Now @x@ and $y$.
+.EQ
+delim   ##
+x # y
+.EN
+Then #a# b.
+.EQ
+delim off
+.EN
+No $more$ #x
+.EQ
+delim
+.EN
+newline
+.EQ
+delim	tt
+.EN
+tabbed

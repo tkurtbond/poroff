@@ -1,0 +1,181 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S11 <- x; b=0,h=40,lf=1,rf=1
+.ds 11 "x
+.	lex token = |sub|
+.	shift: 292;ps=7
+.	lex token = |i|
+.	i is not a keyword
+.	258text: S12 <- i; b=0,h=40,lf=1,rf=1
+.ds 12 "i
+.	lex token = |sup|
+.	shift: 291;ps=4
+.	lex token = |2|
+.	2 is not a keyword
+.	258text: S13 <- \f12\fP; b=0,h=40,lf=1,rf=1
+.ds 13 "\f12\fP
+.	lex token = |+|
+.	+ is not a keyword
+.	shift2 s11 <- 11 12 13
+.nr 12 \w'\s7\*(12'
+.nr 13 \w'\s7\*(13'
+.nr 14 \n(13
+.if \n(12>\n(14 .nr 14 \n(12
+.as 11 \v'20u'\*(12\h'-\n(12u'\v'-40u'\
+\*(13\h'-\n(13u+\n(14u'\v'20u'
+.	258text: S12 <- \(pl; b=0,h=40,lf=±,rf=±
+.ds 12 "\(pl
+.	lex token = |y|
+.	y is not a keyword
+.	e:eb: S11 <- S11 S12; b=20, h=80
+.as 11 "\|\*(12
+.	258text: S12 <- y; b=0,h=40,lf=1,rf=1
+.ds 12 "y
+.	lex token = |sub|
+.	shift: 292;ps=4
+.	lex token = |j|
+.	j is not a keyword
+.	258text: S13 <- \^j; b=0,h=40,lf=1,rf=1
+.ds 13 "\^j
+.	b:b shift b: S12 <- S12 vert 20 S13 vert -20; b=20, h=60
+.as 12 \v'20u'\*(13\v'-20u'
+.	e:eb: S11 <- S11 S12; b=20, h=80
+.as 11 "\^\*(12
+.	260text: S12 <- \ ; b=0,h=40,lf=1,rf=1
+.ds 12 "\ 
+.	lex token = |x|
+.	x is not a keyword
+.	e:eb: S11 <- S11 S12; b=20, h=80
+.as 11 "\^\*(12
+.	258text: S12 <- x; b=0,h=40,lf=1,rf=1
+.ds 12 "x
+.	lex token = |sub|
+.	shift: 292;ps=1
+.	lex token = |a|
+.	a is not a keyword
+.	258text: S13 <- a; b=0,h=40,lf=1,rf=1
+.ds 13 "a
+.	lex token = |sub|
+.	shift: 292;ps=-2
+.	lex token = |b|
+.	b is not a keyword
+.	258text: S14 <- b; b=0,h=40,lf=1,rf=1
+.ds 14 "b
+.	b:b shift b: S13 <- S13 vert 20 S14 vert -20; b=20, h=60
+.as 13 \v'20u'\*(14\v'-20u'
+.	lex token = |sup|
+.	shift: 291;ps=-5
+.	lex token = |c|
+.	c is not a keyword
+.	258text: S14 <- c; b=0,h=40,lf=1,rf=1
+.ds 14 "c
+.	lex token = |sup|
+.	shift: 291;ps=-8
+.	lex token = |d|
+.	d is not a keyword
+.	258text: S15 <- d; b=0,h=40,lf=1,rf=1
+.ds 15 "d
+.	b:b shift b: S14 <- S14 vert -20 S15 vert 20; b=0, h=60
+.as 14 \v'-20u'\*(15\v'20u'
+.	shift2 s12 <- 12 13 14
+.nr 13 \w'\s6\*(13'
+.nr 14 \w'\s6\*(14'
+.nr 15 \n(14
+.if \n(13>\n(15 .nr 15 \n(13
+.as 12 \v'20u'\*(13\h'-\n(13u'\v'-40u'\
+\*(14\h'-\n(14u+\n(15u'\v'20u'
+.	e:eb: S11 <- S11 S12; b=40, h=120
+.as 11 "\^\*(12
+.	260text: S12 <- \ ; b=0,h=40,lf=1,rf=1
+.ds 12 "\ 
+.	lex token = |e|
+.	e is not a keyword
+.	e:eb: S11 <- S11 S12; b=40, h=120
+.as 11 "\^\*(12
+.	258text: S12 <- e; b=0,h=40,lf=1,rf=1
+.ds 12 "e
+.	lex token = |sup|
+.	shift: 291;ps=-8
+.	lex token = |-|
+.	- is not a keyword
+.	258text: S13 <- \(mi; b=0,h=40,lf=±,rf=±
+.ds 13 "\(mi
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S14 <- x; b=0,h=40,lf=1,rf=1
+.ds 14 "x
+.	lex token = |sup|
+.	shift: 291;ps=-11
+.	lex token = |2|
+.	2 is not a keyword
+.	258text: S15 <- \f12\fP; b=0,h=40,lf=1,rf=1
+.ds 15 "\f12\fP
+.	b:b shift b: S14 <- S14 vert -20 S15 vert 20; b=0, h=60
+.as 14 \v'-20u'\*(15\v'20u'
+.	e:eb: S13 <- S13 S14; b=0, h=60
+.as 13 "\^\*(14
+.	b:b shift b: S12 <- S12 vert -20 S13 vert 20; b=0, h=80
+.as 12 \v'-20u'\*(13\v'20u'
+.	e:eb: S11 <- S11 S12; b=40, h=120
+.as 11 "\^\*(12
+.	260text: S12 <- \ ; b=0,h=40,lf=1,rf=1
+.ds 12 "\ 
+.	lex token = |a|
+.	a is not a keyword
+.	e:eb: S11 <- S11 S12; b=40, h=120
+.as 11 "\^\*(12
+.	258text: S12 <- a; b=0,h=40,lf=1,rf=1
+.ds 12 "a
+.	lex token = |sup|
+.	shift: 291;ps=-14
+.	lex token = |b|
+.	b is not a keyword
+.	258text: S13 <- b; b=0,h=40,lf=1,rf=1
+.ds 13 "b
+.	lex token = |sup|
+.	shift: 291;ps=-17
+.	lex token = |c|
+.	c is not a keyword
+.	258text: S14 <- c; b=0,h=40,lf=1,rf=1
+.ds 14 "c
+.	lex token = |sub|
+.	shift: 292;ps=-20
+.	lex token = |d|
+.	d is not a keyword
+.	258text: S15 <- d; b=0,h=40,lf=1,rf=1
+.ds 15 "d
+.	lex token = |sub|
+.	shift: 292;ps=-23
+.	lex token = |e|
+.	e is not a keyword
+.	258text: S16 <- e; b=0,h=40,lf=1,rf=1
+.ds 16 "e
+.	b:b shift b: S15 <- S15 vert 20 S16 vert -20; b=20, h=60
+.as 15 \v'20u'\*(16\v'-20u'
+.	b:b shift b: S14 <- S14 vert 20 S15 vert -20; b=40, h=80
+.as 14 \v'20u'\*(15\v'-20u'
+.	b:b shift b: S13 <- S13 vert -60 S14 vert 60; b=0, h=100
+.as 13 \v'-60u'\*(14\v'60u'
+.	b:b shift b: S12 <- S12 vert -20 S13 vert 20; b=0, h=120
+.as 12 \v'-20u'\*(13\v'20u'
+.	e:eb: S11 <- S11 S12; b=40, h=160
+.as 11 "\^\*(12
+.	answer <- S11, h=160,b=40
+.ds 11 \x'0-60u'\f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98\x'20u'
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 160>\n(.v .ne 160u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN

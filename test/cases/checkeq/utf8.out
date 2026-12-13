@@ -1,0 +1,5 @@
+utf8.in:
+   EQ in $$, line 2
+   New delims éé, line 3
+   EN in éé, line 4
+   2 line éé, lines 5-6

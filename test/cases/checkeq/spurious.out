@@ -1,0 +1,10 @@
+spurious.in:
+   Spurious EN, line 1
+   Spurious EQ, line 3
+   EQ in $$, line 6
+   $$ in EQ, line 7
+   3 line $$, lines 5-7
+   EN in $$, line 8
+   Spurious EN, line 10
+   EQ in $$, line 12
+   EN in $$, line 13

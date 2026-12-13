@@ -1,0 +1,8 @@
+.EQ
+delim éü
+.EN
+a éx sup 2ü b éyü.
+.EQ
+delim $$
+.EN
+c $z$ d

@@ -1,0 +1,13 @@
+.EQ
+a ciplus b citimes c wig d -wig e >wig f <wig g =wig h star i bigstar
+.EN
+.EQ
+=dot x =del y prop z thf w incl u nomem v member t 3dot s orsign r andsign
+.EN
+.EQ
+<=> p <-> q |> r |< s || t langle a rangle + angstrom + hbar + ppd + 3quarter
+.EN
+.EQ
+square + circle + blot + bullet + empty + subset + supset + !subset + !supset
++ cap + cup + degree + oppA + oppE + ang + rang + quarter
+.EN

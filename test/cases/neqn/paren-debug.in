@@ -1,0 +1,5 @@
+.EQ
+left ( a over b right ) left [ x right ] left { a over b over c right }
+left | x | right | left floor x right floor left ceiling x right ceiling
+left < x right > left nothing x right ) left ( { pile { a above b above c above d } } right )
+.EN

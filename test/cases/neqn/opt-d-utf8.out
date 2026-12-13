@@ -1,0 +1,56 @@
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.rm 11 
+.as 11 "a 
+.ps 10
+.ft 1
+.ds 12 "x
+.ds 13 "y
+.nr 12 \w'\s10\*(12'
+.nr 13 \w'\s10\*(13'
+.nr 14 \n(12
+.if \n(13>\n(14 .nr 14 \n(13
+.ds 12 \v'20u'\h'\n(14u-\n(13u/2u'\*(13\
+\h'-\n(13u-\n(12u/2u'\v'-40u'\*(12\
+\h'-\n(14u-\n(12u-2u/2u'\v'0u'\l'\n(14u'\v'20u'
+.ds 12 \f1\s10\*(12
+.ie \n(.X=0 .as 12 \s\n(99
+.el .as 12 \s[\n(99]
+.as 12 \f\n(98
+.as 11 \*(12
+.ps \n(99
+.ft \n(98
+.as 11 " b 
+.ps 10
+.ft 1
+.ds 12 "z
+.ds 12 \f1\s10\*(12\|
+.ie \n(.X=0 .as 12 \s\n(99
+.el .as 12 \s[\n(99]
+.as 12 \f\n(98
+.as 11 \*(12
+.ps \n(99
+.ft \n(98
+.as 11 ".
+.ps \n(99
+.ft \n(98
+\*(11
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.rm 11 
+.as 11 "No 
+.ps 10
+.ft 1
+.ds 12 "here
+.ds 12 \f1\s10\*(12\|
+.ie \n(.X=0 .as 12 \s\n(99
+.el .as 12 \s[\n(99]
+.as 12 \f\n(98
+.as 11 \*(12
+.ps \n(99
+.ft \n(98
+.ps \n(99
+.ft \n(98
+\*(11

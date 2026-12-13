@@ -1,0 +1,8 @@
+.EQ
+delim é
+.EN
+a éxé b
+.EQ
+delim off
+.EN
+c éxé

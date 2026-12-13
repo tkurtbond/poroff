@@ -1,0 +1,9 @@
+  .EQ
+. EQ
+x
+.EN
+.EQx
+y
+.EN
+.E
+.

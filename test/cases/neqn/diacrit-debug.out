@@ -1,0 +1,173 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S11 <- x; b=0,h=40,lf=1,rf=1
+.ds 11 "x
+.	lex token = |dot|
+.nr 11 \w'\s10\*(11'
+.nr 10 0u
+.ds 12 \v'-12p'.\v'12p'
+.nr 12 \w'\s10\*(12'
+.as 11 \h'-\n(11u-\n(12u/2u'\v'0-\n(10u'\*(12\v'\n(10u'\h'-\n(12u+\n(11u/2u'
+.	diacrit: 1 over S11, h=60, b=0
+.	lex token = |y|
+.	y is not a keyword
+.	258text: S12 <- y; b=0,h=40,lf=1,rf=1
+.ds 12 "y
+.	lex token = |dotdot|
+.nr 12 \w'\s10\*(12'
+.nr 10 0u
+.ds 13 \v'-12p'..\v'12p'
+.nr 13 \w'\s10\*(13'
+.as 12 \h'-\n(12u-\n(13u/2u'\v'0-\n(10u'\*(13\v'\n(10u'\h'-\n(13u+\n(12u/2u'
+.	diacrit: 2 over S12, h=60, b=0
+.	lex token = |z|
+.	z is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=60
+.as 11 "\^\*(12
+.	258text: S12 <- z; b=0,h=40,lf=1,rf=1
+.ds 12 "z
+.	lex token = |hat|
+.nr 12 \w'\s10\*(12'
+.nr 10 0u
+.ds 13 ^
+.nr 13 \w'\s10\*(13'
+.as 12 \h'-\n(12u-\n(13u/2u'\v'0-\n(10u'\*(13\v'\n(10u'\h'-\n(13u+\n(12u/2u'
+.	diacrit: 3 over S12, h=60, b=0
+.	lex token = |w|
+.	w is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=60
+.as 11 "\^\*(12
+.	258text: S12 <- w; b=0,h=40,lf=1,rf=1
+.ds 12 "w
+.	lex token = |tilde|
+.nr 12 \w'\s10\*(12'
+.nr 10 0u
+.ds 13 ~
+.nr 13 \w'\s10\*(13'
+.as 12 \h'-\n(12u-\n(13u/2u'\v'0-\n(10u'\*(13\v'\n(10u'\h'-\n(13u+\n(12u/2u'
+.	diacrit: 4 over S12, h=60, b=0
+.	lex token = |a|
+.	a is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=60
+.as 11 "\^\*(12
+.	258text: S12 <- a; b=0,h=40,lf=1,rf=1
+.ds 12 "a
+.	lex token = |bar|
+.nr 12 \w'\s10\*(12'
+.nr 10 0u
+.ds 13 \v'-12p'\l'\n(12u'\v'12p'
+.nr 13 \w'\s10\*(13'
+.as 12 \h'-\n(12u-\n(13u/2u'\v'0-\n(10u'\*(13\v'\n(10u'\h'-\n(13u+\n(12u/2u'
+.	diacrit: 5 over S12, h=60, b=0
+.	lex token = |b|
+.	b is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=60
+.as 11 "\^\*(12
+.	258text: S12 <- b; b=0,h=40,lf=1,rf=1
+.ds 12 "b
+.	lex token = |under|
+.nr 12 \w'\s10\*(12'
+.nr 10 0u
+.ds 13 \l'\n(12u'
+.nr 13 \w'\s10\*(13'
+.as 12 \h'-\n(12u-\n(13u/2u'\v'0-\n(10u'\*(13\v'\n(10u'\h'-\n(13u+\n(12u/2u'
+.	diacrit: 6 over S12, h=40, b=0
+.	lex token = |c|
+.	c is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=60
+.as 11 "\^\*(12
+.	258text: S12 <- c; b=0,h=40,lf=1,rf=1
+.ds 12 "c
+.	lex token = |vec|
+.nr 12 \w'\s10\*(12'
+.nr 10 0u
+.ds 13 \v'-12p'_\v'12p'
+.nr 13 \w'\s10\*(13'
+.as 12 \h'-\n(12u-\n(13u/2u'\v'0-\n(10u'\*(13\v'\n(10u'\h'-\n(13u+\n(12u/2u'
+.	diacrit: 7 over S12, h=60, b=0
+.	lex token = |d|
+.	d is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=60
+.as 11 "\^\*(12
+.	258text: S12 <- d; b=0,h=40,lf=1,rf=1
+.ds 12 "d
+.	lex token = |dyad|
+.nr 12 \w'\s10\*(12'
+.nr 10 0u
+.ds 13 \v'-12p'_\v'12p'
+.nr 13 \w'\s10\*(13'
+.as 12 \h'-\n(12u-\n(13u/2u'\v'0-\n(10u'\*(13\v'\n(10u'\h'-\n(13u+\n(12u/2u'
+.	diacrit: 8 over S12, h=60, b=0
+.	lex token = |X|
+.	X is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=60
+.as 11 "\^\*(12
+.	258text: S12 <- X; b=0,h=40,lf=1,rf=1
+.ds 12 "X
+.	lex token = |hat|
+.nr 12 \w'\s10\*(12'
+.nr 10 0u
+.ds 13 ^
+.nr 13 \w'\s10\*(13'
+.as 12 \h'-\n(12u-\n(13u/2u'\v'0-\n(10u'\*(13\v'\n(10u'\h'-\n(13u+\n(12u/2u'
+.	diacrit: 3 over S12, h=60, b=0
+.	lex token = |Y|
+.	Y is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=60
+.as 11 "\^\*(12
+.	258text: S12 <- Y; b=0,h=40,lf=1,rf=1
+.ds 12 "Y
+.	lex token = |bar|
+.nr 12 \w'\s10\*(12'
+.nr 10 0u
+.ds 13 \v'-12p'\l'\n(12u'\v'12p'
+.nr 13 \w'\s10\*(13'
+.as 12 \h'-\n(12u-\n(13u/2u'\v'0-\n(10u'\*(13\v'\n(10u'\h'-\n(13u+\n(12u/2u'
+.	diacrit: 5 over S12, h=60, b=0
+.	e:eb: S11 <- S11 S12; b=0, h=60
+.as 11 "\^\*(12
+.	lex token = |a|
+.	a is not a keyword
+.	258text: S12 <- a; b=0,h=40,lf=1,rf=1
+.ds 12 "a
+.	lex token = |over|
+.	lex token = |b|
+.	b is not a keyword
+.	258text: S13 <- b; b=0,h=40,lf=1,rf=1
+.ds 13 "b
+.	b:bob: S12 <- S12 over S13; b=20, h=80
+.nr 12 \w'\s10\*(12'
+.nr 13 \w'\s10\*(13'
+.nr 14 \n(12
+.if \n(13>\n(14 .nr 14 \n(13
+.ds 12 \v'20u'\h'\n(14u-\n(13u/2u'\*(13\
+\h'-\n(13u-\n(12u/2u'\v'-40u'\*(12\
+\h'-\n(14u-\n(12u-2u/2u'\v'0u'\l'\n(14u'\v'20u'
+.	lex token = |bar|
+.nr 12 \w'\s10\*(12'
+.nr 10 20u
+.ds 13 \v'-12p'\l'\n(12u'\v'12p'
+.nr 13 \w'\s10\*(13'
+.as 12 \h'-\n(12u-\n(13u/2u'\v'0-\n(10u'\*(13\v'\n(10u'\h'-\n(13u+\n(12u/2u'
+.	diacrit: 5 over S12, h=100, b=20
+.	e:eb: S11 <- S11 S12; b=20, h=100
+.as 11 "\*(12
+.	answer <- S11, h=100,b=20
+.ds 11 \x'0-20u'\f1\s10\*(11
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 100>\n(.v .ne 100u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN

@@ -1,0 +1,14 @@
+.EN
+.EQ
+.EQ
+.EN
+Open $x
+.EQ
+a $b$ c
+.EN
+close$
+.EN
+$x
+.EQ
+.EN
+$

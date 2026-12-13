@@ -1,0 +1,30 @@
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.rm 11 
+.as 11 "a 
+.ps 10
+.ft 1
+.ds 12 "\[x
+.ds 12 \f1\s10\*(12\|
+.ie \n(.X=0 .as 12 \s\n(99
+.el .as 12 \s[\n(99]
+.as 12 \f\n(98
+.as 11 \*(12
+.ps \n(99
+.ft \n(98
+.as 11 " b 
+.ps 10
+.ft 1
+.ds 12 "y\|\[q]
+.ds 12 \f1\s10\*(12\|
+.ie \n(.X=0 .as 12 \s\n(99
+.el .as 12 \s[\n(99]
+.as 12 \f\n(98
+.as 11 \*(12
+.ps \n(99
+.ft \n(98
+.as 11 " c
+.ps \n(99
+.ft \n(98
+\*(11

@@ -1,0 +1,9 @@
+Some text $a sub i$ and more.
+Two $x$ and $y$ here.
+Open $a+b
+still open
+closed$ now.
+.EQ
+x = y
+.EN
+After.

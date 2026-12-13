@@ -1,0 +1,169 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ps \n(99
+.ft \n(98
+.EN
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.rm 11 
+.as 11 "In line 
+.ps 10
+.ft 1
+.ds 12 "x
+.ds 12 \f1\s10\*(12\|
+.ie \n(.X=0 .as 12 \s\n(99
+.el .as 12 \s[\n(99]
+.as 12 \f\n(98
+.as 11 \*(12
+.ps \n(99
+.ft \n(98
+.as 11 " and 
+.ps 10
+.ft 1
+.ds 12 "y
+.ds 13 "z
+.as 12 "\^\*(13
+.ds 12 \f1\s10\*(12\|
+.ie \n(.X=0 .as 12 \s\n(99
+.el .as 12 \s[\n(99]
+.as 12 \f\n(98
+.as 11 \*(12
+.ps \n(99
+.ft \n(98
+.as 11 " end.
+.ps \n(99
+.ft \n(98
+\*(11
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.rm 11 
+.as 11 "A line 
+.ps 10
+.ft 1
+.ds 12 "a
+.ds 12 \f1\s10\*(12\|
+.ie \n(.X=0 .as 12 \s\n(99
+.el .as 12 \s[\n(99]
+.as 12 \f\n(98
+.as 11 \*(12
+.ps \n(99
+.ft \n(98
+.as 11 " then \$ stuff 
+.ps 10
+.ft 1
+.ds 12 "b
+.ds 12 \f1\s10\*(12\|
+.ie \n(.X=0 .as 12 \s\n(99
+.el .as 12 \s[\n(99]
+.as 12 \f\n(98
+.as 11 \*(12
+.ps \n(99
+.ft \n(98
+.as 11 " end
+.ps \n(99
+.ft \n(98
+\*(11
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.rm 11 
+.as 11 "Two 
+.ps 10
+.ft 1
+.ds 12 "a
+.ds 12 \f1\s10\*(12\|
+.ie \n(.X=0 .as 12 \s\n(99
+.el .as 12 \s[\n(99]
+.as 12 \f\n(98
+.as 11 \*(12
+.ps \n(99
+.ft \n(98
+.ps 10
+.ft 1
+.ds 12 "b
+.ds 12 \f1\s10\*(12\|
+.ie \n(.X=0 .as 12 \s\n(99
+.el .as 12 \s[\n(99]
+.as 12 \f\n(98
+.as 11 \*(12
+.ps \n(99
+.ft \n(98
+.as 11 " next
+.ps \n(99
+.ft \n(98
+\*(11
+No equation here.
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "x
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.rm 12 
+.as 12 "Escapes \($a
+.ps 10
+.ft 1
+.ds 13 "\f1and\fP
+.ds 14 "\*(
+.as 13 "\^\*(14
+.ds 13 \f1\s10\*(13\|
+.ie \n(.X=0 .as 13 \s\n(99
+.el .as 13 \s[\n(99]
+.as 13 \f\n(98
+.as 12 \*(13
+.ps \n(99
+.ft \n(98
+.as 12 "q
+.ps 10
+.ft 1
+.ds 13 "\f1and\fP
+.ds 14 "\f
+.as 13 "\^\*(14
+.ds 13 \f1\s10\*(13\|
+.ie \n(.X=0 .as 13 \s\n(99
+.el .as 13 \s[\n(99]
+.as 13 \f\n(98
+.as 12 \*(13
+.ps \n(99
+.ft \n(98
+.as 12 "x
+.ps 10
+.ft 1
+.ds 13 "z
+.ds 14 ".
+.as 13 "\*(14
+.ds 14 "EQ
+.as 13 "\*(14
+.ds 13 \f1\s10\*(13\|
+.ie \n(.X=0 .as 13 \s\n(99
+.el .as 13 \s[\n(99]
+.as 13 \f\n(98
+.as 12 \*(13
+.ps \n(99
+.ft \n(98
+.as 12 "After $x$ off.
+.ps \n(99
+.ft \n(98
+\*(12

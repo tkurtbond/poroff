@@ -42,7 +42,7 @@ MODULE EqnBox;
 IMPORT EqnIo, EqnLex, EqnTables, RoffReals, RoffStrings;
 
 CONST
-  Rom = EqnIo.Rom; Ital = EqnIo.Ital; Bld = EqnIo.Bld; Op = EqnIo.Op;
+  Rom = EqnIo.Rom; Op = EqnIo.Op;
   CsSize = 400;  (* CSSIZE: the converted text's length *)
 
 TYPE
@@ -62,7 +62,7 @@ BEGIN RETURN c MOD 80H = Rom
 END IsRom;
 
 PROCEDURE IsItal*(c: INTEGER): BOOLEAN;
-BEGIN RETURN c MOD 80H = Ital
+BEGIN RETURN c MOD 80H = EqnIo.ital
 END IsItal;
 
 PROCEDURE IsOp*(c: INTEGER): BOOLEAN;
@@ -130,7 +130,7 @@ BEGIN
   | ORD(")"), ORD("0") .. ORD("9"), ORD(":"), ORD(";"), ORD("!"), ORD("%"),
     ORD("("), ORD("["), ORD("]"):
     half := c = ORD(")");
-    IF rf = Ital THEN Shim(half) END;
+    IF rf = EqnIo.ital THEN Shim(half) END;
     Roman(c)
   | ORD(","):
     Roman(c); Shim(FALSE)
@@ -138,18 +138,18 @@ BEGIN
     IF rf = Rom THEN Roman(c) ELSE Add(c) END;
     f := rf
   | ORD("|"):
-    IF rf = Ital THEN Shim(FALSE) END;
+    IF rf = EqnIo.ital THEN Shim(FALSE) END;
     Shim(FALSE); Roman(c); Shim(FALSE)
   | ORD("="):
-    IF rf = Ital THEN Shim(FALSE) END;
+    IF rf = EqnIo.ital THEN Shim(FALSE) END;
     Name4(ORD("e"), ORD("q"));
     f := f + Op
   | ORD("+"):
-    IF rf = Ital THEN Shim(FALSE) END;
+    IF rf = EqnIo.ital THEN Shim(FALSE) END;
     Name4(ORD("p"), ORD("l"));
     f := f + Op
   | ORD(">"), ORD("<"):
-    IF rf = Ital THEN Shim(FALSE) END;
+    IF rf = EqnIo.ital THEN Shim(FALSE) END;
     IF Peek() = ORD("=") THEN  (* <= >= *)
       Name4(c, ORD("=")); INC(psp)
     ELSE
@@ -157,7 +157,7 @@ BEGIN
     END;
     f := f + Op
   | ORD("-"):
-    IF rf = Ital THEN Shim(FALSE) END;
+    IF rf = EqnIo.ital THEN Shim(FALSE) END;
     IF Peek() = ORD(">") THEN
       Name4(ORD("-"), ORD(">")); INC(psp)
     ELSE
@@ -165,7 +165,7 @@ BEGIN
     END;
     f := f + Op
   | ORD("/"):
-    IF rf = Ital THEN Shim(FALSE) END;
+    IF rf = EqnIo.ital THEN Shim(FALSE) END;
     Name4(ORD("s"), ORD("l"));
     f := f + Op
   | ORD("~"), ORD(" "):
@@ -173,7 +173,7 @@ BEGIN
   | ORD("^"):
     Shim(FALSE)
   | ORD("\"):  (* troff's: 2 or 3 bytes more *)
-    IF rf = Ital THEN Shim(FALSE) END;
+    IF rf = EqnIo.ital THEN Shim(FALSE) END;
     Add(c); c := Next(); Add(c); Add(Next());
     IF c = ORD("(") THEN Add(Next()) END;
     IF (c = ORD("*")) & (cs[csp - 1] = "(") THEN
@@ -187,24 +187,24 @@ BEGIN
     END
   | ORD("'"):
     Add(ORD("\")); Add(ORD("f"));
-    IF rf = Ital THEN Add(Ital) ELSE Add(Rom) END;
+    IF rf = EqnIo.ital THEN Add(EqnIo.ital) ELSE Add(Rom) END;
     Name4(ORD("f"), ORD("m"));
     Add(ORD("\")); Add(ORD("f")); Add(ORD("P"));
-    IF rf = Ital THEN f := Ital ELSE f := Rom END
+    IF rf = EqnIo.ital THEN f := EqnIo.ital ELSE f := Rom END
   | ORD("f"), ORD("j"):
-    IF EqnIo.ft = Ital THEN
+    IF EqnIo.ft = EqnIo.ital THEN
       Add(ORD("\")); Add(ORD("^"));
       Add(c);
       IF c = ORD("f") THEN
         Add(ORD("\")); Add(ORD("|"))  (* trying | instead of ^ *)
       END;
-      f := Ital
+      f := EqnIo.ital
     ELSE
       Add(c)
     END
   ELSE
     Add(c);
-    IF EqnIo.ft = Ital THEN f := Ital ELSE f := Rom END
+    IF EqnIo.ft = EqnIo.ital THEN f := EqnIo.ital ELSE f := Rom END
   END;
   RETURN f
 END Trans;
@@ -217,7 +217,9 @@ PROCEDURE Text*(t: INTEGER; p1: String): INTEGER;
 BEGIN
   r := EqnIo.Oalloc();
   EqnIo.ebase[r] := 0;
-  EqnIo.eht[r] := EqnIo.Em(1.0, EqnIo.Effps(EqnIo.ps));
+  IF EqnIo.neqn THEN EqnIo.eht[r] := 40  (* two half-lines *)
+  ELSE EqnIo.eht[r] := EqnIo.Em(1.0, EqnIo.Effps(EqnIo.ps))
+  END;
   EqnIo.lfont[r] := Rom; EqnIo.rfont[r] := Rom;
   IF t = EqnTables.QTEXT THEN p := p1
   ELSIF t = EqnTables.SPACE THEN p := RoffStrings.New("\ ")
@@ -246,7 +248,7 @@ BEGIN
   IF EqnIo.dbg THEN
     EqnIo.Str(".	"); EqnIo.Int(t); EqnIo.Str("text: S"); EqnIo.Int(r);
     EqnIo.Str(" <- "); EqnIo.Str(p^); EqnIo.Str("; b=");
-    EqnIo.Real(EqnIo.ebase[r]); EqnIo.Str(",h="); EqnIo.Real(EqnIo.eht[r]);
+    EqnIo.Height(EqnIo.ebase[r]); EqnIo.Str(",h="); EqnIo.Height(EqnIo.eht[r]);
     EqnIo.Str(",lf="); EqnIo.Chr(EqnIo.lfont[r]);
     EqnIo.Str(",rf="); EqnIo.Chr(EqnIo.rfont[r]); EqnIo.Ln
   END;
@@ -267,8 +269,8 @@ BEGIN
   EqnIo.ebase[p1] := b;
   IF EqnIo.dbg THEN
     EqnIo.Str(".	e:eb: S"); EqnIo.Int(p1); EqnIo.Str(" <- S"); EqnIo.Int(p1);
-    EqnIo.Str(" S"); EqnIo.Int(p2); EqnIo.Str("; b="); EqnIo.Real(b);
-    EqnIo.Str(", h="); EqnIo.Real(h); EqnIo.Ln
+    EqnIo.Str(" S"); EqnIo.Int(p2); EqnIo.Str("; b="); EqnIo.Height(b);
+    EqnIo.Str(", h="); EqnIo.Height(h); EqnIo.Ln
   END;
   IF IsItal(EqnIo.rfont[p1]) & IsRom(EqnIo.lfont[p2]) THEN
     IF IsOp(EqnIo.lfont[p2]) THEN sh := "\|" ELSE sh := "\^" END
@@ -314,8 +316,8 @@ BEGIN
     a := EqnIo.Tsize(EqnIo.ps); b := EqnIo.Tsize(p1);
     EqnIo.Str(".	b:sb: S"); EqnIo.Int(p2); EqnIo.Str(" <- \s"); EqnIo.Str(a^);
     EqnIo.Str(" S"); EqnIo.Int(p2); EqnIo.Str(" \s"); EqnIo.Str(b^);
-    EqnIo.Str("; b="); EqnIo.Real(EqnIo.ebase[p2]);
-    EqnIo.Str(", h="); EqnIo.Real(EqnIo.eht[p2]); EqnIo.Ln
+    EqnIo.Str("; b="); EqnIo.Height(EqnIo.ebase[p2]);
+    EqnIo.Str(", h="); EqnIo.Height(EqnIo.eht[p2]); EqnIo.Ln
   END;
   a := EqnIo.Tsize(EqnIo.Effps(EqnIo.ps)); b := EqnIo.Tsize(EqnIo.Effps(p1));
   EqnIo.Str(".ds "); EqnIo.Int(p2); EqnIo.Str(" \s"); EqnIo.Str(a^);
@@ -333,14 +335,15 @@ PROCEDURE Setfont*(ch1: INTEGER): INTEGER;
 BEGIN
   old := EqnIo.ft;
   IF (ch1 = ORD("r")) OR (ch1 = ORD("R")) THEN EqnIo.ft := Rom
-  ELSIF (ch1 = ORD("i")) OR (ch1 = ORD("I")) THEN EqnIo.ft := Ital
-  ELSIF (ch1 = ORD("b")) OR (ch1 = ORD("B")) THEN EqnIo.ft := Bld
+  ELSIF (ch1 = ORD("i")) OR (ch1 = ORD("I")) THEN EqnIo.ft := EqnIo.ital
+  ELSIF (ch1 = ORD("b")) OR (ch1 = ORD("B")) THEN EqnIo.ft := EqnIo.bld
   ELSE EqnIo.ft := ch1
   END;
   EqnIo.Str(".ft "); EqnIo.Chr(EqnIo.ft); EqnIo.Ln;
   IF EqnIo.dbg THEN
-    EqnIo.Str(".	setfont "); EqnIo.Chr(ch1); EqnIo.Str(" "); EqnIo.Chr(EqnIo.ft);
-    EqnIo.Ln
+    EqnIo.Str(".	setfont ");
+    IF ~EqnIo.neqn THEN EqnIo.Chr(ch1); EqnIo.Str(" ") END;
+    EqnIo.Chr(EqnIo.ft); EqnIo.Ln
   END;
   RETURN old
 END Setfont;
@@ -349,13 +352,13 @@ END Setfont;
 PROCEDURE Font*(p1, p2: INTEGER): INTEGER;
   VAR f: INTEGER;
 BEGIN
-  IF IsItal(EqnIo.ft) THEN f := Ital ELSE f := Rom END;
+  IF IsItal(EqnIo.ft) THEN f := EqnIo.ital ELSE f := Rom END;
   EqnIo.lfont[p2] := f; EqnIo.rfont[p2] := f;
   IF EqnIo.dbg THEN
     EqnIo.Str(".	b:fb: S"); EqnIo.Int(p2); EqnIo.Str(" <- \f");
     EqnIo.Chr(EqnIo.ft); EqnIo.Str(" S"); EqnIo.Int(p2); EqnIo.Str(" \f");
-    EqnIo.Chr(p1); EqnIo.Str(" b="); EqnIo.Real(EqnIo.ebase[p2]);
-    EqnIo.Str(",h="); EqnIo.Real(EqnIo.eht[p2]); EqnIo.Str(",lf=");
+    EqnIo.Chr(p1); EqnIo.Str(" b="); EqnIo.Height(EqnIo.ebase[p2]);
+    EqnIo.Str(",h="); EqnIo.Height(EqnIo.eht[p2]); EqnIo.Str(",lf=");
     EqnIo.Chr(f); EqnIo.Str(",rf="); EqnIo.Chr(f); EqnIo.Ln
   END;
   EqnIo.Str(".ds "); EqnIo.Int(p2); EqnIo.Str(" \f"); EqnIo.Chr(EqnIo.ft);
@@ -412,17 +415,23 @@ BEGIN
   ELSIF n = EqnTables.INTER THEN f := RoffStrings.New("\(ca")
   ELSE f := RoffStrings.New("\(*P")
   END;
-  ps := EqnIo.ps;
-  t := EqnIo.Tsize(ps);
-  EqnIo.Str(".ds "); EqnIo.Int(r); EqnIo.Str(" \s"); EqnIo.Str(t^);
-  EqnIo.Str("\v'.3m'\s+5"); EqnIo.Str(f^); EqnIo.Str("\s-5\v'-.3m'\s");
-  EqnIo.Str(t^); EqnIo.Ln;
-  EqnIo.eht[r] := RoffReals.Single(EqnIo.Em(1.0, RoffReals.Single(ps + 5)) - EqnIo.Em(0.2, ps));
-  EqnIo.ebase[r] := EqnIo.Em(0.3, ps);
+  IF EqnIo.neqn THEN
+    (* a terminal has no larger size: the symbol alone, one line high *)
+    EqnIo.Str(".ds "); EqnIo.Int(r); EqnIo.Str(" "); EqnIo.Str(f^); EqnIo.Ln;
+    EqnIo.eht[r] := 40; EqnIo.ebase[r] := 0
+  ELSE
+    ps := EqnIo.ps;
+    t := EqnIo.Tsize(ps);
+    EqnIo.Str(".ds "); EqnIo.Int(r); EqnIo.Str(" \s"); EqnIo.Str(t^);
+    EqnIo.Str("\v'.3m'\s+5"); EqnIo.Str(f^); EqnIo.Str("\s-5\v'-.3m'\s");
+    EqnIo.Str(t^); EqnIo.Ln;
+    EqnIo.eht[r] := RoffReals.Single(EqnIo.Em(1.0, RoffReals.Single(ps + 5)) - EqnIo.Em(0.2, ps));
+    EqnIo.ebase[r] := EqnIo.Em(0.3, ps)
+  END;
   IF EqnIo.dbg THEN
     EqnIo.Str(".	funny: S"); EqnIo.Int(r); EqnIo.Str(" <- "); EqnIo.Str(f^);
-    EqnIo.Str("; h="); EqnIo.Real(EqnIo.eht[r]); EqnIo.Str(" b=");
-    EqnIo.Real(EqnIo.ebase[r]); EqnIo.Ln
+    EqnIo.Str("; h="); EqnIo.Height(EqnIo.eht[r]); EqnIo.Str(" b=");
+    EqnIo.Height(EqnIo.ebase[r]); EqnIo.Ln
   END;
   EqnIo.lfont[r] := Rom; EqnIo.rfont[r] := Rom;
   RETURN r
@@ -438,15 +447,20 @@ PROCEDURE Putout*(p1: INTEGER);
 BEGIN
   IF EqnIo.dbg THEN
     EqnIo.Str(".	answer <- S"); EqnIo.Int(p1); EqnIo.Str(", h=");
-    EqnIo.Real(EqnIo.eht[p1]); EqnIo.Str(",b="); EqnIo.Real(EqnIo.ebase[p1]);
+    EqnIo.Height(EqnIo.eht[p1]); EqnIo.Str(",b="); EqnIo.Height(EqnIo.ebase[p1]);
     EqnIo.Ln
   END;
   EqnIo.eqnht := EqnIo.Trunc(EqnIo.eht[p1]);
   EqnIo.Str(".ds "); EqnIo.Int(p1); EqnIo.Str(" ");
-  before := RoffReals.Single(RoffReals.Single(EqnIo.eht[p1] - EqnIo.ebase[p1]) -
-    EqnIo.Em(1.2, EqnIo.ps));
+  (* room above for a superscript: 1.2m in troff, a line and a half in
+     neqn *)
+  IF EqnIo.neqn THEN before := EqnIo.eht[p1] - EqnIo.ebase[p1] - 60
+  ELSE
+    before := RoffReals.Single(RoffReals.Single(EqnIo.eht[p1] - EqnIo.ebase[p1]) -
+      EqnIo.Em(1.2, EqnIo.ps))
+  END;
   IF before > 0 THEN
-    EqnIo.Str("\x'0-"); EqnIo.Real(before); EqnIo.Str("p'")
+    EqnIo.Str("\x'0-"); EqnIo.Dist(before); EqnIo.Str("'")
   END;
   t := EqnIo.Tsize(EqnIo.gsize);
   EqnIo.Str("\f"); EqnIo.Chr(EqnIo.gfont); EqnIo.Str("\s"); EqnIo.Str(t^);
@@ -456,9 +470,11 @@ BEGIN
   EqnIo.Str(".ie \n(.X=0 .as "); EqnIo.Int(p1); EqnIo.Str(" \s\n(99"); EqnIo.Ln;
   EqnIo.Str(".el .as "); EqnIo.Int(p1); EqnIo.Str(" \s[\n(99]"); EqnIo.Ln;
   EqnIo.Str(".as "); EqnIo.Int(p1); EqnIo.Str(" \f\n(98");
-  after := RoffReals.Single(EqnIo.ebase[p1] - EqnIo.Em(0.2, EqnIo.ps));
+  IF EqnIo.neqn THEN after := EqnIo.ebase[p1] - 20
+  ELSE after := RoffReals.Single(EqnIo.ebase[p1] - EqnIo.Em(0.2, EqnIo.ps))
+  END;
   IF after > 0 THEN
-    EqnIo.Str("\x'"); EqnIo.Real(after); EqnIo.Str("p'")
+    EqnIo.Str("\x'"); EqnIo.Dist(after); EqnIo.Str("'")
   END;
   EqnIo.Ln;
   EqnIo.eqnreg := p1

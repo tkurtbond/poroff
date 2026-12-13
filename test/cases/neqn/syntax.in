@@ -1,0 +1,14 @@
+.EQ
+{ x
+.EN
+.EQ
+}
+.EN
+.EQ
+.EN
+.EQ
+x } } y
+.EN
+.EQ
+left x right
+.EN

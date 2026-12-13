@@ -147,8 +147,8 @@ BEGIN
   | 72 .. 75: v.token := EqnIo.ct
   | 76: v.token := EqnIo.Trunc(EqnIo.ps); EqnBox.Setsize(S(2))
   | 77: v.token := EqnBox.Setfont(EqnIo.Rom)
-  | 78: v.token := EqnBox.Setfont(EqnIo.Ital)
-  | 79: v.token := EqnBox.Setfont(EqnIo.Bld)
+  | 78: v.token := EqnBox.Setfont(EqnIo.ital)
+  | 79: v.token := EqnBox.Setfont(EqnIo.bld)
   | 80: v.token := EqnBox.Setfont(First(S(2)))
   | 81: v.token := EqnLayout.Shift(EqnTables.SUB)
   | 82: v.token := EqnLayout.Shift(EqnTables.SUP)

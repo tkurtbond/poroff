@@ -7,7 +7,7 @@ MODULE EqnLayout;
    eqn/shift.c (bshiftb, shift, shift2), eqn/integral.c (integral,
    setintegral), eqn/fromto.c, eqn/paren.c (paren, brack), eqn/pile.c
    (lpile), eqn/matrix.c (column, matrix), eqn/diacrit.c and
-   eqn/move.c, at 2e9b0c6, troff's side of them (not NEQN's), under
+   eqn/move.c, at 2e9b0c6, both troff's side of them and NEQN's, under
    their licence, the CDDL (LICENSE.d/OPENSOLARIS.LICENSE). Their
    headers:
 
@@ -33,6 +33,15 @@ MODULE EqnLayout;
    result. Heights, bases and sizes are C floats, each operation
    rounded to a float (Single), as on SSE; shift2's sizes effps and
    effps2 are ints, as the C's are.
+
+   neqn (EqnIo.neqn) measures in half-lines of 20 units (VERT(1)), its
+   heights and bases C ints: they are kept in the same REALs, which
+   hold them exactly, and the actions whose arithmetic differs (over,
+   sqrt, sub and sup, left and right, diacriticals, motions) have
+   their own procedures here, N and the name, in INTEGERs, dividing
+   as C does (Quot). The rest differ only in a constant or in writing
+   a distance in units (EqnIo.Dist) and a height as an int
+   (EqnIo.Height).
 
    What it fixes (decision 11): paren writes a delimiter it has no
    bracket for with "%s" of the int holding it, so one that is not
@@ -109,12 +118,74 @@ BEGIN
   Str("\n("); Int(n); Str("u")
 END Reg;
 
+(* --- neqn's integers --- *)
+
+(* C's "/" on ints, which truncates toward 0, where DIV floors *)
+PROCEDURE Quot(x, y: LONGINT): LONGINT;
+BEGIN
+  IF (x < 0) = (y < 0) THEN RETURN ABS(x) DIV ABS(y)
+  ELSE RETURN -(ABS(x) DIV ABS(y))
+  END
+END Quot;
+
+(* a box's height and base, neqn's ints *)
+PROCEDURE Ht(p: INTEGER): LONGINT;
+BEGIN RETURN ENTIER(EqnIo.eht[p])
+END Ht;
+
+PROCEDURE Bs(p: INTEGER): LONGINT;
+BEGIN RETURN ENTIER(EqnIo.ebase[p])
+END Bs;
+
+PROCEDURE IMax(x, y: LONGINT): LONGINT;
+BEGIN
+  IF x > y THEN RETURN x ELSE RETURN y END
+END IMax;
+
+(* "%du", a distance in units *)
+PROCEDURE U(n: LONGINT);
+BEGIN Int(n); Str("u")
+END U;
+
 (* --- over --- *)
+
+(* neqn's boverb: a half-line between, the rule as wide as the wider *)
+PROCEDURE NOver(p1, p2: INTEGER): INTEGER;
+  VAR treg: INTEGER; h, b, d: LONGINT;
+BEGIN
+  treg := EqnIo.Oalloc();
+  d := 20;
+  h := Ht(p1) + Ht(p2);
+  b := Ht(p2) - d;
+  IF EqnIo.dbg THEN
+    Str(".	b:bob: S"); Int(p1); Str(" <- S"); Int(p1); Str(" over S"); Int(p2);
+    Str("; b="); Int(b); Str(", h="); Int(h); Ln
+  END;
+  EqnIo.Nrwid(p1, EqnIo.ps, p1);
+  EqnIo.Nrwid(p2, EqnIo.ps, p2);
+  Str(".nr "); Int(treg); Str(" \n("); Int(p1); Ln;
+  Str(".if \n("); Int(p2); Str(">\n("); Int(treg); Str(" .nr "); Int(treg);
+  Str(" \n("); Int(p2); Ln;
+  Str(".ds "); Int(p1); Str(" \v'"); U(Ht(p2) - Bs(p2) - d);
+  Str("'\h'\n("); Int(treg); Str("u-\n("); Int(p2); Str("u/2u'\*(");
+  Int(p2); Str("\"); Ln;
+  Str("\h'-\n("); Int(p2); Str("u-\n("); Int(p1); Str("u/2u'\v'");
+  U(-Ht(p2) + Bs(p2) - Bs(p1)); Str("'\*("); Int(p1); Str("\"); Ln;
+  Str("\h'-\n("); Int(treg); Str("u-\n("); Int(p1); Str("u-2u/2u'\v'");
+  U(Bs(p1)); Str("'\l'\n("); Int(treg); Str("u'\v'"); U(d); Str("'"); Ln;
+  EqnIo.ebase[p1] := b;
+  EqnIo.eht[p1] := h;
+  EqnIo.lfont[p1] := 0; EqnIo.rfont[p1] := 0;
+  EqnIo.Ofree(p2);
+  EqnIo.Ofree(treg);
+  RETURN p1
+END NOver;
 
 (* boverb: p1 over p2, centred, with a rule between *)
 PROCEDURE Over*(p1, p2: INTEGER): INTEGER;
   VAR treg: INTEGER; h, b, d: REAL;
 BEGIN
+  IF EqnIo.neqn THEN RETURN NOver(p1, p2) END;
   treg := EqnIo.Oalloc();
   d := EqnIo.Em(0.3, EqnIo.ps);
   h := S(S(EqnIo.eht[p1] + EqnIo.eht[p2]) + d);
@@ -150,10 +221,27 @@ END Over;
 
 (* --- sqrt --- *)
 
+(* neqn's sqrt: a "\" and a line up the box's height, a rule over it *)
+PROCEDURE NSqrt(p2: INTEGER): INTEGER;
+BEGIN
+  EqnIo.Nrwid(p2, EqnIo.ps, p2);
+  Str(".ds "); Int(p2); Str(" \v'"); U(Bs(p2)); Str("'\e\L'"); U(-Ht(p2));
+  Str("'\l'\n("); Int(p2); Str("u'");
+  Str("\v'"); U(Ht(p2) - Bs(p2)); Str("'\h'-\n("); Int(p2); Str("u'\*(");
+  Int(p2); Ln;
+  EqnIo.eht[p2] := Ht(p2) + 20;
+  IF EqnIo.dbg THEN
+    Str(".	sqrt: S"); Int(p2); Str(" <- S"); Int(p2); Str(";b=");
+    Int(Bs(p2)); Str(", h="); Int(Ht(p2)); Ln
+  END;
+  RETURN p2
+END NSqrt;
+
 (* sqrt: p2 under a radical sign as tall as it, at a whole size *)
 PROCEDURE Sqrt*(p2: INTEGER): INTEGER;
   VAR nps: REAL;
 BEGIN
+  IF EqnIo.neqn THEN RETURN NSqrt(p2) END;
   nps := EqnIo.Trunc(EqnIo.Effps(S(S(EqnIo.eht[p2] * 9) / 10)));
   EqnIo.eht[p2] := EqnIo.Em(1.2, nps);
   IF EqnIo.dbg THEN
@@ -175,12 +263,46 @@ END Sqrt;
 
 (* --- sub and sup --- *)
 
+(* neqn's bshiftb: a half-line down or up, at the same size. The C
+   leaves ps as shift made it, a size smaller, and keeps p1's right
+   font, and so does this *)
+PROCEDURE NBshiftb(p1, dir, p2: INTEGER): INTEGER;
+  VAR shval, d1, h1, b1, h2, b2: LONGINT;
+BEGIN
+  h1 := Ht(p1); b1 := Bs(p1);
+  h2 := Ht(p2); b2 := Bs(p2);
+  d1 := 20;
+  IF dir = EqnTables.SUB THEN
+    shval := -d1 + h2 - b2;
+    IF d1 + b1 > h2 THEN shval := b1 - b2 END;  (* move little sub down *)
+    EqnIo.ebase[p1] := b1 + IMax(0, h2 - b1 - d1);
+    EqnIo.eht[p1] := h1 + IMax(0, h2 - b1 - d1)
+  ELSE
+    EqnIo.ebase[p1] := b1;
+    shval := -20 - b2;
+    IF 20 + h2 < h1 - b1 THEN  (* raise little super *)
+      shval := -(h1 - b1) + h2 - b2 - d1
+    END;
+    EqnIo.eht[p1] := h1 + IMax(0, h2 - 20)
+  END;
+  IF EqnIo.dbg THEN
+    Str(".	b:b shift b: S"); Int(p1); Str(" <- S"); Int(p1); Str(" vert ");
+    Int(shval); Str(" S"); Int(p2); Str(" vert "); Int(-shval);
+    Str("; b="); Int(Bs(p1)); Str(", h="); Int(Ht(p1)); Ln
+  END;
+  Str(".as "); Int(p1); Str(" \v'"); U(shval); Str("'\*("); Int(p2);
+  Str("\v'"); U(-shval); Str("'"); Ln;
+  EqnIo.Ofree(p2);
+  RETURN p1
+END NBshiftb;
+
 (* bshiftb: p2 a subscript (dir SUB) or superscript of p1, a size
    smaller *)
 PROCEDURE Bshiftb*(p1, dir, p2: INTEGER): INTEGER;
   VAR shval, d1, h1, b1, h2, b2, diffps, effps, effps2, up: REAL;
     sh1, sh2: ARRAY 4 OF CHAR; t: EqnIo.String;
 BEGIN
+  IF EqnIo.neqn THEN RETURN NBshiftb(p1, dir, p2) END;
   h1 := EqnIo.eht[p1];
   b1 := EqnIo.ebase[p1];
   h2 := EqnIo.eht[p2];
@@ -241,6 +363,36 @@ BEGIN
   RETURN p1
 END Shift;
 
+(* neqn's shift2: a half-line down and up, at the same size *)
+PROCEDURE NShift2(p1, p2, p3, treg: INTEGER): INTEGER;
+  VAR effps: INTEGER; h1, h2, h3, b1, b2, b3, subsh, d1, d2, supsh: LONGINT;
+BEGIN
+  effps := EqnIo.Trunc(EqnIo.Effps(S(EqnIo.ps + EqnIo.deltaps)));
+  h1 := Ht(p1); b1 := Bs(p1);
+  h2 := Ht(p2); b2 := Bs(p2);
+  h3 := Ht(p3); b3 := Bs(p3);
+  d1 := 20;
+  subsh := -d1 + h2 - b2;
+  IF d1 + b1 > h2 THEN subsh := b1 - b2 END;  (* move little sub down *)
+  supsh := -20 - b3;
+  d2 := 20;
+  IF 20 + h3 < h1 - b1 THEN supsh := -(h1 - b1) + (h3 - b3) - d2 END;
+  EqnIo.eht[p1] := h1 + IMax(0, h3 - 20) + IMax(0, h2 - b1 - d1);
+  EqnIo.ebase[p1] := b1 + IMax(0, h2 - b1 - d1);
+  EqnIo.Nrwid(p2, effps, p2);
+  EqnIo.Nrwid(p3, effps, p3);
+  Str(".nr "); Int(treg); Str(" \n("); Int(p3); Ln;
+  Str(".if \n("); Int(p2); Str(">\n("); Int(treg); Str(" .nr "); Int(treg);
+  Str(" \n("); Int(p2); Ln;
+  Str(".as "); Int(p1); Str(" \v'"); U(subsh); Str("'\*("); Int(p2);
+  Str("\h'-\n("); Int(p2); Str("u'\v'"); U(-subsh + supsh); Str("'\"); Ln;
+  Str("\*("); Int(p3); Str("\h'-\n("); Int(p3); Str("u+\n("); Int(treg);
+  Str("u'\v'"); U(-supsh); Str("'"); Ln;
+  EqnIo.ps := S(EqnIo.ps + EqnIo.deltaps);
+  EqnIo.Ofree(p2); EqnIo.Ofree(p3); EqnIo.Ofree(treg);
+  RETURN p1
+END NShift2;
+
 (* shift2: p2 a subscript and p3 a superscript of p1 *)
 PROCEDURE Shift2*(p1, p2, p3: INTEGER): INTEGER;
   VAR effps, effps2, treg: INTEGER;
@@ -251,6 +403,7 @@ BEGIN
     Str(".	shift2 s"); Int(p1); Str(" <- "); Int(p1); Str(" "); Int(p2);
     Str(" "); Int(p3); Ln
   END;
+  IF EqnIo.neqn THEN RETURN NShift2(p1, p2, p3, treg) END;
   effps := EqnIo.Trunc(EqnIo.Effps(S(EqnIo.ps + EqnIo.deltaps)));
   h3 := S(S(EqnIo.eht[p3] * effps) / EqnIo.Effps(EqnIo.ps));
   EqnIo.eht[p3] := h3;
@@ -305,11 +458,11 @@ END Shift2;
 PROCEDURE Integral*(p, p1, p2: INTEGER): INTEGER;
   VAR r: INTEGER;
 BEGIN
-  IF p1 # 0 THEN
+  IF (p1 # 0) & ~EqnIo.neqn THEN
     Str(".ds "); Int(p1); Str(" \h'-0.4m'\v'0.4m'\*("); Int(p1);
     Str("\v'-0.4m'"); Ln
   END;
-  IF p2 # 0 THEN
+  IF (p2 # 0) & ~EqnIo.neqn THEN
     Str(".ds "); Int(p2); Str(" \v'-0.3m'\*("); Int(p2); Str("\v'0.3m'"); Ln
   END;
   IF (p1 # 0) & (p2 # 0) THEN r := Shift2(p, p1, p2)
@@ -317,8 +470,8 @@ BEGIN
   ELSIF p2 # 0 THEN r := Bshiftb(p, EqnTables.SUP, p2)
   END;
   IF EqnIo.dbg THEN
-    Str(".	integral: S"); Int(p); Str("; h="); Real(EqnIo.eht[p]); Str(" b=");
-    Real(EqnIo.ebase[p]); Ln
+    Str(".	integral: S"); Int(p); Str("; h="); EqnIo.Height(EqnIo.eht[p]);
+    Str(" b="); EqnIo.Height(EqnIo.ebase[p]); Ln
   END;
   EqnIo.lfont[p] := Rom;
   RETURN p
@@ -329,10 +482,15 @@ PROCEDURE SetIntegral*(): INTEGER;
   VAR r: INTEGER;
 BEGIN
   r := EqnIo.Oalloc();
-  Str(".ds "); Int(r); Str(" "); Size(EqnIo.ps);
-  Str("\v'.1m'\s+4\(is\s-4\v'-.1m'"); Size(EqnIo.ps); Ln;
-  EqnIo.eht[r] := EqnIo.Em(1.15, S(EqnIo.ps + 4));
-  EqnIo.ebase[r] := EqnIo.Em(0.3, EqnIo.ps);
+  IF EqnIo.neqn THEN
+    Str(".ds "); Int(r); Str(" \(is"); Ln;
+    EqnIo.eht[r] := 40; EqnIo.ebase[r] := 0
+  ELSE
+    Str(".ds "); Int(r); Str(" "); Size(EqnIo.ps);
+    Str("\v'.1m'\s+4\(is\s-4\v'-.1m'"); Size(EqnIo.ps); Ln;
+    EqnIo.eht[r] := EqnIo.Em(1.15, S(EqnIo.ps + 4));
+    EqnIo.ebase[r] := EqnIo.Em(0.3, EqnIo.ps)
+  END;
   EqnIo.lfont[r] := Rom; EqnIo.rfont[r] := Rom;
   RETURN r
 END SetIntegral;
@@ -369,26 +527,28 @@ BEGIN
   Str(".ds "); Int(r); Str(" ");  (* bottom of middle box *)
   IF p2 > 0 THEN
     v := S(S(EqnIo.eht[p2] - EqnIo.ebase[p2]) + b1);
-    Str("\v'"); Real(v); Str("p'\h'"); Reg(r); Str("-"); Reg(p2); Str("/2u'");
-    Size(pss); Str("\*("); Int(p2); Size(EqnIo.Effps(EqnIo.ps));
-    Str("\h'-"); Reg(r); Str("-"); Reg(p2); Str("/2u'\v'"); Real(-v);
-    Str("p'\"); Ln
+    Str("\v'"); EqnIo.Dist(v); Str("'\h'"); Reg(r); Str("-"); Reg(p2);
+    Str("/2u'"); Size(pss); Str("\*("); Int(p2); Size(EqnIo.Effps(EqnIo.ps));
+    Str("\h'-"); Reg(r); Str("-"); Reg(p2); Str("/2u'\v'"); EqnIo.Dist(-v);
+    Str("'\"); Ln
   END;
   Str("\h'"); Reg(r); Str("-"); Reg(p1); Str("/2u'\*("); Int(p1); Str("\h'");
-  Reg(r); Str("-"); Reg(p1); Str("/2u'\"); Ln;
+  Reg(r); Str("-"); Reg(p1);
+  IF EqnIo.neqn THEN Str("+2u") END;
+  Str("/2u'\"); Ln;
   IF p3 > 0 THEN
     v := S(S(h1 - b1) + EqnIo.ebase[p3]);
-    Str("\v'"); Real(-v); Str("p'\h'-"); Reg(r); Str("-"); Reg(p3);
+    Str("\v'"); EqnIo.Dist(-v); Str("'\h'-"); Reg(r); Str("-"); Reg(p3);
     Str("/2u'"); Size(pss); Str("\*("); Int(p3); Size(EqnIo.Effps(EqnIo.ps));
-    Str("\h'"); Reg(r); Str("-"); Reg(p3); Str("/2u'\v'"); Real(v);
-    Str("p'\"); Ln
+    Str("\h'"); Reg(r); Str("-"); Reg(p3); Str("/2u'\v'"); EqnIo.Dist(v);
+    Str("'\"); Ln
   END;
   Ln;
   EqnIo.ebase[r] := S(b + b1);
   IF EqnIo.dbg THEN
     Str(".	from to: S"); Int(r); Str(" <- "); Int(p1); Str(" f "); Int(p2);
-    Str(" t "); Int(p3); Str("; h="); Real(EqnIo.eht[r]); Str(" b=");
-    Real(EqnIo.ebase[r]); Ln
+    Str(" t "); Int(p3); Str("; h="); EqnIo.Height(EqnIo.eht[r]); Str(" b=");
+    EqnIo.Height(EqnIo.ebase[r]); Ln
   END;
   EqnIo.Ofree(p1);
   IF p2 > 0 THEN EqnIo.Ofree(p2) END;
@@ -416,24 +576,11 @@ END Brack;
 PROCEDURE Delim(word: EqnIo.String; VAR d: ARRAY OF CHAR);
   VAR n, i, len: INTEGER; q: CHAR;
 
-  (* the length of the UTF-8 character at word[i] (1 if it is not one) *)
-  PROCEDURE Utf8Len(i: INTEGER): INTEGER;
-    VAR c, n, k: INTEGER;
-  BEGIN
-    c := ORD(word[i]);
-    IF c >= 0F0H THEN n := 4 ELSIF c >= 0E0H THEN n := 3
-    ELSIF c >= 0C0H THEN n := 2 ELSE n := 1
-    END;
-    k := 1;
-    WHILE (k < n) & (i + k < len) & (ORD(word[i + k]) DIV 40H = 2) DO INC(k) END;
-    RETURN k
-  END Utf8Len;
-
 BEGIN
   n := 0;
   IF word # NIL THEN
     len := 0; WHILE (len < LEN(word^)) & (word[len] # 0X) DO INC(len) END;
-    IF (len > 0) & (word[0] >= 80X) THEN n := Utf8Len(0)
+    IF (len > 0) & (word[0] >= 80X) THEN n := EqnIo.Utf8Len(word^, 0)
     ELSIF (len > 1) & (word[0] = "\") THEN
       CASE word[1] OF
       | "(": n := 4
@@ -447,7 +594,7 @@ BEGIN
           INC(n)
         ELSE n := 2
         END
-      ELSE n := 1 + Utf8Len(1)
+      ELSE n := 1 + EqnIo.Utf8Len(word^, 1)
       END;
       IF n > len THEN n := len END
     END
@@ -483,9 +630,14 @@ PROCEDURE Paren*(leftc: INTEGER; lword: EqnIo.String; p1, rightc: INTEGER;
   VAR n, m, j: INTEGER; v, h1, b1, e: REAL;
 BEGIN
   h1 := EqnIo.eht[p1]; b1 := EqnIo.ebase[p1];
-  EqnIo.lfont[p1] := 0; EqnIo.rfont[p1] := 0;
-  e := EqnIo.Em(1.0, EqnIo.Effps(EqnIo.ps));
-  n := EqnIo.Trunc(S(S(S(h1 + e) - 1) / e));
+  IF EqnIo.neqn THEN
+    (* half-lines; neqn keeps p1's fonts *)
+    n := SHORT(Quot(IMax(Bs(p1) + 20, Ht(p1) - Bs(p1) - 20), 20))
+  ELSE
+    EqnIo.lfont[p1] := 0; EqnIo.rfont[p1] := 0;
+    e := EqnIo.Em(1.0, EqnIo.Effps(EqnIo.ps));
+    n := EqnIo.Trunc(S(S(S(h1 + e) - 1) / e))
+  END;
   IF n < 2 THEN n := 1 END;
   m := n - 2;
   IF (leftc = ORD("{")) OR (rightc = ORD("}")) THEN
@@ -493,10 +645,17 @@ BEGIN
     IF n < 3 THEN n := 3 END;
     m := n - 3
   END;
-  EqnIo.eht[p1] := EqnIo.Em(n, EqnIo.ps);
-  EqnIo.ebase[p1] := S(b1 + S(S(EqnIo.eht[p1] - h1) / 2));
-  v := S(S(b1 - S(h1 / 2)) + EqnIo.Em(0.4, EqnIo.ps));
-  Str(".ds "); Int(p1); Str(" \|\v'"); Real(v); Str("p'");
+  IF EqnIo.neqn THEN
+    EqnIo.eht[p1] := 40 * n;
+    EqnIo.ebase[p1] := Quot(n, 2) * 40;
+    IF ~ODD(n) THEN EqnIo.ebase[p1] := EqnIo.ebase[p1] - 20 END;
+    v := ENTIER(b1) - Quot(ENTIER(h1), 2) + 20
+  ELSE
+    EqnIo.eht[p1] := EqnIo.Em(n, EqnIo.ps);
+    EqnIo.ebase[p1] := S(b1 + S(S(EqnIo.eht[p1] - h1) / 2));
+    v := S(S(b1 - S(h1 / 2)) + EqnIo.Em(0.4, EqnIo.ps))
+  END;
+  Str(".ds "); Int(p1); Str(" \|\v'"); EqnIo.Dist(v); Str("'");
   CASE leftc OF
   | ORD("n"), 0:  (* nothing *)
   | ORD("f"):  (* floor *)
@@ -514,9 +673,9 @@ BEGIN
   | ORD("|"): Brack(m, "\(bv", "\(bv", "\(bv")
   ELSE BrackOf(m, leftc, lword)
   END;
-  Str("\v'"); Real(-v); Str("p'\*("); Int(p1);
+  Str("\v'"); EqnIo.Dist(-v); Str("'\*("); Int(p1);
   IF rightc # 0 THEN
-    Str("\|\v'"); Real(v); Str("p'");
+    Str("\|\v'"); EqnIo.Dist(v); Str("'");
     CASE rightc OF
     | ORD("f"):  (* floor *)
       IF n <= 1 THEN Str("\(rf") ELSE Brack(m, "\(bv", "\(bv", "\(rf") END
@@ -533,12 +692,13 @@ BEGIN
     | ORD("|"): Brack(m, "\(bv", "\(bv", "\(bv")
     ELSE BrackOf(m, rightc, rword)
     END;
-    Str("\v'"); Real(-v); Str("p'")
+    Str("\v'"); EqnIo.Dist(-v); Str("'")
   END;
   Ln;
   IF EqnIo.dbg THEN
-    Str(".	curly: h="); Real(EqnIo.eht[p1]); Str(" b="); Real(EqnIo.ebase[p1]);
-    Str(" n="); Int(n); Str(" v="); Real(v); Str(" l="); DelimName(leftc, lword);
+    Str(".	curly: h="); EqnIo.Height(EqnIo.eht[p1]); Str(" b=");
+    EqnIo.Height(EqnIo.ebase[p1]); Str(" n="); Int(n); Str(" v=");
+    EqnIo.Height(v); Str(" l="); DelimName(leftc, lword);
     Str(", r="); DelimName(rightc, rword); Ln
   END;
   RETURN p1
@@ -553,7 +713,9 @@ PROCEDURE Pile*(type, p1, p2: INTEGER): INTEGER;
   VAR r, i, nlist, nlist2, mid, li: INTEGER; h, b, bi, hi, gap: REAL;
 BEGIN
   r := EqnIo.Oalloc();
-  gap := EqnIo.Em(0.4, EqnIo.ps);  (* 4/10 m between blocks *)
+  IF EqnIo.neqn THEN gap := 20  (* a half-line *)
+  ELSE gap := EqnIo.Em(0.4, EqnIo.ps)  (* 4/10 m between blocks *)
+  END;
   IF type = ORD("-") THEN gap := 0 END;
   nlist := p2 - p1;
   nlist2 := (nlist + 1) DIV 2;
@@ -566,12 +728,14 @@ BEGIN
     b := S(b + S(EqnIo.eht[EqnIo.lp[i]] + gap))
   END;
   IF ODD(nlist) THEN EqnIo.ebase[r] := S(b + EqnIo.ebase[EqnIo.lp[mid]])
+  ELSIF EqnIo.neqn THEN EqnIo.ebase[r] := b - 20 - gap
   ELSE EqnIo.ebase[r] := S(S(b - EqnIo.Em(0.5, EqnIo.ps)) - gap)
   END;
   IF EqnIo.dbg THEN
     Str(".	S"); Int(r); Str(" <- "); EqnIo.Chr(type); Str(" pile of:");
     FOR i := p1 TO p2 - 1 DO Str(" S"); Int(EqnIo.lp[i]) END;
-    Str(";h="); Real(EqnIo.eht[r]); Str(" b="); Real(EqnIo.ebase[r]); Ln
+    Str(";h="); EqnIo.Height(EqnIo.eht[r]); Str(" b=");
+    EqnIo.Height(EqnIo.ebase[r]); Ln
   END;
   li := EqnIo.lp[p1];
   EqnIo.Nrwid(li, EqnIo.ps, li);
@@ -582,7 +746,7 @@ BEGIN
     Str(".if \n("); Int(li); Str(">\n("); Int(r); Str(" .nr "); Int(r);
     Str(" \n("); Int(li); Ln
   END;
-  Str(".ds "); Int(r); Str(" \v'"); Real(EqnIo.ebase[r]); Str("p'\h'");
+  Str(".ds "); Int(r); Str(" \v'"); EqnIo.Dist(EqnIo.ebase[r]); Str("'\h'");
   IF type = ORD("R") THEN Int(1) ELSE Int(0) END;
   Str("u*"); Reg(r); Str("'\"); Ln;
   FOR i := p2 - 1 TO p1 BY -1 DO
@@ -590,19 +754,20 @@ BEGIN
     hi := EqnIo.eht[li];
     bi := EqnIo.ebase[li];
     IF type = ORD("L") THEN
-      Str("\v'"); Real(-bi); Str("p'\*("); Int(li); Str("\h'-"); Reg(li);
-      Str("'\v'0-"); Real(S(S(hi - bi) + gap)); Str("p'\"); Ln
+      Str("\v'"); EqnIo.Dist(-bi); Str("'\*("); Int(li); Str("\h'-"); Reg(li);
+      Str("'\v'0-"); EqnIo.Dist(S(S(hi - bi) + gap)); Str("'\"); Ln
     ELSIF type = ORD("R") THEN
-      Str("\v'"); Real(-bi); Str("p'\h'-"); Reg(li); Str("'\*("); Int(li);
-      Str("\v'0-"); Real(S(S(hi - bi) + gap)); Str("p'\"); Ln
+      Str("\v'"); EqnIo.Dist(-bi); Str("'\h'-"); Reg(li); Str("'\*("); Int(li);
+      Str("\v'0-"); EqnIo.Dist(S(S(hi - bi) + gap)); Str("'\"); Ln
     ELSIF (type = ORD("C")) OR (type = ORD("-")) THEN
-      Str("\v'"); Real(-bi); Str("p'\h'"); Reg(r); Str("-"); Reg(li);
+      Str("\v'"); EqnIo.Dist(-bi); Str("'\h'"); Reg(r); Str("-"); Reg(li);
       Str("/2u'\*("); Int(li);
       Str("\h'-"); Reg(r); Str("-"); Reg(li); Str("/2u'\v'0-");
-      Real(S(S(hi - bi) + gap)); Str("p'\"); Ln
+      EqnIo.Dist(S(S(hi - bi) + gap)); Str("'\"); Ln
     END
   END;
-  Str("\v'"); Real(S(S(EqnIo.eht[r] - EqnIo.ebase[r]) + gap)); Str("p'\h'");
+  Str("\v'"); EqnIo.Dist(S(S(EqnIo.eht[r] - EqnIo.ebase[r]) + gap));
+  Str("'\h'");
   IF type # ORD("R") THEN Int(1) ELSE Int(0) END;
   Str("u*"); Reg(r); Str("'"); Ln;
   FOR i := p1 TO p2 - 1 DO EqnIo.Ofree(EqnIo.lp[i]) END;
@@ -655,7 +820,8 @@ BEGIN
       END
     END;
     IF EqnIo.dbg THEN
-      Str(".	row "); Int(k); Str(": b="); Real(b); Str(", hb="); Real(hb); Ln
+      Str(".	row "); Int(k); Str(": b="); EqnIo.Height(b); Str(", hb=");
+      EqnIo.Height(hb); Ln
     END;
     FOR i := 0 TO ncol - 1 DO
       IF k <= EqnIo.lp[col[i]] THEN
@@ -676,7 +842,8 @@ BEGIN
   EqnIo.lfont[r] := 0; EqnIo.rfont[r] := 0;
   IF EqnIo.dbg THEN
     Str(".	matrix S"); Int(r); Str(": r="); Int(nrow); Str(", c="); Int(ncol);
-    Str(", h="); Real(EqnIo.eht[r]); Str(", b="); Real(EqnIo.ebase[r]); Ln
+    Str(", h="); EqnIo.Height(EqnIo.eht[r]); Str(", b=");
+    EqnIo.Height(EqnIo.ebase[r]); Ln
   END;
   Str(".ds "); Int(r); Str(' "');
   FOR i := 0 TO ncol - 1 DO
@@ -691,6 +858,43 @@ END Matrix;
 
 (* --- diacriticals --- *)
 
+(* neqn's diacrit: the mark a line up, ASCII where it can be *)
+PROCEDURE NDiacrit(p1, type: INTEGER): INTEGER;
+  VAR c, t: INTEGER;
+
+  PROCEDURE Ds;
+  BEGIN Str(".ds "); Int(c); Str(" ")
+  END Ds;
+
+BEGIN
+  c := EqnIo.Oalloc();
+  t := EqnIo.Oalloc();  (* unused, as in the C *)
+  EqnIo.Nrwid(p1, EqnIo.ps, p1);
+  Str(".nr 10 "); Real(IMax(Ht(p1) - Bs(p1) - 40, 0)); Str("u"); Ln;
+  IF (type = EqnTables.VEC) OR (type = EqnTables.DYAD) THEN
+    Ds; Str("\v'-12p'_\v'12p'"); Ln
+  ELSIF type = EqnTables.HAT THEN Ds; Str("^"); Ln
+  ELSIF type = EqnTables.TILDE THEN Ds; Str("~"); Ln
+  ELSIF type = EqnTables.DOT THEN Ds; Str("\v'-12p'.\v'12p'"); Ln
+  ELSIF type = EqnTables.DOTDOT THEN Ds; Str("\v'-12p'..\v'12p'"); Ln
+  ELSIF type = EqnTables.BAR THEN
+    Ds; Str("\v'-12p'\l'\n("); Int(p1); Str("u'\v'12p'"); Ln
+  ELSIF type = EqnTables.UNDER THEN
+    Ds; Str("\l'\n("); Int(p1); Str("u'"); Ln
+  END;
+  EqnIo.Nrwid(c, EqnIo.ps, c);
+  Str(".as "); Int(p1); Str(" \h'-\n("); Int(p1); Str("u-\n("); Int(c);
+  Str("u/2u'\v'0-\n(10u'\*("); Int(c);
+  Str("\v'\n(10u'\h'-\n("); Int(c); Str("u+\n("); Int(p1); Str("u/2u'"); Ln;
+  IF type # EqnTables.UNDER THEN EqnIo.eht[p1] := Ht(p1) + 20 END;
+  IF EqnIo.dbg THEN
+    Str(".	diacrit: "); EqnIo.Chr(type); Str(" over S"); Int(p1);
+    Str(", h="); Int(Ht(p1)); Str(", b="); Int(Bs(p1)); Ln
+  END;
+  EqnIo.Ofree(c); EqnIo.Ofree(t);
+  RETURN p1
+END NDiacrit;
+
 (* diacrit: the mark type over p1 (under it, for UNDER) *)
 PROCEDURE Diacrit*(p1, type: INTEGER): INTEGER;
   VAR c, t: INTEGER; effps: REAL;
@@ -700,6 +904,7 @@ PROCEDURE Diacrit*(p1, type: INTEGER): INTEGER;
   END Ds;
 
 BEGIN
+  IF EqnIo.neqn THEN RETURN NDiacrit(p1, type) END;
   c := EqnIo.Oalloc();
   t := EqnIo.Oalloc();
   effps := EqnIo.Effps(EqnIo.ps);
@@ -761,26 +966,31 @@ END Diacrit;
 
 (* --- local motions --- *)
 
-(* move: p moved amt hundredths of an em in the direction dir *)
+(* move: p moved amt hundredths of an em in the direction dir; in
+   neqn, to the nearest half-line (rounded as the C's int division
+   rounds) *)
 PROCEDURE Move*(dir, amt, p: INTEGER): INTEGER;
   VAR a: REAL;
 BEGIN
-  a := EqnIo.Em(SHORT(amt / 100.0D0), EqnIo.Effps(EqnIo.ps));
+  IF EqnIo.neqn THEN a := 20 * Quot(LONG(amt) + 49, 50)
+  ELSE a := EqnIo.Em(SHORT(amt / 100.0D0), EqnIo.Effps(EqnIo.ps))
+  END;
   Str(".ds "); Int(p); Str(" ");
   IF (dir = EqnTables.FWD) OR (dir = EqnTables.BACK) THEN
     Str("\h'");
     IF dir = EqnTables.BACK THEN Str("-") END;
-    Real(a); Str("p'\*("); Int(p); Ln
+    EqnIo.Dist(a); Str("'\*("); Int(p); Ln
   ELSIF dir = EqnTables.UP THEN
-    Str("\v'-"); Real(a); Str("p'\*("); Int(p); Str("\v'"); Real(a); Str("p'");
-    Ln
+    Str("\v'-"); EqnIo.Dist(a); Str("'\*("); Int(p); Str("\v'"); EqnIo.Dist(a);
+    Str("'"); Ln
   ELSIF dir = EqnTables.DOWN THEN
-    Str("\v'"); Real(a); Str("p'\*("); Int(p); Str("\v'-"); Real(a); Str("p'");
-    Ln
+    Str("\v'"); EqnIo.Dist(a); Str("'\*("); Int(p); Str("\v'-");
+    EqnIo.Dist(a); Str("'"); Ln
   END;
   IF EqnIo.dbg THEN
-    Str(".	move "); Int(p); Str(" dir "); Int(dir); Str(" amt "); Real(a);
-    Str("; h="); Real(EqnIo.eht[p]); Str(" b="); Real(EqnIo.ebase[p]); Ln
+    Str(".	move "); Int(p); Str(" dir "); Int(dir); Str(" amt ");
+    EqnIo.Height(a); Str("; h="); EqnIo.Height(EqnIo.eht[p]); Str(" b=");
+    EqnIo.Height(EqnIo.ebase[p]); Ln
   END;
   RETURN p
 END Move;

@@ -6118,6 +6118,68 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   (2026-12-13, eqn 63 of 63 on each), and `make valgrind
   VGTOOLS=eqn` is clean on its 63 runs. Chunk 2 is done.
 
+#### Chunk 3 (2026-12-13, atla, poc 0.20.0)
+
+- **neqn (the user's #3a).** One core for both programs: eqn's
+  modules, with `src/eqn.Mod` and `src/neqn.Mod` thin mains over
+  `src/EqnMain.Mod` (`Main(neqn)`), and the C's `#ifdef NEQN`
+  parts chosen at run time by `EqnIo.SetNeqn`. Heights and bases
+  stay REALs, holding the C's ints in neqn (VERT(n) is 20n units,
+  `EFFPS` at least 6); `EqnIo.Height` and `EqnIo.Dist` print them
+  as `%d` and `%du` there, `%g` and `%gp` in eqn. neqn's own
+  arithmetic is in EqnLayout's `NOver`, `NSqrt`, `NBshiftb`,
+  `NShift2` and `NDiacrit`, with C's truncating division
+  (`Quot`), and in branches of `integral`, `setintegral`,
+  `fromto`, `paren`, `pile` and `move`; EqnBox's `text`, `funny`,
+  `setfont`'s trace and `putout`; EqnLex's table (`tdefine`
+  skipped, `ndefine` a `define`, and six reserved words of its own:
+  `<<`, `>>`, `approx`, `cdot`, `...`, `,...,`). Italic and bold
+  are font 1 in neqn (`EqnIo.ital`, `EqnIo.bld`). As in the C,
+  neqn's `bshiftb` doesn't restore the size or set the right font.
+- **checkeq.** `src/checkeq.Mod` (Berkeley licence), checkeq.c.
+- **In-line delimiters outside ASCII.** eqn's in-line delimiters
+  (`delim`, `-d`) are a byte each in the C, signed chars that a
+  byte outside ASCII never equals, so `delim éü` sets nothing; GNU
+  eqn takes whole characters. The user chose #1b (2026-12-13):
+  whole UTF-8 characters, in eqn and neqn (`inline-utf8`,
+  `inline-utf8-one`, `opt-d-utf8`, `.differs`). checkeq counts its
+  delimiter byte by byte, writing the first byte alone; the user
+  chose #2b: whole UTF-8 characters (`checkeq/utf8`, `.differs`).
+- **eqnchar's tables (the user's #4b).** `data/doctools/pub`:
+  `ascii`, `eqnchar`, `greek` and `iso` copied from upstream's
+  `eqn/eqnchar.d`, and `utf-8` made by `tools/mkutf8pub`
+  (`tools/Utf8Pub.Mod`, genutf8.c's table from pounicode's Unicode
+  18.0.0 rather than glibc's). glibc's `iswprint` and `wcwidth` are
+  made from the general category and East Asian width by the rules
+  of glibc's `utf8_gen.py`: printable is assigned and not Cc, Cs,
+  Zl or Zp; width 0 for Mn, Me, Cf (but the soft hyphen, the
+  prepended concatenation marks and U+FFF9 to U+FFFB), Hangul's
+  medial and final jamo and its two fillers; width 2 for W and F and
+  U+3248 to U+324F. Checked against glibc 2.43 on atla code point by
+  code point (2026-12-13): they agree on every character glibc's
+  tables have, and the table differs from the reference's (which is
+  genutf8's with glibc 2.43, byte for byte) only on the 29
+  characters assigned since (`docs/user/differences.md`). The
+  tables go in `doctools/pub` under the library directory, not
+  upstream's `$(PREFIX)/pub`, with the rest of poroff's data.
+- **Tests.** `test/cases/checkeq`, 13 cases made by the reference
+  but `utf8`; `eqn/eqnchar` and `neqn/eqnchar`, eqn reading
+  `pub/eqnchar` and every name it defines, made by the reference; `test/cases/neqn`, eqn's 66 inputs (the 17 marked
+  `.differs` in eqn differ from the reference's neqn just as
+  eqn's from its eqn, checked by hand, and are poroff's) and
+  `words`, `words-debug`, `define-kinds`, `layout` and
+  `layout-debug` (neqn's reserved words, the three kinds of
+  define, every construction with and without `-x`), made by the
+  reference. `make test` passes, `make valgrind VGTOOLS="eqn neqn
+  checkeq"` is clean, and `make compare` gives 245 of 256, the
+  eleven agreed: upstream's `test/eqn` through neqn, newly
+  compared, is the same as the reference's, and so are podoc's ms
+  files through neqn and nroff.
+- **Hosts.** The tests pass on the five x86 BSD hosts (2026-12-13:
+  eqn 67 of 67, neqn 72 of 72, checkeq 13 of 13 on each), and `make
+  valgrind VGTOOLS="eqn neqn checkeq"` is clean on its 152 runs.
+  Chunk 3 is done.
+
 ### Phase 10.2: Layout and output
 
 - Boxes, sizes, `over`, `sqrt`, `sub` and `sup`, piles, matrices,

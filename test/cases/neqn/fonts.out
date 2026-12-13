@@ -1,0 +1,159 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ft 1
+.ds 11 "x
+.ds 11 \f1\*(11\f1
+.ft 1
+.ft 1
+.ds 12 "y
+.ds 12 \f1\*(12\f1
+.ft 1
+.as 11 "\^\*(12
+.ft 1
+.ds 12 "z
+.ds 12 \f1\*(12\f1
+.ft 1
+.as 11 "\^\*(12
+.ft 1
+.ds 12 "q
+.ds 12 \f1\*(12\f1
+.ft 1
+.as 11 "\^\*(12
+.ft C
+.ds 12 "r
+.ds 12 \fC\*(12\f1
+.ft 1
+.as 11 "\^\*(12
+.ds 12 "w
+.nr 12 \w'\s10\*(12'
+.ds 12 \*(12\h'-\n(12u+0.05m'\*(12
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ft 1
+.ds 11 "A\f1\(fm\fP
+.ds 11 \f1\*(11\f1
+.ft 1
+.ft 1
+.ds 12 "x
+.ds 13 "y
+.as 12 "\^\*(13
+.ds 12 \f1\*(12\f1
+.ft 1
+.as 11 "\^\*(12
+.ft 1
+.ds 12 "\f11\fP
+.ds 12 \f1\*(12\f1
+.ft 1
+.as 11 "\^\*(12
+.ds 12 "a
+.nr 12 \w'\s10\*(12'
+.ds 12 \*(12\h'-\n(12u+0.05m'\*(12
+.nr 12 \w'\s10\*(12'
+.ds 12 \*(12\h'-\n(12u+0.05m'\*(12
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ft 1
+.ds 11 "x
+.ds 11 \f1\*(11\f1
+.ft 1
+.ft 1
+.ds 12 "y
+.ds 12 \f1\*(12\f1
+.ft 1
+.as 11 "\^\*(12
+.ft 1
+.ds 12 "z
+.ds 12 \f1\*(12\f1
+.ft 1
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ft 1
+.ds 11 "x
+.ds 12 "y
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "x
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
