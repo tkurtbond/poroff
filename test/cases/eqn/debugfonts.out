@@ -1,0 +1,277 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |roman|
+.ft 1
+.	setfont 1 1
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S11 <- x; b=0,h=10,lf=1,rf=1
+.ds 11 "x
+.	lex token = |italic|
+.	b:fb: S11 <- \f1 S11 \f2 b=0,h=10,lf=1,rf=1
+.ds 11 \f1\*(11\f2
+.ft 2
+.ft 2
+.	setfont 2 2
+.	lex token = |y|
+.	y is not a keyword
+.	258text: S12 <- y; b=0,h=10,lf=2,rf=2
+.ds 12 "y
+.	lex token = |bold|
+.	b:fb: S12 <- \f2 S12 \f2 b=0,h=10,lf=2,rf=2
+.ds 12 \f2\*(12\f2
+.ft 2
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.ft 3
+.	setfont 3 3
+.	lex token = |z|
+.	z is not a keyword
+.	258text: S12 <- z; b=0,h=10,lf=1,rf=1
+.ds 12 "z
+.	lex token = |font|
+.	b:fb: S12 <- \f3 S12 \f2 b=0,h=10,lf=1,rf=1
+.ds 12 \f3\*(12\f2
+.ft 2
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\^\*(12
+.	lex token = |B|
+.	B is not a keyword
+.ft 3
+.	setfont B 3
+.	lex token = |q|
+.	q is not a keyword
+.	258text: S12 <- q; b=0,h=10,lf=1,rf=1
+.ds 12 "q
+.	lex token = |font|
+.	b:fb: S12 <- \f3 S12 \f2 b=0,h=10,lf=1,rf=1
+.ds 12 \f3\*(12\f2
+.ft 2
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	lex token = |CW|
+.	CW is not a keyword
+.ft C
+.	setfont C C
+.	lex token = |r|
+.	r is not a keyword
+.	258text: S12 <- r; b=0,h=10,lf=1,rf=1
+.ds 12 "r
+.	lex token = |fat|
+.	b:fb: S12 <- \fC S12 \f2 b=0,h=10,lf=1,rf=1
+.ds 12 \fC\*(12\f2
+.ft 2
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	lex token = |w|
+.	w is not a keyword
+.	258text: S12 <- w; b=0,h=10,lf=2,rf=2
+.ds 12 "w
+.nr 12 \w'\s10\*(12'
+.ds 12 \*(12\h'-\n(12u+0.05m'\*(12
+.	fat 12, sh=0.05m
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	answer <- S11, h=10,b=0
+.ds 11 \f2\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 10>\n(.v .ne 10u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |bold|
+.ft 3
+.	setfont 3 3
+.	lex token = |A'|
+.	A' is not a keyword
+.	258text: S11 <- A\f1\(fm\fP; b=0,h=10,lf=1,rf=1
+.ds 11 "A\f1\(fm\fP
+.	lex token = |roman|
+.	b:fb: S11 <- \f3 S11 \f2 b=0,h=10,lf=1,rf=1
+.ds 11 \f3\*(11\f2
+.ft 2
+.ft 1
+.	setfont 1 1
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S12 <- x; b=0,h=10,lf=1,rf=1
+.ds 12 "x
+.	lex token = |y|
+.	y is not a keyword
+.	258text: S13 <- y; b=0,h=10,lf=1,rf=1
+.ds 13 "y
+.	e:eb: S12 <- S12 S13; b=0, h=10
+.as 12 "\*(13
+.	lex token = |italic|
+.	b:fb: S12 <- \f1 S12 \f2 b=0,h=10,lf=1,rf=1
+.ds 12 \f1\*(12\f2
+.ft 2
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.ft 2
+.	setfont 2 2
+.	lex token = |1|
+.	1 is not a keyword
+.	258text: S12 <- \f11\fP; b=0,h=10,lf=1,rf=1
+.ds 12 "\f11\fP
+.	lex token = |fat|
+.	b:fb: S12 <- \f2 S12 \f2 b=0,h=10,lf=2,rf=2
+.ds 12 \f2\*(12\f2
+.ft 2
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	lex token = |fat|
+.	lex token = |a|
+.	a is not a keyword
+.	258text: S12 <- a; b=0,h=10,lf=2,rf=2
+.ds 12 "a
+.nr 12 \w'\s10\*(12'
+.ds 12 \*(12\h'-\n(12u+0.05m'\*(12
+.	fat 12, sh=0.05m
+.nr 12 \w'\s10\*(12'
+.ds 12 \*(12\h'-\n(12u+0.05m'\*(12
+.	fat 12, sh=0.05m
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	answer <- S11, h=10,b=0
+.ds 11 \f2\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 10>\n(.v .ne 10u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |font|
+.	lex token = |I|
+.	I is not a keyword
+.ft 2
+.	setfont I 2
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S11 <- x; b=0,h=10,lf=2,rf=2
+.ds 11 "x
+.	lex token = |font|
+.	b:fb: S11 <- \f2 S11 \f2 b=0,h=10,lf=2,rf=2
+.ds 11 \f2\*(11\f2
+.ft 2
+.	lex token = |r|
+.	r is not a keyword
+.ft 1
+.	setfont r 1
+.	lex token = |y|
+.	y is not a keyword
+.	258text: S12 <- y; b=0,h=10,lf=1,rf=1
+.ds 12 "y
+.	lex token = |font|
+.	b:fb: S12 <- \f1 S12 \f2 b=0,h=10,lf=1,rf=1
+.ds 12 \f1\*(12\f2
+.ft 2
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\^\*(12
+.	lex token = |b|
+.	b is not a keyword
+.ft 3
+.	setfont b 3
+.	lex token = |z|
+.	z is not a keyword
+.	258text: S12 <- z; b=0,h=10,lf=1,rf=1
+.ds 12 "z
+.	b:fb: S12 <- \f3 S12 \f2 b=0,h=10,lf=1,rf=1
+.ds 12 \f3\*(12\f2
+.ft 2
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	answer <- S11, h=10,b=0
+.ds 11 \f2\s10\*(11
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 10>\n(.v .ne 10u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |gfont|
+.ft 1
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S11 <- x; b=0,h=10,lf=1,rf=1
+.ds 11 "x
+.	lex token = |y|
+.	y is not a keyword
+.	258text: S12 <- y; b=0,h=10,lf=1,rf=1
+.ds 12 "y
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	answer <- S11, h=10,b=0
+.ds 11 \f1\s10\*(11
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 10>\n(.v .ne 10u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S11 <- x; b=0,h=10,lf=1,rf=1
+.ds 11 "x
+.	answer <- S11, h=10,b=0
+.ds 11 \f1\s10\*(11
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 10>\n(.v .ne 10u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN

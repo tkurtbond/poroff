@@ -321,6 +321,16 @@ same as the reference's and six differing only by the user's #1c
 the documents are case tests (`test/cases/nroff/corpus-*`), and
 valgrind is clean. Phase 9.2 is done, and with it Phase 9: at
 41a5cc4 the tests pass on the six (2026-12-13).
+Of Phase 10.1, eqn's grammar, chunk 1 is done (2026-12-13, poc
+0.20.0): bison's tables for `e.y` in `src/EqnTables.Mod` (made by
+`tools/mkeqntables`), driven by `src/RoffLalr.Mod` (#1b), with the
+lexer (`src/EqnLex.Mod`), input and output (`src/EqnIo.Mod`), the
+simple actions (`src/EqnBox.Mod`, `src/EqnParse.Mod`) and the main
+loop (`src/eqn.Mod`); the rest of the layout stops with "not yet
+ported". Its 35 cases in `test/cases/eqn` match the reference apart
+from decision 11's fixes and the user's #1b, #2a, #3b and #4b (a last
+line with no newline read as if it had one). valgrind is clean, and
+the tests pass on the five x86 BSD hosts and sadric.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -558,3 +568,4 @@ by hand. Put their directory first on `PATH`.
 | 104 | RoffUnimap | `Add` or `AddUni` of a code outside 0..FFFF |
 | 105 | RoffScan | `Unget` with no room left |
 | 106 | TroffDev | a `Device` method the device doesn't define |
+| 107 | RoffLalr | a `Parser` method the parser doesn't define |

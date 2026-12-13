@@ -1,0 +1,24 @@
+.EQ
+x = y + z
+.EN
+.EQ
+a >= b -> c <= d < e > f - g / h f(x) j
+.EN
+.EQ
+1.5 ab.c x, y | z (a) [b] ; c: d! e% f
+.EN
+.EQ
+x' f' ' 2.x .y x~y x^y "quoted text" ~ ^
+.EN
+.EQ
+\(*a x\(*b \[alpha] y\[beta] \*(xy \*[name] \f(CW z\fP
+.EN
+.EQ
+ab\
+.EN
+.EQ
+sum prod union inter x sum y
+.EN
+.EQ
+"a" "" "x y"
+.EN

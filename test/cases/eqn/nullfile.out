@@ -1,0 +1,10 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+eqn fatal error: Unexpected end of input at abc
+.EN
+
+file nullfile.in, between lines 2 and 4

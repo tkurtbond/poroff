@@ -1,0 +1,26 @@
+.EQ
+mark x = y
+.EN
+.EQ
+x lineup = z
+.EN
+.EQ
+lineup x
+.EN
+.EQ
+a mark b lineup c d
+.EN
+.EQ
+define foo "abc def"
+foo foo
+.EN
+.EQ
+define bar %x = y%
+tdefine baz "tb"
+ndefine qux "nb"
+bar baz qux
+.EN
+.EQ
+define foo "redefined"
+foo
+.EN

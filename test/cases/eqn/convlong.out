@@ -1,0 +1,8 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+eqn fatal error: converted token =========================... too long
+file convlong.in, between lines 2 and 3

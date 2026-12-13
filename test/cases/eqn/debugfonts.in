@@ -1,0 +1,16 @@
+.EQ
+roman x italic y bold z font B q font CW r fat w
+.EN
+.EQ
+bold { A' } roman { x y } italic 1 fat fat a
+.EN
+.EQ
+font I x font r y font b z
+.EN
+.EQ
+gfont R
+x y
+.EN
+.EQ
+x
+.EN

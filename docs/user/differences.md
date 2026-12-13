@@ -2252,3 +2252,57 @@ after a right or centred one", above: its table of input names sets
 `.ta .25iC .5i +.55i 3.25iC +.25i +.55i`, heirloom's nroff ends the
 table at `+.25i`, and poroff puts the last two stops at 3.5i and
 4.05i, as groff 1.25.0 does.
+
+## eqn
+
+### `-d` with no delimiters (decision 11)
+
+heirloom's eqn reads `-d`'s two delimiters as the option's third and
+fourth bytes, whether they are there or not: after a bare `-d` it
+reads past the argument, into the next one (on Fedora, `eqn -d
+file` takes the delimiters from `file`'s first letter). poroff
+reads a missing delimiter as none, so `-d` alone turns in-line
+equations off.
+
+Test: `eqn/dempty`.
+
+### The file named in an error at end of input (decision 11)
+
+When the input ends inside an equation (a `define` with its quote
+unclosed, say), heirloom's eqn has already closed the last file and
+names it "(null)" in the error's "file ..., between lines ..." line.
+poroff names the file that ended.
+
+Test: `eqn/nullfile`.
+
+### `\[` or `\` at the end of a word (decision 11)
+
+When a word of an equation ends in `\` or inside `\[...]` (here at
+an in-line delimiter: `$\[x$`), heirloom's eqn reads past the word's
+end into what the last line left in its buffer, and on Fedora dies
+of a segmentation fault. poroff reads the word as ending there, and
+copies the escape as it is.
+
+Test: `eqn/bracket-eol`, and `eqn/eof-backslash`, a `\` as the
+input's last byte.
+
+### A last line with no newline (the user's #1b, #2a, #3b and #4b, 2026-12-13)
+
+poroff reads a last line with no newline as if it had one, as GNU
+eqn does, and writes what heirloom's eqn writes for the same input
+with the newline. heirloom's reads the end of the input as a byte,
+0xFF, and:
+
+- `.EN` there ends a word that goes on to the token limit, and the
+  fatal "token EN\377... too long" (with `-x`, a segmentation
+  fault) (#1b);
+- `.EN` and more text there make it write 0xFF for ever; poroff
+  writes the line and a newline (#2a, a decision-11 fix);
+- in-line text there is written with the 0xFF after it
+  (`.as 11 " tail\377`), and so is the end itself when the input
+  ends inside an in-line equation (`.as 11 "\377`) (#3b);
+- any other such line is dropped (#4b).
+
+Tests: `eqn/eof-en`, `eqn/eof-enrest`, `eqn/eof-inline`,
+`eqn/eof-line`, and `eqn/delimopt` and `eqn/delimonly`, whose last
+in-line equation is not closed.

@@ -1,0 +1,139 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 12
+.ft B
+.ds 11 "x
+.ds 11 \s14\*(11\s12
+.ds 12 "y
+.ds 12 \s6\*(12\s12
+.as 11 "\*(12
+.ds 12 "z
+.ds 12 \s14\*(12\s12
+.as 11 "\*(12
+.ds 12 "w
+.ds 12 \s9\*(12\s12
+.as 11 "\*(12
+.ds 11 \fB\s12\*(11
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 14>\n(.v .ne 14u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 12
+.ft B
+.ds 11 "x
+.ds 11 \s[7.5]\*(11\s12
+.ds 12 "a
+.ds 13 "b
+.as 12 "\*(13
+.ds 12 \s30\*(12\s12
+.as 11 "\*(12
+.ds 12 "c
+.as 11 "\*(12
+.ds 11 \x'0-15.6p'\fB\s12\*(11
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 30>\n(.v .ne 30u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 12
+.ft B
+.ps 12
+.ds 11 "x
+.ds 11 \fB\s12\*(11
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 12>\n(.v .ne 12u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 12
+.ft B
+.ps 13.5
+.ds 11 "x
+.ds 11 \fB\s[13.5]\*(11
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 13>\n(.v .ne 13u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 13.5
+.ft B
+.ps 15.5
+.ds 11 "x
+.ds 12 "y
+.ds 12 \s[14.5]\*(12\s15
+.as 11 "\*(12
+.ds 11 \fB\s[15.5]\*(11
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 15>\n(.v .ne 15u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 15.5
+.ft B
+.ps 7
+.ds 11 "x
+.ds 11 \fB\s7\*(11
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 7>\n(.v .ne 7u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN

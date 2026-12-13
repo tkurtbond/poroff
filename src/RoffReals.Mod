@@ -102,6 +102,18 @@ BEGIN
   RETURN x
 END Double;
 
+(* x stored as a float and read back, as Double does for a double:
+   eqn reckons its sizes and heights in C floats, each operation
+   rounded to 24 bits where the floats are SSE's, but in the x87 kept
+   to 64 until stored *)
+PROCEDURE Single*(x: REAL): REAL;
+VAR v: REAL;
+BEGIN
+  SYSTEM.PUT(SYSTEM.ADR(v), x);
+  SYSTEM.GET(SYSTEM.ADR(v), x);
+  RETURN x
+END Single;
+
 (* x as "%g" writes it, in s *)
 PROCEDURE G*(x: LONGREAL; VAR s: ARRAY OF CHAR);
   VAR i: LONGINT; d: Digits; len, e, frac, top, k, exp, ndig: INTEGER;

@@ -1,0 +1,283 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |mark|
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S11 <- x; b=0,h=10,lf=2,rf=2
+.ds 11 "x
+.	lex token = |=|
+.	= is not a keyword
+.ds 11 \k(97\*(11
+.	mark 11
+.	258text: S12 <- \(eq; b=0,h=10,lf=±,rf=±
+.ds 12 "\(eq
+.	lex token = |y|
+.	y is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\|\*(12
+.	258text: S12 <- y; b=0,h=10,lf=2,rf=2
+.ds 12 "y
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	answer <- S11, h=10,b=0
+.ds 11 \f2\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 1
+.if 10>\n(.v .ne 10u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S11 <- x; b=0,h=10,lf=2,rf=2
+.ds 11 "x
+.	lex token = |lineup|
+.	lex token = |=|
+.	= is not a keyword
+.	258text: S12 <- \(eq; b=0,h=10,lf=±,rf=±
+.ds 12 "\(eq
+.	lex token = |z|
+.	z is not a keyword
+.	lineup 1
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.nr 11 \w'\s10\*(11\|'
+.ds 11 \h'|\n(97u-\n(11u'\*(11
+.as 11 "\|\*(12
+.	258text: S12 <- z; b=0,h=10,lf=2,rf=2
+.ds 12 "z
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	answer <- S11, h=10,b=0
+.ds 11 \f2\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 1
+.if 10>\n(.v .ne 10u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |lineup|
+.ds 11 \h'|\n(97u'
+.	lineup 0
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S12 <- x; b=0,h=10,lf=2,rf=2
+.ds 12 "x
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	answer <- S11, h=10,b=0
+.ds 11 \f2\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 1
+.if 10>\n(.v .ne 10u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |a|
+.	a is not a keyword
+.	258text: S11 <- a; b=0,h=10,lf=2,rf=2
+.ds 11 "a
+.	lex token = |mark|
+.	lex token = |b|
+.	b is not a keyword
+.	258text: S12 <- b; b=0,h=10,lf=2,rf=2
+.ds 12 "b
+.	lex token = |lineup|
+.ds 12 \k(97\*(12
+.	mark 12
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	lex token = |c|
+.	c is not a keyword
+.	258text: S12 <- c; b=0,h=10,lf=2,rf=2
+.ds 12 "c
+.	lex token = |d|
+.	d is not a keyword
+.	lineup 1
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.nr 11 \w'\s10\*(11'
+.ds 11 \h'|\n(97u-\n(11u'\*(11
+.as 11 "\*(12
+.	258text: S12 <- d; b=0,h=10,lf=2,rf=2
+.ds 12 "d
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	answer <- S11, h=10,b=0
+.ds 11 \f2\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 1
+.if 10>\n(.v .ne 10u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |define|
+.	name foo defined as abc def
+.	lex token = |foo|
+.	found foo|=abc def|
+.	lex token = |abc|
+.	abc is not a keyword
+.	258text: S11 <- abc; b=0,h=10,lf=2,rf=2
+.ds 11 "abc
+.	lex token = |def|
+.	def is not a keyword
+.	258text: S12 <- de\^f\|; b=0,h=10,lf=2,rf=2
+.ds 12 "de\^f\|
+.	lex token = |foo|
+.	found foo|=abc def|
+.	lex token = |abc|
+.	abc is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	258text: S12 <- abc; b=0,h=10,lf=2,rf=2
+.ds 12 "abc
+.	lex token = |def|
+.	def is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	258text: S12 <- de\^f\|; b=0,h=10,lf=2,rf=2
+.ds 12 "de\^f\|
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	answer <- S11, h=10,b=0
+.ds 11 \f2\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 10>\n(.v .ne 10u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |define|
+.	name bar defined as x = y
+.	lex token = |tdefine|
+.	name baz defined as tb
+.	lex token = |ndefine|
+.	lex token = |bar|
+.	found bar|=x = y|
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S11 <- x; b=0,h=10,lf=2,rf=2
+.ds 11 "x
+.	lex token = |=|
+.	= is not a keyword
+.	258text: S12 <- \(eq; b=0,h=10,lf=±,rf=±
+.ds 12 "\(eq
+.	lex token = |y|
+.	y is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\|\*(12
+.	258text: S12 <- y; b=0,h=10,lf=2,rf=2
+.ds 12 "y
+.	lex token = |baz|
+.	found baz|=tb|
+.	lex token = |tb|
+.	tb is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	258text: S12 <- tb; b=0,h=10,lf=2,rf=2
+.ds 12 "tb
+.	lex token = |qux|
+.	qux is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	258text: S12 <- qux; b=0,h=10,lf=2,rf=2
+.ds 12 "qux
+.	e:eb: S11 <- S11 S12; b=0, h=10
+.as 11 "\*(12
+.	answer <- S11, h=10,b=0
+.ds 11 \f2\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 10>\n(.v .ne 10u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |define|
+.	name foo defined as redefined
+.	lex token = |foo|
+.	found foo|=redefined|
+.	lex token = |redefined|
+.	redefined is not a keyword
+.	258text: S11 <- rede\^f\|ined; b=0,h=10,lf=2,rf=2
+.ds 11 "rede\^f\|ined
+.	answer <- S11, h=10,b=0
+.ds 11 \f2\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 10>\n(.v .ne 10u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
