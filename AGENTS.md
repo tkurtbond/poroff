@@ -275,6 +275,11 @@ Chunk 3 is done (2026-12-12): case tests `test/cases/troff/tmac-*`
 for me and its modules, mm, ms's modules, v, pictures, color, padj,
 safe, vgrind, ptx, naa, taa and srefs, the same as the reference's,
 and the tests pass on the six BSD hosts. Phase 8.5 is done.
+Of Phase 9.1, nroff, chunk 1 is done (2026-12-12, poc 0.20.0): the
+abstract device, `src/TroffDev.Mod` (#1a), with troff's typesetter
+behind it (`src/TroffTypeset.Mod`), and troff's command in
+`src/TroffCmd.Mod` under a thin `src/troff.Mod` (#2b); troff is
+unchanged byte for byte, and valgrind is clean.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -419,15 +424,21 @@ host. In other projects it is used only after asking, since it builds
 packages. The user named it for poroff's testing on 2026-11-23, but
 don't run anything heavy there while it may be building.
 
-rackhir is slow, so (the user's rule, 2026-12-10) each chunk is
-tested on the five x86 hosts, and arm64 is added at the end of each
-phase and on any chunk that changes floating-point code (RoffReals,
-dpost's arithmetic, eqn's sizes, pic, grap), where arm64 can differ
-(fused multiply-adds, NaN signs, out-of-range conversions). Since
-2026-12-12 (the user's choice), a chunk's arm64 run is on **sadric**,
-and rackhir is kept for the end of each phase, for FreeBSD on arm64.
-Say which hosts a run used: "the five x86 BSD hosts", "the five and
-sadric", or "the six".
+Since 2026-12-12 (the user's rule, replacing that of 2026-12-10,
+which ran every chunk on the five x86 hosts), the hosts run:
+- at the end of each phase, on all six;
+- on a chunk that changes floating-point code (RoffReals, dpost's
+  arithmetic, eqn's sizes, pic, grap), on the five x86 hosts and
+  sadric (arm64, where fused multiply-adds, NaN signs and
+  out-of-range conversions can differ);
+- on a chunk that changes how poroff talks to the system (files,
+  processes, the terminal, the locale), on the five x86 hosts.
+Any other chunk is checked on atla alone (`make test`, `make
+compare`, `make valgrind`): pure Oberon gives the same everywhere.
+rackhir is slow, so it is kept for the end of each phase, for
+FreeBSD on arm64, and a chunk's arm64 run is on **sadric**. Say which
+hosts a run used: "the five x86 BSD hosts", "the five and sadric",
+or "the six".
 
 **sadric** is a Raspberry Pi 400 (arm64, 4 cores, 4 GB) running
 Raspberry Pi OS (Debian), reachable only from home, as
@@ -505,3 +516,4 @@ by hand. Put their directory first on `PATH`.
 | 103 | RoffInput | a `Read` or `Close` of a closed `Reader` |
 | 104 | RoffUnimap | `Add` or `AddUni` of a code outside 0..FFFF |
 | 105 | RoffScan | `Unget` with no room left |
+| 106 | TroffDev | a `Device` method the device doesn't define |

@@ -163,8 +163,10 @@ here.
   (the research, "Macro storage and environments").
 - **One formatter, two devices**: an abstract `Device` with type-bound
   procedures, a typesetter device writing ditroff, and a terminal
-  device writing characters. `troff` and `nroff` are the same program
-  (the research, "nroff and troff from one source").
+  device writing characters. `troff` and `nroff` are two thin main
+  modules over one shared command module, so both programs hold the
+  same formatter (the research, "nroff and troff from one source";
+  Phase 9.1, #2b, 2026-12-12).
 - **No `longjmp`**: an explicit abandon state that every input loop
   checks (the research, "Leaving deep recursion").
 - **Requests are a table of procedure variables**, filled by the
@@ -5394,6 +5396,120 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
 - The terminal tables (`nroff.d/terms.d`), character-cell output,
   overstriking, `n6.c` and `n10.c`, and each `#ifdef NROFF` of the C as
   a property or procedure of the device.
+
+#### Survey (2026-12-12, atla, poc 0.20.0)
+
+- **What nroff is in the C.** The n-files compile a second time with
+  `-DNROFF`, with `nroff.d`'s `n6.c` (707 lines: widths, fonts,
+  sizes, motions, the requests that are no-ops on a terminal) and
+  `n10.c` (889: the terminal table, the output) in place of
+  `troff.d`'s `t6.c` and `t10.c`, and `draw.c` (186: box corners
+  for `-Tlp` and `-Tlocale`). `pt.h` makes 45 of troff's requests
+  `casedummy` (the kerning, tracking, letter-spacing, penalty and
+  paper requests), and `kernadjust`, `u2pts`, the ascender, the
+  descender and the zoom constants. `EUC` is defined in upstream's
+  build, `ZWDELIMS` is not, so the `ZWDELIMS` code is dead.
+- **poroff has almost none of it.** `TroffNum.nroff` (an en is an em)
+  is the only switch. The design (above, "One formatter, two devices")
+  said an abstract `Device` with type-bound procedures, and `troff`
+  and `nroff` the same program; but troff's device code was ported
+  into the layers as direct calls (46 calls of `TroffWidth.Width` in
+  the shared modules, and the requests registered by each module's
+  `Init`), so the device must be brought in now: chunk 1.
+- **The terminal tables** (`terms.d`, CDDL): a name line, 25 fixed
+  fields (nine integers in 1/240 inch, sixteen strings with C escapes,
+  octal and `\x`), `charset`, then lines of a name, a width in ems
+  and the bytes to send (`%` before a byte that takes no column;
+  bytes with bit 7 set drive plot mode); `#` comments. The installed
+  `tab.*` are `a.*` and `b.*` put together by `terms.d/Makefile.mk`,
+  and `tab.utf8` is used for `-Tlocale` under a UTF-8 locale, `tab.lp`
+  under any other. Default device: `37`.
+- **The `#ifdef NROFF`s of the shared files** (n1 to n9, ni, nii,
+  tdef.h, ext.h; 117 blocks, 10 of them `ZWDELIMS`), by what they do:
+  - the device's constants (tdef.h): `INCH` 240, `HOR` the table's
+    `Adj`, `VERT` its `Vert`, `EM` its `Em`, spaces of `INCH/10`, no
+    page offset, ligatures off, tabs every 8 ems, `pl` 11 inches;
+  - troff-only code left out (most blocks: ligatures in hyphenation
+    and `movword`, letter spacing and hanging, `penalty_rf`,
+    `.char`'s `fchartab`, `.cf`, `.psbb`, `.lc_ctype`, `outascii`,
+    the `-a` and `-f` options): a test of the device, or the device's
+    no-op;
+  - nroff's own: `-q` (the terminal's echo, `.rd`), `-h` (tabs in the
+    output), `-e`, `-z`; `.if n`; `\/`, `\,`, `\|` and `\^` as no
+    motion; `.tl` and `tbreak` moving to `po` themselves; `tbreak`'s
+    `resol` from `Adj`; `\n(.s`-like registers times `INCH/72`;
+    `.uf`'s default; `gettch`, underlining only letters and digits
+    (and the `__`-named characters); the vertical motions of `\b` and
+    `\L` in half-lines; `\D'l'` drawn as `\l` or `\L`; `lvmot` and
+    `draw.c`'s corners, with `npic` at `.PS` and `.do`; `.utf8conv`;
+    `parcomp`'s simpler nroff version and `parpr`'s `pbreak`; `twinit`
+    at the first output and `twrest` at the end.
+- **What is there to use.** `RoffCtype.Width` is glibc's `wcwidth`
+  (Phase 3.2), for `-Tlocale`'s wide characters, and pounix's
+  `UnixTerminals` has `tcgetattr` and `tcsetattr` for `-q`.
+- **The corpus** has nroff runs over upstream's four manuals
+  (`tbl -Tlocale doc.tr | nroff -Tlocale`, with and without `col
+  -x`); man pages and `-ms` are Phase 9.2.
+
+#### Decisions (2026-12-12)
+
+- **#1a: the device as the design says.** An abstract `Device`
+  record with type-bound procedures, in a new low module that the
+  shared code imports; a typesetter device over what troff has now,
+  and a terminal device later. The shared code calls through the
+  device, or tests its properties, where the C has `#ifdef NROFF`.
+- **#2b: two main modules.** `src/troff.Mod` and `src/nroff.Mod`,
+  each a few lines, over one shared command module (n1.c's `main`),
+  so the `GNUmakefile`'s one tool per main module holds, and
+  `test/cases/nroff` runs a tool of its own name. Both programs hold
+  the same formatter.
+
+#### Chunks (proposed)
+
+1. The device: the abstract `Device`, the typesetter device over the
+   modules troff has, and every call that differs between the two
+   made through it. troff's tests and corpus unchanged, byte for byte.
+2. The terminal tables: a reader of `tab.*` (n10's `ptinit`, `getstr`,
+   `getint`, `specnames`), the tables installed in `data`, checked
+   against the C's parse through a dump tool, as the fonts were.
+3. n6: widths, fonts (R, I, B, BI, S, `.fp`, `.bd`), sizes, motions,
+   `\s`, `\H`, `\S`, `\w`, `.vs`, the dummy requests, characters by
+   name and code.
+4. n10: the output (`ptout`, `move`, `plot`), overstriking for bold,
+   underlining, `-h`, `twinit` and `twrest`, `.utf8conv`.
+5. The rest of the `#ifdef`s, `draw.c`, and the `nroff` command
+   (`-T`, `-q`, `-h`, `-e`, `-z`), with case tests in
+   `test/cases/nroff` and the corpus's nroff runs.
+
+#### Chunk 1: the device (2026-12-12, atla, poc 0.20.0)
+
+- `src/TroffDev.Mod` (BSD): the abstract `Device`, its `terminal`
+  flag and the global `dev`; its methods are the procedures that
+  n6.c and t6.c, or n10.c and t10.c, both define and the shared code
+  calls: `Width`, `KernAdjust`, `Mchbits`, `FindFt`, `Tr2un`,
+  `Ptout`, `Ptlead`, `NewPage`, `Pttrailer`, `Dostop`. A method a
+  device doesn't define halts (106).
+- `src/TroffTypeset.Mod` (BSD): the typesetter, whose methods call
+  TroffWidth, TroffFonts and TroffOut (whose `Ptout` is now
+  exported).
+- The shared modules (TroffLine, TroffPara, TroffTabs, TroffPage,
+  TroffFill, TroffHyph, TroffDraw, TroffCharReqs, and TroffOut's
+  `pchar1`) call those through `TroffDev.dev`, 93 calls. The
+  typesetter's own modules (TroffWidth, TroffFonts, TroffLig,
+  TroffGlyphs, TroffFontReqs, TroffKern, TroffLetter, TroffDevice)
+  still call each other directly. The requests and escapes of each
+  device are registered by its modules' `Init`s, as before.
+- The command is `src/TroffCmd.Mod` (`git mv` of `troff.Mod`), whose
+  `Main` sets up the typesetter (`TroffTypeset.Init`) before
+  TroffWidth; `src/troff.Mod` only calls it (#2b). The unit tests
+  that set up TroffWidth set up the typesetter first.
+- TroffOut still holds both n2.c's code (`pchar`, `pchar1`,
+  `flusho`, the diversions) and t10.c's (the ditroff); it is split
+  when n10 needs n2's part alone (chunk 4).
+- Checked: `make test` passes (troff 159 of 159 cases), `make
+  compare` gives 143 of 147 the same, the other four agreed, as
+  before, and `make valgrind` is clean (troff 160 of 160 runs). The
+  five x86 BSD hosts pass too, though the rule asks only for atla.
 
 ### Phase 9.2: The nroff corpus
 

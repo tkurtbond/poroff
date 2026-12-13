@@ -67,7 +67,7 @@ MODULE TroffDraw;
    so, where the C divides by 0 and dies (the user's choice,
    2026-12-10, #1b; PLAN.md, Phase 7.7, chunk 4). *)
 
-IMPORT C := TroffChars, I := TroffInput, N := TroffNum, E := TroffEnv,
+IMPORT C := TroffChars, Dev := TroffDev, I := TroffInput, N := TroffNum, E := TroffEnv,
   Es := TroffEscapes, W := TroffWidth, F := TroffFonts, Msg := TroffMsg;
 
 CONST
@@ -139,7 +139,7 @@ BEGIN
     ELSIF C.Cbits(c) # C.Filler THEN EXIT
     END
   END;
-  w := W.Width(c);
+  w := Dev.dev.Width(c);
   IF w = 0 THEN
     (* the C divides by 0 and dies; groff draws nothing, silently;
        poroff draws nothing and says so (decision of 2026-12-10,
@@ -186,7 +186,7 @@ BEGIN
     IF k >= NOV THEN EXIT END;
     i := I.Getch(); j := C.Cbits(i);
     IF Es.IsSame(i, delim) OR (j = Nl) THEN EXIT END;
-    o[k] := i; w[k] := W.Width(i);
+    o[k] := i; w[k] := Dev.dev.Width(i);
     INC(k)
   END;
   (* the C's issame(j, delim): the code of the last read, alone *)

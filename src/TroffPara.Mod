@@ -93,7 +93,7 @@ MODULE TroffPara;
    penalties for adjacent lines set very differently (.adjpenalty,
    .adjletpen). *)
 
-IMPORT SYSTEM, RoffDiag, C := TroffChars, I := TroffInput,
+IMPORT SYSTEM, RoffDiag, C := TroffChars, Dev := TroffDev, I := TroffInput,
   R := TroffRegs, E := TroffEnv, W := TroffWidth, F := TroffFonts,
   N := TroffNum, Msg := TroffMsg, L := TroffLine, Hy := TroffHyph,
   Lg := TroffLig, Ma := TroffMacros, T := TroffMain;
@@ -252,9 +252,9 @@ BEGIN
     IF ((c # ORD(" ")) & (c # C.Stretch)) OR C.IsZbit(i) THEN EXIT END;
     DEC(E.env.wch);
     W.minflg := (E.env.minspsz # 0) & (E.env.ad # 0) & (E.env.admod = 0);
-    INC(w, W.Width(i));
+    INC(w, Dev.dev.Width(i));
     INC(a, W.minspc);
-    INC(w, W.KernAdjust(L.WordAt(wp - 1), L.WordAt(wp)));
+    INC(w, Dev.dev.KernAdjust(L.WordAt(wp - 1), L.WordAt(wp)));
     GrowSpaces;
     E.env.parsp[E.env.pgspacs] := i; INC(E.env.pgspacs);
     IF c = C.Stretch THEN E.env.pgpenal[n] := SHORT(InfPenalty)
@@ -267,7 +267,7 @@ BEGIN
   DEC(wp);
   IF (wp > E.env.wordp) & (E.env.pgchars > 0) THEN
     (* the C kerns with wordp[0], the first space *)
-    INC(w, W.KernAdjust(E.env.para[E.env.pgchars - 1],
+    INC(w, Dev.dev.KernAdjust(E.env.para[E.env.pgchars - 1],
       L.WordAt(E.env.wordp)))
   END;
   DEC(E.env.wne, w);
@@ -297,8 +297,8 @@ BEGIN
     n := E.env.pgwords;
     IF L.Ishyp(wp) & ~L.Maybreak(L.WordAt(wp - 1), TRUE) THEN
       i := L.Or(L.Sfmask(L.WordAt(wp - 1)), hc);
-      w := W.Width(i);
-      INC(w, W.KernAdjust(L.WordAt(wp - 1), i));
+      w := Dev.dev.Width(i);
+      INC(w, Dev.dev.KernAdjust(L.WordAt(wp - 1), i));
       E.env.pghyphw[n] := w;
       (* a hyphen point k letters into a ligature: the ligature is
          split there, its first letters (e) ending this piece before
@@ -319,24 +319,24 @@ BEGIN
         s := C.With(L.Or(Lg.Strlg(C.Fbits(L.WordAt(wp)), ip^, k, m),
           L.Sfmask(L.WordAt(wp))), C.AutoLig);
         E.env.pglgsc[n + 1] := s;
-        E.env.pglgew[n] := W.Width(e);
+        E.env.pglgew[n] := Dev.dev.Width(e);
         E.env.pglgeh[n] := Lsh(e);
-        INC(E.env.pglgew[n], W.KernAdjust(L.WordAt(wp - 1), e));
-        INC(E.env.pghyphw[n], W.KernAdjust(e, i));
-        DEC(E.env.pghyphw[n], W.KernAdjust(L.WordAt(wp - 1), i));
-        E.env.pglgsw[n + 1] := W.Width(s);
+        INC(E.env.pglgew[n], Dev.dev.KernAdjust(L.WordAt(wp - 1), e));
+        INC(E.env.pghyphw[n], Dev.dev.KernAdjust(e, i));
+        DEC(E.env.pghyphw[n], Dev.dev.KernAdjust(L.WordAt(wp - 1), i));
+        E.env.pglgsw[n + 1] := Dev.dev.Width(s);
         E.env.pglgsh[n + 1] := Lsh(s);
-        DEC(E.env.pglgsw[n + 1], W.Width(L.WordAt(wp)));
+        DEC(E.env.pglgsw[n + 1], Dev.dev.Width(L.WordAt(wp)));
         DEC(E.env.pglgsh[n + 1], Lsh(L.WordAt(wp)));
-        INC(E.env.pglgsw[n + 1], W.KernAdjust(s, L.WordAt(wp + 1)));
+        INC(E.env.pglgsw[n + 1], Dev.dev.KernAdjust(s, L.WordAt(wp + 1)));
         DEC(E.env.pglgsw[n + 1],
-          W.KernAdjust(L.WordAt(wp), L.WordAt(wp + 1)))
+          Dev.dev.KernAdjust(L.WordAt(wp), L.WordAt(wp + 1)))
       END
     END;
     IF (E.env.pghyphw[n] # 0)
         OR (wp > 0) & L.Maybreak(L.WordAt(wp - 1), TRUE) THEN
       IF E.env.pghyphw[n] # 0 THEN
-        DEC(E.env.pghyphw[n], W.KernAdjust(L.WordAt(wp - 1), L.WordAt(wp)))
+        DEC(E.env.pghyphw[n], Dev.dev.KernAdjust(L.WordAt(wp - 1), L.WordAt(wp)))
       END;
       INC(E.env.pgne, E.env.pgwordw[n]);
       INC(E.env.pgwords); n := E.env.pgwords;
@@ -346,9 +346,9 @@ BEGIN
       ParLgZero(n + 1)
     END;
     i := L.WordAt(wp); INC(wp);
-    w := W.Width(i);
+    w := Dev.dev.Width(i);
     INC(E.env.pglsphc[n], Lsh(i));
-    INC(w, W.KernAdjust(i, L.WordAt(wp)));
+    INC(w, Dev.dev.KernAdjust(i, L.WordAt(wp)));
     DEC(E.env.wne, w);
     DEC(E.env.wch);
     INC(E.env.pgwordw[n], w);
@@ -415,9 +415,9 @@ END IsExhyp;
 PROCEDURE Getrhang(c: Tchar): INTEGER;
 VAR x, r: INTEGER;
 BEGIN
-  x := W.Width(c);
+  x := Dev.dev.Width(c);
   r := W.lasttrack;
-  INC(r, W.KernAdjust(c, L.Or(ORD(" "), L.Sfmask(c))));
+  INC(r, Dev.dev.KernAdjust(c, L.Or(ORD(" "), L.Sfmask(c))));
   IF (E.env.admod # 1) & ~C.IsMot(c) THEN
     x := F.Single(F.pos[W.xfont].rhang, C.Cbits(c));
     IF x # 0 THEN INC(r, W.Hang(x)) END
@@ -438,7 +438,7 @@ END Trunc;
 PROCEDURE AddLetAdj(c: Tchar; VAR a: LetAdj);
 VAR w, sp: INTEGER;
 BEGIN
-  w := W.Width(c);
+  w := Dev.dev.Width(c);
   w := Getlsh(c, W.rawwidth); sp := L.Getlsp(c);
   INC(a.shmin, CDivAbs(w * E.env.lshmin, LaFact));
   INC(a.shmax, CDivAbs(w * E.env.lshmax, LaFact));
@@ -450,7 +450,7 @@ END AddLetAdj;
 PROCEDURE SubLetAdj(c: Tchar; VAR a: LetAdj);
 VAR w, sp: INTEGER;
 BEGIN
-  w := W.Width(c);
+  w := Dev.dev.Width(c);
   w := Getlsh(c, W.rawwidth); sp := L.Getlsp(c);
   DEC(a.shmin, CDivAbs(w * E.env.lshmin, LaFact));
   DEC(a.shmax, CDivAbs(w * E.env.lshmax, LaFact));
@@ -1022,9 +1022,9 @@ VAR e, c: Tchar; w: INTEGER;
 BEGIN
   e := E.env.pglgec[i - 1];
   IF e # 0 THEN
-    w := W.Width(e);
+    w := Dev.dev.Width(e);
     L.Storelsh(e, W.rawwidth);
-    INC(w, W.KernAdjust(E.env.para[E.env.pgwordp[i] - 1], e));
+    INC(w, Dev.dev.KernAdjust(E.env.para[E.env.pgwordp[i] - 1], e));
     L.Storeline(e, w);
     IF E.env.letsps # 0 THEN L.Storelsp(e, FALSE) END;
     lgs := E.env.pglgsc[i]
@@ -1032,9 +1032,9 @@ BEGIN
     e := E.env.para[E.env.pgwordp[i] - 1]
   END;
   c := L.Or(L.Sfmask(e), hc);
-  w := W.Width(c);
+  w := Dev.dev.Width(c);
   L.Storelsh(c, W.rawwidth);
-  INC(w, W.KernAdjust(e, c));
+  INC(w, Dev.dev.KernAdjust(e, c));
   L.Storeline(c, w);
   IF E.env.letsps # 0 THEN L.Storelsp(c, FALSE) END
 END StoreHyphen;
@@ -1097,13 +1097,13 @@ BEGIN
         c := E.env.parsp[j];
         W.minflg := (E.env.minspsz # 0) & (E.env.ad # 0)
           & (E.env.admod = 0);
-        w := W.Width(c);
+        w := Dev.dev.Width(c);
         INC(E.env.adspc, W.minspc);
         IF (j = E.env.pgspacp[i]) & (i > 0) THEN
-          INC(w, W.KernAdjust(E.env.para[E.env.pgwordp[i] - 1], c))
+          INC(w, Dev.dev.KernAdjust(E.env.para[E.env.pgwordp[i] - 1], c))
         END;
         IF j = E.env.pgspacp[i + 1] - 1 THEN
-          INC(w, W.KernAdjust(c, E.env.para[E.env.pgwordp[i]]))
+          INC(w, Dev.dev.KernAdjust(c, E.env.para[E.env.pgwordp[i]]))
         END;
         L.Storeline(c, w);
         E.env.spbits := L.Sfmask(c)
@@ -1115,14 +1115,14 @@ BEGIN
     FOR j := E.env.pgwordp[i] TO E.env.pgwordp[i + 1] - 1 DO
       IF lgs # 0 THEN c := lgs ELSE c := E.env.para[j] END;
       lgs := 0;
-      w := W.Width(c);
+      w := Dev.dev.Width(c);
       L.Storelsh(c, W.rawwidth);
       IF (j = E.env.pgwordp[i]) & (i > 0) & (nw > 1)
           & (E.env.pgspacp[i] = E.env.pgspacp[i + 1]) THEN
-        INC(w, W.KernAdjust(E.env.para[j - 1], c))
+        INC(w, Dev.dev.KernAdjust(E.env.para[j - 1], c))
       END;
       IF j < E.env.pgwordp[i + 1] - 1 THEN
-        INC(w, W.KernAdjust(c, E.env.para[j + 1]))
+        INC(w, Dev.dev.KernAdjust(c, E.env.para[j + 1]))
       END;
       L.Storeline(c, w);
       IF (C.Cbits(c) = C.Stretch) & (C.Cbits(lastc) # C.Stretch) THEN

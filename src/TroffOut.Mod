@@ -95,7 +95,7 @@ MODULE TroffOut;
    html is never set. *)
 
 IMPORT RoffOut, RoffReals, RoffAfm, RoffArgs, S := RoffStrings,
-  C := TroffChars, I := TroffInput, Ma := TroffMacros, N := TroffNum,
+  C := TroffChars, Dev := TroffDev, I := TroffInput, Ma := TroffMacros, N := TroffNum,
   E := TroffEnv, Es := TroffEscapes, F := TroffFonts, W := TroffWidth,
   T := TroffMain, St := TroffStreams,
   Cp := TroffCopy, CT := TroffCharTab, R := TroffRegs, TroffMsg, RoffDiag,
@@ -990,7 +990,7 @@ BEGIN
 END Ptout0;
 
 (* ptout: i into the line; at its newline, the line output *)
-PROCEDURE Ptout(i: Tchar);
+PROCEDURE Ptout*(i: Tchar);
 VAR dv, k, t, a, b: INTEGER; o: Tchars;
 BEGIN
   IF C.IsAdjSpc(i) THEN RETURN END;
@@ -1088,7 +1088,7 @@ BEGIN
     RETURN
   END;
   IF oltNext THEN olt[nolt] := Es.FetchRq(i); INC(nolt); oltNext := FALSE END;
-  IF ascii THEN Outascii(i) ELSE Ptout(i) END
+  IF ascii THEN Outascii(i) ELSE Dev.dev.Ptout(i) END
 END Pchar1;
 
 (* pchar: i output, its code through .tr (or .trnt, if transparent) and

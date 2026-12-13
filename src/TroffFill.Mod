@@ -72,7 +72,7 @@ MODULE TroffFill;
    none of its lines is out, .in and .ll mark the word they come
    before for TroffPara, and .k gives -mm a fake value. *)
 
-IMPORT C := TroffChars, I := TroffInput, N := TroffNum, R := TroffRegs,
+IMPORT C := TroffChars, Dev := TroffDev, I := TroffInput, N := TroffNum, R := TroffRegs,
   E := TroffEnv, W := TroffWidth, F := TroffFonts, T := TroffMain,
   Msg := TroffMsg, L := TroffLine, Es := TroffEscapes, RoffDiag;
 
@@ -310,7 +310,7 @@ BEGIN
     E.env.ul := i
   END;
   N.noscale := 0;
-  W.Mchbits
+  Dev.dev.Mchbits
 END CaseUl;
 
 PROCEDURE CaseCu;
@@ -325,7 +325,7 @@ BEGIN
   j := -1;
   IF ~I.Skip(FALSE) THEN
     i := I.Getrq({1});
-    IF (i # 0) & (i # ORD("S")) THEN j := F.FindFt(i, TRUE) END
+    IF (i # 0) & (i # ORD("S")) THEN j := Dev.dev.FindFt(i, TRUE) END
   END;
   IF j = -1 THEN ulfont := UlFont ELSE ulfont := j END
 END CaseUf;

@@ -55,7 +55,7 @@ MODULE TroffPage;
    The diversions being made are a stack, dip on top, each with its
    prev; TroffCopy's dilev counts them, as copy mode needs. *)
 
-IMPORT RoffDiag, C := TroffChars, I := TroffInput, Ma := TroffMacros, Cp := TroffCopy,
+IMPORT RoffDiag, C := TroffChars, Dev := TroffDev, I := TroffInput, Ma := TroffMacros, Cp := TroffCopy,
   Nm := TroffNames, Msg := TroffMsg, N := TroffNum, R := TroffRegs, E := TroffEnv,
   T := TroffMain, L := TroffLine, O := TroffOut, W := TroffWidth,
   Str := TroffStrings, F := TroffFonts;
@@ -375,11 +375,11 @@ BEGIN
       IF t.n > 0 THEN I.Pushback(t.c^, t.n) END;
       nexti := I.Getch()
     ELSE
-      hp := R.Get(R.HP); INC(hp.val, W.Width(i));
+      hp := R.Get(R.HP); INC(hp.val, Dev.dev.Width(i));
       oev := E.ev;
       nexti := I.Getch();
       IF E.ev = oev THEN
-        hp := R.Get(R.HP); INC(hp.val, W.KernAdjust(i, nexti))
+        hp := R.Get(R.HP); INC(hp.val, Dev.dev.KernAdjust(i, nexti))
       END;
       R.Put(buf, i)
     END

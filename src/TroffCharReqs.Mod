@@ -63,7 +63,7 @@ MODULE TroffCharReqs;
    heap, and restchar runs even when the input is abandoned
    (decision 11). *)
 
-IMPORT C := TroffChars, I := TroffInput, Ma := TroffMacros,
+IMPORT C := TroffChars, Dev := TroffDev, I := TroffInput, Ma := TroffMacros,
   Msg := TroffMsg, N := TroffNum, R := TroffRegs, E := TroffEnv,
   Es := TroffEscapes, F := TroffFonts, W := TroffWidth, O := TroffOut,
   L := TroffLine, T := TroffMain, Cp := TroffCopy, CT := TroffCharTab;
@@ -249,7 +249,7 @@ BEGIN
   (* the widest line, less the track of the last character width
      measured, plus the track a space has in c's size and font *)
   CT.charout[n].width := O.dip.maxl - W.lasttrack;
-  w := W.Width(L.Or(ORD(" "), L.Sfmask(c)));  (* for its lasttrack *)
+  w := Dev.dev.Width(L.Or(ORD(" "), L.Sfmask(c)));  (* for its lasttrack *)
   INC(CT.charout[n].width, W.lasttrack);
   CT.charout[n].height := E.env.maxcht;
   CT.charout[n].depth := E.env.maxcdp;

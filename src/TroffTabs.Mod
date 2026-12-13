@@ -85,7 +85,7 @@ MODULE TroffTabs;
    A stop in tabtab keeps its kind in its top two bits, as the C's do
    (RTAB, CTAB). *)
 
-IMPORT SYSTEM, C := TroffChars, I := TroffInput, N := TroffNum,
+IMPORT SYSTEM, C := TroffChars, Dev := TroffDev, I := TroffInput, N := TroffNum,
   R := TroffRegs, E := TroffEnv, Es := TroffEscapes, W := TroffWidth,
   Cp := TroffCopy, T := TroffMain, Msg := TroffMsg;
 
@@ -200,7 +200,7 @@ VAR
   PROCEDURE Fill(rchar: Tchar; VAR length: INTEGER; VAR nchar, j: INTEGER;
     VAR k: INTEGER);
   BEGIN
-    k := W.KernAdjust(rchar, rchar);
+    k := Dev.dev.KernAdjust(rchar, rchar);
     IF length < j THEN nchar := 0
     ELSE
       nchar := 1;
@@ -251,10 +251,10 @@ BEGIN
       nexti := I.Getch();
       LOOP
         ii := nexti; j := C.Cbits(ii);
-        w := W.Width(ii);
+        w := Dev.dev.Width(ii);
         oev := E.ev;
         IF (j # savfc) & (j # Nl) THEN nexti := I.Getch() ELSE nexti := 0 END;
-        IF E.ev = oev THEN INC(w, W.KernAdjust(ii, nexti)) END;
+        IF E.ev = oev THEN INC(w, Dev.dev.KernAdjust(ii, nexti)) END;
         W.widthp := w;
         SetHP(HP() + w);
         IF j = padc THEN
@@ -298,7 +298,7 @@ BEGIN
       jj := 0
     ELSIF type = {} THEN  (* a plain tab or leader *)
       I.Unget(Es.MkXFunc(C.FldMark, 0));
-      j := W.Width(rchar);
+      j := Dev.dev.Width(rchar);
       IF j > 0 THEN
         Fill(rchar, length, nchar, j, k);
         I.Unget(C.Filler);
@@ -325,10 +325,10 @@ BEGIN
       LOOP
         ii := nexti; j := C.Cbits(ii);
         IF (j = savtc) OR (j = Nl) OR (j = savlc) THEN EXIT END;
-        w := W.Width(ii);
+        w := Dev.dev.Width(ii);
         oev := E.ev;
         nexti := I.Getch();
-        IF E.ev = oev THEN INC(w, W.KernAdjust(ii, nexti)) END;
+        IF E.ev = oev THEN INC(w, Dev.dev.KernAdjust(ii, nexti)) END;
         INC(ws, w);
         SetHP(HP() + w);
         W.widthp := w;
@@ -342,7 +342,7 @@ BEGIN
       fp := 0;
       WHILE fb[fp] # 0 DO INC(fp) END;
       I.Pushback(fb^, fp);
-      j := W.Width(rchar);
+      j := Dev.dev.Width(rchar);
       IF (j # 0) & (length > 0) THEN
         Fill(rchar, length, nchar, j, k);
         I.Unget(C.Filler);

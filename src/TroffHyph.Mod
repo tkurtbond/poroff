@@ -144,7 +144,7 @@ MODULE TroffHyph;
    one does after .chomp; it is never used (movword passes the points
    at or before the word's start), so it is not stored. *)
 
-IMPORT SYSTEM, RoffCtype, C := TroffChars, I := TroffInput,
+IMPORT SYSTEM, RoffCtype, C := TroffChars, Dev := TroffDev, I := TroffInput,
   N := TroffNum, R := TroffRegs, E := TroffEnv, F := TroffFonts,
   Cp := TroffCopy, Ma := TroffMacros, T := TroffMain, Msg := TroffMsg,
   Hnj := TroffHnj, RoffData, RoffDiag, RoffStrings;
@@ -232,13 +232,13 @@ BEGIN
   i := C.Cbits(j); f := C.Fbits(j);
   IF ~C.IsMot(j) & (i < E.env.nhcode) & (E.env.hcode[i] # 0) THEN
     h := E.env.hcode[i];
-    IF h >= 128 THEN h := F.Tr2un(h, f) END;
+    IF h >= 128 THEN h := Dev.dev.Tr2un(h, f) END;
     RETURN Letterish(h)
   ELSIF ~C.IsMot(j) & (i >= 128) THEN
     IF C.IsLig(j) & (E.env.hyext # 0) & (Ligature(f, i) # NIL) THEN
       RETURN TRUE
     END;
-    h := F.Tr2un(i, f);
+    h := Dev.dev.Tr2un(i, f);
     IF h = 17FH THEN h := ORD("s") END;  (* long s *)
     RETURN Letterish(h)
   END;
@@ -263,10 +263,10 @@ BEGIN
     h := E.env.hcode[i];
     (* tr2un once, as alph takes it: the C takes it again of what the
        first gave (n8.c:425), a Unicode code read as a troff one *)
-    IF h >= 128 THEN h := F.Tr2un(h, f) END;
+    IF h >= 128 THEN h := Dev.dev.Tr2un(h, f) END;
     RETURN h
   ELSIF ~C.IsMot(t) & (i >= 128) THEN
-    i := F.Tr2un(i, f);
+    i := Dev.dev.Tr2un(i, f);
     IF i = 17FH THEN i := ORD("s") END;  (* long s *)
     IF RoffCtype.IsUpper(i) THEN i := RoffCtype.ToLower(i) END
   ELSIF (i >= ORD("A")) & (i <= ORD("Z")) THEN  (* ischar(i) && isupper(i) *)

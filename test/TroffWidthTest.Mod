@@ -138,6 +138,7 @@ MODULE TroffWidthTest;
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
 IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
+  TroffTypeset,
   UnixProcesses, C := TroffChars, I := TroffInput, Ma := TroffMacros,
   E := TroffEnv, T := TroffMain, W := TroffWidth, G := TroffGlyphs;
 
@@ -246,6 +247,7 @@ BEGIN
   I.AddFile(name);
   T.text := Text;
   I.Init("ps");
+  TroffTypeset.Init;
   IF ~W.Init(RoffStrings.New(FontDir), "ps") THEN RoffDiag.Exit(1) END;
   G.Init;
   E.Start;  (* the environments made from env, as init does *)

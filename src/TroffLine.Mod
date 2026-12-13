@@ -92,7 +92,7 @@ MODULE TroffLine;
    storeline's "Line overflow." is the C's message when realloc fails,
    which here would halt; it is left out. *)
 
-IMPORT SYSTEM, RoffDiag, RoffReals, C := TroffChars, I := TroffInput,
+IMPORT SYSTEM, RoffDiag, RoffReals, C := TroffChars, Dev := TroffDev, I := TroffInput,
   N := TroffNum, R := TroffRegs, E := TroffEnv, Es := TroffEscapes,
   W := TroffWidth, F := TroffFonts, T := TroffMain, Cond := TroffCond,
   Msg := TroffMsg, O := TroffOut, Hy := TroffHyph, Cp := TroffCopy,
@@ -233,7 +233,7 @@ BEGIN
   END;
   IF w = -1 THEN
     W.minflg := (E.env.minspsz # 0) & (E.env.ad # 0) & (E.env.admod = 0);
-    w := W.Width(c)
+    w := Dev.dev.Width(c)
   END;
   INC(E.env.ne, w);
   DEC(E.env.nel, w);
@@ -249,7 +249,7 @@ BEGIN
   IF ~C.IsMot(c) & (C.Cbits(c) # C.Slant) & (C.Cbits(c) # C.XFunc) THEN
     k := F.Single(F.pos[C.Fbits(c)].lhang, C.Cbits(c));
     IF k # 0 THEN
-      w := W.Width(c);  (* sets xpts *)
+      w := Dev.dev.Width(c);  (* sets xpts *)
       k := W.Hang(k);
       DEC(E.env.nel, k);
       Storeline(Es.Makem(k), 0)
@@ -269,9 +269,9 @@ BEGIN
       c := E.env.line[j];
       IF c # C.Imp THEN j := -1 ELSE DEC(j) END
     END;
-    j := W.Width(c);
+    j := Dev.dev.Width(c);
     j := W.lasttrack;
-    INC(j, W.KernAdjust(c, C.SetSfbits(ORD(" "), C.Sfbits(c))));
+    INC(j, Dev.dev.KernAdjust(c, C.SetSfbits(ORD(" "), C.Sfbits(c))));
     IF (E.env.admod # 1) & ~C.IsMot(c) THEN
       k := F.Single(F.pos[W.xfont].rhang, C.Cbits(c));
       IF k # 0 THEN
@@ -293,13 +293,13 @@ BEGIN
     IF hang THEN Setlhang(E.env.lpfx[0]) END;
     k := 0;
     WHILE (k < LEN(E.env.lpfx^)) & (E.env.lpfx[k] # 0) DO
-      w := W.Width(E.env.lpfx[k]);
-      IF k > 0 THEN INC(w, W.KernAdjust(E.env.lpfx[k - 1], E.env.lpfx[k])) END;
+      w := Dev.dev.Width(E.env.lpfx[k]);
+      IF k > 0 THEN INC(w, Dev.dev.KernAdjust(E.env.lpfx[k - 1], E.env.lpfx[k])) END;
       Storeline(E.env.lpfx[k], w);
       INC(k)
     END;
     IF k > 0 THEN
-      w := W.KernAdjust(E.env.lpfx[k - 1], c);
+      w := Dev.dev.KernAdjust(E.env.lpfx[k - 1], c);
       DEC(E.env.nel, w);
       INC(E.env.ne, w)
     END
@@ -313,7 +313,7 @@ BEGIN
   IF E.env.ul # 0 THEN
     DEC(E.env.ul);
     IF E.env.ul = 0 THEN
-      E.env.cu := 0; E.env.font := sfont; W.Mchbits
+      E.env.cu := 0; E.env.font := sfont; Dev.dev.Mchbits
     END
   END;
   IF (E.env.it # 0) & (E.env.pglines = 0)
@@ -502,10 +502,10 @@ BEGIN
       ELSE EXIT
       END
     END;
-    IF O.print # 0 THEN O.NewPage(pn.val) END;
+    IF O.print # 0 THEN Dev.dev.NewPage(pn.val) END;
     IF (stop # 0) & (O.print # 0) THEN
       INC(dpn);
-      IF dpn >= stop THEN dpn := 0; O.Dostop(nofeed) END
+      IF dpn >= stop THEN dpn := 0; Dev.dev.Dostop(nofeed) END
     END
   END;
   IF O.dip = O.d THEN (* nl2 *) trap := FALSE END;
@@ -775,7 +775,7 @@ BEGIN
     IF E.env.wdpenal[q] < PenalSet THEN E.env.wdpenal[q] := C.Sbits(c) END;
     RETURN
   END;
-  IF w = -1 THEN w := W.Width(c) END;
+  IF w = -1 THEN w := Dev.dev.Width(c) END;
   W.widthp := w;
   Sethtdp;
   INC(E.env.wne, w);
@@ -862,12 +862,12 @@ BEGIN
             & (n = 1) THEN
           IF E.env.spbits # 0 THEN
             i := C.With(Or(lastsp, E.env.spbits), C.SentSp);
-            w := W.Width(i)
+            w := Dev.dev.Width(i)
           ELSE w := E.env.ses
           END
         ELSIF (E.env.spbits # 0) & (I.xflag # 0) THEN
           i := Or(lastsp, E.env.spbits);
-          w := W.Width(i)
+          w := Dev.dev.Width(i)
         ELSE w := E.env.sps
         END;
         E.env.cht := 0; E.env.cdp := 0;
@@ -879,7 +879,7 @@ BEGIN
         E.env.spbits := Sfmask(i)
       ELSE
         IF gotspc # 0 THEN
-          k := W.KernAdjust(gotspc, i);
+          k := Dev.dev.KernAdjust(gotspc, i);
           AddHP(k);
           INC(E.env.wne, k);
           INC(W.widthp, k)
@@ -891,7 +891,7 @@ BEGIN
       E.env.seflg := 0;
       IF (E.env.spbits # 0) & (I.xflag # 0) THEN
         t := Or(lastsp, E.env.spbits);
-        w := W.Width(t)
+        w := Dev.dev.Width(t)
       ELSE
         t := Or(lastsp, E.env.chbits);
         w := E.env.sps
@@ -952,7 +952,7 @@ BEGIN
       END
     END;
     IF ~skip THEN
-      j := W.Width(i);
+      j := Dev.dev.Width(i);
       AddHP(j);
       Storeword(i, j);
       oev := E.ev;
@@ -962,7 +962,7 @@ BEGIN
         IF C.Cbits(nexti) = Nl THEN t := Or(ORD(" "), E.env.chbits)
         ELSE t := nexti
         END;
-        k := W.KernAdjust(i, t);
+        k := Dev.dev.KernAdjust(i, t);
         INC(E.env.wne, k);
         INC(W.widthp, k);
         AddHP(k)
@@ -1000,7 +1000,7 @@ BEGIN
         END
       END;
       PutWord(E.env.wordp, 0);
-      IF I.xflag # 0 THEN AddHP(W.Width(i)) ELSE AddHP(E.env.sps) END;
+      IF I.xflag # 0 THEN AddHP(Dev.dev.Width(i)) ELSE AddHP(E.env.sps) END;
       st := Rtn
     END
   END;
@@ -1067,14 +1067,14 @@ BEGIN
       i := WordAt(wp); INC(wp);
       IF (C.Cbits(i) # ORD(" ")) OR C.IsZbit(i) THEN EXIT END;
       DEC(E.env.wch);
-      IF I.xflag # 0 THEN DEC(E.env.wne, W.Width(i))
+      IF I.xflag # 0 THEN DEC(E.env.wne, Dev.dev.Width(i))
       ELSE DEC(E.env.wne, E.env.sps)
       END;
       IF (I.xflag # 0) & (E.env.linep > 0) THEN Storeline(AdjBit(i), 0) END
     END;
     DEC(wp);
     IF wp > E.env.wordp THEN
-      DEC(E.env.wne, W.KernAdjust(WordAt(wp - 1), WordAt(wp)))
+      DEC(E.env.wne, Dev.dev.KernAdjust(WordAt(wp - 1), WordAt(wp)))
     END;
     Leftend(WordAt(wp), (E.env.admod # 1) & (E.env.admod # 2), TRUE)
   END;
@@ -1107,10 +1107,10 @@ BEGIN
     END;
     i := WordAt(wp); INC(wp);
     W.minflg := (E.env.minspsz # 0) & (E.env.ad # 0) & (E.env.admod = 0);
-    w := W.Width(i);
+    w := Dev.dev.Width(i);
     Storelsh(i, W.rawwidth);
     INC(E.env.adspc, W.minspc);
-    INC(w, W.KernAdjust(i, WordAt(wp)));
+    INC(w, Dev.dev.KernAdjust(i, WordAt(wp)));
     DEC(E.env.wne, w);
     DEC(E.env.wch);
     IF (C.Cbits(i) = C.Stretch) & (C.Cbits(lasti) # C.Stretch) THEN
@@ -1141,7 +1141,7 @@ BEGIN
         SetAdflg({0, 2})
       END;
       IF E.env.spbits # 0 THEN e := E.env.spbits ELSE e := Sfmask(lasti) END;
-      w := W.KernAdjust(lasti, Or(ORD(" "), e));
+      w := Dev.dev.KernAdjust(lasti, Or(ORD(" "), e));
       INC(E.env.ne, w);
       DEC(E.env.nel, w);
       RETURN FALSE  (* the line isn't full *)
@@ -1150,7 +1150,7 @@ BEGIN
   (* m0 *)
   IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := F.cHyphen END;
   W.Xbits(hc, 1);
-  hys := W.Width(hc);
+  hys := Dev.dev.Width(hc);
   IF wholewd THEN st := M1a ELSE st := M1 END;
   LOOP
     CASE st OF
@@ -1182,13 +1182,13 @@ BEGIN
             WHILE (s + n < LEN(ip^)) & (ip[s + n] # 0) DO INC(n) END;
             lge := C.With(Or(Lg.Strlg(C.Fbits(i), ip^, s, n), Sfmask(i)),
               C.AutoLig);
-            lgw := W.Width(lgs);
+            lgw := Dev.dev.Width(lgs);
             lgr := W.rawwidth;
             IF E.env.linep - 1 >= E.env.wordp THEN
               (* as the C has it: the kerning of i, and of the
                  character after the IMP, with the one before it *)
-              INC(lgw, W.KernAdjust(i, LineAt(E.env.linep - 1)));
-              DEC(lgw, W.KernAdjust(LineAt(E.env.linep + 1),
+              INC(lgw, Dev.dev.KernAdjust(i, LineAt(E.env.linep - 1)));
+              DEC(lgw, Dev.dev.KernAdjust(LineAt(E.env.linep + 1),
                 LineAt(E.env.linep - 1)))
             END
           ELSE
@@ -1253,11 +1253,11 @@ BEGIN
         IF ~Maybreak(LineAt(E.env.linep - 1), TRUE) THEN  (* the hyphen *)
           i := Or(Sfmask(LineAt(E.env.linep - 1)), hc);
           PutLine(E.env.linep, i);
-          w := -W.KernAdjust(LineAt(E.env.linep - 1), LineAt(E.env.linep + 1));
-          INC(w, W.KernAdjust(LineAt(E.env.linep - 1), i));
-          INC(w, W.Width(i));
+          w := -Dev.dev.KernAdjust(LineAt(E.env.linep - 1), LineAt(E.env.linep + 1));
+          INC(w, Dev.dev.KernAdjust(LineAt(E.env.linep - 1), i));
+          INC(w, Dev.dev.Width(i));
           Storelsh(i, W.rawwidth);
-          INC(w, W.KernAdjust(i, Or(ORD(" "), Sfmask(i))));
+          INC(w, Dev.dev.KernAdjust(i, Or(ORD(" "), Sfmask(i))));
           DEC(E.env.nel, w);
           INC(E.env.ne, w);
           IF E.env.letsps # 0 THEN Storelsp(i, FALSE) END;
@@ -1282,13 +1282,13 @@ BEGIN
       DEC(E.env.nc);
       i := LineAt(E.env.linep);
       W.minflg := (E.env.minspsz # 0) & (E.env.ad # 0) & (E.env.admod = 0);
-      w := W.Width(i);
+      w := Dev.dev.Width(i);
       Storelsh(i, -W.rawwidth);
       DEC(E.env.adspc, W.minspc);
       lp := E.env.linep + 1;
       WHILE (lp < lastlp) & (C.Cbits(LineAt(lp)) = C.Imp) DO INC(lp) END;
       IF LineAt(lp) # 0 THEN e := LineAt(lp) ELSE e := Or(ORD(" "), Sfmask(i)) END;
-      INC(w, W.KernAdjust(i, e));
+      INC(w, Dev.dev.KernAdjust(i, e));
       DEC(E.env.ne, w);
       INC(E.env.nel, w);
       INC(E.env.wne, w);
@@ -1315,7 +1315,7 @@ PROCEDURE Donum;
 VAR i, nw: INTEGER; ln: R.Reg;
 BEGIN
   ln := R.Get(R.LN);
-  nw := W.Width(Or(ORD("1"), E.env.nmbits));
+  nw := Dev.dev.Width(Or(ORD("1"), E.env.nmbits));
   IF E.env.nn # 0 THEN
     DEC(E.env.nn);
     INC(E.env.un, nw * (3 + E.env.nms + E.env.ni));
@@ -1424,16 +1424,16 @@ BEGIN
       (* under -x, a space of no-fill text being diverted goes out as
          the space it is, not as the motion that pads it *)
       pad := 0;
-      IF p > 1 THEN INC(pad, W.KernAdjust(At(p - 2), At(p - 1))) END;
+      IF p > 1 THEN INC(pad, Dev.dev.KernAdjust(At(p - 2), At(p - 1))) END;
       REPEAT
         IF I.xflag # 0 THEN O.Pchar(AdjBit(j)) END;
         W.minflg := minflg;
-        INC(pad, W.Width(j));
+        INC(pad, Dev.dev.Width(j));
         DEC(E.env.nc);
         j := At(p); INC(p);
         cb := C.Cbits(j)
       UNTIL (cb # ORD(" ")) & (cb # C.Stretch);
-      INC(pad, W.KernAdjust(At(p - 2), At(p - 1)));
+      INC(pad, Dev.dev.KernAdjust(At(p - 2), At(p - 1)));
       DEC(p);
       INC(pad, E.env.adsp);
       DEC(E.env.nwd);
@@ -1588,7 +1588,7 @@ BEGIN
       Ckul;
       RETURN
     ELSE
-      j := W.Width(i);
+      j := Dev.dev.Width(i);
       W.widthp := j;
       Sethtdp;
       AddHP(j);
@@ -1596,7 +1596,7 @@ BEGIN
       oev := E.ev;
       nexti := I.Getch();
       IF E.ev = oev THEN
-        k := W.KernAdjust(i, nexti);
+        k := Dev.dev.KernAdjust(i, nexti);
         INC(E.env.ne, k);
         DEC(E.env.nel, k);
         AddHP(k)
@@ -1715,7 +1715,7 @@ BEGIN
     IF ~C.IsMot(c) & ~C.IsXFunc(c, C.FldMark) THEN
       cb := C.Cbits(c);
       IF ((cb = ORD(" ")) OR (cb = C.Stretch)) & ~C.IsSentSp(c) THEN
-        INC(s, W.Width(c))
+        INC(s, Dev.dev.Width(c))
       END
     END
   END;
@@ -2067,7 +2067,7 @@ BEGIN
             IF (c # ORD(" ")) & (c # C.Stretch) OR C.IsZbit(i) THEN EXIT END;
             IF ~C.IsAdjSpc(i) THEN
               INC(spcnt);
-              IF I.xflag # 0 THEN W.widthp := W.Width(i)
+              IF I.xflag # 0 THEN W.widthp := Dev.dev.Width(i)
               ELSE W.widthp := E.env.sps
               END;
               Sethtdp;
@@ -2076,7 +2076,7 @@ BEGIN
             END
           END;
           IF lasti # 0 THEN
-            k := W.KernAdjust(lasti, i);
+            k := Dev.dev.KernAdjust(lasti, i);
             AddHP(k);
             INC(W.widthp, k)
           END;
@@ -2329,10 +2329,10 @@ END NextPage;
 PROCEDURE Trailer(): BOOLEAN;
 BEGIN
   IF nofeed THEN
-    O.Ptlead; O.Flusho;
+    Dev.dev.Ptlead; O.Flusho;
     RETURN FALSE
   END;
-  O.Pttrailer;
+  Dev.dev.Pttrailer;
   RETURN TRUE
 END Trailer;
 

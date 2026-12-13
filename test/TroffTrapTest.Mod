@@ -116,6 +116,7 @@ MODULE TroffTrapTest;
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
 IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
+  TroffTypeset,
   UnixProcesses, I := TroffInput, Ma := TroffMacros,
   E := TroffEnv, T := TroffMain, W := TroffWidth, O := TroffOut,
   L := TroffLine, Fi := TroffFill, Tb := TroffTabs, Hy := TroffHyph,
@@ -201,6 +202,7 @@ BEGIN
   File(k, name);
   I.AddFile(name);
   I.Init("ps");
+  TroffTypeset.Init;
   IF ~W.Init(RoffStrings.New(FontDir), "ps") THEN RoffDiag.Exit(1) END;
   O.Init; L.Init; Fi.Init; Tb.Init; Hy.Init; Pg.Init; G.Init;
   E.Start;  (* the environments made from env, as init does *)
