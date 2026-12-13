@@ -97,7 +97,7 @@ IMPORT SYSTEM, RoffDiag, RoffReals, C := TroffChars, Dev := TroffDev, I := Troff
   W := TroffWidth, F := TroffFonts, T := TroffMain, Cond := TroffCond,
   Msg := TroffMsg, O := TroffOut, Hy := TroffHyph, Cp := TroffCopy,
   Ma := TroffMacros, Lg := TroffLig,
-  CT := TroffCharTab;
+  CT := TroffCharTab, FT := TroffFontTab;
 
 CONST
   LnSize = 680;  (* LNSIZE: line's first size *)
@@ -697,7 +697,7 @@ BEGIN
   k := C.Cbits(c);
   IF E.env.breakch[0] = C.Imp THEN RETURN FALSE
   ELSIF E.env.breakch[0] = 0 THEN
-    RETURN (~N.gemu OR dv) & ((k = ORD("-")) OR (k = F.cEmdash))
+    RETURN (~N.gemu OR dv) & ((k = ORD("-")) OR (k = FT.cEmdash))
   END;
   RETURN InClass(E.env.breakch, k)
 END Maybreak;
@@ -709,7 +709,7 @@ BEGIN
   k := C.Cbits(c);
   IF E.env.nhych[0] = C.Imp THEN RETURN FALSE
   ELSIF E.env.nhych[0] = 0 THEN
-    RETURN (E.env.hyext = 0) & ((k = ORD("-")) OR (k = F.cEmdash))
+    RETURN (E.env.hyext = 0) & ((k = ORD("-")) OR (k = FT.cEmdash))
   END;
   RETURN InClass(E.env.nhych, k)
 END Nhychar;
@@ -776,7 +776,7 @@ BEGIN
     RETURN
   END;
   IF w = -1 THEN w := Dev.dev.Width(c) END;
-  W.widthp := w;
+  FT.widthp := w;
   Sethtdp;
   INC(E.env.wne, w);
   E.env.word[E.env.wordp] := c; INC(E.env.wordp);
@@ -800,7 +800,7 @@ BEGIN
   IF E.env.transch[0] = C.Imp THEN RETURN FALSE
   ELSIF E.env.transch[0] = 0 THEN
     RETURN (k = ORD('"')) OR (k = ORD("'")) OR (k = ORD(")"))
-      OR (k = ORD("]")) OR (k = ORD("*")) OR (k = F.cDagger)
+      OR (k = ORD("]")) OR (k = ORD("*")) OR (k = FT.cDagger)
   END;
   RETURN InClass(E.env.transch, k)
 END IsTransChar;
@@ -874,7 +874,7 @@ BEGIN
         Storeword(i, w);
         AddHP(w);
         (* the C asks !isadjspc of the code alone, which is always so *)
-        W.widthp := w;
+        FT.widthp := w;
         gotspc := i;
         E.env.spbits := Sfmask(i)
       ELSE
@@ -882,7 +882,7 @@ BEGIN
           k := Dev.dev.KernAdjust(gotspc, i);
           AddHP(k);
           INC(E.env.wne, k);
-          INC(W.widthp, k)
+          INC(FT.widthp, k)
         END;
         EXIT
       END
@@ -937,7 +937,7 @@ BEGIN
               IF I.xflag = 0 THEN E.env.hyoff := 2 END;
               IF N.gemu & (hyp > 0) & (E.env.hyptr[hyp - 1] = E.env.wordp * 4)
                   & ((C.Cbits(WordAt(E.env.wordp - 1)) = ORD("-"))
-                    OR (C.Cbits(WordAt(E.env.wordp - 1)) = F.cEmdash)) THEN
+                    OR (C.Cbits(WordAt(E.env.wordp - 1)) = FT.cEmdash)) THEN
                 DEC(hyp)
               END;
               E.env.hyptr[hyp] := (E.env.wordp + 1) * 4;
@@ -964,7 +964,7 @@ BEGIN
         END;
         k := Dev.dev.KernAdjust(i, t);
         INC(E.env.wne, k);
-        INC(W.widthp, k);
+        INC(FT.widthp, k);
         AddHP(k)
       END
     ELSE  (* g1 *)
@@ -1148,7 +1148,7 @@ BEGIN
     END
   END;
   (* m0 *)
-  IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := F.cHyphen END;
+  IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := FT.cHyphen END;
   W.Xbits(hc, 1);
   hys := Dev.dev.Width(hc);
   IF wholewd THEN st := M1a ELSE st := M1 END;
@@ -1589,7 +1589,7 @@ BEGIN
       RETURN
     ELSE
       j := Dev.dev.Width(i);
-      W.widthp := j;
+      FT.widthp := j;
       Sethtdp;
       AddHP(j);
       Storeline(i, j);
@@ -2067,18 +2067,18 @@ BEGIN
             IF (c # ORD(" ")) & (c # C.Stretch) OR C.IsZbit(i) THEN EXIT END;
             IF ~C.IsAdjSpc(i) THEN
               INC(spcnt);
-              IF I.xflag # 0 THEN W.widthp := Dev.dev.Width(i)
-              ELSE W.widthp := E.env.sps
+              IF I.xflag # 0 THEN FT.widthp := Dev.dev.Width(i)
+              ELSE FT.widthp := E.env.sps
               END;
               Sethtdp;
-              AddHP(W.widthp);
+              AddHP(FT.widthp);
               lasti := i
             END
           END;
           IF lasti # 0 THEN
             k := Dev.dev.KernAdjust(lasti, i);
             AddHP(k);
-            INC(W.widthp, k)
+            INC(FT.widthp, k)
           END;
           IF I.nlflg THEN st := T1
           ELSE

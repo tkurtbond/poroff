@@ -97,8 +97,9 @@ MODULE TroffEscapes;
    line builder (\s, \f, \H, \S, \w, \0, \(, \[, \C, \N, \l, \L, \D,
    \b, \o, \Z, \A's anchor, \T, \W, and \U's \(aq and \(ga) are done by
    the layers that have those, through the hooks below; while a hook
-   is NIL its escape is undefined. nroff's ways with \/, \,, \| and \^
-   and its own motions (n6.c) are Phase 9's. *)
+   is NIL its escape is undefined. On a terminal (TroffNum.nroff),
+   \/, \,, \| and \^ are nothing, and \u, \d and \r move by its
+   half-line, as n1.c's and n6.c's are under NROFF. *)
 
 IMPORT RoffDiag, RoffStrings, TroffChars, TroffMsg, TroffNames, TroffRegs,
   TroffEnv, TroffMacros, TroffInput, TroffCopy, TroffNum;
@@ -128,6 +129,7 @@ VAR
   special*: PROCEDURE (name: ARRAY OF CHAR): Tchar;  (* the special
     character name, with chbits, or 0: setuc's chtab *)
   mchbits*: Hook;  (* chbits made again, after \@} *)
+  halfline*: INTEGER;  (* a terminal's half-line, for \u, \d, \r *)
 
 (* mkxfunc: an extended function f with s in the size bits *)
 PROCEDURE MkXFunc*(f, s: INTEGER): Tchar;
@@ -224,14 +226,19 @@ PROCEDURE Mot(): Tchar;
 VAR i, c, delim: Tchar; j, n: INTEGER;
 BEGIN
   j := TroffNum.hor;
+  (* nroff's mot (n6.c) reads both delimiters with noschr raised *)
+  IF TroffNum.nroff THEN INC(TroffInput.noschr) END;
   delim := TroffInput.Getch();
+  IF TroffNum.nroff & (TroffInput.noschr # 0) THEN DEC(TroffInput.noschr) END;
   n := TroffNum.Hatoi();
   IF n # 0 THEN
     IF TroffNum.vflag # 0 THEN j := TroffNum.vert END;
     i := Makem(TroffNum.Quant(n, j))
   ELSE i := 0
   END;
+  IF TroffNum.nroff THEN INC(TroffInput.noschr) END;
   c := TroffInput.Getch();
+  IF TroffNum.nroff & (TroffInput.noschr # 0) THEN DEC(TroffInput.noschr) END;
   IF ~IsSame(c, delim) THEN NoDelim(delim) END;
   TroffNum.vflag := 0; TroffNum.dfact := 1;
   RETURN i
@@ -251,11 +258,12 @@ BEGIN
   RETURN Mot()
 END Hmot;
 
-(* sethl: \u, \r and \d, half an em up, an em up, half an em down *)
+(* sethl: \u, \r and \d, half an em up, an em up, half an em down;
+   on a terminal, its half-line (n6.c) *)
 PROCEDURE SetHl(k: INTEGER): Tchar;
 VAR j: INTEGER; i: Tchar;
 BEGIN
-  j := TroffNum.em() DIV 2;
+  IF TroffNum.nroff THEN j := halfline ELSE j := TroffNum.em() DIV 2 END;
   IF k = ORD("u") THEN j := -j ELSIF k = ORD("r") THEN j := -2 * j END;
   INC(TroffNum.vflag);
   i := Makem(j);
@@ -355,7 +363,9 @@ BEGIN
   DEC(i); b[i] := 0X;
   IF (i = 0) OR (c # d) THEN RETURN r END;
   IF ~Hex(b, n) OR (n = 0) THEN RETURN r END;
-  IF n = ORD("'") THEN
+  IF TroffNum.nroff THEN  (* n1.c's setuc under NROFF *)
+    IF TroffInput.setuc0 # NIL THEN r := TroffInput.setuc0(n) END
+  ELSIF n = ORD("'") THEN
     IF special # NIL THEN r := special("aq") END
   ELSIF n = ORD("`") THEN
     IF special # NIL THEN r := special("ga") END
@@ -664,13 +674,21 @@ BEGIN
     i := Makem(width(TroffChars.SetCbits(TroffEnv.env.chbits, ORD("0"))));
     RETURN TRUE
   | "/":
+    IF TroffNum.nroff THEN  (* on a terminal, \/ and \, are nothing *)
+      IF ~g THEN RETURN Dfl(k, j, i) END; RETURN FALSE
+    END;
     IF TroffInput.gflag = 0 THEN RETURN Dfl(k, j, i) END;
     i := Makem(TroffNum.em() DIV 12); RETURN TRUE
   | ",":
     IF ~g THEN RETURN Dfl(k, j, i) END;
+    IF TroffNum.nroff THEN RETURN FALSE END;
     i := Makem(0); RETURN TRUE
-  | "|": i := Makem(TroffNum.em() DIV 6); RETURN TRUE
-  | "^": i := Makem(TroffNum.em() DIV 12); RETURN TRUE
+  | "|":
+    IF TroffNum.nroff THEN RETURN FALSE END;  (* nor \| and \^ *)
+    i := Makem(TroffNum.em() DIV 6); RETURN TRUE
+  | "^":
+    IF TroffNum.nroff THEN RETURN FALSE END;
+    i := Makem(TroffNum.em() DIV 12); RETURN TRUE
   | "x": RETURN Ret(Xlss(), i)
   | "u", "r", "d": i := SetHl(k); RETURN TRUE
   | "I":
@@ -726,5 +744,5 @@ BEGIN
 END Other;
 
 BEGIN
-  TroffCopy.other := Other
+  TroffCopy.other := Other; halfline := 0
 END TroffEscapes.

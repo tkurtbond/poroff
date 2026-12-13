@@ -99,7 +99,7 @@ IMPORT RoffOut, RoffReals, RoffAfm, RoffArgs, S := RoffStrings,
   E := TroffEnv, Es := TroffEscapes, F := TroffFonts, W := TroffWidth,
   T := TroffMain, St := TroffStreams,
   Cp := TroffCopy, CT := TroffCharTab, R := TroffRegs, TroffMsg, RoffDiag,
-  UnixProcesses, UnixErrors, UnixFiles;
+  UnixProcesses, UnixErrors, UnixFiles, FT := TroffFontTab;
 
 CONST
   ObufSz = 4096;  (* OBUFSZ *)
@@ -288,7 +288,7 @@ BEGIN
   n := 0;
   IF (wc # -1) & Ma.PutUtf8(wc, buf, n) THEN
     FOR k := 0 TO n - 1 DO Put(buf[k]) END
-  ELSIF j < 128 + F.nchtab THEN
+  ELSIF j < 128 + FT.nchtab THEN
     Put("\"); Put("(");
     (* the empty name after the device's is chname's start, as Pnc's *)
     IF j - 128 < F.dev.nnames THEN k := j - 128 ELSE k := 0 END;
@@ -315,7 +315,7 @@ BEGIN
   r := NIL;
   IF C.IsLig(i) & (Ma.ligature # NIL) THEN r := Ma.ligature(f, j) END;
   IF j = C.DrawFcn THEN PutStr("\D")
-  ELSIF (j = F.cHyphen) OR (j = F.cMinus) THEN Put("-")
+  ELSIF (j = FT.cHyphen) OR (j = FT.cMinus) THEN Put("-")
   ELSIF j = C.XOn THEN PutStr("\X")
   ELSIF r # NIL THEN
     (* sfmask(i): a ligature has its size and font, or chbits's *)
@@ -645,14 +645,14 @@ END PtLink;
 PROCEDURE Pnc(k: INTEGER; a: RoffAfm.Font);
 VAR j: INTEGER;
 BEGIN
-  IF k >= F.nchtab + 128 THEN
-    j := k - F.nchtab - 128 - 32;
+  IF k >= FT.nchtab + 128 THEN
+    j := k - FT.nchtab - 128 - 32;
     IF (a # NIL) & (j >= 0) & (j < LEN(a.fitab^)) THEN j := a.fitab[j]
     ELSE j := -1
     END;
     IF (j >= 0) & (j < a.nchars) & (a.names # NIL) & (a.names[j] # NIL) THEN
       PutStr("CPS"); PutStr(a.names[j]^); Put(0AX)
-    ELSE Put("N"); PutInt(k - (F.nchtab + 128)); Put(0AX)
+    ELSE Put("N"); PutInt(k - (FT.nchtab + 128)); Put(0AX)
     END
   ELSE
     Put("C");
@@ -1120,7 +1120,7 @@ BEGIN
   ELSIF (j = C.Presc) & (dip = d) THEN j := Ma.eschar
   END;
   IF (I.xflag = 0) OR ~C.IsDi(i) THEN
-    IF tflg THEN tab := F.trnttab ELSE tab := F.trtab END;
+    IF tflg THEN tab := FT.trnttab ELSE tab := FT.trtab END;
     IF j < LEN(tab^) THEN j := tab[j] END;
     i := C.SetCbits(i, j);
     IF ~xon & ~drawfcn THEN
@@ -1147,19 +1147,19 @@ BEGIN
   vpos := 0;
   IF ascii THEN RETURN END;
   Put("p"); PutInt(n); Put(0AX);
-  FOR i := 0 TO F.nfonts DO
+  FOR i := 0 TO FT.nfonts DO
     p := F.pos[i];
     IF (p # NIL) & p.mounted THEN
       IF p.afmpos > 0 THEN
         a := p.afm;
         PutStr("x font "); PutInt(i); Put(" ");
-        s := F.Name(p.label); PutStr(s^);
+        s := F.Name(FT.label[i]); PutStr(s^);
         Put(" "); s := RoffAfm.EncodePath(a.path^); PutStr(s^); Put(" ");
         PutInt(a.spec); Put(0AX);
         IF p.supply # NIL THEN Ptsupplyfont(a.fontname, p.supply) END
-      ELSIF p.label # 0 THEN
+      ELSIF FT.label[i] # 0 THEN
         PutStr("x font "); PutInt(i); Put(" ");
-        s := F.MapFt(F.Name(p.label)); PutStr(s^); Put(0AX)
+        s := F.MapFt(F.Name(FT.label[i])); PutStr(s^); Put(0AX)
       END
     END
   END;

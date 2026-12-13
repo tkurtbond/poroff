@@ -96,7 +96,7 @@ MODULE TroffPara;
 IMPORT SYSTEM, RoffDiag, C := TroffChars, Dev := TroffDev, I := TroffInput,
   R := TroffRegs, E := TroffEnv, W := TroffWidth, F := TroffFonts,
   N := TroffNum, Msg := TroffMsg, L := TroffLine, Hy := TroffHyph,
-  Lg := TroffLig, Ma := TroffMacros, T := TroffMain;
+  Lg := TroffLig, Ma := TroffMacros, T := TroffMain, FT := TroffFontTab;
 
 CONST
   LaFact = 10000;  (* LAFACT *)
@@ -234,7 +234,7 @@ PROCEDURE Parword;
 VAR a, c, w, wp, n, k, m: INTEGER; i, hc, e, s: Tchar; ip: Ma.Codes;
 BEGIN
   IF E.env.pgwords + 1 >= E.env.pgsize THEN E.GrowPg END;
-  IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := F.cHyphen END;
+  IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := FT.cHyphen END;
   E.env.pglastw := E.env.pgwords;
   wp := E.env.wordp;
   a := 0; w := 0;
@@ -825,7 +825,7 @@ BEGIN
         IF E.env.rhanglevel > 0 THEN
           c := E.env.para[E.env.pgwordp[j + 1] - 1];
           IF E.env.pghyphw[j] # 0 THEN
-            IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := F.cHyphen END;
+            IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := FT.cHyphen END;
             c := L.Or(L.Sfmask(c), hc)
           END;
           rhangunits := Getrhang(c)
@@ -1051,7 +1051,7 @@ BEGIN
   curin := 0; lastin := 0; curll := -1; lastll := 0;
   cd := R.Get(R.CD);
   savcd := cd.val;
-  IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := F.cHyphen END;
+  IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := FT.cHyphen END;
   k := 0; nw := 0;
   i := 0;
   WHILE i < E.env.pgwords DO

@@ -73,8 +73,9 @@ MODULE TroffFill;
    before for TroffPara, and .k gives -mm a fake value. *)
 
 IMPORT C := TroffChars, Dev := TroffDev, I := TroffInput, N := TroffNum, R := TroffRegs,
-  E := TroffEnv, W := TroffWidth, F := TroffFonts, T := TroffMain,
-  Msg := TroffMsg, L := TroffLine, Es := TroffEscapes, RoffDiag;
+  E := TroffEnv, T := TroffMain,
+  Msg := TroffMsg, L := TroffLine, Es := TroffEscapes, RoffDiag,
+  FT := TroffFontTab;
 
 CONST
   UlFont = 2;  (* ULFONT: .ul's font, at first *)
@@ -498,7 +499,7 @@ BEGIN
   IF E.env.transch[0] = 0 THEN
     (* the C pushes the dagger back after the rest, so it is read
        first *)
-    v.kind := R.Text; R.Put(v.text, F.cDagger); R.Put(v.text, 22H);
+    v.kind := R.Text; R.Put(v.text, FT.cDagger); R.Put(v.text, 22H);
     R.PutString(v.text, "')]*")
   ELSIF E.env.transch[0] = C.Imp THEN v.kind := R.Text
   ELSE Class(v, E.env.transch)
@@ -508,7 +509,7 @@ END RegTranschar;
 PROCEDURE RegBreakchar(VAR v: R.Value);
 BEGIN
   IF E.env.breakch[0] = 0 THEN
-    v.kind := R.Text; R.Put(v.text, F.cEmdash); R.Put(v.text, ORD("-"))
+    v.kind := R.Text; R.Put(v.text, FT.cEmdash); R.Put(v.text, ORD("-"))
   ELSIF E.env.breakch[0] = C.Imp THEN v.kind := R.Text
   ELSE Class(v, E.env.breakch)
   END
@@ -519,7 +520,7 @@ BEGIN
   IF E.env.nhych[0] = 0 THEN
     v.kind := R.Text;
     IF E.env.hyext = 0 THEN
-      R.Put(v.text, F.cEmdash); R.Put(v.text, ORD("-"))
+      R.Put(v.text, FT.cEmdash); R.Put(v.text, ORD("-"))
     END
   ELSIF E.env.nhych[0] = C.Imp THEN v.kind := R.Text
   ELSE Class(v, E.env.nhych)

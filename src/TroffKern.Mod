@@ -60,7 +60,7 @@ MODULE TroffKern;
 
 IMPORT RoffDiag, RoffAfm, RoffStrings, C := TroffChars, I := TroffInput,
   Msg := TroffMsg, N := TroffNum, E := TroffEnv, F := TroffFonts,
-  W := TroffWidth, T := TroffMain, Fr := TroffFontReqs;
+  W := TroffWidth, T := TroffMain, Fr := TroffFontReqs, FT := TroffFontTab;
 
 CONST
   Space = 20H;
@@ -112,7 +112,7 @@ VAR i, k, d: INTEGER; name: RoffStrings.String; hex: ARRAY 8 OF CHAR;
 BEGIN
   i := C.Cbits(c);
   IF i < 128 THEN RoffDiag.Char(CHR(i))
-  ELSIF i < 128 + F.nchtab THEN
+  ELSIF i < 128 + FT.nchtab THEN
     (* the empty name past the device's is its first's, in makedev *)
     IF i - 128 < F.dev.nnames THEN name := F.dev.names[i - 128]
     ELSE name := F.dev.names[0]

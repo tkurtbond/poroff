@@ -66,7 +66,8 @@ MODULE TroffCharReqs;
 IMPORT C := TroffChars, Dev := TroffDev, I := TroffInput, Ma := TroffMacros,
   Msg := TroffMsg, N := TroffNum, R := TroffRegs, E := TroffEnv,
   Es := TroffEscapes, F := TroffFonts, W := TroffWidth, O := TroffOut,
-  L := TroffLine, T := TroffMain, Cp := TroffCopy, CT := TroffCharTab;
+  L := TroffLine, T := TroffMain, Cp := TroffCopy, CT := TroffCharTab,
+  FT := TroffFontTab;
 
 CONST
   Nl = 0AH;
@@ -118,7 +119,7 @@ BEGIN
       RETURN
     END;
     IF I.abandoned THEN RETURN END;
-    k := F.PsCode(name, TRUE) + F.nchtab + 128 + 32 + 128 - 32 + F.nchtab
+    k := F.PsCode(name, TRUE) + FT.nchtab + 128 + 32 + 128 - 32 + FT.nchtab
   ELSIF C.IsCopy(c) THEN
     c := I.setuc0(k); k := C.Cbits(c)
   END;
@@ -147,7 +148,7 @@ BEGIN
   NEW(t, n + 1);
   FOR i := 0 TO n - 1 DO t[i] := tp[i] END;
   t[n] := Nl;
-  F.MoreChars(k + 1);
+  FT.MoreChars(k + 1);
   CT.Define(k, t, flag);
   I.Mark(k, I.ChBit, TRUE);
   DEC(I.copyf)
@@ -219,8 +220,8 @@ END Restchar;
 (* the character .char defines for code k (through .tr), if any *)
 PROCEDURE Defined(k: INTEGER): BOOLEAN;
 BEGIN
-  IF (F.trtab # NIL) & (k >= 0) & (k < LEN(F.trtab^)) THEN
-    k := F.trtab[k]
+  IF (FT.trtab # NIL) & (k >= 0) & (k < LEN(FT.trtab^)) THEN
+    k := FT.trtab[k]
   END;
   RETURN CT.Text(k) # NIL
 END Defined;
@@ -232,7 +233,7 @@ VAR f: FmtChar; k, n, savxflag, saveschar: INTEGER; csp: CT.Tchars;
   w: INTEGER;
 BEGIN
   k := C.Cbits(c);
-  IF (F.trtab # NIL) & (k < LEN(F.trtab^)) THEN k := F.trtab[k] END;
+  IF (FT.trtab # NIL) & (k < LEN(FT.trtab^)) THEN k := FT.trtab[k] END;
   IF CT.Fallback(k) & W.Onfont(c) THEN RETURN c END;
   IF C.IsZbit(c) THEN RETURN c END;
   n := Prepchar(f);

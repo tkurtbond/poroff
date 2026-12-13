@@ -64,7 +64,7 @@ MODULE TroffGlyphs;
 IMPORT S := RoffStrings, RoffDiag, RoffAfm, RoffUnimap,
   C := TroffChars, I := TroffInput, Msg := TroffMsg, N := TroffNum,
   E := TroffEnv, Es := TroffEscapes, F := TroffFonts, W := TroffWidth,
-  T := TroffMain, Cp := TroffCopy, CT := TroffCharTab;
+  T := TroffMain, Cp := TroffCopy, CT := TroffCharTab, FT := TroffFontTab;
 
 CONST
   NC = 1024;  (* setch's buffer: NC *)
@@ -101,10 +101,10 @@ BEGIN
     np := RoffAfm.Find(p.afm, name);
     IF (np # NIL) & (np.afpos # 0) THEN
       IF (np.fival[0] # RoffAfm.NoCode) & (F.Fitab(f, np.fival[0]) # 0) THEN
-        RETURN np.fival[0] + 32 + F.nchtab + 128
+        RETURN np.fival[0] + 32 + FT.nchtab + 128
       ELSIF (np.fival[1] # RoffAfm.NoCode)
           & (F.Fitab(f, np.fival[1]) # 0) THEN
-        RETURN np.fival[1] + 32 + F.nchtab + 128
+        RETURN np.fival[1] + 32 + FT.nchtab + 128
       END
     END
   END;
@@ -132,14 +132,14 @@ BEGIN
       INC(j)
     END
   END;
-  IF F.smnt # 0 THEN
-    i := F.smnt;
-    FOR j := 0 TO F.nfonts - 1 DO
+  IF FT.smnt # 0 THEN
+    i := FT.smnt;
+    FOR j := 0 TO FT.nfonts - 1 DO
       IF F.pos[i].mounted THEN
         c := PostChar1(name, i);
         IF (c # 0) & ~CT.Fallback(c) THEN f := i; RETURN c END
       END;
-      i := i MOD F.nfonts + 1
+      i := i MOD FT.nfonts + 1
     END
   END;
   RETURN 0
@@ -202,7 +202,7 @@ BEGIN
           & (name[2] = "a") & (name[3] = "r") THEN
         n := 0;
         FOR j := 4 TO l - 1 DO n := n * 10 + ORD(name[j]) - ORD("0") END;
-        IF n <= 127 THEN t := SHORT(n) + F.nchtab + 128 END
+        IF n <= 127 THEN t := SHORT(n) + FT.nchtab + 128 END
       END
     END;
     IF t = 0 THEN
@@ -222,7 +222,7 @@ BEGIN
     (* a .char of a name no font has *)
     c := F.PsCode(name, FALSE);
     IF c # 0 THEN
-      c := c + F.nchtab + 128 + 32 + 128 - 32 + F.nchtab;
+      c := c + FT.nchtab + 128 + 32 + 128 - 32 + FT.nchtab;
       IF CT.Text(c) # NIL THEN t := c END
     END
   END;
@@ -243,7 +243,7 @@ BEGIN
   t := I.Getch();
   n := N.Inumb(0);
   t := I.Getch();
-  IF N.nonumb OR (n + F.nchtab + 128 >= F.nchars) THEN RETURN 0 END;
+  IF N.nonumb OR (n + FT.nchtab + 128 >= FT.nchars) THEN RETURN 0 END;
   (* The C checks only the top, so a negative n is the device's names
      from the end and then other characters and motions (\N'-300' put
      out V-8376607). An error and nothing set, as groff does: the
@@ -253,7 +253,7 @@ BEGIN
     RoffDiag.Int(n); Msg.End;
     RETURN 0
   END;
-  RETURN n + F.nchtab + 128
+  RETURN n + FT.nchtab + 128
 END SetAbs;
 
 (* setuc's search of the device's names: \U'27' and \U'60' *)
@@ -351,7 +351,7 @@ BEGIN
       REPEAT
         j := F.PsCode(up.name^, FALSE);
         IF j # 0 THEN
-          j := j + F.nchtab + 128 + 32 + 128 - 32 + F.nchtab;
+          j := j + FT.nchtab + 128 + 32 + 128 - 32 + FT.nchtab;
           IF CT.Text(j) # NIL THEN RETURN j END
         END;
         up := up.next
@@ -378,14 +378,14 @@ BEGIN
        the names. Every position is searched here, as groff searches
        every special font: the user's choice #2b (PLAN.md, Phase 7.7,
        chunk 1). *)
-    IF F.smnt # 0 THEN
-      i := F.smnt;
-      FOR j := 0 TO F.nfonts - 1 DO
+    IF FT.smnt # 0 THEN
+      i := FT.smnt;
+      FOR j := 0 TO FT.nfonts - 1 DO
         IF F.pos[i].mounted THEN
           k := UfMap(u, i, fp);
           IF k # 0 THEN RETURN k END
         END;
-        i := i MOD F.nfonts + 1
+        i := i MOD FT.nfonts + 1
       END
     END;
     fp := E.env.font;
@@ -465,8 +465,8 @@ BEGIN
     k := I.Getch(); i := C.Cbits(k);
     IF i = Nl THEN EXIT END;
     IF (C.Fbits(k) = j) & ~C.IsMot(k) & (i # Space) THEN
-      IF (i >= F.nchtab + 128 - 32) & (p.afmpos > 0) THEN
-        DEC(i, F.nchtab + 128)
+      IF (i >= FT.nchtab + 128 - 32) & (p.afmpos > 0) THEN
+        DEC(i, FT.nchtab + 128)
       END;
       (* The C writes fitab[j][i - 32] for any i; one before the table
          (a control character, or an AFM font's code just below its own

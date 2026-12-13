@@ -2114,3 +2114,52 @@ leaves that line out until then, so `-mpm` writes its ditroff to
 standard output.
 
 Test: `test/cases/troff/pm-eq`.
+
+## nroff
+
+### A terminal table that ends early (decision 11)
+
+heirloom's nroff reads past its buffer when a `tab.*` file ends
+inside its last entry, or before the 25 fields of its header: a
+table of `x`, a newline and `charset` was read on atla as an empty
+table, status 0, from what lay past the buffer. poroff calls such a
+table curdled, "device table apparently curdled", status 1.
+
+Test: `test/TroffTermTest`.
+
+### `\[]` (PLAN.md, Phase 9.1, chunk 3, #1b)
+
+heirloom's nroff reads `\[]` as `\(` is, so the two characters after
+it are taken as a name: `a\[]xyz` warns of a missing glyph `\[xy`
+and sets `az`. poroff, like groff, reads nothing after it, warns of a
+missing glyph `\[]` under `.warn +char`, and sets `axyz`.
+
+Test: `test/TroffTerminalTest` (`b.tr`).
+
+### `\[name` with no `]` (PLAN.md, Phase 9.1, chunk 3, #2b)
+
+When the name of `\[name` ends at a blank or the end of the line with
+one or two characters read, heirloom's nroff takes it as if the `]`
+were there, without a word: `c\[em d` sets an em dash. poroff sets
+the same, but warns that the `]` delimiter is missing, under `.warn
++delim`, as it and heirloom already do for longer names.
+
+Test: `test/TroffTerminalTest` (`b.tr`).
+
+### `\w` and the `sb` register (PLAN.md, Phase 9.1, chunk 3, #3b)
+
+heirloom's nroff doesn't start `sb` at 0 in each `\w`, so a `\w` that
+goes no lower than the base line leaves the last one's: after
+`\w'\v'1v'x'`, `\w'x'` leaves `sb` at -40. poroff starts it at 0, as
+heirloom's troff and groff do.
+
+Test: `test/TroffTerminalTest` (`b.tr`).
+
+### The font of characters outside ASCII (PLAN.md, Phase 9.1, chunk 3, #4b)
+
+heirloom's nroff drops the font of a character outside ASCII (UTF-8
+text, `\[uXXXX]`, `\[charNNN]`) and of `\C'x'` and `\[x]`, since it
+stores the character in a type too small to hold the font: `\fBé\fP`
+isn't bold. poroff keeps the font, as groff does.
+
+Test: to come with nroff's output (PLAN.md, Phase 9.1, chunk 4).

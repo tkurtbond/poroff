@@ -62,8 +62,8 @@ MODULE TroffWidth;
    .w, .b, .ascender, .descender, .fp, .ss, .sss, .minss, .letss,
    .fzoom, .ps, .psr, .sr). CDDL, as they are.
 
-   The C's globals for these (ext.h's widthp, xfont, xpts, ...) are
-   this module's variables, under the same names. _minflg, width's
+   The C's globals for these (ext.h's xfont, xpts, ...) are this
+   module's variables, under the same names; widthp is TroffFontTab's. _minflg, width's
    copy of minflg for getcw, is minWas.
 
    Not here yet: .char's characters (charout) and \(, \[, \C and \N
@@ -76,7 +76,7 @@ IMPORT SYSTEM, RoffAfm, S := RoffStrings,
   C := TroffChars, I := TroffInput, Ma := TroffMacros, N := TroffNum,
   R := TroffRegs, E := TroffEnv, Es := TroffEscapes, F := TroffFonts,
   T := TroffMain, Cond := TroffCond, Msg := TroffMsg, RoffDiag,
-  Cp := TroffCopy, CT := TroffCharTab;
+  Cp := TroffCopy, CT := TroffCharTab, FT := TroffFontTab;
 
 CONST
   Space = 32;
@@ -95,7 +95,6 @@ TYPE
 
 VAR
   widcache: Caches;  (* by character code - 32 *)
-  widthp*: INTEGER;  (* the width width found last: \n(.w *)
   minflg*: BOOLEAN;  (* the next space is to be the least (.minss) *)
   minspc*: INTEGER;  (* what that space is short of a whole one *)
   minWas: BOOLEAN;  (* _minflg: minflg, for getcw *)
@@ -180,7 +179,7 @@ PROCEDURE Room(i: INTEGER);
 VAR n, k: INTEGER; w: Caches;
 BEGIN
   IF (widcache = NIL) OR (i >= LEN(widcache^)) THEN
-    n := F.nchars; IF n <= i THEN n := i + 1 END;
+    n := FT.nchars; IF n <= i THEN n := i + 1 END;
     NEW(w, n);
     FOR k := 0 TO n - 1 DO
       IF (widcache # NIL) & (k < LEN(widcache^)) THEN w[k] := widcache[k]
@@ -246,9 +245,9 @@ BEGIN
   k := C.Cbits(c); f := C.Fbits(c);
   IF k <= Space THEN RETURN TRUE END;
   DEC(k, 32);
-  IF k >= F.nchtab + 128 - 32 THEN
-    IF F.pos[f].afmpos > 0 THEN DEC(k, F.nchtab + 128)
-    ELSE xfont := f; RETURN Abscw(k + 32 - (F.nchtab + 128)) # 0
+  IF k >= FT.nchtab + 128 - 32 THEN
+    IF F.pos[f].afmpos > 0 THEN DEC(k, FT.nchtab + 128)
+    ELSE xfont := f; RETURN Abscw(k + 32 - (FT.nchtab + 128)) # 0
     END
   END;
   RETURN F.Fitab(f, k) # 0
@@ -285,11 +284,11 @@ VAR k, j, ii, jj, t, ofont, cd, x, s, r: INTEGER;
 BEGIN
   bd := 0; nocache := FALSE; ofont := xfont; z := 1; cd := 0;
   p := F.pos[xfont];
-  IF (i >= F.nchtab + 128 - 32) & (p.afmpos = 0) THEN
+  IF (i >= FT.nchtab + 128 - 32) & (p.afmpos = 0) THEN
     (* a character by its code in the font (\N) *)
-    j := Abscw(i + 32 - (F.nchtab + 128)); found := FALSE
+    j := Abscw(i + 32 - (FT.nchtab + 128)); found := FALSE
   ELSE
-    IF i >= F.nchtab + 128 - 32 THEN cd := F.nchtab + 128; DEC(i, cd) END;
+    IF i >= FT.nchtab + 128 - 32 THEN cd := FT.nchtab + 128; DEC(i, cd) END;
     IF i = 0 THEN j := -1 ELSE j := F.Fitab(xfont, i) END;
     found := j = 0
   END;
@@ -317,9 +316,9 @@ BEGIN
         INC(jj)
       END
     END;
-    IF ~found & (F.smnt # 0) THEN
-      ii := F.smnt; jj := 0;
-      WHILE ~found & (jj < F.nfonts) DO
+    IF ~found & (FT.smnt # 0) THEN
+      ii := FT.smnt; jj := 0;
+      WHILE ~found & (jj < FT.nfonts) DO
         IF (F.pos[ii] # NIL) & F.pos[ii].mounted THEN
           t := F.Ftrans(ii, i + 32) - 32; j := F.Fitab(ii, t);
           IF j # 0 THEN
@@ -329,7 +328,7 @@ BEGIN
             found := TRUE; special := TRUE
           END
         END;
-        IF ~found THEN INC(jj); ii := ii MOD F.nfonts + 1 END
+        IF ~found THEN INC(jj); ii := ii MOD FT.nfonts + 1 END
       END
     END;
     IF found THEN
@@ -342,8 +341,8 @@ BEGIN
          held only for F = S itself; poroff tests the font asked for,
          as groff does (PLAN.md, Phase 7.7, chunk 2, #1b). A fallback
          font is tested as the C does. *)
-      IF special & (ofont = F.sbold) OR ~special & (xfont = F.sbold) THEN
-        bd := q.bd
+      IF special & (ofont = FT.sbold) OR ~special & (xfont = FT.sbold) THEN
+        bd := FT.bd[ii]
       END;
       IF setwdf # 0 THEN AddCt(ii, j) END
     ELSE  (* a space's width, of xfont *)
@@ -358,7 +357,7 @@ BEGIN
   zv := z;
   IF horscale # 0 THEN z := z * horscale; nocache := TRUE END;
   q := F.pos[ofont];
-  IF bd = 0 THEN bd := q.bd END;
+  IF bd = 0 THEN bd := FT.bd[ofont] END;
   cs := q.cs;
   IF cs # 0 THEN
     nocache := TRUE;
@@ -426,7 +425,7 @@ BEGIN
   END;
   i := C.Cbits(j);
   IF i < Space THEN
-    IF i = 8 THEN RETURN -widthp
+    IF i = 8 THEN RETURN -FT.widthp
     ELSIF i = C.Presc THEN i := Ma.eschar
     ELSIF C.IsControl(i) THEN RETURN 0
     ELSIF C.IsXFunc(j, C.Char) THEN
@@ -438,7 +437,7 @@ BEGIN
       lastrst := CT.charout[n].height; lastrsb := -CT.charout[n].depth;
       IF (bd # 0) & (Cp.fmtchar = 0) THEN INC(k, (bd - 1) * N.hor) END;
       IF (cs # 0) & (Cp.fmtchar = 0) THEN k := cs END;
-      widthp := k;
+      FT.widthp := k;
       RETURN k
     END
   ELSIF (i = Space) & C.IsSentSp(j) THEN
@@ -447,7 +446,7 @@ BEGIN
   IF i = E.env.ohc THEN RETURN 0 END;
   IF (I.xflag = 0) OR ~C.IsDi(j) THEN
     IF i = C.Stretch THEN j := C.SetCbits(j, Space) END;
-    IF i < LEN(F.trtab^) THEN i := F.trtab[i] END;
+    IF i < LEN(FT.trtab^) THEN i := FT.trtab[i] END;
     i := F.Ftrans(C.Fbits(j), i)
   END;
   IF i < Space THEN RETURN 0 END;
@@ -473,7 +472,7 @@ BEGIN
     IF (bd # 0) & (Cp.fmtchar = 0) THEN INC(k, (bd - 1) * N.hor) END;
     IF (cs # 0) & (Cp.fmtchar = 0) THEN k := cs END
   END;
-  widthp := k;
+  FT.widthp := k;
   RETURN k
 END Width;
 
@@ -518,7 +517,7 @@ VAR f, i, ii, jj: INTEGER; p: F.Pos;
 BEGIN
   f := C.Fbits(c);
   i := C.Cbits(c) - 32;
-  IF (i + 32 # Space) & (i > 0) & (i < F.nchtab + 128 - 32) & (F.Fitab(f, i) = 0) THEN
+  IF (i + 32 # Space) & (i > 0) & (i < FT.nchtab + 128 - 32) & (F.Fitab(f, i) = 0) THEN
     p := F.pos[f];
     IF p.fallback # NIL THEN
       jj := 0;
@@ -528,11 +527,11 @@ BEGIN
         INC(jj)
       END
     END;
-    IF F.smnt # 0 THEN
-      ii := F.smnt;
-      FOR jj := 0 TO F.nfonts - 1 DO
+    IF FT.smnt # 0 THEN
+      ii := FT.smnt;
+      FOR jj := 0 TO FT.nfonts - 1 DO
         IF F.pos[ii].mounted & (F.Fitab(ii, i) # 0) THEN RETURN ii END;
-        ii := ii MOD F.nfonts + 1
+        ii := ii MOD FT.nfonts + 1
       END
     END;
     RETURN -1
@@ -585,8 +584,8 @@ BEGIN
     IF Klook(c, e, k) THEN
     ELSIF (n >= 0) & (n = F.pos[g].afmpos - 1) & (p.kernfont >= 0) THEN
       ci := i - 32; ej := j - 32;
-      IF ci >= F.nchtab + 128 THEN DEC(ci, F.nchtab + 128) END;
-      IF ej >= F.nchtab + 128 THEN DEC(ej, F.nchtab + 128) END;
+      IF ci >= FT.nchtab + 128 THEN DEC(ci, FT.nchtab + 128) END;
+      IF ej >= FT.nchtab + 128 THEN DEC(ej, FT.nchtab + 128) END;
       k := RoffAfm.Kern(p.afm, ci, ej);
       IF ABS(k) < p.kernfont THEN k := 0 END
     END;
@@ -610,7 +609,7 @@ VAR sf, k: INTEGER;
 BEGIN
   sf := C.Sfbits(c);
   k := C.Cbits(c);
-  IF k < LEN(F.trtab^) THEN k := F.trtab[k] END;
+  IF k < LEN(FT.trtab^) THEN k := FT.trtab[k] END;
   c := C.SetSfbits(k, sf);
   RETURN C.SetSfbits(F.Ftrans(C.Fbits(c), C.Cbits(c)), sf)
 END Translated;
@@ -1016,12 +1015,12 @@ END RegF;
 
 PROCEDURE RegW(VAR v: R.Value);
 BEGIN
-  v.i := widthp
+  v.i := FT.widthp
 END RegW;
 
 PROCEDURE RegB(VAR v: R.Value);
 BEGIN
-  v.i := F.pos[E.env.font].bd
+  v.i := FT.bd[E.env.font]
 END RegB;
 
 PROCEDURE RegAscender(VAR v: R.Value);
@@ -1096,7 +1095,7 @@ PROCEDURE Init*(dir: S.String; dev-: ARRAY OF CHAR): BOOLEAN;
 VAR i: INTEGER;
 BEGIN
   IF ~F.Init(dir, S.New(dev)) THEN RETURN FALSE END;
-  widcache := NIL; Room(F.nchars - 1);
+  widcache := NIL; Room(FT.nchars - 1);
   (* SPS and SES, EM/3, taken before pts is made units: 10 units *)
   E.env.sps := Trunc(EmPts(E.env.pts) / 3);
   E.env.ses := E.env.sps;
@@ -1132,7 +1131,7 @@ BEGIN
 END Init;
 
 BEGIN
-  widcache := NIL; widthp := 0; minflg := FALSE; minspc := 0;
+  widcache := NIL; FT.widthp := 0; minflg := FALSE; minspc := 0;
   minWas := FALSE; rawwidth := 0; lasttrack := 0; lastkern := 0;
   lastrst := 0; lastrsb := 0; xfont := 0; xpts := 0; pfont := 0;
   ppts := 0; mfont := 0; mpts := 0; oldbits := -1; setwdf := 0;

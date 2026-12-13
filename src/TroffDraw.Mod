@@ -68,7 +68,8 @@ MODULE TroffDraw;
    2026-12-10, #1b; PLAN.md, Phase 7.7, chunk 4). *)
 
 IMPORT C := TroffChars, Dev := TroffDev, I := TroffInput, N := TroffNum, E := TroffEnv,
-  Es := TroffEscapes, W := TroffWidth, F := TroffFonts, Msg := TroffMsg;
+  Es := TroffEscapes, Msg := TroffMsg,
+  FT := TroffFontTab;
 
 CONST
   NC = 1024;  (* the C's buffers, of NC tchars *)
@@ -113,7 +114,7 @@ BEGIN
     END;
     RETURN FALSE
   END;
-  RETURN (c = F.cRule) OR (c = F.cUnder) OR (c = F.cRooten)
+  RETURN (c = FT.cRule) OR (c = FT.cUnder) OR (c = FT.cRooten)
 END ConnectChar;
 
 (* setline: \l'Nc', a horizontal line of N, of c repeated (\(ru by
@@ -134,7 +135,7 @@ BEGIN
     c := I.Getch();
     IF Es.IsSame(c, delim) THEN
       I.ch := c;
-      c := WithChbits(F.cRule);
+      c := WithChbits(FT.cRule);
       EXIT
     ELSIF C.Cbits(c) # C.Filler THEN EXIT
     END
@@ -272,7 +273,7 @@ BEGIN
   END;
   c := I.Getch();
   IF Es.IsSame(c, delim) THEN
-    c := WithChbits(F.cBoxrule)
+    c := WithChbits(FT.cBoxrule)
   ELSE
     d := I.Getch();
     IF ~Es.IsSame(d, delim) THEN Es.NoDelim(delim) END

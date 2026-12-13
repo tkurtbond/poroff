@@ -145,9 +145,9 @@ MODULE TroffHyph;
    at or before the word's start), so it is not stored. *)
 
 IMPORT SYSTEM, RoffCtype, C := TroffChars, Dev := TroffDev, I := TroffInput,
-  N := TroffNum, R := TroffRegs, E := TroffEnv, F := TroffFonts,
+  N := TroffNum, R := TroffRegs, E := TroffEnv,
   Cp := TroffCopy, Ma := TroffMacros, T := TroffMain, Msg := TroffMsg,
-  Hnj := TroffHnj, RoffData, RoffDiag, RoffStrings;
+  Hnj := TroffHnj, RoffData, RoffDiag, RoffStrings, FT := TroffFontTab;
 
 CONST
   Thresh = 160;  (* THRESH: digram's threshold, .ht's default *)
@@ -586,7 +586,7 @@ BEGIN
   i := ws;
   LOOP
     c := C.Cbits(W(i));
-    IF (c = ORD("-")) OR (c = F.cEmdash) OR (i = we) THEN
+    IF (c = ORD("-")) OR (c = FT.cEmdash) OR (i = we) THEN
       WHILE (E.env.wdstart <= i)
           & (Punct(W(E.env.wdstart)) OR IsDigit(W(E.env.wdstart))) DO
         INC(E.env.wdstart)
@@ -888,7 +888,7 @@ PROCEDURE RegShc(VAR v: R.Value);
 BEGIN
   v.kind := R.Text;
   IF E.env.shc # 0 THEN R.Put(v.text, E.env.shc)
-  ELSE R.Put(v.text, F.cHyphen)
+  ELSE R.Put(v.text, FT.cHyphen)
   END
 END RegShc;
 

@@ -59,7 +59,7 @@ MODULE TroffFontReqs;
 
 IMPORT RoffDiag, C := TroffChars, I := TroffInput, Msg := TroffMsg,
   N := TroffNum, E := TroffEnv, F := TroffFonts, W := TroffWidth,
-  O := TroffOut, T := TroffMain, Cp := TroffCopy;
+  O := TroffOut, T := TroffMain, Cp := TroffCopy, FT := TroffFontTab;
 
 CONST
   Nl = 0AH;
@@ -90,9 +90,9 @@ BEGIN
   IF I.Skip(TRUE) THEN END;
   IF (I.ch # 0) OR (C.Cbits(I.Getch()) # Nl) THEN
     WHILE Pair(i, j) DO
-      F.trtab[i] := j;
-      IF in THEN F.trintab[j] := i ELSE F.trintab[j] := 0 END;
-      IF nt THEN F.trnttab[i] := i ELSE F.trnttab[i] := j END
+      FT.trtab[i] := j;
+      IF in THEN FT.trintab[j] := i ELSE FT.trintab[j] := 0 END;
+      IF nt THEN FT.trnttab[i] := i ELSE FT.trnttab[i] := j END
     END
   END;
   DEC(Cp.tryglf)
@@ -143,18 +143,18 @@ BEGIN
       IF k = 0 THEN RETURN END;
       EXIT
     END;
-    IF j # F.smnt THEN
-      IF k # 0 THEN F.sbold := j; j := k END;
+    IF j # FT.smnt THEN
+      IF k # 0 THEN FT.sbold := j; j := k END;
       EXIT
     END;
-    k := F.smnt
+    k := FT.smnt
   END;
   (* After .bd S F with F not found the C sets bdtab[-1], before the
      table (decision 11): here nothing is set. *)
   IF j >= 0 THEN
     IF I.Skip(FALSE) THEN END;
     INC(N.noscale);
-    F.pos[j].bd := N.Hatoi();
+    FT.bd[j] := N.Hatoi();
     N.noscale := 0
   END
 END CaseBd;

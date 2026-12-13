@@ -71,7 +71,7 @@ MODULE TroffLig;
 
 IMPORT SYSTEM, S := RoffStrings, C := TroffChars, I := TroffInput,
   Msg := TroffMsg, N := TroffNum, Ma := TroffMacros, F := TroffFonts,
-  T := TroffMain, RoffDev;
+  T := TroffMain, RoffDev, FT := TroffFontTab;
 
 CONST
   NC = 1024;  (* the C's NC: from[]'s and pb[]'s room *)
@@ -127,7 +127,7 @@ BEGIN
   t := lgtab[f];
   IF (t = NIL) OR (c >= LEN(t^)) THEN
     IF ~make THEN RETURN NIL END;
-    n := F.nchars;
+    n := FT.nchars;
     WHILE n <= c DO n := n * 2 END;
     NEW(u, n);
     FOR k := 0 TO n - 1 DO u[k] := NIL END;
@@ -162,7 +162,7 @@ BEGIN
   r := lgrevtab[f];
   IF (r = NIL) OR (m >= LEN(r^)) THEN
     IF s = NIL THEN RETURN END;
-    n := F.nchars;
+    n := FT.nchars;
     WHILE n <= m DO n := n * 2 END;
     NEW(u, n);
     FOR k := 0 TO n - 1 DO u[k] := NIL END;
@@ -330,10 +330,10 @@ BEGIN
     s[n] := 0;
     SetRev(f, to, s)
   END;
-  Hide(f, F.cFf, to, (Cb(0) = ORD("f")) & (Cb(1) = ORD("f")) & (Cb(2) = 0));
-  Hide(f, F.cFfi, to, (Cb(0) = ORD("f")) & (Cb(1) = ORD("f"))
+  Hide(f, FT.cFf, to, (Cb(0) = ORD("f")) & (Cb(1) = ORD("f")) & (Cb(2) = 0));
+  Hide(f, FT.cFfi, to, (Cb(0) = ORD("f")) & (Cb(1) = ORD("f"))
     & (Cb(2) = ORD("i")) & (Cb(3) = 0));
-  Hide(f, F.cFfl, to, (Cb(0) = ORD("f")) & (Cb(1) = ORD("f"))
+  Hide(f, FT.cFfl, to, (Cb(0) = ORD("f")) & (Cb(1) = ORD("f"))
     & (Cb(2) = ORD("l")) & (Cb(3) = 0))
 END AddLig;
 
@@ -381,15 +381,15 @@ BEGIN
   lgtab[f] := NIL; lgrevtab[f] := NIL;
   from[0] := ORD("f"); from[1] := ORD("f");
   from[2] := 0; from[3] := 0; from[4] := 0;
-  IF RoffDev.LFF IN j THEN AddLig(f, from, F.cFf) END;
+  IF RoffDev.LFF IN j THEN AddLig(f, from, FT.cFf) END;
   from[1] := ORD("i");
-  IF RoffDev.LFI IN j THEN AddLig(f, from, F.cFi) END;
+  IF RoffDev.LFI IN j THEN AddLig(f, from, FT.cFi) END;
   from[1] := ORD("l");
-  IF RoffDev.LFL IN j THEN AddLig(f, from, F.cFl) END;
+  IF RoffDev.LFL IN j THEN AddLig(f, from, FT.cFl) END;
   from[1] := ORD("f"); from[2] := ORD("i");
-  IF RoffDev.LFFI IN j THEN AddLig(f, from, F.cFfi) END;
+  IF RoffDev.LFFI IN j THEN AddLig(f, from, FT.cFfi) END;
   from[2] := ORD("l");
-  IF RoffDev.LFFL IN j THEN AddLig(f, from, F.cFfl) END
+  IF RoffDev.LFFL IN j THEN AddLig(f, from, FT.cFfl) END
 END SetLig;
 
 (* The font f's own ligatures, as mounting it sets them *)
@@ -503,7 +503,7 @@ BEGIN
   I.ligature := Ligature;
   Ma.ligature := Rev;
   F.setlig := SetFontLig;
-  FOR f := 0 TO F.nfonts DO SetFontLig(f) END;
+  FOR f := 0 TO FT.nfonts DO SetFontLig(f) END;
   T.Set("lg", CaseLg); T.Set("flig", CaseFlig0);
   T.Set("fdeferlig", CaseFdeferlig)
 END Init;

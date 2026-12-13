@@ -5569,6 +5569,85 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   memcheck by hand, are clean. The five x86 BSD hosts pass, since a
   directory read differs by system.
 
+#### Chunk 3: n6 (2026-12-12, atla, poc 0.20.0, in progress)
+
+- **Where the shared font state lives: #1b** (the user's choice,
+  2026-12-12). The state both devices set and the shared code reads
+  moves into a new module both devices fill, rather than the terminal
+  filling TroffFonts' fields (#1a), so the shared code needs neither
+  device's modules for it.
+- **Step 1: `src/TroffFontTab.Mod`** (CDDL, from ni.c, ext.h and
+  n9.c's `morechars`, so CDDL rather than the BSD first proposed):
+  each position's label (`fontlab`) and `.bd` (`bdtab`), out of
+  TroffFonts' `Pos`; `nfonts`, `smnt`, `sbold`, `NCHARS`, `trtab`,
+  `trnttab`, `trintab`, `nchtab`, `widthp` (out of TroffWidth) and
+  specnames' characters (`c_hyphen` and the rest). `morechars` grows
+  the shared tables and calls the device's `grow` for its own
+  (troff's `fitab` and `ftrtab`, TroffFonts' `GrowChars`). init1's
+  `.tr` of the unpaddable and stretchable spaces is in its `Init`.
+  The shared modules and troff's own now read these there.
+- Checked: troff unchanged, `make test` passes (troff 159 of 159
+  cases), `make compare` gives 143 of 147, the other four agreed, as
+  before, and `make valgrind` is clean (160 of 160 troff runs).
+- **Step 2: `src/TroffTerminal.Mod`** (CDDL, n6.c's and n10.c's
+  headers): the terminal device (`Terminal`, a `TroffDev.Device`;
+  its output methods wait for chunk 4 and halt, 106) and n6.c under
+  NROFF: `width` (a cell for each of the table's characters; past
+  its names, under `multi_locale`, the code's `wcwidth`), `mchbits`,
+  `setuc0`, `setch` (`\(`, `\[`, `\C`, with gemu's `uXXXX` and
+  `charNNN`), `setabs`, `specnames`, `tr2un`, `findft`, `setfont`,
+  `.ft`, `.fp`, `.fps`, `.bd`, `.vs`, `\s` (read, nothing set),
+  `\H` and `\S` (read), `\w` (`setwd`), `\X`'s link escapes, and the
+  requests n6.c takes and ignores (`.ps`, `.ss`, `.lg`, `.cs`, `.kern`
+  and the rest). `Init(prefix, name, utf8Locale, multiLocale, eqflg)`
+  reads the table and does ptinit's tail: R, I, B, BI and S at
+  positions 1 to 5, `.bd 3 3` and `.bd 4 3`, the spaces, tabs,
+  line length and spacing, and the hooks. The device-dependent parts
+  of TroffEscapes (`\u`, `\d`, `\r` by the half-line; `\/`, `\,`,
+  `\|`, `\^` as nothing) look at `TroffNum.nroff`. TroffFontTab gained
+  `cIsalnum` (`__`, for `.ul` in chunk 4). The page length and
+  offset are left to chunk 5, which sets the order of the `Init`s.
+- **Decision 11's fixes:** `width` reads `t.width` past its end for a
+  code past the table's names (NROFFCHARS); here that is 0 wide.
+  `setuc0` grows the tables only to `k`, so `k` itself is past them
+  when it is NCHARS; here they hold it. `.bd S` with no font after
+  sets `bdtab[-1]`; here it sets nothing.
+- **Test:** `test/TroffTerminalTest` reads one document on `-T37`,
+  `-Tlocale` (utf8) and `-Tlp`, with the widths of letters, names,
+  codes, motions and changes inside `\w`, the font requests and
+  escapes, `.vs`, `.ps`, `.ss`, the registers, and the missing glyph
+  warnings; its `.tm` lines and messages are the reference nroff's
+  (`nroff -z`, 191015-2e9b0c6, atla, 2026-12-12), byte for byte. It
+  enters `.v`, `.H` and `.V` itself, as TroffLine and TroffDevice
+  will in chunk 5.
+- Checked: `make test` passes (troff 159 of 159 cases, troff
+  unchanged), `make compare` gives 143 of 147, the other four agreed,
+  as before, and `make valgrind` is clean (160 of 160 troff runs). No
+  tool reads the terminal yet, so `make valgrind` doesn't reach it;
+  `TroffTerminalTest`, run under memcheck by hand, is clean.
+- **The user's choices (2026-12-12)**, as groff does, each in
+  `docs/user/differences.md` and `TroffTerminalTest`'s `b.tr`:
+  - #1b: `\[]`, which the C reads as `\(` is, taking the two
+    characters after it as the name, is a missing glyph `\[]` and
+    reads nothing (#1a was the C's).
+  - #2b: `\[name` with no `]`, which the C takes without a word when
+    the name ends at a blank or the line's end after one or two
+    characters, warns that `]` is missing (under `+delim`), and is
+    still set (#2a was the C's).
+  - #3b: `\w` starts `sb` at 0, as troff's and groff's do; the C's
+    nroff leaves the last `\w`'s when this one goes no lower (#3a).
+  - #4b: UTF-8 text, `\[uXXXX]`, `\[charNNN]`, `\C'x'` and `\[x]`
+    have the font now; the C ors chbits into an int, which drops the
+    font (above bit 32), so `\fBé\fP` wasn't bold (#4a). It shows
+    only in the output, so its test comes with chunk 4. `\N` is left
+    with no font, as troff's is.
+- **Still to raise:** `\N` with a negative code is the table's names
+  from the end and other characters (`x\N'-5'` sets `#` on -T37), as
+  troff's was before its #3b (Phase 7.7, chunk 1); poroff's terminal
+  keeps the C's for now, no wider than a cell. And `multi_locale` is
+  set in the C locale on glibc, where `é` under -Tlocale comes out as
+  the bytes stripped to 7 bits (`C)`), for chunk 4.
+
 ### Phase 9.2: The nroff corpus
 
 - Man pages and `-ms` documents through `nroff`, then `col`, compared

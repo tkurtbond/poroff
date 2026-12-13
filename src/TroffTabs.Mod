@@ -86,8 +86,8 @@ MODULE TroffTabs;
    (RTAB, CTAB). *)
 
 IMPORT SYSTEM, C := TroffChars, Dev := TroffDev, I := TroffInput, N := TroffNum,
-  R := TroffRegs, E := TroffEnv, Es := TroffEscapes, W := TroffWidth,
-  Cp := TroffCopy, T := TroffMain, Msg := TroffMsg;
+  R := TroffRegs, E := TroffEnv, Es := TroffEscapes,
+  Cp := TroffCopy, T := TroffMain, Msg := TroffMsg, FT := TroffFontTab;
 
 TYPE
   Tchar = C.Tchar;
@@ -255,7 +255,7 @@ BEGIN
         oev := E.ev;
         IF (j # savfc) & (j # Nl) THEN nexti := I.Getch() ELSE nexti := 0 END;
         IF E.ev = oev THEN INC(w, Dev.dev.KernAdjust(ii, nexti)) END;
-        W.widthp := w;
+        FT.widthp := w;
         SetHP(HP() + w);
         IF j = padc THEN
           INC(npad);
@@ -305,8 +305,8 @@ BEGIN
         WHILE nchar > 0 DO
           DEC(nchar);
           SetHP(HP() + j);
-          W.widthp := j;
-          IF nchar > 0 THEN SetHP(HP() + k); INC(W.widthp, k) END;
+          FT.widthp := j;
+          IF nchar > 0 THEN SetHP(HP() + k); INC(FT.widthp, k) END;
           I.Unget(rchar)
         END;
         I.Unget(C.Filler)
@@ -331,7 +331,7 @@ BEGIN
         IF E.ev = oev THEN INC(w, Dev.dev.KernAdjust(ii, nexti)) END;
         INC(ws, w);
         SetHP(HP() + w);
-        W.widthp := w;
+        FT.widthp := w;
         Put(fb, fp, ii)
       END;
       Put(fb, fp, ii);

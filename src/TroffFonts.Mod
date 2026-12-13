@@ -64,8 +64,13 @@ MODULE TroffFonts;
    pos[f].mounted.
 
    The character tables that grow with NCHARS (morechars) are here too:
-   trtab and trnttab (.tr's), and each position's fitab and ftr. The
+   each position's fitab and ftr; trtab and the rest that both devices
+   have are TroffFontTab's, which calls GrowChars to grow these. The
    width cache, TroffWidth's, grows as it finds them longer.
+
+   A position's label (fontlab) and .bd (bdtab) are TroffFontTab's too,
+   as are nfonts, smnt, sbold, nchtab and specnames' characters, for
+   the code both devices share reads them.
 
    A position keeps the ligatures its font has; TroffLig's tables of
    them are set, as the C's setlig sets them, through the setlig hook
@@ -77,13 +82,12 @@ IMPORT UnixErrors, UnixFiles, S := RoffStrings, RoffArgs, RoffDiag,
   RoffInput, RoffDev, RoffAfm, RoffFontMap, RoffUnimap,
   RoffOtf,  (* not called: it makes itself RoffAfm's OpenType reader *)
   C := TroffChars, I := TroffInput, Msg := TroffMsg, Nm := TroffNames,
-  N := TroffNum, Ma := TroffMacros;
+  N := TroffNum, Ma := TroffMacros, FT := TroffFontTab;
 
 CONST
   NFont = 10;  (* the positions there are to begin with, past 0 *)
   ExtraFont = 500;  (* EXTRAFONT: position 0's room, with its tables *)
   FontSize = 36;  (* sizeof(struct Font), which ptinit takes from it *)
-  FirstNChars = 1024;  (* NCHARS before morechars grows it *)
   Kprime = 1021;  (* kprime: .kernpair's buckets *)
 
 TYPE
@@ -99,7 +103,6 @@ TYPE
   Pos* = POINTER TO PosDesc;
   PosDesc* = RECORD
     mounted*: BOOLEAN;  (* fontbase[f] # NULL *)
-    label*: INTEGER;  (* the font's name, as a request's: fontlab *)
     (* the struct Font *)
     nwfont*: INTEGER;  (* the entries in width, kern and code *)
     special*: BOOLEAN;  (* specfont *)
@@ -113,7 +116,7 @@ TYPE
     width*, kern*, code*: Ints;
     fitab*: Ints;  (* by character code - 32: its place in the tables *)
     ftr*: Ints;  (* .ftr's: ftrtab, by character code *)
-    bd*, cs*, ccs*: INTEGER;  (* .bd, .cs's width and its size *)
+    cs*, ccs*: INTEGER;  (* .cs's width and its size *)
     zoom*: REAL;  (* .fzoom, 0 for none *)
     fallback*: Ints;  (* .fallback's fonts, ending in 0, or NIL *)
     track*: Track;
@@ -158,28 +161,16 @@ TYPE
 
 VAR
   pos-: Positions;  (* by position, 0 .. Nfont - 1 *)
-  nfonts*: INTEGER;  (* the last position used *)
   initbd*: INTEGER;  (* -u: initbdtab[3] *)
-  smnt*: INTEGER;  (* the special font's position, or 0 *)
-  sbold*: INTEGER;  (* the font .bd S makes bold, or 0 *)
   dev-: RoffDev.Device;
   fontdir-, devname-: String;  (* fontfile, devname *)
   fontmap: RoffFontMap.Map;  (* the device's FONTMAP, or NIL *)
   pstab-: Ints;  (* the sizes, in units, ending in 0 *)
-  nchtab-: INTEGER;  (* the device's names, and an empty one after *)
   inch*, unitwidth-: INTEGER;  (* Inch, Unitwidth *)
-  nchars-: INTEGER;  (* NCHARS *)
-  trtab*, trnttab*: Ints;  (* .tr's and .trnt's, by character code *)
-  trintab*: Ints;  (* .trin's, the other way: the code .asciify gives
-    back for a translated one, 0 for none *)
   codes: RoffAfm.Codes;  (* troff's codes for PostScript names *)
   reads: Read;  (* the fonts read, last first: afmtab *)
   ktable: POINTER TO ARRAY OF Knode;  (* .kernpair's, or NIL *)
   nafm: INTEGER;  (* the fonts read *)
-  (* specnames' characters *)
-  cHyphen*, cEmdash*, cEndash*, cRule*, cMinus*, cFi*, cFl*, cFf*,
-  cFfi*, cFfl*, cAcute*, cGrave*, cUnder*, cRooten*, cBoxrule*,
-  cLefthand*, cDagger*: INTEGER;
   mountedHook*: Mounted;  (* ptfpcmd, once a page has begun *)
   suppliedHook*: Supplied;  (* ptsupplyfont, likewise *)
   zapwcache*: Zapper;  (* TroffWidth's *)
@@ -194,26 +185,17 @@ BEGIN
   RETURN t
 END NewInts;
 
-(* t made n long, the new entries the identity if ident, else 0 *)
 PROCEDURE GrowInts(t: Ints; n: INTEGER; ident: BOOLEAN): Ints;
-VAR u: Ints; i, m: INTEGER;
 BEGIN
-  IF (t = NIL) OR (LEN(t^) >= n) THEN RETURN t END;
-  m := SHORT(LEN(t^));
-  NEW(u, n);
-  FOR i := 0 TO m - 1 DO u[i] := t[i] END;
-  FOR i := m TO n - 1 DO
-    IF ident THEN u[i] := i ELSE u[i] := 0 END
-  END;
-  RETURN u
+  RETURN FT.GrowInts(t, n, ident)
 END GrowInts;
 
-(* The identity, nchars long: a new ftrtab *)
+(* The identity, NCHARS long: a new ftrtab *)
 PROCEDURE Identity(): Ints;
 VAR t: Ints; i: INTEGER;
 BEGIN
-  NEW(t, nchars);
-  FOR i := 0 TO nchars - 1 DO t[i] := i END;
+  NEW(t, FT.nchars);
+  FOR i := 0 TO FT.nchars - 1 DO t[i] := i END;
   RETURN t
 END Identity;
 
@@ -227,39 +209,32 @@ BEGIN
   FOR i := 0 TO m - 1 DO p[i] := pos[i] END;
   FOR i := m TO n - 1 DO
     NEW(p[i]);
-    p[i].mounted := FALSE; p[i].label := 0; p[i].nwfont := 0;
+    p[i].mounted := FALSE; p[i].nwfont := 0;
     p[i].special := FALSE; p[i].ligatures := {}; p[i].kernfont := 0;
     p[i].afmpos := 0; p[i].spacewidth := 0; p[i].cspacewidth := 0;
     p[i].afm := NIL; p[i].supply := NIL;
     p[i].width := NIL; p[i].kern := NIL; p[i].code := NIL;
     p[i].fitab := NIL; p[i].ftr := Identity();
-    p[i].bd := 0; p[i].cs := 0; p[i].ccs := 0; p[i].zoom := 0;
+    p[i].cs := 0; p[i].ccs := 0; p[i].zoom := 0;
     p[i].fallback := NIL;
     p[i].track.s1 := 0; p[i].track.n1 := 0;
     p[i].track.s2 := 0; p[i].track.n2 := 0;
     p[i].lhang := NIL; p[i].rhang := NIL;
     p[i].kernafter := NIL; p[i].kernbefore := NIL; p[i].read := NIL
   END;
-  pos := p
+  pos := p; FT.Positions(n)
 END Grow;
 
-(* morechars: the character tables made long enough for codes below n *)
-PROCEDURE MoreChars*(n: INTEGER);
-VAR nnc, i: INTEGER;
+(* morechars' share of troff's tables: each position's fitab and
+   ftrtab made nnc long, TroffFontTab's grow *)
+PROCEDURE GrowChars(nnc: INTEGER);
+VAR i: INTEGER;
 BEGIN
-  IF n <= nchars THEN RETURN END;
-  nnc := FirstNChars;
-  WHILE nnc <= n DO nnc := nnc * 2 END;
-  trtab := GrowInts(trtab, nnc, TRUE);
-  trnttab := GrowInts(trnttab, nnc, TRUE);
-  trintab := GrowInts(trintab, nnc, FALSE);
-  I.GchGrow(nnc);
-  FOR i := 0 TO nfonts DO
+  FOR i := 0 TO FT.nfonts DO
     pos[i].fitab := GrowInts(pos[i].fitab, nnc, FALSE);
     pos[i].ftr := GrowInts(pos[i].ftr, nnc, TRUE)
-  END;
-  nchars := nnc
-END MoreChars;
+  END
+END GrowChars;
 
 (* ps2cc: troff's number for the PostScript name, given the next if
    it has none and create, else 0 (_ps2cc) *)
@@ -273,7 +248,7 @@ END PsCode;
 PROCEDURE Ftrans*(f, c: INTEGER): INTEGER;
 VAR t: Ints;
 BEGIN
-  IF (f >= 0) & (f <= nfonts) THEN
+  IF (f >= 0) & (f <= FT.nfonts) THEN
     t := pos[f].ftr;
     (* the C reads past ftrtab of a position past nfonts when it was
        made, which morechars didn't grow; such entries are the
@@ -305,12 +280,12 @@ BEGIN
   IF i < 32 THEN RETURN -1
   ELSIF i < 128 THEN RETURN i
   END;
-  IF (f >= 0) & (f <= nfonts) & pos[f].mounted & (pos[f].afmpos > 0)
+  IF (f >= 0) & (f <= FT.nfonts) & pos[f].mounted & (pos[f].afmpos > 0)
       & (pos[f].afm # NIL) THEN
     a := pos[f].afm;
     u := RoffAfm.Unicode(a, i);
     IF u # 0 THEN RETURN u END;
-    IF i - 32 >= nchtab + 128 THEN DEC(i, nchtab + 128) END;
+    IF i - 32 >= FT.nchtab + 128 THEN DEC(i, FT.nchtab + 128) END;
     n := RoffAfm.Fitab(a, i - 32);
     IF (n < a.nchars) & (a.names # NIL) & (n >= 0) & (n < LEN(a.names^))
         & (a.names[n] # NIL) THEN
@@ -385,17 +360,18 @@ END FindCh;
 
 PROCEDURE SpecNames;
 BEGIN
-  cHyphen := FindCh("hy"); cEmdash := FindCh("em");
-  cEndash := FindCh("en"); cRule := FindCh("ru");
-  cMinus := FindCh("\-"); cFi := FindCh("fi"); cFl := FindCh("fl");
-  cFf := FindCh("ff"); cFfi := FindCh("Fi"); cFfl := FindCh("Fl");
-  cAcute := FindCh("aa"); cGrave := FindCh("ga");
-  cUnder := FindCh("ul"); cRooten := FindCh("rn");
-  cBoxrule := FindCh("br"); cLefthand := FindCh("lh");
-  cDagger := FindCh("dg");
+  FT.cHyphen := FindCh("hy"); FT.cEmdash := FindCh("em");
+  FT.cEndash := FindCh("en"); FT.cRule := FindCh("ru");
+  FT.cMinus := FindCh("\-"); FT.cFi := FindCh("fi");
+  FT.cFl := FindCh("fl"); FT.cFf := FindCh("ff");
+  FT.cFfi := FindCh("Fi"); FT.cFfl := FindCh("Fl");
+  FT.cAcute := FindCh("aa"); FT.cGrave := FindCh("ga");
+  FT.cUnder := FindCh("ul"); FT.cRooten := FindCh("rn");
+  FT.cBoxrule := FindCh("br"); FT.cLefthand := FindCh("lh");
+  FT.cDagger := FindCh("dg");
   (* MINUS and its kin: \-, \', \` and \_ in copy mode and \U *)
-  Ma.minus := cMinus; Ma.acute := cAcute; Ma.grave := cGrave;
-  Ma.under := cUnder
+  Ma.minus := FT.cMinus; Ma.acute := FT.cAcute; Ma.grave := FT.cGrave;
+  Ma.under := FT.cUnder
 END SpecNames;
 
 (* Mounting *)
@@ -466,7 +442,7 @@ VAR m: INTEGER;
 BEGIN
   IF c < 0 THEN RETURN END;
   IF t = NIL THEN
-    m := nchars;
+    m := FT.nchars;
     IF m <= c THEN m := c + 1 END;
     t := NewInts(m, 0)
   ELSIF c >= LEN(t^) THEN t := GrowInts(t, c + 1, FALSE)
@@ -479,7 +455,7 @@ PROCEDURE Reset(nf: INTEGER);
 VAR p: Pos;
 BEGIN
   p := pos[nf];
-  p.bd := 0; p.cs := 0; p.ccs := 0; p.zoom := 0; p.fallback := NIL;
+  FT.bd[nf] := 0; p.cs := 0; p.ccs := 0; p.zoom := 0; p.fallback := NIL;
   p.track.s1 := 0; p.track.n1 := 0; p.track.s2 := 0; p.track.n2 := 0;
   p.ftr := Identity();
   (* .kernafter's and .kernbefore's stay, as in the C *)
@@ -501,13 +477,15 @@ VAR p: Pos; i: INTEGER;
 BEGIN
   p := pos[nf];
   p.width := NewInts(nw, 0); p.kern := NewInts(nw, 0);
-  p.code := NewInts(nw, 0); p.fitab := NewInts(nchars, 0);
+  p.code := NewInts(nw, 0); p.fitab := NewInts(FT.nchars, 0);
   IF d # NIL THEN
     FOR i := 0 TO nw - 1 DO
       p.width[i] := At(d.width, i); p.kern[i] := At(d.kern, i);
       p.code[i] := At(d.code, i)
     END;
-    FOR i := 0 TO 128 - 32 + nchtab - 1 DO p.fitab[i] := At(d.fitab, i) END
+    FOR i := 0 TO 128 - 32 + FT.nchtab - 1 DO
+      p.fitab[i] := At(d.fitab, i)
+    END
   END;
   IF nw > 0 THEN p.spacewidth := p.width[0] ELSE p.spacewidth := 0 END;
   p.cspacewidth := -1
@@ -584,12 +562,14 @@ VAR p: Pos;
 BEGIN
   p := pos[f];
   IF p.afmpos - 1 < 0 THEN RETURN END;
-  IF (cEndash = 0) OR (cMinus = 0) THEN SpecNames END;
+  IF (FT.cEndash = 0) OR (FT.cMinus = 0) THEN SpecNames END;
   IF ODD(p.afm.spec DIV RoffAfm.Punct) & ~ODD(p.afm.spec DIV RoffAfm.S1) THEN
-    IF (Fitab(f, cEndash - 32) = 0) & (Ftr(cMinus - 32) # 0) THEN
-      Set(cEndash, cMinus)
-    ELSIF (Fitab(f, cEndash - 32) # 0) & (Ftr(cMinus - 32) # 0) THEN
-      Set(cMinus, cEndash)
+    IF (Fitab(f, FT.cEndash - 32) = 0) & (Ftr(FT.cMinus - 32) # 0)
+    THEN
+      Set(FT.cEndash, FT.cMinus)
+    ELSIF (Fitab(f, FT.cEndash - 32) # 0) & (Ftr(FT.cMinus - 32) # 0)
+    THEN
+      Set(FT.cMinus, FT.cEndash)
     END
   END
 END CheckEnMinus;
@@ -599,7 +579,7 @@ PROCEDURE NextFp*(): INTEGER;
 VAR i: INTEGER;
 BEGIN
   i := 1;
-  WHILE i <= nfonts DO
+  WHILE i <= FT.nfonts DO
     IF ~pos[i].mounted THEN RETURN i END;
     INC(i)
   END;
@@ -663,14 +643,14 @@ BEGIN
        letters. *)
     a.namefont := Name(rq);
     IF ~RoffAfm.Get(a, buf^, size) THEN RETURN -1 END;
-    MoreChars(a.nchars + 32 + 1 + 128 - 32 + nchtab + 32 + nchtab + 128
-      + codes.max + 1);
+    FT.MoreChars(a.nchars + 32 + 1 + 128 - 32 + FT.nchtab + 32
+      + FT.nchtab + 128 + codes.max + 1);
     r.kernfont := 0
   END;
   r.a := a; r.next := reads; reads := r;
   Grow(nf + 1);
   p := pos[nf];
-  p.mounted := TRUE; p.label := rq; p.afmpos := nafm + 1; p.afm := a;
+  p.mounted := TRUE; FT.label[nf] := rq; p.afmpos := nafm + 1; p.afm := a;
   p.read := r; p.kernfont := r.kernfont;
   p.nwfont := a.nwfont; p.special := FALSE; p.ligatures := a.ligatures;
   p.supply := NIL;
@@ -684,14 +664,14 @@ BEGIN
   FOR i := 0 TO a.nchars - 1 DO
     p.width[i] := a.width[i]; p.kern[i] := a.kern[i]; p.code[i] := a.code[i]
   END;
-  p.fitab := NewInts(nchars, 0);
+  p.fitab := NewInts(FT.nchars, 0);
   FOR i := 0 TO a.fichars - 1 DO
-    IF i < nchars THEN p.fitab[i] := RoffAfm.Fitab(a, i) END
+    IF i < FT.nchars THEN p.fitab[i] := RoffAfm.Fitab(a, i) END
   END;
   IF setlig # NIL THEN setlig(nf) END;
   Reset(nf);
   INC(nafm);
-  IF nf > nfonts THEN nfonts := nf END;
+  IF nf > FT.nfonts THEN FT.nfonts := nf END;
   IF supply # NIL THEN
     IF (supply^ = "pfb") OR (supply^ = "pfa") OR (supply^ = "t42")
         OR (supply^ = "otf") OR (supply^ = "ttf") THEN
@@ -706,7 +686,7 @@ BEGIN
   END;
   CheckEnMinus(nf);
   IF (I.realpage # NIL) & (I.realpage() # 0) & (mountedHook # NIL) THEN
-    mountedHook(nf, Name(p.label), a.path, a.spec)
+    mountedHook(nf, Name(FT.label[nf]), a.path, a.spec)
   END;
   RETURN 1
 END LoadAfm;
@@ -770,11 +750,11 @@ BEGIN
   d := RoffDev.ReadFont(path^, dev, Msg.Warns(Msg.WarnFont));
   IF d = NIL THEN RETURN -1 END;
   Grow(at + 1);
-  IF at > nfonts THEN nfonts := at END;
+  IF at > FT.nfonts THEN FT.nfonts := at END;
   f := MountDevFont(at, f, d);
-  IF at = smnt THEN smnt := 0; sbold := 0 END;
-  pos[at].label := f;
-  IF f = ORD("S") THEN smnt := at END;
+  IF at = FT.smnt THEN FT.smnt := 0; FT.sbold := 0 END;
+  FT.label[at] := f;
+  IF f = ORD("S") THEN FT.smnt := at END;
   Reset(at);
   IF (AfmAt(d.name^) < 0) & (I.realpage # NIL) & (I.realpage() # 0)
       & (mountedHook # NIL) THEN
@@ -792,17 +772,20 @@ PROCEDURE FindFt*(i: INTEGER; required: BOOLEAN): INTEGER;
 VAR k, nk: INTEGER; mn: String; mp: LONGINT;
 BEGIN
   k := i - ORD("0");
-  IF (k >= 0) & (k <= nfonts) & (k < smnt) & pos[k].mounted THEN RETURN k END;
+  IF (k >= 0) & (k <= FT.nfonts) & (k < FT.smnt) & pos[k].mounted THEN
+    RETURN k
+  END;
   k := 0;
-  WHILE (k <= nfonts) & (pos[k].label # i) DO INC(k) END;
-  IF k > nfonts THEN
+  WHILE (k <= FT.nfonts) & (FT.label[k] # i) DO INC(k) END;
+  IF k > FT.nfonts THEN
     mn := Name(i); nk := k; mp := 0;
     k := S.Strtol(mn^, mp);
-    IF (k >= 0) & (mp > 0) & (mn[mp] = 0X) & (k <= nfonts) & pos[k].mounted THEN
+    IF (k >= 0) & (mp > 0) & (mn[mp] = 0X) & (k <= FT.nfonts)
+        & pos[k].mounted THEN
       RETURN k
     END;
     IF SetFp(nk, i, NIL) = -1 THEN RETURN -1 END;
-    pos[nk].label := i;
+    FT.label[nk] := i;
     RETURN nk
   END;
   RETURN k
@@ -817,13 +800,16 @@ PROCEDURE Known*(i: INTEGER): BOOLEAN;
 VAR k: INTEGER; mn, dir, path: String; mp: LONGINT;
 BEGIN
   k := i - ORD("0");
-  IF (k >= 0) & (k <= nfonts) & (k < smnt) & pos[k].mounted THEN RETURN TRUE END;
+  IF (k >= 0) & (k <= FT.nfonts) & (k < FT.smnt) & pos[k].mounted THEN
+    RETURN TRUE
+  END;
   k := 0;
-  WHILE (k <= nfonts) & (pos[k].label # i) DO INC(k) END;
-  IF k <= nfonts THEN RETURN TRUE END;
+  WHILE (k <= FT.nfonts) & (FT.label[k] # i) DO INC(k) END;
+  IF k <= FT.nfonts THEN RETURN TRUE END;
   mn := Name(i); mp := 0;
   k := S.Strtol(mn^, mp);
-  IF (k >= 0) & (mp > 0) & (mn[mp] = 0X) & (k <= nfonts) & pos[k].mounted THEN
+  IF (k >= 0) & (mp > 0) & (mn[mp] = 0X) & (k <= FT.nfonts)
+        & pos[k].mounted THEN
     RETURN TRUE
   END;
   mn := MapFt(mn);
@@ -914,15 +900,9 @@ PROCEDURE Init*(dir, name: String): BOOLEAN;
 VAR i, label: INTEGER; d: RoffDev.Font; path, file: String;
 BEGIN
   fontdir := dir; devname := name;
-  nchars := FirstNChars;
-  trtab := NewInts(nchars, 0); trnttab := NewInts(nchars, 0);
-  trintab := NewInts(nchars, 0);
-  FOR i := 0 TO nchars - 1 DO trtab[i] := i; trnttab[i] := i END;
-  (* init1 *)
-  trtab[C.Unpad] := ORD(" "); trtab[C.Stretch] := ORD(" ");
-  trnttab[C.Unpad] := ORD(" "); trnttab[C.Stretch] := ORD(" ");
+  FT.Init(NFont); FT.grow := GrowChars;
   codes := RoffAfm.NewCodes(); reads := NIL; nafm := 0; ktable := NIL;
-  smnt := 0; sbold := 0; nfonts := 0; pos := NIL;
+  pos := NIL;
   Grow(NFont + 1);
   RoffDev.report := Report; RoffAfm.report := Report;
   path := S.Concat3(fontdir^, "/dev", devname^);
@@ -935,9 +915,9 @@ BEGIN
   IF dev = NIL THEN I.Exit(1); RETURN FALSE END;
   inch := dev.res; N.inch := inch; N.hor := dev.hor; N.vert := dev.vert;
   unitwidth := dev.unitwidth;
-  IF dev.nfonts > 0 THEN nfonts := dev.nfonts ELSE nfonts := 0 END;
-  nchtab := dev.nnames + 1;
-  IF nchtab >= nchars - 128 THEN
+  IF dev.nfonts > 0 THEN FT.nfonts := dev.nfonts ELSE FT.nfonts := 0 END;
+  FT.nchtab := dev.nnames + 1;
+  IF FT.nchtab >= FT.nchars - 128 THEN
     Error2("too many special characters in file ", file^);
     I.Exit(1); RETURN FALSE
   END;
@@ -946,30 +926,30 @@ BEGIN
     pstab[i] := SHORT(LONG(dev.sizes[i]) * inch DIV 72)
   END;
   SpecNames;
-  Grow(nfonts + 1);
+  Grow(FT.nfonts + 1);
   (* ptinit's initbdtab: -u's emboldening of position 3, which the
      mounting below sets to 0 again, as in the C *)
-  pos[3].bd := initbd;
-  FOR i := 1 TO nfonts DO
+  FT.bd[3] := initbd;
+  FOR i := 1 TO FT.nfonts DO
     d := dev.fonts[i - 1];
     label := ORD(d.name[0]);
     IF label # 0 THEN label := C.Pair(label, ORD(d.name[1])) END;
-    IF (smnt = 0) & d.special THEN smnt := i END;
-    pos[i].label := MountDevFont(i, label, d)
+    IF (FT.smnt = 0) & d.special THEN FT.smnt := i END;
+    FT.label[i] := MountDevFont(i, label, d)
   END;
   (* position 0, for fonts used once: a struct Font of zeros with room
      for EXTRAFONT less the rest; nwfont a char *)
-  pos[0].mounted := TRUE; pos[0].label := 0;
-  pos[0].nwfont := (ExtraFont - nchtab - (128 - 32) - FontSize) MOD 100H;
+  pos[0].mounted := TRUE; FT.label[0] := 0;
+  pos[0].nwfont := (ExtraFont - FT.nchtab - (128 - 32) - FontSize) MOD 100H;
   MakeFont(0, NIL, pos[0].nwfont);
   RETURN TRUE
 END Init;
 
 BEGIN
-  pos := NIL; nfonts := 0; smnt := 0; sbold := 0; dev := NIL;
+  pos := NIL; dev := NIL;
   fontdir := NIL; devname := NIL; fontmap := NIL; pstab := NIL;
-  nchtab := 0; inch := 72000; unitwidth := 1; nchars := 0;
-  trtab := NIL; trnttab := NIL; trintab := NIL; codes := NIL; reads := NIL; nafm := 0;
+  inch := 72000; unitwidth := 1;
+  codes := NIL; reads := NIL; nafm := 0;
   mountedHook := NIL; suppliedHook := NIL; zapwcache := NIL; setlig := NIL;
   initbd := 0
 END TroffFonts.

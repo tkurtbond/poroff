@@ -285,6 +285,11 @@ Chunk 2 is done (2026-12-12, poc 0.20.0): the terminal tables in
 `ptinit`), the same as the C's parse through `tools/termdump.c`
 (`tools/mktermdump`) apart from decision 11's fixes
 (`test/TroffTermTest`); the tests pass on the five x86 BSD hosts.
+Of chunk 3 (n6), in progress (2026-12-12, poc 0.20.0): the font and
+character state both devices share is in `src/TroffFontTab.Mod`
+(#1b), and `src/TroffTerminal.Mod`, the terminal device's widths,
+fonts, sizes and characters, matches the reference nroff in
+`test/TroffTerminalTest` on atla.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

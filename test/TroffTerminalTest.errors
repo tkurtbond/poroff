@@ -1,0 +1,65 @@
+w 24 72 24 48 48 24 24 240 0 0 24 48 72
+s=10 ps=30 f=1 b=0 w=24 ss=24 sss=24 v=40 H=24 V=20
+f=3
+f=3
+f=2
+f=4
+f=2
+f=2
+nroff: missing glyph \[nosuch]; line 31, file a.tr
+nroff: missing glyph \C'nosuch'; line 32, file a.tr
+v=80
+s=10
+ss=24
+f=2
+b=4
+b=0
+fw=96 f=1
+s=10 v=40 sr=10 psr=30
+u=48
+w 24 72 24 24 24 24 24 240 0 0 24 48 72
+s=10 ps=30 f=1 b=0 w=24 ss=24 sss=24 v=40 H=24 V=40
+f=3
+f=3
+f=2
+f=4
+f=2
+f=2
+nroff: missing glyph \[nosuch]; line 31, file a.tr
+nroff: missing glyph \C'nosuch'; line 32, file a.tr
+v=80
+s=10
+ss=24
+f=2
+b=4
+b=0
+fw=96 f=1
+s=10 v=40 sr=10 psr=30
+u=48
+w 24 72 24 48 48 24 24 240 0 0 24 48 168
+s=10 ps=30 f=1 b=0 w=24 ss=24 sss=24 v=40 H=24 V=40
+f=3
+f=3
+f=2
+f=4
+f=2
+f=2
+nroff: missing glyph \[nosuch]; line 31, file a.tr
+nroff: missing glyph \C'nosuch'; line 32, file a.tr
+v=80
+s=10
+ss=24
+f=2
+b=4
+b=0
+fw=96 f=1
+s=10 v=40 sr=10 psr=30
+u=48
+nroff: missing glyph \[]; line 3, file b.tr
+empty=48
+nroff: ] delimiter missing; line 5, file b.tr
+em=96
+nroff: ] delimiter missing; line 7, file b.tr
+x=72
+sb=-40 st=0
+sb=0 st=33
