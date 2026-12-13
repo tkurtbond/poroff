@@ -267,6 +267,10 @@ as a REAL, so LONGREAL literals take `D0`), with `doc/fonts` now the
 same as the reference's in `make compare` (140 of 144, the other four
 agreed) and `test/cases/troff/kern-precision`. valgrind is clean, and
 the tests pass on the five x86 BSD hosts and sadric.
+Chunk 2 is done (2026-12-12): groff's `meintro.me`, `meintro_fr.me`
+and `letter.mm`, read from `/usr/share/doc/groff` on atla, are the
+corpus's me and mm documents, the same as the reference's (143 of 147
+in `make compare`, the other four agreed).
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

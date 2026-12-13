@@ -188,6 +188,15 @@ troff  @TEST@/podoc        tbl tables.ms | eqn | troff -ms
 troff  @TEST@/podoc        tbl title-block-standalone.ms | eqn | troff -ms
 troff  @TEST@/podoc        tbl unicode-case.ms | eqn | troff -ms
 
+# me and mm, which upstream has no document for: groff's own, read
+# where groff-doc installs them on atla (1.23.0, Fedora 44), and not
+# copied, since letter.mm is under groff's GPL (Phase 8.5). Of groff's
+# documents only these three set well with the reference: the others
+# need groff's pic, grn or escapes, or loop in -ms (PLAN.md).
+troff  /usr/share/doc/groff tbl meintro.me | troff -me
+troff  /usr/share/doc/groff tbl meintro_fr.me | troff -me
+troff  /usr/share/doc/groff/examples/mm tbl letter.mm | troff -mm
+
 # refer (test/refer)
 refer  @SRC@/test/refer/32  printf '.[\nopenbsd\n.]\n' | refer -p bib
 dpost  @SRC@/test/refer/32  printf '.[\nopenbsd\n.]\n' | refer -p bib | troff -ms | dpost

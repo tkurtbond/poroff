@@ -5288,7 +5288,15 @@ Phase 8.4 is done (2026-12-12): the tests pass on the six BSD hosts
   after chunk 1. Ditroff and standard error are the same, byte for
   byte, for `meintro.me`, `meintro_fr.me`, `meref.me`,
   `examples/grnexmpl.me` (`-me`), `examples/mm/letter.mm` (`-mm`) and
-  `pic.ms` (`-ms`).
+  `pic.ms` (`-ms`). But the reference sets only three of them well,
+  looked at through its dpost, `ps2pdf` and `pdftotext` and as page
+  images: `meintro.me`, `meintro_fr.me` and `letter.mm` (chunk 2).
+  `meref.me` prints its macros' code (`\h'|\n(DIu'\c`), groff's
+  ways; `pic.ms` is cut short at its page 9, where upstream's pic
+  stops on groff's `xslanted` (and later `color`), and its `\/`,
+  groff's italic correction, prints as `/`; `grnexmpl.me` needs
+  `grn`, which upstream hasn't, so its picture's commands are set as
+  text. None of them makes a message from troff.
 - `ms.ms` sends both troffs into a loop with no end, at 100% CPU and
   no more output, from its input's line 13590 (after `tbl | pic |
   eqn`) on: the `.FS` of a footnote near a page's foot, with
@@ -5329,6 +5337,20 @@ Phase 8.4 is done (2026-12-12): the tests pass on the six BSD hosts
   differ are the agreed ones above. `make test` passes (troff 145 of
   145), and valgrind is clean on troff's cases (146 runs). The tests
   pass on the five x86 BSD hosts and sadric.
+
+#### Chunk 2: groff's me and mm documents in the corpus (2026-12-12, atla, poc 0.20.0)
+
+- `test/corpus.txt` runs `tbl | troff -me` over groff's `meintro.me`
+  and `meintro_fr.me`, and `tbl | troff -mm` over its
+  `examples/mm/letter.mm`, the three the survey found the reference
+  sets well. They are read where groff-doc installs them on atla
+  (1.23.0, Fedora 44), as the manuals' fonts are, not copied into
+  poroff: `letter.mm` has no notice of its own and so is under
+  groff's GPL, which poroff's LICENSE doesn't list.
+- All three are the same as the reference's, ditroff and standard
+  error, byte for byte, with no code changed. `make compare`: 143 of
+  147, the four that differ the agreed ones (chunk 1). valgrind is
+  clean on poroff's troff over the three.
 
 ## Phase 9: nroff
 
