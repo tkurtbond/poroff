@@ -137,7 +137,7 @@ $(BUILD)/install/bin/%: src/%.Mod $(SRCS) $(INSTALL_CONFIG) $(POC_STAMP)
 test: $(TESTS:%=$(BUILD)/test/%.passed) $(TOOLS:%=$(BUILD)/cases/%.passed)
 
 $(BUILD)/test/%.passed: test/%.Mod test/%.expected $$(wildcard test/$$*.errors) \
-  $(SRCS) $(CONFIG) $(POC_STAMP) $(DATA_STAMP) $$(shell find test/dev test/afm test/otf test/fontmap test/ditroff test/supply -type f)
+  $(SRCS) $(CONFIG) $(POC_STAMP) $(DATA_STAMP) $$(shell find test/dev test/afm test/otf test/fontmap test/ditroff test/supply test/nterm -type f)
 	mkdir -p $(BUILD)/test
 	$(POC) $(POCFLAGS) -library-path $(POCLIBDIR) -import-path src \
 	  -import-path $(BUILD)/gen -import-path test -output-dir $(BUILD)/test \

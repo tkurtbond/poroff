@@ -1,0 +1,43 @@
+ok
+bset	010
+breset	0
+Hor	24
+Vert	040
+Newline	40
+Char	24
+Em	24
+Halfline	20
+Adj	24
+twinit	"\033[0m\033x"
+twrest	\033\143
+twnl	\n
+hlr	\0338
+hlf	\0339
+flr	\0337
+bdon	"a b"
+bdoff	\x1b\x5bm
+iton	\e\\
+itoff	"q\"r"
+ploton	\b\r\t\5
+plotoff	\xZ1
+up	\777
+down	"a\nb c"
+right	""
+left	x\ y
+charset
+# a comment line
+em 2 --
+hy 1 -
+#x 1 notname
+fm 1 %\xe2%\x80%\xb2 # U+2032 PRIME
+dup 1 first
+  ru 1 _
+dup 3 second
+
+#	1 tabafter
+
+#y 1 named
+w a "quoted code"
+\- 1 -
+lf 1 \r\033
+z9 9 \0\0

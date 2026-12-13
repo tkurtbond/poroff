@@ -1,0 +1,8 @@
+bst_add: Key does already exist
+termdump: Unexpected end of ../../test/nterm/tab.noend
+termdump: Unexpected end of ../../test/nterm/tab.noeol
+termdump: device table apparently curdled
+termdump: Unexpected end of ../../test/nterm/tab.nulhead
+termdump: too many names in charset for ../../test/nterm/tab.over
+termdump: too many names in charset for ../../test/nterm/tab.overcmt
+termdump: cannot open ../../test/nterm/tab.none

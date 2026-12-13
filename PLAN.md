@@ -5511,6 +5511,64 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   before, and `make valgrind` is clean (troff 160 of 160 runs). The
   five x86 BSD hosts pass too, though the rule asks only for atla.
 
+#### Chunk 2: the terminal tables (2026-12-12, atla, poc 0.20.0)
+
+- `data/doctools/nterm`: the reference's 18 installed `tab.*`
+  (CDDL, in LICENSE). `tools/installdata` makes the three links
+  `terms.d/Makefile.mk` makes: `tab.300S`, `tab.300S-12` and
+  `tab.4000A`.
+- `src/TroffTerm.Mod` (CDDL, n10.c's header): `ptinit`'s parse,
+  `getstr`, `getint`, `skipstr`, and `findch` and `addch` over a
+  hash table in place of `bst`. `Read(prefix, name, utf8Locale, t)`
+  gives 0 and the table, or the C's message and the status nroff
+  exits with: 255 for "cannot open", 1 for "Unexpected end of",
+  "device table apparently curdled" and "too many names in charset".
+  `Add` and `Find` are exported, since nroff's `.char` (n1.c's
+  `casechar`) adds a name the table doesn't have (`findch`, then
+  `addch`). The table keeps each
+  entry's name, which the C does not, for the dump.
+- **The oracle**, `tools/termdump.c` (CDDL), is ptinit's read code
+  copied, not linked (it is `static` in n10.c and calls `exit`),
+  with a dump of every field, entry and some look-ups.
+  `tools/mktermdump` builds it with AddressSanitizer and runs it over
+  the 18 tables (and the three links, and `locale` both ways) and
+  `test/nterm`'s 13 cases, writing
+  `test/TroffTermDumpTest.expected` and `.errors`, failing on any
+  ASan report. `test/TroffTermDumpTest` gives the same, byte for byte.
+- **Quirks of the C kept**, since they're inside the buffer:
+  - a name ends only at a blank or tab, so it can hold a newline;
+  - `nl`, which says a `#` starts a comment line rather than a
+    trailing comment, is set only by the newlines between entries,
+    not the one `p++` steps over after an entry's code: after an
+    entry, `#x` on the next line is a comment, after a blank line a
+    name;
+  - `#` and a tab is a name, and `# ` a comment only as a name of one
+    byte;
+  - the "too many names" test comes before the comment test, so a
+    comment after 768 entries is too many (`tab.overcmt`);
+  - a NUL inside a code is copied and the parse goes on past it, the
+    code ending at the NUL (`tab.nulcode`); a NUL at an entry's start
+    ends the set; one before `charset` is "Unexpected end";
+  - a width is the byte less `'0'` in a `char`, signed on x86; poroff
+    takes it as signed everywhere (`tab.wide`), as on atla. On arm64
+    the C's `char` is unsigned, and a byte above 0x7F gives a large
+    width there; no table has one.
+  - a duplicate name prints "bst_add: Key does already exist", keeps
+    the first entry's number, and still counts (`tab.ok`).
+- **Decision 11's fixes** (`test/TroffTermTest`, worked out by hand):
+  the C reads past the buffer when the file ends inside the last
+  entry (after its code, after a backslash, or after its name, where
+  the width is the NUL's), and when the header ends before its 25
+  fields: `x\ncharset\n` gave an empty table, status 0, on atla from
+  what lay past the buffer; poroff calls it curdled, status 1. A
+  directory reads as empty, "Unexpected end of", as the reference
+  does on Linux, and as poroff does on the BSD hosts.
+- Checked: `make test` passes, and `make compare` gives 143 of 147,
+  the other four agreed, as before. No tool reads the tables yet, so
+  `make valgrind` doesn't reach TroffTerm; its two tests, run under
+  memcheck by hand, are clean. The five x86 BSD hosts pass, since a
+  directory read differs by system.
+
 ### Phase 9.2: The nroff corpus
 
 - Man pages and `-ms` documents through `nroff`, then `col`, compared

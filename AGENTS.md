@@ -280,6 +280,11 @@ abstract device, `src/TroffDev.Mod` (#1a), with troff's typesetter
 behind it (`src/TroffTypeset.Mod`), and troff's command in
 `src/TroffCmd.Mod` under a thin `src/troff.Mod` (#2b); troff is
 unchanged byte for byte, and valgrind is clean.
+Chunk 2 is done (2026-12-12, poc 0.20.0): the terminal tables in
+`data/doctools/nterm`, read by `src/TroffTerm.Mod` (n10.c's
+`ptinit`), the same as the C's parse through `tools/termdump.c`
+(`tools/mktermdump`) apart from decision 11's fixes
+(`test/TroffTermTest`); the tests pass on the five x86 BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

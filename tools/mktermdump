@@ -1,0 +1,62 @@
+#!/bin/sh
+# mktermdump SRC: makes test/TroffTermDumpTest.expected and .errors with
+# tools/termdump, the C oracle for TroffTerm, built from tools/termdump.c
+# (ptinit's reading of a table, copied from n10.c) and upstream's
+# stuff/bst/bst.c in SRC (on atla,
+# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools), and run as the
+# test runs, in build/test, on the tables it reads, in the same order.
+# After each table, "status N" gives termdump's exit status, which the
+# test gives as Read's result. termdump is built with
+# -fsanitize=address, so a table that makes the C read past its buffer
+# stops it here. Run it from the top of the tree, after `make test` has
+# made build/lib/poroff; check what it wrote before committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE). termdump.c is CDDL.
+
+if [ $# -ne 1 ]; then
+  echo "usage: mktermdump SRC" >&2
+  exit 2
+fi
+src=$1
+top=$(pwd)
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mktermdump.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+cc -O1 -g -fsanitize=address -w -I"$src/stuff/bst" -o "$tmp/termdump" \
+  tools/termdump.c "$src/stuff/bst/bst.c" || exit 2
+[ -d build/lib/poroff ] || { echo "mktermdump: no build/lib/poroff" >&2; exit 2; }
+mkdir -p build/test
+cd build/test || exit 2
+
+# the C's names in the tree leak, as nroff's do, which is no matter here
+ASAN_OPTIONS=detect_leaks=0
+export ASAN_OPTIONS
+d=../lib/poroff/doctools/nterm/tab.
+f=../../test/nterm/tab.
+# the tables, as test/TroffTermDumpTest.Mod reads them
+{
+  for n in 2631 2631-c 2631-e 300 300-12 300s 300s-12 300S 300S-12 37 \
+      382 4000a 4000A 450 450-12 832 8510 lp tn300 utf8 X; do
+    "$tmp/termdump" $d $n
+    echo "status $?"
+  done
+  "$tmp/termdump" $d locale utf8; echo "status $?"
+  "$tmp/termdump" $d locale; echo "status $?"
+  for n in ok noend noeol curdled nulhead nulcode max over overcmt lp \
+      utf8 wide none; do
+    "$tmp/termdump" $f $n
+    echo "status $?"
+  done
+  "$tmp/termdump" $f locale utf8; echo "status $?"
+  "$tmp/termdump" $f locale; echo "status $?"
+} > "$top/test/TroffTermDumpTest.expected" 2> "$tmp/errors"
+if grep -q AddressSanitizer "$tmp/errors"; then
+  echo "mktermdump: a table made the C read past its buffer" >&2
+  cat "$tmp/errors" >&2
+  exit 1
+fi
+if [ -s "$tmp/errors" ]; then
+  cp "$tmp/errors" "$top/test/TroffTermDumpTest.errors"
+else
+  rm -f "$top/test/TroffTermDumpTest.errors"
+fi

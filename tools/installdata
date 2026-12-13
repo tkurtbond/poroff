@@ -13,11 +13,13 @@
 # - devpost's G, HM, HK and HL are H, and GI is HI;
 # - devps's postscript and charlib are devpost's;
 # - devpslow and devpsmed have only their own DESC: every other file is
-#   devps's.
+#   devps's;
+# - the terminal tables tab.300S, tab.300S-12 and tab.4000A are
+#   tab.300s, tab.300s-12 and tab.4000a.
 #
-# Upstream makes the links in troff/troff.d/font/Makefile.mk. They are
-# made here rather than kept in the repository, so that data/ holds
-# only plain files.
+# Upstream makes the links in troff/troff.d/font/Makefile.mk and
+# troff/nroff.d/terms.d/Makefile.mk. They are made here rather than
+# kept in the repository, so that data/ holds only plain files.
 #
 # Part of poroff's build: BSD 3-Clause (LICENSE).
 
@@ -70,4 +72,13 @@ for d in devpslow devpsmed; do
     ln -s "../devps/$f" "$font/$d/$f"
   done
 done
+# the terminal tables' links, as troff/nroff.d/terms.d/Makefile.mk
+# makes them
+nterm=$dest/doctools/nterm
+if [ -d "$nterm" ]; then
+  for l in 300S:300s 300S-12:300s-12 4000A:4000a; do
+    rm -f "$nterm/tab.${l%%:*}"
+    ln -s "tab.${l#*:}" "$nterm/tab.${l%%:*}"
+  done
+fi
 exit 0

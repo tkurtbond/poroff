@@ -135,6 +135,14 @@ beginning "poroff (2026-12-11)": an .ie no .el follows becomes an .if,
 in doc.in, doc-common, mmn and mmt (PLAN.md, Phase 7.8, chunk 2, #2),
 and an .if an .el follows becomes an .ie, in pm.in.
 
+data/doctools/nterm holds nroff's terminal tables, tab.*, as
+upstream's `make install` installed them at 2e9b0c6: each is
+troff/nroff.d/terms.d's a.NAME and b.lp or b.300 put together, or its
+ab.NAME, as terms.d/Makefile.mk does, and tab.utf8 (Carsten Kunze,
+2014), under the CDDL 1.0 as the rest of upstream's nroff is; the
+files carry no header (terms.d/README carries upstream's). The links
+tab.300S, tab.300S-12 and tab.4000A are made by tools/installdata.
+
 data/doctools/hyphen holds the hyphenation dictionaries .hylang loads,
 upstream's troff/libhnj/hyphen.d at 2e9b0c6, unchanged, each made by
 Gunnar Ritter from TeX's patterns and carrying its notice:

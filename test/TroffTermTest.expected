@@ -1,0 +1,20 @@
+ok   - eof
+ok   -   one entry
+ok   -   its name
+ok   -   its width
+ok   -   its code
+ok   -   found
+ok   - bslash
+ok   -   one entry
+ok   -   its name
+ok   -   its width
+ok   -   its code
+ok   -   found
+ok   - nowidth
+ok   -   one entry
+ok   -   its name
+ok   -   its width
+ok   -   its code
+ok   -   found
+ok   - short
+ok   - nterm
