@@ -1,0 +1,10 @@
+.\" #1c (PLAN.md, Phase 9.2): in italic, the underline font, every
+.\" character outside the table is underlined; ASCII's codes keep
+.\" ASCII's rule, letters and digits only, \[char39] among them
+.do xflag 3
+\fIé ü İ Ā Ο ж 中 🏛 « » a. \[char39] \[char65] \[u00E9]\fP
+.br
+.ul
+é Ο « x.
+.cu
+é Ο « x.

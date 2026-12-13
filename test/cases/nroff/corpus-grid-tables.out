@@ -1,0 +1,407 @@
+
+
+
+
+
+
+     Sample grid table.
+
+
+7
+Fruit
+77
+                        Price
+77
+                                          Advantages
+──────────────────────────────────────────────────────────
+
+7
+     Bananas
+77
+                        $1.34
+77
+                                     •  built‐in wrapper
+
+                                     •  bright color
+
+7
+Oranges
+77
+                        $2.10
+77
+                                     •  cures scurvy
+
+                                     •  tasty
+
+
+
+
+7           Right
+7                   Left
+7                                           Centered
+──────────────────────────────────────────────────────────
+
+7         Bananas
+7                   $1.34
+7                                       built‐in wrapper
+
+
+
+
+7           Right
+7                   Left
+7                                           Centered
+
+
+
+
+7Property
+7                           Earth
+──────────────────────────────────────
+
+7Temperature
+1961‐1990
+77                 min
+7                           ‐89.2 °C
+
+
+7                 mean
+7                           14 °C
+
+7                 max
+7                           56.7 °C
+
+
+
+
+7head
+7                 b
+7                           c
+──────────────────────────────────────
+
+7body
+7                 x
+7                           y
+
+7foot
+7                 z
+7                           w
+
+
+
+
+7a
+7       b
+
+
+
+
+71
+7       2
+
+
+
+
+7日本
+7          x
+
+
+
+
+
+
+                     December 13, 2026
+
+
+
+
+
+                           ‐ 2 ‐
+
+
+_G_r_i_d
+_T_a_b_l_e_s
+
+
+
+7col 1
+7                     col 2
+7                                    col 3
+─────────────────────────────────────────────────
+
+7r1 a r1 bis
+7                     b b 2
+7                                    c c 2
+
+7r2 d
+7                     e
+7                                    f
+
+
+Head‐
+less
+
+
+
+7r1 a r1 bis
+7                     b b 2
+7                                    c c 2
+
+7r2 d
+7                     e
+7                                    f
+
+
+With
+align‐
+ments
+
+
+
+7             col 1
+7                     col 2
+7                                        col 3
+─────────────────────────────────────────────────
+
+7       r1 a r1 bis
+7                     b b 2
+7                                        c c 2
+
+7              r2 d
+7                     e
+7                                          f
+
+
+Head‐
+less
+with
+align‐
+ments
+
+
+
+7       r1 a r1 bis
+7                     b b 2
+7                                        c c 2
+
+7              r2 d
+7                     e
+7                                          f
+
+
+Spaces
+at
+ends
+of
+lines
+
+
+
+7r1 a r1 bis
+7                     b b 2
+7                                    c c 2
+
+7r2 d
+7                     e
+7                                    f
+
+
+Mul‐
+ti‐
+ple
+
+
+
+                     December 13, 2026
+
+
+
+
+
+                           ‐ 3 ‐
+
+
+blocks
+in
+a
+cell
+
+
+
+7
+_c_o_l _1
+
+col 1
+7777
+                     _c_o_l _2
+
+                     col 2
+7777
+                                    _c_o_l _3
+
+                                    col 3
+
+7
+     r1 a
+
+     r1 bis
+7777
+                     •  b
+
+                     •  b 2
+
+                     •  b 2
+777777
+                                    c c 2 c 2
+
+
+
+
+
+
+East
+Asian
+char‐
+ac‐
+ters
+have
+dou‐
+ble
+width
+
+
+
+7魚
+7      fish
+
+
+Zero‐
+width
+space
+in
+Ger‐
+man
+
+
+
+7German
+7           English
+
+7Auf‌lage
+7           edition
+
+
+Zero‐
+width
+non‐
+joiner
+in
+Per‐
+sian
+
+
+
+
+
+
+                     December 13, 2026
+
+
+
+
+
+                           ‐ 4 ‐
+
+
+
+7می‌خواهم
+7           I want to
+
+
+Empty
+cells
+
+
+
+7
+
+
+Table
+with
+cells
+span‐
+ning
+mul‐
+ti‐
+ple
+rows
+or
+columns:
+
+
+
+7Property
+7                           Earth
+──────────────────────────────────────
+
+7Temperature
+1961‐1990
+77                 min
+7                           ‐89.2 °C
+
+
+7                 mean
+7                           14 °C
+
+7                 min
+7                           56.7 °C
+
+
+Table
+with
+com‐
+plex
+header:
+
+
+
+7Location
+7                        Tempera‐
+                        ture
+                        1961‐1990
+                        in
+                        degree
+                        Celsius
+777777
+
+
+
+
+
+───────────────────────────────────────────────────────
+
+7                        min
+7                                    mean
+7                                               max
+
+7Antarctica
+7                        ‐89.2
+7                                    N/A
+7                                               19.8
+
+7Earth
+7                        ‐89.2
+7                                    14
+7                                               56.7
+
+
+
+
+
+
+
+
+
+                     December 13, 2026
+
+

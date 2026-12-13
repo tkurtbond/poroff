@@ -2164,6 +2164,24 @@ isn't bold. poroff keeps the font, as groff does.
 
 Test: `test/cases/nroff/term-font-utf8`.
 
+### Underlining characters outside ASCII (PLAN.md, Phase 9.2, #1c)
+
+nroff sets italic, its underline font, as underlined, and underlines
+only letters and digits: other ASCII characters in it are set in font
+1. For characters outside ASCII its test is their place among its
+codes, below a `__` in the terminal's table or, as no table has one,
+below 1024, so that on `-Tlocale` é, ü and İ wouldn't be underlined
+and Ο, ж and emoji would be. heirloom never shows this, since it drops
+the font of those characters (#4b, above), and so underlines none of
+them. poroff underlines every character outside ASCII in italic, as
+groff does; ASCII's characters keep the rule, even when they come as
+codes outside the table (`\[char39]`, an `'` in the man pages).
+Six documents of `make compare`'s nroff corpus differ only so: podoc's
+`edges.ms`, `emoji-widths.ms`, `ms-features.ms`, `ms-pdf.ms` and
+`unicode-case.ms`, and groff's `meintro_fr.me`.
+
+Tests: `test/cases/nroff/term-ul-utf8`, `term-font-utf8`.
+
 ### `\N` with a negative code (PLAN.md, Phase 9.1, chunk 3, #5b)
 
 heirloom's nroff checks only that `\N`'s code isn't past its table,

@@ -310,7 +310,16 @@ name after `.rchar` written as nothing; #2b, `\[uXXXX]` and
 `\[charNNN]` read always, in troff too, as groff reads them), and
 the corpus's nroff runs are in `make compare`. valgrind is clean,
 and the tests pass on the five x86 BSD hosts and sadric (before #2b,
-which is pure Oberon, checked on atla).
+which is pure Oberon, checked on atla). Phase 9.1 is done: at
+4e638ef its tests pass on the six (2026-12-13).
+Of Phase 9.2, the nroff corpus (2026-12-13, poc 0.20.0): 98 nroff
+runs in `test/corpus.txt` (the man pages through `nroff -mandoc` and
+`col -bx`, podoc's ms files, groff's me and mm documents), 92 the
+same as the reference's and six differing only by the user's #1c
+(every character outside ASCII underlined in italic, as groff does);
+`make compare` gives 241 of 252, the other eleven agreed. Three of
+the documents are case tests (`test/cases/nroff/corpus-*`), and
+valgrind is clean.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

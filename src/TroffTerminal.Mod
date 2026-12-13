@@ -1042,10 +1042,17 @@ END Ptout;
 (* dostop: -s's stop: the output written, and a byte read from the
    standard error, the terminal *)
 (* n7.c's gettch, TroffLine's getText: in the underline font (.ul,
-   .cu), .cu underlines a space as "_" in font 1, and .ul only letters
-   and digits, ASCII ones, and in the table those before "__" (the
-   C's "for now, just do letters, digits and certain special chars"),
-   setting the rest in font 1 *)
+   .cu, and italic, which nroff underlines), .cu underlines a space as
+   "_" in font 1, and the rest underline only letters and digits,
+   setting the others in font 1 (the C's "for now, just do letters,
+   digits and certain special chars"). The C's test past ASCII is a
+   code below c_isalnum, the table's "__" or, as no table has one,
+   NROFFCHARS, which cuts the characters outside the table (UTF-8 text,
+   \[uXXXX], \[charNNN]) at a point the table's size sets; the C never
+   shows it, since it drops their font. Here every one of them is
+   underlined, as groff does, but for ASCII's codes, which keep ASCII's
+   rule (an ' may come as code 39 outside the table, as in the man
+   pages' "User's"): the user's choice #1c (PLAN.md, Phase 9.2). *)
 PROCEDURE GetText(): C.Tchar;
 VAR i: C.Tchar; j: INTEGER;
 BEGIN
@@ -1058,6 +1065,9 @@ BEGIN
     END
   ELSIF j <= 127 THEN
     IF ~RoffCtype.IsAlnum(j) THEN i := C.SetFbits(i, 1) END
+  ELSIF j >= FT.nchtab + Spec THEN
+    j := j - FT.nchtab - Spec;
+    IF (j <= 127) & ~RoffCtype.IsAlnum(j) THEN i := C.SetFbits(i, 1) END
   ELSIF j < FT.cIsalnum THEN i := C.SetFbits(i, 1)
   END;
   RETURN i

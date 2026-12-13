@@ -5864,11 +5864,62 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   five pass.
 - **Hosts (2026-12-13):** the five x86 BSD hosts and sadric pass
   (before #2b, which, pure Oberon, was checked on atla alone).
+- **Phase 9.1 done (2026-12-13):** at its end, commit 4e638ef (a
+  `git archive`) passes `gmake test` on all six BSD hosts (nroff 178
+  of 178 cases, troff 160 of 160, no FAIL, no failed assertion).
 
 ### Phase 9.2: The nroff corpus
 
 - Man pages and `-ms` documents through `nroff`, then `col`, compared
   with the reference.
+
+#### The corpus (2026-12-13, atla, poc 0.20.0)
+
+- **Runs:** `test/corpus.txt` gained 98 nroff runs, after the refer
+  section: each of the 24 man pages the corpus sets with `troff
+  -mandoc`, through `tbl -Tlocale | neqn | nroff -Tlocale -mandoc`,
+  and that again through `col -bx`, as man shows a page; podoc's ms
+  files through `tbl -Tlocale | neqn | nroff -Tlocale -ms`; and
+  groff's `meintro.me`, `meintro_fr.me` (`-me`) and `letter.mm`
+  (`-mm`), read where groff-doc puts them, as Phase 8.5's are.
+- **Survey:** 96 of the 98 were the same as the reference's at once.
+  The other two, podoc's `emoji-widths.ms` and `unicode-case.ms`,
+  underlined in italic a Greek word and an emoji the reference sets
+  plain, but not é or İ: chunk 3's #4b showing what the C hides.
+  - n7.c's `gettch` sets in font 1 the characters of the underline
+    font (italic, `.ul`) that aren't to be underlined: in ASCII all
+    but letters and digits, past it any code below `c_isalnum`, the
+    table's `__` or NROFFCHARS (1024) if it has none, and no table
+    has one. A character outside the table is stored at its code plus
+    the table's size (628 on `-Tlocale`), so the cut falls at U+018C
+    there: é is set in font 1, Ο stays italic. Its comment says why
+    the test is so rough: "in the old nroff, that was the 200 bit on
+    the width!", a bit of each table's widths marking what to
+    underline, lost since. heirloom never shows the cut, since it
+    drops those characters' font (#4b), and underlines none of them.
+  - **The user's choice (2026-12-13): #1c** (of #1a, keep the cut;
+    #1b, underline the letters and digits among them; #1c, underline
+    them all, as groff does): TroffTerminal's `GetText` underlines
+    every character outside the table, but for ASCII's codes, which
+    keep ASCII's rule. Those come too: the man pages' `'` in "User's"
+    reaches nroff as code 39 outside the table, which the first try
+    of #1c underlined in six man pages where the reference doesn't.
+  - With #1c, six runs differ from the reference only by the
+    underlines of characters outside ASCII in italic (checked by
+    taking each `_\b` before one away): podoc's `edges.ms`,
+    `emoji-widths.ms`, `ms-features.ms`, `ms-pdf.ms`,
+    `unicode-case.ms`, and `meintro_fr.me`. They are agreed
+    differences in `make compare`, listed in
+    `docs/user/differences.md`.
+- **Cases:** `test/cases/nroff/term-ul-utf8` (#1c, `.differs`), and
+  `term-font-utf8` changed for it; three corpus documents are case
+  tests, their input the reference's tbl and neqn output, so that the
+  BSD hosts set them: `corpus-tbl-man` (tbl.1), `corpus-grid-tables`
+  and `corpus-lists` (podoc's).
+- **Checked (2026-12-13, atla, poc 0.20.0):** `make test` passes
+  (nroff 182 of 182, troff 160 of 160); `make compare` gives 241 of
+  252 the same, the other eleven agreed (the five of Phase 9.1 and
+  #1c's six); `make valgrind VGTOOLS=nroff` is clean (183 runs).
 
 ## Phase 10: eqn and neqn
 
@@ -6014,3 +6065,47 @@ Recorded as they come up.
   PostScript name; and polout's way to say it in `@FontDef`
   (pofonts' and polout's plans to note it when it is taken up).
 
+
+### Phase 17.4: `-Tansi`, the terminal's own bold and italic
+
+- Open (recorded 2026-12-13). A terminal table `tab.ansi`, UTF-8 as
+  `tab.utf8` is (so `-Tansi` reads text as `-Tlocale` does), whose
+  `bdon`, `bdoff`, `iton` and `itoff` are ANSI SGR codes
+  (`\033[1m`, `\033[22m`, `\033[3m`, `\033[23m`) and `twrest`
+  `\033[0m`, so a terminal shows real bold and italic in place of
+  overstriking and `_\b`, as groff's grotty does. heirloom ships no
+  such table: of the 18 in `data/doctools/nterm` only `tab.X` sets
+  `bdon` and its kin.
+- The mechanism is already there, from the C (TroffTerminal's
+  `Ptout1` writes the table's strings when they are set). Tried on
+  atla (2026-12-13, poc 0.20.0) with a copy of `tab.utf8` carrying
+  those codes, through `nroff -F<dir>/tab. -Tutf8`: poroff's output
+  was the same as the reference nroff's byte for byte, and showed
+  bold and italic on the terminal.
+- The user's choices (2026-12-13):
+  - Punctuation is italic too: under `-Tansi`, gettch's rule
+    (TroffTerminal `GetText`: in the underline font only letters and
+    digits stay there, other ASCII goes to font 1, Phase 9.2's #1c)
+    is not applied, so the `!` of "This is italic!" is italic.
+  - Each line turns its bold and italic (and colour) off at its end,
+    and the next line turns back on what is still in force at its
+    start, so every line stands alone: a pager starting on a later
+    line, `grep`, or `head` shows it right.
+  - Colour is mapped to SGR codes too, as groff's grotty does. In
+    heirloom colour is `\X'SetColor:val'` (the `color` macros' `.CL`),
+    which dpost reads and nroff now ignores; `\m` is not there (under
+    `-g` it only warns "unimplemented", n1.c). Which names and forms
+    `val` takes, and whether groff's `\m` comes too, are to settle.
+- `col` (the user's #1a, 2026-12-13): heirloom's `col`, and
+  util-linux's, drop an ESC and the one character after it unless it
+  is `7`, `8` or `9`, so `\033[1m` comes out as `1m`; `-p` passes the
+  two through but counts the rest (`1m`) as columns, so a tab after
+  it lands wrong (checked on atla, 2026-12-13: poroff's `col` and the
+  reference's give the same). poroff's `col` will read a whole
+  control sequence (ESC `[`, its parameters, its final character) as
+  one: without `-p` it drops it, so `col -b` gives clean text; with
+  `-p` it passes it on taking no columns, so tables stay aligned.
+  A difference from heirloom, for `docs/user/differences.md` with
+  its tests. (groff's answer, turning the codes off before `col`,
+  would leave `-Tansi` unusable for tables with boxes, which need
+  `col`.)

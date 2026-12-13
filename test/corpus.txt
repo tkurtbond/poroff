@@ -203,3 +203,106 @@ dpost  @SRC@/test/refer/32  printf '.[\nopenbsd\n.]\n' | refer -p bib | troff -m
 refer  @SRC@/test/refer/ab  refer -p ab.bib ab.ms
 nroff  @SRC@/test/refer/ab  refer -p ab.bib ab.ms | nroff -Tlocale -ms
 dpost  @SRC@/test/refer/ab  refer -p ab.bib ab.ms | troff -ms | dpost
+
+# The nroff corpus (Phase 9.2): the man pages, podoc's ms files and
+# groff's me and mm documents above, through nroff -Tlocale (neqn for
+# eqn, tbl -Tlocale), and the man pages' then through col -bx, as man
+# shows them.
+nroff  @SRC@/checknr              tbl -Tlocale checknr.1 | neqn | nroff -Tlocale -mandoc
+col    @SRC@/checknr              tbl -Tlocale checknr.1 | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/eqn/eqn.d            tbl -Tlocale eqn.1 | neqn | nroff -Tlocale -mandoc
+col    @SRC@/eqn/eqn.d            tbl -Tlocale eqn.1 | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/eqn/eqn.d            tbl -Tlocale eqnchar.7.in | neqn | nroff -Tlocale -mandoc
+col    @SRC@/eqn/eqn.d            tbl -Tlocale eqnchar.7.in | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/grap                 tbl -Tlocale grap.1.in | neqn | nroff -Tlocale -mandoc
+col    @SRC@/grap                 tbl -Tlocale grap.1.in | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/pic                  tbl -Tlocale pic.1 | neqn | nroff -Tlocale -mandoc
+col    @SRC@/pic                  tbl -Tlocale pic.1 | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/ptx                  tbl -Tlocale ptx.1.in | neqn | nroff -Tlocale -mandoc
+col    @SRC@/ptx                  tbl -Tlocale ptx.1.in | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/picpack              tbl -Tlocale picpack.1 | neqn | nroff -Tlocale -mandoc
+col    @SRC@/picpack              tbl -Tlocale picpack.1 | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/refer                tbl -Tlocale addbib.1 | neqn | nroff -Tlocale -mandoc
+col    @SRC@/refer                tbl -Tlocale addbib.1 | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/refer                tbl -Tlocale lookbib.1.in | neqn | nroff -Tlocale -mandoc
+col    @SRC@/refer                tbl -Tlocale lookbib.1.in | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/refer                tbl -Tlocale refer.1.in | neqn | nroff -Tlocale -mandoc
+col    @SRC@/refer                tbl -Tlocale refer.1.in | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/refer                tbl -Tlocale roffbib.1.in | neqn | nroff -Tlocale -mandoc
+col    @SRC@/refer                tbl -Tlocale roffbib.1.in | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/refer                tbl -Tlocale sortbib.1 | neqn | nroff -Tlocale -mandoc
+col    @SRC@/refer                tbl -Tlocale sortbib.1 | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/soelim               tbl -Tlocale soelim.1.in | neqn | nroff -Tlocale -mandoc
+col    @SRC@/soelim               tbl -Tlocale soelim.1.in | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/tbl                  tbl -Tlocale tbl.1 | neqn | nroff -Tlocale -mandoc
+col    @SRC@/tbl                  tbl -Tlocale tbl.1 | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/troff/nroff.d        tbl -Tlocale nroff.1.in | neqn | nroff -Tlocale -mandoc
+col    @SRC@/troff/nroff.d        tbl -Tlocale nroff.1.in | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/troff/troff.d/dhtml  tbl -Tlocale dhtml.1 | neqn | nroff -Tlocale -mandoc
+col    @SRC@/troff/troff.d/dhtml  tbl -Tlocale dhtml.1 | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/troff/troff.d/dpost.d tbl -Tlocale dpost.1.in | neqn | nroff -Tlocale -mandoc
+col    @SRC@/troff/troff.d/dpost.d tbl -Tlocale dpost.1.in | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/troff/troff.d        tbl -Tlocale otfdump.1 | neqn | nroff -Tlocale -mandoc
+col    @SRC@/troff/troff.d        tbl -Tlocale otfdump.1 | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/troff/troff.d/tmac.d tbl -Tlocale man.7 | neqn | nroff -Tlocale -mandoc
+col    @SRC@/troff/troff.d/tmac.d tbl -Tlocale man.7 | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/troff/troff.d/tmac.d tbl -Tlocale mcolor.7.in | neqn | nroff -Tlocale -mandoc
+col    @SRC@/troff/troff.d/tmac.d tbl -Tlocale mcolor.7.in | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/troff/troff.d/tmac.d tbl -Tlocale mdoc.7 | neqn | nroff -Tlocale -mandoc
+col    @SRC@/troff/troff.d/tmac.d tbl -Tlocale mdoc.7 | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/troff/troff.d/tmac.d tbl -Tlocale mpictures.7 | neqn | nroff -Tlocale -mandoc
+col    @SRC@/troff/troff.d/tmac.d tbl -Tlocale mpictures.7 | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/troff/troff.d        tbl -Tlocale troff.1.in | neqn | nroff -Tlocale -mandoc
+col    @SRC@/troff/troff.d        tbl -Tlocale troff.1.in | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @SRC@/vgrind               tbl -Tlocale vgrind.1.in | neqn | nroff -Tlocale -mandoc
+col    @SRC@/vgrind               tbl -Tlocale vgrind.1.in | neqn | nroff -Tlocale -mandoc | col -bx
+nroff  @TEST@/podoc       tbl -Tlocale align-bad-meta.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale align-bad-option.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale align-cmd-beats-meta.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale align-elastic.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale align-fixed.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale align-hybrid.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale align-meta.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale align-none.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale align-template.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale blocks.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale default.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale edges.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale emoji-widths.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale filter-general-ms.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale filter-subs.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale grid-tables.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale highlight-bad-meta.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale highlight-bad-option.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale highlight-cmd.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale highlight-keywords-missing.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale highlight-keywords-nocolon.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale highlight-keywords-unknown.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale highlight-keywords.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale highlight-languages.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale highlight-meta.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale highlight-mono.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale highlight-proportional.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale html-extras.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale html-features.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale html-pagetitle.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale html-prefix.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale html-preserve.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale html-standalone.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale inc-deep.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale inline-basic.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale inlines.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale links.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale lists.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale ms-features.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale ms-pdf.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale ms-standalone.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale pdf-engine-missing.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale plain-columns.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale plain-wrap.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale tables.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale title-block-standalone.ms | neqn | nroff -Tlocale -ms
+nroff  @TEST@/podoc       tbl -Tlocale unicode-case.ms | neqn | nroff -Tlocale -ms
+nroff  /usr/share/doc/groff tbl -Tlocale meintro.me | nroff -Tlocale -me
+nroff  /usr/share/doc/groff tbl -Tlocale meintro_fr.me | nroff -Tlocale -me
+nroff  /usr/share/doc/groff/examples/mm tbl -Tlocale letter.mm | nroff -Tlocale -mm
