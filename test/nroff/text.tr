@@ -1,0 +1,37 @@
+.ll 50
+.ul 2
+under lined words, and 123
+here also
+.cu
+continuous under line
+\fIitalic text here\fR and \f(BIbold italic\fP and \fBbold\fR.
+x\u1\d y\d2\u z \v'-1v'up\v'1v' back
+.sp -1
+overprinted?
+.nf
+a	b	c	d
+		x
+\(*a \(bu \(co \(rg \(dg \(sc \(<= \(>= \(14 \(12 \(br\(ul\(rn
+\zab \o'ab' \(em\(en\(hy -
+x\h'-1m'y \l'1i' \L'1v'
+.fi
+.bd I 2
+\fIemboldened italic\fP
+.bd I
+.utf8conv - x
+a-b `c'
+.utf8conv -
+a-b
+\(ff \(fi
+.br
+\[u00E9] \[u4E2D] wide\[u4E2D]x
+.sp 2
+.ti 5
+indented line with a few words to fill and adjust across the line
+length set above, so it wraps at least once or twice, maybe more.
+.ce
+centered
+.ad r
+right adjusted line
+.bp
+second page

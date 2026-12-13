@@ -1,0 +1,4187 @@
+== quotes.tr -T37
+a-b 'x' `y -- bbbboooolllldddd _i_t
+
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== text.tr -T37
+_u_n_d_e_r   _l_i_n_e_d   _w_o_r_d_s,   _a_n_d   _1_2_3    _h_e_r_e    _a_l_s_o
+_c_o_n_t_i_n_u_o_u_s__u_n_d_e_r__l_i_n_e  _i_t_a_l_i_c  _t_e_x_t  _h_e_r_e and _bbbb_oooo_llll_dddd
+_iiii_tttt_aaaa_llll_iiii_cccc and bbbboooolllldddd.  x819 y928 z7 up99 back
+7overprinted?
+a       b       c       d
+                x
+A +o 8c9 8r9 |- jf _< _> 1/4 1/2 |_8_9
+ab ab ---- -
+xy __________99 |
+7_e_m_b_o_l_d_e_n_e_d _i_t_a_l_i_c a-b `c' a-b ff fi
+  widex
+
+
+     indented line with a few words  to  fill  and
+adjust  across  the  line  length set above, so it
+wraps at least once or twice, maybe more.
+                     centered
+                               right adjusted line
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                       second page
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== text.tr -Tlp
+_u_n_d_e_r   _l_i_n_e_d   _w_o_r_d_s,   _a_n_d   _1_2_3    _h_e_r_e    _a_l_s_o
+_c_o_n_t_i_n_u_o_u_s__u_n_d_e_r__l_i_n_e  _i_t_a_l_i_c  _t_e_x_t  _h_e_r_e and _bbbb_oooo_llll_dddd
+_iiii_tttt_aaaa_llll_iiii_cccc and bbbboooolllldddd.  x1 y2 z7 up
+                             back
+7overprinted?
+a       b       c       d
+                x
+<a +o (C) (R) |- <sec> <= >= 1/4 1/2 |_-
+ab ab ---- -
+xy __________
+             |
+7_e_m_b_o_l_d_e_n_e_d _i_t_a_l_i_c a-b `c' a-b ff fi
+  widex
+
+
+     indented line with a few words  to  fill  and
+adjust  across  the  line  length set above, so it
+wraps at least once or twice, maybe more.
+                     centered
+                               right adjusted line
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                       second page
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== text.tr -Tlocale
+_u_n_d_e_r   _l_i_n_e_d   _w_o_r_d_s,   _a_n_d   _1_2_3    _h_e_r_e    _a_l_s_o
+_c_o_n_t_i_n_u_o_u_s__u_n_d_e_r__l_i_n_e  _i_t_a_l_i_c  _t_e_x_t  _h_e_r_e and _bbbb_oooo_llll_dddd
+_iiii_tttt_aaaa_llll_iiii_cccc and bbbboooolllldddd.  x1 y2 z7 up
+                             back
+7overprinted?
+a       b       c       d
+                x
+α • © ® † § ≤ ≥ ¼ ½ │_‾
+ab ab —–‐ ‐
+xy ⎽⎽⎽⎽⎽⎽⎽⎽⎽⎽
+             │
+7_e_m_b_o_l_d_e_n_e_d _i_t_a_l_i_c a‐b ‘c’ a‐b ff fi
+  widex
+
+
+     indented line with a few words  to  fill  and
+adjust  across  the  line  length set above, so it
+wraps at least once or twice, maybe more.
+                     centered
+                               right adjusted line
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                       second page
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== text.tr -T2631
+_u_n_d_e_r   _l_i_n_e_d   _w_o_r_d_s,   _a_n_d   _1_2_3    _h_e_r_e    _a_l_s_o
+_c_o_n_t_i_n_u_o_u_s__u_n_d_e_r__l_i_n_e  _i_t_a_l_i_c  _t_e_x_t  _h_e_r_e and _bbbb_oooo_llll_dddd
+_iiii_tttt_aaaa_llll_iiii_cccc and bbbboooolllldddd.  x1 y2 z7 up
+                             back
+7overprinted?
+a       b       c       d
+                x
+<a +o (C) (R) |- <sec> <= >= 1/4 1/2 |_-
+ab ab ---- -
+xy __________
+             |
+7_e_m_b_o_l_d_e_n_e_d _i_t_a_l_i_c a-b `c' a-b ff fi
+  widex
+
+
+     indented line with a few words  to  fill  and
+adjust  across  the  line  length set above, so it
+wraps at least once or twice, maybe more.
+                     centered
+                               right adjusted line
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                       second page
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== text.tr -Ttn300
+_u_n_d_e_r   _l_i_n_e_d   _w_o_r_d_s,   _a_n_d   _1_2_3    _h_e_r_e    _a_l_s_o
+_c_o_n_t_i_n_u_o_u_s__u_n_d_e_r__l_i_n_e  _i_t_a_l_i_c  _t_e_x_t  _h_e_r_e and _bbbb_oooo_llll_dddd
+_iiii_tttt_aaaa_llll_iiii_cccc and bbbboooolllldddd.  x1 y2 z
+                          up
+                             back
+
+overprinted?
+a       b       c       d
+                x
+<a +o cO rO |- jf _< _> 1/4 1/2 |_~
+ab ab -- -
+xy __________
+             |
+
+_e_m_b_o_l_d_e_n_e_d _i_t_a_l_i_c a-b `c' a-b ff fi
+  widex
+
+
+     indented line with a few words  to  fill  and
+adjust  across  the  line  length set above, so it
+wraps at least once or twice, maybe more.
+                     centered
+                               right adjusted line
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                       second page
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== text.tr -TX
+Iunder   lined   wordsR,   Iand   123    here    also
+continuousR_IunderR_Iline  italic  text  here Rand IBbold
+italic RRand BboldR.  xD1U yU2D z
+ upUU back
+
+overprinted?
+a       b       c       d
+                x
+<a XW (c) (r) |XQ S| XF XV 1/4 1/2 |_
+_
+
+ab ab Xg- -
+xy XgXgXgXgXgXgXgXgXgXgUU |
+
+Iemboldened italic Ra-b `c' a-b ff fi
+  widex
+
+
+     indented line with a few words  to  fill  and
+adjust  across  the  line  length set above, so it
+wraps at least once or twice, maybe more.
+                     centered
+                               right adjusted line
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                                       second page
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== text.tr -T37 -h
+_u_n_d_e_r	_l_i_n_e_d	_w_o_r_d_s,	 _a_n_d   _1_2_3    _h_e_r_e    _a_l_s_o
+_c_o_n_t_i_n_u_o_u_s__u_n_d_e_r__l_i_n_e  _i_t_a_l_i_c  _t_e_x_t  _h_e_r_e and _bbbb_oooo_llll_dddd
+_iiii_tttt_aaaa_llll_iiii_cccc and bbbboooolllldddd.  x819 y928	z7 up99 back
+7overprinted?
+a	b	c	d
+		x
+A +o 8c9 8r9	|- jf _< _>	1/4 1/2	|_8_9
+ab ab ---- -
+xy __________99 |
+7_e_m_b_o_l_d_e_n_e_d _i_t_a_l_i_c a-b `c' a-b ff fi
+  widex
+
+
+     indented line with	a few words  to	 fill  and
+adjust	across	the  line  length set above, so	it
+wraps at least once or twice, maybe more.
+		     centered
+			       right adjusted line
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+				       second page
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== layout.tr -T37
+left                         center                         right
+Some text with a margin character beside it, long enough  to  |
+fill  the  line  and  wrap  over to the next one so the mark  |
+shows twice.
+
+__________x
+__________y
+a99|99|b
+77a
+b
+c7 and x
+a.........b.........c a b
+
+Extraordinarily incomprehensible  antidisestablishmentarian-
+ism notwithstanding, the characteristically uncharacteristic
+words
+diverted text bbbboooolllldddd tttteeeexxxxtttt _i_t_a_l_i_c bbbboooolllldddd3333 big =>
+  hanging indent paragraph text that wraps to the indent the
+     second time
+Justified text across a few lines to see  adjustment  spread
+the  spaces between words evenly, as nroff does with its Adj
+steps for the device.  not adjusted
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+needed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== layout.tr -Tlp
+left                         center                         right
+Some text with a margin character beside it, long enough  to  |
+fill  the  line  and  wrap  over to the next one so the mark  |
+shows twice.
+
+----------x
+----------y
+a
+ |
+ |b
+77a
+b
+c7 and x
+a.........b.........c a b
+
+Extraordinarily incomprehensible  antidisestablishmentarian-
+ism notwithstanding, the characteristically uncharacteristic
+words
+diverted text bbbboooolllldddd tttteeeexxxxtttt _i_t_a_l_i_c bbbboooolllldddd3333 big =>
+  hanging indent paragraph text that wraps to the indent the
+     second time
+Justified text across a few lines to see  adjustment  spread
+the  spaces between words evenly, as nroff does with its Adj
+steps for the device.  not adjusted
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+needed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== layout.tr -Tlocale
+left                         center                         right
+Some text with a margin character beside it, long enough  to  |
+fill  the  line  and  wrap  over to the next one so the mark  |
+shows twice.
+
+──────────x
+──────────y
+a
+ │
+ │b
+77a
+b
+c7 and x
+a.........b.........c a b
+
+Extraordinarily incomprehensible  antidisestablishmentarian‐
+ism notwithstanding, the characteristically uncharacteristic
+words
+diverted text bbbboooolllldddd tttteeeexxxxtttt _i_t_a_l_i_c bbbboooolllldddd3333 big ☞
+  hanging indent paragraph text that wraps to the indent the
+     second time
+Justified text across a few lines to see  adjustment  spread
+the  spaces between words evenly, as nroff does with its Adj
+steps for the device.  not adjusted
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+needed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== layout.tr -T2631
+left                         center                         right
+Some text with a margin character beside it, long enough  to  |
+fill  the  line  and  wrap  over to the next one so the mark  |
+shows twice.
+
+__________x
+__________y
+a
+ |
+ |b
+77a
+b
+c7 and x
+a.........b.........c a b
+
+Extraordinarily incomprehensible  antidisestablishmentarian-
+ism notwithstanding, the characteristically uncharacteristic
+words
+diverted text bbbboooolllldddd tttteeeexxxxtttt _i_t_a_l_i_c bbbboooolllldddd3333 big =>
+  hanging indent paragraph text that wraps to the indent the
+     second time
+Justified text across a few lines to see  adjustment  spread
+the  spaces between words evenly, as nroff does with its Adj
+steps for the device.  not adjusted
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+needed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== layout.tr -Ttn300
+left                         center                         right
+Some text with a margin character beside it, long enough  to  |
+fill  the  line  and  wrap  over to the next one so the mark  |
+shows twice.
+
+__________x
+__________y
+a
+ |
+ |b
+
+
+a
+b
+c
+  and x
+a.........b.........c a b
+
+Extraordinarily incomprehensible  antidisestablishmentarian-
+ism notwithstanding, the characteristically uncharacteristic
+words
+diverted text bbbboooolllldddd tttteeeexxxxtttt _i_t_a_l_i_c bbbboooolllldddd3333 big =>
+  hanging indent paragraph text that wraps to the indent the
+     second time
+Justified text across a few lines to see  adjustment  spread
+the  spaces between words evenly, as nroff does with its Adj
+steps for the device.  not adjusted
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+needed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== layout.tr -TX
+left                         center                         right
+Some text with a margin character beside it, long enough  to  |
+fill  the  line  and  wrap  over to the next one so the mark  |
+shows twice.
+
+XgXgXgXgXgXgXgXgXgXgx
+XgXgXgXgXgXgXgXgXgXgy
+aUU|UU|b
+
+
+a
+b
+c
+ and x
+a.........b.........c a b
+
+Extraordinarily incomprehensible  antidisestablishmentarian-
+ism notwithstanding, the characteristically uncharacteristic
+words
+diverted text Bbold text RIitalic RBbold3 Rbig ->
+  hanging indent paragraph text that wraps to the indent the
+     second time
+Justified text across a few lines to see  adjustment  spread
+the  spaces between words evenly, as nroff does with its Adj
+steps for the device.  not adjusted
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+needed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== layout.tr -T37 -h
+left			     center			    right
+Some text with a margin	character beside it, long enough  to  |
+fill  the  line	 and  wrap  over to the	next one so the	mark  |
+shows twice.
+
+__________x
+__________y
+a99|99|b
+77a
+b
+c7 and x
+a.........b.........c a	b
+
+Extraordinarily	incomprehensible  antidisestablishmentarian-
+ism notwithstanding, the characteristically uncharacteristic
+words
+diverted text bbbboooolllldddd tttteeeexxxxtttt	_i_t_a_l_i_c bbbboooolllldddd3333 big =>
+  hanging indent paragraph text	that wraps to the indent the
+     second time
+Justified text across a	few lines to see  adjustment  spread
+the  spaces between words evenly, as nroff does	with its Adj
+steps for the device.  not adjusted
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+needed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== layout.tr -Tlocale -h
+left			     center			    right
+Some text with a margin	character beside it, long enough  to  |
+fill  the  line	 and  wrap  over to the	next one so the	mark  |
+shows twice.
+
+──────────x
+──────────y
+a
+ │
+ │b
+77a
+b
+c7 and x
+a.........b.........c a	b
+
+Extraordinarily	incomprehensible  antidisestablishmentarian‐
+ism notwithstanding, the characteristically uncharacteristic
+words
+diverted text bbbboooolllldddd tttteeeexxxxtttt	_i_t_a_l_i_c bbbboooolllldddd3333 big ☞
+  hanging indent paragraph text	that wraps to the indent the
+     second time
+Justified text across a	few lines to see  adjustment  spread
+the  spaces between words evenly, as nroff does	with its Adj
+steps for the device.  not adjusted
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+needed
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== hello.tr -T37
+hello
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== hello.tr -Tlp
+hello
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== hello.tr -Tlocale
+hello
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== ifn.tr -T37
+no
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== ifn.tr -Tlp
+no
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== ifn.tr -Tlocale
+no
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== pic1.tr -T37
+
+
+
+|7|7|
+77_______
+799       |99|99|
+7777
+
+
+_______
+7777999   hi
+778999       _____
+778999999            |7|7|
+77             _______
+799                    |99|99|
+7777999999             _______
+7777
+
+
+
+after
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== pic1.tr -Tlp
+
+
+
+|7|7|
+77-------
+7
+       |
+       |
+       |
+7777
+
+
+-------
+7777
+   hi
+77
+       -----
+77
+
+
+            |7|7|
+77             -------
+7
+                    |
+                    |
+                    |
+7777
+
+
+             -------
+7777
+
+
+                    +
+7777
+
+
+            +
+7777
+
+
+       +
+7777
+
+
++
+7777                    +
+7            +
+7       +
+7+
+7
+
+
+
+after
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== pic1.tr -Tlocale
+
+
+
+│7│7│
+77───────
+7
+       │
+       │
+       │
+7777
+
+
+───────
+7777
+   hi
+77
+       ─────
+77
+
+
+            │7│7│
+77             ───────
+7
+                    │
+                    │
+                    │
+7777
+
+
+             ───────
+7777
+
+
+                    ┘
+7777
+
+
+            └
+7777
+
+
+       ┘
+7777
+
+
+└
+7777                    ┐
+7            ┌
+7       ┐
+7┌
+7
+
+
+
+after
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0
+== pic2.tr -T37
+text before
+
+
+
+
+9|8|7|7|7|
+77_______________
+799               |9|99|99|99|
+777778
+
+
+
+9_______________
+7777789999     first
+7779999               _____
+7779999999                    |7|7|
+7789                    _______
+78999                           |99|99|
+777789999999                    _______
+777789999                     second
+777999999999                        |99|99|
+777777789999999999999999999              |7|7|
+7777777789999999999999              ____________________
+77777778999999999999999                                  |99|99|
+777777777789999999999999999999              ____________________
+77777777778999999999999999                      third
+77777777899999999999999999                    two lines
+777777777899999999999       |99|99|99|99|99|
+7777777777789999999999999999999999                                       |7|7|7|7|7|
+77777779999999999                                       __________
+777777999999999999                                                 |99|99|99|99|99|
+7777777777779999999999999999999999                                       __________
+7777777777779999999999999999         _____
+7777777779999999999999999         |7|7|
+7777777
+
+
+
+
+
+
+
+
+
+
+
+middle text
+
+
+
+|7|7|
+77_______
+799       |99|99|
+7777
+
+
+_______
+7777999999       |7|7|
+77        _______
+799               |99|99|
+7777999999        _______
+7777999999               |7|7|
+77               _______
+799                      |99|99|
+7777999999               _______
+7777
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+|7|7|7|7|7|7|7|7|7|7|7|
+77______________________________
+799                              |99|99|99|99|99|99|99|99|99|99|99|
+7777777777777
+
+
+
+
+
+
+
+
+
+
+
+______________________________
+7777777777777999999999999999999          |7|7|7|7|7|
+77777999999          __________
+777799999999                    |99|99|99|99|99|
+7777777777999999999999999999          __________
+7777777777
+
+
+
+
+
+
+
+
+
+
+
+
+end
+
+
+
+
+status 0
+== pic2.tr -Tlp
+text before
+
+
+
+
+|7|7|7|
+77---------------
+7
+               |
+               |
+               |
+               |
+77777
+
+
+
+---------------
+77777
+
+     first
+777
+
+               -----
+777
+
+
+
+                    |7|7|
+777
+                    -------
+77
+
+                           |
+                           |
+                           |
+77777
+
+
+
+                    -------
+77777
+
+                     second
+777
+
+
+
+
+                        |
+                        |
+                        |
+77777777
+
+
+
+
+
+
+
+
+
+              |7|7|
+777777777
+
+
+
+
+
+
+              --------------------
+77777777
+
+
+
+
+
+
+
+                                  |
+                                  |
+                                  |
+77777777777
+
+
+
+
+
+
+
+
+
+              --------------------
+77777777777
+
+
+
+
+
+
+
+                      third
+777777777
+
+
+
+
+
+
+
+                    two lines
+777777777
+
+
+
+
+       |
+       |
+       |
+       |
+       |
+       |
+77777777777
+
+
+
+
+
+
+
+
+
+
+                                       |7|7|7|7|7|
+7777777
+
+
+
+
+                                       ----------
+777777
+
+
+
+
+
+                                                 |
+                                                 |
+                                                 |
+                                                 |
+                                                 |
+                                                 |
+777777777777
+
+
+
+
+
+
+
+
+
+
+                                       ----------
+777777777777
+
+
+
+
+
+
+
+         -----
+777777777
+
+
+
+
+
+
+
+         |7|7|
+7777777
+
+
+
+
+
+
+
+
+
+
+                                                 +
+777777777777
+
+
+
+
+
+
+
+
+
+
+                                       +
+777777777777
+
+
+
+
+
+
+
+
+
+                                  +
+77777777777
+
+
+
+
+
+
+
+
+
+              +
+77777777777
+
+
+
+
+
+
+
+         +
+777777777
+
+
+
+
+
+
+                                  +
+77777777
+
+
+
+
+
+
+                        +
+77777777
+
+
+
+
+                                                 +
+777777
+
+
+
+
+                                       +
+777777
+
+
+
+                           +
+77777
+
+
+
+                        +
+77777
+
+
+
+                    +
+77777
+
+
+
+               +
+77777
+
+
+
+       +
+77777
+
+
+
++
+77777
+                           +
+77               +
+7+
+7
+
+
+
+
+
+
+
+
+
+
+
+middle text
+
+
+
+|7|7|
+77-------
+7
+       |
+       |
+       |
+7777
+
+
+-------
+7777
+
+
+       |7|7|
+77        -------
+7
+               |
+               |
+               |
+7777
+
+
+        -------
+7777
+
+
+               |7|7|
+77               -------
+7
+                      |
+                      |
+                      |
+7777
+
+
+               -------
+7777
+
+
+                      +
+7777
+
+
+               +
+7777
+
+
+       +
+7777
+
+
++
+7777                      +
+7               +
+7       +
+7       +
+7+
+7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+|7|7|7|7|7|7|7|7|7|7|7|
+77------------------------------
+7
+                              |
+                              |
+                              |
+                              |
+                              |
+                              |
+                              |
+                              |
+                              |
+                              |
+                              |
+                              |
+7777777777777
+
+
+
+
+
+
+
+
+
+
+
+------------------------------
+7777777777777
+
+
+
+
+
+
+
+
+          |7|7|7|7|7|
+77777
+
+
+          ----------
+7777
+
+
+
+                    |
+                    |
+                    |
+                    |
+                    |
+                    |
+7777777777
+
+
+
+
+
+
+
+
+          ----------
+7777777777
+
+
+
+
+
+
+
+
+
+
+
+                              +
+7777777777777
+
+
+
+
+
+
+
+
+
+
+
++
+7777777777777
+
+
+
+
+
+
+
+
+                    +
+7777777777
+
+
+
+
+
+
+
+
+          +
+7777777777
+
+
+                    +
+7777
+
+
+          +
+7777                              +
+7+
+7
+
+
+
+
+
+
+
+
+
+
+
+
+end
+
+
+
+
+status 0
+== pic2.tr -Tlocale
+text before
+
+
+
+
+│7│7│7│
+77───────────────
+7
+               │
+               │
+               │
+               │
+77777
+
+
+
+───────────────
+77777
+
+     first
+777
+
+               ─────
+777
+
+
+
+                    │7│7│
+777
+                    ───────
+77
+
+                           │
+                           │
+                           │
+77777
+
+
+
+                    ───────
+77777
+
+                     second
+777
+
+
+
+
+                        │
+                        │
+                        │
+77777777
+
+
+
+
+
+
+
+
+
+              │7│7│
+777777777
+
+
+
+
+
+
+              ────────────────────
+77777777
+
+
+
+
+
+
+
+                                  │
+                                  │
+                                  │
+77777777777
+
+
+
+
+
+
+
+
+
+              ────────────────────
+77777777777
+
+
+
+
+
+
+
+                      third
+777777777
+
+
+
+
+
+
+
+                    two lines
+777777777
+
+
+
+
+       │
+       │
+       │
+       │
+       │
+       │
+77777777777
+
+
+
+
+
+
+
+
+
+
+                                       │7│7│7│7│7│
+7777777
+
+
+
+
+                                       ──────────
+777777
+
+
+
+
+
+                                                 │
+                                                 │
+                                                 │
+                                                 │
+                                                 │
+                                                 │
+777777777777
+
+
+
+
+
+
+
+
+
+
+                                       ──────────
+777777777777
+
+
+
+
+
+
+
+         ─────
+777777777
+
+
+
+
+
+
+
+         │7│7│
+7777777
+
+
+
+
+
+
+
+
+
+
+                                                 ┘
+777777777777
+
+
+
+
+
+
+
+
+
+
+                                       └
+777777777777
+
+
+
+
+
+
+
+
+
+                                  ┘
+77777777777
+
+
+
+
+
+
+
+
+
+              └
+77777777777
+
+
+
+
+
+
+
+         └
+777777777
+
+
+
+
+
+
+                                  ┐
+77777777
+
+
+
+
+
+
+                        ┴
+77777777
+
+
+
+
+                                                 ┐
+777777
+
+
+
+
+                                       ┌
+777777
+
+
+
+                           ┘
+77777
+
+
+
+                        ┬
+77777
+
+
+
+                    └
+77777
+
+
+
+               ┘
+77777
+
+
+
+       ┬
+77777
+
+
+
+└
+77777
+                           ┐
+77               ┐
+7┌
+7
+
+
+
+
+
+
+
+
+
+
+
+middle text
+
+
+
+│7│7│
+77───────
+7
+       │
+       │
+       │
+7777
+
+
+───────
+7777
+
+
+       │7│7│
+77        ───────
+7
+               │
+               │
+               │
+7777
+
+
+        ───────
+7777
+
+
+               │7│7│
+77               ───────
+7
+                      │
+                      │
+                      │
+7777
+
+
+               ───────
+7777
+
+
+                      ┘
+7777
+
+
+               ┴
+7777
+
+
+       ┴
+7777
+
+
+└
+7777                      ┐
+7               ┬
+7       ┌
+7       ┐
+7┌
+7
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+│7│7│7│7│7│7│7│7│7│7│7│
+77──────────────────────────────
+7
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+                              │
+7777777777777
+
+
+
+
+
+
+
+
+
+
+
+──────────────────────────────
+7777777777777
+
+
+
+
+
+
+
+
+          │7│7│7│7│7│
+77777
+
+
+          ──────────
+7777
+
+
+
+                    │
+                    │
+                    │
+                    │
+                    │
+                    │
+7777777777
+
+
+
+
+
+
+
+
+          ──────────
+7777777777
+
+
+
+
+
+
+
+
+
+
+
+                              ┘
+7777777777777
+
+
+
+
+
+
+
+
+
+
+
+└
+7777777777777
+
+
+
+
+
+
+
+
+                    ┘
+7777777777
+
+
+
+
+
+
+
+
+          └
+7777777777
+
+
+                    ┐
+7777
+
+
+          ┌
+7777                              ┐
+7┌
+7
+
+
+
+
+
+
+
+
+
+
+
+
+end
+
+
+
+
+status 0
+== pic3.tr -Tlp
+----------
+7
+|
+|
+|
+7777+
+after done.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+status 0

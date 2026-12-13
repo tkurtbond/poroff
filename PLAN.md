@@ -5672,6 +5672,93 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   here touches floating point or the system, so atla alone. Chunk 3
   is done.
 
+#### Chunk 4: n10, the output (2026-12-12, atla, poc 0.20.0)
+
+- **`src/TroffTerminal.Mod`'s output** (n10.c): `ptout` gathering a
+  line into `oline`, `ptout1` putting it out with its motions
+  (`move`, by the table's half-lines, `Hor` steps and spaces, or tabs
+  under `-h`, `hflg`), `plot` (the table's plot-mode strings), bold
+  by overstriking `bdtab`'s count of times where the table has no
+  `bdon`, underlining by `_` and backspace where it has no `iton`,
+  `-Tlocale`'s wide characters by `wcwidth` (`csi_width`), `dostop`
+  reading a byte from fd 2, `twinit` at the first write (TroffOut's
+  hook `firstWrite`, called by `flusho`) and `twrest` at the end
+  (`twdone`), and `.utf8conv` (a list in place of the C's `bst`; it
+  gives the same). Once `.pi` has started its program, `flusho`
+  counts the output as begun (`toolate`), so `twinit` is never
+  written, as in the C.
+- **TroffOut**, for the terminal: `pchar` doesn't translate by
+  `.ftr` and sets nothing of `-x`'s; `pchar1` sets `.char`'s text, as
+  `outascii` does; `.po` puts no motion out (`tbreak` moves to `po`
+  itself); `\X` doesn't reach the output.
+- **The pieces of the shared files under NROFF that the output
+  needs**, brought forward from chunk 5, since the output can't be
+  checked without them:
+  - n7.c's `GETCH`, `gettch`: TroffLine reads text through the hook
+    `getText`, which the terminal sets: under `.ul` and `.cu` only
+    letters, digits and the `__` names are underlined, and under
+    `.cu` a character `.tr`'d to a space becomes `_`. `.uf R` on a
+    terminal underlines in font 2, the default, as n5.c's does
+    (TroffFill).
+  - n7.c's `lvmot`: `storeline` adds up a line's vertical motions,
+    and `newline` puts them out first.
+  - `tbreak`'s `resol` from the table's `Adj`, and the no-ops of
+    letter spacing and hanging punctuation.
+  - n9.c: `\b`'s and `\L`'s steps in half-lines; `\D'l'` drawn as `\l`
+    or `\L` (`-` and `|` on `-Tlp`, `\U'2500'` and `\U'2502'` on
+    UTF-8), the other `\D`s nothing.
+  - n5.c: `.if n` is true and `.if t` false.
+  - **`src/TroffPic.Mod`** (BSD 2-Clause, Carsten Kunze's, from
+    draw.c): between `.PS` and the `.do` that `pic -n` writes at a
+    picture's end, on `-Tlp` and `-Tlocale`, the lines' characters
+    are kept by place, and at the end each place's neighbours give
+    the corner, tee or cross set over it (`.sp -1` and `\h`, `\v`
+    pushed back). The C's binary tree is a sorted array here. Its
+    hooks are in TroffMain (`picRequest`, `picNextLine`) and
+    TroffLine (`storeline`, `eject`). The C's `.do` inside such a
+    picture only ends it, read as a request named `do`, which there is
+    none of; poroff's ends it and is `-x`'s `.do` as well, as groff's
+    is (#2b below).
+- **Decision 11's fixes:** `ptout1` reads `t.width` past its end for
+  a code past the table's names; here that is 0 wide. `plot` and
+  `ptout1` read on past a table string's NUL after a `%` or ESC at
+  its end; here they stop. `.utf8conv` to a name `.char` added copies
+  a string past `codetab`'s end; here it is empty. `bdtab` is read
+  only within it. `\D'l'` with no numbers reads its unset `dx` and
+  `dy`; here they are 0.
+- **The user's choices (2026-12-12):**
+  - #1a: TroffOut wrote troff's ditroff header in `Init`, so nroff
+    would have to switch it off. Its t10.c part (the ditroff output:
+    `ptinit`'s header, `ptout`, `newpage`, `dostop` and their kin,
+    the anchors, links and boxes, and `casecf`'s copying) is now
+    **`src/TroffDitOut.Mod`**, under TroffTypeset, and TroffOut
+    keeps n2.c's output, which both devices share. What the C does
+    under `#ifndef NROFF` in the shared code (`ptlocale` in
+    `.lc_ctype`, `.po`'s motion) goes through TroffOut's hooks
+    `ptlocale` and `poMoved`, which TroffDitOut sets, and each
+    device's init sets `po = PO`, as the C's two `ptinit`s do (1 inch,
+    or 0). troff's output is unchanged.
+  - #2b: a `.do` in a picture ends it and runs, as above
+    (`docs/user/differences.md`).
+- **Test:** `test/TroffNroffOutTest` runs seven documents in
+  `test/nroff` (text, fonts, underlining, motions, `.utf8conv`,
+  `.tl`, `.mc`, `\D`, `\b`, leaders, hyphenation, a diversion,
+  adjusting, `.if n`, and `pic -n`'s pictures) on `-T37`, `-Tlp`,
+  `-Tlocale`, `-T2631`, `-Ttn300` and `-TX`, and with `-h`, 28 runs,
+  each the same as the reference nroff's output (191015-2e9b0c6,
+  atla, 2026-12-12), byte for byte, and `pic3.tr`, a `.do` in a
+  picture, on `-Tlp`, the reference's changed for #2b;
+  `tools/mknroffout` makes its expected output.
+- Checked (2026-12-12, atla, poc 0.20.0), after #1a and #2b: troff
+  unchanged, `make test` passes (troff 159 of 159 cases,
+  `TroffNroffOutTest`'s 29 runs), `make compare` gives 143 of 147,
+  the other four agreed, as before, and `make valgrind` is clean
+  (troff 160 of 160 runs). `TroffNroffOutTest`, run under memcheck by
+  hand with its children, was clean before #1a. The five x86 BSD
+  hosts passed before #1a and #2b, since the terminal reads fd 2
+  (`dostop`); #1a and #2b are pure Oberon, so they were checked on
+  atla alone. Chunk 4 is done.
+
 ### Phase 9.2: The nroff corpus
 
 - Man pages and `-ms` documents through `nroff`, then `col`, compared

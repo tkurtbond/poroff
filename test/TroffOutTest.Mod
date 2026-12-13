@@ -98,7 +98,7 @@ MODULE TroffOutTest;
 IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
   TroffTypeset,
   UnixProcesses, C := TroffChars, I := TroffInput, Ma := TroffMacros,
-  E := TroffEnv, T := TroffMain, W := TroffWidth, O := TroffOut,
+  E := TroffEnv, T := TroffMain, W := TroffWidth, O := TroffOut, Dt := TroffDitOut,
   L := TroffLine, G := TroffGlyphs;
 
 CONST
@@ -179,7 +179,7 @@ BEGIN
   I.Init("ps");
   TroffTypeset.Init;
   IF ~W.Init(RoffStrings.New(FontDir), "ps") THEN RoffDiag.Exit(1) END;
-  O.Init; L.Init; G.Init;
+  O.Init; Dt.Init; L.Init; G.Init;
   E.Start;  (* the environments made from env, as init does *)
   T.Run;
   RoffOut.Flush;

@@ -2162,7 +2162,7 @@ text, `\[uXXXX]`, `\[charNNN]`) and of `\C'x'` and `\[x]`, since it
 stores the character in a type too small to hold the font: `\fBé\fP`
 isn't bold. poroff keeps the font, as groff does.
 
-Test: to come with nroff's output (PLAN.md, Phase 9.1, chunk 4).
+Test: to come with nroff's case tests (PLAN.md, Phase 9.1, chunk 5).
 
 ### `\N` with a negative code (PLAN.md, Phase 9.1, chunk 3, #5b)
 
@@ -2173,3 +2173,15 @@ error, "negative character code in \N: -5", and sets nothing, as its
 troff does (Phase 7.7, chunk 1, #3b) and as groff does.
 
 Test: `test/TroffTerminalTest` (`b.tr`).
+
+### `.do` in a pic picture (PLAN.md, Phase 9.1, chunk 4, #2b)
+
+heirloom's nroff ends a picture of `pic -n`'s at a `.do` inside it,
+drawing its corners at the next line, but then reads the `.do` as a
+request named `do`, which there is none of, so the request it names
+is never run: `.do ds s done` in a picture leaves `s` empty. poroff
+ends the picture in the same way and runs the `.do` too, as it does
+out of a picture, and as groff does.
+
+Test: `test/TroffNroffOutTest` (`pic3.tr`, its expected output the
+reference's changed by `tools/mknroffout`).

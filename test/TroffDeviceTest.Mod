@@ -128,7 +128,7 @@ MODULE TroffDeviceTest;
 IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
   TroffTypeset,
   UnixProcesses, I := TroffInput, Ma := TroffMacros,
-  E := TroffEnv, T := TroffMain, W := TroffWidth, O := TroffOut,
+  E := TroffEnv, T := TroffMain, W := TroffWidth, O := TroffOut, Dt := TroffDitOut,
   L := TroffLine, Fi := TroffFill, Tb := TroffTabs, Hy := TroffHyph,
   Pg := TroffPage, G := TroffGlyphs, FR := TroffFontReqs, Lg := TroffLig, Dr := TroffDraw,
   Dv := TroffDevice;
@@ -224,7 +224,7 @@ BEGIN
   TroffTypeset.Init;
   IF ~W.Init(RoffStrings.New(FontDir), "ps") THEN RoffDiag.Exit(1) END;
   Lg.Init; Dr.Init; Dv.Init;
-  O.Init; L.Init; Fi.Init; Tb.Init; Hy.Init; Pg.Init; G.Init; FR.Init;
+  O.Init; Dt.Init; L.Init; Fi.Init; Tb.Init; Hy.Init; Pg.Init; G.Init; FR.Init;
   E.Start;  (* the environments made from env, as init does *)
   T.Run;
   RoffOut.Flush;

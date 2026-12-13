@@ -58,24 +58,32 @@ MODULE TroffTerminal;
    this module is. n6.c's mot, sethl, makem and xlss are
    TroffEscapes', which does them nroff's way under TroffNum.nroff.
 
-   The output (n10.c's ptout and its kin) is not here yet: those
-   methods halt (TroffDev, 106). *)
+   From n10.c too: the output (ptout, ptout1, plot, move, ptlead,
+   dostop, newpage, pttrailer, twdone) and caseutf8conv. *)
 
-IMPORT RoffCtype, RoffDiag, C := TroffChars, I := TroffInput,
+IMPORT RoffCtype, RoffDiag, RoffOut, S := RoffStrings, UnixFiles, UnixErrors,
+  O := TroffOut, Fi := TroffFill, C := TroffChars, I := TroffInput,
   Ma := TroffMacros, N := TroffNum, R := TroffRegs, E := TroffEnv,
   Es := TroffEscapes, T := TroffMain, Cond := TroffCond,
   Msg := TroffMsg, CT := TroffCharTab, FT := TroffFontTab,
-  Dev := TroffDev, Term := TroffTerm, Names := TroffNames;
+  Dev := TroffDev, Term := TroffTerm, Names := TroffNames, L := TroffLine;
 
 CONST
   Space = 32;
   Inch = 240;  (* INCH: basic units an inch, on every terminal *)
   NFont = 10;  (* NFONT: the font positions, 0 .. NFONT *)
   Spec = Term.SpecStart;  (* _SPECCHAR_ST: the table's first name *)
+  BiFont = 4;  (* BIFONT: bold italic, underlined as .ul's font is *)
 
 TYPE
   Tchar = C.Tchar;
+  Tchars = POINTER TO ARRAY OF Tchar;
   Terminal = POINTER TO RECORD (Dev.DeviceDesc) END;
+  Conv = POINTER TO RECORD  (* utf8oc's entries *)
+    next: Conv;
+    code: INTEGER;
+    s: S.String
+  END;
 
 VAR
   t-: Term.Table;  (* the terminal's table *)
@@ -83,6 +91,15 @@ VAR
     names is a Unicode code, as wide as wcwidth says *)
   csiWidth: ARRAY 4 OF INTEGER;  (* csi_width: cells for wcwidth's
     0 .. 3 *)
+  hflg*: BOOLEAN;  (* -h: tabs for spaces in the output *)
+  dtab: INTEGER;  (* the tab stops' spacing, for -h *)
+  esc, lead: INTEGER;  (* the motion not yet put out, across and down *)
+  esct: INTEGER;  (* where across the line the output is *)
+  oxfont: INTEGER;  (* the font output is in *)
+  oline: Tchars;  (* the line being put out *)
+  olinep: INTEGER;
+  convs: Conv;  (* utf8oc *)
+  nl, empty, bs, sp: S.String;  (* move's "\n", "", "\b" and " " *)
 
 (* Widths *)
 
@@ -683,6 +700,385 @@ PROCEDURE RegLetss(VAR v: R.Value);
 BEGIN v.i := E.env.letspsz
 END RegLetss;
 
+(* Output (n10.c) *)
+
+(* the C's % on ints, which truncates toward 0, for b > 0 *)
+PROCEDURE Rem(a, b: INTEGER): INTEGER;
+BEGIN
+  IF a >= 0 THEN RETURN a MOD b ELSE RETURN -((-a) MOD b) END
+END Rem;
+
+(* a table string, up to its 0X *)
+PROCEDURE PutS(s: S.String);
+BEGIN
+  IF s # NIL THEN O.PutStr(s^) END
+END PutS;
+
+PROCEDURE Empty(s: S.String): BOOLEAN;
+BEGIN
+  RETURN (s = NIL) OR (s[0] = 0X)
+END Empty;
+
+(* utf8oc: what .utf8conv (or -Tlocale's start) maps a character
+   code to in the output *)
+PROCEDURE FindConv(k: INTEGER): Conv;
+VAR p: Conv;
+BEGIN
+  p := convs;
+  WHILE (p # NIL) & (p.code # k) DO p := p.next END;
+  RETURN p
+END FindConv;
+
+PROCEDURE SetConv(k: INTEGER; s: S.String);
+VAR p: Conv;
+BEGIN
+  p := FindConv(k);
+  IF p = NIL THEN NEW(p); p.code := k; p.next := convs; convs := p END;
+  p.s := s
+END SetConv;
+
+PROCEDURE DelConv(k: INTEGER);
+VAR p, q: Conv;
+BEGIN
+  p := convs; q := NIL;
+  WHILE (p # NIL) & (p.code # k) DO q := p; p := p.next END;
+  IF p # NIL THEN
+    IF q = NIL THEN convs := p.next ELSE q.next := p.next END
+  END
+END DelConv;
+
+PROCEDURE Str(s-: ARRAY OF CHAR): S.String;
+VAR r: S.String; i: INTEGER;
+BEGIN
+  i := 0; WHILE (i < LEN(s)) & (s[i] # 0X) DO INC(i) END;
+  NEW(r, i + 1); r[i] := 0X;
+  WHILE i > 0 DO DEC(i); r[i] := s[i] END;
+  RETURN r
+END Str;
+
+(* wctomb in a UTF-8 locale: code u's bytes as a string, empty if it is
+   not a character *)
+PROCEDURE Mb(u: INTEGER): S.String;
+VAR buf: ARRAY 8 OF CHAR; n: INTEGER;
+BEGIN
+  n := 0;
+  IF ~Ma.PutUtf8(u, buf, n) THEN n := 0 END;
+  buf[n] := 0X;
+  RETURN Str(buf)
+END Mb;
+
+(* caseutf8conv: .utf8conv c [o], the output of c made o's: o's byte,
+   its UTF-8, or its table string; with no o, c's own again *)
+PROCEDURE CaseUtf8conv;
+VAR i, o: INTEGER; tc: Tchar; s: S.String; b: ARRAY 2 OF CHAR;
+BEGIN
+  IF I.Skip(TRUE) THEN RETURN END;
+  i := C.Cbits(I.Getch());
+  IF I.Skip(FALSE) THEN DelConv(i)
+  ELSE
+    tc := I.Getch(); o := C.Cbits(tc);
+    IF o < 256 THEN b[0] := CHR(o); b[1] := 0X; s := Str(b)
+    ELSIF multi & (o >= FT.nchtab + Spec) THEN s := Mb(Tr2un(o))
+    ELSIF o - Spec < t.count THEN s := Str(t.codetab[o - Spec]^)
+    ELSE
+      (* a name .char added: the C copies the string past codetab's
+         end; here it is empty (decision 11) *)
+      s := Str("")
+    END;
+    SetConv(i, s)
+  END
+END CaseUtf8conv;
+
+(* plot: x[i..], a table string's part in plot mode, put out between
+   ploton and plotoff: bytes with the top bit move by the table's up,
+   down, left or right, as many times as their low five bits say, 0
+   ending it; % quotes the next byte. Gives where x goes on. *)
+PROCEDURE Plot(x: S.String; i: INTEGER): INTEGER;
+VAR j: S.String; b, n: INTEGER;
+BEGIN
+  PutS(t.ploton);
+  IF ORD(x[i]) = 80H THEN INC(i) END;
+  LOOP
+    IF x[i] = 0X THEN EXIT END;
+    b := ORD(x[i]);
+    IF x[i] = "%" THEN
+      INC(i);
+      (* the C puts the 0X out and reads on past it (decision 11) *)
+      O.Put(x[i]);
+      IF x[i] = 0X THEN EXIT END
+    ELSIF b >= 80H THEN
+      IF ODD(b DIV 40H) THEN
+        IF ODD(b DIV 20H) THEN j := t.up ELSE j := t.down END
+      ELSE
+        IF ODD(b DIV 20H) THEN j := t.left ELSE j := t.right END
+      END;
+      n := b MOD 20H;
+      IF n = 0 THEN INC(i); EXIT END;
+      WHILE n > 0 DO PutS(j); DEC(n) END
+    ELSE O.Put(x[i])
+    END;
+    INC(i)
+  END;
+  PutS(t.plotoff);
+  RETURN i
+END Plot;
+
+PROCEDURE PutN(s: S.String; n: INTEGER);
+BEGIN
+  WHILE n > 0 DO PutS(s); DEC(n) END
+END PutN;
+
+PROCEDURE PutC(c: CHAR; n: INTEGER);
+BEGIN
+  WHILE n > 0 DO O.Put(c); DEC(n) END
+END PutC;
+
+(* move: the motion pending, lead down and esc across, put out: by
+   newlines (or flr's up), half lines, spaces (and tabs under -h) or
+   backspaces, the rest in plot mode if the terminal has it *)
+PROCEDURE Move;
+VAR k, iesct, dt: INTEGER; i, j, p, q: S.String; atStart: BOOLEAN;
+BEGIN
+  iesct := esct;
+  INC(esct, esc);
+  atStart := esct = 0;
+  IF atStart THEN i := nl ELSE i := empty END;
+  j := t.hlf; p := t.right; q := t.down;
+  IF lead # 0 THEN
+    IF lead < 0 THEN
+      lead := -lead; i := t.flr; j := t.hlr; q := t.up
+    END;
+    IF ~Empty(i) THEN
+      k := lead DIV t.newline; lead := lead MOD t.newline;
+      PutN(i, k)
+    END;
+    IF ~Empty(j) THEN
+      k := lead DIV t.halfline; lead := lead MOD t.halfline;
+      PutN(j, k)
+    ELSE  (* no half line forward, not at the line's start *)
+      k := lead DIV t.newline; lead := lead MOD t.newline;
+      IF k > 0 THEN esc := esct END;
+      PutN(nl, k)
+    END
+  END;
+  IF esc # 0 THEN
+    IF esc < 0 THEN
+      esc := -esc; j := bs; p := t.left
+    ELSE
+      j := sp;
+      IF hflg THEN
+        LOOP
+          dt := dtab - Rem(iesct, dtab);
+          IF (dt > esc) OR (Rem(dt, t.em) # 0) THEN EXIT END;
+          O.Put(09X);
+          DEC(esc, dt); INC(iesct, dt)
+        END
+      END
+    END;
+    k := esc DIV t.em; esc := esc MOD t.em;
+    PutN(j, k)
+  END;
+  IF ~Empty(t.ploton) & ((esc # 0) OR (lead # 0)) THEN
+    PutS(t.ploton);
+    PutN(p, esc DIV t.hor);
+    PutN(q, lead DIV t.vert);
+    PutS(t.plotoff)
+  END;
+  esc := 0; lead := 0
+END Move;
+
+PROCEDURE Bold(f: INTEGER): INTEGER;
+BEGIN
+  IF (f >= 0) & (f < LEN(FT.bd^)) THEN RETURN FT.bd[f] END;
+  RETURN 0
+END Bold;
+
+(* ptout1: the line in oline put out, its motions gathered into esc
+   and lead and put out before each character *)
+PROCEDURE Ptout1;
+VAR q, k, w, j, jj, phyw, xfont, oj, c: INTEGER; i: Tchar;
+  isesc, allesc: BOOLEAN; s, mb: S.String; cv: Conv;
+BEGIN
+  FOR q := 0 TO olinep - 1 DO
+    i := oline[q];
+    IF C.IsMot(i) THEN
+      j := C.AbsMot(i);
+      IF C.IsNMot(i) THEN j := -j END;
+      IF C.IsVMot(i) THEN INC(lead, j) ELSE INC(esc, j) END
+    ELSE
+      k := C.Cbits(i);
+      IF k <= Space THEN
+        IF k = Space THEN INC(esc, t.char)
+        ELSIF (k = 1BH) OR (k = 7) OR (k = 0EH) OR (k = 0FH) THEN
+          O.Put(CHR(k))
+        END
+      ELSE
+        IF multi & (k >= FT.nchtab + Spec) THEN
+          jj := RoffCtype.Width(Tr2un(k));
+          IF (jj < 0) OR (jj >= LEN(csiWidth)) THEN jj := 0 END;
+          phyw := t.char * csiWidth[jj]
+        ELSIF k < LEN(t.width^) THEN phyw := t.char * t.width[k]
+        ELSE phyw := 0  (* past the table: the C reads past it *)
+        END;
+        w := phyw;
+        IF C.IsZbit(i) THEN w := 0 END;
+        IF (esc # 0) OR (lead # 0) THEN Move END;
+        INC(esct, w);
+        xfont := C.Fbits(i);
+        IF xfont # oxfont THEN
+          IF (oxfont = Fi.ulfont) OR (oxfont = BiFont) THEN
+            PutS(t.itoff)
+          END;
+          IF Bold(oxfont) # 0 THEN PutS(t.bdoff) END;
+          IF (xfont = Fi.ulfont) OR (xfont = BiFont) THEN PutS(t.iton) END;
+          IF Bold(xfont) # 0 THEN PutS(t.bdon) END;
+          oxfont := xfont
+        END;
+        IF ((xfont = Fi.ulfont) OR (xfont = BiFont)) & Empty(t.iton) THEN
+          PutC("_", w DIV t.char); PutC(08X, w DIV t.char)
+        END;
+        j := Bold(xfont);
+        IF (j # 0) & Empty(t.bdon) THEN INC(j) ELSE j := 1 END;
+        cv := NIL;
+        IF t.utf8 THEN cv := FindConv(k) END;
+        IF cv # NIL THEN PutS(cv.s)
+        ELSIF k < 128 THEN
+          O.Put(CHR(k));
+          WHILE j > 1 DO O.Put(08X); O.Put(CHR(k)); DEC(j) END
+        ELSIF multi & (k >= FT.nchtab + Spec) THEN
+          mb := Mb(Tr2un(k));
+          IF mb[0] # 0X THEN
+            PutS(mb);
+            WHILE j > 1 DO
+              PutC(08X, w DIV t.char); PutS(mb); DEC(j)
+            END
+          END
+        ELSIF k < 256 THEN
+          O.Put(CHR(k));
+          WHILE j > 1 DO O.Put(08X); O.Put(CHR(k)); DEC(j) END
+        ELSIF k >= FT.nchtab + Spec THEN
+          O.Put(CHR((k - FT.nchtab - Spec) MOD 256))
+        ELSE
+          s := t.codetab[k - Spec];
+          LOOP
+            c := 0; allesc := TRUE; oj := j;
+            WHILE s[c] # 0X DO
+              IF ORD(s[c]) >= 80H THEN
+                c := Plot(s, c);
+                O.Put(" ");
+                allesc := FALSE
+              ELSE
+                isesc := s[c] = "%";
+                IF isesc THEN INC(c) ELSE allesc := FALSE END;
+                O.Put(s[c]);
+                IF s[c] = 0X THEN
+                  (* a % at the end: the C reads on past the 0X
+                     (decision 11) *)
+                ELSIF s[c] = 1BX THEN
+                  INC(c); O.Put(s[c])
+                ELSIF (s[c] # 08X) & ~isesc THEN
+                  FOR jj := 2 TO oj DO O.Put(08X); O.Put(s[c]) END
+                END;
+                (* an ESC or % at the end stops there, where the C
+                   reads on past the 0X (decision 11) *)
+                IF s[c] # 0X THEN INC(c) END
+              END
+            END;
+            DEC(j);
+            IF ~allesc OR (j <= 0) THEN EXIT END;
+            O.Put(08X)
+          END
+        END;
+        IF w = 0 THEN PutC(08X, phyw DIV t.char) END
+      END
+    END
+  END
+END Ptout1;
+
+(* ptout: i into the line, which a newline puts out: its leading, the
+   line, the table's newline, the leading after *)
+PROCEDURE Ptout(i: Tchar);
+VAR o: Tchars; k: INTEGER;
+BEGIN
+  IF (C.Cbits(i) = C.Filler) OR C.IsAdjSpc(i) THEN RETURN END;
+  IF C.Cbits(i) # 0AH THEN
+    IF olinep = LEN(oline^) THEN
+      NEW(o, LEN(oline^) + 100);
+      FOR k := 0 TO olinep - 1 DO o[k] := oline[k] END;
+      oline := o
+    END;
+    oline[olinep] := i; INC(olinep);
+    RETURN
+  END;
+  INC(lead, O.dip.blss + E.env.lss - t.newline);
+  O.dip.blss := 0;
+  esct := 0; esc := 0;
+  IF olinep > 0 THEN
+    Move; Ptout1; PutS(t.twnl)
+  ELSE
+    INC(lead, t.newline); Move
+  END;
+  INC(lead, O.dip.alss);
+  O.dip.alss := 0;
+  olinep := 0
+END Ptout;
+
+(* dostop: -s's stop: the output written, and a byte read from the
+   standard error, the terminal *)
+(* n7.c's gettch, TroffLine's getText: in the underline font (.ul,
+   .cu), .cu underlines a space as "_" in font 1, and .ul only letters
+   and digits, ASCII ones, and in the table those before "__" (the
+   C's "for now, just do letters, digits and certain special chars"),
+   setting the rest in font 1 *)
+PROCEDURE GetText(): C.Tchar;
+VAR i: C.Tchar; j: INTEGER;
+BEGIN
+  i := I.Getch();
+  j := C.Cbits(i);
+  IF C.IsMot(i) OR (C.Fbits(i) # Fi.ulfont) THEN RETURN i END;
+  IF E.env.cu # 0 THEN
+    IF (j < LEN(FT.trtab^)) & (FT.trtab[j] = ORD(" ")) THEN
+      i := C.SetFbits(C.SetCbits(i, ORD("_")), 1)
+    END
+  ELSIF j <= 127 THEN
+    IF ~RoffCtype.IsAlnum(j) THEN i := C.SetFbits(i, 1) END
+  ELSIF j < FT.cIsalnum THEN i := C.SetFbits(i, 1)
+  END;
+  RETURN i
+END GetText;
+
+PROCEDURE Dostop;
+VAR buf: ARRAY 1 OF CHAR; n: LONGINT; err: UnixErrors.Error;
+BEGIN
+  O.Flusho;
+  IF UnixFiles.Read(2, buf, 0, 1, n, err) THEN END
+END Dostop;
+
+(* flusho's first write: twinit *)
+PROCEDURE FirstWrite;
+VAR n: INTEGER;
+BEGIN
+  n := 0;
+  WHILE t.twinit[n] # 0X DO INC(n) END;
+  IF n > 0 THEN RoffOut.Bytes(t.twinit^, n) END
+END FirstWrite;
+
+(* done2's: the motion pending put out *)
+PROCEDURE Stop;
+BEGIN
+  Move; O.Flusho
+END Stop;
+
+(* twdone: at the end, what is not written dropped, twrest written,
+   and .pi's program waited for *)
+PROCEDURE TwDone;
+BEGIN
+  O.DropOutput;
+  PutS(t.twrest);
+  O.Flusho;
+  O.ClosePipe
+END TwDone;
+
 (* The device's methods *)
 
 PROCEDURE (d: Terminal) Width*(c: Tchar): INTEGER;
@@ -704,6 +1100,27 @@ END FindFt;
 PROCEDURE (d: Terminal) Tr2un*(i, f: INTEGER): INTEGER;
 BEGIN RETURN Tr2un(i)
 END Tr2un;
+
+PROCEDURE (d: Terminal) Ptout*(c: Tchar);
+BEGIN Ptout(c)
+END Ptout;
+
+PROCEDURE (d: Terminal) Ptlead*;
+BEGIN Move
+END Ptlead;
+
+(* newpage: only counted *)
+PROCEDURE (d: Terminal) NewPage*(n: INTEGER);
+BEGIN INC(O.realpage)
+END NewPage;
+
+PROCEDURE (d: Terminal) Pttrailer*;
+END Pttrailer;
+
+(* dostop: no form feed is put either way *)
+PROCEDURE (d: Terminal) Dostop*(nofeed: BOOLEAN);
+BEGIN Dostop
+END Dostop;
 
 PROCEDURE (d: Terminal) CharCode*(name-: ARRAY OF CHAR): INTEGER;
   VAR k: INTEGER;
@@ -739,14 +1156,15 @@ END SetDummies;
    status Term.Read gives, its message written. *)
 PROCEDURE Init*(prefix-, name-: ARRAY OF CHAR;
     utf8Locale, multiLocale, eqflg: BOOLEAN): INTEGER;
-VAR d: Terminal; status, i, dtab: INTEGER;
+VAR d: Terminal; status, i: INTEGER;
 BEGIN
   status := Term.Read(prefix, name, utf8Locale, t);
   IF status # 0 THEN RETURN status END;
   multi := multiLocale;
   csiWidth[0] := 1; csiWidth[1] := 1; csiWidth[2] := 2; csiWidth[3] := 3;
   IF t.utf8 THEN csiWidth[0] := 0 END;
-  NEW(d); d.terminal := TRUE; Dev.dev := d;
+  NEW(d); d.terminal := TRUE; d.hor := t.hor; d.adj := t.adj;
+  d.lp := t.lp; d.utf8 := t.utf8; Dev.dev := d;
   N.nroff := TRUE; N.inch := Inch;
   IF eqflg THEN N.hor := t.hor ELSE N.hor := t.adj END;
   N.vert := t.vert; N.em := Em;
@@ -759,7 +1177,7 @@ BEGIN
   FT.nchtab := t.count;
   SpecNames;
   E.env.sps := t.em; E.env.ses := t.em; E.env.ics := 2 * t.em;
-  dtab := 8 * t.em;
+  dtab := 8 * t.em;  (* -h's too *)
   FOR i := 0 TO 15 DO E.env.tabtab[i] := dtab * (i + 1) END;
   E.env.spacesz := Inch DIV 10; E.env.sesspsz := E.env.spacesz;
   E.env.lss := 12 * Inch DIV 72; E.env.lss1 := E.env.lss;
@@ -782,11 +1200,30 @@ BEGIN
   R.Enter(".fzoom", RegZero); R.Enter(".ss", RegSs);
   R.Enter(".sss", RegSss); R.Enter(".minss", RegMinss);
   R.Enter(".letss", RegLetss);
+  T.Add("utf8conv", CaseUtf8conv);
+  IF t.utf8 THEN
+    SetConv(ORD("-"), Mb(2010H));
+    SetConv(ORD("`"), Mb(2018H));
+    SetConv(ORD("'"), Mb(2019H))
+  END;
   Mchbits;
   RETURN 0
 END Init;
 
+(* After TroffOut's Init: the output's hooks made the terminal's *)
+PROCEDURE InitOutput*;
 BEGIN
-  t := NIL; multi := FALSE;
+  O.firstWrite := FirstWrite;
+  L.getText := GetText;
+  I.stop := Stop;
+  RoffDiag.closeOutput := TwDone;
+  O.po := 0  (* n10.c's ptinit's po = PO, nroff's 0 *)
+END InitOutput;
+
+BEGIN
+  t := NIL; multi := FALSE; hflg := FALSE; dtab := 0;
+  esc := 0; lead := 0; esct := 0; oxfont := 1;
+  NEW(oline, 100); olinep := 0; convs := NIL;
+  nl := Str(0AX); empty := Str(""); bs := Str(08X); sp := Str(" ");
   csiWidth[0] := 1; csiWidth[1] := 1; csiWidth[2] := 2; csiWidth[3] := 3
 END TroffTerminal.

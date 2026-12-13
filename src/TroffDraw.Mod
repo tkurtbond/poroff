@@ -220,14 +220,15 @@ END SetOv;
 (* setbra: \b'abc', the characters stacked, an em apart, centred on
    the line *)
 PROCEDURE SetBra;
-VAR buf: ARRAY NC OF Tchar; i, delim, dwn: Tchar; j, k, cnt, end: INTEGER;
+VAR buf: ARRAY NC OF Tchar; i, delim, dwn: Tchar; j, k, cnt, end, v: INTEGER;
 BEGIN
   i := I.Getch();
   IF C.IsMot(i) THEN RETURN END;
   delim := i;
   j := 1;
   cnt := 0;
-  dwn := C.With(C.With(Es.SAbsMot(N.em()), C.Mot), C.VMot);
+  IF Dev.dev.terminal THEN v := 2 * Es.halfline ELSE v := N.em() END;
+  dwn := C.With(C.With(Es.SAbsMot(v), C.Mot), C.VMot);
   LOOP
     i := I.Getch(); k := C.Cbits(i);
     IF Es.IsSame(delim, i) OR (k = Nl) OR (j > NC - 4) THEN EXIT END;
@@ -245,7 +246,10 @@ BEGIN
   END;
   end := j;
   DEC(j);
-  buf[j] := C.With(C.With(C.With(Es.SAbsMot(LONG(cnt) * N.em() DIV 2),
+  IF Dev.dev.terminal THEN v := cnt * Es.halfline
+  ELSE v := SHORT(LONG(cnt) * N.em() DIV 2)
+  END;
+  buf[j] := C.With(C.With(C.With(Es.SAbsMot(v),
     C.Mot), C.NMot), C.VMot);
   buf[0] := buf[j];
   DEC(j);
@@ -281,7 +285,7 @@ BEGIN
   c := C.With(c, C.ZBit);
   neg := i < 0;
   IF neg THEN i := -i END;
-  v := N.em();
+  IF Dev.dev.terminal THEN v := 2 * Es.halfline ELSE v := N.em() END;
   cnt := i DIV v;
   rem := Es.Makem(i MOD v);
   ver := Es.Makem(v);
@@ -325,6 +329,48 @@ BEGIN
   RETURN t
 END Back;
 
+(* s with n's decimal and then t added at s's end *)
+PROCEDURE AddInt(VAR s: ARRAY OF CHAR; n: INTEGER; t-: ARRAY OF CHAR);
+VAR d: ARRAY 12 OF CHAR; i, j, k: INTEGER; m: LONGINT;
+BEGIN
+  j := 0; WHILE s[j] # 0X DO INC(j) END;
+  IF n < 0 THEN s[j] := "-"; INC(j) END;
+  m := ABS(LONG(n)); i := 0;
+  REPEAT d[i] := CHR(ORD("0") + m MOD 10); m := m DIV 10; INC(i) UNTIL m = 0;
+  WHILE i > 0 DO DEC(i); s[j] := d[i]; INC(j) END;
+  k := 0;
+  WHILE t[k] # 0X DO s[j] := t[k]; INC(j); INC(k) END;
+  s[j] := 0X
+END AddInt;
+
+(* nroff's \D: only a line across or down, as \l or \L (back first
+   for a line leftward, read after it, as the C pushes it back), of
+   "-" and "|" on lp, the box-drawing lines in UTF-8, else the default
+   characters; the others draw nothing *)
+PROCEDURE TerminalDraw(type, dx, dy: INTEGER);
+VAR s: ARRAY 64 OF CHAR;
+BEGIN
+  IF type # ORD("l") THEN RETURN END;
+  IF (dx # 0) & (dy = 0) THEN
+    IF dx < 0 THEN
+      s := "\h'"; AddInt(s, dx, "u'"); I.CPushback(s)
+    END;
+    s := "\l'";
+    IF Dev.dev.lp THEN AddInt(s, dx, "u\&-'")
+    ELSIF Dev.dev.utf8 THEN AddInt(s, dx, "u\U'2500''")
+    ELSE AddInt(s, dx, "u'")
+    END;
+    I.CPushback(s)
+  ELSIF (dy # 0) & (dx = 0) THEN
+    s := "\L'";
+    IF Dev.dev.lp THEN AddInt(s, dy, "u|'")
+    ELSIF Dev.dev.utf8 THEN AddInt(s, dy, "u\U'2502''")
+    ELSE AddInt(s, dy, "u'")
+    END;
+    I.CPushback(s)
+  END
+END TerminalDraw;
+
 (* setdraw: \D'f dx dy ...', the drawing function f with its pairs of
    arguments: motions from the point before, but for a circle's or an
    ellipse's diameters and an arc's centre *)
@@ -356,6 +402,7 @@ BEGIN
   delim := c;
   type := C.Cbits(I.Getch());
   i := 0;
+  dx[0] := 0; dy[0] := 0;  (* \D'l' with none: unset in the C *)
   LOOP
     IF i >= NPair THEN EXIT END;
     IF ~Next() THEN EXIT END;
@@ -372,6 +419,7 @@ BEGIN
   END;
   N.dfact := 1;
   N.vflag := 0;
+  IF Dev.dev.terminal THEN TerminalDraw(type, dx[0], dy[0]); RETURN END;
   buf[0] := C.With(WithChbits(C.DrawFcn), C.ZBit);
   buf[1] := C.With(WithChbits(type), C.ZBit);
   buf[2] := C.With(WithChbits(ORD(".")), C.ZBit);  (* "use default drawing

@@ -59,7 +59,8 @@ MODULE TroffFontReqs;
 
 IMPORT RoffDiag, C := TroffChars, I := TroffInput, Msg := TroffMsg,
   N := TroffNum, E := TroffEnv, F := TroffFonts, W := TroffWidth,
-  O := TroffOut, T := TroffMain, Cp := TroffCopy, FT := TroffFontTab;
+  O := TroffOut, Dt := TroffDitOut, T := TroffMain, Cp := TroffCopy,
+  FT := TroffFontTab;
 
 CONST
   Nl = 0AH;
@@ -194,7 +195,7 @@ BEGIN
     F.pos[j].zoom := f;
     W.ZapWCache(FALSE);
     IF (I.realpage # NIL) & (I.realpage() # 0) & (j = W.xfont) & ~O.ascii THEN
-      O.Ptps
+      Dt.Ptps
     END
   END
 END CaseFzoom;

@@ -26,7 +26,13 @@ TYPE
 
   Device* = POINTER TO DeviceDesc;
   DeviceDesc* = RECORD
-    terminal*: BOOLEAN  (* nroff's device: the C's NROFF *)
+    terminal*: BOOLEAN;  (* nroff's device: the C's NROFF *)
+    (* a terminal's finest motion across, and its spacing for
+       adjusting: the table's Hor and Adj; 0 on the typesetter *)
+    hor*, adj*: INTEGER;
+    (* a terminal's lines are drawn in ASCII (lp, the C's tlp) or in
+       Unicode's box drawing (utf8): \D'l' and .PS's corners *)
+    lp*, utf8*: BOOLEAN
   END;
 
 VAR

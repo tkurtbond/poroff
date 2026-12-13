@@ -73,7 +73,8 @@ tools/mapdump.c and tools/ditdump.c, test oracles built around
 upstream's unimap.c, and dpost.c's conv and devcntrl.
 
 BSD 2-Clause (Copyright (c) 2015, Carsten Kunze, its text in the
-module's header): RoffFontMap, in src/, from upstream's fontmap.c.
+module's header): RoffFontMap, in src/, from upstream's fontmap.c,
+and TroffPic, in src/, from troff/nroff.d/draw.c.
 
 GNU Library General Public License, version 2 or later (its successor,
 LGPL 2.1, in LICENSE.d/COPYING.LGPL), from libhnj, which is under it or

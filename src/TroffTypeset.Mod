@@ -7,7 +7,7 @@ MODULE TroffTypeset;
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
 IMPORT C := TroffChars, Dev := TroffDev, W := TroffWidth,
-  F := TroffFonts, O := TroffOut, FT := TroffFontTab;
+  F := TroffFonts, Dt := TroffDitOut, FT := TroffFontTab;
 
 TYPE
   Tchar = C.Tchar;
@@ -39,23 +39,23 @@ BEGIN
 END CharCode;
 
 PROCEDURE (d: Typesetter) Ptout*(c: Tchar);
-BEGIN O.Ptout(c)
+BEGIN Dt.Ptout(c)
 END Ptout;
 
 PROCEDURE (d: Typesetter) Ptlead*;
-BEGIN O.Ptlead
+BEGIN Dt.Ptlead
 END Ptlead;
 
 PROCEDURE (d: Typesetter) NewPage*(n: INTEGER);
-BEGIN O.NewPage(n)
+BEGIN Dt.NewPage(n)
 END NewPage;
 
 PROCEDURE (d: Typesetter) Pttrailer*;
-BEGIN O.Pttrailer
+BEGIN Dt.Pttrailer
 END Pttrailer;
 
 PROCEDURE (d: Typesetter) Dostop*(nofeed: BOOLEAN);
-BEGIN O.Dostop(nofeed)
+BEGIN Dt.Dostop(nofeed)
 END Dostop;
 
 (* Init: make the typesetter the device formatted for *)

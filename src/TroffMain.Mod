@@ -127,6 +127,11 @@ TYPE
   Hook* = PROCEDURE;
 
 VAR
+  picRequest*: PROCEDURE (j: INTEGER): BOOLEAN;  (* nroff's pictures
+    (TroffPic): TRUE for .PS, which begins one (a .do in one ends it,
+    and is -x's .do still); NIL on the typesetter *)
+  picNextLine*: PROCEDURE;  (* nroff's: a picture ended by .do drawn
+    at the main loop's next line *)
   xflag0: INTEGER;  (* the -x each pass of the main loop begins with,
     as .xflag and .cp set it: _xflag *)
 
@@ -340,7 +345,8 @@ BEGIN
   I.ch := i;
   DEC(I.copyf);
   j := I.Getrq({2});
-  IF (I.xflag # 0) & (j = C.Pair(ORD("d"), ORD("o"))) THEN
+  IF (picRequest # NIL) & picRequest(j) THEN  (* nroff's .PS, .do *)
+  ELSIF (I.xflag # 0) & (j = C.Pair(ORD("d"), ORD("o"))) THEN
     I.xflag := 3;
     IF I.Skip(TRUE) THEN END;
     j := I.Getrq({2})
@@ -374,6 +380,7 @@ BEGIN
       IF ~I.Resume() THEN EXIT END;
       ejects := 0
     END;
+    IF picNextLine # NIL THEN picNextLine END;
     I.xflag := xflag0;
     Cp.defcf := 0; I.charf := FALSE; Cp.clonef := 0; I.copyf := 0;
     I.lgf := 0; E.env.nb := 0; I.nflush := FALSE; I.nlflg := FALSE;
@@ -422,6 +429,15 @@ BEGIN
   IF f = NIL THEN f := Unported END;
   Ma.AddRequest(name, f)
 END Rq;
+
+(* a request only one device has, entered after the others: nroff's
+   .utf8conv, which the C enters between .unwatchn and .vpt. The order
+   of the table shows nowhere. *)
+PROCEDURE Add*(name: ARRAY OF CHAR; f: Ma.Request);
+BEGIN
+  ASSERT(Ma.FindMx(Names.Make(name)) = NIL);
+  Rq(name, f)
+END Add;
 
 (* initcontab, in its order. .ex is the C's done(0). The XFUNC entry,
    PAIR(XFUNC, 0), is what a .while's text calls to read its body
@@ -505,7 +521,7 @@ END LongRequests;
 BEGIN
   xflag0 := I.xflag;
   text := NIL; transparent := NIL; ejectDue := NIL; eject := NIL;
-  noEject := NIL; newCache := NIL;
+  noEject := NIL; newCache := NIL; picRequest := NIL; picNextLine := NIL;
   InitContab; LongRequests;
   R.Enter(".x", GetX); R.Enter(".y", GetY); R.Enter(".ev", GetEvName);
   R.Enter(".X", GetBigX); R.Enter(".Y", GetBigY)

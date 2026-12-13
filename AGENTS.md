@@ -291,6 +291,16 @@ character state both devices share is in `src/TroffFontTab.Mod`
 fonts, sizes, characters and `.char`'s names (the device's
 `CharCode`), matches the reference nroff in `test/TroffTerminalTest`
 on atla, apart from the user's choices #1b to #5b.
+Chunk 4 (n10) is done (2026-12-12, poc 0.20.0): the terminal's
+output in `src/TroffTerminal.Mod` (`ptout`, `move`, `plot`, bold,
+underlining, `-h`, `twinit`, `twrest`, `.utf8conv`), with the pieces
+of the shared files under NROFF the output needs and draw.c's
+corners in `src/TroffPic.Mod`, matches the reference nroff in
+`test/TroffNroffOutTest` (29 runs, `tools/mknroffout`), apart from
+the user's #2b (a `.do` in a picture runs). troff's ditroff output
+moved from TroffOut to `src/TroffDitOut.Mod` (#1a), TroffOut keeping
+the output both devices share; troff is unchanged, valgrind is
+clean, and the tests pass on the five x86 BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

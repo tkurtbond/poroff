@@ -261,8 +261,9 @@ BEGIN
       CASE C.Cbits(i) OF
       | ORD("e"): pn := R.Get(R.PN); true := ~ODD(pn.val)
       | ORD("o"): pn := R.Get(R.PN); true := ODD(pn.val)
-      | ORD("t"): true := TRUE  (* troff; nroff's is n *)
-      | ORD("n"), ORD("v"), ORD(" "):
+      | ORD("t"): true := ~N.nroff
+      | ORD("n"): true := N.nroff
+      | ORD("v"), ORD(" "):
       | ORD("c"):
         IF I.xflag = 0 THEN true := CmpStr(i)
         ELSE

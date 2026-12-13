@@ -75,6 +75,7 @@ IMPORT Platform, Calendar, Clocks, Instants, TimeZones,
   UnixFiles, UnixErrors,
   I := TroffInput, Msg := TroffMsg, R := TroffRegs, E := TroffEnv,
   T := TroffMain, F := TroffFonts, W := TroffWidth, O := TroffOut,
+  Dt := TroffDitOut,
   L := TroffLine, Fi := TroffFill, Tb := TroffTabs, Hy := TroffHyph,
   Pg := TroffPage, G := TroffGlyphs, FR := TroffFontReqs,
   Lg := TroffLig, Dr := TroffDraw, Dv := TroffDevice, K := TroffKern,
@@ -341,7 +342,8 @@ BEGIN
   Ts.Init;
   IF ~W.Init(fontdir, devname^) THEN RoffDiag.Exit(1) END;
   Lg.Init; Dr.Init; Dv.Init;
-  O.Init; L.Init; Fi.Init; Tb.Init; Hy.Init; Pg.Init; G.Init; FR.Init; K.Init;
+  O.Init; Dt.Init;
+  L.Init; Fi.Init; Tb.Init; Hy.Init; Pg.Init; G.Init; FR.Init; K.Init;
   CR.Init; FQ.Init;
   Lt.Init; Pa.Init;
   IF pages THEN L.SetPages(pnlist) END;

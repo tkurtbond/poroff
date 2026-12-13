@@ -1,0 +1,22 @@
+text before
+.PS
+A: box wid 1.5 ht 0.75 "first"
+line right 0.5
+B: box "second"
+down
+line down 0.5 from B.s
+C: box wid 2 "third" "two lines"
+line from A.s down 1
+box ht 1 wid 1 at C.e + (1,0)
+line from C.w left 0.5 then up 0.5
+.PE
+middle text
+.PS
+box; box; box
+.PE
+.sp 30
+.PS
+box ht 2 wid 3
+box ht 1 wid 1 at last box.c
+.PE
+end

@@ -1,0 +1,47 @@
+#!/bin/sh
+# mknroffout NROFF: makes test/TroffNroffOutTest.expected with the
+# reference nroff (on atla,
+# /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucb/nroff),
+# run as the test runs, in build/test, over the documents in test/nroff
+# on the same terminals, in the same order. Each run's standard output
+# follows a line naming it, and "status N" its exit status. Its
+# standard error goes to the terminal: the test expects none, so check
+# there is none, and what it wrote, before committing it.
+#
+# pic3.tr's output is the reference's changed as the user chose (#2b,
+# PLAN.md, Phase 9.1, chunk 4): poroff runs a .do in a picture as -x's
+# .do as well as ending the picture, so it sets the string s, which the
+# reference leaves empty.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE).
+
+if [ $# -ne 1 ]; then
+  echo "usage: mknroffout NROFF" >&2
+  exit 2
+fi
+nroff=$1
+out=$(pwd)/test/TroffNroffOutTest.expected
+mkdir -p build/test
+cd build/test || exit 2
+LC_ALL=C.UTF-8
+export LC_ALL
+
+run() {  # file term [-h]
+  f=$1; t=$2; shift 2
+  echo "== $f -T$t${1:+ $1}"
+  "$nroff" -T"$t" "$@" ../../test/nroff/"$f"
+  echo "status $?"
+}
+six() {
+  for t in 37 lp locale 2631 tn300 X; do run "$1" $t; done
+}
+three() {
+  for t in 37 lp locale; do run "$1" $t; done
+}
+{
+  run quotes.tr 37
+  six text.tr; run text.tr 37 -h
+  six layout.tr; run layout.tr 37 -h; run layout.tr locale -h
+  three hello.tr; three ifn.tr; three pic1.tr; three pic2.tr
+  run pic3.tr lp | sed 's/^after \.$/after done./'
+} > "$out"

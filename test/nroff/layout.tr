@@ -1,0 +1,48 @@
+.ll 60
+.tl 'left'center'right'
+.mc |
+Some text with a margin character beside it, long enough to fill
+the line and wrap over to the next one so the mark shows twice.
+.mc
+.sp
+\D'l 1i 0'x
+.br
+\D'l -1i 0'y
+.br
+a\D'l 0 2v'b
+.br
+\D'c 1i'
+.br
+\b'abc' and \b'x'
+.br
+.ta 1i 2i
+.tc .
+a	b	c
+.tc
+.lc -
+a\a b
+.sp
+.hy 14
+Extraordinarily incomprehensible antidisestablishmentarianism
+notwithstanding, the characteristically uncharacteristic words
+.br
+.di X
+diverted text
+.br
+.di
+.X
+\fBbold text\fR \fIitalic\fR \f3bold3\fP
+\s+2big\s0 \(rh
+.in 5
+.ti -3
+hanging indent paragraph text that wraps to the indent the second time
+.in 0
+.ad b
+Justified text across a few lines to see adjustment spread the spaces
+between words evenly, as nroff does with its Adj steps for the device.
+.ad l
+.na
+not adjusted
+.sp 3
+.ne 100
+needed

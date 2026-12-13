@@ -77,6 +77,7 @@ MODULE TroffDevice;
 IMPORT S := RoffStrings, RoffDiag, C := TroffChars, I := TroffInput,
   Msg := TroffMsg, N := TroffNum, E := TroffEnv, Es := TroffEscapes,
   F := TroffFonts, R := TroffRegs, L := TroffLine, O := TroffOut,
+  Dt := TroffDitOut,
   T := TroffMain, Cp := TroffCopy;
 
 CONST
@@ -137,8 +138,8 @@ BEGIN
 END GetRef;
 
 (* A ref named name, numbered cnt, put first in the list r *)
-PROCEDURE AddRef(VAR r: O.Ref; cnt: INTEGER; name: S.String);
-VAR p: O.Ref;
+PROCEDURE AddRef(VAR r: Dt.Ref; cnt: INTEGER; name: S.String);
+VAR p: Dt.Ref;
 BEGIN
   NEW(p); p.cnt := cnt; p.name := name; p.next := r; r := p
 END AddRef;
@@ -149,13 +150,13 @@ VAR np: S.String;
 BEGIN
   np := GetRef();
   IF np = NIL THEN RETURN Es.MkXFunc(C.Anchor, 0) END;
-  INC(anchorCnt); AddRef(O.anchors, anchorCnt, np);
+  INC(anchorCnt); AddRef(Dt.anchors, anchorCnt, np);
   RETURN Es.MkXFunc(C.Anchor, anchorCnt)
 END SetAnchor;
 
 (* _setlink: \T'name' or \W'name' begins a link, and the next \T or \W
    ends it, whichever began it *)
-PROCEDURE SetLink0(VAR refs: O.Ref; on, off: INTEGER; VAR cnt: INTEGER)
+PROCEDURE SetLink0(VAR refs: Dt.Ref; on, off: INTEGER; VAR cnt: INTEGER)
   : Tchar;
 VAR np: S.String; sv: INTEGER;
 BEGIN
@@ -181,12 +182,12 @@ END SetLink0;
 
 PROCEDURE SetLink(): Tchar;
 BEGIN
-  RETURN SetLink0(O.links, C.LinkOn, C.LinkOff, linkCnt)
+  RETURN SetLink0(Dt.links, C.LinkOn, C.LinkOff, linkCnt)
 END SetLink;
 
 PROCEDURE SetULink(): Tchar;
 BEGIN
-  RETURN SetLink0(O.ulinks, C.ULinkOn, C.ULinkOff, ulinkCnt)
+  RETURN SetLink0(Dt.ulinks, C.ULinkOn, C.ULinkOff, ulinkCnt)
 END SetULink;
 
 (* setolt: \P(xx, the macro xx called once the line is output *)
@@ -257,10 +258,10 @@ BEGIN
   E.env.ll := x - 2 * O.po; E.env.ll1 := E.env.ll;
   E.env.lt := E.env.ll; E.env.lt1 := E.env.ll;
   E.SetNel;
-  O.mediasize.val[2] := x; O.mediasize.val[3] := y;
-  INCL(O.mediasize.flag, O.Given);
-  IF media THEN INCL(O.mediasize.flag, O.Media) END;
-  IF O.RealPage() # 0 THEN O.PtPaperSize END
+  Dt.mediasize.val[2] := x; Dt.mediasize.val[3] := y;
+  INCL(Dt.mediasize.flag, Dt.Given);
+  IF media THEN INCL(Dt.mediasize.flag, Dt.Media) END;
+  IF O.RealPage() # 0 THEN Dt.PtPaperSize END
 END SetPaperSize;
 
 PROCEDURE CasePaperSize;
@@ -276,7 +277,7 @@ END CaseMediaSize;
 (* cutat: .trimat's, .bleedat's or .cropat's box: four numbers, in
    points if they have no unit; the box left as it was if one is
    missing *)
-PROCEDURE CutAt(VAR b: O.Box);
+PROCEDURE CutAt(VAR b: Dt.Box);
 VAR c: ARRAY 4 OF INTEGER; i: INTEGER;
 BEGIN
   FOR i := 0 TO 3 DO
@@ -286,23 +287,23 @@ BEGIN
     IF N.nonumb THEN RETURN END
   END;
   b.val := c;
-  INCL(b.flag, O.Given);
-  IF O.RealPage() # 0 THEN O.PtCut END
+  INCL(b.flag, Dt.Given);
+  IF O.RealPage() # 0 THEN Dt.PtCut END
 END CutAt;
 
 PROCEDURE CaseTrimAt;
 BEGIN
-  CutAt(O.trimat)
+  CutAt(Dt.trimat)
 END CaseTrimAt;
 
 PROCEDURE CaseBleedAt;
 BEGIN
-  CutAt(O.bleedat)
+  CutAt(Dt.bleedat)
 END CaseBleedAt;
 
 PROCEDURE CaseCropAt;
 BEGIN
-  CutAt(O.cropat)
+  CutAt(Dt.cropat)
 END CaseCropAt;
 
 (* n4.c's .A, .T, .V and .H: -a, the -T options given (dotT), and

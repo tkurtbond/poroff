@@ -328,7 +328,9 @@ BEGIN
     i := I.Getrq({1});
     IF (i # 0) & (i # ORD("S")) THEN j := Dev.dev.FindFt(i, TRUE) END
   END;
-  IF j = -1 THEN ulfont := UlFont ELSE ulfont := j END
+  IF j = -1 THEN ulfont := UlFont ELSE ulfont := j END;
+  (* a terminal can't underline in R, its font 1 *)
+  IF Dev.dev.terminal & (ulfont = 1) THEN ulfont := UlFont END
 END CaseUf;
 
 (* caseit: .it, or .itc (c) *)

@@ -1,0 +1,10 @@
+.\" a .do in a pic -n picture ends it, and is -x's .do as well (#2b):
+.\" the reference's .do does only the first, leaving s empty
+.nf
+.PS
+\D'l1i 0'
+.sp -1
+\D'l0 0.5i'
+.do ds s done
+.PE
+after \*s.

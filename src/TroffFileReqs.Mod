@@ -55,7 +55,7 @@ MODULE TroffFileReqs;
    they are. .cf's output is TroffOut's CopyFile. *)
 
 IMPORT UnixFiles, UnixErrors, RoffDiag, RoffReals, S := RoffStrings,
-  I := TroffInput, R := TroffRegs, L := TroffLine, O := TroffOut,
+  I := TroffInput, R := TroffRegs, L := TroffLine, Dt := TroffDitOut,
   T := TroffMain, TroffMsg;
 
 CONST
@@ -85,7 +85,7 @@ BEGIN
     I.EndInput(2); RETURN
   END;
   L.Tbreak;
-  O.CopyFile(fd);
+  Dt.CopyFile(fd);
   UnixFiles.Close(fd)
 END CaseCf;
 

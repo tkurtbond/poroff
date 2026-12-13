@@ -97,7 +97,7 @@ IMPORT SYSTEM, RoffDiag, RoffReals, C := TroffChars, Dev := TroffDev, I := Troff
   W := TroffWidth, F := TroffFonts, T := TroffMain, Cond := TroffCond,
   Msg := TroffMsg, O := TroffOut, Hy := TroffHyph, Cp := TroffCopy,
   Ma := TroffMacros, Lg := TroffLig,
-  CT := TroffCharTab, FT := TroffFontTab;
+  CT := TroffCharTab, FT := TroffFontTab, Pic := TroffPic;
 
 CONST
   LnSize = 680;  (* LNSIZE: line's first size *)
@@ -115,6 +115,11 @@ TYPE
   Tchars = E.Tchars;
 
 VAR
+  lvmot: INTEGER;  (* nroff's: the vertical motions stored in the line
+    since the last newline, the C's lvmot *)
+  getText*: PROCEDURE (): C.Tchar;  (* GETCH: the reads of text,
+    getword's and nofill's, getch on the typesetter and nroff's gettch
+    (TroffTerminal), which underlines only letters and digits *)
   pl*: INTEGER;  (* the page length: .pl's *)
   defaultpl*: INTEGER;  (* .papersize's length, .pl's default if not 0 *)
   vpt*: INTEGER;  (* the traps are sprung (.vpt): 1, 0, or -1 once a
@@ -164,6 +169,12 @@ BEGIN
   ELSE RETURN -(ABS(a) DIV ABS(b))
   END
 END CDiv;
+
+(* C's %, its sign a's *)
+PROCEDURE Rem(a, b: INTEGER): INTEGER;
+BEGIN
+  RETURN a - CDiv(a, b) * b
+END Rem;
 
 (* numtab[NL].val *)
 PROCEDURE NL*(): INTEGER;
@@ -217,8 +228,18 @@ END Sethtdp;
 
 (* storeline: c, w wide, put in the line *)
 PROCEDURE Storeline*(c: Tchar; w: INTEGER);
-VAR k: Tchars; j: INTEGER;
+VAR k: Tchars; j: INTEGER; nl: R.Reg;
 BEGIN
+  IF Dev.dev.terminal & C.IsMot(c) & C.IsVMot(c) THEN
+    (* nroff's: the line's vertical motions summed, for newline to
+       undo; the basic motion bits, as the C's c & BMBITS *)
+    IF C.IsNMot(c) THEN DEC(lvmot, C.AbsMot(c) MOD 200000H)
+    ELSE INC(lvmot, C.AbsMot(c) MOD 200000H)
+    END
+  ELSIF Pic.ndraw & ~C.IsMot(c) & (C.Cbits(c) < 10000H) THEN
+    nl := R.Get(R.NL);
+    Pic.Store(c, nl.val + lvmot, O.po + E.env.in + E.env.ne)
+  END;
   IF (E.env.linep = E.Nil) OR (E.env.linep >= E.env.lnsize - 4) THEN
     IF over THEN RETURN END;
     IF E.env.lnsize # 0 THEN INC(E.env.lnsize, 100)
@@ -246,6 +267,7 @@ END Storeline;
 PROCEDURE Setlhang(c: Tchar);
 VAR k, w: INTEGER;
 BEGIN
+  IF Dev.dev.terminal THEN RETURN END;  (* nroff's: none *)
   IF ~C.IsMot(c) & (C.Cbits(c) # C.Slant) & (C.Cbits(c) # C.XFunc) THEN
     k := F.Single(F.pos[C.Fbits(c)].lhang, C.Cbits(c));
     IF k # 0 THEN
@@ -262,6 +284,7 @@ END Setlhang;
 PROCEDURE Setrhang;
 VAR j, k: INTEGER; c: Tchar;
 BEGIN
+  IF Dev.dev.terminal THEN RETURN END;  (* nroff's: none *)
   IF E.env.nc > 0 THEN
     c := 0;
     j := E.env.nc - 1;
@@ -427,6 +450,14 @@ END SetPages;
 PROCEDURE Newline*(a: BOOLEAN);
 VAR i, j, nl, nlss, opn: INTEGER; pn: R.Reg;
 BEGIN
+  IF lvmot # 0 THEN
+    (* nroff's: back to the line's baseline, from where its vertical
+       motions left it (lvmot is only nroff's) *)
+    IF lvmot < 0 THEN O.Pchar1(C.With(C.With(C.SAbsMot(-lvmot), C.Mot), C.VMot))
+    ELSE O.Pchar1(C.With(C.With(C.With(C.SAbsMot(lvmot), C.Mot), C.VMot), C.NMot))
+    END;
+    lvmot := 0
+  END;
   nlss := 0;
   IF ~a & (O.dip # O.d) THEN
     (* Into the diversion go the line's spaces, each as an FLSS, its
@@ -543,6 +574,7 @@ END Newline;
 PROCEDURE Eject*(tailCnt: INTEGER);
 VAR savlss: INTEGER;
 BEGIN
+  IF Pic.ndraw THEN Pic.Npic(FALSE) END;
   IF O.dip # O.d THEN RETURN END;
   IF vpt = 0 THEN
     IF I.donef = 0 THEN
@@ -634,6 +666,7 @@ END ClearAdflg;
    does *)
 PROCEDURE Getlsp*(c: Tchar): INTEGER;
 BEGIN
+  IF Dev.dev.terminal THEN RETURN 0 END;  (* nroff's: none *)
   IF (E.env.ad = 0) OR (E.env.admod # 0) OR C.IsMot(c) OR C.IsZbit(c)
       OR (C.Cbits(c) <= ORD(" ")) & ~C.IsXFunc(c, C.Char) THEN
     RETURN 0
@@ -646,6 +679,7 @@ END Getlsp;
 PROCEDURE Storelsp*(c: Tchar; neg: BOOLEAN);
 VAR s: INTEGER;
 BEGIN
+  IF Dev.dev.terminal THEN RETURN END;  (* nroff's: none *)
   IF C.IsXFunc(c, C.FldMark) THEN
     E.env.lsplow := 0; E.env.lsphigh := 0; E.env.lspnc := 0;
     IF neg THEN DEC(E.env.fldcnt) ELSE INC(E.env.fldcnt) END
@@ -664,6 +698,7 @@ END Storelsp;
    and growing (.lshmin, .lshmax) *)
 PROCEDURE Storelsh*(c: Tchar; w: INTEGER);
 BEGIN
+  IF Dev.dev.terminal THEN RETURN END;  (* nroff's: none *)
   IF C.IsXFunc(c, C.FldMark) THEN
     E.env.lshlow := 0; E.env.lshhigh := 0; E.env.lshwid := 0
   ELSIF (E.env.ad # 0) & (E.env.admod = 0) & ~C.IsMot(c) & ~C.IsZbit(c)
@@ -837,7 +872,7 @@ BEGIN
     END;
     st := G0;
     LOOP  (* the word's first character *)
-      i := I.Getch();
+      i := getText();
       IF I.abandoned THEN RETURN FALSE END;
       j := C.Cbits(i);
       IF j = Nl THEN
@@ -956,7 +991,7 @@ BEGIN
       AddHP(j);
       Storeword(i, j);
       oev := E.ev;
-      nexti := I.Getch();
+      nexti := getText();
       IF I.abandoned THEN RETURN FALSE END;
       IF E.ev = oev THEN
         IF C.Cbits(nexti) = Nl THEN t := Or(ORD(" "), E.env.chbits)
@@ -968,7 +1003,7 @@ BEGIN
         AddHP(k)
       END
     ELSE  (* g1 *)
-      nexti := I.Getch();
+      nexti := getText();
       IF I.abandoned THEN RETURN FALSE END
     END;
     i := nexti; j := C.Cbits(i);
@@ -1386,6 +1421,9 @@ BEGIN
     E.env.line[E.env.linep] := 0
   END;
   O.dip.nls := 0;
+  (* a terminal has no page offset in its output: each line moves to
+     it *)
+  IF Dev.dev.terminal & (O.dip = O.d) THEN Horiz(O.po) END;
   IF E.env.lnmod # 0 THEN Donum END;
   E.env.lastl := E.env.ne;
   IF brflg # 1 THEN
@@ -1412,7 +1450,10 @@ BEGIN
   END;
   Horiz(E.env.un);
   IF E.env.un # 0 THEN O.Pchar(Es.MkXFunc(C.Indent, E.env.un)) END;
-  resol := N.hor;
+  IF ~Dev.dev.terminal THEN resol := N.hor
+  ELSIF Rem(E.env.adrem, Dev.dev.adj) # 0 THEN resol := Dev.dev.hor
+  ELSE resol := Dev.dev.adj
+  END;
   E.env.adrem := CDiv(E.env.adrem, resol) * resol;
   p := 0;
   WHILE E.env.nc > 0 DO
@@ -1571,7 +1612,7 @@ BEGIN
     E.env.adsp := 0; E.env.adrem := 0;
     E.env.nwd := 10000
   END;
-  nexti := I.Getch();
+  nexti := getText();
   IF I.abandoned THEN RETURN END;
   Leftend(nexti, (E.env.ce = 0) & (E.env.rj = 0) & (E.env.pendnf = 0),
     ~C.IsDi(nexti));
@@ -1580,7 +1621,7 @@ BEGIN
     IF j = Nl THEN EXIT END;
     IF (E.env.stopch # 0) & Es.IsSame(i, E.env.stopch) THEN EXIT END;
     IF j = E.env.ohc THEN
-      nexti := I.Getch()
+      nexti := getText()
     ELSIF j = C.Cont THEN
       INC(E.env.pendnf);
       I.nflush := FALSE;
@@ -1594,7 +1635,7 @@ BEGIN
       AddHP(j);
       Storeline(i, j);
       oev := E.ev;
-      nexti := I.Getch();
+      nexti := getText();
       IF E.ev = oev THEN
         k := Dev.dev.KernAdjust(i, nexti);
         INC(E.env.ne, k);
@@ -1687,6 +1728,7 @@ END Nsp;
 PROCEDURE Lspcomp(idiff: INTEGER): INTEGER;
 VAR diff, i: INTEGER; c: Tchar;
 BEGIN
+  IF Dev.dev.terminal THEN RETURN 0 END;  (* nroff's: none *)
   diff := 0;
   FOR i := 0 TO E.env.nc - 1 DO
     c := E.env.line[i];
@@ -1941,6 +1983,7 @@ END LetgrowRf;
    C's default branch can't be reached; it is kept *)
 PROCEDURE Letshrink;
 BEGIN
+  IF Dev.dev.terminal THEN RETURN END;  (* nroff's: none *)
   CASE E.env.letcalc OF
   | 0: LetshrinkGr
   | 1 .. 4: LetshrinkRf
@@ -1952,6 +1995,7 @@ END Letshrink;
 PROCEDURE Letgrow(): INTEGER;
 VAR x: INTEGER;
 BEGIN
+  IF Dev.dev.terminal THEN RETURN 0 END;  (* nroff's: none *)
   x := 0;
   CASE E.env.letcalc OF
   | 0: x := LetgrowGr()
@@ -2061,7 +2105,7 @@ BEGIN
         IF spcnt # 0 THEN st := T2
         ELSE  (* the spaces that begin the line *)
           LOOP
-            i := I.Getch();
+            i := getText();
             IF I.abandoned THEN RETURN END;
             c := C.Cbits(i);
             IF (c # ORD(" ")) & (c # C.Stretch) OR C.IsZbit(i) THEN EXIT END;
@@ -2402,6 +2446,7 @@ BEGIN
 END Init;
 
 BEGIN
+  getText := I.Getch; lvmot := 0;
   wsbin := 0; padj := 0; parword := NIL; parfmt := NIL;
   pl := 0; defaultpl := 0; vpt := 1; ejf := 0; ejl := 0; trap := FALSE; brflg := 0;
   totout := 1; pfrom := 1; pto := 10000;
