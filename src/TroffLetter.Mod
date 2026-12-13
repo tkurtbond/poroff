@@ -456,7 +456,7 @@ BEGIN
     IF ~N.nonumb THEN E.env.adjpenalty := LONG(n) / 100 END;
     IF ~I.Skip(FALSE) THEN
       n := N.Atof();
-      IF ~N.nonumb & (n >= 0.1) THEN E.env.adjthreshold := LONG(n) / 100 END;
+      IF ~N.nonumb & (LONG(n) >= 0.1D0) THEN E.env.adjthreshold := LONG(n) / 100 END;
       IF ~I.Skip(FALSE) THEN
         n := N.Atof();
         IF ~N.nonumb THEN

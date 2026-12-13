@@ -5273,6 +5273,63 @@ Phase 8.4 is done (2026-12-12): the tests pass on the six BSD hosts
   moved here from Phase 7.8 (its #1a): it uses `.char`, `.hylang`,
   the kerning requests, `.rhang`, `.track` and `.lc_ctype`.
 
+#### Survey (2026-12-12, atla, poc 0.20.0)
+
+- `make compare` after Phase 8.4: 139 of 144. Of the five that
+  differ, four are agreed: run 5 (`doc/troff`'s Link/ULink, Phase
+  7.7) and runs 6, 10 and 12 (dpost's encoding vectors, Phase 5.3's
+  G2; every line that differs is a `/glyph` line of a vector). The
+  fifth, run 11 (`doc/fonts` through troff), differed by one unit in
+  some kerns and in widths built from them: chunk 1.
+- quickstart (runs 23 and 24) is the same as the reference's.
+- The corpus has no me or mm document, and upstream has none to give.
+  groff's own documents on atla (`/usr/share/doc/groff`) were tried
+  through `tbl | pic | eqn | troff -mX`, reference against poroff,
+  after chunk 1. Ditroff and standard error are the same, byte for
+  byte, for `meintro.me`, `meintro_fr.me`, `meref.me`,
+  `examples/grnexmpl.me` (`-me`), `examples/mm/letter.mm` (`-mm`) and
+  `pic.ms` (`-ms`).
+- `ms.ms` sends both troffs into a loop with no end, at 100% CPU and
+  no more output, from its input's line 13590 (after `tbl | pic |
+  eqn`) on: the `.FS` of a footnote near a page's foot, with
+  upstream's `s` macros (the trace shows the traps `O1 PT NP BT FO`
+  sprung again and again earlier in the document). Cut one line
+  shorter, both finish. poroff reproduces the reference here: it is
+  the macros' loop, not a memory bug. Up to where each was stopped,
+  the messages are the same, and the reference's ditroff is a prefix
+  of poroff's (the C's stdio buffer, 384 bytes, lost when it was
+  killed).
+
+#### Chunk 1: kerns and penalties reckoned in doubles (2026-12-12, atla, poc 0.20.0)
+
+- poc gives a real literal written without an exponent, `72.0` or
+  `0.01`, the type REAL, single precision, even in a LONGREAL
+  expression, and an INTEGER times a REAL is reckoned in single
+  precision too (checked with a test program: `x := 1.6` for a
+  LONGREAL x is not `1.6D0`). The C's literals are doubles. So
+  `U2pts`, `u * 72.0 / inch`, gave 8.9 points as 8.8999996, and a
+  kern of -10 at 8.9 points truncated to -88, not the C's -89
+  (`getkw`, t6.c: `k = (k * u2pts(s) + Unitwidth/2) / Unitwidth`).
+  The zoom (`.fzoom`, a float in the C, `zoomtab`) multiplied an
+  INTEGER as REAL, where the C's `k *= z` is a double's product.
+- Fixed: `TroffWidth.U2pts` uses `72.0D0`, and `Fvert2pts` and
+  `GetKw` multiply by `LONG(zoom)`. The same holds for the other
+  literals the C writes as doubles: the environment's defaults
+  (`letpenlwr`, `letpenupr`, `wsupr`, `wswarnlwr`, doubles in ni.c),
+  TroffLine's and TroffPara's 0.01, 0.10 and 0.001, and TroffLetter's
+  comparison of a float with 0.1. A script that lists every real
+  literal without `D` in `src` finds only exact ones left (0.5, 0.25,
+  1.0, 1.5, 100.0, powers of two) and dpost's `Slop`, 0.2, a float in
+  the C as well.
+- Not a difference: poroff now reckons as the C does.
+  `test/cases/troff/kern-precision` (kerns at 8.9, 7.3 and 11.7
+  points, under `.fzoom` .9 and .7), made with the reference, failed
+  before the fix and passes after.
+- `make compare`: 140 of 144, run 11 now the same; the four that
+  differ are the agreed ones above. `make test` passes (troff 145 of
+  145), and valgrind is clean on troff's cases (146 runs). The tests
+  pass on the five x86 BSD hosts and sadric.
+
 ## Phase 9: nroff
 
 ### Phase 9.1: The terminal device

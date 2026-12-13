@@ -261,6 +261,12 @@ Chunk 3 is done (2026-12-12, poc 0.20.0): the corpus's `man.7`,
 the same as the reference's in `make compare` (139 of 144, the other
 five the manuals', Phase 8.5), and the tests pass on the six BSD
 hosts. Phase 8.4 is done.
+Of Phase 8.5, chunk 1 is done (2026-12-12, poc 0.20.0): kerns, zoom
+and penalties reckoned in doubles, as the C's are (poc reads `72.0`
+as a REAL, so LONGREAL literals take `D0`), with `doc/fonts` now the
+same as the reference's in `make compare` (140 of 144, the other four
+agreed) and `test/cases/troff/kern-precision`. valgrind is clean, and
+the tests pass on the five x86 BSD hosts and sadric.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

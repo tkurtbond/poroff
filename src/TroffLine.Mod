@@ -1890,7 +1890,7 @@ BEGIN
   diff := -diff;
   Shares(Ladunits(diff, s, D(E.env.lsplow) + D(E.env.lshlow),
       1.0 - E.env.letthreshlwr, 1.0 - E.env.wslwr,
-      1.0 - E.env.wslwr + 0.01, E.env.lsplow, E.env.lshmin, nsp),
+      1.0 - E.env.wslwr + 0.01D0, E.env.lsplow, E.env.lshmin, nsp),
     E.env.lsplow, E.env.lshlow, lspunits, lshunits);
   lshunits := -lshunits; lspunits := -lspunits;
   IF E.env.lshwid # 0 THEN
@@ -1919,7 +1919,7 @@ BEGIN
   diff := RfDiff(s);
   Shares(Ladunits(diff, s, D(E.env.lsphigh) + D(E.env.lshhigh),
       E.env.letthreshupr - 1.0, E.env.wsupr - 1.0,
-      E.env.wsupr - 1.0 - 0.01, E.env.lsphigh, E.env.lshmax, nsp),
+      E.env.wsupr - 1.0 - 0.01D0, E.env.lsphigh, E.env.lshmax, nsp),
     E.env.lsphigh, E.env.lshhigh, lspunits, lshunits);
   IF E.env.lshwid # 0 THEN
     E.env.lshcur := Trunc(Dbl(Dbl(D(lshunits) / E.env.lshwid) * LaFact));

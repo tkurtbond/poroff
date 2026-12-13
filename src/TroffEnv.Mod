@@ -260,12 +260,12 @@ BEGIN
   e.adjthreshold := 0.5; e.adjthreshupr := 0.0; e.elppen := 0.0;
   e.exhyp := 0.0; e.lastlinestretch := 0; e.letcalc := 0;
   e.letlimlwr := 1.0; e.letlimupr := 1.0; e.letpen := 0;
-  e.letpenlwr := 0.01; e.letpenupr := 0.01; e.letstren := 1.0;
+  e.letpenlwr := 0.01D0; e.letpenupr := 0.01D0; e.letstren := 1.0;
   e.letthreshlwr := 1.0; e.letthreshupr := 1.0; e.linepenalty := 0.0;
   e.looseness := 0; e.overrunmin := 0; e.overrunpenalty := 0.0;
   e.overrunthreshold := 0.25; e.rhanglevel := 0; e.wscalc := 0;
-  e.wslwr := 0.0; e.wsmark := 0; e.wsmin := 0.0; e.wsupr := 1.6;
-  e.wswarn := 0; e.wswarnlwr := 0.667; e.wswarnupr := 1.50;
+  e.wslwr := 0.0; e.wsmark := 0; e.wsmin := 0.0; e.wsupr := 1.6D0;
+  e.wswarn := 0; e.wswarnlwr := 0.667D0; e.wswarnupr := 1.50;
   e.fldcnt := 0; e.lss := 0; e.lss1 := 0; e.ll := 0; e.ll1 := 0;
   e.lt := 0; e.lt1 := 0; e.ic := 0; e.icf := 0;
   e.chbits := 0; e.spbits := 0; e.nmbits := 0;

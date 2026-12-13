@@ -536,8 +536,8 @@ BEGIN
             + CDivAbs(s * E.env.lshmax, LaFact)))
         END
       | 1:
-        IF adratio > E.env.wsupr - 0.01 - 1.0 THEN
-          z := (E.env.wsupr - 0.01 - 1.0) * s;
+        IF adratio > E.env.wsupr - 0.01D0 - 1.0 THEN
+          z := (E.env.wsupr - 0.01D0 - 1.0) * s;
           IF adunits > z THEN ladunits := adunits - z END
         END
       | 3:
@@ -579,7 +579,7 @@ BEGIN
             - CDivAbs(s * E.env.lshmin, LaFact)))
         END
       | 1:
-        z := E.env.wslwr + 0.01 - 1.0;
+        z := E.env.wslwr + 0.01D0 - 1.0;
         IF adratio < z THEN
           z := z * s;
           IF adunits < z THEN ladunits := adunits - z END
@@ -656,8 +656,8 @@ BEGIN
     t := t + p2 + p3 + p4
   ELSIF E.env.wscalc = 12 THEN
     (* TeX's, without the line penalty *)
-    t := 0.10 + t * t * t;
-    t := t * t - 0.01;
+    t := 0.10D0 + t * t * t;
+    t := t * t - 0.01D0;
     t := t + p1 + p2 + p3 + p4
   ELSE
     (* 13 to 19: a square *)
@@ -906,7 +906,7 @@ BEGIN
             ratio := v / E.env.nel;
             IF ratio < E.env.overrunthreshold THEN
               x := ratio / E.env.overrunthreshold;
-              IF x < 0.001 THEN x := 0.001 END;
+              IF x < 0.001D0 THEN x := 0.001D0 END;
               t := t + E.env.overrunpenalty / x
             END
           END

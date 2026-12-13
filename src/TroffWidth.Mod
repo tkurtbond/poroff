@@ -138,7 +138,7 @@ END Pts2u;
 (* u2pts: u units in points *)
 PROCEDURE U2pts*(u: INTEGER): LONGREAL;
 BEGIN
-  RETURN u * 72.0 / F.inch
+  RETURN u * 72.0D0 / F.inch
 END U2pts;
 
 (* EMPTS: an em of the size u, before it is made an int *)
@@ -483,7 +483,7 @@ BEGIN
   IF k # 0 THEN
     k := Scale(k, 1, s);
     IF F.dev.anysize & (I.xflag # 0) & (F.pos[f].zoom # 0) THEN
-      k := Trunc(k * F.pos[f].zoom)
+      k := Trunc(k * LONG(F.pos[f].zoom))
     END
   END;
   RETURN k
@@ -597,7 +597,7 @@ BEGIN
   IF k # 0 THEN
     k := Scale(k, 1, s);
     IF F.dev.anysize & (I.xflag # 0) & (p.zoom # 0) THEN
-      k := Trunc(k * p.zoom)
+      k := Trunc(k * LONG(p.zoom))
     END
   END;
   lastkern := k;
