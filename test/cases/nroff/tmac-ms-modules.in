@@ -1,0 +1,55 @@
+.\" ms's modules, loaded as their macros are first called: ms.ths, ms.cov, ms.acc, ms.toc, ms.tbl, ms.eqn, ms.ref (Phase 8.5).
+.\" The date pinned, so the output is the same every day.
+.ND "December 12, 2026"
+.TM 1234 5678 9
+.TL
+A Test of ms's Modules
+.AU
+A. Writer
+.AI
+A Laboratory
+.AB
+An abstract, long enough to fill more than one line of the cover.
+.AE
+.AM
+.NH
+Accents
+.PP
+Accented words: e\*'t\*`e, na\*:ive, \*^ole, ma\*~nana, gar\*,con,
+\*Cczech, and \*8 and \*o.
+.XS
+Accents
+.XE
+.NH 2
+Tables
+.TS
+box;
+c c
+l n.
+Name	Value
+first	1.5
+second	22
+.TE
+.XS
+Tables
+.XA 2
+More tables
+.XE
+.NH
+Equations and references
+.PP
+An equation:
+.EQ
+x sup 2 + y sub 1
+.EE
+.KS
+Text in a keep.
+.KE
+.]-
+.ds [A A. Author
+.ds [T A Title
+.ds [J A Journal
+.ds [V 3
+.ds [D 1999
+.][ 1 journal-article
+.PX

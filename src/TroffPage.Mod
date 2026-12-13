@@ -389,10 +389,18 @@ BEGIN
   IF j < 3 THEN w[j] := hp.val END;
   R.Put(buf, 0); R.Put(buf, 0); R.Put(buf, 0);
   k := 0;
+  (* nroff's title begins at the page offset (its lines get it in
+     newline, troff's at output), and under gemu it is centred as
+     groff does, a character to the right *)
+  IF Dev.dev.terminal THEN L.Horiz(O.po) END;
   Part;
   j := 0;
   IF (w[1] # 0) OR (w[2] # 0) THEN
-    j := N.Quant(Half(E.env.lt - w[1]) - w[0], N.hor);
+    IF Dev.dev.terminal & N.gemu THEN
+      j := N.Quant(Half(E.env.lt + N.hor - w[1]) - w[0], N.hor)
+    ELSE
+      j := N.Quant(Half(E.env.lt - w[1]) - w[0], N.hor)
+    END;
     L.Horiz(j)
   END;
   Part;

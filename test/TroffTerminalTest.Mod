@@ -28,6 +28,12 @@ MODULE TroffTerminalTest;
    negative code is an error and sets nothing (#5b), so the width is
    x's and y's; the reference's \N'-5' is # on 37, a cell more.
 
+   a.tr's \w'\[u00E9]' and \w'\[char233]' (i and j, the ninth and
+   tenth widths on its "w" lines) are a cell, 24, not the reference's
+   0: the reference reads \[uXXXX] and \[charNNN] only under .nr .g 1,
+   poroff always, as groff does (the user's choice #2b, PLAN.md,
+   Phase 9.1, chunk 5).
+
    c.tr, read on 37 and locale, has .char under xflag 3 (n1.c's
    casechar under NROFF): \[foo], a name the table hasn't, is made by
    addch, and \[em] is the table's own, through the device's CharCode.

@@ -1,0 +1,8 @@
+.ie 1 .nr q 1
+.EQ I x 3m
+.EN
+.tm EE=[\*(EE]
+.ie 0 .nr q 1
+.EQ I x
+.EN
+.tm EE=[\*(EE]

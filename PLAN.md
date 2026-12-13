@@ -5759,6 +5759,112 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   (`dostop`); #1a and #2b are pure Oberon, so they were checked on
   atla alone. Chunk 4 is done.
 
+#### Chunk 5: the rest of the `#ifdef`s, and the command (2026-12-13, atla, poc 0.20.0)
+
+- **The command:** `src/nroff.Mod` is `TroffCmd.Main(TRUE)`, as
+  `src/troff.Mod` is `Main(FALSE)`. Under nroff, TroffCmd sets up the
+  terminal (TroffTerminal's `Init`, then `InitOutput`, TroffPic) in
+  place of the typesetter, and takes nroff's options as n1.c does:
+  `-T` (a table in `nterm`, `37` by default), `-h`, `-e`, `-q`, `-u`
+  (font 3's emboldening, 3 unless given; troff's `-u` sets 0), and
+  the options both share. `-q` (n5.c's `save_tty`, `echo_off`,
+  `echo_on`, `restore_tty`): `.rd` rings the bell alone, writes the
+  output out first, and turns the terminal's echo off until its
+  input ends, through pounix's `UnixTerminals`; TroffInput's `quiet`
+  and hook `echo`.
+- **The `#ifdef NROFF`s of the shared files**, each checked against
+  the reference nroff (n1 to n5, n7 to n9, nii, ni):
+  - tdef.h makes the letter-spacing, penalty and word-space fields of
+    an environment the constant 0 under NROFF: TroffEnv's `NoLetters`
+    sets them to 0 on the terminal, and TroffLetter and TroffPara are
+    started, so their registers read 0 (and `.lspmin` and its kin
+    100) as the C's do.
+  - n7.c: `movword` sets no hyphen `xbits`, splits no ligature, and
+    skips `m1a`'s tests; `getlsh` is 0. TroffPara: the C's nroff
+    `parcomp` (`ParcompN`), no ligature split in `parword`, and
+    `parpr`'s last `pbreak` without `lastlinestretch`.
+  - n3.c's `casetl`: the title starts at `.po`, and under `.g`
+    (gemu) its middle part is centred as the C's nroff centres it.
+  - n4.c's `.ps` and `.psr` in units, and the `n` unit an em, were
+    already the terminal's (chunk 3); `.A` is 1 (TroffDevice); `.cf`,
+    `.psbb`, `.fchar`, `.lg` and `.flig` are pt.h's dummies, set
+    last, since TroffFill and TroffCharReqs register theirs after the
+    terminal (`SetDummies`); a `.char` replaces a `.fchar` character
+    always, as the C's nroff has no `onfont`.
+  - The rest (n2.c, n5.c's `.po` and `.uf`, n8.c's ligatures, which
+    can't form, n9.c's `\b`, `\L` and `\D`) were done in chunk 4 or
+    can't be reached; checked the same as the reference's by hand.
+- **The user's choice (2026-12-13):** #1b: a name `.char` added,
+  after `.rchar`, is written as nothing, as heirloom's troff and groff
+  write it; heirloom's nroff writes the code 0, a NUL byte
+  (`docs/user/differences.md`).
+- **The user's choice (2026-12-13):** #2b: `\[uXXXX]` and
+  `\[charNNN]` print the character, in troff and nroff, as groff's
+  do. heirloom reads them only under groff's emulation (`.nr .g 1`
+  under `xflag`, gemu), `\[uXXXX]` with four hex digits and, in
+  troff, `\[charNNN]` only to 127; any other way they are names no
+  font or table has, set as nothing (troff moves by a width but draws
+  nothing). poroff reads them always (TroffGlyphs' and
+  TroffTerminal's `SetCh`): `\[uXXXX]` with four to six hex digits,
+  up to 10FFFF, as `\U` is, and with five or six a glyph of that name
+  first, as the C finds one (sup.ttf's `u1D400`); `\[charNNN]` to 127
+  as the C's, and 128 to 255 the Latin-1 character. Lowercase hex is
+  still taken, as heirloom takes it (groff takes only uppercase).
+  Tests: `test/cases/{troff,nroff}/uname-char`; the cases whose
+  inputs use them now `.differs` (troff's `char-unicode` and
+  `kernpair`, nroff's those two, `hylang-nochar`, `hylang-sup` and
+  `term-font-utf8`), checked by hand; `test/TroffGlyphsTest`,
+  `TroffTerminalTest` and `TroffNroffOutTest` changed where the
+  names are read, the last now giving what the reference nroff does
+  under `.nr .g 1`.
+- **Tests:** `test/cases/nroff`, 178 cases. 160 are a copy of every
+  input of `test/cases/troff`, run on `-T37` (`uname-char` on
+  `-Tlocale`): 142 the same as the reference nroff's (191015-2e9b0c6)
+  byte for byte, the other 18 marked `.differs` (troff's ten agreed
+  ones; `hang2`, where the reference nroff crashes on `.lpfx "\-`;
+  `char-basic` and `char-misc`, #1b; and `char-unicode`,
+  `hylang-nochar`, `hylang-sup`, `kernpair` and `uname-char`, #2b).
+  18 are nroff's own (`term-*`: `-T37`, `-Tlp`, `-Tlocale`, drawing,
+  underlining and bold, `-u`, `.tl` under gemu, `.utf8conv`, the
+  options, the registers, `-Tnone`, `.spreadwarn`), one of them
+  `.differs` (`term-font-utf8`, chunk 3's #4b, and #2b).
+  `tools/normalize` makes the terminal tables' directory
+  `@LIB@/nterm`. A run of the troff cases' inputs on `-T37`, `-Tlp`
+  and `-Tlocale` gave the same 146 of 159 on each, the other 13 the
+  ones above (before #2b).
+- **Found by `make compare`**, now with the corpus's nroff runs
+  (`doc/troff`, `doc/fonts`, `doc/just` and `doc/quickstart`, `tbl
+  -Tlocale | nroff -Tlocale`, and refer's `ab`):
+  - `.spreadwarn`'s message divided the spread by troff's em, not the
+    terminal's `t.Em` (n7.c's `EM` under NROFF): "2.28571m" for
+    "1m". Fixed in TroffLine, with `term-spreadwarn`.
+  - `doc/troff` differs in its table of input names, which sets
+    `.ta .25iC .5i +.55i 3.25iC +.25i +.55i`: Phase 7.5, chunk 4's
+    agreed #1b (a relative stop after a C or R one), poroff's stops
+    where groff 1.25.0 puts them. Listed in
+    `docs/user/differences.md`.
+- **Cases that hung on the day:** `tmac-v` and `tmac-ms-modules`
+  (Phase 8.5, chunk 3) printed the date their macros take from the
+  clock when they load (v's `)Y`, ms's `DY`), so they failed on
+  2026-12-13. Their inputs, troff's and nroff's, now pin it (`.ds )Y
+  12/12/2026`, `.ND "December 12, 2026"`), and every tool's cases
+  pass with `TZ=Etc/GMT-14`, a day ahead; no other case reads the
+  clock.
+- **Checked (2026-12-13, atla, poc 0.20.0), with #2b:** `make test`
+  passes (troff 160 of 160, nroff 178 of 178, the rest unchanged);
+  `make valgrind VGTOOLS='troff nroff'` is clean (161 and 179 runs); `make
+  compare` gives 149 of 154 the same, the other five agreed (troff's
+  and dpost's four of Phase 8.5, and nroff's `doc/troff`, above).
+- **The x87 on i386:** the first run on the five x86 BSD hosts
+  failed 16 `para-*` cases of nroff's on yishana and cymoril. In
+  nroff's cells a paragraph's costs tie often, and `ParcompN` and
+  `Penalty` kept the x87's 64-bit mantissas in its registers where
+  the C, its doubles SSE's, rounds each step to 53 bits. Each step is
+  now rounded through `RoffReals.Double` (TroffPara's `D`), and the
+  five pass.
+- **Hosts (2026-12-13):** the five x86 BSD hosts and sadric pass
+  (before #2b, which, pure Oberon, was checked on atla alone).
+
 ### Phase 9.2: The nroff corpus
 
 - Man pages and `-ms` documents through `nroff`, then `col`, compared

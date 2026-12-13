@@ -1,0 +1,9 @@
+.\" \[uXXXX] and \[charNNN], read always, as groff does (#2b)
+.nf
+a\[u00E9]b
+c\[char233]d
+e\[char65]f
+g\[u1F600]h
+i\[u00e9]j
+k\[char999]l
+m\[u110000]n

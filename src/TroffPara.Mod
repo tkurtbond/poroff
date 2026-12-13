@@ -93,7 +93,7 @@ MODULE TroffPara;
    penalties for adjacent lines set very differently (.adjpenalty,
    .adjletpen). *)
 
-IMPORT SYSTEM, RoffDiag, C := TroffChars, Dev := TroffDev, I := TroffInput,
+IMPORT SYSTEM, RoffDiag, RoffReals, C := TroffChars, Dev := TroffDev, I := TroffInput,
   R := TroffRegs, E := TroffEnv, W := TroffWidth, F := TroffFonts,
   N := TroffNum, Msg := TroffMsg, L := TroffLine, Hy := TroffHyph,
   Lg := TroffLig, Ma := TroffMacros, T := TroffMain, FT := TroffFontTab;
@@ -148,6 +148,7 @@ END CDivAbs;
 (* getlsh: what c, w wide, adds to the room for letters' shrinking *)
 PROCEDURE Getlsh(c: Tchar; w: INTEGER): INTEGER;
 BEGIN
+  IF Dev.dev.terminal THEN RETURN 0 END;  (* nroff's getlsh: 0 *)
   IF (E.env.ad = 0) OR (E.env.admod # 0) OR C.IsMot(c) OR C.IsZbit(c)
       OR (C.Cbits(c) <= ORD(" ")) THEN
     RETURN 0
@@ -307,7 +308,7 @@ BEGIN
          gives NIL then (decision 11). *)
       k := E.env.hyptr[L.hyp - 1] MOD 4;
       ip := NIL;
-      IF k # 0 THEN
+      IF (k # 0) & ~Dev.dev.terminal THEN  (* none under NROFF *)
         ip := Lg.Rev(C.Fbits(L.WordAt(wp)), C.Cbits(L.WordAt(wp)))
       END;
       IF ip # NIL THEN
@@ -378,26 +379,35 @@ END Parword;
    nel / 10 is 0 is divided by 0, as here, poc's reals being IEEE's
    and as silent as the C's: that gives infinity (MAXPENALTY, then)
    or, if the line fits exactly, a NaN, a cost no comparison takes *)
+(* x rounded to a double (RoffReals.Double): the x87 on 32-bit x86
+   keeps wider results in its registers *)
+PROCEDURE D(x: LONGREAL): LONGREAL;
+BEGIN RETURN RoffReals.Double(x)
+END D;
+
 PROCEDURE Penalty(k, s: INTEGER; h, h2, h3: BOOLEAN): LONGREAL;
+(* each step rounded to a double, as the C's are where its doubles are
+   SSE's: in nroff's cells costs tie often, and the x87's wider
+   registers on 32-bit x86 would break the ties another way *)
 VAR t, b: LONGREAL;
 BEGIN
   t := E.env.nel - k;
-  IF t >= 0 THEN t := t * 5 / 3 ELSE t := -t END;
+  IF t >= 0 THEN t := D(D(t * 5) / 3) ELSE t := -t END;
   IF (E.env.ad # 0) & (E.env.admod = 0) THEN
     b := s;
     IF (k - s # 0)
         & ((E.env.letsps # 0) OR (E.env.lshmin # 0) OR (E.env.lshmax # 0))
     THEN
-      b := b + (k - s) / 100.0
+      b := D(b + D((k - s) / 100.0))
     END;
-    IF b # 0 THEN t := t / b END
+    IF b # 0 THEN t := D(t / b) END
   ELSE
-    t := t / CDiv(E.env.nel, 10)
+    t := D(t / CDiv(E.env.nel, 10))
   END;
-  IF h & (E.env.hypp # 0) THEN t := t + E.env.hypp END;
-  IF h2 & (E.env.hypp2 # 0) THEN t := t + E.env.hypp2 END;
-  IF h3 & (E.env.hypp3 # 0) THEN t := t + E.env.hypp3 END;
-  t := t * t * t;
+  IF h & (E.env.hypp # 0) THEN t := D(t + E.env.hypp) END;
+  IF h2 & (E.env.hypp2 # 0) THEN t := D(t + E.env.hypp2) END;
+  IF h3 & (E.env.hypp3 # 0) THEN t := D(t + E.env.hypp3) END;
+  t := D(D(t * t) * t);
   IF t > MaxPenalty THEN t := MaxPenalty END;
   RETURN t
 END Penalty;
@@ -743,6 +753,94 @@ BEGIN
     OR (c = ORD("]")) OR (c = ORD("}"))
 END ElpDefault;
 
+(* parcomp under NROFF: the terminal's, with no letter adjustment,
+   .wscalc, .elppen, .linepenalty, .overrunpenalty, .looseness or
+   hanging punctuation, and an explicit hyphen not counted as a
+   hyphenation; else as Parcomp, below *)
+PROCEDURE ParcompN(start: INTEGER);
+VAR cost: Reals; hypc, brcnt, prevbreak: Ints;
+  t: LONGREAL; i, j, k, m, h, v, s, last, z: INTEGER; opt: Ints;
+BEGIN
+  NEW(cost, E.env.pgsize + 1); NEW(hypc, E.env.pgsize + 1);
+  NEW(brcnt, E.env.pgsize + 1); NEW(prevbreak, E.env.pgsize);
+  FOR i := 0 TO E.env.pgsize DO hypc[i] := 0; brcnt[i] := 0 END;
+  FOR i := 0 TO E.env.pgsize - 1 DO prevbreak[i] := 0 END;
+  last := E.env.pgwords - 1;
+  (* the C's cost[i] is cost[i + 1] here, and so for hypc and brcnt *)
+  FOR i := -1 TO start - 1 DO cost[i + 1] := 0 END;
+  FOR i := start TO last DO cost[i + 1] := Huge END;
+  FOR i := start TO last DO
+    IF E.env.pshapes # 0 THEN
+      j := brcnt[i];
+      IF j >= E.env.pshapes THEN j := E.env.pshapes - 1 END;
+      E.env.nel := E.env.pgll[j] - E.env.pgin[j]
+    ELSIF E.env.un # E.env.in THEN
+      E.env.nel := E.env.ll;
+      IF i > start THEN DEC(E.env.nel, E.env.in)
+      ELSE DEC(E.env.nel, E.env.un)
+      END
+    END;
+    k := E.env.pgwordw[i] + Int(E.env.pglgsw[i]);
+    m := E.env.pglsphc[i] + Int(E.env.pglgsh[i]);
+    s := 0;
+    j := i;
+    LOOP
+      IF j > last THEN EXIT END;
+      IF j > i THEN
+        INC(k, E.env.pgspacw[j] + E.env.pgwordw[j]);
+        INC(m, E.env.pgadspc[j] + E.env.pglsphc[j]);
+        INC(s, E.env.pgspacw[j])
+      END;
+      v := k + E.env.pghyphw[j] + Int(E.env.pglgew[j]);
+      IF v - m - Int(E.env.pglgeh[j]) <= E.env.nel THEN
+        IF (E.env.spread = 0) & (j = last) & (E.env.pgpenal[j] = 0) THEN
+          t := 0
+        ELSE
+          t := Penalty(v, s, E.env.pghyphw[j] # 0,
+            (E.env.pghyphw[j] # 0) & (hypc[i] # 0),
+            (E.env.pghyphw[j] # 0) & (j >= E.env.pglastw))
+        END;
+        t := D(D(t + E.env.pgpenal[j]) + cost[i]);
+        IF t <= cost[j + 1] THEN
+          IF E.env.pghyphw[j] # 0 THEN h := hypc[i] + 1 ELSE h := 0 END;
+          (* as the C says, not quite right, but good enough *)
+          IF (E.env.hlm < 0) OR (h <= E.env.hlm) THEN
+            hypc[j + 1] := h;
+            cost[j + 1] := t;
+            prevbreak[j] := i;
+            brcnt[j + 1] := 1 + brcnt[i]
+          END
+        END
+      ELSE
+        IF j = i THEN
+          cost[j + 1] := D(1 + cost[i]);
+          prevbreak[j] := i;
+          brcnt[j + 1] := 1 + brcnt[i]
+        END;
+        EXIT
+      END;
+      INC(j)
+    END
+  END;
+  (* the breaks, from the last back, then moved to pglnout + 1 on *)
+  E.env.pglines := 0;
+  opt := E.env.pgopt;
+  FOR z := E.env.pglnout TO E.env.pgsize - 1 DO opt[z] := 0 END;
+  i := last; j := last;
+  REPEAT
+    INC(E.env.pglines);
+    j := prevbreak[j];
+    opt[i] := j; DEC(i); DEC(j)
+  UNTIL (j < start) OR (i < E.env.pglnout);
+  FOR z := 0 TO E.env.pglines - 1 DO
+    IF i + 2 + z < E.env.pgsize THEN
+      opt[E.env.pglnout + 1 + z] := opt[i + 2 + z]
+    ELSE opt[E.env.pglnout + 1 + z] := 0
+    END
+  END;
+  opt[E.env.pglnout] := start
+END ParcompN;
+
 (* parcomp: the paragraph's breaks from its piece start on, the ones
    of least cost, into pgopt from pglnout on, and pglines *)
 PROCEDURE Parcomp(start: INTEGER);
@@ -758,6 +856,7 @@ VAR cost: Reals; hypc, brcnt, prevbreak: Ints;
   wordla: LetAdjs; wordlength: Ints;
   linela, dla: LetAdj; linenchars, linespaces, dlinechars: INTEGER;
 BEGIN
+  IF Dev.dev.terminal THEN ParcompN(start); RETURN END;
   NEW(cost, E.env.pgsize + 1); NEW(hypc, E.env.pgsize + 1);
   NEW(brcnt, E.env.pgsize + 1); NEW(prevbreak, E.env.pgsize);
   (* the C's are malloc'd, and a line too long for its measure (j = i,
@@ -1135,7 +1234,10 @@ BEGIN
     INC(nw);
     INC(i)
   END;
-  IF E.env.lastlinestretch # 0 THEN em := N.em() DIV 2 ELSE em := 0 END;
+  (* nroff's parpr has no .lastlinestretch *)
+  IF (E.env.lastlinestretch # 0) & ~Dev.dev.terminal THEN em := N.em() DIV 2
+  ELSE em := 0
+  END;
   Pbreak((E.env.nel - E.env.adspc < em) & (E.env.nwd > 1)
     OR (spread0 # 0), TRUE, s);
   IF I.abandoned THEN RETURN END;

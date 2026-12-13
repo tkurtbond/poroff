@@ -1,0 +1,8 @@
+wswarn=0 lwr=0 upr=0
+wswarn=0 lwr=0 upr=0
+wswarn=0 lwr=0 upr=0
+7 0 99: wswarn=0 lwr=0 upr=0
+-3 101 100: wswarn=0 lwr=0 upr=0
+xyz: wswarn=0 lwr=0 upr=0
+alone: wswarn=0
+100 100: lwr=0 upr=0

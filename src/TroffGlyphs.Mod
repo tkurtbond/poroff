@@ -165,6 +165,13 @@ VAR name: ARRAY NC + 1 OF CHAR; e: ARRAY 2 OF CHAR; c, j, f, l: INTEGER;
     RETURN IsDigit(ch) OR (ch >= "a") & (ch <= "f") OR (ch >= "A") & (ch <= "F")
   END IsHex;
 
+  (* s[from] up to s[to - 1] are hex digits *)
+  PROCEDURE AllHex(s: ARRAY OF CHAR; from, to: INTEGER): BOOLEAN;
+  BEGIN
+    WHILE (from < to) & IsHex(s[from]) DO INC(from) END;
+    RETURN from = to
+  END AllHex;
+
 BEGIN
   l := 0; e[0] := 0X; e[1] := 0X;
   IF k = ORD("C") THEN e[0] := CHR(I.Getach()) END;
@@ -186,23 +193,36 @@ BEGIN
   IF (k = ORD("C")) & (c # ORD(e[0])) THEN I.NoDelim(ORD(e[0])); RETURN Space END;
   t := 0;
   IF (k = ORD("[")) OR (k = ORD("C")) THEN
-    IF N.gemu THEN
-      l := SHORT(S.Length(name));
-      IF (l = 5) & (name[0] = "u") & IsHex(name[1]) & IsHex(name[2])
-          & IsHex(name[3]) & IsHex(name[4]) THEN
-        n := 0;
-        FOR j := 1 TO 4 DO
-          IF name[j] <= "9" THEN n := n * 16 + ORD(name[j]) - ORD("0")
-          ELSE n := n * 16 + ORD(CAP(name[j])) - ORD("A") + 10
-          END
+    (* \[uXXXX] and \[charNNN]: the C reads them only under gemu, with
+       four hex digits, and \[charNNN] only to 127 (in troff); any
+       other way they are names no font has, and nothing is set. Here
+       they are read always, with four to six hex digits, and
+       \[charNNN] to 255 is the Latin-1 character, as groff does: the
+       user's choice #2b (PLAN.md, Phase 9.1, chunk 5). *)
+    l := SHORT(S.Length(name));
+    IF (l >= 5) & (l <= 7) & (name[0] = "u") & AllHex(name, 1, l) THEN
+      n := 0;
+      FOR j := 1 TO l - 1 DO
+        IF name[j] <= "9" THEN n := n * 16 + ORD(name[j]) - ORD("0")
+        ELSE n := n * 16 + ORD(CAP(name[j])) - ORD("A") + 10
+        END
+      END;
+      IF (n # 0) & (n <= 10FFFFH) THEN
+        (* past four digits the C reads only the name, as a glyph's
+           (sup.ttf's u1D400): that first, then the code *)
+        IF l > 5 THEN
+          c := PostChar(name, f);
+          IF c # 0 THEN t := OnFont(c, f) END
         END;
-        IF n # 0 THEN t := SetUc0(SHORT(n)) END
-      ELSIF ((l = 6) OR (l = 7) & IsDigit(name[6])) & IsDigit(name[5])
-          & IsDigit(name[4]) & (name[0] = "c") & (name[1] = "h")
-          & (name[2] = "a") & (name[3] = "r") THEN
-        n := 0;
-        FOR j := 4 TO l - 1 DO n := n * 10 + ORD(name[j]) - ORD("0") END;
-        IF n <= 127 THEN t := SHORT(n) + FT.nchtab + 128 END
+        IF t = 0 THEN t := SetUc0(SHORT(n)) END
+      END
+    ELSIF ((l = 6) OR (l = 7) & IsDigit(name[6])) & IsDigit(name[5])
+        & IsDigit(name[4]) & (name[0] = "c") & (name[1] = "h")
+        & (name[2] = "a") & (name[3] = "r") THEN
+      n := 0;
+      FOR j := 4 TO l - 1 DO n := n * 10 + ORD(name[j]) - ORD("0") END;
+      IF n <= 127 THEN t := SHORT(n) + FT.nchtab + 128
+      ELSIF n <= 255 THEN t := SetUc0(SHORT(n))
       END
     END;
     IF t = 0 THEN

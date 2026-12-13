@@ -285,6 +285,9 @@ VAR
     FALSE, if nofeed; else pttrailer, and TRUE: EndOutput
     follows *)
   stop*: Hook;  (* EndOutput's: ptlead, ptstop unless ascii, flusho *)
+  quiet*: BOOLEAN;  (* nroff's -q: .rd rings the bell alone, unechoed *)
+  echo*: PROCEDURE (on: BOOLEAN);  (* the terminal's echo_on and
+    echo_off, for -q *)
   escape*: PROCEDURE (VAR i: Tchar): BOOLEAN;  (* the escape after the
     escape character, as getch's ge: FALSE to read on, or TRUE and the
     character in i *)
@@ -752,6 +755,7 @@ BEGIN
   END;
   ResetUtf8(ttyDec);
   c := Popi(); tty := 0;
+  IF quiet & (echo # NIL) THEN echo(TRUE) END;  (* echo_on *)
   RETURN 0
 END RdTty;
 
@@ -1638,7 +1642,7 @@ BEGIN
   InitGchtab; InitFilter;
   NEW(nextf, 64); nextf[0] := 0X;
   doneBegin := NIL; doneWords := NIL; doneBreak := NIL; eject := NIL;
-  nextPage := NIL; trailer := NIL; stop := NIL; escape := NIL; setfield := NIL; backspace := NIL;
+  nextPage := NIL; trailer := NIL; stop := NIL; echo := NIL; quiet := FALSE; escape := NIL; setfield := NIL; backspace := NIL;
   charDefined := NIL; setchar := NIL; setuc0 := NIL; ejectWait := NIL;
   hatoi := NIL; realpage := NIL; collect := NIL;
   TroffMsg.where := Where; TroffMsg.stack := StackDump;

@@ -1,0 +1,8 @@
+.do xflag 3
+.lc_ctype xx_YY.UTF-8
+A \n[.lc_ctype]
+.lc_ctype C
+B \n[.lc_ctype] é
+.lc_ctype en_US.ISO-8859-1
+.lc_ctype de_DE.utf8@euro
+C \n[.lc_ctype]

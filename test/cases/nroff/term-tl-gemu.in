@@ -1,0 +1,9 @@
+.nr .g 1
+.ll 40
+.lt 40
+.tl 'left'centre'right'
+.tl ''middle''
+.po 5
+.tl 'a'b'c'
+.hy 1
+Some text with hyphenation in a narrow line: unbelievably \/italic\, and \|thin\^ spaces.

@@ -346,15 +346,21 @@ END CaseClose;
 
 (* .rd [prompt]: standard input read as a macro's text, its arguments
    the rest of the line, after the prompt (or a bell) if standard
-   input is a terminal (iflg 0) *)
+   input is a terminal (iflg 0). Under nroff's -q, the bell alone,
+   the output written out first and the terminal's echo turned off
+   until the input's end. *)
 PROCEDURE CaseRd*;
 BEGIN
   INC(I.lgf);
   IF I.Skip(FALSE) THEN END;
   IF I.Getname() = 0X THEN END;
   IF UnixTerminals.IsTerminal(0) THEN
+    IF I.quiet THEN
+      IF I.echo # NIL THEN I.echo(FALSE) END;
+      IF flusho # NIL THEN flusho END
+    END;
     RoffDiag.Start;
-    IF I.nextf[0] # 0X THEN RoffDiag.String(I.nextf^); RoffDiag.Char(":")
+    IF (I.nextf[0] # 0X) & ~I.quiet THEN RoffDiag.String(I.nextf^); RoffDiag.Char(":")
     ELSE RoffDiag.Char(7X)
     END;
     RoffDiag.End

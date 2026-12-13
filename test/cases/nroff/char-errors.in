@@ -1,0 +1,7 @@
+.do xflag 3
+.char \h x
+.rchar
+.char z
+z.
+.rchar z
+z

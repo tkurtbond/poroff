@@ -1,0 +1,26 @@
+.do xflag 3
+.char \[xx] [XX]
+.char ~ \v'-.2m'~\v'.2m'
+Hello \[xx] world a~b.
+.char \(bx \s+2box\s0
+A \(bx here, and \[bx].
+.fchar A Z
+.fchar \[yy] yy-fallback
+Aa \[yy] done.
+.br
+.di D
+In a \[xx] diversion.
+.br
+.di
+.D
+.rchar \[xx] ~
+Now \[xx] and ~ again.
+.br
+\Z'abc'def \Zx and \Z'\h'1i''
+.br
+.bd R 3
+bold \[bx] here
+.bd R
+.cs R 20
+cs \[bx] here
+.cs R

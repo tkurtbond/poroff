@@ -1,0 +1,16 @@
+.do xflag 3
+.pl 1.5i
+.pn 5
+.ll 1.5i
+.wswarn 2 95 105
+.wsmark
+Now is the time for all good men to come to the aid of the party. A quick brown fox jumps over the lazy dog, and supercalifragilistic words make wide spaces in narrow columns indeed.
+Supercalifragilisticexpialidociousness antidisestablishmentarianism words.
+.br
+.minss 80
+Now is the time for all good men to come to the aid of the party. A quick brown fox jumps over the lazy dog, and supercalifragilistic words make wide spaces in narrow columns indeed.
+.br
+.tm page \n%
+.warn 0
+Supercalifragilisticexpialidociousness antidisestablishmentarianism words.
+.br

@@ -1,0 +1,9 @@
+.nr a 1
+\n(.A \n(.T \na \n(.H \n(.V \n(.o \n(.l \n(.p
+.pl 4i
+.sp 3i
+text\fBbold\fP
+.bp
+page two \*(xx
+.bp
+three

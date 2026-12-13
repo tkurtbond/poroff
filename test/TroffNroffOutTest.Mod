@@ -15,7 +15,12 @@ MODULE TroffNroffOutTest;
    no messages and exited with 0 on each; tools/mknroffout makes it.
    pic3.tr's alone is changed by hand, as the user chose (#2b, PLAN.md,
    Phase 9.1, chunk 4): its .do in a picture is -x's .do too, setting
-   the string the reference leaves empty.
+   the string the reference leaves empty. text.tr's line of \[u00E9]
+   and \[u4E2D] is changed too, as the user chose (#2b, PLAN.md,
+   Phase 9.1, chunk 5): the reference reads \[uXXXX] only under
+   .nr .g 1, and sets nothing for it otherwise; poroff reads it
+   always, as groff does, giving what the reference does under
+   .nr .g 1 ("é 中 wide中x").
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 

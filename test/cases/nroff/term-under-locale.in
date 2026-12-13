@@ -1,0 +1,12 @@
+.ul 2
+under lined
+plain
+.cu 1
+continuous underline
+.uf 3
+.ul
+bold under
+.ft B
+bold \fIitalic\fP
+.bd 1 2
+embolden

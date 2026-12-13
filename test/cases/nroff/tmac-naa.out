@@ -1,0 +1,66 @@
+
+
+TEST(I)                     12/12/26                      TEST(I)
+
+
+
+NAME
+     test - a test of the sixth edition's manual macros
+
+SYNOPSIS
+     _t_e_s_t [ _o_p_t_i_o_n ] file ...
+
+DESCRIPTION
+     _T_e_s_t does nothing at all, at length, over more than one line
+     of the page so that the text is filled.
+
+     -a   An option, with a hanging tag.
+
+SEE ALSO
+     other(I)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                              - 1 -
+
+

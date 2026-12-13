@@ -1,0 +1,5 @@
+.do xflag 3
+.psbb ../../files/miss2.eps
+A \n[llx] \n[lly] \n[urx] \n[ury]
+.psbb ../../files/miss3.eps
+B \n[llx] \n[lly] \n[urx] \n[ury]

@@ -66,7 +66,8 @@ IMPORT RoffCtype, RoffDiag, RoffOut, S := RoffStrings, UnixFiles, UnixErrors,
   Ma := TroffMacros, N := TroffNum, R := TroffRegs, E := TroffEnv,
   Es := TroffEscapes, T := TroffMain, Cond := TroffCond,
   Msg := TroffMsg, CT := TroffCharTab, FT := TroffFontTab,
-  Dev := TroffDev, Term := TroffTerm, Names := TroffNames, L := TroffLine;
+  Dev := TroffDev, Term := TroffTerm, Names := TroffNames, L := TroffLine,
+  UnixTerminals;
 
 CONST
   Space = 32;
@@ -92,6 +93,7 @@ VAR
   csiWidth: ARRAY 4 OF INTEGER;  (* csi_width: cells for wcwidth's
     0 .. 3 *)
   hflg*: BOOLEAN;  (* -h: tabs for spaces in the output *)
+  initbd*: INTEGER;  (* -u: initbdtab[3], 3 unless -u sets it *)
   dtab: INTEGER;  (* the tab stops' spacing, for -h *)
   esc, lead: INTEGER;  (* the motion not yet put out, across and down *)
   esct: INTEGER;  (* where across the line the output is *)
@@ -100,6 +102,8 @@ VAR
   olinep: INTEGER;
   convs: Conv;  (* utf8oc *)
   nl, empty, bs, sp: S.String;  (* move's "\n", "", "\b" and " " *)
+  ttySaved: BOOLEAN;  (* -q found standard input a terminal *)
+  ttyEcho: BOOLEAN;  (* and whether it echoed then *)
 
 (* Widths *)
 
@@ -195,6 +199,13 @@ BEGIN
   RETURN ORD(CAP(c)) - ORD("A") + 10
 END Hex;
 
+(* s[from] up to s[to - 1] are hex digits *)
+PROCEDURE AllHex(s: ARRAY OF CHAR; from, to: INTEGER): BOOLEAN;
+BEGIN
+  WHILE (from < to) & IsHex(s[from]) DO INC(from) END;
+  RETURN from = to
+END AllHex;
+
 PROCEDURE Missing(delim: INTEGER; name-: ARRAY OF CHAR; bracket: BOOLEAN);
 BEGIN
   IF Msg.Warns(Msg.WarnChar) THEN
@@ -253,19 +264,19 @@ BEGIN
         temp[s] := 0X;
         IF j = ORD("]") THEN
           l := s;
-          IF N.gemu THEN
-            IF (l = 5) & (temp[0] = "u") & IsHex(temp[1]) & IsHex(temp[2])
-                & IsHex(temp[3]) & IsHex(temp[4]) THEN
-              n := ((Hex(temp[1]) * 16 + Hex(temp[2])) * 16 + Hex(temp[3]))
-                * 16 + Hex(temp[4]);
-              IF n # 0 THEN RETURN SetUc0(n) END
-            ELSIF ((l = 6) OR (l = 7) & IsDigit(temp[6])) & IsDigit(temp[5])
-                & IsDigit(temp[4]) & (temp[0] = "c") & (temp[1] = "h")
-                & (temp[2] = "a") & (temp[3] = "r") THEN
-              n := 0;
-              FOR j := 4 TO l - 1 DO n := n * 10 + ORD(temp[j]) - ORD("0") END;
-              IF n <= 255 THEN RETURN WithBits(n + FT.nchtab + Spec) END
-            END
+          (* the C reads these only under gemu, \[uXXXX] with four hex
+             digits; here always, with four to six, as groff does: the
+             user's choice #2b (PLAN.md, Phase 9.1, chunk 5) *)
+          IF (l >= 5) & (l <= 7) & (temp[0] = "u") & AllHex(temp, 1, l) THEN
+            n := 0;
+            FOR j := 1 TO l - 1 DO n := n * 16 + Hex(temp[j]) END;
+            IF (n # 0) & (n <= 10FFFFH) THEN RETURN SetUc0(n) END
+          ELSIF ((l = 6) OR (l = 7) & IsDigit(temp[6])) & IsDigit(temp[5])
+              & IsDigit(temp[4]) & (temp[0] = "c") & (temp[1] = "h")
+              & (temp[2] = "a") & (temp[3] = "r") THEN
+            n := 0;
+            FOR j := 4 TO l - 1 DO n := n * 10 + ORD(temp[j]) - ORD("0") END;
+            IF n <= 255 THEN RETURN WithBits(n + FT.nchtab + Spec) END
           END;
           j := Term.Find(t, temp);
           IF j > 0 THEN RETURN WithBits(j) END;
@@ -645,7 +656,9 @@ BEGIN
 END Em;
 
 (* The requests nroff has but does nothing with: casedummy and the
-   empty ones *)
+   empty ones (casecf, casepsbb and casefchar are empty under NROFF,
+   so .cf copies nothing, .psbb sets no registers, and .fchar defines
+   nothing) *)
 PROCEDURE Dummy;
 END Dummy;
 
@@ -947,6 +960,9 @@ BEGIN
           WHILE j > 1 DO O.Put(08X); O.Put(CHR(k)); DEC(j) END
         ELSIF multi & (k >= FT.nchtab + Spec) THEN
           mb := Mb(Tr2un(k));
+          (* a code of 0 (a .char name .rchar removed): nothing, as
+             troff and groff write; the C's wctomb writes a NUL byte
+             (PLAN.md, Phase 9.1, chunk 5, #1b) *)
           IF mb[0] # 0X THEN
             PutS(mb);
             WHILE j > 1 DO
@@ -1071,12 +1087,29 @@ END Stop;
 
 (* twdone: at the end, what is not written dropped, twrest written,
    and .pi's program waited for *)
+(* n5.c's save_tty, for -q: whether standard input is a terminal that
+   echoes, kept to give back at the end (restore_tty) *)
+PROCEDURE SaveTty*;
+VAR err: UnixErrors.Error;
+BEGIN
+  ttySaved := UnixTerminals.Echo(0, ttyEcho, err)
+END SaveTty;
+
+(* echo_off and echo_on: .rd's input not echoed under -q, and echoed
+   again at its end, if save_tty found a terminal *)
+PROCEDURE Echo(on: BOOLEAN);
+VAR err: UnixErrors.Error;
+BEGIN
+  IF ttySaved & UnixTerminals.SetEcho(0, on, err) THEN END
+END Echo;
+
 PROCEDURE TwDone;
 BEGIN
   O.DropOutput;
   PutS(t.twrest);
   O.Flusho;
-  O.ClosePipe
+  O.ClosePipe;
+  Echo(ttyEcho)  (* restore_tty *)
 END TwDone;
 
 (* The device's methods *)
@@ -1132,9 +1165,12 @@ END CharCode;
 
 (* Starting *)
 
-PROCEDURE SetDummies;
+(* nroff.d/pt.h's casedummy requests; set once every module has
+   registered its requests, since some (.elpchar, .fchar) are set by
+   modules started after the terminal *)
+PROCEDURE SetDummies*;
 CONST
-  List = "track fallback hidechar fzoom kern papersize mediasize lhang rhang kernpair kernbefore kernafter ftr feature trimat bleedat cropat fspacewidth spacewidth fdeferlig fkern minss letadj adjletpen adjpenalty elpchar elppen exhyp lastlinestretch letcalc letpen letshp letspc letstren letthresh linepenalty looseness overrunpenalty rhanglevel wrdspc wscalc wsmark wsmin wswarn ps lg flig cs ss ";
+  List = "track fallback hidechar fzoom kern papersize mediasize lhang rhang kernpair kernbefore kernafter ftr feature trimat bleedat cropat fspacewidth spacewidth fdeferlig fkern minss letadj adjletpen adjpenalty elpchar elppen exhyp lastlinestretch letcalc letpen letshp letspc letstren letthresh linepenalty looseness overrunpenalty rhanglevel wrdspc wscalc wsmark wsmin wswarn ps lg flig cs ss cf psbb fchar ";
 VAR name: ARRAY 24 OF CHAR; s: ARRAY LEN(List) + 1 OF CHAR; i, j: INTEGER;
 BEGIN
   s := List; i := 0; j := 0;
@@ -1160,7 +1196,7 @@ VAR d: Terminal; status, i: INTEGER;
 BEGIN
   status := Term.Read(prefix, name, utf8Locale, t);
   IF status # 0 THEN RETURN status END;
-  multi := multiLocale;
+  multi := multiLocale; E.NoLetters;
   csiWidth[0] := 1; csiWidth[1] := 1; csiWidth[2] := 2; csiWidth[3] := 3;
   IF t.utf8 THEN csiWidth[0] := 0 END;
   NEW(d); d.terminal := TRUE; d.hor := t.hor; d.adj := t.adj;
@@ -1172,7 +1208,7 @@ BEGIN
   FT.Init(NFont);
   FT.label[1] := ORD("R"); FT.label[2] := ORD("I"); FT.label[3] := ORD("B");
   FT.label[4] := C.Pair(ORD("B"), ORD("I")); FT.label[5] := ORD("S");
-  FT.bd[3] := 3; FT.bd[4] := 3;
+  FT.bd[3] := initbd; FT.bd[4] := 3;
   FT.nfonts := 5; FT.smnt := 5;
   FT.nchtab := t.count;
   SpecNames;
@@ -1190,7 +1226,6 @@ BEGIN
   Es.setulink := SetLink;
   I.backspace := Backspace; I.setuc0 := SetUc0;
   Cond.fontExists := FontExists;
-  SetDummies;
   T.Set("ft", CaseFt); T.Set("fp", CaseFp); T.Set("fps", CaseFps);
   T.Set("bd", CaseBd); T.Set("vs", CaseVs);
   R.Enter(".s", RegS); R.Enter(".sr", RegSr); R.Enter(".ps", RegPs);
@@ -1215,13 +1250,14 @@ PROCEDURE InitOutput*;
 BEGIN
   O.firstWrite := FirstWrite;
   L.getText := GetText;
-  I.stop := Stop;
+  I.stop := Stop; I.echo := Echo;
   RoffDiag.closeOutput := TwDone;
   O.po := 0  (* n10.c's ptinit's po = PO, nroff's 0 *)
 END InitOutput;
 
 BEGIN
-  t := NIL; multi := FALSE; hflg := FALSE; dtab := 0;
+  t := NIL; multi := FALSE; hflg := FALSE; initbd := 3; dtab := 0;
+  ttySaved := FALSE; ttyEcho := TRUE;
   esc := 0; lead := 0; esct := 0; oxfont := 1;
   NEW(oline, 100); olinep := 0; convs := NIL;
   nl := Str(0AX); empty := Str(""); bs := Str(08X); sp := Str(" ");

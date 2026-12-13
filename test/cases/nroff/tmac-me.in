@@ -1,0 +1,71 @@
+.\" The me macros: title page, sections, paragraphs, lists, keeps, footnotes, two columns and the index (Phase 8.5).
+.th
+.tp
+.(l C
+.sz +4
+\fBA Test of the me Macros\fP
+.sz -4
+.sp
+A. Writer
+.)l
+.bp
+.++ C
+.+c "Introduction"
+.pp
+This is a paragraph of text set with the me macros, long enough to
+be filled and adjusted across more than one line of the page, so
+that the line builder has work to do.\**
+.(f
+\**This is a footnote, set at the foot of the page.
+.)f
+.sh 1 "A Section"
+.lp
+A left-block paragraph.
+.ip (a)
+An indented paragraph with a tag.
+.ip (b) 8n
+Another, with a wider indent.
+.np
+A numbered paragraph.
+.np
+And a second.
+.bu
+A bulleted paragraph.
+.sh 2 "A Subsection"
+.(q
+A quotation, set narrower than the text around it, with enough words
+to need a second line.
+.)q
+.(b C
+A block, centred, kept together.
+.)b
+.(z
+.ce
+A floating keep.
+.)z
+.(x
+An entry for the index.
+.)x
+.uh "An Unnumbered Heading"
+.pp
+Words \*(lqquoted\*(rq, \fIitalic\fP, \fBbold\fP, and
+.ul
+underlined.
+.bx boxed
+words.
+.2c
+.pp
+Two columns of text, which is long enough that it will wrap onto
+several lines in each of the two narrow columns of the page.
+.pp
+A second paragraph in the columns, to fill them some more and
+perhaps reach the second column of the page.
+.1c
+.sh 1 "Another Section"
+.pp
+Text after the columns.
+.ba +5n
+.pp
+Text with the base indent moved.
+.ba -5n
+.xp

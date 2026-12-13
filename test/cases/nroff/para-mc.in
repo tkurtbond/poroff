@@ -1,0 +1,11 @@
+.do xflag 3
+.pl 50i
+.ll 3i
+.ad p
+.mc |
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, and then the dog wakes up and chases the fox across the field, which is very large indeed. A paragraph set at once considers every line together, as Knuth and Plass described for TeX; it costs more but looks better than the greedy way.
+.br
+.mc
+.nm 1
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, and then the dog wakes up and chases the fox across the field, which is very large indeed. A paragraph set at once considers every line together, as Knuth and Plass described for TeX; it costs more but looks better than the greedy way.
+.br

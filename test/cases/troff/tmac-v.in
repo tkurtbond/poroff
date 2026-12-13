@@ -1,4 +1,6 @@
 .\" The viewgraph macros (Phase 8.5).
+.\" The date pinned, so the output is the same every day.
+.ds )Y 12/12/2026
 .VS 1 "December 12, 2026"
 .Sh "A Viewgraph"
 .A "First point, a long one that runs onto a second line of the slide"

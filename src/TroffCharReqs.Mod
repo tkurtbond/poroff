@@ -227,14 +227,16 @@ BEGIN
 END Defined;
 
 (* setchar: c, a character .char defines, set: the CHAR that stands
-   for it; or c itself, if .fchar defines it and its font has it *)
+   for it; or c itself, if .fchar defines it and its font has it
+   (on the typesetter only: under NROFF the C has no onfont, and a
+   .fchar character is always replaced) *)
 PROCEDURE SetChar(c: Tchar): Tchar;
 VAR f: FmtChar; k, n, savxflag, saveschar: INTEGER; csp: CT.Tchars;
   w: INTEGER;
 BEGIN
   k := C.Cbits(c);
   IF (FT.trtab # NIL) & (k < LEN(FT.trtab^)) THEN k := FT.trtab[k] END;
-  IF CT.Fallback(k) & W.Onfont(c) THEN RETURN c END;
+  IF CT.Fallback(k) & ~Dev.dev.terminal & W.Onfont(c) THEN RETURN c END;
   IF C.IsZbit(c) THEN RETURN c END;
   n := Prepchar(f);
   INC(Cp.fmtchar);

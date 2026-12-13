@@ -1,0 +1,31 @@
+.do xflag 3
+.pl 50i
+.ll 1.2i
+.ad p
+.hy 1
+.adjpenalty 5000 0.3
+.wscalc 1
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, and then the dog wakes up and chases the fox across the field, which is very large indeed. A paragraph set at once considers every line together, as Knuth and Plass described for TeX; it costs more but looks better than the greedy way. Extraordinarily, incomprehensibilities notwithstanding, typesetting characteristically demonstrates interdisciplinary considerations.
+.br
+.sp
+.wscalc 11
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, and then the dog wakes up and chases the fox across the field, which is very large indeed. A paragraph set at once considers every line together, as Knuth and Plass described for TeX; it costs more but looks better than the greedy way. Extraordinarily, incomprehensibilities notwithstanding, typesetting characteristically demonstrates interdisciplinary considerations.
+.br
+.sp
+.wscalc 3
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, and then the dog wakes up and chases the fox across the field, which is very large indeed. A paragraph set at once considers every line together, as Knuth and Plass described for TeX; it costs more but looks better than the greedy way. Extraordinarily, incomprehensibilities notwithstanding, typesetting characteristically demonstrates interdisciplinary considerations.
+.br
+.sp
+.adjpenalty 5000 0.3 1.05
+.wscalc 1
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, and then the dog wakes up and chases the fox across the field, which is very large indeed. A paragraph set at once considers every line together, as Knuth and Plass described for TeX; it costs more but looks better than the greedy way. Extraordinarily, incomprehensibilities notwithstanding, typesetting characteristically demonstrates interdisciplinary considerations.
+.br
+.sp
+.wscalc 10
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, and then the dog wakes up and chases the fox across the field, which is very large indeed. A paragraph set at once considers every line together, as Knuth and Plass described for TeX; it costs more but looks better than the greedy way. Extraordinarily, incomprehensibilities notwithstanding, typesetting characteristically demonstrates interdisciplinary considerations.
+.br
+.sp
+.wscalc 3
+Now is the time for all good men to come to the aid of their party. The quick brown fox jumps over the lazy dog, and then the dog wakes up and chases the fox across the field, which is very large indeed. A paragraph set at once considers every line together, as Knuth and Plass described for TeX; it costs more but looks better than the greedy way. Extraordinarily, incomprehensibilities notwithstanding, typesetting characteristically demonstrates interdisciplinary considerations.
+.br
+.sp

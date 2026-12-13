@@ -1,0 +1,5 @@
+.do xflag 3
+.char \[house] [HOUSE]
+A ⌂ b \[u2302] c \C'house' d \[house] e
+.fchar \[ff] F-F
+x\[ff]y ﬀ

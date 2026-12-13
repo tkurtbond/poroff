@@ -80,17 +80,20 @@ IMPORT Platform, Calendar, Clocks, Instants, TimeZones,
   Pg := TroffPage, G := TroffGlyphs, FR := TroffFontReqs,
   Lg := TroffLig, Dr := TroffDraw, Dv := TroffDevice, K := TroffKern,
   Lt := TroffLetter, Pa := TroffPara, CR := TroffCharReqs, FQ := TroffFileReqs,
-  Ts := TroffTypeset;
+  Ts := TroffTypeset, Terminal := TroffTerminal, Pic := TroffPic;
 
 CONST
-  Version = "poroff troff, 0.0.0 (prerelease)";
+  TroffVersion = "poroff troff, 0.0.0 (prerelease)";
+  NroffVersion = "poroff nroff, 0.0.0 (prerelease)";
 
 TYPE
   String = S.String;
   Strings = POINTER TO ARRAY OF String;
 
 VAR
-  devname, fontdir: String;
+  nroff: BOOLEAN;  (* the terminal device: the C's NROFF *)
+  devname, fontdir: String;  (* fontdir nroff's termtab *)
+  hflg, eqflg: BOOLEAN;  (* nroff's -h and -e *)
   mfiles: Strings;  (* -m's files, mflg of them *)
   mflg, nmfi: INTEGER;  (* the -m options, and the files found *)
   pnlist: ARRAY L.NPN OF INTEGER;  (* -o's list *)
@@ -246,9 +249,16 @@ BEGIN
   I.Start(0AX)
 END Define;
 
+(* An option neither device knows, or the other device's, which ends
+   the command at once *)
+PROCEDURE Unknown(a-: ARRAY OF CHAR);
+BEGIN
+  Error2("unknown option ", a); RoffDiag.Exit(2)
+END Unknown;
+
 (* The options, from argument 1 on; the index of the first file *)
 PROCEDURE Options(): INTEGER;
-VAR k: INTEGER; a: String;
+VAR k, bd: INTEGER; a: String;
 BEGIN
   k := 1;
   LOOP
@@ -266,11 +276,15 @@ BEGIN
       END
     | 0X: EXIT
     | "i": I.stdi := TRUE
-    | "q": Error("-q option ignored in troff")
+    | "q":
+      IF nroff THEN I.quiet := TRUE; Terminal.SaveTty
+      ELSE Error("-q option ignored in troff")
+      END
     | "n": L.npn := Ctoi(a^, 2)
     | "u":
-      F.initbd := Ctoi(a^, 2);
-      IF (F.initbd < 0) OR (F.initbd > 50) THEN F.initbd := 0 END
+      bd := Ctoi(a^, 2);
+      IF (bd < 0) OR (bd > 50) THEN bd := 0 END;
+      IF nroff THEN Terminal.initbd := bd ELSE F.initbd := bd END
     | "s":
       L.stop := Ctoi(a^, 2);
       IF L.stop = 0 THEN L.stop := 1 END
@@ -284,15 +298,24 @@ BEGIN
     | "x":
       IF a[2] # 0X THEN I.xflag := Strtol(a^, 2) ELSE I.xflag := 2 END
     | "X": I.xflag := 0
-    | "z": O.noOut := TRUE; O.ascii := TRUE; L.nofeed := TRUE
-    | "a": O.ascii := TRUE; L.nofeed := TRUE
-    | "f": L.nofeed := TRUE
+    | "z":
+      O.noOut := TRUE;
+      IF ~nroff THEN O.ascii := TRUE; L.nofeed := TRUE END
+    | "a", "f", "h", "e":
+      IF nroff & (a[1] = "h") THEN hflg := TRUE
+      ELSIF nroff & (a[1] = "e") THEN eqflg := TRUE
+      ELSIF ~nroff & (a[1] = "a") THEN O.ascii := TRUE; L.nofeed := TRUE
+      ELSIF ~nroff & (a[1] = "f") THEN L.nofeed := TRUE
+      ELSE Unknown(a^)
+      END
     | "#": Error("DEBUG not enabled")
     | "V":
-      RoffOut.String(Version); RoffOut.Ln; RoffOut.Flush;
+      IF nroff THEN RoffOut.String(NroffVersion)
+      ELSE RoffOut.String(TroffVersion)
+      END;
+      RoffOut.Ln; RoffOut.Flush;
       RoffDiag.Exit(0)
-    ELSE
-      Error2("unknown option ", a^); RoffDiag.Exit(2)
+    ELSE Unknown(a^)
     END;
     INC(k)
   END;
@@ -322,14 +345,22 @@ BEGIN
   R.SetNr("year", SHORT(d.year), 0)
 END Date;
 
-(* Main: run the command, with the arguments the program has *)
-PROCEDURE Main*;
-VAR k: INTEGER; a: String; pid: R.Reg;
+(* Main: run the command, with the arguments the program has, on the
+   terminal (nroff) or the typesetter (troff) *)
+PROCEDURE Main*(terminal: BOOLEAN);
+VAR k, status: INTEGER; a: String; pid: R.Reg;
 BEGIN
+  nroff := terminal;
   a := RoffArgs.Get(0); RoffDiag.SetName(a^);
   devname := RoffArgs.Getenv("TYPESETTER");
-  IF devname = NIL THEN devname := S.New("ps") END;
-  fontdir := RoffData.fontDir;
+  IF nroff THEN
+    IF devname = NIL THEN devname := S.New("37") END;
+    fontdir := S.Concat(RoffData.tabDir^, "/tab.")
+  ELSE
+    IF devname = NIL THEN devname := S.New("ps") END;
+    fontdir := RoffData.fontDir
+  END;
+  hflg := FALSE; eqflg := FALSE;
   NEW(mfiles, 4); mflg := 0; nmfi := 0;
   pnp := 0; pages := FALSE;
   k := Options();
@@ -339,13 +370,27 @@ BEGIN
   FOR k := 0 TO mflg - 1 DO I.AddMacroFile(mfiles[k]^) END;
   (* init2 *)
   I.Init(devname^);
-  Ts.Init;
-  IF ~W.Init(fontdir, devname^) THEN RoffDiag.Exit(1) END;
-  Lg.Init; Dr.Init; Dv.Init;
-  O.Init; Dt.Init;
-  L.Init; Fi.Init; Tb.Init; Hy.Init; Pg.Init; G.Init; FR.Init; K.Init;
-  CR.Init; FQ.Init;
-  Lt.Init; Pa.Init;
+  IF nroff THEN
+    (* the requests nroff shares with troff's modules, and then the
+       terminal's own, among them the ones that do nothing there *)
+    FR.Init; FQ.Init; Lt.Init; Pa.Init;
+    Terminal.hflg := hflg;
+    (* the locale is UTF-8, whatever it is called (decision 3), so
+       -Tlocale reads tab.utf8, and multi_locale is set *)
+    status := Terminal.Init(fontdir^, devname^, TRUE, TRUE, eqflg);
+    IF status # 0 THEN RoffDiag.Exit(status) END;
+    Dr.Init; Dv.Init;
+    O.Init; Terminal.InitOutput; Pic.Init
+  ELSE
+    Ts.Init;
+    IF ~W.Init(fontdir, devname^) THEN RoffDiag.Exit(1) END;
+    Lg.Init; Dr.Init; Dv.Init;
+    O.Init; Dt.Init
+  END;
+  L.Init; Fi.Init; Tb.Init; Hy.Init; Pg.Init;
+  IF ~nroff THEN G.Init; FR.Init; K.Init END;
+  CR.Init;
+  IF ~nroff THEN FQ.Init; Lt.Init; Pa.Init ELSE Terminal.SetDummies END;
   IF pages THEN L.SetPages(pnlist) END;
   Date;
   R.SetNr(".g", I.gflag, 0);

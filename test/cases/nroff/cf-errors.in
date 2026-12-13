@@ -1,0 +1,4 @@
+.cf
+before
+.cf ../../files/nosuch.txt
+not read

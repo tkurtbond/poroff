@@ -1,0 +1,4 @@
+lsm: lss=48 lsn=2 .k=0 .n=0
+lsm: lss=96 lsn=4 .k=264 .n=0
+lsm: lss=24 lsn=1 .k=720 .n=408
+lsm: lss=24 lsn=1 .k=0 .n=1056

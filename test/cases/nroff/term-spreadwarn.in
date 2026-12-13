@@ -1,0 +1,15 @@
+.do xflag 3
+.spreadwarn 1m
+.ll 20n
+.nh
+aa bb cc dd verylongwordnumberone and
+a b c d e f verylongwordnumbertwo x
+.br
+.spreadwarn 2n
+ab cd ef averyveryverylongword gh ij
+.br
+.ad p
+.spreadwarn 1m
+aa bb cc dd verylongwordnumberone and
+a b c d e f verylongwordnumbertwo x
+.br

@@ -1,0 +1,38 @@
+.do xflag 3
+.ll 2i
+.wswarn 2
+Now is the time for all good men to come to the aid of the party. A quick brown fox jumps over the lazy dog, and supercalifragilistic words make wide spaces in narrow columns indeed. Ab cd ef gh ij kl mn op qr st uv wx yz, then antidisestablishmentarianism again and again.
+.br
+.tm wswarn=\n[.wswarn] lwr=\n[.wswarnlwr] upr=\n[.wswarnupr]
+.wswarn 2 90 110
+.tm wswarn=\n[.wswarn] lwr=\n[.wswarnlwr] upr=\n[.wswarnupr]
+Now is the time for all good men to come to the aid of the party. A quick brown fox jumps over the lazy dog, and supercalifragilistic words make wide spaces in narrow columns indeed. Ab cd ef gh ij kl mn op qr st uv wx yz, then antidisestablishmentarianism again and again.
+.br
+.wswarn 1 50.5 300.25
+.tm wswarn=\n[.wswarn] lwr=\n[.wswarnlwr] upr=\n[.wswarnupr]
+Now is the time for all good men to come to the aid of the party. A quick brown fox jumps over the lazy dog, and supercalifragilistic words make wide spaces in narrow columns indeed. Ab cd ef gh ij kl mn op qr st uv wx yz, then antidisestablishmentarianism again and again.
+.br
+.wswarn 7 0 99
+.tm 7 0 99: wswarn=\n[.wswarn] lwr=\n[.wswarnlwr] upr=\n[.wswarnupr]
+.wswarn -3 101 100
+.tm -3 101 100: wswarn=\n[.wswarn] lwr=\n[.wswarnlwr] upr=\n[.wswarnupr]
+.wswarn x y z
+.tm xyz: wswarn=\n[.wswarn] lwr=\n[.wswarnlwr] upr=\n[.wswarnupr]
+.wswarn
+.tm alone: wswarn=\n[.wswarn]
+.wswarn 2 100 100
+.tm 100 100: lwr=\n[.wswarnlwr] upr=\n[.wswarnupr]
+.wswarn 2 66.7 150
+.bp
+.ad c
+Now is the time for all good men to come to the aid of the party. A quick brown fox jumps over the lazy dog, and supercalifragilistic words make wide spaces in narrow columns indeed. Ab cd ef gh ij kl mn op qr st uv wx yz, then antidisestablishmentarianism again and again.
+.br
+.ad b
+.ll 4i
+Supercalifragilisticexpialidocious
+.br
+Antidisestablishmentarianismxx yy
+.br
+.na
+Now is the time for all good men to come to the aid of the party. A quick brown fox jumps over the lazy dog, and supercalifragilistic words make wide spaces in narrow columns indeed. Ab cd ef gh ij kl mn op qr st uv wx yz, then antidisestablishmentarianism again and again.
+.br

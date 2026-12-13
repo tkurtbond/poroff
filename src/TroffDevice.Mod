@@ -78,7 +78,7 @@ IMPORT S := RoffStrings, RoffDiag, C := TroffChars, I := TroffInput,
   Msg := TroffMsg, N := TroffNum, E := TroffEnv, Es := TroffEscapes,
   F := TroffFonts, R := TroffRegs, L := TroffLine, O := TroffOut,
   Dt := TroffDitOut,
-  T := TroffMain, Cp := TroffCopy;
+  T := TroffMain, Cp := TroffCopy, Dev := TroffDev;
 
 CONST
   Nl = 10;
@@ -307,23 +307,31 @@ BEGIN
 END CaseCropAt;
 
 (* n4.c's .A, .T, .V and .H: -a, the -T options given (dotT), and
-   the device's vertical and horizontal resolutions *)
+   the device's vertical and horizontal resolutions. ascii is ASCII,
+   1, under NROFF, and every other use of it in the code both devices
+   share is under #ifndef NROFF, so on the terminal O.ascii stays FALSE
+   and .A alone is 1. *)
 PROCEDURE RegA(VAR v: R.Value);
 BEGIN
-  IF O.ascii THEN v.i := 1 END
+  IF O.ascii OR Dev.dev.terminal THEN v.i := 1 END
 END RegA;
 
 PROCEDURE RegT(VAR v: R.Value); BEGIN v.i := dotT END RegT;
 PROCEDURE RegV(VAR v: R.Value); BEGIN v.i := N.vert END RegV;
 PROCEDURE RegH(VAR v: R.Value); BEGIN v.i := N.hor END RegH;
 
+(* After the device's init: on the terminal, the registers and \O
+   (n5.c's setolt, shared); \A, \T and \W are the terminal's, and the
+   requests do nothing there (pt.h's casedummy) *)
 PROCEDURE Init*;
 BEGIN
   R.Enter(".A", RegA); R.Enter(".T", RegT);
   R.Enter(".V", RegV); R.Enter(".H", RegH);
+  Cp.olt := SetOlt;
+  IF Dev.dev.terminal THEN RETURN END;
   anchorCnt := 0; linkCnt := 0; ulinkCnt := 0; linkin := 0;
   Es.setanchor := SetAnchor; Es.setlink := SetLink;
-  Es.setulink := SetULink; Cp.olt := SetOlt;
+  Es.setulink := SetULink;
   T.Set("papersize", CasePaperSize); T.Set("mediasize", CaseMediaSize);
   T.Set("trimat", CaseTrimAt); T.Set("bleedat", CaseBleedAt);
   T.Set("cropat", CaseCropAt)

@@ -1,0 +1,11 @@
+a\b"xyz"b
+.br
+c\L"3v"d\L"-2v"e\L"5"f\L"-7u"
+.br
+\D"l 1i 0"x\D"l 0 2v"
+.br
+\l"2i"\l"1i\(ru"
+.sp 2
+\D"b 1i 3v"\D"e 1i 1i"
+.do xflag 3
+\D"l 1i 0"\D"p 1i 0 0 2v"

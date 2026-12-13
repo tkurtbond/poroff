@@ -1,0 +1,11 @@
+.ps 12
+.nr x 1n
+\n(.s \n[.ps] \n[.psr] \n(x \w"abc"
+.ps 15
+\n[.ps] \n[.psr] \n[.sr] \n(.s
+.sp
+.tl ~a~b~c~
+.nr y 3P+2v+1p+1i+1c+1m+1u
+\ny
+.utf8conv 1
+x

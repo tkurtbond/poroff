@@ -1,0 +1,5 @@
+nroff: .el without matching .ie; line 3, file el-warn.in
+el of ie
+nroff: .el without matching .ie; line 6, file el-warn.in
+M's unfinished chain, its .ie taken by the outer .el
+ie 1

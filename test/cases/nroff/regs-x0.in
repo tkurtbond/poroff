@@ -1,0 +1,6 @@
+.\" the registers the command line sets
+A=\n(.A T=\n(.T V=\n(.V H=\n(.H F=\n(.F X=\n(.X Y=\n(.Y g=\n(.g P=\n(.P
+.br
+.do xflag 0
+X=\n(.X Y=\n(.Y
+.br

@@ -1,0 +1,23 @@
+.do xflag 3
+.ll 2i
+.lhang R
+.lhang R "
+.rhang XX . 100
+.lhang R "\(*a 200 x
+.rhang R .\fI,\fR 300
+"Missing arguments," she said, quietly enough that the man in
+the corner could not hear, "and the rest," with x at the start.
+.br
+.in 1i
+.ti -0.5i
+"Temporary indent," she said, quietly enough that the man in
+the corner could not hear.
+.in 0
+.br
+.do lpfx "\-
+"Prefix" here, with a hang. and more words after it to fill.
+.br
+.do lpfx
+.ll 1i
+"Overlong, and then again and then again and then again.
+.tl '"left'center.'right.'

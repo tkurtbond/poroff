@@ -310,6 +310,20 @@ BEGIN
   e.ninlev := 0; e.ainlev := 0; e.inlevp := NIL; e.evname := NIL
 END Initial;
 
+(* nroff's environment: tdef.h makes its letter spacing and shrinking,
+   its paragraph's penalties and its word-space settings the constant
+   0 under NROFF, so their registers read 0 (or 100 - 0) and nothing
+   changes them; set before Start copies env *)
+PROCEDURE NoLetters*;
+BEGIN
+  env.adjlathreshold := 0.0; env.adjthreshold := 0.0;
+  env.letlimlwr := 0.0; env.letlimupr := 0.0;
+  env.letpenlwr := 0.0; env.letpenupr := 0.0; env.letstren := 0.0;
+  env.letthreshlwr := 0.0; env.letthreshupr := 0.0;
+  env.overrunthreshold := 0.0;
+  env.wsupr := 0.0; env.wswarnlwr := 0.0; env.wswarnupr := 0.0
+END NoLetters;
+
 (* Starts the environments from env as troff's start has set it:
    n1.c's init, from "initenv = env" *)
 PROCEDURE Start*;

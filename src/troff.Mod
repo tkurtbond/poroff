@@ -7,5 +7,5 @@ MODULE troff;
 IMPORT TroffCmd;
 
 BEGIN
-  TroffCmd.Main
+  TroffCmd.Main(FALSE)
 END troff.

@@ -1,4 +1,4 @@
-troff: missing glyph \[u263A]; line 3, file b.tr
+troff: no glyph available for U+263A; line 3, file b.tr
 troff: no glyph available for U+263A; line 3, file b.tr; page 1
 troff: no glyph available for U+263A; line 3, file b.tr; page 1
 troff: missing glyph \[uni263A]; line 3, file b.tr; page 1
@@ -7,7 +7,6 @@ troff: missing glyph \[zzz]; line 3, file b.tr; page 1
 troff: missing glyph \Cxzzx; line 3, file b.tr; page 1
 troff: ] delimiter missing; line 3, file b.tr; page 1
 troff: no glyph available for U+263A; line 7, file b.tr; page 1
-troff: missing glyph \[char200]; line 7, file b.tr; page 1
 troff: missing glyph \[uni00E9]; line 7, file b.tr; page 1
 troff: no glyph available for U+1F600; line 7, file b.tr; page 1
 troff: missing glyph \C'zz'; line 7, file n1.tr; page 1
@@ -36,10 +35,10 @@ troff: Can't load font ../lib/poroff/doctools/font/devps/ZZ; line 14, file f1.tr
 troff: Can't load font ../lib/poroff/doctools/font/devps/99; line 15, file f1.tr; page 1
 troff: Can't load font ../lib/poroff/doctools/font/devps/ZZ; line 8, file h1.tr; page 1
 troff: no glyph available for U+263A; line 5, file g1.tr; page 1
-troff: missing glyph \[u1F600]; line 5, file g1.tr; page 1
+troff: no glyph available for U+1F600; line 5, file g1.tr; page 1
 troff: missing glyph \[u12]; line 5, file g1.tr; page 1
 troff: no glyph available for U+FFFF; line 5, file g1.tr; page 1
-troff: missing glyph \[char128]; line 6, file g1.tr; page 1
+troff: no glyph available for U+0080; line 6, file g1.tr; page 1
 troff: missing glyph \[char0]; line 6, file g1.tr; page 1
 troff: missing glyph \[charx]; line 6, file g1.tr; page 1
 troff: missing glyph \[uni00E9]; line 7, file g1.tr; page 1

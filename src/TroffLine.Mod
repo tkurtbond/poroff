@@ -1184,7 +1184,7 @@ BEGIN
   END;
   (* m0 *)
   IF E.env.shc # 0 THEN hc := E.env.shc ELSE hc := FT.cHyphen END;
-  W.Xbits(hc, 1);
+  IF ~Dev.dev.terminal THEN W.Xbits(hc, 1) END;  (* not under NROFF *)
   hys := Dev.dev.Width(hc);
   IF wholewd THEN st := M1a ELSE st := M1 END;
   LOOP
@@ -1209,7 +1209,7 @@ BEGIN
              crashes (decision 11). *)
           i := LineAt(E.env.linep + 1);
           s := C.Sbits(LineAt(E.env.linep)); ip := NIL;
-          IF s # 0 THEN ip := Lg.Rev(C.Fbits(i), C.Cbits(i)) END;
+          IF (s # 0) & ~Dev.dev.terminal THEN ip := Lg.Rev(C.Fbits(i), C.Cbits(i)) END;
           IF ip # NIL THEN
             lgs := C.With(Or(Lg.Strlg(C.Fbits(i), ip^, 0, s), Sfmask(i)),
               C.AutoLig);
@@ -1243,7 +1243,8 @@ BEGIN
       END
     | M1a:
       IF wholewd THEN x := 0 ELSE x := hys + lgw END;
-      IF (E.env.minspsz # 0) & (E.env.ad # 0) & (E.env.admod = 0)
+      IF Dev.dev.terminal THEN st := M2  (* m1a's tests: not under NROFF *)
+      ELSIF (E.env.minspsz # 0) & (E.env.ad # 0) & (E.env.admod = 0)
             & (E.env.wch < savwch) & (E.env.nwd # 0)
             & (CDiv(E.env.nel, E.env.nwd) > 0) & (E.env.nel < mnel)
           OR (E.env.nel + E.env.lsplow + E.env.lshlow >= x)
@@ -2219,9 +2220,12 @@ BEGIN
             & (E.env.adsp >= spreadlimit) THEN
           Msg.Begin;
           RoffDiag.String("spreadlimit exceeded, ");
-          (* the C's EM, a double here, not made an int *)
+          (* the C's EM: troff's a double here, not made an int;
+             nroff's the terminal's t.Em *)
           x := E.env.adsp;
-          RoffReals.G(x / W.EmPts(E.env.pts), b);
+          IF Dev.dev.terminal THEN RoffReals.G(x / N.em(), b)
+          ELSE RoffReals.G(x / W.EmPts(E.env.pts), b)
+          END;
           RoffDiag.String(b);
           RoffDiag.String("m");
           Msg.End;

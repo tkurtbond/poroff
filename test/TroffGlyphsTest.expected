@@ -29,20 +29,21 @@ wh7770cx
 h5000C``
 wh7220CPSA
 h7220CPSspace
-n12000 0
-H72000
-V24000
-h19980CPSeacute
+wh5830CPSeacute
+wh7770CPSA
+wh10550CPSEgrave
+wh9440CPSeacute
 wh7770CPSudieresis
 wh8330CPSeacute
 wh27750Caq
 wh5130Caq
 n12000 0
 H72000
-V48000
+V36000
 CPSeacute
 wh7770CPSA
-wh23870CPSeacute
+wh10550CPSEgrave
+wh16100CPSeacute
 wf10
 h7770C*a
 wh9640C*a
@@ -76,7 +77,8 @@ h6660cx
 n12000 0
 H72000
 V24000
-h19980CPSeacute
+h6660CPSEgrave
+wh16100CPSeacute
 n12000 0
 x trailer
 V792000

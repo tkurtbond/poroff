@@ -301,6 +301,16 @@ the user's #2b (a `.do` in a picture runs). troff's ditroff output
 moved from TroffOut to `src/TroffDitOut.Mod` (#1a), TroffOut keeping
 the output both devices share; troff is unchanged, valgrind is
 clean, and the tests pass on the five x86 BSD hosts.
+Chunk 5 (2026-12-13, poc 0.20.0): `src/nroff.Mod`, nroff's command
+(TroffCmd's `Main(TRUE)`, with `-T`, `-h`, `-e`, `-q`, `-u`), and
+the rest of the shared files' `#ifdef NROFF`s; `test/cases/nroff`
+(178 cases: every troff case's input, and `term-*`) matches the
+reference nroff apart from the agreed differences (#1b, a `.char`
+name after `.rchar` written as nothing; #2b, `\[uXXXX]` and
+`\[charNNN]` read always, in troff too, as groff reads them), and
+the corpus's nroff runs are in `make compare`. valgrind is clean,
+and the tests pass on the five x86 BSD hosts and sadric (before #2b,
+which is pure Oberon, checked on atla).
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

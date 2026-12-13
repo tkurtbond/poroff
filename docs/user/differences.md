@@ -2162,7 +2162,7 @@ text, `\[uXXXX]`, `\[charNNN]`) and of `\C'x'` and `\[x]`, since it
 stores the character in a type too small to hold the font: `\fBé\fP`
 isn't bold. poroff keeps the font, as groff does.
 
-Test: to come with nroff's case tests (PLAN.md, Phase 9.1, chunk 5).
+Test: `test/cases/nroff/term-font-utf8`.
 
 ### `\N` with a negative code (PLAN.md, Phase 9.1, chunk 3, #5b)
 
@@ -2185,3 +2185,52 @@ out of a picture, and as groff does.
 
 Test: `test/TroffNroffOutTest` (`pic3.tr`, its expected output the
 reference's changed by `tools/mknroffout`).
+
+### A `.char` name after `.rchar` (PLAN.md, Phase 9.1, chunk 5, #1b)
+
+A name `.char` added stays a character after `.rchar` removes its
+definition. heirloom's nroff then writes it, under `-Tlocale` and the
+tables with UTF-8, as the Unicode code 0, a NUL byte: after `.char
+\[xx] [XX]` and `.rchar \[xx]`, `Now \[xx] and` sets `Now`, a NUL,
+and `and`. poroff writes nothing for it, as heirloom's troff and
+groff do (groff also warns that `xx` is not defined).
+
+Tests: `test/cases/nroff/char-basic`, `char-misc`.
+
+### `\[uXXXX]` and `\[charNNN]` (PLAN.md, Phase 9.1, chunk 5, #2b)
+
+heirloom's troff and nroff read `\[uXXXX]` (four hex digits) and
+`\[charNNN]` only under groff's emulation, `.nr .g 1` after `.do
+xflag 3`, and troff's `\[charNNN]` only up to 127. Otherwise they are
+names no font has, and nothing is set: `a\[u00E9]b` gives `ab` (troff
+moving by a width it draws nothing in). poroff reads them always, as
+groff does: `\[u00E9]` and `\[char233]` are é, as `\U'e9'` and
+`\N'233'` are. `\[uXXXX]` takes four to six hex digits (`\[u1F600]`
+is `\U'1F600'`; a font's glyph named `u1D400` is still found by its
+name first), and `\[charNNN]` up to 255 is the Latin-1 character.
+Lowercase hex digits are still taken, as heirloom takes them, where
+groff takes only uppercase ones.
+
+Tests: `test/cases/troff/uname-char`, `char-unicode`, `kernpair`;
+`test/cases/nroff/uname-char`, `char-unicode`, `kernpair`,
+`hylang-nochar`, `hylang-sup`, `term-font-utf8`;
+`test/TroffGlyphsTest`, `TroffTerminalTest`, `TroffNroffOutTest`.
+
+### troff's differences, in nroff
+
+The differences listed above for troff that are not about its
+typesetter hold for nroff too, and its cases show them again:
+`test/cases/nroff` has a copy of every input of `test/cases/troff`,
+and those marked `.differs` there (`char-eol`, `el-warn`,
+`hylang-dir`, `hylang-empty`, `lc_ctype-label`, `m-nosuch`,
+`para-kzero`, `pm-eq`, `r-one`, `version`) are marked here too. One
+more shows a troff difference only in nroff: heirloom's nroff crashes
+on `.lpfx "\-` (`test/cases/nroff/hang2`), the uninitialised prefix
+of "`.lpfx` with a leading quote", above.
+
+In the corpus, upstream's own manual set by nroff (`doc/troff`,
+`tbl -Tlocale doc.tr | nroff -Tlocale`) shows "A relative tab stop
+after a right or centred one", above: its table of input names sets
+`.ta .25iC .5i +.55i 3.25iC +.25i +.55i`, heirloom's nroff ends the
+table at `+.25i`, and poroff puts the last two stops at 3.5i and
+4.05i, as groff 1.25.0 does.

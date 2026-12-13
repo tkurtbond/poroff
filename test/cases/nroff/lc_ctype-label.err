@@ -1,0 +1,2 @@
+nroff: lc_ctype: C is not a UTF-8 locale; input is still read as UTF-8; line 4, file lc_ctype-label.in; page 1
+nroff: lc_ctype: en_US.ISO-8859-1 is not a UTF-8 locale; input is still read as UTF-8; line 6, file lc_ctype-label.in; page 1

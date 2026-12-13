@@ -1,0 +1,7 @@
+.do xflag 3
+.fp 5 GS feat.ttf ttf
+.ft GS
+aAo
+.fp 6 X feat.ttf
+.ft X
+aAo

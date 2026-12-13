@@ -1,0 +1,25 @@
+.do xflag 3
+.nf
+AV To Wa
+.kernpair R AT V W 200
+AV To Wa
+.kernpair R a b 100
+ab
+.kernpair R x \(*a 50
+x\(*a
+.kernafter R A 300
+AV Ab A
+.kernbefore R b -100
+ab cb
+.kern 0
+AV ab
+.kern
+AV
+.fkern R 0
+AV To
+.fkern R 100
+AV To
+.fkern R 30
+AV To
+.fkern R
+AV To

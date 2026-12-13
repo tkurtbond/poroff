@@ -1,0 +1,12 @@
+.do xflag 3
+.ll 2i
+.hylang en_US
+.ev 1
+.evc 0
+.ll 2i
+.hylang en_US
+.ev
+\n[.hylang] Internationalization of hyphenation representational encyclopedias.
+.ev 2
+\n[.hylang]y
+.ev

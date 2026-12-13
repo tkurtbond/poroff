@@ -1,0 +1,15 @@
+.do xflag 3
+.\" A letter past the BMP (U+1D400) in a word: the reference gives the
+.\" word no breaks; poroff hyphenates each part on either side of it
+.\" (#3b). sup.ttf (tools/mkotftests) is reached from the build tree's
+.\" font directory, build/lib/poroff/doctools/font/devps.
+.fp 5 X ../../../../../../test/hnj/sup.ttf
+.hylang en_US
+.ft X
+.ll 0.6i
+representational\[u1D400]ization international\[u1D400]ization word\[u1D400]x \[u1D400]representational
+.br
+.hy 48
+.ll 0.1i
+ab\[u1D400]cd x a\[u1D400]\[u1D400]b
+.br

@@ -1,0 +1,33 @@
+.do xflag 3
+.char
+.char \X'foo' bar
+.char \  sp
+.char \[me] (\[me])
+Recursive \[me] here.
+.char \[two] \s+4T\fBW\fPO\s0
+Size \[two] after should be normal.
+.char \[kk] AV
+.kern 1
+V\[kk]A kerned.
+.ll 2i
+.padj 1
+Para \[two] adjusted text that runs on and on for a while \[kk] and \[two] again with more words to fill.
+.br
+.padj 0
+.ta 1i
+.char \[tb] a\tb
+x\[tb]y
+.tl '\[two]'\[kk]'\Z'zz''
+.fchar \[bx] FALLBACKBOX
+.fp 5 S
+\[bx] \(bx done
+.fchar Q QQQ
+\f(CWQ\fP and Q.
+.char \[ea] \v'-1m'up\v'1m'
+\[ea]\[ea]
+.ss 12 0
+.letadj 95 98 18 105 102
+.ad b
+.ll 3i
+Letter \[two] spaced lines \[kk] that should run and run and run until we fill more.
+.br

@@ -1,0 +1,39 @@
+.do xflag 3
+.nf
+.kernpair R AT R VW 200
+AV To Wa AW
+.kernpair R a R b 100
+ab
+.kernpair R x S \(*a 50
+x\(*a
+.kernpair R y R \(*a 70
+y\(*a
+.kernpair R z R \[u00E9] 30
+z\[u00E9]
+.kernpair R \(ru I ab 40
+\(rua
+.kernpair R a R b
+ab
+.kernpair R c R
+.kernpair R d
+.kernpair XX a R b 5
+.kernpair R a XX b 5
+.kernpair R a\ b R c 60
+ac  bc a\ c
+.kernpair R p R q 1.5i
+pq
+.kernpair R p R q 80
+pq
+.ps 20
+pq
+.ps 10
+.ft I
+ab pq
+.ft R
+.fp 1 R
+ab pq
+.fp 1 I
+.ft 1
+ab pq
+.ft R
+ab

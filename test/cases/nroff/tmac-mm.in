@@ -1,0 +1,65 @@
+.\" The mm macros (mmt under troff): memorandum, headings, lists, displays, footnotes, signature, contents (Phase 8.5).
+.ND "December 12, 2026"
+.TL
+A Test of the mm Macros
+.AU "A. Writer" AW Lab 1234 5678 room
+.AS
+An abstract, long enough to be filled across more than one line of the
+page by the line builder.
+.AE
+.MT 1
+.H 1 "Introduction"
+.P
+A paragraph of text set with the mm macros, long enough to be filled
+and adjusted across more than one line.\*F
+.FS
+A footnote, numbered automatically.
+.FE
+.H 2 "Lists"
+.AL
+.LI
+The first item of an automatic list.
+.LI
+The second item.
+.AL a
+.LI
+A nested item.
+.LE
+.LE
+.BL
+.LI
+A bullet item.
+.LI
+Another.
+.LE
+.DL
+.LI
+A dash item.
+.LE
+.VL 10
+.LI Term
+Its definition, which runs onto a second line when it is long enough.
+.LE
+.H 2 "Displays"
+.DS C
+A centred display
+of two lines.
+.DE
+.DF
+A floating display.
+.DE
+.P 1
+An indented paragraph, with \fIitalic\fP and \fBbold\fP words, and
+.I "italic"
+and
+.B "bold"
+by macros.
+.H 1 "Another Heading"
+.HU "An Unnumbered Heading"
+.P
+Some more text, to end the document.
+.SG
+.NS
+Someone Else
+.NE
+.TC

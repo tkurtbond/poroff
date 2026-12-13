@@ -1,0 +1,4 @@
+.do xflag 3
+a \fBé\fP b \fIé\fP c \fB\[u00E9]\fP d \fB\[char233]\fP e \fB\C'em'\fP f \fB\[em]\fP
+.br
+g \fB\C'x'\fP h \fB\[x]\fP

@@ -1,0 +1,3 @@
+.char \[xx] [XX]
+.char ~ TILDE
+Hello \[xx] world a~b.

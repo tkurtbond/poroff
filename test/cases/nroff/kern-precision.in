@@ -1,0 +1,22 @@
+.\" A kern at a fractional size and under .fzoom is reckoned in
+.\" doubles, as the C's is: in single precision 8.9 points is
+.\" 8.8999996, and a kern of -10 at 8.9 points truncates to -88, not
+.\" -89 (Phase 8.5).
+.do xflag 3
+.kernpair R A R V -10
+.kernpair R L R T -37
+.ps 8.9
+AV LT
+.br
+.ps 7.3
+AV LT
+.br
+.fzoom R .9
+.ps 8.9
+AV LT
+.br
+.ps 11.7
+AV LT
+.br
+.fzoom R .7
+AV LT

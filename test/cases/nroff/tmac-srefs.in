@@ -1,0 +1,11 @@
+.\" srefs, refer's macros (Phase 8.5).
+.ll 4i
+Text with a reference.\*([.1\*(.]
+.[]
+.ds [A A. Author
+.ds [T A Title
+.ds [J A Journal
+.ds [D 1999
+.][ 1 journal-article
+.]<
+.[<

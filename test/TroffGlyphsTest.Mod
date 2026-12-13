@@ -43,8 +43,17 @@ MODULE TroffGlyphsTest;
      1); the rest of each is the reference's.
    - The reference prints "no glyph available for %U" with the %U as
      it is (PLAN.md, "Upstream bugs"); poroff prints the code, as
-     U+263A (the user's choice #1b). The other messages are the
-     reference's.
+     U+263A (the user's choice #1b).
+   - a.tr, b.tr and g1.tr: \[uXXXX] and \[charNNN]. The C reads them
+     only under .nr .g 1, \[uXXXX] with four hex digits and
+     \[charNNN] only to 127; otherwise they are missing glyphs, set
+     as nothing. poroff reads them always, with four to six hex
+     digits, and \[charNNN] to 255 as the Latin-1 character, as groff
+     does (the user's choice #2b, PLAN.md, Phase 9.1, chunk 5), so
+     that a.tr's first \[u00E9], \[char65] and \[char200] are é, A
+     and È, the \[char200]s under .nr .g 1 are È, and \[u263A],
+     \[u1F600] and \[char128] are "no glyph available" for their
+     codes, as \U's are. The other messages are the reference's.
 
    "%C3%A9" and the like are UTF-8 bytes, "%2A" an asterisk next to a
    parenthesis, "%25" a percent sign:

@@ -1,0 +1,65 @@
+
+
+hhhheeeelllllllloooo....cccc                                                   hhhheeeelllllllloooo....cccc
+
+9
+9/* _A _s_m_a_l_l _p_r_o_g_r_a_m, _f_o_r _v_g_r_i_n_d. */
+####iiiinnnncccclllluuuuddddeeee <stdio.h>
+
+ssssttttaaaattttiiiicccc iiiinnnntttt
+                                                           _s_q_u_a_r_esquare(iiiinnnntttt x)
+{{{{
+           rrrreeeettttuuuurrrrnnnn x * x;       /* _t_h_e _s_q_u_a_r_e */
+}}}}
+
+iiiinnnntttt
+                                                             _m_a_i_nmain(vvvvooooiiiidddd)
+{{{{
+           iiiinnnntttt i;
+
+           ffffoooorrrr (i = 0; i < 3; i++)
+                     printf("%d\n", square(i));
+           rrrreeeettttuuuurrrrnnnn 0;
+}}}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+_D_e_c _1_2 _1_9_:_4_4 _2_0_2_6                               _P_a_g_e _1 _o_f _h_e_l_l_o_._c
+
+
+

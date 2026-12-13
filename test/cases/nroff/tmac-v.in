@@ -1,0 +1,19 @@
+.\" The viewgraph macros (Phase 8.5).
+.\" The date pinned, so the output is the same every day.
+.ds )Y 12/12/2026
+.VS 1 "December 12, 2026"
+.Sh "A Viewgraph"
+.A "First point, a long one that runs onto a second line of the slide"
+.B "A sub-point"
+.C "A sub-sub-point"
+.D "Deeper still"
+.A "Second point"
+.VS 2
+.Vh "A Second Viewgraph"
+.I "An indented point"
+.T "A title line"
+.S 20 24
+.A "Bigger text"
+.VW 3
+.SW "Wide one"
+.A "On a wide viewgraph"

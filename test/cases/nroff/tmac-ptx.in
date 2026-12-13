@@ -1,0 +1,4 @@
+.\" The ptx macros, over the reference's ptx -t's output (Phase 8.5).
+.xx "" "This is a test of" "ptx" ""
+.xx "" "This is a" "test of ptx" ""
+.xx "" "with a second line about" "tests" ""

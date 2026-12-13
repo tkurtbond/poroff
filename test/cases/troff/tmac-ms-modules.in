@@ -1,4 +1,6 @@
 .\" ms's modules, loaded as their macros are first called: ms.ths, ms.cov, ms.acc, ms.toc, ms.tbl, ms.eqn, ms.ref (Phase 8.5).
+.\" The date pinned, so the output is the same every day.
+.ND "December 12, 2026"
 .TM 1234 5678 9
 .TL
 A Test of ms's Modules
