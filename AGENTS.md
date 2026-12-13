@@ -331,6 +331,15 @@ ported". Its 35 cases in `test/cases/eqn` match the reference apart
 from decision 11's fixes and the user's #1b, #2a, #3b and #4b (a last
 line with no newline read as if it had one). valgrind is clean, and
 the tests pass on the five x86 BSD hosts and sadric.
+Chunk 2 is done (2026-12-13, poc 0.20.0): the rest of the layout in
+`src/EqnLayout.Mod` (`over`, `sqrt`, `sub` and `sup`, integrals,
+`from` and `to`, `left` and `right`, piles, matrices, diacriticals,
+`fwd`, `up`, `back`, `down`). Its 63 cases match the reference apart
+from decision 11's fixes (a matrix with columns of unequal lengths
+walked column by column) and the user's #1b and #2b (a delimiter
+outside ASCII, or a troff escape, stacked whole); upstream's
+`test/eqn` and the manuals' eqn runs are the same as the reference's
+in `make compare`. valgrind is clean, and the tests pass on the five x86 BSD hosts and sadric.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

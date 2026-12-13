@@ -1,0 +1,3 @@
+.EQ
+matrix { lcol { 1 above 2 } ccol { x sup 2 above y } rcol { a above b over c } col { q above r } }
+.EN

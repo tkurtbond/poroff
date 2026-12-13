@@ -1,0 +1,138 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |matrix|
+.	lex token = |lcol|
+.	lex token = |1|
+.	1 is not a keyword
+.	258text: S11 <- \f11\fP; b=0,h=10,lf=1,rf=1
+.ds 11 "\f11\fP
+.	lex token = |above|
+.	lex token = |2|
+.	2 is not a keyword
+.	258text: S12 <- \f12\fP; b=0,h=10,lf=1,rf=1
+.ds 12 "\f12\fP
+.	lex token = |above|
+.	lex token = |3|
+.	3 is not a keyword
+.	258text: S13 <- \f13\fP; b=0,h=10,lf=1,rf=1
+.ds 13 "\f13\fP
+.	76 column of S11 S12 S13, rows=3
+.	lex token = |ccol|
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S14 <- x; b=0,h=10,lf=2,rf=2
+.ds 14 "x
+.	67 column of S14, rows=1
+.	lex token = |rcol|
+.	lex token = |y|
+.	y is not a keyword
+.	258text: S15 <- y; b=0,h=10,lf=2,rf=2
+.ds 15 "y
+.	82 column of S15, rows=1
+.	colct=3
+.	colct=1
+.	colct=1
+.	row 1: b=0, hb=10
+.	row 2: b=0, hb=10
+.	row 3: b=0, hb=10
+.	S16 <- L pile of: S11 S12 S13;h=38 b=14
+.nr 11 \w'\s10\*(11'
+.nr 16 \n(11
+.nr 12 \w'\s10\*(12'
+.if \n(12>\n(16 .nr 16 \n(12
+.nr 13 \w'\s10\*(13'
+.if \n(13>\n(16 .nr 16 \n(13
+.ds 16 \v'14p'\h'0u*\n(16u'\
+\v'-0p'\*(13\h'-\n(13u'\v'0-14p'\
+\v'-0p'\*(12\h'-\n(12u'\v'0-14p'\
+\v'-0p'\*(11\h'-\n(11u'\v'0-14p'\
+\v'28p'\h'1u*\n(16u'
+.	S11 <- C pile of: S14;h=10 b=0
+.nr 14 \w'\s10\*(14'
+.nr 11 \n(14
+.ds 11 \v'0p'\h'0u*\n(11u'\
+\v'-0p'\h'\n(11u-\n(14u/2u'\*(14\h'-\n(11u-\n(14u/2u'\v'0-14p'\
+\v'14p'\h'1u*\n(11u'
+.	S12 <- R pile of: S15;h=10 b=0
+.nr 15 \w'\s10\*(15'
+.nr 12 \n(15
+.ds 12 \v'0p'\h'1u*\n(12u'\
+\v'-0p'\h'-\n(15u'\*(15\v'0-14p'\
+\v'14p'\h'0u*\n(12u'
+.	matrix S13: r=3, c=3, h=38, b=14
+.ds 13 "\*(16\ \ \*(11\ \ \*(12
+.	answer <- S13, h=38,b=14
+.ds 13 \x'0-12p'\f2\s10\*(13
+.ie \n(.X=0 .as 13 \s\n(99
+.el .as 13 \s[\n(99]
+.as 13 \f\n(98\x'12p'
+.nr 13 \w'\*(13'
+.nr MK 0
+.if 38>\n(.v .ne 38u
+.rn 13 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |matrix|
+.	lex token = |ccol|
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S11 <- x; b=0,h=10,lf=2,rf=2
+.ds 11 "x
+.	67 column of S11, rows=1
+.	lex token = |rcol|
+.	lex token = |y|
+.	y is not a keyword
+.	258text: S12 <- y; b=0,h=10,lf=2,rf=2
+.ds 12 "y
+.	lex token = |above|
+.	lex token = |z|
+.	z is not a keyword
+.	258text: S13 <- z; b=0,h=10,lf=2,rf=2
+.ds 13 "z
+.	82 column of S12 S13, rows=2
+.	colct=1
+.	colct=2
+.	row 1: b=0, hb=10
+.	row 2: b=0, hb=10
+.	S14 <- C pile of: S11;h=10 b=0
+.nr 11 \w'\s10\*(11'
+.nr 14 \n(11
+.ds 14 \v'0p'\h'0u*\n(14u'\
+\v'-0p'\h'\n(14u-\n(11u/2u'\*(11\h'-\n(14u-\n(11u/2u'\v'0-14p'\
+\v'14p'\h'1u*\n(14u'
+.	S11 <- R pile of: S12 S13;h=24 b=5
+.nr 12 \w'\s10\*(12'
+.nr 11 \n(12
+.nr 13 \w'\s10\*(13'
+.if \n(13>\n(11 .nr 11 \n(13
+.ds 11 \v'5p'\h'1u*\n(11u'\
+\v'-0p'\h'-\n(13u'\*(13\v'0-14p'\
+\v'-0p'\h'-\n(12u'\*(12\v'0-14p'\
+\v'23p'\h'0u*\n(11u'
+.	matrix S12: r=1, c=2, h=10, b=0
+.ds 12 "\*(14\ \ \*(11
+.	answer <- S12, h=10,b=0
+.ds 12 \f2\s10\*(12
+.ie \n(.X=0 .as 12 \s\n(99
+.el .as 12 \s[\n(99]
+.as 12 \f\n(98
+.nr 12 \w'\*(12'
+.nr MK 0
+.if 10>\n(.v .ne 10u
+.rn 12 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN

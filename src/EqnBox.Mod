@@ -75,12 +75,6 @@ BEGIN
   IF x > y THEN RETURN x ELSE RETURN y END
 END Max;
 
-(* an action chunk 2 of Phase 10.1 is to port *)
-PROCEDURE NotYet*(what-: ARRAY OF CHAR);
-BEGIN
-  EqnIo.Error(EqnIo.Fatal, "not yet ported: ", what, "")
-END NotYet;
-
 (* --- text --- *)
 
 PROCEDURE Add(c: INTEGER);

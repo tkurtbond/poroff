@@ -1,0 +1,31 @@
+.EQ
+size 3 { a sub b sup c over d }
+.EN
+.EQ
+size 4.5 { sqrt { x over y } sub 2 sup 3 } ~ size 99 { a sup b } ~ size 120 { int sub 0 sup 1 }
+.EN
+.EQ
+a to b ~ a from b ~ sum from 1 ~ prod to n ~ union from {i from j to k} to m
+.EN
+.EQ
+left "" x right ""
+.EN
+.EQ
+a sup b sup c sup d sub e sub f
+.EN
+.EQ
+fwd 0 x up 1000 y back -50 z down 3 w
+.EN
+.EQ
+{a over b} over {c over d} ~ sqrt sqrt sqrt x ~ x bar bar hat
+.EN
+.EQ
+left ( pile { a above b above c above d above e above f } right )
+left { pile { a above b above c above d } right }
+.EN
+.EQ
+gsize 7
+.EN
+.EQ
+x sub 1 sup 2 ~ int from a to b
+.EN

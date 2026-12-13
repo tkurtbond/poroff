@@ -1,0 +1,103 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |sqrt|
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S11 <- x; b=0,h=10,lf=2,rf=2
+.ds 11 "x
+.	lex token = |sup|
+.	shift: 291;ps=7
+.	lex token = |2|
+.	2 is not a keyword
+.	258text: S12 <- \f12\fP; b=0,h=7,lf=1,rf=1
+.ds 12 "\f12\fP
+.	lex token = |+|
+.	+ is not a keyword
+.	b:b shift b: S11 <- S11 vert -4 S12 vert 4; b=0, h=11
+.as 11 \v'-4p'\s-3\|\*(12\s+3\v'4p'
+.	258text: S12 <- \(pl; b=0,h=10,lf=±,rf=±
+.ds 12 "\(pl
+.	lex token = |y|
+.	y is not a keyword
+.	e:eb: S11 <- S11 S12; b=0, h=11
+.as 11 "\*(12
+.	258text: S12 <- y; b=0,h=10,lf=2,rf=2
+.ds 12 "y
+.	lex token = |sup|
+.	shift: 291;ps=7
+.	lex token = |2|
+.	2 is not a keyword
+.	258text: S13 <- \f12\fP; b=0,h=7,lf=1,rf=1
+.ds 13 "\f12\fP
+.	b:b shift b: S12 <- S12 vert -4 S13 vert 4; b=0, h=11
+.as 12 \v'-4p'\s-3\|\*(13\s+3\v'4p'
+.	e:eb: S11 <- S11 S12; b=0, h=11
+.as 11 "\*(12
+.	sqrt: S11 <- S11;b=0, h=10.8
+.nr 11 \w'\s10\*(11'
+.ds 11 \v'0p'\s9\v'-.2m'\(sr\l'\n(11u\(rn'\v'.2m'\s10\v'-0p'\h'-\n(11u'\*(11
+.	260text: S12 <- \ ; b=0,h=10,lf=1,rf=1
+.ds 12 "\ 
+.	lex token = |sqrt|
+.	e:eb: S11 <- S11 S12; b=0, h=10.8
+.as 11 "\*(12
+.	lex token = |a|
+.	a is not a keyword
+.	258text: S12 <- a; b=0,h=10,lf=2,rf=2
+.ds 12 "a
+.	lex token = |over|
+.	lex token = |b|
+.	b is not a keyword
+.	258text: S13 <- b; b=0,h=10,lf=2,rf=2
+.ds 13 "b
+.	b:bob: S12 <- S12 over S13; b=7, h=23
+.nr 12 \w'\s10\*(12'
+.nr 13 \w'\s10\*(13'
+.nr 14 \n(12
+.if \n(13>\n(14 .nr 14 \n(13
+.nr 14 \n(14+\s10.5m\s0
+.ds 12 \v'7p'\h'\n(14u-\n(13u/2u'\*(13\
+\h'-\n(13u-\n(12u/2u'\v'-13p'\*(12\
+\h'-\n(14u-\n(12u/2u+.1m'\v'3p'\l'\n(14u-.2m'\h'.1m'\v'3p'
+.	sqrt: S12 <- S12;b=7, h=24
+.nr 12 \w'\s10\*(12'
+.ds 12 \v'7p'\s20\v'-.2m'\(sr\l'\n(12u\(rn'\v'.2m'\s10\v'-7p'\h'-\n(12u'\*(12
+.	e:eb: S11 <- S11 S12; b=7, h=24
+.as 11 "\*(12
+.	260text: S12 <- \ ; b=0,h=10,lf=1,rf=1
+.ds 12 "\ 
+.	lex token = |sqrt|
+.	e:eb: S11 <- S11 S12; b=7, h=24
+.as 11 "\*(12
+.	lex token = |sqrt|
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S12 <- x; b=0,h=10,lf=2,rf=2
+.ds 12 "x
+.	sqrt: S12 <- S12;b=0, h=10.8
+.as 12 \|
+.nr 12 \w'\s10\*(12'
+.ds 12 \v'0p'\s9\v'-.2m'\(sr\l'\n(12u\(rn'\v'.2m'\s10\v'-0p'\h'-\n(12u'\*(12
+.	sqrt: S12 <- S12;b=0, h=10.8
+.as 12 \|
+.nr 12 \w'\s10\*(12'
+.ds 12 \v'0p'\s9\v'-.2m'\(sr\l'\n(12u\(rn'\v'.2m'\s10\v'-0p'\h'-\n(12u'\*(12
+.	e:eb: S11 <- S11 S12; b=7, h=24
+.as 11 "\*(12
+.	answer <- S11, h=24,b=7
+.ds 11 \x'0-5p'\f2\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98\x'5p'
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 24>\n(.v .ne 24u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN

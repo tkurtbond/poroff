@@ -1,0 +1,6 @@
+.EQ
+matrix { lcol { 1 above 2 above 3 } ccol { x } rcol { y } }
+.EN
+.EQ
+matrix { ccol { x } rcol { y above z } }
+.EN

@@ -20,7 +20,7 @@ MODULE EqnParse;
    whatever the stack held in that place), and the C functions that set
    yyval.token return it here. *)
 
-IMPORT EqnBox, EqnIo, EqnLex, EqnTables, RoffLalr, RoffStrings;
+IMPORT EqnBox, EqnIo, EqnLayout, EqnLex, EqnTables, RoffLalr, RoffStrings;
 
 TYPE
   Parser = POINTER TO ParserDesc;
@@ -75,28 +75,41 @@ BEGIN
   | 8: v.token := D(2); EqnBox.Lineup(1, v.token)
   | 9: v.token := EqnIo.ct
   | 10, 11:
-  | 12 .. 15: EqnBox.NotYet("column")
-  | 16 .. 19: v.token := EqnIo.ct; INC(EqnIo.ct)
+  | 12: EqnLayout.Column(ORD("L"), D(1))
+  | 13: EqnLayout.Column(ORD("C"), D(1))
+  | 14: EqnLayout.Column(ORD("R"), D(1))
+  | 15: EqnLayout.Column(ORD("-"), D(1))
+  | 16 .. 19: v.token := EqnIo.ct; EqnIo.PushLp(0)  (* column sets it *)
   | 20, 21: v.token := D(2)
   | 22: v.token := 0
-  | 23: EqnBox.NotYet("over")
+  | 23: v.token := EqnLayout.Over(D(1), D(3))
   | 24: v.token := EqnBox.Mark(D(2))
   | 25: v.token := EqnBox.Size(D(1), D(2))
   | 26: v.token := EqnBox.Font(D(1), D(2))
   | 27: v.token := EqnBox.Fatbox(D(2))
-  | 28: EqnBox.NotYet("sqrt")
-  | 29 .. 32: EqnBox.NotYet("pile")
-  | 33: EqnBox.NotYet("shift2")
-  | 34, 35: EqnBox.NotYet("bshiftb")
-  | 36 .. 39: EqnBox.NotYet("integral")
-  | 40: EqnBox.NotYet("paren")
+  | 28: v.token := EqnLayout.Sqrt(D(2))
+  | 29 .. 32:
+    IF rule = 29 THEN t := ORD("L") ELSIF rule = 30 THEN t := ORD("C")
+    ELSIF rule = 31 THEN t := ORD("R") ELSE t := ORD("-")
+    END;
+    v.token := EqnLayout.Pile(t, D(1), EqnIo.ct); EqnIo.ct := D(1)
+  | 33: v.token := EqnLayout.Shift2(D(1), D(3), D(4))
+  | 34, 35: v.token := EqnLayout.Bshiftb(D(1), D(2), D(3))
+  | 36: v.token := EqnLayout.Integral(D(1), D(3), D(4))
+  | 37: v.token := EqnLayout.Integral(D(1), D(3), 0)
+  | 38: v.token := EqnLayout.Integral(D(1), 0, D(3))
+  | 39: v.token := EqnLayout.Integral(D(1), 0, 0)
+  | 40: v.token := EqnLayout.Paren(D(1), S(1), D(2), D(3), S(3))
   | 41:
-  | 42: EqnBox.NotYet("fromto"); EqnIo.fromflg := 0
-  | 43: EqnBox.NotYet("fromto")
-  | 44: EqnBox.NotYet("diacrit")
-  | 45 .. 48: EqnBox.NotYet("move")
-  | 49: EqnBox.NotYet("matrix")
-  | 50: EqnBox.NotYet("integral")
+  | 42: v.token := EqnLayout.FromTo(D(1), D(3), D(4)); EqnIo.fromflg := 0
+  | 43: v.token := EqnLayout.FromTo(D(1), 0, D(3))
+  | 44: v.token := EqnLayout.Diacrit(D(1), D(2))
+  | 45: v.token := EqnLayout.Move(EqnTables.FWD, D(1), D(2))
+  | 46: v.token := EqnLayout.Move(EqnTables.UP, D(1), D(2))
+  | 47: v.token := EqnLayout.Move(EqnTables.BACK, D(1), D(2))
+  | 48: v.token := EqnLayout.Move(EqnTables.DOWN, D(1), D(2))
+  | 49: v.token := EqnLayout.Matrix(D(1))
+  | 50: v.token := EqnLayout.SetIntegral()
   | 51 .. 54: str := S(2); v.token := RoffStrings.Atoi(str^, 0)
   | 55: v.token := EqnTables.HAT
   | 56: v.token := EqnTables.VEC
@@ -121,10 +134,14 @@ BEGIN
       EqnIo.Str(".	to: old ps "); EqnIo.Int(v.token);
       EqnIo.Str(", new ps "); EqnIo.Real(EqnIo.ps); EqnIo.Ln
     END
-  | 65, 67: v.token := First(S(2))
-  | 66: v.token := ORD("{")
-  | 68: v.token := ORD("}")
-  | 69: v.token := 0
+  | 65, 67:
+    (* paren's whole delimiter (#1b, #2b): a copy, since the lexer's
+       next token overwrites its buffer before paren reads it *)
+    v.token := First(S(2)); str := S(2);
+    IF str # NIL THEN v.str := RoffStrings.New(str^) ELSE v.str := NIL END
+  | 66: v.token := ORD("{"); v.str := NIL
+  | 68: v.token := ORD("}"); v.str := NIL
+  | 69: v.token := 0; v.str := NIL
   | 70: EqnIo.PushLp(D(1))
   | 71: EqnIo.PushLp(D(3))
   | 72 .. 75: v.token := EqnIo.ct
@@ -133,8 +150,8 @@ BEGIN
   | 78: v.token := EqnBox.Setfont(EqnIo.Ital)
   | 79: v.token := EqnBox.Setfont(EqnIo.Bld)
   | 80: v.token := EqnBox.Setfont(First(S(2)))
-  | 81: EqnBox.NotYet("sub")
-  | 82: EqnBox.NotYet("sup")
+  | 81: v.token := EqnLayout.Shift(EqnTables.SUB)
+  | 82: v.token := EqnLayout.Shift(EqnTables.SUP)
   | 83: v.token := D(2)
   | 84, 85:
     IF rule = 84 THEN t := EqnTables.QTEXT ELSE t := EqnTables.CONTIG END;

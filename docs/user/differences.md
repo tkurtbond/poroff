@@ -2281,7 +2281,11 @@ When a word of an equation ends in `\` or inside `\[...]` (here at
 an in-line delimiter: `$\[x$`), heirloom's eqn reads past the word's
 end into what the last line left in its buffer, and on Fedora dies
 of a segmentation fault. poroff reads the word as ending there, and
-copies the escape as it is.
+copies the escape as it is. Where it doesn't crash, what it read
+there sets the font of the word's last character: in upstream's
+`doc/fonts` and `doc/troff` through groff's tbl, `\*[3tra` (a word
+cut short inside `\*[3trans]`) ends in italic, and the equation gets
+an italic correction `\|` that poroff's doesn't.
 
 Test: `eqn/bracket-eol`, and `eqn/eof-backslash`, a `\` as the
 input's last byte.
@@ -2306,3 +2310,35 @@ with the newline. heirloom's reads the end of the input as a byte,
 Tests: `eqn/eof-en`, `eqn/eof-enrest`, `eqn/eof-inline`,
 `eqn/eof-line`, and `eqn/delimopt` and `eqn/delimonly`, whose last
 in-line equation is not closed.
+
+### A matrix whose columns have different numbers of rows (decision 11)
+
+heirloom's eqn takes a matrix's rows from its first column (its code
+says "disaster if rows inconsistent") and steps from column to column
+by that count. When the columns differ, it reads the other columns'
+lists in the wrong places, past their ends into what earlier
+equations left there, and sets those leftovers as a column (for
+`matrix { lcol { 1 above 2 above 3 } ccol { x } rcol { y } }`, a
+pile some 160 lines long). poroff walks each column by its own count,
+equalizes each row over the columns that have it, and piles each
+column as it is; with `-x` it prints a `row` line for every row of
+the longest column. The matrix's height is still its first column's,
+as in heirloom's. GNU eqn sets such a matrix without complaint.
+
+Tests: `eqn/matrix-unequal`, `eqn/matrix-unequal-debug`.
+
+### A delimiter outside ASCII, or a troff escape (the user's #1b and #2b, 2026-12-13)
+
+heirloom's eqn takes the delimiter of `left` and `right` from the
+first byte of the word after them and stacks that byte with `\b`
+when it has no bracket of its own for it (`left a` is `\b'aa'`).
+For a character outside ASCII it writes the byte, three bytes 0xFF
+and whatever follows on its stack (decision 11), and for an escape
+it stacks the backslash alone (`left \(*a` is `\b'\\'`). poroff
+stacks the whole UTF-8 character (`\b'éé'`, #1b) and the whole
+escape (`\(*a`, `\[...]`, `\C'...'` and the like, or `\` and one
+character: `\b'\(*a\(*a'`, #2b), and the `-x` trace's `curly` line
+names it so. GNU eqn rejects such delimiters ("there is no 'é'
+delimiter") and sets none.
+
+Tests: `eqn/delim-whole`, `eqn/delim-whole-debug`.

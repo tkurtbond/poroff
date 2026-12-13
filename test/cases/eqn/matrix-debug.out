@@ -1,0 +1,130 @@
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.	lex token = |matrix|
+.	lex token = |lcol|
+.	lex token = |1|
+.	1 is not a keyword
+.	258text: S11 <- \f11\fP; b=0,h=10,lf=1,rf=1
+.ds 11 "\f11\fP
+.	lex token = |above|
+.	lex token = |2|
+.	2 is not a keyword
+.	258text: S12 <- \f12\fP; b=0,h=10,lf=1,rf=1
+.ds 12 "\f12\fP
+.	76 column of S11 S12, rows=2
+.	lex token = |ccol|
+.	lex token = |x|
+.	x is not a keyword
+.	258text: S13 <- x; b=0,h=10,lf=2,rf=2
+.ds 13 "x
+.	lex token = |sup|
+.	shift: 291;ps=7
+.	lex token = |2|
+.	2 is not a keyword
+.	258text: S14 <- \f12\fP; b=0,h=7,lf=1,rf=1
+.ds 14 "\f12\fP
+.	lex token = |above|
+.	b:b shift b: S13 <- S13 vert -4 S14 vert 4; b=0, h=11
+.as 13 \v'-4p'\s-3\|\*(14\s+3\v'4p'
+.	lex token = |y|
+.	y is not a keyword
+.	258text: S14 <- y; b=0,h=10,lf=2,rf=2
+.ds 14 "y
+.	67 column of S13 S14, rows=2
+.	lex token = |rcol|
+.	lex token = |a|
+.	a is not a keyword
+.	258text: S15 <- a; b=0,h=10,lf=2,rf=2
+.ds 15 "a
+.	lex token = |above|
+.	lex token = |b|
+.	b is not a keyword
+.	258text: S16 <- b; b=0,h=10,lf=2,rf=2
+.ds 16 "b
+.	lex token = |over|
+.	lex token = |c|
+.	c is not a keyword
+.	258text: S17 <- c; b=0,h=10,lf=2,rf=2
+.ds 17 "c
+.	b:bob: S16 <- S16 over S17; b=7, h=23
+.nr 16 \w'\s10\*(16'
+.nr 17 \w'\s10\*(17'
+.nr 18 \n(16
+.if \n(17>\n(18 .nr 18 \n(17
+.nr 18 \n(18+\s10.5m\s0
+.ds 16 \v'7p'\h'\n(18u-\n(17u/2u'\*(17\
+\h'-\n(17u-\n(16u/2u'\v'-13p'\*(16\
+\h'-\n(18u-\n(16u/2u+.1m'\v'3p'\l'\n(18u-.2m'\h'.1m'\v'3p'
+.	82 column of S15 S16, rows=2
+.	lex token = |col|
+.	lex token = |q|
+.	q is not a keyword
+.	258text: S17 <- q; b=0,h=10,lf=2,rf=2
+.ds 17 "q
+.	lex token = |above|
+.	lex token = |r|
+.	r is not a keyword
+.	258text: S18 <- r; b=0,h=10,lf=2,rf=2
+.ds 18 "r
+.	45 column of S17 S18, rows=2
+.	colct=2
+.	colct=2
+.	colct=2
+.	colct=2
+.	row 1: b=0, hb=11
+.	row 2: b=7, hb=16
+.	S19 <- L pile of: S11 S12;h=38 b=18
+.nr 11 \w'\s10\*(11'
+.nr 19 \n(11
+.nr 12 \w'\s10\*(12'
+.if \n(12>\n(19 .nr 19 \n(12
+.ds 19 \v'18p'\h'0u*\n(19u'\
+\v'-7p'\*(12\h'-\n(12u'\v'0-20p'\
+\v'-0p'\*(11\h'-\n(11u'\v'0-15p'\
+\v'24p'\h'1u*\n(19u'
+.	S11 <- C pile of: S13 S14;h=38 b=18
+.nr 13 \w'\s10\*(13'
+.nr 11 \n(13
+.nr 14 \w'\s10\*(14'
+.if \n(14>\n(11 .nr 11 \n(14
+.ds 11 \v'18p'\h'0u*\n(11u'\
+\v'-7p'\h'\n(11u-\n(14u/2u'\*(14\h'-\n(11u-\n(14u/2u'\v'0-20p'\
+\v'-0p'\h'\n(11u-\n(13u/2u'\*(13\h'-\n(11u-\n(13u/2u'\v'0-15p'\
+\v'24p'\h'1u*\n(11u'
+.	S12 <- R pile of: S15 S16;h=38 b=18
+.nr 15 \w'\s10\*(15'
+.nr 12 \n(15
+.nr 16 \w'\s10\*(16'
+.if \n(16>\n(12 .nr 12 \n(16
+.ds 12 \v'18p'\h'1u*\n(12u'\
+\v'-7p'\h'-\n(16u'\*(16\v'0-20p'\
+\v'-0p'\h'-\n(15u'\*(15\v'0-15p'\
+\v'24p'\h'0u*\n(12u'
+.	S13 <- - pile of: S17 S18;h=34 b=18
+.nr 17 \w'\s10\*(17'
+.nr 13 \n(17
+.nr 18 \w'\s10\*(18'
+.if \n(18>\n(13 .nr 13 \n(18
+.ds 13 \v'18p'\h'0u*\n(13u'\
+\v'-7p'\h'\n(13u-\n(18u/2u'\*(18\h'-\n(13u-\n(18u/2u'\v'0-16p'\
+\v'-0p'\h'\n(13u-\n(17u/2u'\*(17\h'-\n(13u-\n(17u/2u'\v'0-11p'\
+\v'16p'\h'1u*\n(13u'
+.	matrix S14: r=2, c=4, h=38, b=18
+.ds 14 "\*(19\ \ \*(11\ \ \*(12\ \ \*(13
+.	answer <- S14, h=38,b=18
+.ds 14 \x'0-8p'\f2\s10\*(14
+.ie \n(.X=0 .as 14 \s\n(99
+.el .as 14 \s[\n(99]
+.as 14 \f\n(98\x'16p'
+.nr 14 \w'\*(14'
+.nr MK 0
+.if 38>\n(.v .ne 38u
+.rn 14 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN

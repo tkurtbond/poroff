@@ -6064,6 +6064,60 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
 - **Hosts.** The tests pass on the five x86 BSD hosts and sadric
   (2026-12-13, eqn 35 of 35 on each). Chunk 1 is done.
 
+#### Chunk 2 (2026-12-13, atla, poc 0.20.0)
+
+- **Module.** `src/EqnLayout.Mod` (CDDL): `over.c`, `sqrt.c`,
+  `shift.c` (`bshiftb`, `shift`, `shift2`), `integral.c`,
+  `fromto.c`, `paren.c` (with `brack`), `pile.c`, `matrix.c`
+  (`column`, `matrix`), `diacrit.c` and `move.c`, each float
+  operation rounded by `RoffReals.Single`; `shift2`'s `effps` and
+  `effps2` are ints, as the C's are. EqnParse's actions call it, and
+  `EqnBox.NotYet` is gone. Rules 16 to 19 (a column's start) push
+  their slot on `lp` (`EqnIo.PushLp`), where a bare `ct++` could run
+  past it.
+- **Tests.** 28 cases more in `test/cases/eqn`, made by the
+  reference: each construction (`over`, `sqrt`, `subsup`,
+  `integral`, `fromto`, `paren`, `pile`, `matrix`, `diacrit`,
+  `move`), with `-x` and without, and a wide input under `-s14
+  -p5`, `-x -s5 -p1` and odd sizes and moves (`layout-*`). By hand,
+  wide inputs under six sets of options match the reference byte
+  for byte, traces too. `make test` passes, `make valgrind
+  VGTOOLS=eqn` is clean on its runs, and `make compare` gives 244
+  of 255, the eleven agreed before: upstream's `test/eqn` and the
+  eqn runs over `doc/just` and `doc/fonts` are the same as the
+  reference's.
+- **Decision 11's fixes** (`docs/user/differences.md`, "eqn"):
+  - A matrix whose columns have different numbers of rows: the
+    reference steps by the first column's count and reads stale
+    `lp` slots past the others, setting leftovers as a column (some
+    160 lines for `matrix { lcol { 1 above 2 above 3 } ccol { x }
+    rcol { y } }`); poroff walks each column by its own count
+    (`matrix-unequal`, `matrix-unequal-debug`, `.differs`). GNU eqn
+    sets such a matrix without complaint.
+  - `paren` writes a delimiter outside ASCII with `%s` of the int
+    holding it: its byte, three 0xFF and the stack after them.
+  - Chunk 1's fix of a word cut short inside `\[...]` shows in
+    the manuals through groff's tbl: the reference's stray read
+    makes `\*[3tra` end in italic and adds `\|`; poroff's doesn't
+    (added to that entry).
+- **Upstream behaviour: `left` and `right`'s delimiter** is the
+  first byte of the word (`e.y`: `((char *)$2)[0]`), stacked with
+  `\b` when there is no bracket for it. GNU eqn rejects any
+  delimiter it doesn't know ("there is no 'é' delimiter") and sets
+  none.
+  1. Outside ASCII (`left é`): the reference writes garbage (above).
+  2. An escape (`left \(*a`): the reference stacks the backslash.
+  The user chose #1b and #2b (2026-12-13): poroff stacks the whole
+  UTF-8 character and the whole escape (`\(xx`, `\[...]`,
+  `\C'...'` and the like, or `\` and one character), and the
+  `-x` trace names it; the left word is copied, since the lexer's
+  buffer holds the right one by then. Cases `delim-whole` and
+  `delim-whole-debug` (`.differs`); poroff's troff sets them as
+  the characters meant.
+- **Hosts.** The tests pass on the five x86 BSD hosts and sadric
+  (2026-12-13, eqn 63 of 63 on each), and `make valgrind
+  VGTOOLS=eqn` is clean on its 63 runs. Chunk 2 is done.
+
 ### Phase 10.2: Layout and output
 
 - Boxes, sizes, `over`, `sqrt`, `sub` and `sup`, piles, matrices,

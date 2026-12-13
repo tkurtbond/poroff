@@ -1,0 +1,39 @@
+.EQ
+a over b
+.EN
+.EQ
+sqrt {x sup 2 + y sup 2}
+.EN
+.EQ
+x sub i sup 2 + y sub j
+.EN
+.EQ
+int from 0 to inf f(x) dx + int sub a sup b + int sub c + int sup d + int
+.EN
+.EQ
+sum from i=1 to n x sub i ~~ lim from {n -> inf} x
+.EN
+.EQ
+left ( a over b right ) left [ x right ] left { a over b over c right }
+left | x | right | left floor x right floor left ceiling x right ceiling
+left < x right > left nothing x right )
+.EN
+.EQ
+pile { a above b above c } lpile { a above bb } rpile { aaa above b } cpile {x above y above z above w}
+.EN
+.EQ
+matrix { lcol { 1 above 2 } ccol { x sup 2 above y } rcol { a above b over c } col { q above r } }
+.EN
+.EQ
+x dot y dotdot z hat w tilde a bar b under c vec d dyad
+X hat Y bar
+.EN
+.EQ
+fwd 50 a up 30 b back 20 c down 40 d
+.EN
+.EQ
+x sub { a sub b } sup { c sup d }
+.EN
+.EQ
+e sup { - x sup 2 } ~ size 8 { a sub b } ~ size +4 {x sup y}
+.EN
