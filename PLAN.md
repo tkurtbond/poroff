@@ -5920,6 +5920,10 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   (nroff 182 of 182, troff 160 of 160); `make compare` gives 241 of
   252 the same, the other eleven agreed (the five of Phase 9.1 and
   #1c's six); `make valgrind VGTOOLS=nroff` is clean (183 runs).
+- **Phase 9.2 done (2026-12-13):** at 41a5cc4 (a `git archive`),
+  `gmake test` passes on all six BSD hosts (640 tests each: nroff 182
+  of 182 cases, troff 160 of 160; no FAIL, no failed assertion).
+  With it Phase 9, nroff, is done.
 
 ## Phase 10: eqn and neqn
 

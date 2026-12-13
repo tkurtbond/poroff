@@ -23,7 +23,7 @@ translated from the C keeps that C's licence and its header (decision
 
 ## Status
 
-As of 2026-12-12: the research, PLAN.md, this file and README.md
+As of 2026-12-13: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
 the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
@@ -319,7 +319,8 @@ same as the reference's and six differing only by the user's #1c
 (every character outside ASCII underlined in italic, as groff does);
 `make compare` gives 241 of 252, the other eleven agreed. Three of
 the documents are case tests (`test/cases/nroff/corpus-*`), and
-valgrind is clean.
+valgrind is clean. Phase 9.2 is done, and with it Phase 9: at
+41a5cc4 the tests pass on the six (2026-12-13).
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
