@@ -271,6 +271,10 @@ Chunk 2 is done (2026-12-12): groff's `meintro.me`, `meintro_fr.me`
 and `letter.mm`, read from `/usr/share/doc/groff` on atla, are the
 corpus's me and mm documents, the same as the reference's (143 of 147
 in `make compare`, the other four agreed).
+Chunk 3 is done (2026-12-12): case tests `test/cases/troff/tmac-*`
+for me and its modules, mm, ms's modules, v, pictures, color, padj,
+safe, vgrind, ptx, naa, taa and srefs, the same as the reference's,
+and the tests pass on the six BSD hosts. Phase 8.5 is done.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

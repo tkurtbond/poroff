@@ -1,0 +1,32 @@
+.\" me's modules, loaded as their macros are first called: local.me, chars.me, acm.me, float.me, eqn.me, tbl.me, footnote.me, deltext.me, index.me, refer.me (Phase 8.5).
+.lo
+.sc
+.ac "Test Society" 12
+.pp
+Special characters: \*(qe \*(qa \*(dg \*(ch.
+.sh 1 "Floating"
+.(z
+A floating keep in its own module.
+.)z
+.EQ
+x = y
+.EN
+.TS
+l l.
+a	b
+.TE
+.(f
+\**A footnote.
+.)f
+.(d
+Delayed text.
+.)d
+.pd
+.(x t
+An index entry.
+.)x 3
+.xp t
+.]-
+.ds [A A. Author
+.ds [T A Title
+.][ 1

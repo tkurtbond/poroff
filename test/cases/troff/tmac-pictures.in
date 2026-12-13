@@ -1,0 +1,10 @@
+.\" The pictures macros' .PI, .BP and .EP (Phase 8.5).
+.ll 5i
+Text before a picture.
+.PI /dev/null(1) 2i,3i,0,0 o
+.br
+.BP /dev/null(1) 1i,1.5i l
+Text that flows beside the picture, long enough that it runs over
+several lines of the narrowed column next to it, and on past it.
+.EP
+More text after the picture.

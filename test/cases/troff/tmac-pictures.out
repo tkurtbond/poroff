@@ -1,0 +1,185 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cT
+h5410ce
+h4290cx
+h5000ct
+wh6110cb
+h5000ce
+h4440cf
+h3330co
+h5000cr
+h3330ce
+wh7770ca
+wh7770cp
+h5000ci
+h2780cc
+h4440ct
+h2780cu
+h5000cr
+h3330ce
+h4440c.
+wh9160x X PI:72000:0:360000:792000:/dev/null(1):2i,3i,0,0:o:
+n12000 0
+H72000
+V24000
+x X PI:72000:0:360000:780000:/dev/null(1):72000u,360000u,12000u,0u::
+n12000 0
+H72000
+n12000 0
+H72000
+V120000
+cT
+h5410ce
+h4290cx
+h5000ct
+wh7328ct
+h2780ch
+h5000ca
+h4440ct
+wh7328Cfl
+h5560co
+h4750cw
+h7220cs
+wh8438cb
+h5000ce
+h4440cs
+h3890ci
+h2780cd
+h5000ce
+wh8988ct
+h2780ch
+h5000ce
+wh8988cp
+h5000ci
+h2780cc
+h4440ct
+h2780cu
+h5000cr
+h3330ce
+h4440c,
+wh7049cl
+h2780co
+h5000cn
+h5000cg
+wh9549ce
+h4440cn
+h5000co
+h5000cu
+h5000cg
+h5000ch
+wh9549ct
+h2780ch
+h5000ca
+h4440ct
+wh7329ci
+h2780ct
+wh7329cr
+h3330cu
+h5000cn
+h5000cs
+wh8439co
+h4850cv
+h4850ce
+h4440cr
+wh7879cs
+h3890ce
+h4190cv
+h4850ce
+h4440cr
+h3330ca
+h4440cl
+wh7329cl
+h2780ci
+h2780cn
+h5000ce
+h4440cs
+wh8439co
+h5000cf
+wh7879ct
+h2780ch
+h5000ce
+n12000 0
+H72000
+V132000
+cn
+h5000ca
+h4440cr
+h3330cr
+h3330co
+h4750cw
+h7220ce
+h4440cd
+wh8330cc
+h4440co
+h5000cl
+h2780cu
+h5000cm
+h7780cn
+wh8330cn
+h5000ce
+h4290cx
+h5000ct
+wh6110ct
+h2780co
+wh8330ci
+h2780ct
+h2780c,
+wh5830ca
+h4440cn
+h5000cd
+wh8330co
+h5000cn
+wh8330cp
+h5000ca
+h4440cs
+h3890ct
+wh6110ci
+h2780ct
+h2780c.
+wh9160cM
+h8890co
+h5000cr
+h3330ce
+wh7770ct
+h2780ce
+h4290cx
+h5000ct
+wh6110ca
+h4440cf
+h3330ct
+h2780ce
+h4440cr
+wh6660ct
+h2780ch
+h5000ce
+wh7770cp
+h5000ci
+h2780cc
+h4440ct
+h2780cu
+h5000cr
+h3330ce
+h4440c.
+n12000 0
+x trailer
+V792000
+x stop

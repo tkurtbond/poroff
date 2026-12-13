@@ -1,0 +1,13 @@
+.\" The color macros' .CL (Phase 8.5).
+Some text, then
+.CL red "red words"
+and
+.CL "white on black" "reverse words"
+and
+.CL ".2 .3 .4 rgb"
+coloured text
+.CL
+and plain again,
+.CL ".5 .6 .7 hsb" "hsb"
+and
+.CL ".1 .2 .3 .4 cmyk" "cmyk".

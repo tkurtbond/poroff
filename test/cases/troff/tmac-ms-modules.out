@@ -1,0 +1,362 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p0
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+s8
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+s10
+V48000
+h427000c0
+n12000 0
+H72000
+f3
+s12
+V122000
+h154968cA
+wh12300cT
+h6900ce
+h5328cs
+h4668ct
+wh7992co
+h6000cf
+wh7992cm
+h9996cs
+h4668c'
+h3552cs
+wh8664cM
+h11328co
+h6000cd
+h6672cu
+h6672cl
+h3336ce
+h5328cs
+n14000 0
+H72000
+f2
+s10
+V160000
+h197175cA
+h6110c.
+wh5430cW
+h8330cr
+h3890ci
+h2780ct
+h2780ce
+h4440cr
+n12000 0
+H72000
+f1
+V190000
+h188510cA
+wh10550cL
+h6110ca
+h4440cb
+h5000co
+h5000cr
+h3330ca
+h4440ct
+h2780co
+h5000cr
+h3330cy
+n12000 0
+H72000
+f2
+V250000
+h192535cA
+h6110cB
+h6110cS
+h5000cT
+h5560cR
+h6110cA
+h5810cC
+h6670cT
+n12000 0
+H72000
+f1
+V286000
+h61000cA
+h7220cn
+wh8330ca
+h4440cb
+h5000cs
+h3890ct
+h2780cr
+h3330ca
+h4440cc
+h4440ct
+h2780c,
+wh5830cl
+h2780co
+h5000cn
+h5000cg
+wh8330ce
+h4440cn
+h5000co
+h5000cu
+h5000cg
+h5000ch
+wh8330ct
+h2780co
+wh8330Cfi
+h5560cl
+h2780cl
+wh6110cm
+h7780co
+h5000cr
+h3330ce
+wh7770ct
+h2780ch
+h5000ca
+h4440cn
+wh8330co
+h5000cn
+h5000ce
+wh7770cl
+h2780ci
+h2780cn
+h5000ce
+wh7770co
+h5000cf
+wh6660ct
+h2780ch
+h5000ce
+wh7770cc
+h4440co
+h4850cv
+h4850ce
+h4440cr
+h2780c.
+n12000 0
+H72000
+V334000
+cD
+h7220ce
+h4440cc
+h4440ce
+h4440cm
+h7780cb
+h5000ce
+h4440cr
+wh6660c1
+h5000c2
+h5000c,
+wh5830c2
+h5000c0
+h5000c2
+h5000c6
+n12000 0
+V792000
+p1
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H72000
+V48000
+h427000c1
+n12000 0
+H72000
+f3
+V108000
+c1
+h5000c.
+wh8610cA
+h7220cc
+h4440cc
+h4440ce
+h4440cn
+h5560ct
+h3330cs
+n12000 0
+H72000
+f1
+V135600
+h25000cA
+h7220cc
+h4440cc
+h4440ce
+h4440cn
+h5000ct
+h2780ce
+h4440cd
+wh8330cw
+h7120co
+h5000cr
+h3330cd
+h5000cs
+h3890c:
+wh6110ce
+h888Caa
+h3552ct
+h556Cga
+h2224ce
+h4440c,
+wh5830cn
+h5000ca
+V129600
+H190918
+c.
+h2000c.
+V135600
+h2552ci
+h2530cv
+h4850ce
+h4440c,
+wh3558c^
+h2272co
+h5000cl
+h2780ce
+h4440c,
+wh5830cm
+h7780ca
+h1000c~
+h3440cn
+h5000ca
+h4440cn
+h5000ca
+h4440c,
+wh5830cg
+h4950ca
+h4440cr
+h666c,
+h2664cc
+h4440co
+h5000cn
+h5000c,
+wh5830cc
+h4440cz
+h4440ce
+h4440cc
+h4440ch
+h5000c,
+wh5830ca
+h4440cn
+h5000cd
+wf10
+h8330C*b
+wf1
+h8820ca
+h4440cn
+h5000cd
+wV134100
+h4165Cde
+V135600
+h4165c.
+n12000 0
+H72000
+f3
+V159600
+c1
+h5000c.
+h2500c1
+h5000c.
+wh8860cT
+h5750ca
+h5000cb
+h5560cl
+h2780ce
+h4440cs
+n12000 0
+H72000
+V189600
+cb
+h5560co
+h5000cx
+h5000c;
+wh6660cc
+wh7770cc
+wh7770cl
+wh6110cn
+h5560c.
+wh9160cN
+h7220ca
+h5000cm
+h8330ce
+h4450cV
+h6300ca
+h5000cl
+h2780cu
+h5560ce
+wh7770Cfi
+h5560cr
+h4440cs
+h3890ct
+h11110c1
+h5000c.
+h2500c5
+wh8330cs
+h3890ce
+h4440cc
+h4440co
+h5000cn
+h5560cd
+h26670c2
+h5000c2
+n12000 0
+H72000
+V231600
+c2
+h5000c.
+wh9160cE
+h6670cq
+h5560cu
+h5560ca
+h5000ct
+h3330ci
+h2780co
+h5000cn
+h5560cs
+wh7220ca
+h5000cn
+h5560cd
+wh8890cr
+h4260ce
+h4440cf
+h3330ce
+h4440cr
+h4260ce
+h4440cn
+h5560cc
+h4440ce
+h4440cs
+n12000 0
+H72000
+f1
+V259200
+h25000cA
+h7220cn
+wh8330ce
+h4440cq
+h5000cu
+h5000ca
+h4440ct
+h2780ci
+h2780co
+h5000cn
+h5000c:
+n12000 0
+x trailer
+V792000
+x stop

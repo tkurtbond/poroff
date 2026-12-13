@@ -1,0 +1,20 @@
+.\" naa, the sixth edition's manual macros for nroff (Phase 8.5).
+.th TEST I 12/12/26
+.sh NAME
+test \- a test of the sixth edition's manual macros
+.sh SYNOPSIS
+.bd test
+[
+.it option
+] file ...
+.sh DESCRIPTION
+.it Test
+does nothing at all, at length, over more than one line of the page so
+that the text is filled.
+.s3
+.lp +5 5
+\-a	An option, with a hanging tag.
+.i0
+.dt
+.sh "SEE ALSO"
+other(I)

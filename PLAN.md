@@ -5352,6 +5352,41 @@ Phase 8.4 is done (2026-12-12): the tests pass on the six BSD hosts
   147, the four that differ the agreed ones (chunk 1). valgrind is
   clean on poroff's troff over the three.
 
+#### Chunk 3: the other macro packages, as case tests (2026-12-12, atla, poc 0.20.0)
+
+- Upstream has no document for most of its packages, so each has a
+  case, `test/cases/troff/tmac-<package>`, a short document of its
+  own that calls the package's macros, made with the reference:
+  - `tmac-me`: the title page (`.th`, `.tp`), chapters (`.++`,
+    `.+c`), sections, the paragraphs and lists, quotations, blocks,
+    floating keeps, footnotes, the index, `.ul`, `.bx`, two columns
+    and `.ba`.
+  - `tmac-me-modules`: the modules `e.in` reads as their macros are
+    first called (`local.me`, `chars.me`, `acm.me`, `float.me`,
+    `eqn.me`, `tbl.me`, `footnote.me`, `deltext.me`, `index.me`,
+    `refer.me`); its one message, that `.ac` will not work in troff,
+    is the macros'.
+  - `tmac-mm`: `mmt` under troff, with a memorandum's title,
+    author and abstract, headings, the lists (`.AL`, `.BL`, `.DL`,
+    `.VL`, nested), displays, footnotes, `.SG`, `.NS` and `.TC`.
+  - `tmac-ms-modules`: `ms.ths`, `ms.cov`, `ms.acc` (`.AM`'s
+    accents), `ms.toc` (`.XS`, `.XA`, `.PX`), `ms.tbl`, `ms.eqn`
+    and `ms.ref`.
+  - `tmac-v` (viewgraphs), `tmac-pictures` (`.PI`, `.BP`, `.EP`),
+    `tmac-color` (`.CL`'s names, "on", rgb, hsb and cmyk),
+    `tmac-padj`, `tmac-safe`, `tmac-vgrind` (over the reference's
+    `vfontedpr` for a small C file), `tmac-ptx` (over the
+    reference's `ptx -t`), `tmac-naa` and `tmac-taa` (the sixth
+    edition's manual macros) and `tmac-srefs`.
+- All 14 are the same as the reference's, ditroff and standard
+  error, byte for byte, with no code changed. `mmn` (mm under nroff)
+  waits for Phase 9, and `pm` for mpm (Phase 8.4, chunk 2, #3b).
+- `make test` passes (troff 159 of 159), and valgrind is clean on
+  troff's cases (160 runs).
+
+Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
+(rackhir for the phase's end).
+
 ## Phase 9: nroff
 
 ### Phase 9.1: The terminal device

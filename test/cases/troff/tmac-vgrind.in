@@ -1,0 +1,41 @@
+.\" The vgrind macros, over the reference's vfontedpr's output for a small C file (Phase 8.5).
+'vI
+'vS
+'-F
+.ds =F hello.c
+.ds =M Dec 12 19:44 2026
+'wh 0 vH
+'wh -1i vF
+\f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP\c\c
+'+C
+ A small program, for vgrind\&. \f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP\c
+'-C
+
+\*(+K#include\*(-K <stdio\&.h>
+
+\*(+Kstatic\*(-K \*(+Kint\*(-K
+'FN square
+square(\*(+Kint\*(-K x)
+\*(+K{\*(-K
+\h'|11n'\*(+Kreturn\*(-K x \f2*\fP x;\h'|31n'\f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP\c\c
+'+C
+ the square \f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP\c
+'-C
+
+\*(+K}\*(-K\c\c
+'-F
+
+
+\*(+Kint\*(-K
+'FN main
+main(\*(+Kvoid\*(-K)
+\*(+K{\*(-K
+\h'|11n'\*(+Kint\*(-K i;
+
+\h'|11n'\*(+Kfor\*(-K (i = 0; i < 3; i++)
+\h'|21n'printf("%d\en", square(i));
+\h'|11n'\*(+Kreturn\*(-K 0;
+\*(+K}\*(-K\c\c
+'-F
+
+'vE

@@ -1,0 +1,337 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+s9
+f2
+x X LC_CTYPE C.UTF-8
+H72000
+f1
+s10
+V12000
+C\-
+h5000C\-
+h453000C\-
+h5000C\-
+n12000 0
+H72000
+f3
+s14
+V49200
+ch
+h7784ce
+h6216cl
+h3892cl
+h3892co
+h7000c.
+h3500cc
+h397216ch
+h7784ce
+h6216cl
+h3892cl
+h3892co
+h7000c.
+h3500cc
+n12000 0
+H72000
+n12000 0
+H72000
+f2
+s9
+V92800
+h3240c/
+h2502c*
+wh10080cA
+wh11241cs
+h3501cm
+h6498ca
+h4500cl
+h2502cl
+wh8244cp
+h4500cr
+h3096co
+h4410cg
+h4500cr
+h3366ca
+h4500cm
+h6498c,
+wh7992cf
+h2502co
+h4500cr
+wh9243cv
+h3996cg
+h4500cr
+h3501ci
+h2502cn
+h4500cd
+h4500c.
+wh7992c*
+h7740c/
+n10000 0
+H72000
+f3
+V102800
+c#
+h4500ci
+h2502cn
+h5004cc
+h3996cl
+h2502cu
+h5004cd
+h5004ce
+wf1
+h9738c<
+h5076cs
+h3501ct
+h2502cd
+h4500ci
+h2502co
+h4500c.
+h2250ch
+h4500c>
+n10000 0
+H72000
+f3
+V122800
+cs
+h3501ct
+h2997ca
+h4500ct
+h2997ci
+h2502cc
+wh9738ci
+h2502cn
+h5004ct
+n10000 0
+H72000
+f2
+s14
+V132800
+h430410cs
+h5446cq
+h7000cu
+h7000ca
+h7000cr
+h4928ce
+f1
+s9
+H72000
+cs
+h3501cq
+h4500cu
+h4500ca
+h3996cr
+h2997ce
+h3996c(
+f3
+h2997ci
+h2502cn
+h5004ct
+wf1
+h8739cx
+h4500c)
+n10000 0
+H72000
+f3
+V142800
+c{
+n10000 0
+H72000
+V152800
+h49500cr
+h3834ce
+h3996ct
+h2997cu
+h5004cr
+h3861cn
+wf1
+h10746cx
+wf2
+h10242c*
+wf1
+h10242cx
+h4500c;
+f2
+h37818c/
+h2502c*
+wh10242ct
+h2502ch
+h4500ce
+wh9738cs
+h3501cq
+h4500cu
+h4500ca
+h4500cr
+h3168ce
+wh9738c*
+h7740c/
+n10000 0
+H72000
+f3
+V162800
+c}
+n10000 0
+H72000
+V182800
+ci
+h2502cn
+h5004ct
+n10000 0
+H72000
+f2
+s14
+V192800
+h440000cm
+h10108ca
+h7000ci
+h3892cn
+f1
+s9
+H72000
+cm
+h7002ca
+h3996ci
+h2502cn
+h4500c(
+f3
+h2997cv
+h4410co
+h4500ci
+h2502cd
+f1
+h5004c)
+n10000 0
+H72000
+f3
+V202800
+c{
+n10000 0
+H72000
+V212800
+h49500ci
+h2502cn
+h5004ct
+wf1
+h8739ci
+h2502c;
+n10000 0
+H72000
+f3
+V232800
+h49500cf
+h2772co
+h4500cr
+wf1
+h9738c(
+h2997ci
+wh8244c=
+wh10818c0
+h4500c;
+wh8244ci
+wh8244c<
+wh10818c3
+h4500c;
+wh8244ci
+h2502c+
+h5076c+
+h5076c)
+n10000 0
+H72000
+V242800
+h94500cp
+h4500cr
+h2997ci
+h2502cn
+h4500ct
+h2502cf
+h2997c(
+h2997c"
+h3672c%
+h7497cd
+h4500c\
+h2502cn
+h4500c"
+h3672c,
+wh7992cs
+h3501cq
+h4500cu
+h4500ca
+h3996cr
+h2997ce
+h3996c(
+h2997ci
+h2502c)
+h2997c)
+h2997c;
+n10000 0
+H72000
+f3
+V252800
+h49500cr
+h3834ce
+h3996ct
+h2997cu
+h5004cr
+h3861cn
+wf1
+h10746c0
+h4500c;
+n10000 0
+H72000
+f3
+V262800
+c}
+n10000 0
+H72000
+f2
+s10
+V757200
+cD
+h7220ce
+h4440cc
+h4440c 
+h3330c1
+h5000c2
+h5000c 
+h3330c1
+h5000c9
+h5000c:
+h3330c4
+h5000c4
+h5000c 
+h3330c2
+h5000c0
+h5000c2
+h5000c6
+h324320cP
+h5310ca
+h4900cg
+h4900ce
+h4440c 
+h3330c1
+h5000c 
+h3330co
+h5000cf
+h2780c 
+h3330ch
+h5000ce
+h4440cl
+h2780cl
+h2780co
+h5000c.
+h2500cc
+n12000 0
+x trailer
+V792000
+x stop

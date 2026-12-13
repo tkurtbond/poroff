@@ -1,0 +1,5 @@
+.\" safe, which removes .sy, .pi, .pso, .open and .opena (Phase 8.5).
+.sy echo should not run
+.pi cat
+Text after the removed requests.
+.pso echo nor this
