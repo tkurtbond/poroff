@@ -266,6 +266,154 @@ pic    @SRC@/test/grap      grap grap.roff | pic
 troff  @SRC@/test/grap      grap grap.roff | pic | eqn | troff
 dpost  @SRC@/test/grap      grap grap.roff | pic | eqn | troff | dpost
 
+# grap's own cases (test/cases/grap, those made by the reference), through
+# pic, troff and dpost (Phase 12.2). faber-20's dashed lines differ by
+# pic's agreed #3b (an .el closed after a one-dash line).
+pic    @TEST@/cases/grap  grap basic.in | pic
+pic    @TEST@/cases/grap  grap coords.in | pic
+pic    @TEST@/cases/grap  grap copy.in | pic
+pic    @TEST@/cases/grap  grap draw.in | pic
+pic    @TEST@/cases/grap  grap example.in | pic
+pic    @TEST@/cases/grap  grap faber-01.in | pic
+pic    @TEST@/cases/grap  grap faber-02.in | pic
+pic    @TEST@/cases/grap  grap faber-03.in | pic
+pic    @TEST@/cases/grap  grap faber-04.in | pic
+pic    @TEST@/cases/grap  grap faber-05.in | pic
+pic    @TEST@/cases/grap  grap faber-06.in | pic
+pic    @TEST@/cases/grap  grap faber-08.in | pic
+pic    @TEST@/cases/grap  grap faber-09.in | pic
+pic    @TEST@/cases/grap  grap faber-10.in | pic
+pic    @TEST@/cases/grap  grap faber-11.in | pic
+pic    @TEST@/cases/grap  grap faber-12.in | pic
+pic    @TEST@/cases/grap  grap faber-13.in | pic
+pic    @TEST@/cases/grap  grap faber-14.in | pic
+pic    @TEST@/cases/grap  grap faber-15.in | pic
+pic    @TEST@/cases/grap  grap faber-18.in | pic
+pic    @TEST@/cases/grap  grap faber-19.in | pic
+pic    @TEST@/cases/grap  grap faber-20.in | pic
+pic    @TEST@/cases/grap  grap faber-21.in | pic
+pic    @TEST@/cases/grap  grap faber-22.in | pic
+pic    @TEST@/cases/grap  grap faber-23.in | pic
+pic    @TEST@/cases/grap  grap faber-24.in | pic
+pic    @TEST@/cases/grap  grap faber-25.in | pic
+pic    @TEST@/cases/grap  grap faber-26.in | pic
+pic    @TEST@/cases/grap  grap faber-27.in | pic
+pic    @TEST@/cases/grap  grap faber-28.in | pic
+pic    @TEST@/cases/grap  grap faber-29.in | pic
+pic    @TEST@/cases/grap  grap faber-30.in | pic
+pic    @TEST@/cases/grap  grap faber-31.in | pic
+pic    @TEST@/cases/grap  grap faber-32.in | pic
+pic    @TEST@/cases/grap  grap faber-40.in | pic
+pic    @TEST@/cases/grap  grap faber-41.in | pic
+pic    @TEST@/cases/grap  grap faber-45.in | pic
+pic    @TEST@/cases/grap  grap faber-50.in | pic
+pic    @TEST@/cases/grap  grap faber-52.in | pic
+pic    @TEST@/cases/grap  grap faber-53.in | pic
+pic    @TEST@/cases/grap  grap frame.in | pic
+pic    @TEST@/cases/grap  grap graphs.in | pic
+pic    @TEST@/cases/grap  grap manpage.in | pic
+pic    @TEST@/cases/grap  grap -l nolib.in | pic
+pic    @TEST@/cases/grap  grap statements.in | pic
+pic    @TEST@/cases/grap  grap < stdin.in | pic
+pic    @TEST@/cases/grap  grap ticklen.in | pic
+pic    @TEST@/cases/grap  grap ticks.in | pic
+troff  @TEST@/cases/grap  grap basic.in | pic | troff
+troff  @TEST@/cases/grap  grap coords.in | pic | troff
+troff  @TEST@/cases/grap  grap copy.in | pic | troff
+troff  @TEST@/cases/grap  grap draw.in | pic | troff
+troff  @TEST@/cases/grap  grap example.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-01.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-02.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-03.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-04.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-05.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-06.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-08.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-09.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-10.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-11.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-12.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-13.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-14.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-15.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-18.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-19.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-20.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-21.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-22.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-23.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-24.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-25.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-26.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-27.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-28.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-29.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-30.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-31.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-32.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-40.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-41.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-45.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-50.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-52.in | pic | troff
+troff  @TEST@/cases/grap  grap faber-53.in | pic | troff
+troff  @TEST@/cases/grap  grap frame.in | pic | troff
+troff  @TEST@/cases/grap  grap graphs.in | pic | troff
+troff  @TEST@/cases/grap  grap manpage.in | pic | troff
+troff  @TEST@/cases/grap  grap -l nolib.in | pic | troff
+troff  @TEST@/cases/grap  grap statements.in | pic | troff
+troff  @TEST@/cases/grap  grap < stdin.in | pic | troff
+troff  @TEST@/cases/grap  grap ticklen.in | pic | troff
+troff  @TEST@/cases/grap  grap ticks.in | pic | troff
+dpost  @TEST@/cases/grap  grap basic.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap coords.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap copy.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap draw.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap example.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-01.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-02.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-03.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-04.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-05.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-06.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-08.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-09.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-10.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-11.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-12.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-13.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-14.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-15.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-18.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-19.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-20.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-21.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-22.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-23.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-24.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-25.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-26.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-27.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-28.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-29.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-30.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-31.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-32.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-40.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-41.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-45.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-50.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-52.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap faber-53.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap frame.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap graphs.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap manpage.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap -l nolib.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap statements.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap < stdin.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap ticklen.in | pic | troff | dpost
+dpost  @TEST@/cases/grap  grap ticks.in | pic | troff | dpost
+
 # upstream's manual pages, through -mandoc, which picks -man or -mdoc for
 # each, as they would be set (Phase 7.8). man.7, picpack.1, addbib.1 and
 # mdoc.7 came with .char (Phase 8.4, chunk 3; Phase 7.8's #1a): g.in

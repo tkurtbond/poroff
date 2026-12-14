@@ -2641,7 +2641,9 @@ Test: `test/cases/pic/blockends`.
 A dashed line no longer than two dashes is drawn solid, in troff, by
 heirloom's pic inside `.el \{\` without the `.\}` that closes it,
 so troff takes the rest of the picture into the `.el`. poroff closes
-it.
+it. grap's `draw ... dashed` makes such lines between close points:
+the corpus's `grap faber-20.in | pic` differs from the reference by
+these `.\}`s alone.
 
 Test: `test/cases/pic/dashshort`.
 

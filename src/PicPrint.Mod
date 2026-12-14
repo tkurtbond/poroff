@@ -25,12 +25,14 @@ MODULE PicPrint;
      dotted line's spacing and the fill's gray.
    - An object's values are floats: arithmetic on two of them is done
      in float (RoffReals.Single), on a float and a double in double.
-   - A dashed line short enough to be one dash returns before it
-     closes troff's ".el \{\" (dotline).
 
    What it fixes (decision 11):
    - A picture with no ".PE" (its end given up) had no PEstring to
-     write; here it is ".PE". *)
+     write; here it is ".PE".
+
+   What it changes (the user's #3b of 2026-12-13):
+   - A dashed line short enough to be one dash closes troff's
+     ".el \{\", which the C returned before closing (dotline). *)
 
 IMPORT RoffOut, RoffDiag, RoffReals, RoffStrings, PicSym, PicInput, PicObj,
   PicMath, T := PicTables;

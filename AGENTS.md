@@ -401,6 +401,10 @@ the reference apart from decision 11's fixes and the user's choices
 frame's size set back at `graph`, ticks that never reach their limit
 warned of); valgrind is clean, and the tests pass on the five x86 BSD
 hosts and rackhir (standing in for sadric).
+Phase 12.2 is done (2026-12-14), and with it Phase 12: grap's 46
+cases made by the reference go through pic, troff and dpost in `make
+compare` (542 of 554, the other twelve agreed, one of them
+`grap faber-20.in | pic` by pic's #3b), and the tests pass on the six.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

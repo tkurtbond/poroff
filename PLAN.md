@@ -6791,6 +6791,20 @@ sadric, which was out of reach.
 
 - pic output, checked through poroff's pic and the reference's;
   upstream's `test/grap`.
+- **Done (2026-12-14, poc 0.20.0).** Upstream's `test/grap` and
+  `test/pic` went through grap, pic, eqn, troff and dpost in the
+  corpus from Phase 12.1, chunk 2. This phase adds the 46 grap cases
+  the reference made (all but the `.differs` ones and `nofile`) to
+  `test/corpus.txt`, each through `| pic`, `| pic | troff` and
+  `| pic | troff | dpost`: 138 runs, every stage before the last the
+  reference's. All are the same as the reference's but one,
+  `grap faber-20.in | pic`, whose dashed lines between close points
+  close their `.el` (pic's agreed #3b, 2026-12-13); its troff and
+  dpost runs are the same. `make compare` gives 542 of 554, the other
+  twelve agreed. PicPrint's first comment listed the unclosed `.el`
+  as kept; it now lists it as the user's change.
+  At the phase's end the tests pass on the six BSD hosts (2026-12-14,
+  rackhir standing in for sadric). **Phase 12 is done.**
 
 ## Phase 13: refer
 
