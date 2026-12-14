@@ -1,0 +1,37 @@
+#!/bin/sh
+# mkrefindex REFTOOLS: makes test/RefIndexTest.expected and .errors
+# with the reference's mkey and inv (on atla,
+# /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/reftools)
+# over test/refer/keys, as the test runs them in build/test/refer:
+# each run "== line", then mkey's keys, or inv's .ic and (with -d) .id
+# after "-- ic" and "-- id", after inv -v's counts. .ia and
+# .ib are in the machine's format, and are tested by RefSearchTest.
+# Run it from the top of the tree; check what it wrote before
+# committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE).
+
+if [ $# -ne 1 ]; then
+  echo "usage: mkrefindex REFTOOLS" >&2
+  exit 2
+fi
+ref=$1
+top=$(pwd)
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkrefindex.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+cp test/refer/Rv7man test/refer/Rbstjissue test/refer/common "$tmp" || exit 2
+cd "$tmp" || exit 2
+grep -v '^#' "$top/test/refer/keys" |
+while read -r tool opts; do
+  echo "== $tool${opts:+ $opts}"
+  case $tool in
+  mkey)
+    "$ref/mkey" $opts Rv7man Rbstjissue ;;
+  inv)
+    rm -f Ind.ia Ind.ib Ind.ic Ind.id
+    "$ref/mkey" Rv7man Rbstjissue | "$ref/inv" -v $opts -n Ind
+    echo "-- ic"; cat Ind.ic
+    if [ -f Ind.id ]; then echo "-- id"; cat Ind.id; fi ;;
+  esac
+done > "$top/test/RefIndexTest.expected"

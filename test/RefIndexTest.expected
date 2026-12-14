@@ -1,0 +1,869 @@
+== mkey
+Rv7man:0,167	nroff vim nroff deutsc lampso online editor comm assoc comp mach decemb 1967 qed
+Rv7man:167,279	cstr comp sci tech rep bell labora murray hill new jersey kernig cherry system for typese mathem may 1974 revise april 1977 comm assoc comp mach acm cacm march 1975
+Rv7man:446,175	time sharin system docume prepar unix bstj kernig lesk ossann bell sys tech 1978
+Rv7man:621,165	dolott mashey introd the progra workbe proc int conf softwa engine octobe 1976
+Rv7man:786,180	time sharin system the progra workbe dolott haight mashey bell sys tech 1978 unix bstj
+Rv7man:966,151	time sharin system microp unix bstj lyckla bell sys tech 2087 1978
+Rv7man:1117,124	the progra langua kernig ritchi prenti hall englew cliffs new jersey 1978
+Rv7man:1241,115	comput recrea aleph null softwa practi and experi april june 1971
+Rv7man:1356,142	time sharin system the shell bourne unix bstj bell sys tech 1971 1990 1978
+Rv7man:1498,179	deutsc lampso ssds time sharin system prelim refere manual doc projec sgenie univ cal berkel april 1965
+Rv7man:1677,161	feiert organi the multic input output system proc third sympos operat system princi octobe 1971
+Rv7man:1838,209	bobrow burchf murphy tomlin stenex paged time sharin system for the spdp comm assoc comp mach march 1972 tenex
+Rv7man:2047,110	griswo hanson overvi sl5 sigpla notice april 1977
+Rv7man:2157,141	dijkst cooper sequen proces progra langua genuys academ press new york 1968
+Rv7man:2298,174	hawley meyer multip versio munix unix thesis naval postgr school monter cal 1975
+Rv7man:2472,139	the time sharin system unix bstj ritchi thomps bell sys tech 1905 1929 1978
+Rv7man:2611,103	organi the system multic press cambri mass 1972
+Rv7man:2714,50	unix for beginn kernig 1978
+Rv7man:2764,127	progra man ual thomps ritchi unix bell labora sevent editio 1978
+Rv7man:2891,797	thomps the comman langua struct progra eminfo state the art report infote intern ltd nichol house maiden berksh englan march 1975 unix
+Rv7man:3688,66	mashey pwb unix shell tutori septem 1977
+Rv7man:3754,158	hartle the cambri multip access system users refere manual univer mathem labora cambri englan 1968
+Rv7man:3912,125	crisma the compat time sharin system press whole ctss book cambri mass 1965
+Rv7man:4037,95	parsin aho johnso comp survey june 1974
+Rv7man:4132,171	determ parsin ambigu gramma aho johnso ullman comm assoc comp mach acm cacm august 1975
+Rv7man:4303,107	aho ullman princi compil design addiso wesley readin mass 1977
+Rv7man:4410,156	comp sci tech rep cstr johnso lint progra checke decemb 1977 update versio 1273 1978
+Rv7man:4566,150	portab compil theory and practi johnso proc acm symp princi progra langua januar 1978
+Rv7man:4716,172	cstr comp sci tech rep bell labora murray hill new jersey lesk lex lexica analyz genera octobe 1975
+Rv7man:4888,175	cstr comp sci tech rep bell labora murray hill new jersey johnso yacc yet anothe compil compil july 1975
+Rv7man:5063,191	time sharin system portab progra and the system unix bstj johnso ritchi bell sys tech 2021 2048 1978
+Rv7man:5254,87	typing docume unix and gcos the macros for troff lesk 1977
+Rv7man:5341,126	thomps ritchi progra manual unix bell labora sixth editio may 1975
+Rv7man:5467,181	the networ system unix chesso operat system review 1975 also f2proc symp operat system princi
+Rv7man:5648,177	spider experi data commun system fraser proc ieee conf commun ieee cat cscb june 1974
+Rv7man:5825,86	virtua channe networ fraser datama februa 1975
+Rv7man:5911,194	cstr comp sci tech rep bell labora murray hill new jersey hunt mcilro algori for differ file compar june 1976
+Rv7man:6105,949	brooks the mythic man month addiso wesley readin mass 1975 the second the most danger system man every design hence plan throw one away you will anyhow
+Rv7man:7054,111	portab compil for the langua snyder master thesis cambri mass 1974
+Rv7man:7165,92	the langua callin sequen lesk johnso ritchi 1977
+Rv7man:7257,222	optima code genera for expres trees aho johnso 1975 assoc comp mach acm jacm also f2proc acm symp theory comput 1975
+Rv7man:7479,338	sethi ullman the genera optima code for arithm expres assoc comp mach acm jacm octobe 1970 reprin ficomp techni pollac auerba prince 1972
+Rv7man:7817,196	code genera for machin with multir operat aho johnso ullman proc acm symp princi progra langua januar 1977
+Rbstjissue:0,161	nroff vim nroff time sharin system prefac crowle bell sys tech 1897 1898 1978 bstj unix
+Rbstjissue:161,161	time sharin system forewo mcilro pinson tague bell sys tech 1899 1904 1978 unix bstj
+Rbstjissue:322,139	the time sharin system unix bstj ritchi thomps bell sys tech 1905 1929 1978
+Rbstjissue:461,146	time sharin system implem unix bstj thomps bell sys tech 1931 1946 1978
+Rbstjissue:607,241	time sharin system retros unix bstj ritchi bell sys tech 1947 1969 1978 also f1proc hawaii intern confer system scienc honolu hawaii jan 1977
+Rbstjissue:848,142	time sharin system the shell bourne unix bstj bell sys tech 1971 1990 1978
+Rbstjissue:990,193	time sharin system the progra langua ritchi johnso lesk kernig bell sys tech 1991 2019 1978 bstj
+Rbstjissue:1183,191	time sharin system portab progra and the system unix bstj johnso ritchi bell sys tech 2021 2048 1978
+Rbstjissue:1374,170	time sharin system the operat system lyckla bayer bell sys tech mert 2049 2086 1978 bstj
+Rbstjissue:1544,151	time sharin system microp unix bstj lyckla bell sys tech 2087 1978
+Rbstjissue:1695,179	time sharin system minico satell proces system lyckla christ bell sys tech 1978 bstj unix
+Rbstjissue:1874,175	time sharin system docume prepar unix bstj kernig lesk ossann bell sys tech 1978
+Rbstjissue:2049,178	time sharin system statis text proces unix bstj mcmaho cherry morris bell sys tech 1978
+Rbstjissue:2227,162	time sharin system langua develo tools unix bstj johnso lesk bell sys tech 1978
+Rbstjissue:2389,180	time sharin system the progra workbe dolott haight mashey bell sys tech 1978 unix bstj
+Rbstjissue:2569,218	time sharin system the operat system base for applic unix bstj ludere maranz tague bell sys tech 1978
+Rbstjissue:2787,218	time sharin system microc contro appara machin and experi unix bstj wonsie storm sieber bell sys tech 1978
+Rbstjissue:3005,140	time sharin system circui design aids unix bstj fraser bell sys tech 1978
+Rbstjissue:3145,176	time sharin system suppor enviro for system rovegn mac8 unix bell sys tech bstj 1978
+Rbstjissue:3321,155	time sharin system ess diagno enviro unix bstj pekari bell sys tech 1978
+Rbstjissue:3476,215	time sharin system conver the operat system unix bstj nagelb pilla bell sys tech 1978
+Rbstjissue:3691,175	time sharin system the networ operat center system unix bstj cohen kaufel bell sys tech 1978
+== mkey -k5
+Rv7man:0,167	nroff vim nroff deutsc lampso
+Rv7man:167,279	cstr comp sci tech rep
+Rv7man:446,175	time sharin system docume prepar
+Rv7man:621,165	dolott mashey introd the progra
+Rv7man:786,180	time sharin system the progra
+Rv7man:966,151	time sharin system microp unix
+Rv7man:1117,124	the progra langua kernig ritchi
+Rv7man:1241,115	comput recrea aleph null softwa
+Rv7man:1356,142	time sharin system the shell
+Rv7man:1498,179	deutsc lampso ssds time sharin
+Rv7man:1677,161	feiert organi the multic input
+Rv7man:1838,209	bobrow burchf murphy tomlin stenex
+Rv7man:2047,110	griswo hanson overvi sl5 sigpla
+Rv7man:2157,141	dijkst cooper sequen proces progra
+Rv7man:2298,174	hawley meyer multip versio munix
+Rv7man:2472,139	the time sharin system unix
+Rv7man:2611,103	organi the system multic press
+Rv7man:2714,50	unix for beginn kernig 1978
+Rv7man:2764,127	progra man ual thomps ritchi
+Rv7man:2891,797	thomps the comman langua struct
+Rv7man:3688,66	mashey pwb unix shell tutori
+Rv7man:3754,158	hartle the cambri multip access
+Rv7man:3912,125	crisma the compat time sharin
+Rv7man:4037,95	parsin aho johnso comp survey
+Rv7man:4132,171	determ parsin ambigu gramma aho
+Rv7man:4303,107	aho ullman princi compil design
+Rv7man:4410,156	comp sci tech rep cstr
+Rv7man:4566,150	portab compil theory and practi
+Rv7man:4716,172	cstr comp sci tech rep
+Rv7man:4888,175	cstr comp sci tech rep
+Rv7man:5063,191	time sharin system portab progra
+Rv7man:5254,87	typing docume unix and gcos
+Rv7man:5341,126	thomps ritchi progra manual unix
+Rv7man:5467,181	the networ system unix chesso
+Rv7man:5648,177	spider experi data commun system
+Rv7man:5825,86	virtua channe networ fraser datama
+Rv7man:5911,194	cstr comp sci tech rep
+Rv7man:6105,949	brooks the mythic man month
+Rv7man:7054,111	portab compil for the langua
+Rv7man:7165,92	the langua callin sequen lesk
+Rv7man:7257,222	optima code genera for expres
+Rv7man:7479,338	sethi ullman the genera optima
+Rv7man:7817,196	code genera for machin with
+Rbstjissue:0,161	nroff vim nroff time sharin
+Rbstjissue:161,161	time sharin system forewo mcilro
+Rbstjissue:322,139	the time sharin system unix
+Rbstjissue:461,146	time sharin system implem unix
+Rbstjissue:607,241	time sharin system retros unix
+Rbstjissue:848,142	time sharin system the shell
+Rbstjissue:990,193	time sharin system the progra
+Rbstjissue:1183,191	time sharin system portab progra
+Rbstjissue:1374,170	time sharin system the operat
+Rbstjissue:1544,151	time sharin system microp unix
+Rbstjissue:1695,179	time sharin system minico satell
+Rbstjissue:1874,175	time sharin system docume prepar
+Rbstjissue:2049,178	time sharin system statis text
+Rbstjissue:2227,162	time sharin system langua develo
+Rbstjissue:2389,180	time sharin system the progra
+Rbstjissue:2569,218	time sharin system the operat
+Rbstjissue:2787,218	time sharin system microc contro
+Rbstjissue:3005,140	time sharin system circui design
+Rbstjissue:3145,176	time sharin system suppor enviro
+Rbstjissue:3321,155	time sharin system ess diagno
+Rbstjissue:3476,215	time sharin system conver the
+Rbstjissue:3691,175	time sharin system the networ
+== mkey -l5
+Rv7man:0,167	nroff nroff deutsc lampso online editor assoc decemb
+Rv7man:167,279	labora murray jersey kernig cherry system typese mathem revise april assoc march
+Rv7man:446,175	sharin system docume prepar kernig ossann
+Rv7man:621,165	dolott mashey introd progra workbe softwa engine octobe
+Rv7man:786,180	sharin system progra workbe dolott haight mashey
+Rv7man:966,151	sharin system microp lyckla
+Rv7man:1117,124	progra langua kernig ritchi prenti englew cliffs jersey
+Rv7man:1241,115	comput recrea aleph softwa practi experi april
+Rv7man:1356,142	sharin system shell bourne
+Rv7man:1498,179	deutsc lampso sharin system prelim refere manual projec sgenie berkel april
+Rv7man:1677,161	feiert organi multic input output system third sympos operat system princi octobe
+Rv7man:1838,209	bobrow burchf murphy tomlin stenex paged sharin system assoc march tenex
+Rv7man:2047,110	griswo hanson overvi sigpla notice april
+Rv7man:2157,141	dijkst cooper sequen proces progra langua genuys academ press
+Rv7man:2298,174	hawley meyer multip versio munix thesis naval postgr school monter
+Rv7man:2472,139	sharin system ritchi thomps
+Rv7man:2611,103	organi system multic press cambri
+Rv7man:2714,50	beginn kernig
+Rv7man:2764,127	progra thomps ritchi labora sevent editio
+Rv7man:2891,797	thomps comman langua struct progra eminfo state report infote intern nichol house maiden berksh englan march
+Rv7man:3688,66	mashey shell tutori septem
+Rv7man:3754,158	hartle cambri multip access system users refere manual univer mathem labora cambri englan
+Rv7man:3912,125	crisma compat sharin system press whole cambri
+Rv7man:4037,95	parsin johnso survey
+Rv7man:4132,171	determ parsin ambigu gramma johnso ullman assoc august
+Rv7man:4303,107	ullman princi compil design addiso wesley readin
+Rv7man:4410,156	johnso progra checke decemb update versio
+Rv7man:4566,150	portab compil theory practi johnso princi progra langua januar
+Rv7man:4716,172	labora murray jersey lexica analyz genera octobe
+Rv7man:4888,175	labora murray jersey johnso anothe compil compil
+Rv7man:5063,191	sharin system portab progra system johnso ritchi
+Rv7man:5254,87	typing docume macros troff
+Rv7man:5341,126	thomps ritchi progra manual labora sixth editio
+Rv7man:5467,181	networ system chesso operat system review f2proc operat system princi
+Rv7man:5648,177	spider experi commun system fraser commun
+Rv7man:5825,86	virtua channe networ fraser datama februa
+Rv7man:5911,194	labora murray jersey mcilro algori differ compar
+Rv7man:6105,949	brooks mythic month addiso wesley readin second danger system every design hence throw anyhow
+Rv7man:7054,111	portab compil langua snyder master thesis cambri
+Rv7man:7165,92	langua callin sequen johnso ritchi
+Rv7man:7257,222	optima genera expres trees johnso assoc f2proc theory comput
+Rv7man:7479,338	sethi ullman genera optima arithm expres assoc octobe reprin ficomp techni pollac auerba prince
+Rv7man:7817,196	genera machin multir operat johnso ullman princi progra langua januar
+Rbstjissue:0,161	nroff nroff sharin system prefac crowle
+Rbstjissue:161,161	sharin system forewo mcilro pinson tague
+Rbstjissue:322,139	sharin system ritchi thomps
+Rbstjissue:461,146	sharin system implem thomps
+Rbstjissue:607,241	sharin system retros ritchi f1proc hawaii intern confer system scienc honolu hawaii
+Rbstjissue:848,142	sharin system shell bourne
+Rbstjissue:990,193	sharin system progra langua ritchi johnso kernig
+Rbstjissue:1183,191	sharin system portab progra system johnso ritchi
+Rbstjissue:1374,170	sharin system operat system lyckla bayer
+Rbstjissue:1544,151	sharin system microp lyckla
+Rbstjissue:1695,179	sharin system minico satell proces system lyckla christ
+Rbstjissue:1874,175	sharin system docume prepar kernig ossann
+Rbstjissue:2049,178	sharin system statis proces mcmaho cherry morris
+Rbstjissue:2227,162	sharin system langua develo tools johnso
+Rbstjissue:2389,180	sharin system progra workbe dolott haight mashey
+Rbstjissue:2569,218	sharin system operat system applic ludere maranz tague
+Rbstjissue:2787,218	sharin system microc contro appara machin experi wonsie storm sieber
+Rbstjissue:3005,140	sharin system circui design fraser
+Rbstjissue:3145,176	sharin system suppor enviro system rovegn
+Rbstjissue:3321,155	sharin system diagno enviro pekari
+Rbstjissue:3476,215	sharin system conver operat system nagelb pilla
+Rbstjissue:3691,175	sharin system networ operat center system cohen kaufel
+== mkey -l0
+Rv7man:0,167	nroff vim nroff deutsc lampso online editor comm assoc comp mach decemb 1967 qed
+Rv7man:167,279	cstr comp sci tech rep bell labora murray hill new jersey kernig cherry system for typese mathem may 1974 revise april 1977 comm assoc comp mach acm cacm march 1975
+Rv7man:446,175	time sharin system docume prepar unix bstj kernig lesk ossann bell sys tech 1978
+Rv7man:621,165	dolott mashey introd the progra workbe proc int conf softwa engine octobe 1976
+Rv7man:786,180	time sharin system the progra workbe dolott haight mashey bell sys tech 1978 unix bstj
+Rv7man:966,151	time sharin system microp unix bstj lyckla bell sys tech 2087 1978
+Rv7man:1117,124	the progra langua kernig ritchi prenti hall englew cliffs new jersey 1978
+Rv7man:1241,115	comput recrea aleph null softwa practi and experi april june 1971
+Rv7man:1356,142	time sharin system the shell bourne unix bstj bell sys tech 1971 1990 1978
+Rv7man:1498,179	deutsc lampso ssds time sharin system prelim refere manual doc projec sgenie univ cal berkel april 1965
+Rv7man:1677,161	feiert organi the multic input output system proc third sympos operat system princi octobe 1971
+Rv7man:1838,209	bobrow burchf murphy tomlin stenex paged time sharin system for the spdp comm assoc comp mach march 1972 tenex
+Rv7man:2047,110	griswo hanson overvi sl5 sigpla notice april 1977
+Rv7man:2157,141	dijkst cooper sequen proces progra langua genuys academ press new york 1968
+Rv7man:2298,174	hawley meyer multip versio munix unix thesis naval postgr school monter cal 1975
+Rv7man:2472,139	the time sharin system unix bstj ritchi thomps bell sys tech 1905 1929 1978
+Rv7man:2611,103	organi the system multic press cambri mass 1972
+Rv7man:2714,50	unix for beginn kernig 1978
+Rv7man:2764,127	progra man ual thomps ritchi unix bell labora sevent editio 1978
+Rv7man:2891,797	thomps the comman langua struct progra eminfo state the art report infote intern ltd nichol house maiden berksh englan march 1975 unix
+Rv7man:3688,66	mashey pwb unix shell tutori septem 1977
+Rv7man:3754,158	hartle the cambri multip access system users refere manual univer mathem labora cambri englan 1968
+Rv7man:3912,125	crisma the compat time sharin system press whole ctss book cambri mass 1965
+Rv7man:4037,95	parsin aho johnso comp survey june 1974
+Rv7man:4132,171	determ parsin ambigu gramma aho johnso ullman comm assoc comp mach acm cacm august 1975
+Rv7man:4303,107	aho ullman princi compil design addiso wesley readin mass 1977
+Rv7man:4410,156	comp sci tech rep cstr johnso lint progra checke decemb 1977 update versio 1273 1978
+Rv7man:4566,150	portab compil theory and practi johnso proc acm symp princi progra langua januar 1978
+Rv7man:4716,172	cstr comp sci tech rep bell labora murray hill new jersey lesk lex lexica analyz genera octobe 1975
+Rv7man:4888,175	cstr comp sci tech rep bell labora murray hill new jersey johnso yacc yet anothe compil compil july 1975
+Rv7man:5063,191	time sharin system portab progra and the system unix bstj johnso ritchi bell sys tech 2021 2048 1978
+Rv7man:5254,87	typing docume unix and gcos the macros for troff lesk 1977
+Rv7man:5341,126	thomps ritchi progra manual unix bell labora sixth editio may 1975
+Rv7man:5467,181	the networ system unix chesso operat system review 1975 also f2proc symp operat system princi
+Rv7man:5648,177	spider experi data commun system fraser proc ieee conf commun ieee cat cscb june 1974
+Rv7man:5825,86	virtua channe networ fraser datama februa 1975
+Rv7man:5911,194	cstr comp sci tech rep bell labora murray hill new jersey hunt mcilro algori for differ file compar june 1976
+Rv7man:6105,949	brooks the mythic man month addiso wesley readin mass 1975 the second the most danger system man every design hence plan throw one away you will anyhow
+Rv7man:7054,111	portab compil for the langua snyder master thesis cambri mass 1974
+Rv7man:7165,92	the langua callin sequen lesk johnso ritchi 1977
+Rv7man:7257,222	optima code genera for expres trees aho johnso 1975 assoc comp mach acm jacm also f2proc acm symp theory comput 1975
+Rv7man:7479,338	sethi ullman the genera optima code for arithm expres assoc comp mach acm jacm octobe 1970 reprin ficomp techni pollac auerba prince 1972
+Rv7man:7817,196	code genera for machin with multir operat aho johnso ullman proc acm symp princi progra langua januar 1977
+Rbstjissue:0,161	nroff vim nroff time sharin system prefac crowle bell sys tech 1897 1898 1978 bstj unix
+Rbstjissue:161,161	time sharin system forewo mcilro pinson tague bell sys tech 1899 1904 1978 unix bstj
+Rbstjissue:322,139	the time sharin system unix bstj ritchi thomps bell sys tech 1905 1929 1978
+Rbstjissue:461,146	time sharin system implem unix bstj thomps bell sys tech 1931 1946 1978
+Rbstjissue:607,241	time sharin system retros unix bstj ritchi bell sys tech 1947 1969 1978 also f1proc hawaii intern confer system scienc honolu hawaii jan 1977
+Rbstjissue:848,142	time sharin system the shell bourne unix bstj bell sys tech 1971 1990 1978
+Rbstjissue:990,193	time sharin system the progra langua ritchi johnso lesk kernig bell sys tech 1991 2019 1978 bstj
+Rbstjissue:1183,191	time sharin system portab progra and the system unix bstj johnso ritchi bell sys tech 2021 2048 1978
+Rbstjissue:1374,170	time sharin system the operat system lyckla bayer bell sys tech mert 2049 2086 1978 bstj
+Rbstjissue:1544,151	time sharin system microp unix bstj lyckla bell sys tech 2087 1978
+Rbstjissue:1695,179	time sharin system minico satell proces system lyckla christ bell sys tech 1978 bstj unix
+Rbstjissue:1874,175	time sharin system docume prepar unix bstj kernig lesk ossann bell sys tech 1978
+Rbstjissue:2049,178	time sharin system statis text proces unix bstj mcmaho cherry morris bell sys tech 1978
+Rbstjissue:2227,162	time sharin system langua develo tools unix bstj johnso lesk bell sys tech 1978
+Rbstjissue:2389,180	time sharin system the progra workbe dolott haight mashey bell sys tech 1978 unix bstj
+Rbstjissue:2569,218	time sharin system the operat system base for applic unix bstj ludere maranz tague bell sys tech 1978
+Rbstjissue:2787,218	time sharin system microc contro appara machin and experi unix bstj wonsie storm sieber bell sys tech 1978
+Rbstjissue:3005,140	time sharin system circui design aids unix bstj fraser bell sys tech 1978
+Rbstjissue:3145,176	time sharin system suppor enviro for system rovegn mac8 unix bell sys tech bstj 1978
+Rbstjissue:3321,155	time sharin system ess diagno enviro unix bstj pekari bell sys tech 1978
+Rbstjissue:3476,215	time sharin system conver the operat system unix bstj nagelb pilla bell sys tech 1978
+Rbstjissue:3691,175	time sharin system the networ operat center system unix bstj cohen kaufel bell sys tech 1978
+== mkey -s
+nroff vim nroff deutsc lampso online editor comm assoc comp mach decemb 1967 qed
+cstr comp sci tech rep bell labora murray hill new jersey kernig cherry system for typese mathem may 1974 revise april 1977 comm assoc comp mach acm cacm march 1975
+time sharin system docume prepar unix bstj kernig lesk ossann bell sys tech 1978
+dolott mashey introd the progra workbe proc int conf softwa engine octobe 1976
+time sharin system the progra workbe dolott haight mashey bell sys tech 1978 unix bstj
+time sharin system microp unix bstj lyckla bell sys tech 2087 1978
+the progra langua kernig ritchi prenti hall englew cliffs new jersey 1978
+comput recrea aleph null softwa practi and experi april june 1971
+time sharin system the shell bourne unix bstj bell sys tech 1971 1990 1978
+deutsc lampso ssds time sharin system prelim refere manual doc projec sgenie univ cal berkel april 1965
+feiert organi the multic input output system proc third sympos operat system princi octobe 1971
+bobrow burchf murphy tomlin stenex paged time sharin system for the spdp comm assoc comp mach march 1972 tenex
+griswo hanson overvi sl5 sigpla notice april 1977
+dijkst cooper sequen proces progra langua genuys academ press new york 1968
+hawley meyer multip versio munix unix thesis naval postgr school monter cal 1975
+the time sharin system unix bstj ritchi thomps bell sys tech 1905 1929 1978
+organi the system multic press cambri mass 1972
+unix for beginn kernig 1978
+progra man ual thomps ritchi unix bell labora sevent editio 1978
+thomps the comman langua struct progra eminfo state the art report infote intern ltd nichol house maiden berksh englan march 1975 unix
+mashey pwb unix shell tutori septem 1977
+hartle the cambri multip access system users refere manual univer mathem labora cambri englan 1968
+crisma the compat time sharin system press whole ctss book cambri mass 1965
+parsin aho johnso comp survey june 1974
+determ parsin ambigu gramma aho johnso ullman comm assoc comp mach acm cacm august 1975
+aho ullman princi compil design addiso wesley readin mass 1977
+comp sci tech rep cstr johnso lint progra checke decemb 1977 update versio 1273 1978
+portab compil theory and practi johnso proc acm symp princi progra langua januar 1978
+cstr comp sci tech rep bell labora murray hill new jersey lesk lex lexica analyz genera octobe 1975
+cstr comp sci tech rep bell labora murray hill new jersey johnso yacc yet anothe compil compil july 1975
+time sharin system portab progra and the system unix bstj johnso ritchi bell sys tech 2021 2048 1978
+typing docume unix and gcos the macros for troff lesk 1977
+thomps ritchi progra manual unix bell labora sixth editio may 1975
+the networ system unix chesso operat system review 1975 also f2proc symp operat system princi
+spider experi data commun system fraser proc ieee conf commun ieee cat cscb june 1974
+virtua channe networ fraser datama februa 1975
+cstr comp sci tech rep bell labora murray hill new jersey hunt mcilro algori for differ file compar june 1976
+brooks the mythic man month addiso wesley readin mass 1975 the second the most danger system man every design hence plan throw one away you will anyhow
+portab compil for the langua snyder master thesis cambri mass 1974
+the langua callin sequen lesk johnso ritchi 1977
+optima code genera for expres trees aho johnso 1975 assoc comp mach acm jacm also f2proc acm symp theory comput 1975
+sethi ullman the genera optima code for arithm expres assoc comp mach acm jacm octobe 1970 reprin ficomp techni pollac auerba prince 1972
+code genera for machin with multir operat aho johnso ullman proc acm symp princi progra langua januar 1977
+nroff vim nroff time sharin system prefac crowle bell sys tech 1897 1898 1978 bstj unix
+time sharin system forewo mcilro pinson tague bell sys tech 1899 1904 1978 unix bstj
+the time sharin system unix bstj ritchi thomps bell sys tech 1905 1929 1978
+time sharin system implem unix bstj thomps bell sys tech 1931 1946 1978
+time sharin system retros unix bstj ritchi bell sys tech 1947 1969 1978 also f1proc hawaii intern confer system scienc honolu hawaii jan 1977
+time sharin system the shell bourne unix bstj bell sys tech 1971 1990 1978
+time sharin system the progra langua ritchi johnso lesk kernig bell sys tech 1991 2019 1978 bstj
+time sharin system portab progra and the system unix bstj johnso ritchi bell sys tech 2021 2048 1978
+time sharin system the operat system lyckla bayer bell sys tech mert 2049 2086 1978 bstj
+time sharin system microp unix bstj lyckla bell sys tech 2087 1978
+time sharin system minico satell proces system lyckla christ bell sys tech 1978 bstj unix
+time sharin system docume prepar unix bstj kernig lesk ossann bell sys tech 1978
+time sharin system statis text proces unix bstj mcmaho cherry morris bell sys tech 1978
+time sharin system langua develo tools unix bstj johnso lesk bell sys tech 1978
+time sharin system the progra workbe dolott haight mashey bell sys tech 1978 unix bstj
+time sharin system the operat system base for applic unix bstj ludere maranz tague bell sys tech 1978
+time sharin system microc contro appara machin and experi unix bstj wonsie storm sieber bell sys tech 1978
+time sharin system circui design aids unix bstj fraser bell sys tech 1978
+time sharin system suppor enviro for system rovegn mac8 unix bell sys tech bstj 1978
+time sharin system ess diagno enviro unix bstj pekari bell sys tech 1978
+time sharin system conver the operat system unix bstj nagelb pilla bell sys tech 1978
+time sharin system the networ operat center system unix bstj cohen kaufel bell sys tech 1978
+== mkey -w
+Rv7man	nroff vim nroff deutsc lampso online editor comm assoc comp mach decemb 1967 qed cstr comp sci tech rep bell labora murray hill new jersey kernig cherry system for typese mathem may 1974 revise april 1977 comm assoc comp mach acm cacm march 1975 time sharin system docume prepar unix bstj kernig lesk ossann bell sys tech 1978 dolott mashey introd the progra workbe proc int conf softwa engine octobe 1976 time sharin system the progra workbe dolott haight mashey bell sys tech 1978 unix bstj time sharin system microp unix bstj lyckla bell sys tech 2087 1978 the progra
+Rbstjissue	nroff vim nroff time sharin system prefac crowle bell sys tech 1897 1898 1978 bstj unix time sharin system forewo mcilro pinson tague bell sys tech 1899 1904 1978 unix bstj the time sharin system unix bstj ritchi thomps bell sys tech 1905 1929 1978 time sharin system implem unix bstj thomps bell sys tech 1931 1946 1978 time sharin system retros unix bstj ritchi bell sys tech 1947 1969 1978 also f1proc hawaii intern confer system scienc honolu hawaii jan 1977 time sharin system the shell bourne unix bstj bell sys tech 1971 1990 1978 time sharin system the
+== mkey -i %AT
+Rv7man:0,167	nroff vim nroff comm assoc comp mach decemb 1967 qed
+Rv7man:167,279	cstr comp sci tech rep bell labora murray hill new jersey may 1974 revise april 1977 comm assoc comp mach acm cacm march 1975
+Rv7man:446,175	unix bstj bell sys tech 1978
+Rv7man:621,165	proc int conf softwa engine octobe 1976
+Rv7man:786,180	bell sys tech 1978 unix bstj
+Rv7man:966,151	unix bstj bell sys tech 2087 1978
+Rv7man:1117,124	prenti hall englew cliffs new jersey 1978
+Rv7man:1241,115	softwa practi and experi april june 1971
+Rv7man:1356,142	unix bstj bell sys tech 1971 1990 1978
+Rv7man:1498,179	doc projec sgenie univ cal berkel april 1965
+Rv7man:1677,161	proc third sympos operat system princi octobe 1971
+Rv7man:1838,209	comm assoc comp mach march 1972 tenex
+Rv7man:2047,110	sigpla notice april 1977
+Rv7man:2157,141	progra langua genuys academ press new york 1968
+Rv7man:2298,174	munix unix thesis naval postgr school monter cal 1975
+Rv7man:2472,139	unix bstj bell sys tech 1905 1929 1978
+Rv7man:2611,103	multic press cambri mass 1972
+Rv7man:2714,50	1978
+Rv7man:2764,127	unix bell labora sevent editio 1978
+Rv7man:2891,797	struct progra eminfo state the art report infote intern ltd nichol house maiden berksh englan march 1975 unix pwb brief descri shell syntax and semant withou much detail implem much pipes and conven hookin progra togeth includ sermon many famili comput concep are missin from unix
+Rv7man:3688,66	septem 1977
+Rv7man:3754,158	univer mathem labora cambri englan 1968
+Rv7man:3912,125	press whole ctss book cambri mass 1965
+Rv7man:4037,95	comp survey june 1974
+Rv7man:4132,171	comm assoc comp mach acm cacm august 1975
+Rv7man:4303,107	addiso wesley readin mass 1977
+Rv7man:4410,156	comp sci tech rep cstr decemb 1977 update versio 1273 1978
+Rv7man:4566,150	proc acm symp princi progra langua januar 1978
+Rv7man:4716,172	cstr comp sci tech rep bell labora murray hill new jersey octobe 1975
+Rv7man:4888,175	cstr comp sci tech rep bell labora murray hill new jersey july 1975
+Rv7man:5063,191	unix bstj bell sys tech 2021 2048 1978
+Rv7man:5254,87	1977
+Rv7man:5341,126	unix bell labora sixth editio may 1975
+Rv7man:5467,181	unix operat system review 1975 also f2proc symp operat system princi
+Rv7man:5648,177	ctr127 proc ieee conf commun ieee cat cscb june 1974
+Rv7man:5825,86	datama februa 1975
+Rv7man:5911,194	cstr comp sci tech rep bell labora murray hill new jersey june 1976
+Rv7man:6105,949	addiso wesley readin mass 1975 pwb readab classi refere softwa engine and proble large projec from someon with experi them requir readin for any softwa engine even conclu may not always agreed with the second the most danger system man every design hence plan throw one away you will anyhow
+Rv7man:7054,111	master thesis cambri mass 1974
+Rv7man:7165,92	1977
+Rv7man:7257,222	1975 assoc comp mach acm jacm also f2proc acm symp theory comput 1975
+Rv7man:7479,338	assoc comp mach acm jacm octobe 1970 reprin ficomp techni pollac auerba prince 1972 pwb optima approa for straig line fixed number regs
+Rv7man:7817,196	proc acm symp princi progra langua januar 1977
+Rbstjissue:0,161	nroff vim nroff bell sys tech 1897 1898 1978 bstj unix
+Rbstjissue:161,161	bell sys tech 1899 1904 1978 unix bstj
+Rbstjissue:322,139	unix bstj bell sys tech 1905 1929 1978
+Rbstjissue:461,146	unix bstj bell sys tech 1931 1946 1978
+Rbstjissue:607,241	unix bstj bell sys tech 1947 1969 1978 also f1proc hawaii intern confer system scienc honolu hawaii jan 1977
+Rbstjissue:848,142	unix bstj bell sys tech 1971 1990 1978
+Rbstjissue:990,193	bell sys tech 1991 2019 1978 bstj
+Rbstjissue:1183,191	unix bstj bell sys tech 2021 2048 1978
+Rbstjissue:1374,170	bell sys tech mert 2049 2086 1978 bstj
+Rbstjissue:1544,151	unix bstj bell sys tech 2087 1978
+Rbstjissue:1695,179	bell sys tech 1978 bstj unix
+Rbstjissue:1874,175	unix bstj bell sys tech 1978
+Rbstjissue:2049,178	unix bstj bell sys tech 1978
+Rbstjissue:2227,162	unix bstj bell sys tech 1978
+Rbstjissue:2389,180	bell sys tech 1978 unix bstj
+Rbstjissue:2569,218	unix bstj bell sys tech 1978
+Rbstjissue:2787,218	unix bstj bell sys tech 1978
+Rbstjissue:3005,140	unix bstj bell sys tech 1978
+Rbstjissue:3145,176	mac8 unix bell sys tech bstj 1978
+Rbstjissue:3321,155	unix bstj bell sys tech 1978
+Rbstjissue:3476,215	unix bstj bell sys tech 1978
+Rbstjissue:3691,175	unix bstj bell sys tech 1978
+== mkey -c common
+Rv7man:0,167	nroff vim nroff deutsc lampso online editor comm assoc comp mach decemb 1967 qed
+Rv7man:167,279	cstr comp sci tech rep labora murray hill new jersey kernig cherry for typese mathem may 1974 revise april 1977 comm assoc comp mach acm cacm march 1975
+Rv7man:446,175	sharin docume prepar bstj kernig lesk ossann sys tech 1978
+Rv7man:621,165	dolott mashey introd progra workbe proc int conf softwa engine octobe 1976
+Rv7man:786,180	sharin progra workbe dolott haight mashey sys tech 1978 bstj
+Rv7man:966,151	sharin microp bstj lyckla sys tech 2087 1978
+Rv7man:1117,124	progra langua kernig ritchi prenti hall englew cliffs new jersey 1978
+Rv7man:1241,115	comput recrea aleph null softwa practi and experi april june 1971
+Rv7man:1356,142	sharin shell bourne bstj sys tech 1971 1990 1978
+Rv7man:1498,179	deutsc lampso ssds sharin prelim refere manual doc projec sgenie univ cal berkel april 1965
+Rv7man:1677,161	feiert organi multic input output proc third sympos operat princi octobe 1971
+Rv7man:1838,209	bobrow burchf murphy tomlin stenex paged sharin for spdp comm assoc comp mach march 1972 tenex
+Rv7man:2047,110	griswo hanson overvi sl5 sigpla notice april 1977
+Rv7man:2157,141	dijkst cooper sequen proces progra langua genuys academ press new york 1968
+Rv7man:2298,174	hawley meyer multip versio munix thesis naval postgr school monter cal 1975
+Rv7man:2472,139	sharin bstj ritchi thomps sys tech 1905 1929 1978
+Rv7man:2611,103	organi multic press cambri mass 1972
+Rv7man:2714,50	for beginn kernig 1978
+Rv7man:2764,127	progra man ual thomps ritchi labora sevent editio 1978
+Rv7man:2891,797	thomps comman langua struct progra eminfo state art report infote intern ltd nichol house maiden berksh englan march 1975
+Rv7man:3688,66	mashey pwb shell tutori septem 1977
+Rv7man:3754,158	hartle cambri multip access users refere manual univer mathem labora cambri englan 1968
+Rv7man:3912,125	crisma compat sharin press whole ctss book cambri mass 1965
+Rv7man:4037,95	parsin aho johnso comp survey june 1974
+Rv7man:4132,171	determ parsin ambigu gramma aho johnso ullman comm assoc comp mach acm cacm august 1975
+Rv7man:4303,107	aho ullman princi compil design addiso wesley readin mass 1977
+Rv7man:4410,156	comp sci tech rep cstr johnso lint progra checke decemb 1977 update versio 1273 1978
+Rv7man:4566,150	portab compil theory and practi johnso proc acm symp princi progra langua januar 1978
+Rv7man:4716,172	cstr comp sci tech rep labora murray hill new jersey lesk lex lexica analyz genera octobe 1975
+Rv7man:4888,175	cstr comp sci tech rep labora murray hill new jersey johnso yacc yet anothe compil compil july 1975
+Rv7man:5063,191	sharin portab progra and bstj johnso ritchi sys tech 2021 2048 1978
+Rv7man:5254,87	typing docume and gcos macros for troff lesk 1977
+Rv7man:5341,126	thomps ritchi progra manual labora sixth editio may 1975
+Rv7man:5467,181	networ chesso operat review 1975 also f2proc symp operat princi
+Rv7man:5648,177	spider experi data commun fraser proc ieee conf commun ieee cat cscb june 1974
+Rv7man:5825,86	virtua channe networ fraser datama februa 1975
+Rv7man:5911,194	cstr comp sci tech rep labora murray hill new jersey hunt mcilro algori for differ file compar june 1976
+Rv7man:6105,949	brooks mythic man month addiso wesley readin mass 1975 second most danger man every design hence plan throw one away you will anyhow
+Rv7man:7054,111	portab compil for langua snyder master thesis cambri mass 1974
+Rv7man:7165,92	langua callin sequen lesk johnso ritchi 1977
+Rv7man:7257,222	optima code genera for expres trees aho johnso 1975 assoc comp mach acm jacm also f2proc acm symp theory comput 1975
+Rv7man:7479,338	sethi ullman genera optima code for arithm expres assoc comp mach acm jacm octobe 1970 reprin ficomp techni pollac auerba prince 1972
+Rv7man:7817,196	code genera for machin with multir operat aho johnso ullman proc acm symp princi progra langua januar 1977
+Rbstjissue:0,161	nroff vim nroff sharin prefac crowle sys tech 1897 1898 1978 bstj
+Rbstjissue:161,161	sharin forewo mcilro pinson tague sys tech 1899 1904 1978 bstj
+Rbstjissue:322,139	sharin bstj ritchi thomps sys tech 1905 1929 1978
+Rbstjissue:461,146	sharin implem bstj thomps sys tech 1931 1946 1978
+Rbstjissue:607,241	sharin retros bstj ritchi sys tech 1947 1969 1978 also f1proc hawaii intern confer scienc honolu hawaii jan 1977
+Rbstjissue:848,142	sharin shell bourne bstj sys tech 1971 1990 1978
+Rbstjissue:990,193	sharin progra langua ritchi johnso lesk kernig sys tech 1991 2019 1978 bstj
+Rbstjissue:1183,191	sharin portab progra and bstj johnso ritchi sys tech 2021 2048 1978
+Rbstjissue:1374,170	sharin operat lyckla bayer sys tech mert 2049 2086 1978 bstj
+Rbstjissue:1544,151	sharin microp bstj lyckla sys tech 2087 1978
+Rbstjissue:1695,179	sharin minico satell proces lyckla christ sys tech 1978 bstj
+Rbstjissue:1874,175	sharin docume prepar bstj kernig lesk ossann sys tech 1978
+Rbstjissue:2049,178	sharin statis text proces bstj mcmaho cherry morris sys tech 1978
+Rbstjissue:2227,162	sharin langua develo tools bstj johnso lesk sys tech 1978
+Rbstjissue:2389,180	sharin progra workbe dolott haight mashey sys tech 1978 bstj
+Rbstjissue:2569,218	sharin operat base for applic bstj ludere maranz tague sys tech 1978
+Rbstjissue:2787,218	sharin microc contro appara machin and experi bstj wonsie storm sieber sys tech 1978
+Rbstjissue:3005,140	sharin circui design aids bstj fraser sys tech 1978
+Rbstjissue:3145,176	sharin suppor enviro for rovegn mac8 sys tech bstj 1978
+Rbstjissue:3321,155	sharin ess diagno enviro bstj pekari sys tech 1978
+Rbstjissue:3476,215	sharin conver operat bstj nagelb pilla sys tech 1978
+Rbstjissue:3691,175	sharin networ operat center bstj cohen kaufel sys tech 1978
+== mkey -c common -n3
+Rv7man:0,167	nroff vim nroff deutsc lampso online editor comm assoc comp mach decemb 1967 qed
+Rv7man:167,279	cstr comp sci tech rep bell labora murray hill new jersey kernig cherry for typese mathem may 1974 revise april 1977 comm assoc comp mach acm cacm march 1975
+Rv7man:446,175	time sharin docume prepar bstj kernig lesk ossann bell sys tech 1978
+Rv7man:621,165	dolott mashey introd progra workbe proc int conf softwa engine octobe 1976
+Rv7man:786,180	time sharin progra workbe dolott haight mashey bell sys tech 1978 bstj
+Rv7man:966,151	time sharin microp bstj lyckla bell sys tech 2087 1978
+Rv7man:1117,124	progra langua kernig ritchi prenti hall englew cliffs new jersey 1978
+Rv7man:1241,115	comput recrea aleph null softwa practi and experi april june 1971
+Rv7man:1356,142	time sharin shell bourne bstj bell sys tech 1971 1990 1978
+Rv7man:1498,179	deutsc lampso ssds time sharin prelim refere manual doc projec sgenie univ cal berkel april 1965
+Rv7man:1677,161	feiert organi multic input output proc third sympos operat princi octobe 1971
+Rv7man:1838,209	bobrow burchf murphy tomlin stenex paged time sharin for spdp comm assoc comp mach march 1972 tenex
+Rv7man:2047,110	griswo hanson overvi sl5 sigpla notice april 1977
+Rv7man:2157,141	dijkst cooper sequen proces progra langua genuys academ press new york 1968
+Rv7man:2298,174	hawley meyer multip versio munix thesis naval postgr school monter cal 1975
+Rv7man:2472,139	time sharin bstj ritchi thomps bell sys tech 1905 1929 1978
+Rv7man:2611,103	organi multic press cambri mass 1972
+Rv7man:2714,50	for beginn kernig 1978
+Rv7man:2764,127	progra man ual thomps ritchi bell labora sevent editio 1978
+Rv7man:2891,797	thomps comman langua struct progra eminfo state art report infote intern ltd nichol house maiden berksh englan march 1975
+Rv7man:3688,66	mashey pwb shell tutori septem 1977
+Rv7man:3754,158	hartle cambri multip access users refere manual univer mathem labora cambri englan 1968
+Rv7man:3912,125	crisma compat time sharin press whole ctss book cambri mass 1965
+Rv7man:4037,95	parsin aho johnso comp survey june 1974
+Rv7man:4132,171	determ parsin ambigu gramma aho johnso ullman comm assoc comp mach acm cacm august 1975
+Rv7man:4303,107	aho ullman princi compil design addiso wesley readin mass 1977
+Rv7man:4410,156	comp sci tech rep cstr johnso lint progra checke decemb 1977 update versio 1273 1978
+Rv7man:4566,150	portab compil theory and practi johnso proc acm symp princi progra langua januar 1978
+Rv7man:4716,172	cstr comp sci tech rep bell labora murray hill new jersey lesk lex lexica analyz genera octobe 1975
+Rv7man:4888,175	cstr comp sci tech rep bell labora murray hill new jersey johnso yacc yet anothe compil compil july 1975
+Rv7man:5063,191	time sharin portab progra and bstj johnso ritchi bell sys tech 2021 2048 1978
+Rv7man:5254,87	typing docume and gcos macros for troff lesk 1977
+Rv7man:5341,126	thomps ritchi progra manual bell labora sixth editio may 1975
+Rv7man:5467,181	networ chesso operat review 1975 also f2proc symp operat princi
+Rv7man:5648,177	spider experi data commun fraser proc ieee conf commun ieee cat cscb june 1974
+Rv7man:5825,86	virtua channe networ fraser datama februa 1975
+Rv7man:5911,194	cstr comp sci tech rep bell labora murray hill new jersey hunt mcilro algori for differ file compar june 1976
+Rv7man:6105,949	brooks mythic man month addiso wesley readin mass 1975 second most danger man every design hence plan throw one away you will anyhow
+Rv7man:7054,111	portab compil for langua snyder master thesis cambri mass 1974
+Rv7man:7165,92	langua callin sequen lesk johnso ritchi 1977
+Rv7man:7257,222	optima code genera for expres trees aho johnso 1975 assoc comp mach acm jacm also f2proc acm symp theory comput 1975
+Rv7man:7479,338	sethi ullman genera optima code for arithm expres assoc comp mach acm jacm octobe 1970 reprin ficomp techni pollac auerba prince 1972
+Rv7man:7817,196	code genera for machin with multir operat aho johnso ullman proc acm symp princi progra langua januar 1977
+Rbstjissue:0,161	nroff vim nroff time sharin prefac crowle bell sys tech 1897 1898 1978 bstj
+Rbstjissue:161,161	time sharin forewo mcilro pinson tague bell sys tech 1899 1904 1978 bstj
+Rbstjissue:322,139	time sharin bstj ritchi thomps bell sys tech 1905 1929 1978
+Rbstjissue:461,146	time sharin implem bstj thomps bell sys tech 1931 1946 1978
+Rbstjissue:607,241	time sharin retros bstj ritchi bell sys tech 1947 1969 1978 also f1proc hawaii intern confer scienc honolu hawaii jan 1977
+Rbstjissue:848,142	time sharin shell bourne bstj bell sys tech 1971 1990 1978
+Rbstjissue:990,193	time sharin progra langua ritchi johnso lesk kernig bell sys tech 1991 2019 1978 bstj
+Rbstjissue:1183,191	time sharin portab progra and bstj johnso ritchi bell sys tech 2021 2048 1978
+Rbstjissue:1374,170	time sharin operat lyckla bayer bell sys tech mert 2049 2086 1978 bstj
+Rbstjissue:1544,151	time sharin microp bstj lyckla bell sys tech 2087 1978
+Rbstjissue:1695,179	time sharin minico satell proces lyckla christ bell sys tech 1978 bstj
+Rbstjissue:1874,175	time sharin docume prepar bstj kernig lesk ossann bell sys tech 1978
+Rbstjissue:2049,178	time sharin statis text proces bstj mcmaho cherry morris bell sys tech 1978
+Rbstjissue:2227,162	time sharin langua develo tools bstj johnso lesk bell sys tech 1978
+Rbstjissue:2389,180	time sharin progra workbe dolott haight mashey bell sys tech 1978 bstj
+Rbstjissue:2569,218	time sharin operat base for applic bstj ludere maranz tague bell sys tech 1978
+Rbstjissue:2787,218	time sharin microc contro appara machin and experi bstj wonsie storm sieber bell sys tech 1978
+Rbstjissue:3005,140	time sharin circui design aids bstj fraser bell sys tech 1978
+Rbstjissue:3145,176	time sharin suppor enviro for rovegn mac8 bell sys tech bstj 1978
+Rbstjissue:3321,155	time sharin ess diagno enviro bstj pekari bell sys tech 1978
+Rbstjissue:3476,215	time sharin conver operat bstj nagelb pilla bell sys tech 1978
+Rbstjissue:3691,175	time sharin networ operat center bstj cohen kaufel bell sys tech 1978
+== inv -h997
+957 key occurrences,  265 hashes, 65 docs
+-- ic
+Rv7man:0,167
+Rv7man:167,279
+Rv7man:446,175
+Rv7man:621,165
+Rv7man:786,180
+Rv7man:966,151
+Rv7man:1117,124
+Rv7man:1241,115
+Rv7man:1356,142
+Rv7man:1498,179
+Rv7man:1677,161
+Rv7man:1838,209
+Rv7man:2047,110
+Rv7man:2157,141
+Rv7man:2298,174
+Rv7man:2472,139
+Rv7man:2611,103
+Rv7man:2714,50
+Rv7man:2764,127
+Rv7man:2891,797
+Rv7man:3688,66
+Rv7man:3754,158
+Rv7man:3912,125
+Rv7man:4037,95
+Rv7man:4132,171
+Rv7man:4303,107
+Rv7man:4410,156
+Rv7man:4566,150
+Rv7man:4716,172
+Rv7man:4888,175
+Rv7man:5063,191
+Rv7man:5254,87
+Rv7man:5341,126
+Rv7man:5467,181
+Rv7man:5648,177
+Rv7man:5825,86
+Rv7man:5911,194
+Rv7man:6105,949
+Rv7man:7054,111
+Rv7man:7165,92
+Rv7man:7257,222
+Rv7man:7479,338
+Rv7man:7817,196
+Rbstjissue:0,161
+Rbstjissue:161,161
+Rbstjissue:322,139
+Rbstjissue:461,146
+Rbstjissue:607,241
+Rbstjissue:848,142
+Rbstjissue:990,193
+Rbstjissue:1183,191
+Rbstjissue:1374,170
+Rbstjissue:1544,151
+Rbstjissue:1695,179
+Rbstjissue:1874,175
+Rbstjissue:2049,178
+Rbstjissue:2227,162
+Rbstjissue:2389,180
+Rbstjissue:2569,218
+Rbstjissue:2787,218
+Rbstjissue:3005,140
+Rbstjissue:3145,176
+Rbstjissue:3321,155
+Rbstjissue:3476,215
+Rbstjissue:3691,175
+== inv -d -h997
+957 key occurrences,  265 hashes, 65 docs
+-- ic
+Rv7man:0,167;0,81
+Rv7man:167,279;81,165
+Rv7man:446,175;246,81
+Rv7man:621,165;327,79
+Rv7man:786,180;406,87
+Rv7man:966,151;493,67
+Rv7man:1117,124;560,74
+Rv7man:1241,115;634,66
+Rv7man:1356,142;700,75
+Rv7man:1498,179;775,104
+Rv7man:1677,161;879,96
+Rv7man:1838,209;975,111
+Rv7man:2047,110;1086,50
+Rv7man:2157,141;1136,76
+Rv7man:2298,174;1212,81
+Rv7man:2472,139;1293,76
+Rv7man:2611,103;1369,48
+Rv7man:2714,50;1417,28
+Rv7man:2764,127;1445,65
+Rv7man:2891,797;1510,135
+Rv7man:3688,66;1645,41
+Rv7man:3754,158;1686,99
+Rv7man:3912,125;1785,76
+Rv7man:4037,95;1861,40
+Rv7man:4132,171;1901,88
+Rv7man:4303,107;1989,63
+Rv7man:4410,156;2052,85
+Rv7man:4566,150;2137,86
+Rv7man:4716,172;2223,100
+Rv7man:4888,175;2323,105
+Rv7man:5063,191;2428,101
+Rv7man:5254,87;2529,59
+Rv7man:5341,126;2588,67
+Rv7man:5467,181;2655,94
+Rv7man:5648,177;2749,86
+Rv7man:5825,86;2835,47
+Rv7man:5911,194;2882,110
+Rv7man:6105,949;2992,152
+Rv7man:7054,111;3144,67
+Rv7man:7165,92;3211,49
+Rv7man:7257,222;3260,117
+Rv7man:7479,338;3377,138
+Rv7man:7817,196;3515,107
+Rbstjissue:0,161;3622,88
+Rbstjissue:161,161;3710,85
+Rbstjissue:322,139;3795,76
+Rbstjissue:461,146;3871,72
+Rbstjissue:607,241;3943,142
+Rbstjissue:848,142;4085,75
+Rbstjissue:990,193;4160,97
+Rbstjissue:1183,191;4257,101
+Rbstjissue:1374,170;4358,89
+Rbstjissue:1544,151;4447,67
+Rbstjissue:1695,179;4514,90
+Rbstjissue:1874,175;4604,81
+Rbstjissue:2049,178;4685,88
+Rbstjissue:2227,162;4773,80
+Rbstjissue:2389,180;4853,87
+Rbstjissue:2569,218;4940,102
+Rbstjissue:2787,218;5042,107
+Rbstjissue:3005,140;5149,74
+Rbstjissue:3145,176;5223,85
+Rbstjissue:3321,155;5308,73
+Rbstjissue:3476,215;5381,86
+Rbstjissue:3691,175;5467,93
+-- id
+nroff vim nroff deutsc lampso online editor comm assoc comp mach decemb 1967 qed
+cstr comp sci tech rep bell labora murray hill new jersey kernig cherry system for typese mathem may 1974 revise april 1977 comm assoc comp mach acm cacm march 1975
+time sharin system docume prepar unix bstj kernig lesk ossann bell sys tech 1978
+dolott mashey introd the progra workbe proc int conf softwa engine octobe 1976
+time sharin system the progra workbe dolott haight mashey bell sys tech 1978 unix bstj
+time sharin system microp unix bstj lyckla bell sys tech 2087 1978
+the progra langua kernig ritchi prenti hall englew cliffs new jersey 1978
+comput recrea aleph null softwa practi and experi april june 1971
+time sharin system the shell bourne unix bstj bell sys tech 1971 1990 1978
+deutsc lampso ssds time sharin system prelim refere manual doc projec sgenie univ cal berkel april 1965
+feiert organi the multic input output system proc third sympos operat system princi octobe 1971
+bobrow burchf murphy tomlin stenex paged time sharin system for the spdp comm assoc comp mach march 1972 tenex
+griswo hanson overvi sl5 sigpla notice april 1977
+dijkst cooper sequen proces progra langua genuys academ press new york 1968
+hawley meyer multip versio munix unix thesis naval postgr school monter cal 1975
+the time sharin system unix bstj ritchi thomps bell sys tech 1905 1929 1978
+organi the system multic press cambri mass 1972
+unix for beginn kernig 1978
+progra man ual thomps ritchi unix bell labora sevent editio 1978
+thomps the comman langua struct progra eminfo state the art report infote intern ltd nichol house maiden berksh englan march 1975 unix
+mashey pwb unix shell tutori septem 1977
+hartle the cambri multip access system users refere manual univer mathem labora cambri englan 1968
+crisma the compat time sharin system press whole ctss book cambri mass 1965
+parsin aho johnso comp survey june 1974
+determ parsin ambigu gramma aho johnso ullman comm assoc comp mach acm cacm august 1975
+aho ullman princi compil design addiso wesley readin mass 1977
+comp sci tech rep cstr johnso lint progra checke decemb 1977 update versio 1273 1978
+portab compil theory and practi johnso proc acm symp princi progra langua januar 1978
+cstr comp sci tech rep bell labora murray hill new jersey lesk lex lexica analyz genera octobe 1975
+cstr comp sci tech rep bell labora murray hill new jersey johnso yacc yet anothe compil compil july 1975
+time sharin system portab progra and the system unix bstj johnso ritchi bell sys tech 2021 2048 1978
+typing docume unix and gcos the macros for troff lesk 1977
+thomps ritchi progra manual unix bell labora sixth editio may 1975
+the networ system unix chesso operat system review 1975 also f2proc symp operat system princi
+spider experi data commun system fraser proc ieee conf commun ieee cat cscb june 1974
+virtua channe networ fraser datama februa 1975
+cstr comp sci tech rep bell labora murray hill new jersey hunt mcilro algori for differ file compar june 1976
+brooks the mythic man month addiso wesley readin mass 1975 the second the most danger system man every design hence plan throw one away you will anyhow
+portab compil for the langua snyder master thesis cambri mass 1974
+the langua callin sequen lesk johnso ritchi 1977
+optima code genera for expres trees aho johnso 1975 assoc comp mach acm jacm also f2proc acm symp theory comput 1975
+sethi ullman the genera optima code for arithm expres assoc comp mach acm jacm octobe 1970 reprin ficomp techni pollac auerba prince 1972
+code genera for machin with multir operat aho johnso ullman proc acm symp princi progra langua januar 1977
+nroff vim nroff time sharin system prefac crowle bell sys tech 1897 1898 1978 bstj unix
+time sharin system forewo mcilro pinson tague bell sys tech 1899 1904 1978 unix bstj
+the time sharin system unix bstj ritchi thomps bell sys tech 1905 1929 1978
+time sharin system implem unix bstj thomps bell sys tech 1931 1946 1978
+time sharin system retros unix bstj ritchi bell sys tech 1947 1969 1978 also f1proc hawaii intern confer system scienc honolu hawaii jan 1977
+time sharin system the shell bourne unix bstj bell sys tech 1971 1990 1978
+time sharin system the progra langua ritchi johnso lesk kernig bell sys tech 1991 2019 1978 bstj
+time sharin system portab progra and the system unix bstj johnso ritchi bell sys tech 2021 2048 1978
+time sharin system the operat system lyckla bayer bell sys tech mert 2049 2086 1978 bstj
+time sharin system microp unix bstj lyckla bell sys tech 2087 1978
+time sharin system minico satell proces system lyckla christ bell sys tech 1978 bstj unix
+time sharin system docume prepar unix bstj kernig lesk ossann bell sys tech 1978
+time sharin system statis text proces unix bstj mcmaho cherry morris bell sys tech 1978
+time sharin system langua develo tools unix bstj johnso lesk bell sys tech 1978
+time sharin system the progra workbe dolott haight mashey bell sys tech 1978 unix bstj
+time sharin system the operat system base for applic unix bstj ludere maranz tague bell sys tech 1978
+time sharin system microc contro appara machin and experi unix bstj wonsie storm sieber bell sys tech 1978
+time sharin system circui design aids unix bstj fraser bell sys tech 1978
+time sharin system suppor enviro for system rovegn mac8 unix bell sys tech bstj 1978
+time sharin system ess diagno enviro unix bstj pekari bell sys tech 1978
+time sharin system conver the operat system unix bstj nagelb pilla bell sys tech 1978
+time sharin system the networ operat center system unix bstj cohen kaufel bell sys tech 1978
+== inv
+957 key occurrences,  171 hashes, 65 docs
+-- ic
+Rv7man:0,167
+Rv7man:167,279
+Rv7man:446,175
+Rv7man:621,165
+Rv7man:786,180
+Rv7man:966,151
+Rv7man:1117,124
+Rv7man:1241,115
+Rv7man:1356,142
+Rv7man:1498,179
+Rv7man:1677,161
+Rv7man:1838,209
+Rv7man:2047,110
+Rv7man:2157,141
+Rv7man:2298,174
+Rv7man:2472,139
+Rv7man:2611,103
+Rv7man:2714,50
+Rv7man:2764,127
+Rv7man:2891,797
+Rv7man:3688,66
+Rv7man:3754,158
+Rv7man:3912,125
+Rv7man:4037,95
+Rv7man:4132,171
+Rv7man:4303,107
+Rv7man:4410,156
+Rv7man:4566,150
+Rv7man:4716,172
+Rv7man:4888,175
+Rv7man:5063,191
+Rv7man:5254,87
+Rv7man:5341,126
+Rv7man:5467,181
+Rv7man:5648,177
+Rv7man:5825,86
+Rv7man:5911,194
+Rv7man:6105,949
+Rv7man:7054,111
+Rv7man:7165,92
+Rv7man:7257,222
+Rv7man:7479,338
+Rv7man:7817,196
+Rbstjissue:0,161
+Rbstjissue:161,161
+Rbstjissue:322,139
+Rbstjissue:461,146
+Rbstjissue:607,241
+Rbstjissue:848,142
+Rbstjissue:990,193
+Rbstjissue:1183,191
+Rbstjissue:1374,170
+Rbstjissue:1544,151
+Rbstjissue:1695,179
+Rbstjissue:1874,175
+Rbstjissue:2049,178
+Rbstjissue:2227,162
+Rbstjissue:2389,180
+Rbstjissue:2569,218
+Rbstjissue:2787,218
+Rbstjissue:3005,140
+Rbstjissue:3145,176
+Rbstjissue:3321,155
+Rbstjissue:3476,215
+Rbstjissue:3691,175
+== inv -h7
+957 key occurrences,  6 hashes, 65 docs
+-- ic
+Rv7man:0,167
+Rv7man:167,279
+Rv7man:446,175
+Rv7man:621,165
+Rv7man:786,180
+Rv7man:966,151
+Rv7man:1117,124
+Rv7man:1241,115
+Rv7man:1356,142
+Rv7man:1498,179
+Rv7man:1677,161
+Rv7man:1838,209
+Rv7man:2047,110
+Rv7man:2157,141
+Rv7man:2298,174
+Rv7man:2472,139
+Rv7man:2611,103
+Rv7man:2714,50
+Rv7man:2764,127
+Rv7man:2891,797
+Rv7man:3688,66
+Rv7man:3754,158
+Rv7man:3912,125
+Rv7man:4037,95
+Rv7man:4132,171
+Rv7man:4303,107
+Rv7man:4410,156
+Rv7man:4566,150
+Rv7man:4716,172
+Rv7man:4888,175
+Rv7man:5063,191
+Rv7man:5254,87
+Rv7man:5341,126
+Rv7man:5467,181
+Rv7man:5648,177
+Rv7man:5825,86
+Rv7man:5911,194
+Rv7man:6105,949
+Rv7man:7054,111
+Rv7man:7165,92
+Rv7man:7257,222
+Rv7man:7479,338
+Rv7man:7817,196
+Rbstjissue:0,161
+Rbstjissue:161,161
+Rbstjissue:322,139
+Rbstjissue:461,146
+Rbstjissue:607,241
+Rbstjissue:848,142
+Rbstjissue:990,193
+Rbstjissue:1183,191
+Rbstjissue:1374,170
+Rbstjissue:1544,151
+Rbstjissue:1695,179
+Rbstjissue:1874,175
+Rbstjissue:2049,178
+Rbstjissue:2227,162
+Rbstjissue:2389,180
+Rbstjissue:2569,218
+Rbstjissue:2787,218
+Rbstjissue:3005,140
+Rbstjissue:3145,176
+Rbstjissue:3321,155
+Rbstjissue:3476,215
+Rbstjissue:3691,175

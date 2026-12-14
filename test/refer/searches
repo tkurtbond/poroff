@@ -1,0 +1,32 @@
+# Searches for test/RefSearchTest and tools/mkrefsearch: hunt's
+# options, the database, the query, parted by "|". refer/Ind is the
+# index of refer/Rv7man and refer/Rbstjissue (mkey's defaults, inv
+# -h997, as upstream's runinv.sh); -P (the test's, not hunt's) marks a
+# plain file, whose records found are written whole, as hunt -Fy
+# writes them. A plain search finds at most four records here: hunt
+# keeps their names in 100 bytes.
+-Fn -Ty|refer/Ind|kernighan
+-Fn -Ty|refer/Ind|ritchie thompson
+-Fn -Ty|refer/Ind|Typesetting Mathematics
+-Fn -Ty|refer/Ind|unix
+-Fn -Ty|refer/Ind|nothinghere
+-Fn -Ty|refer/Ind|The
+-Fn -Ty|refer/Ind|1978
+-Fn -Ty|refer/Ind|bell system technical
+-Fn -Ty|refer/Ind|lesk lex
+-Fn -Ty|refer/Ind|programmers workbench
+-Fn -Ty|refer/Ind|kernig, cherry; 1974.
+-Fy -Ty|refer/Ind|kernighan
+-Fy -Ty|refer/Ind|unix 1978
+-F2 -Tn|refer/Ind|unix
+-Fy -T3|refer/Ind|unix
+-a -Fy -T3|refer/Ind|unix
+-a -Fn -Ty|refer/Ind|kernighan cherry
+-Fn -Ty -C1|refer/Ind|kernighan ritchie
+-Fn -Ty -C1|refer/Ind|kernighan zzz
+-Fn -Ty -C1|refer/Ind|unix 1978 thompson
+-Fn -Ty -C2|refer/Ind|unix zzz 1978
+-P -Fy -Tn|RefSearch.bib|kernighan
+-P -Fy -Tn|RefSearch.bib|preface
+-P -Fy -Tn|RefSearch.bib|Ritchie Thompson
+-P -Fy -Tn|RefSearch.bib|nothinghere

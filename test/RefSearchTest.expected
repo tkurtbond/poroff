@@ -1,0 +1,1239 @@
+== -Fn -Ty|refer/Ind|kernighan
+refer/Rv7man:167,279
+
+refer/Rv7man:446,175
+
+refer/Rv7man:1117,124
+
+refer/Rv7man:2714,50
+
+refer/Rbstjissue:990,193
+
+refer/Rbstjissue:1874,175
+
+== -Fn -Ty|refer/Ind|ritchie thompson
+refer/Rv7man:2472,139
+
+refer/Rv7man:2764,127
+
+refer/Rv7man:5341,126
+
+refer/Rbstjissue:322,139
+
+== -Fn -Ty|refer/Ind|Typesetting Mathematics
+== -Fn -Ty|refer/Ind|unix
+refer/Rv7man:446,175
+
+refer/Rv7man:786,180
+
+refer/Rv7man:966,151
+
+refer/Rv7man:1356,142
+
+refer/Rv7man:2298,174
+
+refer/Rv7man:2472,139
+
+refer/Rv7man:2714,50
+
+refer/Rv7man:2764,127
+
+refer/Rv7man:2891,797
+
+refer/Rv7man:3688,66
+
+refer/Rv7man:5063,191
+
+refer/Rv7man:5254,87
+
+refer/Rv7man:5341,126
+
+refer/Rv7man:5467,181
+
+refer/Rbstjissue:0,161
+
+refer/Rbstjissue:161,161
+
+refer/Rbstjissue:322,139
+
+refer/Rbstjissue:461,146
+
+refer/Rbstjissue:607,241
+
+refer/Rbstjissue:848,142
+
+refer/Rbstjissue:1183,191
+
+refer/Rbstjissue:1544,151
+
+refer/Rbstjissue:1695,179
+
+refer/Rbstjissue:1874,175
+
+refer/Rbstjissue:2049,178
+
+refer/Rbstjissue:2227,162
+
+refer/Rbstjissue:2389,180
+
+refer/Rbstjissue:2569,218
+
+refer/Rbstjissue:2787,218
+
+refer/Rbstjissue:3005,140
+
+refer/Rbstjissue:3145,176
+
+refer/Rbstjissue:3321,155
+
+refer/Rbstjissue:3476,215
+
+refer/Rbstjissue:3691,175
+
+== -Fn -Ty|refer/Ind|nothinghere
+== -Fn -Ty|refer/Ind|The
+== -Fn -Ty|refer/Ind|1978
+refer/Rv7man:446,175
+
+refer/Rv7man:786,180
+
+refer/Rv7man:966,151
+
+refer/Rv7man:1117,124
+
+refer/Rv7man:1356,142
+
+refer/Rv7man:2472,139
+
+refer/Rv7man:2714,50
+
+refer/Rv7man:2764,127
+
+refer/Rv7man:4410,156
+
+refer/Rv7man:4566,150
+
+refer/Rv7man:5063,191
+
+refer/Rbstjissue:0,161
+
+refer/Rbstjissue:161,161
+
+refer/Rbstjissue:322,139
+
+refer/Rbstjissue:461,146
+
+refer/Rbstjissue:607,241
+
+refer/Rbstjissue:848,142
+
+refer/Rbstjissue:990,193
+
+refer/Rbstjissue:1183,191
+
+refer/Rbstjissue:1374,170
+
+refer/Rbstjissue:1544,151
+
+refer/Rbstjissue:1695,179
+
+refer/Rbstjissue:1874,175
+
+refer/Rbstjissue:2049,178
+
+refer/Rbstjissue:2227,162
+
+refer/Rbstjissue:2389,180
+
+refer/Rbstjissue:2569,218
+
+refer/Rbstjissue:2787,218
+
+refer/Rbstjissue:3005,140
+
+refer/Rbstjissue:3145,176
+
+refer/Rbstjissue:3321,155
+
+refer/Rbstjissue:3476,215
+
+refer/Rbstjissue:3691,175
+
+== -Fn -Ty|refer/Ind|bell system technical
+== -Fn -Ty|refer/Ind|lesk lex
+refer/Rv7man:4716,172
+
+== -Fn -Ty|refer/Ind|programmers workbench
+refer/Rv7man:621,165
+
+refer/Rv7man:786,180
+
+refer/Rbstjissue:2389,180
+
+== -Fn -Ty|refer/Ind|kernig, cherry; 1974.
+refer/Rv7man:167,279
+
+== -Fy -Ty|refer/Ind|kernighan
+.[
+%r 17
+%K cstr
+%R Comp. Sci. Tech. Rep. No. 17
+%I Bell Laboratories
+%C Murray Hill, New Jersey
+%A B. W. Kernighan
+%A L. L. Cherry
+%T A System for Typesetting Mathematics
+%d May 1974, revised April 1977
+%J Comm. Assoc. Comp. Mach.
+%K acm cacm
+%V 18
+%P 151-157
+%D March 1975
+.]
+
+%T U\s-2NIX\s0 Time-Sharing System: Document Preparation
+%K unix bstj
+%A B. W. Kernighan
+%A M. E. Lesk
+%A J. F. Ossanna
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2115-2135
+%D 1978
+
+%T The C Programming Language
+%A B. W. Kernighan
+%A D. M. Ritchie
+%I Prentice-Hall
+%C Englewood Cliffs, New Jersey
+%D 1978
+
+%T UNIX for Beginners
+%A B. W. Kernighan
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: The C Programming Language
+%A D. M. Ritchie
+%A S. C. Johnson
+%A M. E. Lesk
+%A B. W. Kernighan
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1991-2019
+%D 1978
+%K bstj
+
+%T U\s-2NIX\s0 Time-Sharing System: Document Preparation
+%K unix bstj
+%A B. W. Kernighan
+%A M. E. Lesk
+%A J. F. Ossanna
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2115-2135
+%D 1978
+
+refer/Rv7man:167,279
+
+refer/Rv7man:446,175
+
+refer/Rv7man:1117,124
+
+refer/Rv7man:2714,50
+
+refer/Rbstjissue:990,193
+
+refer/Rbstjissue:1874,175
+
+== -Fy -Ty|refer/Ind|unix 1978
+%T U\s-2NIX\s0 Time-Sharing System: Document Preparation
+%K unix bstj
+%A B. W. Kernighan
+%A M. E. Lesk
+%A J. F. Ossanna
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2115-2135
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: The Programmer's Workbench
+%A T. A. Dolotta
+%A R. C. Haight
+%A J. R. Mashey
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2177-2200
+%D 1978
+%K unix bstj
+
+%T U\s-2NIX\s0 Time-Sharing System: U\s-2NIX\s0 on a Microprocessor
+%K unix bstj
+%A H. Lycklama
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2087-2101
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: The U\s-2NIX\s0 Shell
+%A S. R. Bourne
+%K unix bstj
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1971-1990
+%D 1978
+
+%T The U\s-2NIX\s0 Time-Sharing System
+%K unix bstj
+%A D. M. Ritchie
+%A K. Thompson
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1905-1929
+%D 1978
+
+%T UNIX for Beginners
+%A B. W. Kernighan
+%D 1978
+
+%T U\s-2NIX\s0 Programmer's Man\&ual
+%A K. Thompson
+%A D. M. Ritchie
+%K unix
+%I Bell Laboratories
+%O Seventh Edition.
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: Portability of C Programs and the U\s-2NIX\s0 System
+%K unix bstj
+%A S. C. Johnson
+%A D. M. Ritchie
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2021-2048
+%D 1978
+
+.\" -*- nroff -*- vim: ft=nroff
+%T U\s-2NIX\s0 Time-Sharing System: Preface
+%A T. H. Crowley
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1897-1898
+%D 1978
+%K bstj unix
+
+%T U\s-2NIX\s0 Time-Sharing System: Foreword
+%A M. D. McIlroy
+%A E. N. Pinson
+%A B. A. Tague
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1899-1904
+%D 1978
+%K unix bstj
+
+%T The U\s-2NIX\s0 Time-Sharing System
+%K unix bstj
+%A D. M. Ritchie
+%A K. Thompson
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1905-1929
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: U\s-2NIX\s0 Implementation
+%K unix bstj
+%A K. Thompson
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1931-1946
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: A Retrospective
+%K unix bstj
+%A D. M. Ritchie
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1947-1969
+%D 1978
+%O Also in \f1Proc. Hawaii International Conference on Systems Science,\f1 Honolulu, Hawaii, Jan. 1977.
+
+%T U\s-2NIX\s0 Time-Sharing System: The U\s-2NIX\s0 Shell
+%A S. R. Bourne
+%K unix bstj
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1971-1990
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: Portability of C Programs and the U\s-2NIX\s0 System
+%K unix bstj
+%A S. C. Johnson
+%A D. M. Ritchie
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2021-2048
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: U\s-2NIX\s0 on a Microprocessor
+%K unix bstj
+%A H. Lycklama
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2087-2101
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: A Minicomputer Satellite Processor System
+%A H. Lycklama
+%A C. Christensen
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2103-2113
+%D 1978
+%K bstj unix
+
+%T U\s-2NIX\s0 Time-Sharing System: Document Preparation
+%K unix bstj
+%A B. W. Kernighan
+%A M. E. Lesk
+%A J. F. Ossanna
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2115-2135
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: Statistical Text Processing
+%K unix bstj
+%A L. E. McMahon
+%A L. L. Cherry
+%A R. Morris
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2137-2154
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: Language Development Tools
+%K unix bstj
+%A S. C. Johnson
+%A M. E. Lesk
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2155-2175
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: The Programmer's Workbench
+%A T. A. Dolotta
+%A R. C. Haight
+%A J. R. Mashey
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2177-2200
+%D 1978
+%K unix bstj
+
+%T U\s-2NIX\s0 Time-Sharing System: The U\s-2NIX\s0 Operating System as
+a Base for Applications
+%K unix bstj
+%A G. W. R. Luderer
+%A J. F. Maranzano
+%A B. A. Tague
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2201-2207
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: Microcomputer Control of Apparatus, Machinery, and Experiments
+%K unix bstj
+%A B. C. Wonsiewicz
+%A A. R. Storm
+%A J. D. Sieber
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2209-2232
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: Circuit Design Aids
+%K unix bstj
+%A A. G. Fraser
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2233-2249
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: A Support Environment for M\s-2AC\s0-8 Systems
+%A H. D. Rovegno
+%K mac8 unix
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2251-2263
+%K bstj
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: No. 4 ESS Diagnostic Environment
+%K unix bstj
+%A S. P. Pekarich
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2265-2274
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: R\s-2BCS\s0/R\s-2CMAS\s0 \(em Converting to the M\s-2ERT\s0 Operating System
+%K unix bstj
+%A E. R. Nagelberg
+%A M. A. Pilla
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2275-2287
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: The Network Operations Center System
+%K unix bstj
+%A H. Cohen
+%A J. C. Kaufeld, Jr.
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2289-2304
+%D 1978
+
+refer/Rv7man:446,175
+
+refer/Rv7man:786,180
+
+refer/Rv7man:966,151
+
+refer/Rv7man:1356,142
+
+refer/Rv7man:2472,139
+
+refer/Rv7man:2714,50
+
+refer/Rv7man:2764,127
+
+refer/Rv7man:5063,191
+
+refer/Rbstjissue:0,161
+
+refer/Rbstjissue:161,161
+
+refer/Rbstjissue:322,139
+
+refer/Rbstjissue:461,146
+
+refer/Rbstjissue:607,241
+
+refer/Rbstjissue:848,142
+
+refer/Rbstjissue:1183,191
+
+refer/Rbstjissue:1544,151
+
+refer/Rbstjissue:1695,179
+
+refer/Rbstjissue:1874,175
+
+refer/Rbstjissue:2049,178
+
+refer/Rbstjissue:2227,162
+
+refer/Rbstjissue:2389,180
+
+refer/Rbstjissue:2569,218
+
+refer/Rbstjissue:2787,218
+
+refer/Rbstjissue:3005,140
+
+refer/Rbstjissue:3145,176
+
+refer/Rbstjissue:3321,155
+
+refer/Rbstjissue:3476,215
+
+refer/Rbstjissue:3691,175
+
+== -F2 -Tn|refer/Ind|unix
+%T U\s-2NIX\s0 Time-Sharing System: Document Preparation
+%K unix bstj
+%A B. W. Kernighan
+%A M. E. Lesk
+%A J. F. Ossanna
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2115-2135
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: The Programmer's Workbench
+%A T. A. Dolotta
+%A R. C. Haight
+%A J. R. Mashey
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2177-2200
+%D 1978
+%K unix bstj
+
+== -Fy -T3|refer/Ind|unix
+%T U\s-2NIX\s0 Time-Sharing System: Document Preparation
+%K unix bstj
+%A B. W. Kernighan
+%A M. E. Lesk
+%A J. F. Ossanna
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2115-2135
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: The Programmer's Workbench
+%A T. A. Dolotta
+%A R. C. Haight
+%A J. R. Mashey
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2177-2200
+%D 1978
+%K unix bstj
+
+%T U\s-2NIX\s0 Time-Sharing System: U\s-2NIX\s0 on a Microprocessor
+%K unix bstj
+%A H. Lycklama
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2087-2101
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: The U\s-2NIX\s0 Shell
+%A S. R. Bourne
+%K unix bstj
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1971-1990
+%D 1978
+
+%A J. A. Hawley
+%A W. B. Meyer
+%T M\s-2UNIX\s0, A Multiprocessing Version of U\s-2NIX\s0
+%K munix unix
+%R M.S. Thesis
+%I Naval Postgraduate School
+%C Monterey, Cal.
+%D 1975
+
+%T The U\s-2NIX\s0 Time-Sharing System
+%K unix bstj
+%A D. M. Ritchie
+%A K. Thompson
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1905-1929
+%D 1978
+
+%T UNIX for Beginners
+%A B. W. Kernighan
+%D 1978
+
+%T U\s-2NIX\s0 Programmer's Man\&ual
+%A K. Thompson
+%A D. M. Ritchie
+%K unix
+%I Bell Laboratories
+%O Seventh Edition.
+%D 1978
+
+%A K. Thompson
+%T The U\s-2NIX\s0 Command Language
+%B Structured Programming\(emInfotech State of the Art Report
+%I Infotech International Ltd.
+%C Nicholson House, Maidenhead, Berkshire, England
+%D March 1975
+%P 375-384
+%K unix
+%X pwb
+Brief description of shell syntax and semantics, without much
+detail on implementation.
+Much on pipes and convenience of hooking programs together.
+Includes SERMONETTE:
+"Many familiar computing `concepts' are missing from UNIX.
+Files have no records. There are no access methods.
+There are no file types.  These concepts fill a much-needed gap.
+I sincerely hope that when future systems are designed by
+manufacturers the value of some of these ingrained notions is re-examined.
+Like the politician and his `common man', manufacturers have
+their `average user'.
+
+%A J. R. Mashey
+%T PWB/UNIX Shell Tutorial
+%D September 30, 1977
+
+%T U\s-2NIX\s0 Time-Sharing System: Portability of C Programs and the U\s-2NIX\s0 System
+%K unix bstj
+%A S. C. Johnson
+%A D. M. Ritchie
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2021-2048
+%D 1978
+
+%T Typing Documents on UNIX and GCOS:  The -ms Macros for Troff
+%A M. E. Lesk
+%D 1977
+
+%A K. Thompson
+%A D. M. Ritchie
+%T U\s-2NIX\s0 Programmer's Manual
+%K unix
+%I Bell Laboratories
+%O Sixth Edition
+%D May 1975
+
+%T The Network U\s-2NIX\s0 System
+%K unix
+%A G. L. Chesson
+%J Operating Systems Review
+%V 9
+%N 5
+%P 60-66
+%D 1975
+%O Also in \f2Proc. 5th Symp. on Operating Systems Principles.\f1
+
+.\" -*- nroff -*- vim: ft=nroff
+%T U\s-2NIX\s0 Time-Sharing System: Preface
+%A T. H. Crowley
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1897-1898
+%D 1978
+%K bstj unix
+
+%T U\s-2NIX\s0 Time-Sharing System: Foreword
+%A M. D. McIlroy
+%A E. N. Pinson
+%A B. A. Tague
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1899-1904
+%D 1978
+%K unix bstj
+
+%T The U\s-2NIX\s0 Time-Sharing System
+%K unix bstj
+%A D. M. Ritchie
+%A K. Thompson
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1905-1929
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: U\s-2NIX\s0 Implementation
+%K unix bstj
+%A K. Thompson
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1931-1946
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: A Retrospective
+%K unix bstj
+%A D. M. Ritchie
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1947-1969
+%D 1978
+%O Also in \f1Proc. Hawaii International Conference on Systems Science,\f1 Honolulu, Hawaii, Jan. 1977.
+
+%T U\s-2NIX\s0 Time-Sharing System: The U\s-2NIX\s0 Shell
+%A S. R. Bourne
+%K unix bstj
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1971-1990
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: Portability of C Programs and the U\s-2NIX\s0 System
+%K unix bstj
+%A S. C. Johnson
+%A D. M. Ritchie
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2021-2048
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: U\s-2NIX\s0 on a Microprocessor
+%K unix bstj
+%A H. Lycklama
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2087-2101
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: A Minicomputer Satellite Processor System
+%A H. Lycklama
+%A C. Christensen
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2103-2113
+%D 1978
+%K bstj unix
+
+%T U\s-2NIX\s0 Time-Sharing System: Document Preparation
+%K unix bstj
+%A B. W. Kernighan
+%A M. E. Lesk
+%A J. F. Ossanna
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2115-2135
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: Statistical Text Processing
+%K unix bstj
+%A L. E. McMahon
+%A L. L. Cherry
+%A R. Morris
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2137-2154
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: Language Development Tools
+%K unix bstj
+%A S. C. Johnson
+%A M. E. Lesk
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2155-2175
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: The Programmer's Workbench
+%A T. A. Dolotta
+%A R. C. Haight
+%A J. R. Mashey
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2177-2200
+%D 1978
+%K unix bstj
+
+%T U\s-2NIX\s0 Time-Sharing System: The U\s-2NIX\s0 Operating System as
+a Base for Applications
+%K unix bstj
+%A G. W. R. Luderer
+%A J. F. Maranzano
+%A B. A. Tague
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2201-2207
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: Microcomputer Control of Apparatus, Machinery, and Experiments
+%K unix bstj
+%A B. C. Wonsiewicz
+%A A. R. Storm
+%A J. D. Sieber
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2209-2232
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: Circuit Design Aids
+%K unix bstj
+%A A. G. Fraser
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2233-2249
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: A Support Environment for M\s-2AC\s0-8 Systems
+%A H. D. Rovegno
+%K mac8 unix
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2251-2263
+%K bstj
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: No. 4 ESS Diagnostic Environment
+%K unix bstj
+%A S. P. Pekarich
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2265-2274
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: R\s-2BCS\s0/R\s-2CMAS\s0 \(em Converting to the M\s-2ERT\s0 Operating System
+%K unix bstj
+%A E. R. Nagelberg
+%A M. A. Pilla
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2275-2287
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: The Network Operations Center System
+%K unix bstj
+%A H. Cohen
+%A J. C. Kaufeld, Jr.
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2289-2304
+%D 1978
+
+refer/Rv7man:446,175
+
+refer/Rv7man:786,180
+
+refer/Rv7man:966,151
+
+== -a -Fy -T3|refer/Ind|unix
+refer/Rv7man:446,175
+
+refer/Rv7man:786,180
+
+refer/Rv7man:966,151
+
+== -a -Fn -Ty|refer/Ind|kernighan cherry
+refer/Rv7man:167,279
+
+== -Fn -Ty -C1|refer/Ind|kernighan ritchie
+refer/Rv7man:1117,124
+
+refer/Rbstjissue:990,193
+
+== -Fn -Ty -C1|refer/Ind|kernighan zzz
+== -Fn -Ty -C1|refer/Ind|unix 1978 thompson
+refer/Rv7man:2472,139
+
+refer/Rv7man:2764,127
+
+refer/Rbstjissue:322,139
+
+refer/Rbstjissue:461,146
+
+== -Fn -Ty -C2|refer/Ind|unix zzz 1978
+refer/Rv7man:446,175
+
+refer/Rv7man:786,180
+
+refer/Rv7man:966,151
+
+refer/Rv7man:1356,142
+
+refer/Rv7man:2472,139
+
+refer/Rv7man:2714,50
+
+refer/Rv7man:2764,127
+
+refer/Rv7man:5063,191
+
+refer/Rbstjissue:0,161
+
+refer/Rbstjissue:161,161
+
+refer/Rbstjissue:322,139
+
+refer/Rbstjissue:461,146
+
+refer/Rbstjissue:607,241
+
+refer/Rbstjissue:848,142
+
+refer/Rbstjissue:1183,191
+
+refer/Rbstjissue:1544,151
+
+refer/Rbstjissue:1695,179
+
+refer/Rbstjissue:1874,175
+
+refer/Rbstjissue:2049,178
+
+refer/Rbstjissue:2227,162
+
+refer/Rbstjissue:2389,180
+
+refer/Rbstjissue:2569,218
+
+refer/Rbstjissue:2787,218
+
+refer/Rbstjissue:3005,140
+
+refer/Rbstjissue:3145,176
+
+refer/Rbstjissue:3321,155
+
+refer/Rbstjissue:3476,215
+
+refer/Rbstjissue:3691,175
+
+== -P -Fy -Tn|RefSearch.bib|kernighan
+%T U\s-2NIX\s0 Time-Sharing System: The C Programming Language
+%A D. M. Ritchie
+%A S. C. Johnson
+%A M. E. Lesk
+%A B. W. Kernighan
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1991-2019
+%D 1978
+%K bstj
+
+%T U\s-2NIX\s0 Time-Sharing System: Document Preparation
+%K unix bstj
+%A B. W. Kernighan
+%A M. E. Lesk
+%A J. F. Ossanna
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2115-2135
+%D 1978
+
+== -P -Fy -Tn|RefSearch.bib|preface
+.\" -*- nroff -*- vim: ft=nroff
+%T U\s-2NIX\s0 Time-Sharing System: Preface
+%A T. H. Crowley
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1897-1898
+%D 1978
+%K bstj unix
+
+== -P -Fy -Tn|RefSearch.bib|Ritchie Thompson
+%T The U\s-2NIX\s0 Time-Sharing System
+%K unix bstj
+%A D. M. Ritchie
+%A K. Thompson
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1905-1929
+%D 1978
+
+== -P -Fy -Tn|RefSearch.bib|nothinghere
+== -Fn -Ty|refer/Ind|kernighan kernighan cherry
+refer/Rv7man:167,279
+
+== -Fy -Ty|refer/Ind|lesk lesk
+%T U\s-2NIX\s0 Time-Sharing System: Document Preparation
+%K unix bstj
+%A B. W. Kernighan
+%A M. E. Lesk
+%A J. F. Ossanna
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2115-2135
+%D 1978
+
+.[
+%r 39
+%K CSTR
+%R Comp. Sci. Tech. Rep. No. 39
+%I Bell Laboratories
+%C Murray Hill, New Jersey
+%A M. E. Lesk
+%T Lex \(em A Lexical Analyzer Generator
+%D October 1975
+.]
+
+%T Typing Documents on UNIX and GCOS:  The -ms Macros for Troff
+%A M. E. Lesk
+%D 1977
+
+%T The C Language Calling Sequence
+%A M. E. Lesk
+%A S. C. Johnson
+%A D. M. Ritchie
+%D 1977
+
+%T U\s-2NIX\s0 Time-Sharing System: The C Programming Language
+%A D. M. Ritchie
+%A S. C. Johnson
+%A M. E. Lesk
+%A B. W. Kernighan
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1991-2019
+%D 1978
+%K bstj
+
+%T U\s-2NIX\s0 Time-Sharing System: Document Preparation
+%K unix bstj
+%A B. W. Kernighan
+%A M. E. Lesk
+%A J. F. Ossanna
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2115-2135
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: Language Development Tools
+%K unix bstj
+%A S. C. Johnson
+%A M. E. Lesk
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2155-2175
+%D 1978
+
+refer/Rv7man:446,175
+
+refer/Rv7man:4716,172
+
+refer/Rv7man:5254,87
+
+refer/Rv7man:7165,92
+
+refer/Rbstjissue:990,193
+
+refer/Rbstjissue:1874,175
+
+refer/Rbstjissue:2227,162
+
+== -P -Fy -Tn|RefSearch.bib|les lesk
+%T U\s-2NIX\s0 Time-Sharing System: The C Programming Language
+%A D. M. Ritchie
+%A S. C. Johnson
+%A M. E. Lesk
+%A B. W. Kernighan
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1991-2019
+%D 1978
+%K bstj
+
+%T U\s-2NIX\s0 Time-Sharing System: Document Preparation
+%K unix bstj
+%A B. W. Kernighan
+%A M. E. Lesk
+%A J. F. Ossanna
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2115-2135
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: Language Development Tools
+%K unix bstj
+%A S. C. Johnson
+%A M. E. Lesk
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2155-2175
+%D 1978
+
+== -P -Fy -Tn|RefSearch.bib|lyc lycklama
+%T U\s-2NIX\s0 Time-Sharing System: The M\s-2ERT\s0 Operating System
+%A H. Lycklama
+%A D. L. Bayer
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%K mert
+%P 2049-2086
+%D 1978
+%K bstj
+
+%T U\s-2NIX\s0 Time-Sharing System: U\s-2NIX\s0 on a Microprocessor
+%K unix bstj
+%A H. Lycklama
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2087-2101
+%D 1978
+
+%T U\s-2NIX\s0 Time-Sharing System: A Minicomputer Satellite Processor System
+%A H. Lycklama
+%A C. Christensen
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 2103-2113
+%D 1978
+%K bstj unix
+
+== -P -Fy -Tn|RefSearch.bib|-v lesk
+== -P -Fy -Tn|RefSearch.bib|lesk -v
+== -Fn -Ty|refer/Ind,other/Ind|kernighan
+-- refer/Ind
+refer/Rv7man:167,279
+
+refer/Rv7man:446,175
+
+refer/Rv7man:1117,124
+
+refer/Rv7man:2714,50
+
+refer/Rbstjissue:990,193
+
+refer/Rbstjissue:1874,175
+
+-- other/Ind
+other/Rbstjissue:990,193
+
+other/Rbstjissue:1874,175
+

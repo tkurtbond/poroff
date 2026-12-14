@@ -6960,6 +6960,88 @@ sadric, which was out of reach.
    in `make compare`, valgrind, and the five x86 hosts (then the six
    at Phase 13's end).
 
+#### Chunk 1: the search (2026-12-14, atla, poc 0.20.0)
+
+- **The modules.** `src/RefText.Mod` (byte buffers, the machine's
+  `int` and `long`, files read whole), `src/RefKeys.Mod` (`mkey`'s
+  keys: `mkey1`–`3.c`), `src/RefInv.Mod` (the inverted index,
+  `inv1`–`6.c`: `.ia`, `.ib`, `.ic` made in memory, sorted
+  in-process, #6b), `src/RefFgrep.Mod` (`glue5.c`'s Aho–Corasick
+  fgrep, run on a buffer, no files) and `src/RefHunt.Mod` (`glue1`–
+  `4.c` and `hunt2`–`9.c`: `huntmain`'s look-up, `getq`, `doquery`,
+  `baddrop`, `findline`, `makefgrep`, `grepcall`, the index cache,
+  "Warning: index predates file"). A plain database's keys are made
+  in memory each look-up, the index date then (#7b); `Reset` puts
+  every static back, so each citation's query is read afresh (#1b).
+- **The tests.** `test/RefIndexTest` runs `mkey`'s and `inv`'s
+  options (`test/refer/keys`) over upstream's `papers/Rv7man` and
+  `Rbstjissue` (`test/refer`), and matches the reference's keys,
+  counts, `.ic` and `inv -d`'s `.id` (`tools/mkrefindex`, 869
+  lines). `test/RefSearchTest` builds the index with `nhash` 997 as
+  `runinv.sh` does and runs 25 searches (`test/refer/searches`: `-F`,
+  `-T`, `-C`, `-a`, `-g`, a plain database) against the reference's
+  `hunt` (`tools/mkrefsearch`, 1070 lines). Both pass and are clean
+  under valgrind on atla, `make test` passes on the five x86 BSD
+  hosts (2026-12-14, before the choices below), and the index's `.ia`/`.ib` were checked
+  against the reference's by hand (nhash 256 and 997, a database in a
+  subdirectory, an absolute path, a stale file with `-g`).
+- **Findings in the reference's `hunt`** (the command only; refer
+  doesn't reach them, kept for Phase 13.2): its 100-byte `tgbuff`
+  overflows when a plain database gives more than four hits (a memory
+  bug, decision 11: the test keeps to four); after grepping a stale
+  file without `-g` its `result` writes into `tgbuff`, not standard
+  output; `doquery`'s `-C` level compares with `prevdrop`, not
+  `prevcoord`; a hit's line is written with a `/` before it when
+  `usedir` is empty, and a blank line after each.
+- **The user's choices (2026-12-14), chunk 1**, made in RefFgrep and
+  RefHunt and tested in `test/refer/differs` (poroff's output, checked
+  by hand, `test/refer/differs.out`, which `tools/mkrefsearch` puts
+  after hunt's):
+  - #1b: a query's words made distinct. The reference's index search
+    finds nothing for `kernighan kernighan cherry` or `lesk lesk`,
+    since it asks fgrep for three (or two) words and fgrep counts the
+    repeated one once; poroff finds what `kernighan cherry` and `lesk`
+    find. (A word that is only the start of a key, `kern`, is no key,
+    so an index finds nothing for it, in both.)
+  - #2b: fgrep's check matching exactly, by plain search: the C's
+    machine reads the byte that ended a word again from the node it
+    reached and makes incomplete fail links, so in a plain database
+    `les lesk` and `lyc lycklama` find nothing where `lesk les` finds
+    three records; poroff finds them.
+  - #3b: no fixed buffers (the C aborts on a query over 250 bytes or
+    a record of 1000 bytes or more, and cuts `.ic` lines at 99 bytes):
+    already so under the survey's #4b.
+  - #5b: the database kept from search to search known by its whole
+    name; the C compares `oldname`, the name without its directory cut
+    to 29 bytes (`glue1.c`), so `-p refer/Ind -p other/Ind` searches
+    `refer/Ind`'s index twice.
+  - #6b: a stale file (newer than the index) judged by the index's own
+    date at every search. `makefgrep` sets `indexdate` to the `.ig`'s
+    time, or now, after making a stale file's keys, and refer sets
+    `keepold`, so later citations searched in the kept index take the
+    stale file's old places as good: with the C's reset put back, a
+    second search for `kernighan cherry` gave `/Rv7man:167,279` in a
+    file with three lines put before it (checked by hand, 2026-12-14;
+    pounix can't set a file's time, so there's no unit test).
+  - #7b: a query word beginning with `-` a word; `grepcall` gives the
+    words to fgrep, which takes the leading ones beginning with `-` as
+    its options (`-v lesk` and `lesk -v` find one record on the
+    reference); poroff never parses them, and finds none, no key
+    holding a `-`.
+  - #4, a blank `.ic` line: the user chose #4a, to read standard
+    input as the C does, then, shown what that does, #8c instead, no
+    record (2026-12-14). On the reference, a blank line read the
+    document on standard input as the record (from its start if a
+    file, the bytes after the citation if a pipe), an empty reference
+    if it holds the query's words; the next record's `findline` then
+    `freopen`s that same `FILE` on its file, so refer read `Rv7man`
+    as the rest of the document, losing it (status 0), and once
+    aborted on `refer2.c:151`'s `nf < NFLD` (checked with a
+    hand-edited `.ic`). A name empty before `:offset,length` opens
+    `""` and gives no record. poroff gives no record for both.
+- `make test` passes on atla with these, and RefSearchTest is clean
+  under valgrind (2026-12-14).
+
 ### Phase 13.2: The index and the companions
 
 - `indxbib` and the inverted index files (readable by the C tools, and

@@ -1,0 +1,17 @@
+# Runs for test/RefIndexTest and tools/mkrefindex: mkey's options
+# (each a word), on refer/Rv7man and refer/Rbstjissue in refer, its
+# keys written; then inv's on the keys of mkey's defaults, the index's
+# .ic and .id and its counts written. "common" is test/refer/common.
+mkey
+mkey -k5
+mkey -l5
+mkey -l0
+mkey -s
+mkey -w
+mkey -i %AT
+mkey -c common
+mkey -c common -n3
+inv -h997
+inv -d -h997
+inv
+inv -h7

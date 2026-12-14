@@ -1,0 +1,20 @@
+# Searches for test/RefSearchTest where poroff differs from hunt by
+# the user's choices (PLAN.md, Phase 13.1, chunk 1); their output,
+# test/refer/differs.out, is poroff's, checked by hand. The format is
+# test/refer/searches', with a database a,b searched one after the
+# other with nothing reset between; other/Ind is the index of
+# Rbstjissue alone.
+#
+# #1b: a word given twice is asked for once (hunt finds nothing)
+-Fn -Ty|refer/Ind|kernighan kernighan cherry
+-Fy -Ty|refer/Ind|lesk lesk
+# #2b: a word that begins one after it (hunt finds nothing)
+-P -Fy -Tn|RefSearch.bib|les lesk
+-P -Fy -Tn|RefSearch.bib|lyc lycklama
+# #7b: a word beginning with "-" is a word (hunt takes it as fgrep's
+# option, and finds one record)
+-P -Fy -Tn|RefSearch.bib|-v lesk
+-P -Fy -Tn|RefSearch.bib|lesk -v
+# #5b: databases told apart by their whole names (hunt keeps
+# refer/Ind's index and finds Rv7man's records in other/Ind)
+-Fn -Ty|refer/Ind,other/Ind|kernighan

@@ -1,0 +1,42 @@
+#!/bin/sh
+# mkrefsearch REFTOOLS: makes test/RefSearchTest.expected with the
+# reference's mkey, inv and hunt (on atla,
+# /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/reftools)
+# over test/refer/searches, as the test runs them in build/test: the
+# index refer/Ind of refer/Rv7man and refer/Rbstjissue made by "mkey
+# Rv7man Rbstjissue | inv -h997 -n Ind" in refer, RefSearch.bib a copy
+# of Rbstjissue, and each search "== line" and what "hunt OPTIONS DB"
+# writes to standard output given the query (hunt's standard error
+# holds its debugging, and is dropped), then test/refer/differs.out,
+# poroff's output for test/refer/differs, checked by hand, where it
+# differs from hunt by the user's choices. Run it from the top of the
+# tree; check what it wrote before committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE).
+
+if [ $# -ne 1 ]; then
+  echo "usage: mkrefsearch REFTOOLS" >&2
+  exit 2
+fi
+ref=$1
+top=$(pwd)
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkrefsearch.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+mkdir "$tmp/refer" || exit 2
+cp test/refer/Rv7man test/refer/Rbstjissue "$tmp/refer" || exit 2
+cp test/refer/Rbstjissue "$tmp/RefSearch.bib" || exit 2
+(cd "$tmp/refer" && "$ref/mkey" Rv7man Rbstjissue | "$ref/inv" -h997 -n Ind) ||
+  exit 2
+PATH=$ref:$PATH; export PATH
+cd "$tmp" || exit 2
+grep -v '^#' "$top/test/refer/searches" |
+while IFS='|' read -r opts db query; do
+  printf '== %s|%s|%s\n' "$opts" "$db" "$query"
+  # -P is the test's mark of a plain file, not hunt's
+  set -- $opts
+  args=
+  for o; do [ "$o" = -P ] || args="$args $o"; done
+  printf '%s\n' "$query" | hunt $args "$db" 2>/dev/null
+done > "$top/test/RefSearchTest.expected"
+cat "$top/test/refer/differs.out" >> "$top/test/RefSearchTest.expected"
