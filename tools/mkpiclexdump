@@ -10,7 +10,8 @@
 # "status N". It is built with -fsanitize=address, recovering, and
 # stops if the C makes a memory error. Its sources are patched (below)
 # with the fixes PicInput and PicLex make (decision 11) and the user's
-# choices #1b to #7b of 2026-12-13 (PLAN.md, Phase 11.1, chunk 1). Run it from the top of
+# choices #1b to #7b of 2026-12-13 (PLAN.md, Phase 11.1, chunk 1), and chunk
+# 2's #1b and #5b. Run it from the top of
 # the tree; check what it wrote before committing it.
 #
 # Part of poroff's tests: BSD 3-Clause (LICENSE). The oracle links
@@ -26,7 +27,7 @@ tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkpiclexdump.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 mkdir "$tmp/src" "$tmp/bin" "$tmp/asan" || exit 2
-for f in arcgen blockgen boxgen circgen for linegen \
+for f in arcgen blockgen boxgen circgen linegen \
     movegen pltroff print textgen version; do
   cp "$src/pic/$f.c" "$tmp/src" || exit 2
 done
@@ -43,7 +44,9 @@ check() {
 # record (decision 11); eclear, which empties the ring after "pid" is
 # defined (#1b); perror's line only after a file didn't open (#5b)
 sed -e 's/^\(\twhile (\*p == .\\n.)\)$/\tif (p < ebuf) p = ebuf;\n\1/' \
-    -e 's/^\tfgets(ebuf, sizeof ebuf, curfile->fin);$/\tif (curfile->fin == NULL || fgets(ebuf, sizeof ebuf, curfile->fin) == NULL)\n\t\tebuf[0] = 0;/' \
+    -e 's/^\tfgets(ebuf, sizeof ebuf, curfile->fin);$/\teline();/' \
+    -e 's/^static void popsrc(void);$/&\nstatic void eline(void);\nvoid track(int);/' \
+    -e 's/^\t\tif (c == .\\n.)$/\t\tif (curfile == infile)\n\t\t\ttrack(c);\n&/' \
     -e 's/ptr ? ((Infile \*)ptr)->fname : "(null)"/ptr ? ptr : "(null)"/' \
     -e 's/^\tif (ern > 0) {$/\tif (ern > 0 \&\& strncmp(s, "can'"'"'t open", 10) == 0) {/' \
     "$src/pic/input.c" > "$tmp/src/input.c" || exit 2
@@ -54,22 +57,123 @@ void eclear(void)
 	memset(ebuf, 0, sizeof ebuf);
 	ep = ebuf;
 }
+
+/* chunk 2's #1b, as PicInput makes it: whether the input file's last
+   character read in the picture ended a line, and whether its ".PE"
+   line has been read */
+int atbol = 1, filepe = 0;
+static int pestate = 0;	/* 0 at a line's start, 1 after ".", 2 after ".P", 3 in a line */
+
+void track(int c)
+{
+	if (c == '\n')
+		pestate = 0;
+	else if (pestate == 0)
+		pestate = c == '.' ? 1 : 3;
+	else if (pestate == 1)
+		pestate = c == 'P' ? 2 : c == ' ' || c == '\t' ? 1 : 3;
+	else if (pestate == 2) {
+		if (c == 'E')
+			filepe = 1;
+		pestate = 3;
+	}
+	atbol = pestate == 0;
+}
+
+void newpicture(void)
+{
+	pestate = 0;
+	atbol = 1;
+	filepe = 0;
+}
+
+/* eprint's fgets: none at the file's end or from a file that never
+   opened (decision 11), none past the input file's ".PE", and the line
+   read counted (chunk 2's #1b) */
+static void eline(void)
+{
+	int c, i = 0;
+
+	if (curfile->fin != NULL && !(curfile == infile && filepe))
+		while (i < (int)sizeof ebuf - 1 &&
+		    (c = getc(curfile->fin)) != EOF) {
+			ebuf[i++] = c;
+			if (curfile == infile)
+				track(c);
+			if (c == '\n') {
+				curfile->lineno++;
+				break;
+			}
+		}
+	ebuf[i] = 0;
+}
+
+/* the pending input dropped when a picture is given up */
+void abandon(void)
+{
+	Src *k;
+
+	while (curfile > infile) {
+		if (curfile->fin != NULL && curfile->fin != stdin)
+			fclose(curfile->fin);
+		curfile--;
+	}
+	for (k = src + 1; k < srcp && k->type != File; k++)
+		;
+	if (k->type == File)
+		srcp = k;
+	pb = pbuf - 1;
+	argfp = args;
+	begin = 0;
+	thru = 0;
+	thrudef = 0;
+	untilstr = 0;
+}
 EOC
 in=$tmp/src/input.c
 check "$in" 'if (p < ebuf) p = ebuf;'
-check "$in" 'ebuf\[0\] = 0;'
+check "$in" 'eline();'
+check "$in" 'track(c);'
 check "$in" 'ptr ? ptr : "(null)"'
 check "$in" 'if (ern > 0 && strncmp'
-# main.c: eclear called (#1b); -d's trace of a picture's size left out,
-# as getdata's drawing is (Phase 11.1, chunk 2)
-sed -e 's/^int\tgetpid(void);$/&\nvoid eclear(void);/' \
+# main.c: eclear called (#1b); a picture given up after an error that
+# ended its parse before its ".PE": the pending input dropped and the
+# file's lines skipped to the ".PE", as PicMain's GiveUp does (chunk
+# 2's #1b); the ".lf" after ".PS <file" the next line's (chunk 2's #5b)
+sed -e 's/^int\tgetpid(void);$/&\nvoid eclear(void);\nstatic void giveup(void);\nextern int atbol, filepe;\nvoid abandon(void), lexabandon(void), forabandon(void), newpicture(void);/' \
     -e 's/^\tdefinition("pid");$/&\n\teclear();/' \
-    -e '/^\t\t\tdprintf("deltx = %g, delty = %g\\n", deltx, delty);$/d' \
+    -e 's/^\t\t\treset();$/\t\t\tnewpicture();\n&/' \
+    -e 's/^\t\t\t\tprintlf(curfile->lineno, curfile->fname);$/\t\t\t\tprintlf(curfile->lineno + 1, curfile->fname);/' \
+    -e 's/^\t\t\tanyerr += synerr;$/&\n\t\t\tif (synerr \&\& !filepe)\n\t\t\t\tgiveup();/' \
     "$src/pic/main.c" > "$tmp/src/main.c" || exit 2
+cat >> "$tmp/src/main.c" <<'EOC'
+
+static void giveup(void)
+{
+	char *line = NULL, *p;
+	size_t n = 0;
+
+	abandon();
+	lexabandon();
+	forabandon();
+	if (!atbol && getline(&line, &n, curfile->fin) > 0)
+		curfile->lineno++;
+	while (getline(&line, &n, curfile->fin) > 0) {
+		curfile->lineno++;
+		if (line[0] == '.') {
+			for (p = line + 1; *p == ' ' || *p == '\t'; p++)
+				;
+			if (p[0] == 'P' && p[1] == 'E')
+				break;
+		}
+	}
+	free(line);
+}
+EOC
 check "$tmp/src/main.c" 'eclear();'
-if grep -q 'dprintf("deltx' "$tmp/src/main.c"; then
-  echo "mkpiclexdump: main.c has changed" >&2; exit 2
-fi
+check "$tmp/src/main.c" 'newpicture();'
+check "$tmp/src/main.c" 'giveup();'
+check "$tmp/src/main.c" 'printlf(curfile->lineno + 1'
 # #7b: WARNING a warning, "cmd: warning: s near file:line", and the
 # picture going on; ERROR, the C's WARNING, for "no such variable"
 sed -e 's/^void WARNING(const char \*fmt, \.\.\.)$/void ERROR(const char *fmt, ...)/' \
@@ -105,12 +209,29 @@ sed -e 's/^<A>\.\t\treturn(yylval.i = yytext\[0\]);$/<A>.\t\treturn(yylval.i = (
     -e 's/^<def>{A}{B}\*.*$/&\n<def>.|\\n\t\t{ yyerror("define needs a name"); BEGIN A; }/' \
     -e 's/^\(\t*\)c = input();$/\1{ static char ah[4096]; int n = 0;\n\1  while (yy_c_buf_p < YY_CURRENT_BUFFER->yy_ch_buf + yy_n_chars)\n\1\tah[n++] = input();\n\1  while (n > 0)\n\1\txxunput(ah[--n]); }\n&/' \
     "$src/pic/picl.l" > "$tmp/src/picl.l" || exit 2
+cat >> "$tmp/src/picl.l" <<'EOC'
+
+/* the scanner's state dropped when a picture is given up (chunk 2's
+   #1b), as PicLex's Abandon drops it */
+void lexabandon(void)
+{
+	yyrestart(NULL);
+	BEGIN 0;
+	ifsw = 0;
+	clen = 0;
+	delim = 0;
+}
+EOC
 l=$tmp/src/picl.l
 check "$l" '(unsigned char)yytext\[0\]'
 check "$l" 'thru needs a macro'
 check "$l" 'define needs a name'
 [ "$(grep -c 'static char ah' "$l")" -eq 2 ] ||
   { echo "mkpiclexdump: picl.l has changed" >&2; exit 2; }
+sed -e 's/^static For\t\*forp = forstk;.*$/&\nvoid forabandon(void) { memset(forstk, 0, sizeof forstk); forp = forstk; }/' \
+    -e 's/^#include <stdlib.h>$/&\n#include <string.h>/' \
+    "$src/pic/for.c" > "$tmp/src/for.c" || exit 2
+check "$tmp/src/for.c" 'forabandon'
 (cd "$tmp/src" && bison -y -d -Wno-conflicts-sr -o picy.c "$src/pic/picy.y" &&
   mv picy.h y.tab.h && rm picy.c) || exit 2
 flex -t "$tmp/src/picl.l" > "$tmp/src/lex.c" || exit 2

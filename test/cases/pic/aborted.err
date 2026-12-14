@@ -1,0 +1,6 @@
+pic: syntax error near aborted.in:2
+ context is
+	[ ME: box; >>>  ) <<<  ]
+pic: no such place as ME near aborted.in:6
+ context is
+	print >>>  ME.x <<< 

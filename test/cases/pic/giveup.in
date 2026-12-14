@@ -1,0 +1,9 @@
+.PS
+box
+) junk
+circle
+.PE
+after
+.PS
+box
+.PE

@@ -1,0 +1,48 @@
+.lf 1 text.in
+.\" 0 -0.25 3.5 1
+.\" 0.000i 1.250i 3.500i 0.000i
+.nr 00 \n(.u
+.nf
+.PS 1.250i 3.500i 
+.lf 7
+\v'1.000i'\v'.2m'\h'-\w'centre'u/2u'centre
+.sp -1
+\v'.2m'left
+.sp -1
+\h'1.000i'\v'.2m'\h'-\w'right'u'right
+.sp -1
+\h'2.000i'\v'1.000i'\v'.2m'\v'-1u*\n(.vu/2u'\h'-\w'above'u/2u'above
+.sp -1
+\h'2.000i'\v'1.000i'\v'.2m'\v'1u*\n(.vu/2u'\h'-\w'below'u/2u'below
+.sp -1
+\h'2.000i'\v'1.250i'\D'l0.000i -0.500i'
+.sp -1
+\h'2.750i'\v'0.750i'\D'l-0.750i 0.000i'
+.sp -1
+\h'2.750i'\v'0.750i'\D'l0.000i 0.500i'
+.sp -1
+\h'2.750i'\v'1.250i'\D'l-0.750i 0.000i'
+.sp -1
+\h'2.375i'\v'1.000i'\v'.2m'\v'-2u*\n(.vu/2u'\h'-\w'a'u/2u'a
+.sp -1
+\h'2.375i'\v'1.000i'\v'.2m'\h'-\w'b'u/2u'b
+.sp -1
+\h'2.375i'\v'1.000i'\v'.2m'\v'2u*\n(.vu/2u'\h'-\w'c'u/2u'c
+.sp -1
+\h'2.750i'\v'1.250i'\D'l0.000i -0.500i'
+.sp -1
+\h'3.500i'\v'0.750i'\D'l-0.750i 0.000i'
+.sp -1
+\h'3.500i'\v'0.750i'\D'l0.000i 0.500i'
+.sp -1
+\h'3.500i'\v'1.250i'\D'l-0.750i 0.000i'
+.sp -1
+\h'3.125i'\v'1.000i'\v'.2m'\fBbold\fP
+.sp -1
+\h'3.125i'\v'0.750i'\v'.2m'\h'-\w'\s+2big\s0'u/2u'\s+2big\s0
+.sp -1
+.if n .do
+.sp 1+1.250i
+.PE
+.if \n(00 .fi
+.lf 7

@@ -1,0 +1,13 @@
+.PS
+B: box
+D: circle rad 0.05 at B.n; circle rad 0.05 at B.ne; circle rad 0.05 at B.e
+circle rad 0.05 at B.top; circle rad 0.05 at B.bottom; circle rad 0.05 at B.left
+circle rad 0.05 at B.right; circle rad 0.05 at B.start; circle rad 0.05 at B.end
+circle rad 0.05 at 1/3 of the way between B.sw and B.ne
+circle rad 0.05 at 1/2 <B.nw, B.se>
+circle rad 0.05 at (B.x, B.y + 1)
+L: line from B.c up 1 right 1
+print L.start.x; print L.end.y; print B.wid; print B.ht
+circle rad 0.05 at Here
+box at last box .e + (1,0); box at 2nd last box .c - (0, 1)
+.PE

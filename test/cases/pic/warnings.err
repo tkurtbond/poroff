@@ -1,0 +1,5 @@
+pic: warning: missing quote in string "unclosed" near warnings.in:3
+pic: warning: division by 0 near warnings.in:5
+pic: warning: mod division by 0 near warnings.in:6
+pic: warning: circle has invalid radius -1 near warnings.in:10
+pic: warning: .PS found inside .PS/.PE near warnings.in:14

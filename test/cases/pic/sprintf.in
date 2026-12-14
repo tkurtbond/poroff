@@ -1,0 +1,6 @@
+.PS
+box sprintf("%g and %g", 1.5, 2)
+box sprintf("%.3f", 3.14159)
+box sprintf("%5.1e|", 12345)
+box sprintf("no args")
+.PE

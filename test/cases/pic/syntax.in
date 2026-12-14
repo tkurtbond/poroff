@@ -1,0 +1,5 @@
+.PS
+box wid 1 +
+box
+.PE
+after

@@ -88,7 +88,7 @@ TYPE
   END;
 
 VAR
-  stack*: ARRAY NBrack OF Frame;
+  stack*: ARRAY NBrack + 1 OF Frame;  (* the C's NBRACK, with room for the deepest block's table, which the C kept past its end (decision 11) *)
   nstack*: INTEGER;  (* the top table's index *)
 
 (* makevar: s's symbol in the top table, made (first) if it isn't

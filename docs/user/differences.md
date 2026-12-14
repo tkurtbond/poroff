@@ -2539,3 +2539,133 @@ Test: `PicLexFixTest`'s `psnoname`.
 heirloom's pic ends the `thru` at the file's end, and then expands
 the unfinished last line through a null pointer, and dies. poroff
 expands it through the macro, as if the file ended with a newline.
+
+Test: `test/cases/pic/thrunoeol`.
+
+### A place that is no place (decision 11)
+
+A name that names no place, `last circle` with no circle, or the
+value of a statement that has none (`A: copy ...`) is read by
+heirloom's pic through a null or wild pointer: `print A.x` after
+`A: copy "/dev/null"` kills it. poroff reads it as the place 0,0.
+
+Test: `test/cases/pic/noplace`.
+
+### A block's names after a picture is given up (decision 11)
+
+A syntax error inside a `[ ... ]` gives up the picture with the
+block's table of names still open; heirloom's pic looks names up in
+it in the next picture, after it has been freed, and dies. poroff
+forgets it, so the name is not found ("no such place as ME").
+
+Test: `test/cases/pic/aborted`.
+
+### `sprintf`'s missing arguments (decision 11)
+
+A format with more conversions than arguments reads, in heirloom's
+pic, what an earlier `sprintf` left (`sprintf("%g %g %g", 1)` after
+`sprintf("%g %g", 7, 8)` gives `1 8 0`) or what the registers held.
+poroff reads 0 for each (`1 0 0`), and drops arguments past the
+hundredth, which the C wrote past its table.
+
+Test: `test/cases/pic/sprintfargs`.
+
+### An arc of radius 0 (decision 11)
+
+An arc whose radius is 0 and whose ends are the same sends heirloom's
+pic into a loop it never leaves. poroff draws an arc of size 0, as
+gpic does.
+
+Test: `test/cases/pic/arczero`.
+
+### Fixed tables and conversions (decision 11)
+
+- A line or spline of more than 500 pieces wrote past `linegen`'s
+  arrays; poroff's grow. `with .c` on a line read its second piece,
+  which it might not have; poroff reads 0.
+- A block nested 20 deep kept its names past the end of the stack;
+  poroff's stack has room for them.
+- A text object's `ljust`, `rjust`, `above` or `below` with no
+  string before it in the picture wrote before the array of strings
+  (`textgen`'s `text[ntext-1]`); poroff ignores it.
+- A picture given up before its `.PE` had no `.PE` string to write;
+  poroff writes `.PE`.
+- A number out of an int's range, an infinity or a NaN converted to
+  an int (an arrowhead's style, `int()`) is undefined in C; poroff
+  gives x86-64's (the lowest int) on every host, and a remainder by
+  -1 is 0, where the C's can trap.
+
+### A picture given up after an error (the user's #1b, 2026-12-13)
+
+After an error in a picture, heirloom's pic reads the rest of the
+line the error is on (even when that line is the `.PE`, so the line
+after the picture is lost) and pretends a `.PE` follows; the rest of
+the picture's lines, `.PE` too, are then written out as text, and
+the `.lf` lines after it are a line or more short. poroff gives the
+picture up as gpic does: what it had read ahead is dropped, its lines
+are skipped up to its `.PE`, none of them written, and the `.lf`
+after it names the line after the `.PE`. The line an error is
+reported on, and its context, are heirloom's.
+
+Test: `test/cases/pic/giveup`, `giveupatpe`, `syntax`, `aborted`;
+`PicLexDumpTest`'s `lexerr`.
+
+### A block's `.start` and `.end` (the user's #2c, 2026-12-13)
+
+heirloom's pic takes a `[ ... ]`'s `.start` and `.end` to be the
+start and end of the objects numbered by the block's centre's x and
+y, truncated (an object's number goes where a block keeps its
+centre), and dies when there is no such object. poroff gives the
+block's centre, as gpic does.
+
+Test: `test/cases/pic/blockends`.
+
+### A short dashed line (the user's #3b, 2026-12-13)
+
+A dashed line no longer than two dashes is drawn solid, in troff, by
+heirloom's pic inside `.el \{\` without the `.\}` that closes it,
+so troff takes the rest of the picture into the `.el`. poroff closes
+it.
+
+Test: `test/cases/pic/dashshort`.
+
+### An invalid radius (the user's #4b, 2026-12-13)
+
+heirloom's warning "circle has invalid radius" ends in a newline, so
+its " near *file*:*line*" stands on a line of its own. poroff writes
+it on one line.
+
+Test: `test/cases/pic/warnings`.
+
+### The `.lf` after `.PS <file` (the user's #5b, 2026-12-13)
+
+After the file read by `.PS <file`, heirloom's pic writes `.lf` with
+the number of the `.PS <` line itself, one short of the next line's.
+poroff writes the next line's, as gpic does.
+
+Test: `test/cases/pic/psfile`; `PicLexDumpTest`'s `include`.
+
+### `sprintf`'s other conversions (the user's #6b, 2026-12-13)
+
+heirloom's pic passes `sprintf`'s numbers, all doubles, to C's
+`snprintf`, so a conversion that takes another type (`%d`, `%s`,
+`%c` and the rest) is undefined. poroff copies such a conversion as
+it is written, as before, and warns of the first in each `sprintf`
+("pic: warning: invalid sprintf conversion specifier 'd' near
+*file*:*line*"). gpic gives that message as an error but goes on with
+the picture, and leaves the whole format unconverted.
+
+Test: `test/cases/pic/sprintfconv`.
+
+### The exit status (the user's #8b, 2026-12-13)
+
+heirloom's pic exits with the number of pictures that had an error,
+so 256 of them exit 0. poroff exits 1 if any had one, as gpic does.
+
+Test: `test/cases/pic/aborted`, `syntax`.
+
+### `-d`'s object numbers
+
+At `-d`, heirloom's pic prints an object's place in memory where it
+traces `whatpos`; poroff prints the object's number. The trace
+differs from the C's in that and the process id alone.

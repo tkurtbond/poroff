@@ -109,6 +109,7 @@ CONST
   ErrMax = 4095;  (* the C's errbuf, less its NUL *)
   Nl = 0AX; Tab = 09X;
   Shell = "sh";
+  AtBol = 0; Dot = 1; DotP = 2; InLine = 3;  (* peState's *)
 
 TYPE
   Str = RoffStrings.String;
@@ -148,6 +149,10 @@ VAR
   untilstr*: Str;  (* the line that ends a thru *)
   dbg*: INTEGER;  (* -d's level: 1 the definitions and arguments, 2
     every source pushed and popped and every character read too *)
+  atBol*: BOOLEAN;  (* the input file's last character read in the
+    picture ended a line, or none has been read *)
+  filePE*: BOOLEAN;  (* the input file's ".PE" line has been read in
+    the picture: a picture given up skips no lines then *)
 
   src: ARRAY MaxSrc OF Source;
   srcp: INTEGER;
@@ -161,6 +166,8 @@ VAR
   newfile: Str;  (* copy's file *)
   exiting: BOOLEAN;  (* a FATAL message is being given *)
   shellbuf: Buffer;
+  peState: INTEGER;  (* how much of a ".PE" begins the input file's
+    line: AtBol, Dot (".", blanks), DotP (".P"), or InLine *)
   empty, peString: Str;
 
 (* Strings built a byte at a time *)
@@ -198,6 +205,33 @@ END PrintLf;
 
 PROCEDURE ^PushSrc*(type: INTEGER; s: Str);
 
+(* c, read from the input file in a picture: atBol, and whether it
+   makes a ".PE" line, as the lexer's rule reads one, kept *)
+PROCEDURE Track(c: CHAR);
+BEGIN
+  IF c = Nl THEN peState := AtBol
+  ELSE
+    CASE peState OF
+    | AtBol: IF c = "." THEN peState := Dot ELSE peState := InLine END
+    | Dot:
+      IF c = "P" THEN peState := DotP
+      ELSIF (c # " ") & (c # Tab) THEN peState := InLine
+      END
+    | DotP:
+      IF c = "E" THEN filePE := TRUE END;
+      peState := InLine
+    | InLine:
+    END
+  END;
+  atBol := peState = AtBol
+END Track;
+
+(* A picture begun: its first line is next *)
+PROCEDURE NewPicture*;
+BEGIN
+  peState := AtBol; atBol := TRUE; filePE := FALSE
+END NewPicture;
+
 (* eprint: the context of a message, into the message begun *)
 PROCEDURE Context;
 VAR p, q, i: INTEGER; c: CHAR; r: RoffInput.Reader;
@@ -220,12 +254,19 @@ BEGIN
   WHILE pb >= 0 DO RoffDiag.Char(pbuf[pb]); DEC(pb) END;
   (* fgets: the rest of the line, 199 bytes at most; none at the
      file's end, or from a file that didn't open (the C printed what
-     an earlier line left, or read through its NULL, and crashed) *)
+     an earlier line left, or read through its NULL, and crashed).
+     Not past the input file's ".PE": the C read the line after the
+     picture, which was lost; and a line read is counted, where the C
+     left the line numbers one short (the user's #1b of 2026-12-13) *)
   r := files[cur].reader;
+  IF (cur = 0) & filePE THEN r := NIL END;
   i := 0;
   WHILE (r # NIL) & (i < EbSize - 1) & RoffInput.Read(r, c) DO
     ebuf[i] := c; INC(i);
-    IF c = Nl THEN ebuf[i] := 0X; i := EbSize  (* done *) END
+    IF cur = 0 THEN Track(c) END;
+    IF c = Nl THEN
+      INC(files[cur].lineno); ebuf[i] := 0X; i := EbSize  (* done *)
+    END
   END;
   IF i < EbSize THEN ebuf[i] := 0X END;
   i := 0;
@@ -443,6 +484,7 @@ BEGIN
     | File:
       IF RoffInput.Read(files[cur].reader, c) THEN
         IF c = Nl THEN INC(files[cur].lineno) END;
+        IF cur = 0 THEN Track(c) END;
         RETURN c
       END;
       IF cur = 0 THEN Fatal("end of file inside .PS/.PE") END;
@@ -488,6 +530,19 @@ END TraceArgs;
 
 PROCEDURE DoThru;
 VAR c: CHAR; ap, argcnt, i: INTEGER; b: Buffer; def: PicSym.Symbol;
+
+  (* the line's next character; when the file ends inside the line,
+     NextChar has gone on to the input outside it, so that character
+     is given back and the line ended there, as if by a newline *)
+  PROCEDURE Next(): CHAR;
+  VAR ch: CHAR;
+  BEGIN
+    IF ~thru THEN RETURN Nl END;
+    ch := NextChar();
+    IF ~thru THEN Unput(ch); ch := Nl END;
+    RETURN ch
+  END Next;
+
 BEGIN
   ap := argfp + 1;
   IF ap >= MaxFrames THEN Fatal("arguments too deep") END;
@@ -496,20 +551,20 @@ BEGIN
   c := NextChar();
   IF ~thru THEN Unput(c); RETURN END;  (* the file ended: thru is done *)
   WHILE c # Nl DO
-    IF (c = " ") OR (c = Tab) THEN c := NextChar()
+    IF (c = " ") OR (c = Tab) THEN c := Next()
     ELSE
       Clear(b);
       IF c = '"' THEN
         REPEAT
-          Add(b, c); c := NextChar();
-          IF c = "\" THEN Add(b, c); Add(b, NextChar()); c := NextChar() END
+          Add(b, c); c := Next();
+          IF c = "\" THEN Add(b, c); Add(b, Next()); c := Next() END
         UNTIL (c = '"') OR (c = Nl);
         Add(b, '"');
-        IF c = '"' THEN c := NextChar() END
+        IF c = '"' THEN c := Next() END
       ELSE
-        REPEAT Add(b, c); c := NextChar()
+        REPEAT Add(b, c); c := Next()
         UNTIL (c = " ") OR (c = Tab) OR (c = Nl) OR (c = ",");
-        IF c = "," THEN c := NextChar() END
+        IF c = "," THEN c := Next() END
       END;
       IF argcnt < MaxArgs THEN args[ap].argstk[argcnt] := Text(b) END;
       INC(argcnt)
@@ -788,6 +843,26 @@ BEGIN
   PushSrc(File, NIL)
 END Start;
 
+(* After a syntax error, the picture given up, as gpic gives it up
+   (the user's #1b of 2026-12-13): every source above the input file's
+   dropped (macros, their arguments, strings, what was given back, a
+   thru, copy's files), so getdata can skip the input file's lines to
+   the ".PE". The C went on reading the rest of the picture as text
+   after the picture, and left what was pending for the next one. *)
+PROCEDURE Abandon*;
+VAR k: INTEGER;
+BEGIN
+  WHILE cur > 0 DO
+    RoffInput.Close(files[cur].reader); files[cur].reader := NIL;
+    DEC(cur)
+  END;
+  k := 1;
+  WHILE (k < srcp) & (src[k].type # File) DO INC(k) END;
+  IF src[k].type = File THEN srcp := k END;
+  pb := -1; argfp := 0; begin := FALSE;
+  thru := FALSE; thrudef := NIL; untilstr := NIL
+END Abandon;
+
 (* The input's file, read by getdata and by the File source *)
 PROCEDURE SetInput*(r: RoffInput.Reader; name: Str);
 BEGIN
@@ -797,7 +872,7 @@ END SetInput;
 BEGIN
   NEW(files, 4); cur := 0;
   synerr := FALSE; errno := 0; sflag := FALSE; dbg := 0;
-  thru := FALSE; thrudef := NIL; untilstr := NIL;
+  thru := FALSE; thrudef := NIL; untilstr := NIL; NewPicture;
   srcp := 0; src[0].type := None;
   pb := -1; ep := 0; begin := FALSE; argfp := 0;
   newfile := NIL; exiting := FALSE;

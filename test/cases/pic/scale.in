@@ -1,0 +1,13 @@
+.PS 2
+box wid 4 ht 2; circle rad 1
+.PE
+.PS 3 1
+box
+.PE
+.PS
+scale = 2.54
+box wid 2.54 ht 1.27
+.PE
+.PS
+box wid 10
+.PE

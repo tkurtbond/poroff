@@ -368,6 +368,18 @@ memory bugs fixed (`test/PicLexFixTest`) and the user's #1b to #7b
 made in both (warnings that let the picture through, a byte above
 127 a token of its own, `upper right` with `upper` a macro, `-d`'s
 trace); `make test` passes on atla (2026-12-13).
+Chunk 2 is done (2026-12-13, poc 0.20.0): the rest of pic, the
+parser's actions (`src/PicParse.Mod`, `picy.y`'s tables through
+RoffLalr), objects and places (`src/PicObj.Mod`), the generators
+(`src/PicGen.Mod`), the output (`src/PicPrint.Mod`), the functions
+with glibc's `random()` (`src/PicMath.Mod`) and the command
+(`src/pic.Mod`). Its 33 cases in `test/cases/pic` and the corpus's
+pic runs match the reference apart from decision 11's fixes and the
+user's #1b (a picture with a syntax error given up to its `.PE`, the
+input going on), #2c, #3b, #4b, #5b, #6b, #7a and #8b (exit status 1
+after an error); valgrind is clean, and `make compare` gives 397 of
+408, the other eleven agreed. The tests pass on the five x86 BSD
+hosts and sadric.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -566,7 +578,10 @@ and poDateTime's `Calendar` and `TimeZones` were there for `-OC` on all
 six on 2026-12-07 (which version is still to be checked);
 pounix was installed on all six on 2026-11-23 (from a `git archive` of
 its HEAD, fd77666, after its `gmake test` passed there), and must be
-reinstalled there when poroff needs a newer one. On 2026-12-09 all six
+reinstalled there when poroff needs a newer one. pic needs
+`UnixErrors.ERANGE`, so pounix a4002a6 was installed, the same way,
+on the five x86 hosts and sadric on 2026-12-13 (rackhir still has the
+older one). On 2026-12-09 all six
 had poc 0.19.0, which refuses libraries written by an older poc, and
 the five were built again there with it (in another session; their
 versions not recorded here). Exact comparisons are made on atla

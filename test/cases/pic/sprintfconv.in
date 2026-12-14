@@ -1,0 +1,6 @@
+.PS
+box sprintf("a%db%sc %g", 3, 4)
+.PE
+.PS
+box sprintf("%c and %5.1f%%, then a%", 65, 12.34)
+.PE

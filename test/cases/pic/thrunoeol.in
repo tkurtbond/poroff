@@ -1,0 +1,4 @@
+.PS
+define pt { circle rad 0.1 at ($1, $2) }
+copy "../../files/pic-thru.dat" thru pt
+.PE

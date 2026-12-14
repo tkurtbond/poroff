@@ -375,6 +375,15 @@ BEGIN
   END
 END Lex;
 
+(* After a syntax error, what flex has read ahead forgotten, and the
+   lexer's state made new, the picture being given up (the user's #1b
+   of 2026-12-13) *)
+PROCEDURE Abandon*;
+BEGIN
+  RoffFlex.Restart(s); RoffFlex.Begin(s, PicLexTables.Initial);
+  ifsw := FALSE; clen := 0; delim := 0X
+END Abandon;
+
 (* the scanner, which lives as long as pic, as flex's does *)
 PROCEDURE Init;
 BEGIN

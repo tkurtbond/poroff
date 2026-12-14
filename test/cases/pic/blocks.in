@@ -1,0 +1,10 @@
+.PS
+A: [ B: box; C: circle at B.e + (0.5,0) ]
+arrow from A.B.e to A.C.w
+D: [ box "x" ] with .nw at A.se
+line from A.s to D.n
+"here" at A.C
+move to A.ne; box wid 0.2 ht 0.2
+E: [ x = 1; box wid x ]
+print E.x
+.PE

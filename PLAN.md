@@ -6276,6 +6276,33 @@ Phase 11.1, chunk 1's choices (2026-12-13):
   and, with the parser, a weird dimension, an invalid radius, domain
   and range errors and division by zero. The rest stay errors.
 
+Phase 11.1, chunk 2's choices (2026-12-13):
+
+- **#1b**: after an error the picture is given up as gpic gives it
+  up: what was read ahead is dropped (the inputs pushed, the lexer's
+  state, the `for` loops), the file's lines are skipped up to the
+  `.PE`, none written, and the `.lf` after names the next line. The
+  C read the rest of the error's line even when it was the `.PE`
+  (losing the line after the picture), wrote the rest of the picture
+  as text, and left its line numbers short.
+- **#2c**: a block's `.start` and `.end` are its centre, as gpic
+  gives them; the C read them as objects numbered by the centre's x
+  and y, and died where there was none.
+- **#3b**: a dashed line no longer than two dashes, drawn solid,
+  closes the `.el \{\` the C left open.
+- **#4b**: circgen's "has invalid radius" warning loses the newline
+  that put " near file:line" on a line of its own.
+- **#5b**: the `.lf` after `.PS <file` names the next line, as
+  gpic's does, not the `.PS <` line.
+- **#6b**: a `sprintf` conversion other than `%e`, `%f`, `%g` (and
+  capitals) or `%%` is copied as written, and the first in each
+  `sprintf` is warned of: "invalid sprintf conversion specifier
+  'd'", gpic's words.
+- **#7a**: an arc of radius 0 whose ends are the same, which the
+  reference loops on, is a decision-11 fix, drawn as gpic draws it.
+- **#8b**: the exit status is 1 if any picture had an error, as
+  gpic's is; the C's was their count, 0 after 256 of them.
+
 ### Phase 11.1: Input
 
 - The lexer from `picl.l`: `define`, macros with arguments, `copy`,
@@ -6386,6 +6413,72 @@ Phase 11.1, chunk 1's choices (2026-12-13):
   `-d`'s trace of a file pushed prints its name, where the C passes
   the `FILE` pointer to `%s` (decision 11).
 - `make test` passes on atla (2026-12-13).
+
+#### Chunk 2: the rest of pic (2026-12-13, poc 0.20.0): done
+
+Proposed chunks 2 and 3 were done as one: the parser's actions need
+the objects, and the output needs both before any picture can be
+compared.
+
+- **What it is.** `src/PicParse.Mod` (`picy.y`'s actions, driven by
+  `src/PicTables.Mod` through RoffLalr), `src/PicObj.Mod` (objects,
+  places, corners, blocks, `sprintf`, `misc.c`), `src/PicGen.Mod`
+  (the generators: boxes, circles and ellipses, arcs, lines, arrows,
+  splines, moves, text, blocks), `src/PicPrint.Mod` (`print.c` and
+  `pltroff.c`), `src/PicMath.Mod` (the functions, with glibc's
+  `errno` and `random()`, #3a), `src/PicSym.Mod` and `src/PicFor.Mod`
+  completed, `src/PicMain.Mod` (`main`, its options and `getdata`'s
+  drawing), and the command, `src/pic.Mod`.
+- **Compared.** The corpus's two pic runs (upstream's `test/pic` and
+  grap's output in `test/grap`) are the same as the reference's
+  (`make compare`: 397 of 408, the other eleven agreed), and so are
+  upstream's `pic.1` and groff's `webpage.ms`, `mixed_pickles.roff`
+  and `slide-demo.mom` (only argv[0] differs in their errors). On
+  groff's `pic.ms` the reference dies at about line 1282 (a picture
+  given up inside a `[` leaves its names behind); poroff's output is
+  the same up to there, and poroff's goes through the whole of it
+  (gpic's extensions are errors, the picture given up, #1b). With
+  `-d` the only differences are the process id and whatpos's object
+  number, which the C prints as an address.
+- **Cases.** 33 in `test/cases/pic`, 16 made with the reference; the
+  17 `.differs` are the warnings (chunk 1's #7b), the context (chunk
+  1's #1b), the memory bugs below, and this chunk's choices (above,
+  "Phase 11.1, chunk 2's choices"): `giveup`, `giveupatpe`, `syntax`,
+  `aborted` (#1b, #8b), `blockends` (#2c), `dashshort` (#3b),
+  `warnings` (#4b), `psfile` (#5b), `sprintfconv` (#6b), `arczero`
+  (#7a). `tools/mkpiclexdump`'s oracle makes #1b and #5b too.
+- **The reference's bugs fixed** (decision 11, in
+  `docs/user/differences.md`, "pic"): a place that is no place (an
+  undefined name, `last circle` with none, `A: copy ...`) read
+  through a null pointer, now the place 0,0; a block's names left by a
+  picture given up inside it, read after reset freed them, now
+  forgotten; `sprintf`'s missing arguments, which read what an
+  earlier `sprintf` left, now 0, and more than 100 dropped; a line of
+  more than 500 pieces; a block nested 20 deep; a text's `ljust` with no
+  string before it; a missing `.PE` string; a `.PS <` file that won't open read
+  through a null pointer; a file copied `thru` that ends inside a line
+  (chunk 1's last fix, tested here, `thrunoeol`); an arc of radius 0
+  whose ends are the same, which the reference loops on forever
+  (poroff draws it, as gpic does); a double out of an int's range,
+  and a remainder by -1, as x86-64 gives them.
+- **Found.** `PicMath.Random` cut the 32-bit result to 16 bits (a
+  `SHORT` too many under `-OC`), and `PicInput.Start` took the process
+  id through a `SHORT`, which made it negative; both fixed before any
+  comparison. `-d`'s "deltx = ..." line is in `tools/mkpiclexdump`'s
+  oracle again (chunk 1 left it out), and `test/PicDump.Mod` sets
+  `main`'s defaults, which it reads.
+- **Found on the hosts.** pic imports `UnixErrors.ERANGE`, which
+  pounix gained at a4002a6, so pounix a4002a6 was installed on the
+  five x86 hosts and sadric (2026-12-13). On i386 (yishana, cymoril)
+  `places` and `scale` drew a box's side from its other end: the
+  x87 kept `YConv`'s result at 80 bits, so `Cont`'s `dv` against the
+  stored `vpos` was not 0. `PicPrint`'s conversions now round to
+  double (`RoffReals.Double`), as the C's double variables do.
+- After the choices (2026-12-13, atla): `make test` passes, `make
+  valgrind VGTOOLS=pic` is clean on the 33 cases, and `make compare`
+  gives 397 of 408, the other eleven agreed. The tests pass on the
+  five x86 BSD hosts and sadric (2026-12-13; alerik, artos, jherek
+  and sadric before the rounding, which changes nothing there).
 
 ### Phase 11.2: The grammar and objects
 

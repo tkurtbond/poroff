@@ -754,7 +754,7 @@ tok 332
 tok -1 ".PE"
 .lf 5
 end2
-.lf 2 ../../test/pic/lex/include.pic
+.lf 3 ../../test/pic/lex/include.pic
 last
 .lf 1 ../../test/pic/lex/inc2.txt
 in2
@@ -764,7 +764,7 @@ tok 332
 tok -1 ".PE"
 .lf 5
 end2
-.lf 4 ../../test/pic/lex/include.pic
+.lf 5 ../../test/pic/lex/include.pic
 tok 332
 tok 264
 tok 9 "../../test/pic/lex/nonesuch"
@@ -861,24 +861,17 @@ tok 1
 tok 332
 tok 332
 tok -1 ".PE"
-.lf 3
-circle
-.PE
-tok 332
+.lf 6
 tok 264
 tok 260
 tok 332
 tok -1 ".PE"
-.lf 7
-.PE
-tok 332
+.lf 10
 tok 2
 tok 332
 tok 332
 tok -1 ".PE"
-.lf 10
-.PE
-tok 332
+.lf 14
 tok 1
 tok 332
 tok 1
@@ -892,13 +885,11 @@ tok 315 inf 7ff0000000000000
 tok 332
 tok 332
 tok -1 ".PE"
-.lf 17
-.PE
-tok 332
+.lf 22
 tok 1
 tok 332
 tok -1 ".PE"
-.lf 21
+.lf 25
 status 4
 == debug.pic -d1
 delimstr definition / <4242> /
@@ -939,6 +930,7 @@ tok 264
 tok 9 "../../test/pic/lex/inc.txt"
 tok 332
 tok -1 ".PE"
+deltx = -60000, delty = -60000
 .lf 12
 status 0
 == debug.pic -d2
@@ -1034,5 +1026,6 @@ tok 332
 >tok 332
  <.> <P> <E> <
 >tok -1 ".PE"
+deltx = -60000, delty = -60000
 .lf 12
 status 0

@@ -1,0 +1,6 @@
+before
+.PS <../../files/pic-inc.pic
+after
+.PS
+box
+.PE

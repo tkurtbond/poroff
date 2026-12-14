@@ -1,0 +1,5 @@
+.PS
+box wid 1 ht 1
+print last box .rad
+print 1 % 0
+.PE

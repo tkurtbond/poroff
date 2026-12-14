@@ -16,7 +16,7 @@ MODULE PicDump;
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
 IMPORT SYSTEM, RoffOut, RoffDiag, RoffArgs, RoffStrings, RoffInput,
-  RoffReals, UnixErrors, UnixProcesses, PicInput, PicLex, PicMain,
+  RoffReals, UnixErrors, UnixProcesses, PicInput, PicLex, PicObj, PicMain,
   T := PicTables;
 
 CONST
@@ -117,6 +117,7 @@ BEGIN
     RoffDiag.Start; RoffDiag.String(PicMain.version); RoffDiag.Ln;
     RoffDiag.End
   END;
+  PicObj.SetDefaults; (* main's, which -d's size trace reads *)
   PicInput.Start(4242);
   IF ~RoffInput.Open(path^, r, err) THEN
     RoffDiag.Begin; RoffDiag.String("can't open "); RoffDiag.String(path^);

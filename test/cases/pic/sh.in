@@ -1,0 +1,4 @@
+.PS
+sh { echo hello > /dev/null }
+box
+.PE

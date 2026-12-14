@@ -16,16 +16,16 @@ pic: can't open ../../test/pic/lex/nonesuch???: No such file or directory
 	 >>>  <<< pic: define needs a name near ../../test/pic/lex/lexerr.pic:3
  context is
 	define >>>  1 <<< x {box}
-pic: thru needs a macro's name or a delimiter near ../../test/pic/lex/lexerr.pic:7
+pic: thru needs a macro's name or a delimiter near ../../test/pic/lex/lexerr.pic:8
  context is
 	copy thru  >>> 
  <<< d
-pic: define needs a name near ../../test/pic/lex/lexerr.pic:10
+pic: define needs a name near ../../test/pic/lex/lexerr.pic:12
  context is
 	define >>> 	" <<< x" {box}
-pic: warning: missing quote in string "unterminated" near ../../test/pic/lex/lexerr.pic:13
-pic: warning: .PS found inside .PS/.PE near ../../test/pic/lex/lexerr.pic:15
-pic: define needs a name near ../../test/pic/lex/lexerr.pic:17
+pic: warning: missing quote in string "unterminated" near ../../test/pic/lex/lexerr.pic:16
+pic: warning: .PS found inside .PS/.PE near ../../test/pic/lex/lexerr.pic:18
+pic: define needs a name near ../../test/pic/lex/lexerr.pic:20
  context is
 	define >>>  2 <<< y {}
 version July 5, 1993	5.10 (gritter) 12/25/06

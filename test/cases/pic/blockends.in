@@ -1,0 +1,10 @@
+.PS
+B: [ box; circle ]
+print B.start
+print B.end
+print B.c
+.PE
+.PS
+E: [ ]
+print E.start
+.PE

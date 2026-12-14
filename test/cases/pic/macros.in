@@ -1,0 +1,14 @@
+.PS
+define sq { box wid $1 ht $1 $2 }
+sq(0.5, "a"); sq(0.3)
+define twice X $1 $1 X
+twice(move;)
+undef sq
+copy thru { box wid $1 "$2" } until "end"
+0.5 a
+1 b
+end
+copy thru % circle rad $1 %
+0.1
+0.2
+.PE

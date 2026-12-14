@@ -1,0 +1,8 @@
+.PS
+line right 1 then down 0.5 then left 0.5
+arrow from last line .end to 1st line .start
+line <-> up 0.5; line <- right 0.3; line -> down 0.4 dashed
+spline right 1 then up 1 then right 1 ->
+arrow chop 0.1 from (0,0) to (1,1)
+line from (0,0) to (1,0) to (1,1) to (0,1) to (0,0)
+.PE

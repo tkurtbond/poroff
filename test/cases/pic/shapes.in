@@ -1,0 +1,6 @@
+.PS
+box; move; box ht 0.3 wid 1 "two" "lines"; move
+circle rad 0.2; move; ellipse wid 1 ht 0.4 "e"
+box dashed; box dotted 0.05; circle invis "inv"
+box with .nw at last circle .se
+.PE

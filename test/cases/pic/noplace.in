@@ -1,0 +1,4 @@
+.PS
+A: copy "/dev/null"
+print A.x
+.PE

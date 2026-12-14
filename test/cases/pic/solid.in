@@ -1,0 +1,7 @@
+.PS
+box invis "x"; line invis right; arrow
+linewid = 0.25; lineht=0.1; arrowhead = 3; arrowwid = 0.1; arrowht = 0.2
+arrow right; arrow up; arrow left; arrow down
+dashwid = 0.1; line dashed right 1
+textht = 0.3; textwid = 1; "t"
+.PE

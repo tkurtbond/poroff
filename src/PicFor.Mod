@@ -30,7 +30,7 @@ MODULE PicFor;
    the input may hold, made the C look up a NULL name and crash; here
    it does nothing, and neither does one whose variable is gone. *)
 
-IMPORT RoffStrings, PicInput, PicSym;
+IMPORT RoffStrings, RoffReals, RoffOut, PicInput, PicSym;
 
 CONST
   MaxFor = 10;
@@ -50,6 +50,15 @@ VAR
   forp: INTEGER;  (* forstk[0] is never used, as in the C *)
   endforString: Str;
 
+(* the loops running forgotten, the picture being given up after a
+   syntax error (the user's #1b of 2026-12-13) *)
+PROCEDURE Abandon*;
+VAR i: INTEGER;
+BEGIN
+  FOR i := 0 TO MaxFor - 1 DO forstk[i].str := NIL; forstk[i].var := NIL END;
+  forp := 0
+END Abandon;
+
 (* nextfor: one more time round, or the loop done *)
 PROCEDURE NextFor;
 BEGIN
@@ -62,10 +71,23 @@ BEGIN
   END
 END NextFor;
 
+(* x as "%g" *)
+PROCEDURE G(x: LONGREAL);
+VAR s: ARRAY 400 OF CHAR;
+BEGIN
+  RoffReals.G(x, s); RoffOut.String(s)
+END G;
+
 (* forloop *)
 PROCEDURE ForLoop*(var: Str; from, to: LONGREAL; op: CHAR; by: LONGREAL;
     str: Str);
 BEGIN
+  IF PicInput.dbg # 0 THEN
+    RoffOut.String("# for "); RoffOut.String(var^);
+    RoffOut.String(" from "); G(from); RoffOut.String(" to "); G(to);
+    RoffOut.String(" by "); RoffOut.Char(op); RoffOut.Char(" "); G(by);
+    RoffOut.String(" "); RoffOut.Ln
+  END;
   IF forp + 1 >= MaxFor THEN PicInput.Fatal("for loop nested too deep") END;
   INC(forp);
   forstk[forp].var := var; forstk[forp].to := to;
@@ -98,6 +120,12 @@ END EndFor;
 (* ifstat: the part chosen pushed back between newlines *)
 PROCEDURE IfStat*(expr: LONGREAL; thenpart, elsepart: Str);
 BEGIN
+  IF PicInput.dbg # 0 THEN
+    RoffOut.String("if "); G(expr); RoffOut.String(" then <");
+    RoffOut.String(thenpart^); RoffOut.String("> else <");
+    IF elsepart # NIL THEN RoffOut.String(elsepart^) END;
+    RoffOut.String(">"); RoffOut.Ln
+  END;
   IF expr # 0 THEN
     PicInput.Unput(0AX);
     PicInput.PushSrc(PicInput.Free, thenpart);

@@ -1,0 +1,2 @@
+pic: warning: invalid sprintf conversion specifier 'd' near sprintfconv.in:2
+pic: warning: invalid sprintf conversion specifier 'c' near sprintfconv.in:5

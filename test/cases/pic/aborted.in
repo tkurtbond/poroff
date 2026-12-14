@@ -1,0 +1,7 @@
+.PS
+[ ME: box; ) ]
+.PE
+.PS
+[ box ]
+print ME.x
+.PE

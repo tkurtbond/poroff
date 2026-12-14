@@ -1,0 +1,18 @@
+.lf 1 thrunoeol.in
+.lf 1 ../../files/pic-thru.dat
+.lf 3 thrunoeol.in
+.\" 0.9 1.9 3.1 4.1
+.\" 0.000i 2.200i 2.200i 0.000i
+.nr 00 \n(.u
+.nf
+.PS 2.200i 2.200i 
+.lf 5
+\v'2.100i'\D'c0.200i'
+.sp -1
+\h'2.000i'\v'0.100i'\D'c0.200i'
+.sp -1
+.if n .do
+.sp 1+2.200i
+.PE
+.if \n(00 .fi
+.lf 5

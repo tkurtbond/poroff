@@ -24,6 +24,7 @@ CONST
   (* more than the most decimal digits m * 5^1126 (the least subnormal,
      m = 2^52) or m * 2^971 has, m < 2^53 *)
   MaxDigits = 1000;
+  MaxPrec* = 1100;  (* the most digits Format writes after the point *)
 
 TYPE
   Digits = ARRAY MaxDigits OF INTEGER;  (* little-endian, base 10 *)
@@ -207,6 +208,111 @@ BEGIN
     IF k >= 0 THEN Append(s, i, CHR(ORD("0") + d[k])) ELSE Append(s, i, "0") END
   END
 END F;
+
+(* x as printf writes it with "%.<prec>e", "%.<prec>f" or "%.<prec>g"
+   (conv "e", "f" or "g"), and with the "#" flag if alt, in s: the
+   sign if negative ("-0", "-nan" too), the digits rounded from x's
+   exact value to the nearest, a tie to the even digit, as glibc
+   rounds them; no padding. A precision below 0 is 6, as printf's
+   with none; above MaxPrec, MaxPrec, the zeros after it left out. pic
+   writes its numbers so (pltroff.c's "%.3f", sprintf's formats).
+   Lower case: the caller makes "%E" and the like with CAP. *)
+PROCEDURE Format*(x: LONGREAL; conv: CHAR; prec: INTEGER; alt: BOOLEAN;
+  VAR s: ARRAY OF CHAR);
+  VAR i: LONGINT; d: Digits; len, frac, top, exp, lo, hi, n, k: INTEGER;
+    out: ARRAY 2 * MaxPrec + 400 OF INTEGER; g: BOOLEAN;
+
+  (* the digit of x at 10^e *)
+  PROCEDURE Digit(e: INTEGER): INTEGER;
+  BEGIN
+    e := e + frac;
+    IF (e >= 0) & (e < len) THEN RETURN d[e] ELSE RETURN 0 END
+  END Digit;
+
+  (* the digits of x at 10^hi down to 10^lo into out[0 .. hi-lo],
+     rounded at 10^lo; TRUE if the rounding carried past 10^hi, all of
+     out then 0 *)
+  PROCEDURE Round(): BOOLEAN;
+    VAR k, m: INTEGER; up, rest: BOOLEAN;
+  BEGIN
+    n := hi - lo + 1;
+    FOR k := 0 TO n - 1 DO out[k] := Digit(hi - k) END;
+    m := lo - 1 + frac;  (* the first digit dropped, as an index of d *)
+    IF m < 0 THEN RETURN FALSE END;
+    rest := FALSE;
+    FOR k := 0 TO m - 1 DO IF (k < len) & (d[k] # 0) THEN rest := TRUE END END;
+    up := (Digit(lo - 1) > 5) OR (Digit(lo - 1) = 5) & (rest OR ODD(out[n - 1]));
+    IF ~up THEN RETURN FALSE END;
+    k := n - 1;
+    WHILE (k >= 0) & (out[k] = 9) DO out[k] := 0; DEC(k) END;
+    IF k >= 0 THEN INC(out[k]); RETURN FALSE END;
+    RETURN TRUE
+  END Round;
+
+  PROCEDURE Put(k: INTEGER);
+  BEGIN
+    Append(s, i, CHR(ORD("0") + out[k]))
+  END Put;
+
+  (* the exponent's part, "e+05" *)
+  PROCEDURE Exponent(e: INTEGER);
+  BEGIN
+    Append(s, i, "e");
+    IF e < 0 THEN Append(s, i, "-"); e := -e ELSE Append(s, i, "+") END;
+    IF e >= 100 THEN Append(s, i, CHR(ORD("0") + e DIV 100)) END;
+    Append(s, i, CHR(ORD("0") + e DIV 10 MOD 10));
+    Append(s, i, CHR(ORD("0") + e MOD 10))
+  END Exponent;
+
+BEGIN
+  IF Special(x, s, i) THEN RETURN END;
+  IF prec < 0 THEN prec := 6 ELSIF prec > MaxPrec THEN prec := MaxPrec END;
+  IF x = 0 THEN len := 1; frac := 0; d[0] := 0
+  ELSE Exact(x, d, len, frac)
+  END;
+  top := len - 1 - frac;  (* x's first digit is at 10^top *)
+  g := conv = "g";
+  IF g THEN
+    (* prec significant digits, in the style of %e if the exponent
+       they have is below -4 or prec or more, else of %f *)
+    IF prec = 0 THEN prec := 1 END;
+    exp := top; hi := top; lo := top - prec + 1;
+    IF Round() THEN INC(exp); out[0] := 1 END;
+    IF (exp < -4) OR (exp >= prec) THEN conv := "e" ELSE conv := "f" END;
+    IF ~alt THEN  (* trailing zeros left out *)
+      WHILE (n > 1) & (out[n - 1] = 0) & ((conv = "e") OR (n > exp + 1)) DO DEC(n) END
+    END;
+    IF conv = "e" THEN
+      Put(0);
+      IF (n > 1) OR alt THEN Append(s, i, ".") END;
+      FOR k := 1 TO n - 1 DO Put(k) END;
+      Exponent(exp)
+    ELSIF exp < 0 THEN
+      Append(s, i, "0");
+      Append(s, i, ".");
+      FOR k := 1 TO -exp - 1 DO Append(s, i, "0") END;
+      FOR k := 0 TO n - 1 DO Put(k) END
+    ELSE
+      FOR k := 0 TO exp DO Put(k) END;
+      IF (n > exp + 1) OR alt THEN Append(s, i, ".") END;
+      FOR k := exp + 1 TO n - 1 DO Put(k) END
+    END
+  ELSIF conv = "e" THEN
+    exp := top; hi := top; lo := top - prec;
+    IF Round() THEN INC(exp); out[0] := 1 END;
+    Put(0);
+    IF (prec > 0) OR alt THEN Append(s, i, ".") END;
+    FOR k := 1 TO n - 1 DO Put(k) END;
+    Exponent(exp)
+  ELSE
+    IF top > 0 THEN hi := top ELSE hi := 0 END;
+    lo := -prec;
+    IF Round() THEN Append(s, i, "1") END;
+    FOR k := 0 TO hi DO Put(k) END;
+    IF (prec > 0) OR alt THEN Append(s, i, ".") END;
+    FOR k := hi + 1 TO n - 1 DO Put(k) END
+  END
+END Format;
 
 (* strtod's double at s[i], i left after it, or unchanged if there is
    none: blanks, a sign, then digits with a point and an exponent (if
