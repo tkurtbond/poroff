@@ -2399,3 +2399,143 @@ include (`eqnchar` with `.so`, or named to eqn).
 
 Test: `eqn/eqnchar`, `neqn/eqnchar` (eqn reading `eqnchar`, the same
 as the reference's).
+
+## pic
+
+### Warnings (the user's #7b, 2026-12-13)
+
+heirloom's pic reports its warnings as errors: with a context, and
+the picture left unprinted, with status 1. poroff writes them as
+"pic: warning: *message* near *file*:*line*", with no context, and
+goes on: the picture is printed and the status is not changed. They
+are: string too long, missing quote in a string, `.PS` found inside
+`.PS`/`.PE`, `-S` inhibiting a `sh` command, a name used as both a
+variable and a definition, a weird dimension, an invalid radius, and
+domain, range and division-by-zero errors in arithmetic.
+
+Test: `PicLexDumpTest` (`lexerr`, `strings`, `long`, `control`,
+`more`), `PicLexFixTest`'s `escapes`.
+
+### A byte above 127 (the user's #2b, 2026-12-13)
+
+Outside a string, heirloom's pic makes a byte above 127 a negative
+token, which ends the picture as end of file would. poroff makes it
+a token of its own, which the grammar rejects with a syntax error, as
+gpic does.
+
+Test: `PicLexDumpTest`'s `high`.
+
+### `define` or `thru` with no name (the user's #3b, 2026-12-13)
+
+A character that `define` can't take as a name, or `thru` as a
+macro's name or delimiter, is echoed to the output by heirloom's pic.
+poroff gives an error: "define needs a name", or "thru needs a
+macro's name or a delimiter".
+
+Test: `PicLexDumpTest`'s `lexerr`.
+
+### A macro's body and what follows its name (the user's #4b, 2026-12-13)
+
+heirloom's lexer has read a few characters past a macro's name
+before the macro is expanded, and reads those before the body, so
+with `upper` defined, `upper right` is a syntax error. poroff reads
+the body first, then what follows the name.
+
+Test: `PicLexDumpTest`'s `expand`.
+
+### `perror`'s line (the user's #5b, 2026-12-13)
+
+heirloom's pic adds the system's message to an error whenever
+`errno` is set, which a number out of range does too. poroff adds it
+only to "can't open".
+
+Test: `PicLexDumpTest`'s `lexerr`.
+
+### The process id in an error's context (the user's #1b, 2026-12-13)
+
+pic defines `pid` through its input, so an error in the first
+picture showed `/` *pid* `/` in its context. poroff leaves it out.
+
+Test: `PicLexDumpTest`.
+
+### `-d`'s trace of a file (decision 11)
+
+At `-d2` heirloom's pic prints a file pushed on its input by passing
+the `FILE` pointer to `%s`; poroff prints the file's name.
+
+Test: `PicLexDumpTest`'s `debug` at `-d2`.
+
+### The error message's context (decision 11)
+
+pic's errors end with the input around them, from a ring of the last
+characters read (`eprint` in `input.c`), and the rest of the current
+line. heirloom's pic:
+
+- starts printing the ring one byte before its buffer when the ring
+  is empty there (a read of `ebuf[-1]`), where poroff starts at the
+  buffer;
+- when the file has nothing left to read (or, after `.PS <` of a file
+  that wouldn't open, never had anything, where the C reads through
+  a null pointer and dies), prints as "the rest of the line" what an
+  earlier line left in its buffer; poroff prints nothing there.
+
+Test: `PicLexDumpTest` (the oracle `tools/mkpiclexdump` builds
+carries both fixes) and `PicLexFixTest`'s `psnoname`.
+
+### A string's escapes (decision 11)
+
+heirloom's pic counts a string's length against its 500-byte buffer
+for every character but those of `\"`, `\t` and `\\`, which take two
+bytes each, so a string of many escapes writes past the buffer. poroff
+counts every byte, and gives "string too long" at the buffer's end.
+
+Test: `PicLexFixTest`'s `escapes`.
+
+### Inputs nested too deep (decision 11)
+
+A macro that calls itself (`define a {a b}`, then `a`) fills pic's
+stack of inputs. heirloom's pic says "inputs nested too deep" and
+goes on reading past the stack's end, repeating the message until it
+dies. poroff says it once and stops, with status 1.
+
+Test: `PicLexFixTest`'s `deep`.
+
+### `Endfor` with no `for` (decision 11)
+
+`Endfor` at the beginning of a line ends the body of a `for` being
+read. With no `for` open heirloom's pic reads through a null pointer
+and dies; poroff ignores it.
+
+Test: `PicLexFixTest`'s `endfor`.
+
+### `.lf` with no number first (decision 11)
+
+`.lf` with no number keeps the line number it had; as pic's first
+line, heirloom's has none yet, and uses what its stack happened to
+hold. poroff uses 0.
+
+Test: `PicLexFixTest`'s `lfnonum`.
+
+### `.PS <` with no name (decision 11)
+
+heirloom's pic reads `.PS <` with no name as the last name `.lf` or
+`.PS <` read, or as whatever its heap held there. poroff reads it as
+the name "", which can't be opened: "can't open ???: No such file or
+directory", and status 1.
+
+Test: `PicLexFixTest`'s `psnoname`.
+
+### Fixed tables (decision 11)
+
+- A macro call's or a `thru` line's arguments are kept by heirloom's
+  pic in a table of 20, written past when there are more, and in 1000
+  bytes shared by them all; poroff drops the arguments after the
+  twentieth, and has no bound on their length.
+- `copy`'s open files (10 in heirloom's, not checked) and a `sh`
+  command (1000 bytes, checked) have no fixed bound in poroff.
+
+### A file copied `thru` a macro that ends inside a line (decision 11)
+
+heirloom's pic ends the `thru` at the file's end, and then expands
+the unfinished last line through a null pointer, and dies. poroff
+expands it through the macro, as if the file ended with a newline.

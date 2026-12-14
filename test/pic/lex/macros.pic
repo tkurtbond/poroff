@@ -1,0 +1,13 @@
+.PS
+define sq { box wid $1 ht $1 "$2" }
+sq(1, one)
+sq(2,(a,b))
+define tri X line $1 X
+tri(up 1)
+undef sq
+sq(3)
+x = pid
+define e {}
+e()
+e
+.PE

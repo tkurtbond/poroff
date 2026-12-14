@@ -1,0 +1,152 @@
+#!/bin/sh
+# mkpiclexdump SRC: makes test/PicLexDumpTest.expected and .errors with
+# tools/piclexdump, the C oracle for PicLex, PicInput, PicFor and
+# PicMain's getdata: upstream's pic in SRC (on atla,
+# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools) with its
+# parser replaced by tools/piclexdump.c, its lexer made from picl.l by
+# flex and its tokens' numbers from picy.y by bison, as upstream's
+# makefile makes them. It is run as the test runs each scenario, in
+# build/test, as "pic [-S] document", after "== document" and before
+# "status N". It is built with -fsanitize=address, recovering, and
+# stops if the C makes a memory error. Its sources are patched (below)
+# with the fixes PicInput and PicLex make (decision 11) and the user's
+# choices #1b to #7b of 2026-12-13 (PLAN.md, Phase 11.1, chunk 1). Run it from the top of
+# the tree; check what it wrote before committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE). The oracle links
+# upstream's pic, Lucent Public License 1.02 (LICENSE.d/LUCENT.LICENSE).
+
+if [ $# -ne 1 ]; then
+  echo "usage: mkpiclexdump SRC" >&2
+  exit 2
+fi
+src=$1
+top=$(pwd)
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkpiclexdump.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+mkdir "$tmp/src" "$tmp/bin" "$tmp/asan" || exit 2
+for f in arcgen blockgen boxgen circgen for linegen \
+    movegen pltroff print textgen version; do
+  cp "$src/pic/$f.c" "$tmp/src" || exit 2
+done
+# check SED FILE PATTERN: stops if a patch below didn't apply
+check() {
+  grep -q -e "$2" "$1" ||
+    { echo "mkpiclexdump: $1 has changed" >&2; exit 2; }
+}
+# eprint's fixes (decision 11), as PicInput makes them: the context
+# begun at ebuf, not the byte before it, and the rest of the line
+# empty when fgets reads none (the C printed what an earlier line left
+# in ebuf), or from a file that never opened (the C crashed); -d's
+# trace of a file pushed printing its name, which the C took for its
+# record (decision 11); eclear, which empties the ring after "pid" is
+# defined (#1b); perror's line only after a file didn't open (#5b)
+sed -e 's/^\(\twhile (\*p == .\\n.)\)$/\tif (p < ebuf) p = ebuf;\n\1/' \
+    -e 's/^\tfgets(ebuf, sizeof ebuf, curfile->fin);$/\tif (curfile->fin == NULL || fgets(ebuf, sizeof ebuf, curfile->fin) == NULL)\n\t\tebuf[0] = 0;/' \
+    -e 's/ptr ? ((Infile \*)ptr)->fname : "(null)"/ptr ? ptr : "(null)"/' \
+    -e 's/^\tif (ern > 0) {$/\tif (ern > 0 \&\& strncmp(s, "can'"'"'t open", 10) == 0) {/' \
+    "$src/pic/input.c" > "$tmp/src/input.c" || exit 2
+cat >> "$tmp/src/input.c" <<'EOC'
+
+void eclear(void)
+{
+	memset(ebuf, 0, sizeof ebuf);
+	ep = ebuf;
+}
+EOC
+in=$tmp/src/input.c
+check "$in" 'if (p < ebuf) p = ebuf;'
+check "$in" 'ebuf\[0\] = 0;'
+check "$in" 'ptr ? ptr : "(null)"'
+check "$in" 'if (ern > 0 && strncmp'
+# main.c: eclear called (#1b); -d's trace of a picture's size left out,
+# as getdata's drawing is (Phase 11.1, chunk 2)
+sed -e 's/^int\tgetpid(void);$/&\nvoid eclear(void);/' \
+    -e 's/^\tdefinition("pid");$/&\n\teclear();/' \
+    -e '/^\t\t\tdprintf("deltx = %g, delty = %g\\n", deltx, delty);$/d' \
+    "$src/pic/main.c" > "$tmp/src/main.c" || exit 2
+check "$tmp/src/main.c" 'eclear();'
+if grep -q 'dprintf("deltx' "$tmp/src/main.c"; then
+  echo "mkpiclexdump: main.c has changed" >&2; exit 2
+fi
+# #7b: WARNING a warning, "cmd: warning: s near file:line", and the
+# picture going on; ERROR, the C's WARNING, for "no such variable"
+sed -e 's/^void WARNING(const char \*fmt, \.\.\.)$/void ERROR(const char *fmt, ...)/' \
+    "$src/pic/misc.c" > "$tmp/src/misc.c" || exit 2
+check "$tmp/src/misc.c" '^void ERROR('
+cat >> "$tmp/src/misc.c" <<'EOC'
+
+void WARNING(const char *fmt, ...)
+{
+	va_list	ap;
+	char	errbuf[4096];
+
+	if (synerr)
+		return;
+	va_start(ap, fmt);
+	vsnprintf(errbuf, sizeof errbuf, fmt, ap);
+	va_end(ap);
+	fflush(stdout);
+	fprintf(stderr, "%s: warning: %s near %s:%d\n", cmdname, errbuf,
+	    curfile->fname, curfile->lineno+1);
+}
+EOC
+sed -e 's/WARNING("no such/ERROR("no such/' \
+    -e 's/^#include "pic.h"$/&\nvoid ERROR(const char *, ...);/' \
+    "$src/pic/symtab.c" > "$tmp/src/symtab.c" || exit 2
+check "$tmp/src/symtab.c" 'ERROR("no such variable'
+check "$tmp/src/symtab.c" 'ERROR("no such place'
+# the lexer: a byte above 127 a token of its own (#2b); a newline
+# after thru and anything but a name after define errors (#3b); what
+# flex read ahead given back before a definition is expanded (#4b)
+sed -e 's/^<A>\.\t\treturn(yylval.i = yytext\[0\]);$/<A>.\t\treturn(yylval.i = (unsigned char)yytext[0]);/' \
+    -e 's/^<thru>{A}{B}\*|\..*$/&\n<thru>\\n\t\t{ yyerror("thru needs a macro'"'"'s name or a delimiter"); BEGIN A; }/' \
+    -e 's/^<def>{A}{B}\*.*$/&\n<def>.|\\n\t\t{ yyerror("define needs a name"); BEGIN A; }/' \
+    -e 's/^\(\t*\)c = input();$/\1{ static char ah[4096]; int n = 0;\n\1  while (yy_c_buf_p < YY_CURRENT_BUFFER->yy_ch_buf + yy_n_chars)\n\1\tah[n++] = input();\n\1  while (n > 0)\n\1\txxunput(ah[--n]); }\n&/' \
+    "$src/pic/picl.l" > "$tmp/src/picl.l" || exit 2
+l=$tmp/src/picl.l
+check "$l" '(unsigned char)yytext\[0\]'
+check "$l" 'thru needs a macro'
+check "$l" 'define needs a name'
+[ "$(grep -c 'static char ah' "$l")" -eq 2 ] ||
+  { echo "mkpiclexdump: picl.l has changed" >&2; exit 2; }
+(cd "$tmp/src" && bison -y -d -Wno-conflicts-sr -o picy.c "$src/pic/picy.y" &&
+  mv picy.h y.tab.h && rm picy.c) || exit 2
+flex -t "$tmp/src/picl.l" > "$tmp/src/lex.c" || exit 2
+cc -std=gnu17 -O1 -g -fsanitize=address -fsanitize-recover=address -w \
+  -I"$src/pic" -I"$src/include" -I"$tmp/src" -o "$tmp/bin/pic" \
+  "$tmp"/src/*.c tools/piclexdump.c -lm || exit 2
+
+mkdir -p build/test
+cd build/test || exit 2
+# named pic, found on PATH, so its messages begin "pic:" as the test's
+ASAN_OPTIONS=detect_leaks=0:halt_on_error=0:log_path=$tmp/asan/log
+LC_ALL=C.UTF-8
+PATH=$tmp/bin:$PATH
+export ASAN_OPTIONS LC_ALL PATH
+d=../../test/pic/lex/
+# the scenarios, as test/PicLexDumpTest.Mod runs them
+{
+  for s in basic words strings long macros copy control:-S lf nul high \
+      noend junk empty more include macros2 psmissing expand lexerr \
+      debug:-d1 debug:-d2; do
+    n=${s%%:*}.pic
+    o=
+    case $s in *:*) o=${s#*:} ;; esac
+    echo "== $n${o:+ $o}"
+    pic $o $d$n < /dev/null
+    echo "status $?"
+  done
+} > "$top/test/PicLexDumpTest.expected" 2> "$tmp/errors"
+
+if ls "$tmp"/asan/log.* > /dev/null 2>&1; then
+  cat "$tmp"/asan/log.* >&2
+  echo "mkpiclexdump: the C made a memory error" >&2
+  exit 1
+fi
+if [ -s "$tmp/errors" ]; then
+  cp "$tmp/errors" "$top/test/PicLexDumpTest.errors"
+else
+  rm -f "$top/test/PicLexDumpTest.errors"
+fi

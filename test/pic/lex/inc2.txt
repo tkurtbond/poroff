@@ -1,0 +1,5 @@
+in2
+.PS
+box
+.PE
+end2

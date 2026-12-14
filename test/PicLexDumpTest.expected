@@ -1,0 +1,1038 @@
+== basic.pic
+.lf 1 ../../test/pic/lex/basic.pic
+before
+tok 1
+tok 272 288
+tok 315 2 4000000000000000
+tok 9 "hi"
+tok 280
+tok 268 "A"
+tok 293 304
+tok 332
+tok 269 "x"
+tok 61
+tok 315 350 4075e00000000000
+tok 332
+tok 332
+tok 4
+tok 272 289
+tok 315 1 3ff0000000000000
+tok 332
+tok -1 ".PE"
+.lf 7
+after
+status 0
+== words.pic
+.lf 1 ../../test/pic/lex/words.pic
+tok 332
+tok 268 "B"
+tok 58
+tok 1
+tok 272 287
+tok 315 0.5 3fe0000000000000
+tok 272 288
+tok 315 0.125 3fc0000000000000
+tok 272 4
+tok 327
+tok 315 0.1 3fb999999999999a
+tok 328
+tok 330
+tok 315 0.3 3fd3333333333333
+tok 332
+tok 4
+tok 272 289
+tok 315 1 3ff0000000000000
+tok 280
+tok 268 "B"
+tok 293 1
+tok 332
+tok 5
+tok 332
+tok 6
+tok 272 284
+tok 283 2
+tok 283 1
+tok 283 3
+tok 332
+tok 7
+tok 332
+tok 2
+tok 278
+tok 315 1 3ff0000000000000
+tok 44
+tok 315 2 4000000000000000
+tok 279
+tok 315 3 4008000000000000
+tok 44
+tok 315 4 4010000000000000
+tok 272 286
+tok 326 276
+tok 315 2 4000000000000000
+tok 332
+tok 3
+tok 326 275
+tok 315 1 3ff0000000000000
+tok 326 274
+tok 326 277
+tok 332
+tok 11
+tok 326 276
+tok 332
+tok 9 "text"
+tok 273 2
+tok 273 4
+tok 273 8
+tok 273 16
+tok 273 1
+tok 332
+tok 268 "B"
+tok 293 302
+tok 268 "B"
+tok 293 303
+tok 268 "B"
+tok 293 300
+tok 268 "B"
+tok 293 301
+tok 268 "B"
+tok 293 304
+tok 268 "B"
+tok 293 305
+tok 268 "B"
+tok 293 306
+tok 268 "B"
+tok 293 307
+tok 268 "B"
+tok 293 302
+tok 268 "B"
+tok 293 302
+tok 268 "B"
+tok 293 303
+tok 268 "B"
+tok 293 308
+tok 268 "B"
+tok 293 309
+tok 332
+tok 268 "B"
+tok 46
+tok 269 "upper"
+tok 326 275
+tok 332
+tok 293 305
+tok 268 "B"
+tok 332
+tok 293 306
+tok 268 "B"
+tok 332
+tok 296 1
+tok 1
+tok 332
+tok 296 2
+tok 4
+tok 332
+tok 296 3
+tok 2
+tok 332
+tok 296 23
+tok 5
+tok 332
+tok 295
+tok 1
+tok 332
+tok 296 2
+tok 295
+tok 6
+tok 332
+tok 10 ".B.t ; B.center; B.left; B.right"
+tok 332
+tok 318
+tok 40
+tok 315 1 3ff0000000000000
+tok 41
+tok 319
+tok 40
+tok 315 2 4000000000000000
+tok 41
+tok 320
+tok 40
+tok 315 1 3ff0000000000000
+tok 44
+tok 315 2 4000000000000000
+tok 41
+tok 316
+tok 40
+tok 315 3 4008000000000000
+tok 41
+tok 317
+tok 40
+tok 315 4 4010000000000000
+tok 41
+tok 321
+tok 40
+tok 315 5 4014000000000000
+tok 41
+tok 324
+tok 40
+tok 315 1 3ff0000000000000
+tok 44
+tok 315 2 4000000000000000
+tok 41
+tok 323
+tok 40
+tok 315 1 3ff0000000000000
+tok 44
+tok 315 2 4000000000000000
+tok 41
+tok 325
+tok 40
+tok 315 3.5 400c000000000000
+tok 41
+tok 322
+tok 40
+tok 41
+tok 269 "srand"
+tok 40
+tok 315 3 4008000000000000
+tok 41
+tok 332
+tok 269 "x"
+tok 339
+tok 269 "y"
+tok 332
+tok 269 "x"
+tok 340
+tok 269 "y"
+tok 332
+tok 269 "x"
+tok 338
+tok 269 "y"
+tok 332
+tok 269 "x"
+tok 337
+tok 269 "y"
+tok 332
+tok 269 "x"
+tok 334
+tok 269 "y"
+tok 332
+tok 269 "x"
+tok 333
+tok 269 "y"
+tok 332
+tok 342
+tok 269 "x"
+tok 332
+tok 269 "x"
+tok 43
+tok 61
+tok 315 1 3ff0000000000000
+tok 332
+tok 269 "x"
+tok 45
+tok 61
+tok 315 1 3ff0000000000000
+tok 332
+tok 269 "x"
+tok 42
+tok 61
+tok 315 2 4000000000000000
+tok 332
+tok 269 "x"
+tok 47
+tok 61
+tok 315 2 4000000000000000
+tok 332
+tok 269 "x"
+tok 37
+tok 61
+tok 315 3 4008000000000000
+tok 332
+tok 315 2 4000000000000000
+tok 94
+tok 315 3 4008000000000000
+tok 332
+tok 258
+tok 9 "s"
+tok 332
+tok 258
+tok 269 "x"
+tok 332
+tok 259
+tok 269 "x"
+tok 44
+tok 269 "y"
+tok 332
+tok 270
+tok 40
+tok 9 "%g"
+tok 44
+tok 315 3 4008000000000000
+tok 41
+tok 332
+tok 297
+tok 332
+tok 280
+tok 332
+tok 282
+tok 332
+tok 281
+tok 332
+tok 329
+tok 315 0.1 3fb999999999999a
+tok 332
+tok 269 "thick"
+tok 315 2 4000000000000000
+tok 269 "thickness"
+tok 315 3 4008000000000000
+tok 269 "color"
+tok 9 "red"
+tok 269 "colour"
+tok 9 "blue"
+tok 269 "outline"
+tok 9 "x"
+tok 269 "shaded"
+tok 9 "y"
+tok 272 290
+tok 315 2 4000000000000000
+tok 272 290
+tok 315 3 4008000000000000
+tok 272 287
+tok 315 1 3ff0000000000000
+tok 272 288
+tok 315 2 4000000000000000
+tok 272 289
+tok 315 3 4008000000000000
+tok 332
+tok 10 ".ft B"
+tok 332
+tok 46
+tok 269 "vs"
+tok 315 2 4000000000000000
+tok 332
+tok 315 1000 408f400000000000
+tok 315 0.5 3fe0000000000000
+tok 315 5 4014000000000000
+tok 315 50 4049000000000000
+tok 315 7 401c000000000000
+tok 315 0.01 3f847ae147ae147b
+tok 332
+tok 91
+tok 1
+tok 332
+tok 93
+tok 332
+tok 123
+tok 4
+tok 332
+tok 125
+tok 332
+tok 327
+tok 332
+tok 269 "dots"
+tok 332
+tok 328
+tok 332
+tok 269 "dashes"
+tok 332
+tok -1 ".PE"
+.lf 18
+status 0
+== strings.pic
+.lf 1 ../../test/pic/lex/strings.pic
+tok 9 "a \"quoted\" one\twith tab \\ back"
+tok 332
+tok 9 "x\\ny"
+tok 332
+tok 332
+tok 1
+tok 332
+status 1
+== long.pic
+.lf 1 ../../test/pic/lex/long.pic
+tok 269 "jabcdefghijabcdefghijabcdefghijabcdefghijabcdefghij"
+tok 332
+tok 1
+tok 332
+tok -1 ".PE"
+.lf 5
+status 0
+== macros.pic
+.lf 1 ../../test/pic/lex/macros.pic
+tok 332
+tok 1
+tok 272 288
+tok 315 1 3ff0000000000000
+tok 272 287
+tok 315 1 3ff0000000000000
+tok 9 " one"
+tok 332
+tok 1
+tok 272 288
+tok 315 2 4000000000000000
+tok 272 287
+tok 315 2 4000000000000000
+tok 9 "(a,b)"
+tok 332
+tok 332
+tok 2
+tok 326 276
+tok 315 1 3ff0000000000000
+tok 332
+tok 332
+tok 269 "sq"
+tok 40
+tok 315 3 4008000000000000
+tok 41
+tok 332
+tok 269 "x"
+tok 61
+tok 315 4242 40b0920000000000
+tok 332
+tok 332
+tok 332
+tok 332
+tok -1 ".PE"
+.lf 14
+status 0
+== copy.pic
+.lf 1 ../../test/pic/lex/copy.pic
+tok 264
+tok 9 "../../test/pic/lex/inc.txt"
+tok 332
+tok 332
+tok 264
+tok 9 "../../test/pic/lex/data.txt"
+tok 260
+tok 271 "d"
+tok 332
+tok 264
+tok 9 "../../test/pic/lex/data.txt"
+tok 260
+tok 271 "nameless"
+tok 261
+tok 9 "3"
+tok 332
+tok 264
+tok 260
+tok 271 "d"
+tok 332
+tok 315 5 4014000000000000
+tok 269 "five"
+tok 332
+tok 315 6 4018000000000000
+tok 269 "six"
+tok 332
+tok -1 ".PE"
+.lf 10
+tok 332
+tok 264
+tok 260
+tok 271 "nameless"
+tok 261
+tok 9 "end"
+tok 332
+tok 315 1 3ff0000000000000
+tok 332
+tok 315 2 4000000000000000
+tok 332
+tok 269 "end"
+tok 332
+tok 1
+tok 332
+tok -1 ".PE"
+.lf 17
+status 0
+== control.pic -S
+.lf 1 ../../test/pic/lex/control.pic
+tok 262
+tok 269 "i"
+tok 61
+tok 315 1 3ff0000000000000
+tok 279
+tok 315 3 4008000000000000
+tok 267 " box wid i "
+tok 332
+tok 262
+tok 269 "i"
+tok 61
+tok 315 3 4008000000000000
+tok 279
+tok 315 1 3ff0000000000000
+tok 281
+tok 45
+tok 315 1 3ff0000000000000
+tok 267 " circle rad i "
+tok 332
+tok 262
+tok 269 "j"
+tok 61
+tok 315 1 3ff0000000000000
+tok 279
+tok 315 8 4020000000000000
+tok 281
+tok 42
+tok 315 2 4000000000000000
+tok 267 " line "
+tok 332
+tok 263
+tok 315 1 3ff0000000000000
+tok 335
+tok 315 0 0000000000000000
+tok 265 " box "
+tok 266 " circle "
+tok 332
+tok 263
+tok 269 "x"
+tok 339
+tok 315 2 4000000000000000
+tok 265 " arc "
+tok 332
+tok 263
+tok 9 "a"
+tok 339
+tok 9 "b"
+tok 265 " \"x\" "
+tok 332
+tok 332
+tok 332
+tok -1 ".PE"
+.lf 11
+status 0
+== lf.pic
+.lf 1 ../../test/pic/lex/lf.pic
+.lf 7 foo
+.lf 7
+x
+.lf 9
+.lf 9
+tok 10 ".lf 20 bar"
+tok 332
+tok 1
+tok 332
+tok -1 ".PE"
+.lf 14
+tok 332
+tok 4
+tok 332
+tok -1 ".PE"
+.lf 17
+status 0
+== nul.pic
+.lf 1 ../../test/pic/lex/nul.pic
+tok 1
+tok 0
+.lf 2
+ circle
+.PE
+after
+tok 2
+tok 332
+tok -1 ".PE"
+.lf 8
+status 0
+== high.pic
+.lf 1 ../../test/pic/lex/high.pic
+tok 1
+tok 9 "été"
+tok 332
+tok 195
+tok 169
+tok 1
+tok 332
+tok -1 ".PE"
+.lf 5
+status 0
+== noend.pic
+.lf 1 ../../test/pic/lex/noend.pic
+tok 1
+tok 332
+status 1
+== junk.pic
+.lf 1 ../../test/pic/lex/junk.pic
+tok 1
+tok 332
+tok 315 1 3ff0000000000000
+tok 43
+tok 332
+tok 41
+tok 4
+tok 332
+tok -1 ".PE"
+.lf 4
+status 0
+== empty.pic
+.lf 1 ../../test/pic/lex/empty.pic
+status 0
+== more.pic
+.lf 1 ../../test/pic/lex/more.pic
+tok 268 "A"
+tok 58
+tok 1
+tok 332
+tok 269 "x"
+tok 61
+tok 342
+tok 315 1 3ff0000000000000
+tok 332
+tok 269 "y"
+tok 61
+tok 315 1 3ff0000000000000
+tok 336
+tok 315 2 4000000000000000
+tok 332
+tok 269 "z"
+tok 61
+tok 315 2 4000000000000000
+tok 335
+tok 315 1 3ff0000000000000
+tok 332
+tok 8
+tok 332
+tok 1
+tok 280
+tok 315 1 3ff0000000000000
+tok 47
+tok 315 2 4000000000000000
+tok 298
+tok 268 "A"
+tok 299
+tok 268 "B"
+tok 332
+tok 2
+tok 278
+tok 293 303
+tok 268 "A"
+tok 279
+tok 293 302
+tok 268 "A"
+tok 332
+tok 6
+tok 272 285
+tok 332
+tok 6
+tok 272 284
+tok 332
+tok 11
+tok 279
+tok 293 1
+tok 268 "A"
+tok 332
+tok 269 "p"
+tok 61
+tok 293 300
+tok 268 "A"
+tok 332
+tok 269 "q"
+tok 61
+tok 293 309
+tok 268 "A"
+tok 332
+tok 296 1
+tok 1
+tok 332
+tok 294
+tok 332
+tok 268 "A"
+tok 312
+tok 332
+tok 268 "A"
+tok 314
+tok 332
+tok 268 "A"
+tok 313
+tok 332
+tok 268 "A"
+tok 310
+tok 332
+tok 268 "A"
+tok 311
+tok 332
+tok 268 "A"
+tok 293 301
+tok 332
+tok 268 "A"
+tok 293 300
+tok 332
+tok 268 "A"
+tok 293 303
+tok 332
+tok 1
+tok 280
+tok 315 1 3ff0000000000000
+tok 47
+tok 315 2 4000000000000000
+tok 298
+tok 268 "A"
+tok 299
+tok 268 "B"
+tok 332
+tok 272 4
+tok 332
+tok 269 "text"
+tok 272 292
+tok 315 2 4000000000000000
+tok 332
+tok 9 "a"
+tok 273 32
+tok 332
+tok 269 "q"
+tok 61
+tok 270
+tok 40
+tok 9 "%g and %g"
+tok 44
+tok 315 1 3ff0000000000000
+tok 44
+tok 315 2 4000000000000000
+tok 41
+tok 332
+tok 269 "p"
+tok 61
+tok 293 301
+tok 268 "A"
+tok 332
+tok 269 "p"
+tok 61
+tok 293 300
+tok 268 "A"
+tok 332
+tok 293 302
+tok 268 "A"
+tok 332
+tok 293 303
+tok 268 "A"
+tok 332
+tok 293 301
+tok 268 "A"
+tok 332
+tok 293 307
+tok 268 "A"
+tok 332
+tok 293 306
+tok 268 "A"
+tok 332
+tok 293 305
+tok 268 "A"
+tok 332
+tok 293 308
+tok 268 "A"
+tok 332
+tok 268 "A"
+tok 293 308
+tok 332
+tok 268 "A"
+tok 293 309
+tok 332
+tok 1
+tok 272 288
+tok 315 2 4000000000000000
+tok 332
+tok 262
+tok 269 "i"
+tok 61
+tok 315 1 3ff0000000000000
+tok 279
+tok 315 2 4000000000000000
+tok 267 "   # comment\n  box\n"
+tok 332
+tok 264
+tok 9 "../../test/pic/lex/inc.txt"
+tok 332
+tok 259
+tok 332
+tok 332
+tok 332
+tok -1 ".PE"
+.lf 17
+status 0
+== include.pic
+.lf 1 ../../test/pic/lex/include.pic
+first
+.lf 1 ../../test/pic/lex/inc2.txt
+in2
+tok 1
+tok 332
+tok -1 ".PE"
+.lf 5
+end2
+.lf 2 ../../test/pic/lex/include.pic
+last
+.lf 1 ../../test/pic/lex/inc2.txt
+in2
+tok 332
+tok 1
+tok 332
+tok -1 ".PE"
+.lf 5
+end2
+.lf 4 ../../test/pic/lex/include.pic
+tok 332
+tok 264
+tok 9 "../../test/pic/lex/nonesuch"
+tok 332
+tok -1 ".PE"
+.lf 8
+status 0
+== macros2.pic
+.lf 1 ../../test/pic/lex/macros2.pic
+tok 332
+tok 1
+tok 272 288
+tok 315 1 3ff0000000000000
+tok 332
+tok 4
+tok 272 289
+tok 315 2 4000000000000000
+tok 332
+tok 332
+tok 1
+tok 272 288
+tok 315 4 4010000000000000
+tok 332
+tok 4
+tok 272 289
+tok 315 3 4008000000000000
+tok 332
+tok 332
+tok 263
+tok 315 2 4000000000000000
+tok 335
+tok 315 0 0000000000000000
+tok 265 " box; rec(2 - 1) "
+tok 332
+tok 332
+tok 332
+tok 2
+tok 332
+tok 332
+tok 269 "a"
+tok 332
+tok 269 "thru"
+tok 58
+tok 315 1 3ff0000000000000
+tok 332
+tok -1 ".PE"
+.lf 15
+status 0
+== psmissing.pic
+.lf 1 ../../test/pic/lex/psmissing.pic
+x
+status 1
+== expand.pic
+.lf 1 ../../test/pic/lex/expand.pic
+tok 332
+tok 258
+tok 9 "MACRO"
+tok 326 275
+tok 332
+tok 293 304
+tok 295
+tok 1
+tok 332
+tok 258
+tok 9 "MACRO"
+tok 326 275
+tok 332
+tok 332
+tok 4
+tok 326 275
+tok 332
+tok 4
+tok 332
+tok 326 274
+tok 332
+tok 332
+tok 1
+tok 272 288
+tok 315 2 4000000000000000
+tok 258
+tok 9 "MACRO"
+tok 326 275
+tok 332
+tok 258
+tok 9 "MACRO"
+tok 269 "rightmost"
+tok 332
+tok -1 ".PE"
+.lf 15
+status 0
+== lexerr.pic
+.lf 1 ../../test/pic/lex/lexerr.pic
+tok 1
+tok 332
+tok 332
+tok -1 ".PE"
+.lf 3
+circle
+.PE
+tok 332
+tok 264
+tok 260
+tok 332
+tok -1 ".PE"
+.lf 7
+.PE
+tok 332
+tok 2
+tok 332
+tok 332
+tok -1 ".PE"
+.lf 10
+.PE
+tok 332
+tok 1
+tok 332
+tok 1
+tok 332
+tok 332
+tok 5
+tok 332
+tok 269 "x"
+tok 61
+tok 315 inf 7ff0000000000000
+tok 332
+tok 332
+tok -1 ".PE"
+.lf 17
+.PE
+tok 332
+tok 1
+tok 332
+tok -1 ".PE"
+.lf 21
+status 4
+== debug.pic -d1
+delimstr definition / <4242> /
+installing pid as `4242'
+.lf 1 ../../test/pic/lex/debug.pic
+delimstr definition { < box wid $1 "$2" > {
+installing sq as ` box wid $1 "$2" '
+tok 332
+arg 1.1 = <1>
+arg 1.2 = < one>
+tok 1
+tok 272 288
+tok 315 1 3ff0000000000000
+tok 9 " one"
+tok 332
+delimstr definition X < > X
+installing e as ` '
+tok 332
+pushing back ` '
+tok 332
+tok 264
+tok 260
+delimstr thru body { < line $1 > {
+installing nameless as ` line $1 
+'
+tok 271 "nameless"
+tok 261
+tok 9 "end"
+tok 332
+tok 315 1 3ff0000000000000
+tok 269 "a"
+tok 332
+tok 315 2 4000000000000000
+tok 332
+tok 269 "end"
+tok 332
+tok 264
+tok 9 "../../test/pic/lex/inc.txt"
+tok 332
+tok -1 ".PE"
+.lf 12
+status 0
+== debug.pic -d2
+
+  1 push string </4242/>
+ </> <4> <2> <4> <2>  1 pop string
+ </>delimstr definition / <4242> /
+installing pid as `4242'
+
+  1 push file (null)
+.lf 1 ../../test/pic/lex/debug.pic
+ <d> <e> <f> <i> <n> <e> < > <s> <q> < > <{> < > <b> <o> <x> < > <w> <i> <d> < > <$> <1> < > <"> <$> <2> <"> < > <}>delimstr definition { < box wid $1 "$2" > {
+installing sq as ` box wid $1 "$2" '
+ <
+>tok 332
+ <s> <q> <(>
+  2 push char <(>
+  2 pop char <(>
+ <(>
+  2 push char <(>
+  2 pop char <(>
+ <(> <1> <,>
+  2 push char <,>
+  2 pop char <,>
+ <,> < > <o> <n> <e> <)>
+  2 push char <)>
+  2 pop char <)>
+ <)>arg 1.1 = <1>
+arg 1.2 = < one>
+
+  2 push macro < box wid $1 "$2" >
+ < > <b> <o> <x> < >tok 1
+ <w> <i> <d> < >tok 272 288
+
+  3 push string <1>
+  3 pop string
+ <1> < >tok 315 1 3ff0000000000000
+ <">
+  3 push string < one>
+ < > <o> <n>  3 pop string
+ <e> <">tok 9 " one"
+ < >  2 pop macro
+ <
+>tok 332
+ <d> <e> <f> <i> <n> <e> < > <e> < > <X> < > <X>delimstr definition X < > X
+installing e as ` '
+ <
+>tok 332
+ <e> <
+>
+  2 push char <
+>
+  2 pop char <
+>
+ <
+>
+  2 push char <
+>
+
+  3 push string < >
+pushing back ` '
+  3 pop string
+ < >  2 pop char <
+>
+ <
+>tok 332
+ <c> <o> <p> <y> < >tok 264
+ <t> <h> <r> <u> < > <{>tok 260
+
+  2 push string <{>
+  2 pop string
+ <{> < > <l> <i> <n> <e> < > <$> <1> < > <}>delimstr thru body { < line $1 > {
+installing nameless as ` line $1 
+'
+tok 271 "nameless"
+ < > <u> <n> <t> <i> <l> < >tok 261
+ <"> <e> <n> <d> <">tok 9 "end"
+ <
+>tok 332
+ <1> < >tok 315 1 3ff0000000000000
+ <a> <
+>tok 269 "a"
+tok 332
+ <2> <
+>tok 315 2 4000000000000000
+tok 332
+ <e> <n> <d> <
+>tok 269 "end"
+tok 332
+ <c> <o> <p> <y> < >tok 264
+ <"> <.> <.> </> <.> <.> </> <t> <e> <s> <t> </> <p> <i> <c> </> <l> <e> <x> </> <i> <n> <c> <.> <t> <x> <t> <">tok 9 "../../test/pic/lex/inc.txt"
+ <
+>tok 332
+ <.> <P> <E> <
+>tok -1 ".PE"
+.lf 12
+status 0

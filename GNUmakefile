@@ -83,6 +83,8 @@ unexport TROFFMACS TYPESETTER TROFFONTS
 SRCS := $(wildcard src/*.Mod)
 TOOLS := $(patsubst src/%.Mod,%,$(wildcard src/[a-z]*.Mod))
 TESTS := $(patsubst test/%.Mod,%,$(wildcard test/*Test.Mod))
+# the modules the tests share (PicDump)
+TESTLIBS := $(filter-out %Test.Mod,$(wildcard test/*.Mod))
 
 # the build tree's data directory, made afresh when data/ changes
 DATA := $(shell find data -type f)
@@ -137,7 +139,7 @@ $(BUILD)/install/bin/%: src/%.Mod $(SRCS) $(INSTALL_CONFIG) $(POC_STAMP)
 test: $(TESTS:%=$(BUILD)/test/%.passed) $(TOOLS:%=$(BUILD)/cases/%.passed)
 
 $(BUILD)/test/%.passed: test/%.Mod test/%.expected $$(wildcard test/$$*.errors) \
-  $(SRCS) $(CONFIG) $(POC_STAMP) $(DATA_STAMP) $$(shell find test/dev test/afm test/otf test/fontmap test/ditroff test/supply test/nterm -type f)
+  $(SRCS) $(TESTLIBS) $(CONFIG) $(POC_STAMP) $(DATA_STAMP) $$(shell find test/dev test/afm test/otf test/fontmap test/ditroff test/supply test/nterm test/pic -type f)
 	mkdir -p $(BUILD)/test
 	$(POC) $(POCFLAGS) -library-path $(POCLIBDIR) -import-path src \
 	  -import-path $(BUILD)/gen -import-path test -output-dir $(BUILD)/test \

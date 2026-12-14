@@ -1,0 +1,32 @@
+pic: warning: missing quote in string "unterminated" near ../../test/pic/lex/strings.pic:5
+pic: end of file inside .PS/.PE near ../../test/pic/lex/strings.pic:6
+ context is
+	box >>> 
+ <<< pic: warning: string too long near ../../test/pic/lex/long.pic:2
+pic: warning: missing quote in string "" near ../../test/pic/lex/long.pic:3
+pic: warning: -S inhibited execution of shell command near ../../test/pic/lex/control.pic:8
+pic: warning: -S inhibited execution of shell command near ../../test/pic/lex/control.pic:10
+pic: end of file inside .PS/.PE near ../../test/pic/lex/noend.pic:3
+ context is
+	box >>> 
+ <<< pic: warning: .PS found inside .PS/.PE near ../../test/pic/lex/more.pic:16
+pic: can't open ../../test/pic/lex/nonesuch???: No such file or directory
+ near ../../test/pic/lex/psmissing.pic:3
+ context is
+	 >>>  <<< pic: define needs a name near ../../test/pic/lex/lexerr.pic:3
+ context is
+	define >>>  1 <<< x {box}
+pic: thru needs a macro's name or a delimiter near ../../test/pic/lex/lexerr.pic:7
+ context is
+	copy thru  >>> 
+ <<< d
+pic: define needs a name near ../../test/pic/lex/lexerr.pic:10
+ context is
+	define >>> 	" <<< x" {box}
+pic: warning: missing quote in string "unterminated" near ../../test/pic/lex/lexerr.pic:13
+pic: warning: .PS found inside .PS/.PE near ../../test/pic/lex/lexerr.pic:15
+pic: define needs a name near ../../test/pic/lex/lexerr.pic:17
+ context is
+	define >>>  2 <<< y {}
+version July 5, 1993	5.10 (gritter) 12/25/06
+version July 5, 1993	5.10 (gritter) 12/25/06

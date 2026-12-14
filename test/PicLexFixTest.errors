@@ -1,0 +1,10 @@
+pic: warning: string too long near ../../test/pic/fix/escapes.pic:2
+pic: warning: missing quote in string "" near ../../test/pic/fix/escapes.pic:3
+pic: inputs nested too deep near ../../test/pic/fix/deep.pic:4
+ context is
+	 >>> aaaaaaaaaaaaaaaaaaaaaaaaa <<<                         
+.PE
+pic: can't open ???: No such file or directory
+ near ../../test/pic/fix/psnoname.pic:3
+ context is
+	 >>>  <<< 

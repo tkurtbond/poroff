@@ -1,0 +1,16 @@
+.PS
+A: box; x = !1; y = 1 < 2; z = 2 > 1; [] ; box at 1/2 between A and B
+line from bottom of A to top of A; arc ccw; arc clockwise; move to center of A
+p = east of A; q = end of A; first box; Here; A.ht; A.rad; A.wid; A.x; A.y; A.l; A.r; A.b
+box at 1/2 of the way between A and B; noedge; text size 2; "a" spread
+q = sprintf("%g and %g", 1, 2); p = left of A; p = right of A; north of A; south of A; west of A
+lower left of A; lower right of A; upper left of A; start of A; A.start; A.end
+box \
+  wid 2
+for i = 1 to 2 do {   # comment
+  box
+}
+include "../../test/pic/lex/inc.txt"
+reset; 
+.PS
+.PE

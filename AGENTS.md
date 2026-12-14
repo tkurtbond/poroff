@@ -357,6 +357,17 @@ and five of them case tests (`test/cases/eqn/corpus-*`,
 `test/cases/neqn/corpus-*`). valgrind is clean, and the tests pass on
 the six BSD hosts. Phase 10.1 is done, and with it Phase 10 (Phase
 10.2's work was done in 10.1's chunks).
+Of Phase 11.1, pic's input, chunk 1 is done (2026-12-13, poc
+0.20.0): flex's tables for `picl.l` (`tools/mkpiclex`,
+`src/PicLexTables.Mod`) driven by `src/RoffFlex.Mod` (#2b), the
+lexer's actions (`src/PicLex.Mod`) and `input.c` (`src/PicInput.Mod`),
+with `getdata` (`src/PicMain.Mod`), give the same tokens and messages
+as upstream's own lexer and input through `tools/piclexdump.c`
+(`tools/mkpiclexdump`, `test/PicLexDumpTest`), with the reference's
+memory bugs fixed (`test/PicLexFixTest`) and the user's #1b to #7b
+made in both (warnings that let the picture through, a byte above
+127 a token of its own, `upper right` with `upper` a macro, `-d`'s
+trace); `make test` passes on atla (2026-12-13).
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -595,3 +606,4 @@ by hand. Put their directory first on `PATH`.
 | 105 | RoffScan | `Unget` with no room left |
 | 106 | TroffDev | a `Device` method the device doesn't define |
 | 107 | RoffLalr | a `Parser` method the parser doesn't define |
+| 108 | RoffFlex | a `Scanner` method the scanner doesn't define (`Read`) |

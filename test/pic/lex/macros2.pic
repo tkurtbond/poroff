@@ -1,0 +1,14 @@
+.PS
+define pair X box $1; circle $2 X
+pair(wid 1, rad 2)
+define outer { pair($2, $1) }
+outer(rad 3, wid 4)
+define rec { if $1 > 0 then { box; rec($1 - 1) } }
+rec(2)
+define a {b}
+define b {line}
+a
+undefine a
+a
+thru: 1
+.PE

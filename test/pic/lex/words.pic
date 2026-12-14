@@ -1,0 +1,17 @@
+.PS 2 3
+# a comment
+B: box ht .5 wid 1.25e-1 invis dotted 0.1 dashed fill 0.3 solid
+circle rad 1 at B.c; ellipse; arc cw -> <- <-> ; spline; line from 1,2 to 3,4 then up 2
+arrow right 1 left down; move up; "text" ljust rjust above below center
+B.n B.s B.e B.w B.ne B.nw B.se B.sw B.north B.top B.bot B.start B.end
+B.upper right; upper left of B; lower right of B; 1st box; 2nd circle; 3rd line; 23rd ellipse; last box; 2nd last arc
+.B.t ; B.center; B.left; B.right
+sin(1) cos(2) atan2(1,2) log(3) exp(4) sqrt(5) max(1,2) min(1,2) int(3.5) rand() srand(3)
+x == y; x != y; x >= y; x <= y; x && y; x || y; !x; x += 1; x -= 1; x *= 2; x /= 2; x %= 3; 2^3
+print "s" ; print x; reset x, y; sprintf("%g", 3); same; at; with; by; chop 0.1
+thick 2 thickness 3 color "red" colour "blue" outline "x" shaded "y" diam 2 diameter 3 height 1 width 2 radius 3
+.ft B
+	.vs 2
+1e3 .5 5. 0.5e+2 7i 1E-2
+[ box ] ; { circle } ; dot; dots; dash; dashes
+.PE

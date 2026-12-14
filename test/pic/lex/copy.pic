@@ -1,0 +1,16 @@
+.PS
+copy "../../test/pic/lex/inc.txt"
+define d { box wid $1 "$2" }
+copy "../../test/pic/lex/data.txt" thru d
+copy "../../test/pic/lex/data.txt" thru { circle rad $1 } until "3"
+copy thru d
+5 five
+6 six
+.PE
+.PS
+copy thru { line $1 } until "end"
+1
+2
+end
+box
+.PE
