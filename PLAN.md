@@ -5929,7 +5929,8 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   `term-font-utf8` changed for it; three corpus documents are case
   tests, their input the reference's tbl and neqn output, so that the
   BSD hosts set them: `corpus-tbl-man` (tbl.1), `corpus-grid-tables`
-  and `corpus-lists` (podoc's).
+  and `corpus-lists` (podoc's). The last two's date was pinned on
+  2026-12-14 (Phase 11's hosts, below).
 - **Checked (2026-12-13, atla, poc 0.20.0):** `make test` passes
   (nroff 182 of 182, troff 160 of 160); `make compare` gives 241 of
   252 the same, the other eleven agreed (the five of Phase 9.1 and
@@ -6479,15 +6480,32 @@ compared.
   gives 397 of 408, the other eleven agreed. The tests pass on the
   five x86 BSD hosts and sadric (2026-12-13; alerik, artos, jherek
   and sadric before the rounding, which changes nothing there).
+- **Hosts (2026-12-14).** At the end of Phase 11, pounix a4002a6
+  was installed on rackhir (from a `git archive`, after its own
+  `gmake test` passed there), and `gmake test` passes on all six BSD
+  hosts (830 tests each; no FAIL, no failed assertion). The first
+  run found two nroff cases of Phase 9.2, `corpus-lists` and
+  `corpus-grid-tables`, that printed the day's date in ms's footer
+  and so passed only on 2026-12-13; their input now sets `DY` and
+  `CF` to that date (`.ND` would not do: with a date it removes
+  `CF`, and `IZ` copied `DY` into `CF` when ms was loaded). The
+  reference nroff gives their expected output from the changed
+  input. Chunk 2 is done, and with it Phase 11.1, Phases 11.2 and
+  11.3 (below) and Phase 11, pic.
 
 ### Phase 11.2: The grammar and objects
 
 - `picy.y` and the object generators (box, circle, ellipse, arc, line,
   arrow, spline, move, text, blocks), positions and corners.
+- **Done in Phase 11.1 (2026-12-13).** Phase 11.1's chunk 2 took
+  this phase's work. Nothing is left for it.
 
 ### Phase 11.3: Output
 
 - `pltroff.c`: drawing commands for troff, and upstream's `test/pic`.
+- **Done in Phase 11.1 (2026-12-13).** Phase 11.1's chunk 2 took
+  this phase's work, the corpus's pic runs among it. Nothing is left
+  for it.
 
 ## Phase 12: grap
 

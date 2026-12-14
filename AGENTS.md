@@ -23,7 +23,7 @@ translated from the C keeps that C's licence and its header (decision
 
 ## Status
 
-As of 2026-12-13: the research, PLAN.md, this file and README.md
+As of 2026-12-14: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
 the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
@@ -380,6 +380,10 @@ input going on), #2c, #3b, #4b, #5b, #6b, #7a and #8b (exit status 1
 after an error); valgrind is clean, and `make compare` gives 397 of
 408, the other eleven agreed. The tests pass on the five x86 BSD
 hosts and sadric.
+Phase 11 is done (2026-12-14): Phases 11.2 and 11.3's work was done
+in 11.1's chunks, and at the phase's end the tests pass on the six,
+rackhir with pounix a4002a6 installed for it. Two nroff cases of
+Phase 9.2 that printed the day's date now pin it.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -580,8 +584,8 @@ pounix was installed on all six on 2026-11-23 (from a `git archive` of
 its HEAD, fd77666, after its `gmake test` passed there), and must be
 reinstalled there when poroff needs a newer one. pic needs
 `UnixErrors.ERANGE`, so pounix a4002a6 was installed, the same way,
-on the five x86 hosts and sadric on 2026-12-13 (rackhir still has the
-older one). On 2026-12-09 all six
+on the five x86 hosts and sadric on 2026-12-13, and on rackhir on
+2026-12-14. On 2026-12-09 all six
 had poc 0.19.0, which refuses libraries written by an older poc, and
 the five were built again there with it (in another session; their
 versions not recorded here). Exact comparisons are made on atla
