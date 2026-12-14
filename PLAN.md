@@ -6813,6 +6813,153 @@ sadric, which was out of reach.
 - Citations, the reference database, `-e`, `-s`, `-l` and the other
   options, through upstream's `test/refer` cases.
 
+#### Survey (2026-12-14, atla)
+
+- **What refer is in the C.** `refer/` (AT&T, the Regents' BSD
+  licence and Sun's notices, through OpenSolaris; decision 1 keeps
+  them): 38 files, 5781 lines. refer itself is `refer0`–`refer8.c`
+  and `refer..c` (citations, signals, the references' strings,
+  `-e`'s collected list, sorting); `glue1`–`glue5.c` are hunt's
+  search called in-process (`huntmain`, `corout`, `callhunt`),
+  with `glue5.c` an Aho–Corasick fgrep run in-process too;
+  `hunt2`–`hunt9.c` the index's search (`getq`, `doquery`,
+  `baddrop`, `findline`, `makefgrep`); `deliv2.c` (`hash`, `err`);
+  `mkey3.c` (`common`). The companions (Phase 13.2): `mkey1`–`3.c`,
+  `inv1`–`6.c`, `hunt1.c`, `lookbib.c`, `sortbib.c`, `addbib.c`, and
+  the scripts `indxbib.sh`, `roffbib.sh`, `papers/runinv.sh`.
+  No floating point but `tick.c`'s timing, used only in tracing:
+  refer is not floating-point code for the hosts, but it talks to
+  the system (files, `system`, `/tmp`), so its chunks run on the
+  five x86 hosts.
+- **What it does.** Text is copied; a `.[` ... `.]` is a citation:
+  its words are lowercased, those under three letters and digits (or
+  in `REFDIR/eign`, which upstream never installs, so none) blanked,
+  numbers kept only as four digits beginning `19`. Each database in
+  turn (`-p file`, up to 20, then `REFER`, then `REFDIR/papers/Ind`
+  unless `-n`) is searched until one gives a hit. No hit gives "No
+  such paper: ..." on standard error and nothing in the text; more
+  than one gives "Too many hits: ..." with each hit's `%T`, and the
+  first is used. The citation's signal (`\*([.1\*(.]`) is joined to
+  the line before; the reference becomes `.]-`, `.ds [X`, `.as [A`
+  for each further author, `.nr [P`, `.nr [T`, `.nr [A`, `.nr [O`,
+  and `.][ N type`. `-e` holds the references to a `$LIST$`
+  citation (or the end) between `.]<` and `.]>`; `-s[keys]` sorts
+  them (through `sort -f` run by `system`) and condenses adjacent
+  signals to ranges; `-l`, `-k`, `-a`, `-b`, `-c`, `-f`, `-B`, `-S`,
+  `-P` change signals, names and fields. Every option runs on the
+  reference (checked on a three-citation document: each gives its
+  own output, status 0).
+- **Two kinds of database.** An inverted index (`db.ia`, `.ib`,
+  `.ic`, made by `indxbib`) is searched by hash, its hits checked
+  against the text (`baddrop`, through the in-process fgrep). A
+  plain file is searched through `db.ig`, a key list (`file:offset,
+  length\tkeys`) made by running `REFDIR/mkey 'db' > 'db.ig'`
+  through `system` when there is none or the database is newer: the
+  `.ig` is written beside the database (upstream's tests `rm *.ig`
+  after), and a directory refer can't write gives "sh: ...: Permission
+  denied" and "Error: Can't read fgrep index db.ig", status 1.
+- **The index's format is the machine's.** `.ia` is an `int` count
+  of hash slots, an `int` flag (always 1, long), the slots'
+  `long` offsets into `.ib` and their `int` counts; `.ib` is lists
+  of `long` record numbers, each ended by -1 (read by `getw` when
+  short, `getl` when long); `.ic` the key list's lines. `long` is 8
+  bytes on the 64-bit hosts and 4 on yishana and cymoril, in the
+  machine's byte order (all little-endian here): atla's
+  `papers/Ind.ia` is 11972 bytes, 8 + 997 × 8 + 997 × 4. `hash`
+  reads plain `char`s, signed on x86 and unsigned on arm64, but keys
+  are only ASCII letters and digits (`isalpha` under `C.UTF-8`), so
+  the hash is the same on every host.
+- **Temporary files.** refer uses `/tmp/rj<pid>a` (`-e`'s list),
+  `b` (sorting), `c` (a hidden group of adjacent citations) and
+  `g` (fgrep's output, standard input and output redirected to it);
+  `inv` uses `junk<pid>i`, `j`, `k` in the current directory, with
+  `sort` and `mv` through `system`. poroff keeps all of it in
+  memory, so it makes none.
+- **The reference's memory bugs** (decision 11): `append` reads
+  before an empty buffer; `putref` reads `tvec[i+1][1]` past the
+  last field; `mycpy` and `grepcall`'s `strcat` into `out` are
+  unbounded; `recopy1`'s `newr[250]` is unchecked, and `condense`'s
+  `char wt[4]` cuts signals of 1000 and more to three digits;
+  `input` reads with `fgets(s, 1000, in)` whatever its buffer;
+  `huntmain`'s `oldname[30]`; `-p`'s count is checked one late;
+  `inv -p` closes its pipe twice (`fclose`, then `pclose`); the
+  shell commands quote file names with `'%s'`, so a name with a
+  quote breaks them.
+- **Behaviours to settle** (checked on the reference, the choices
+  below):
+  - **A second citation looked up in an inverted index kills
+    refer.** `getq`, written for the hunt command, sets a static
+    `eof` after its first query from a string and never clears it,
+    so the second lookup has no words; `baddrop` then calls fgrep
+    with none, which writes "bad fgrep call" and exits 2 from
+    inside refer, output lost. It happens with `-p Ind`, `REFER`
+    and the default `papers/Ind` alike (a document citing
+    `kernighan cherry` and then `ritchie thompson bstj 1978`); a
+    plain database (the `.ig` path) is not affected. alerik's
+    package (191015) gives the same; artos's (160308) stops sooner,
+    with "Error: abuff not big enough 54", since its default
+    index's path is longer than `callhunt`'s 100 characters.
+  - **Adjacent citations leak a BEL.** Signals of citations with
+    nothing between them are joined with `AFLAG` (007) for `-s` to
+    sort and condense; without `-s` (plain or `-e`) the 007 is
+    written: `x\*([.1^G2^G3\*(.]`. troff takes 007 as its leader
+    character. With `-l` they are joined with `,\|`, and `-s`
+    condenses them (`1-3`, `2,\|5,\|9`).
+  - **A group of adjacent citations ended by a miss, or by
+    `$LIST$`, is lost.** Each citation followed by another `.[`
+    hides the output after it in `/tmp/rj<pid>c` until the group's
+    last one writes the signal. If that last one has no hit (or is
+    `$LIST$`), the group's signal and its references are never
+    written, and the file is left in `/tmp`.
+  - Paths: `callhunt` refuses a database path longer than 100
+    characters ("Error: abuff not big enough"), the limit artos
+    shows.
+  - `sortbib` runs `sort +4f +0n +1n ...`, the old key syntax GNU
+    sort no longer takes: on atla it writes "sort: cannot read:
+    +4f: No such file or directory" and the records unsorted,
+    status 0 (Phase 13.2).
+- **Upstream's tests.** `test/refer/32` (`printf '.[\nopenbsd\n.]\n'
+  | refer -p bib`) fails at 2e9b0c6: commit 5b30ae9 (2021,
+  "Synchronise editor modelines") put a `.\" -*- nroff -*-` line at
+  the top of `bib` and changed `out` by hand, wrongly; the
+  reference makes the comment a field, `.ds [\" -*- nroff -*- vim:
+  ft=nroff`, after `.]-`. poroff's case takes the reference's
+  output. `test/refer/ab` (`refer -p ab.bib ab.ms | nroff -Tlocale
+  -ms`) gives upstream's `out`.
+- **The corpus.** Upstream's two tests, and documents citing
+  `papers/Rv7man` and `Rbstjissue` (the installed `papers/Ind` and
+  indexes made by the reference's `indxbib`) with each option; the
+  manuals' refer pages already go through tbl and eqn. `tmac/bib`,
+  for `roffbib`, is still `data/doctools/tmac/bib.in`, its
+  `@MACDIR@` not filled in (Phase 13.2).
+
+- **The user's choices (2026-12-14):** #1b, each citation's query
+  read afresh, so every lookup in an index works; #2b, adjacent
+  citations' signals joined with `,\|` without `-s` (as `-l` and
+  `-s` join them); #3b, a group of adjacent citations ended by a miss
+  or by `$LIST$` written as if the miss or `$LIST$` were not in it;
+  #4b, database paths of any length; #5a, the inverted index read and
+  written in the machine's format, as the C's, so the two tools'
+  indexes serve each other on the same host; #6b, sorting, keys and
+  the index made in-process, sorting as `sort -f` does (so
+  `sortbib` sorts on atla, where the reference doesn't: a listed
+  difference); #7b, a plain database's key list made in memory each
+  run, no `.ig` written.
+
+#### Chunks (proposed)
+
+1. The search: reading the databases and key lists (`mkey`'s keys,
+   made in memory for a plain database), the inverted index in the
+   machine's format (`.ia`, `.ib`, `.ic`), `doquery`, `baddrop`
+   (fgrep's matching), `findline`, "Warning: index predates file";
+   checked against upstream's `hunt` command on `papers` and test
+   databases.
+2. refer: citations, signals, references, `-e`, `-s`, `-l` and the
+   other options, `REFER`, the messages; `src/refer.Mod`. Case tests
+   in `test/cases/refer`, upstream's tests and the corpus's refer runs
+   in `make compare`, valgrind, and the five x86 hosts (then the six
+   at Phase 13's end).
+
 ### Phase 13.2: The index and the companions
 
 - `indxbib` and the inverted index files (readable by the C tools, and
