@@ -6180,11 +6180,47 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   valgrind VGTOOLS="eqn neqn checkeq"` is clean on its 152 runs.
   Chunk 3 is done.
 
+#### Chunk 4 (2026-12-13, atla, poc 0.20.0)
+
+- **The corpus.** `make compare` runs only each line's last stage
+  with poroff, so until now eqn itself was compared on four runs
+  (doc/just, doc/fonts, and test/eqn through eqn and neqn); the
+  troff and nroff lines ran the reference's eqn and neqn before
+  them. `test/corpus.txt` now has an eqn line for every troff line
+  that goes through eqn, and a neqn line for every nroff line that
+  goes through neqn (144: the man pages, podoc's ms files, test/pic
+  and test/grap after grap and pic), with upstream's tbl tests as
+  `test/tbl/makefile` sets them (`soelim tbl.roff | tbl -g | eqn`,
+  `tbl -g tbl.doc | eqn`, and through neqn) and groff's `ms.ms`
+  (its one equation, `.EQ C (\*[SN-NO-DOT]a)`), whose eqn output
+  alone is compared, since the reference doesn't set it. Eleven of
+  them have equations (test/eqn, the tbl tests, `ms.ms`, test/grap,
+  `eqn.1`, `eqnchar.7`); the rest check that the text between
+  equations passes through untouched. Every one is the same as the
+  reference's: `make compare` gives 395 of 406, the eleven others
+  the agreed ones. No odd behaviour turned up.
+- **Cases.** As for nroff (Phase 9.2), corpus documents with
+  equations are case tests, their input the reference's tbl (and
+  grap and pic) output, so that the BSD hosts run them:
+  `eqn/corpus-tbl` (test/tbl's `tbl.roff`), `eqn/corpus-grap`
+  (test/grap), `eqn/corpus-eqnchar` (`eqnchar.7`), and
+  `neqn/corpus-tbl` and `neqn/corpus-eqnchar`, made by the
+  reference. `make test` passes (eqn 70 of 70, neqn 74 of 74), and
+  `make valgrind VGTOOLS="eqn neqn"` is clean.
+- **Hosts (2026-12-13).** At the end of Phase 10, `gmake test`
+  passes on all six BSD hosts (797 tests each: eqn 70 of 70, neqn
+  74 of 74, checkeq 13 of 13; no FAIL, no failed assertion).
+  Chunk 4 is done, and with it Phase 10.1, Phase 10.2 (below) and
+  Phase 10, eqn and neqn.
+
 ### Phase 10.2: Layout and output
 
 - Boxes, sizes, `over`, `sqrt`, `sub` and `sup`, piles, matrices,
   `mark` and `lineup`, the output for troff, then neqn and checkeq.
 - Upstream's `test/eqn` and the ms `.EQ`/`.EN` corpus.
+- **Done in Phase 10.1 (2026-12-13).** Phase 10.1's chunks took
+  this phase's work: the layout in chunk 2, neqn and checkeq in
+  chunk 3, the corpus in chunk 4. Nothing is left for it.
 
 ## Phase 11: pic
 

@@ -1,0 +1,220 @@
+.lf 1 -
+.lf 1 grap.roff
+.\" 0 -1.33333 4.13333 1.33333
+.\" 0.000i 2.667i 4.133i 0.000i
+.nr 00 \n(.u
+.nf
+.PS 2.667i 4.133i 
+.lf 64
+.lf 2
+.lf 1 /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/grap.defines
+.lf 1 grap.roff
+.lf 1 data/ttrev.data
+.lf 10 grap.roff
+\h'1.133i'\v'2.000i'\D'l0.000i -2.000i'
+.sp -1
+\h'4.133i'\D'l-3.000i 0.000i'
+.sp -1
+\h'4.133i'\D'l0.000i 2.000i'
+.sp -1
+\h'4.133i'\v'2.000i'\D'l-3.000i 0.000i'
+.sp -1
+\h'0.367i'\v'1.000i'\v'.2m'\v'-1u*\n(.vu/2u'\h'-\w'Millions of'u/2u'Millions of
+.sp -1
+\h'0.367i'\v'1.000i'\v'.2m'\v'1u*\n(.vu/2u'\h'-\w'Dollars'u/2u'Dollars
+.sp -1
+\h'2.633i'\v'2.500i'\v'.2m'\v'-1u*\n(.vu/2u'\h'-\w'TTI: Revenues and Expenditures'u/2u'TTI: Revenues and Expenditures
+.sp -1
+\h'2.633i'\v'2.500i'\v'.2m'\v'1u*\n(.vu/2u'\h'-\w'(Projected values indicated by .....)'u/2u'(Projected values indicated by .....)
+.sp -1
+\h'1.133i'\v'1.877i'\D'l-0.100i 0.000i'
+.sp -1
+\h'1.033i'\v'1.877i'\v'.2m'\h'-\w'0 'u'0 
+.sp -1
+\h'1.133i'\v'1.526i'\D'l-0.100i 0.000i'
+.sp -1
+\h'1.033i'\v'1.526i'\v'.2m'\h'-\w'20 'u'20 
+.sp -1
+\h'1.133i'\v'1.175i'\D'l-0.100i 0.000i'
+.sp -1
+\h'1.033i'\v'1.175i'\v'.2m'\h'-\w'40 'u'40 
+.sp -1
+\h'1.133i'\v'0.825i'\D'l-0.100i 0.000i'
+.sp -1
+\h'1.033i'\v'0.825i'\v'.2m'\h'-\w'60 'u'60 
+.sp -1
+\h'1.133i'\v'0.474i'\D'l-0.100i 0.000i'
+.sp -1
+\h'1.033i'\v'0.474i'\v'.2m'\h'-\w'80 'u'80 
+.sp -1
+\h'1.133i'\v'0.123i'\D'l-0.100i 0.000i'
+.sp -1
+\h'1.033i'\v'0.123i'\v'.2m'\h'-\w'100 'u'100 
+.sp -1
+\h'1.975i'\v'2.000i'\D'l0.000i 0.100i'
+.sp -1
+\h'1.975i'\v'2.225i'\v'.2m'\h'-\w'1983'u/2u'1983
+.sp -1
+\h'2.633i'\v'2.000i'\D'l0.000i 0.100i'
+.sp -1
+\h'2.633i'\v'2.225i'\v'.2m'\h'-\w'1985'u/2u'1985
+.sp -1
+\h'3.291i'\v'2.000i'\D'l0.000i 0.100i'
+.sp -1
+\h'3.291i'\v'2.225i'\v'.2m'\h'-\w'1987'u/2u'1987
+.sp -1
+\h'3.949i'\v'2.000i'\D'l0.000i 0.100i'
+.sp -1
+\h'3.949i'\v'2.225i'\v'.2m'\h'-\w'1989'u/2u'1989
+.sp -1
+\h'2.304i'\v'2.000i'\D'l0.000i 0.100i'
+.sp -1
+\h'2.304i'\v'2.225i'\v'.2m'\h'-\w''u/2u'
+.sp -1
+\h'2.962i'\v'2.000i'\D'l0.000i 0.100i'
+.sp -1
+\h'2.962i'\v'2.225i'\v'.2m'\h'-\w''u/2u'
+.sp -1
+\h'3.620i'\v'2.000i'\D'l0.000i 0.100i'
+.sp -1
+\h'3.620i'\v'2.225i'\v'.2m'\h'-\w''u/2u'
+.sp -1
+\h'2.962i'\v'1.702i'\v'.2m'\s-2Revenues\s+2
+.sp -1
+\h'2.633i'\v'1.316i'\v'.2m'\h'-\w'\s-2Expenses\s+2'u/2u'\s-2Expenses\s+2
+.sp -1
+\h'1.318i'\v'1.877i'\D'l0.329i -0.070i'
+.sp -1
+\h'1.646i'\v'1.807i'\D'l0.329i -0.070i'
+.sp -1
+\h'1.975i'\v'1.737i'\D'l0.329i -0.158i'
+.sp -1
+\h'2.304i'\v'1.579i'\D'l0.329i -0.333i'
+.sp -1
+.if n .do
+.sp 1+2.667i
+.PE
+.if \n(00 .fi
+.lf 64
+.lf 12
+.\" 0 -1.175 3.35 1.175
+.\" 0.000i 2.350i 3.350i 0.000i
+.nr 00 \n(.u
+.nf
+.PS 2.350i 3.350i 
+.lf 60
+.lf 13
+.lf 1 data/rawgrades
+.lf 13 grap.roff
+\h'0.350i'\v'2.000i'\D'l0.000i -2.000i'
+.sp -1
+\h'3.350i'\D'l-3.000i 0.000i'
+.sp -1
+\h'3.350i'\D'l0.000i 2.000i'
+.sp -1
+\h'3.350i'\v'2.000i'\D'l-3.000i 0.000i'
+.sp -1
+\h'0.534i'\v'2.000i'\D'l0.000i 0.100i'
+.sp -1
+\h'0.534i'\v'2.225i'\v'.2m'\h'-\w'1'u/2u'1
+.sp -1
+\h'1.061i'\v'2.000i'\D'l0.000i 0.100i'
+.sp -1
+\h'1.061i'\v'2.225i'\v'.2m'\h'-\w'2'u/2u'2
+.sp -1
+\h'1.587i'\v'2.000i'\D'l0.000i 0.100i'
+.sp -1
+\h'1.587i'\v'2.225i'\v'.2m'\h'-\w'3'u/2u'3
+.sp -1
+\h'2.113i'\v'2.000i'\D'l0.000i 0.100i'
+.sp -1
+\h'2.113i'\v'2.225i'\v'.2m'\h'-\w'4'u/2u'4
+.sp -1
+\h'2.639i'\v'2.000i'\D'l0.000i 0.100i'
+.sp -1
+\h'2.639i'\v'2.225i'\v'.2m'\h'-\w'5'u/2u'5
+.sp -1
+\h'3.166i'\v'2.000i'\D'l0.000i 0.100i'
+.sp -1
+\h'3.166i'\v'2.225i'\v'.2m'\h'-\w'6'u/2u'6
+.sp -1
+\h'0.350i'\v'1.718i'\D'l-0.100i 0.000i'
+.sp -1
+\h'0.250i'\v'1.718i'\v'.2m'\h'-\w'40 'u'40 
+.sp -1
+\h'0.350i'\v'1.186i'\D'l-0.100i 0.000i'
+.sp -1
+\h'0.250i'\v'1.186i'\v'.2m'\h'-\w'60 'u'60 
+.sp -1
+\h'0.350i'\v'0.654i'\D'l-0.100i 0.000i'
+.sp -1
+\h'0.250i'\v'0.654i'\v'.2m'\h'-\w'80 'u'80 
+.sp -1
+\h'0.350i'\v'0.123i'\D'l-0.100i 0.000i'
+.sp -1
+\h'0.250i'\v'0.123i'\v'.2m'\h'-\w'100 'u'100 
+.sp -1
+\h'0.534i'\v'0.123i'\v'.2m'\h'-\w'\(bu'u/2u'\(bu
+.sp -1
+\h'1.061i'\v'1.000i'\v'.2m'\h'-\w'\(bu'u/2u'\(bu
+.sp -1
+\h'1.587i'\v'1.877i'\v'.2m'\h'-\w'\(bu'u/2u'\(bu
+.sp -1
+\h'2.113i'\v'0.415i'\v'.2m'\h'-\w'\(bu'u/2u'\(bu
+.sp -1
+\h'2.639i'\v'0.495i'\v'.2m'\h'-\w'\(bu'u/2u'\(bu
+.sp -1
+\h'3.166i'\v'0.681i'\v'.2m'\h'-\w'\(bu'u/2u'\(bu
+.sp -1
+.if n .do
+.sp 1+2.350i
+.PE
+.if \n(00 .fi
+.lf 60
+.lf 15
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 2
+.ps \n(99
+.ft \n(98
+.EN
+.\".G1
+.\"coord x 1, 10 y 1, 100 log y
+.\"grid bot dotted from 2 to 9
+.\"grid left dotted at 10 "10", 50 "50"
+.\"draw solid bullet
+.\"label left "log y" left 0.1
+.\"label bot "x" up 0.1
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.rm 11 
+.as 11 ".\""
+.ps 10
+.ft 2
+.ds 12 "y
+.ds 13 "\(eq
+.as 12 "\|\*(13
+.ds 13 "x
+.ds 14 "\f12\fP
+.as 13 \v'-4p'\s-3\|\*(14\s+3\v'4p'
+.as 12 "\*(13
+.ds 12 \f2\s10\*(12
+.ie \n(.X=0 .as 12 \s\n(99
+.el .as 12 \s[\n(99]
+.as 12 \f\n(98
+.as 11 \*(12
+.ps \n(99
+.ft \n(98
+.as 11 "" at 3, 15
+.ps \n(99
+.ft \n(98
+\*(11
+.\"for i = 1 to 10 do
+.\"{
+.\"	next at i, i*i
+.\"}
+.\".G2

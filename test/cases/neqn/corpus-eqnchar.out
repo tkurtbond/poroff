@@ -1,0 +1,756 @@
+.ds f. eqnchar.7.in
+.lf 1 eqnchar.7.in
+'\" e
+.\" Sccsid @(#)eqnchar.7b	1.2 (gritter) 12/9/05
+.\" Derived from eqnchar(7), Unix 7th edition:
+.\" Copyright(C) Caldera International Inc. 2001-2002. All rights reserved.
+.\"
+.\" Redistribution and use in source and binary forms, with or without
+.\" modification, are permitted provided that the following conditions
+.\" are met:
+.\"   Redistributions of source code and documentation must retain the
+.\"    above copyright notice, this list of conditions and the following
+.\"    disclaimer.
+.\"   Redistributions in binary form must reproduce the above copyright
+.\"    notice, this list of conditions and the following disclaimer in the
+.\"    documentation and/or other materials provided with the distribution.
+.\"   All advertising materials mentioning features or use of this software
+.\"    must display the following acknowledgement:
+.\"      This product includes software developed or owned by Caldera
+.\"      International, Inc.
+.\"   Neither the name of Caldera International, Inc. nor the names of
+.\"    other contributors may be used to endorse or promote products
+.\"    derived from this software without specific prior written permission.
+.\"
+.\" USE OF THE SOFTWARE PROVIDED FOR UNDER THIS LICENSE BY CALDERA
+.\" INTERNATIONAL, INC. AND CONTRIBUTORS ``AS IS'' AND ANY EXPRESS OR
+.\" IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+.\" WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+.\" ARE DISCLAIMED. IN NO EVENT SHALL CALDERA INTERNATIONAL, INC. BE
+.\" LIABLE FOR ANY DIRECT, INDIRECT INCIDENTAL, SPECIAL, EXEMPLARY, OR
+.\" CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+.\" SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+.\" BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY,
+.\" WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE
+.\" OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE,
+.\" EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+.TH EQNCHAR 7 "12/9/05" "Heirloom Documentation Tools" "BSD System Compatibility"
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ps \n(99
+.ft \n(98
+.EN
+.SH NAME
+eqnchar \- special character definitions for eqn
+.SH SYNOPSIS
+.HP
+.ad l
+.nh
+.B eqn /usr/pub/eqnchar
+.RB [ files ]
+.B | troff
+.RB [ options ]
+.HP
+.B neqn /usr/pub/eqnchar
+.RB [ files ]
+.B | nroff
+.RB [ options ]
+.br
+.hy 1
+.ad b
+.SH DESCRIPTION
+.I Eqnchar
+contains
+.I troff
+and
+.I nroff
+character definitions for constructing characters that are not
+available on the Graphic Systems typesetter.
+These definitions are primarily intended for use with
+.I eqn
+and
+.IR neqn .
+It contains
+definitions for the following characters
+.PP
+.nf
+.ta \w'angstrom  'u \n(.lu/3u +\w'angstrom  'u \n(.lu*2u/3u +\w'angstrom  'u
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "ciplus
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "O\|\(pl
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "|\||
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\|\f1|\fP\|\|\|\f1|\fP\|
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "square
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\f1[\fP\|\f1]\fP
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "citimes
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "Ox
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "langle
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "<
+.as 11 "\|\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "circle
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "O
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "wig
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "~
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "rangle
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 ">
+.as 11 "\|\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "blot
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "HIX
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "-wig
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\(mi
+.ds 13 "~
+.nr 12 \w'\s10\*(12'
+.nr 14 \n(12
+.nr 13 \w'\s7\*(13'
+.if \n(13>\n(14 .nr 14 \n(13
+.ds 14 \h'\n(14u-\n(12u/2u'\*(12\h'\n(14u-\n(12u+2u/2u'\
+\v'-40u'\h'-\n(14u-\n(13u/2u'\s7\*(13\s10\h'\n(14u-\n(13u/2u'\v'40u'\
+
+.as 11 "\*(14
+.ds 12 "\t
+.as 11 "\*(12
+.ds 12 "hbar
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "h\|\u-\|\d
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "bullet
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "oxe
+.as 11 "\^\*(12
+.ds 11 \x'0-20u'\f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 80>\n(.v .ne 80u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 ">wig
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 ">
+.ds 13 "~
+.nr 12 \w'\s10\*(12'
+.nr 14 \n(12
+.nr 13 \w'\s7\*(13'
+.if \n(13>\n(14 .nr 14 \n(13
+.ds 14 \v'40u'\h'\n(14u-\n(13u/2u'\s7\*(13\s10\h'-\n(14u-\n(13u/2u'\v'-40u'\
+\h'\n(14u-\n(12u/2u'\*(12\h'\n(14u-\n(12u+2u/2u'\
+
+.as 11 "\*(14
+.ds 12 "\t
+.as 11 "\*(12
+.ds 12 "ppd
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "_\|\|\f1|\fP\|
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "prop
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "oc
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98\x'20u'
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 80>\n(.v .ne 80u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "<wig
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "<
+.ds 13 "~
+.nr 12 \w'\s10\*(12'
+.nr 14 \n(12
+.nr 13 \w'\s7\*(13'
+.if \n(13>\n(14 .nr 14 \n(13
+.ds 14 \v'40u'\h'\n(14u-\n(13u/2u'\s7\*(13\s10\h'-\n(14u-\n(13u/2u'\v'-40u'\
+\h'\n(14u-\n(12u/2u'\*(12\h'\n(14u-\n(12u+2u/2u'\
+
+.as 11 "\*(14
+.ds 12 "\t
+.as 11 "\*(12
+.ds 12 "<->
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "<-->
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "empty
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "O\|\(sl
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98\x'20u'
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 80>\n(.v .ne 80u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "=wig
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\(eq
+.as 11 "\|\*(12
+.ds 12 "~
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "<=>
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "<=>
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "member
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "C\|\(mi
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "star
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "*
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "|\|
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "<\|\|\f1|\fP\|
+.as 11 "\|\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "nomem
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "C\|\(mi\|\(sl
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "bigstar
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "X\|\|\f1|\fP\|\|\(mi
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "|\|>
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\|\f1|\fP\|\|>
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "cup
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "U
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "=dot
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\(eq
+.nr 12 \w'\s10\*(12'
+.nr 10 0u
+.ds 13 \v'-12p'.\v'12p'
+.nr 13 \w'\s10\*(13'
+.as 12 \h'-\n(12u-\n(13u/2u'\v'0-\n(10u'\*(13\v'\n(10u'\h'-\n(13u+\n(12u/2u'
+.as 11 "\|\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "ang
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\(sl_
+.as 11 "\|\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "cap
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\(ca
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 60>\n(.v .ne 60u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "orsign
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\e/
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "rang
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "L
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "incl
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "C_
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "andsign
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\(sl\e
+.as 11 "\|\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "3dot
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 ".
+.as 11 "\*(12
+.ds 12 "\|\u.\|\u.\|\d\d
+.as 11 "\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "subset
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\(sb
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "=del
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\(eq
+.ds 13 "\(*D
+.nr 12 \w'\s10\*(12'
+.nr 14 \n(12
+.nr 13 \w'\s7\*(13'
+.if \n(13>\n(14 .nr 14 \n(13
+.ds 14 \h'\n(14u-\n(12u/2u'\*(12\h'\n(14u-\n(12u+2u/2u'\
+\v'-40u'\h'-\n(14u-\n(13u/2u'\s7\*(13\s10\h'\n(14u-\n(13u/2u'\v'40u'\
+
+.as 11 "\*(14
+.ds 12 "\t
+.as 11 "\*(12
+.ds 12 "thf
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 ".
+.as 11 "\*(12
+.ds 12 ".
+.as 11 "\*(12
+.ds 12 "\|\u.\|\d
+.as 11 "\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "supset
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\(sp
+.as 11 "\^\*(12
+.ds 11 \x'0-20u'\f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 80>\n(.v .ne 80u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "oppA
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "V\|\(mi
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "quarter
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\f11\fP\|\(sl\f14\fP
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "!subset
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\(ib
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "oppE
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "E\|\(sl
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "3quarter
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\f13\fP\|\(sl\f14\fP
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "!supset
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "\(ip
+.as 11 "\^\*(12
+.ds 11 \f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 40>\n(.v .ne 40u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.EQ
+.nr 99 \n(.s
+.nr 98 \n(.f
+.if \n(.X .nrf 99 \n(.s
+.ps 10
+.ft 1
+.ds 11 "angstrom
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "A
+.ds 13 "o
+.nr 12 \w'\s10\*(12'
+.nr 14 \n(12
+.nr 13 \w'\s7\*(13'
+.if \n(13>\n(14 .nr 14 \n(13
+.ds 14 \h'\n(14u-\n(12u/2u'\*(12\h'\n(14u-\n(12u+2u/2u'\
+\v'-40u'\h'-\n(14u-\n(13u/2u'\s7\*(13\s10\h'\n(14u-\n(13u/2u'\v'40u'\
+
+.as 11 "\*(14
+.ds 12 "\t
+.as 11 "\*(12
+.ds 12 "degree
+.as 11 "\^\*(12
+.ds 12 "\t
+.as 11 "\^\*(12
+.ds 12 "
+.ds 13 "o
+.as 12 \v'-20u'\*(13\v'20u'
+.as 11 "\^\*(12
+.ds 11 \x'0-20u'\f1\s10\*(11\|
+.ie \n(.X=0 .as 11 \s\n(99
+.el .as 11 \s[\n(99]
+.as 11 \f\n(98
+.nr 11 \w'\*(11'
+.nr MK 0
+.if 80>\n(.v .ne 80u
+.rn 11 10
+\*(10
+.ps \n(99
+.ft \n(98
+.EN
+.SH FILES
+/usr/pub/eqnchar
+.SH SEE ALSO
+troff(1), eqn(1)

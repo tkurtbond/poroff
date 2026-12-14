@@ -99,6 +99,163 @@ troff  @SRC@/test/eqn       eqn eqn.roff | troff
 dpost  @SRC@/test/eqn       eqn eqn.roff | troff | dpost
 nroff  @SRC@/test/eqn       neqn eqn.roff | nroff -Tlocale
 
+# eqn and neqn themselves over every document the corpus sends through
+# them (Phase 10.1, chunk 4): the lines above run the reference's eqn
+# before troff and nroff, so these run poroff's in its place. Upstream's
+# tbl tests have equations, as test/tbl/makefile sets them, and so has
+# groff's ms.ms (read in place, as meintro.me is, and only eqn's own
+# output compared: the reference doesn't set it).
+eqn    @SRC@/test/tbl       soelim tbl.roff | tbl -g | eqn
+eqn    @SRC@/test/tbl       tbl -g tbl.doc | eqn
+neqn   @SRC@/test/tbl       soelim tbl.roff | tbl -Tlocale | neqn
+neqn   @SRC@/test/tbl       tbl -Tlocale ND.roff tbl.doc | neqn
+eqn    /usr/share/doc/groff eqn ms.ms
+neqn   /usr/share/doc/groff neqn ms.ms
+eqn    @SRC@/test/pic       grap pic.roff | pic | eqn
+eqn    @SRC@/test/grap      grap grap.roff | pic | eqn
+eqn    @SRC@/checknr                tbl checknr.1 | eqn
+eqn    @SRC@/eqn/eqn.d              tbl eqn.1 | eqn
+eqn    @SRC@/eqn/eqn.d              tbl eqnchar.7.in | eqn
+eqn    @SRC@/grap                   tbl grap.1.in | eqn
+eqn    @SRC@/pic                    tbl pic.1 | eqn
+eqn    @SRC@/ptx                    tbl ptx.1.in | eqn
+eqn    @SRC@/picpack                tbl picpack.1 | eqn
+eqn    @SRC@/refer                  tbl addbib.1 | eqn
+eqn    @SRC@/refer                  tbl lookbib.1.in | eqn
+eqn    @SRC@/refer                  tbl refer.1.in | eqn
+eqn    @SRC@/refer                  tbl roffbib.1.in | eqn
+eqn    @SRC@/refer                  tbl sortbib.1 | eqn
+eqn    @SRC@/soelim                 tbl soelim.1.in | eqn
+eqn    @SRC@/tbl                    tbl tbl.1 | eqn
+eqn    @SRC@/troff/nroff.d          tbl nroff.1.in | eqn
+eqn    @SRC@/troff/troff.d/dhtml    tbl dhtml.1 | eqn
+eqn    @SRC@/troff/troff.d/dpost.d  tbl dpost.1.in | eqn
+eqn    @SRC@/troff/troff.d          tbl otfdump.1 | eqn
+eqn    @SRC@/troff/troff.d/tmac.d   tbl man.7 | eqn
+eqn    @SRC@/troff/troff.d/tmac.d   tbl mcolor.7.in | eqn
+eqn    @SRC@/troff/troff.d/tmac.d   tbl mdoc.7 | eqn
+eqn    @SRC@/troff/troff.d/tmac.d   tbl mpictures.7 | eqn
+eqn    @SRC@/troff/troff.d          tbl troff.1.in | eqn
+eqn    @SRC@/vgrind                 tbl vgrind.1.in | eqn
+eqn    @TEST@/podoc        tbl align-bad-meta.ms | eqn
+eqn    @TEST@/podoc        tbl align-bad-option.ms | eqn
+eqn    @TEST@/podoc        tbl align-cmd-beats-meta.ms | eqn
+eqn    @TEST@/podoc        tbl align-elastic.ms | eqn
+eqn    @TEST@/podoc        tbl align-fixed.ms | eqn
+eqn    @TEST@/podoc        tbl align-hybrid.ms | eqn
+eqn    @TEST@/podoc        tbl align-meta.ms | eqn
+eqn    @TEST@/podoc        tbl align-none.ms | eqn
+eqn    @TEST@/podoc        tbl align-template.ms | eqn
+eqn    @TEST@/podoc        tbl blocks.ms | eqn
+eqn    @TEST@/podoc        tbl default.ms | eqn
+eqn    @TEST@/podoc        tbl edges.ms | eqn
+eqn    @TEST@/podoc        tbl emoji-widths.ms | eqn
+eqn    @TEST@/podoc        tbl filter-general-ms.ms | eqn
+eqn    @TEST@/podoc        tbl filter-subs.ms | eqn
+eqn    @TEST@/podoc        tbl grid-tables.ms | eqn
+eqn    @TEST@/podoc        tbl highlight-bad-meta.ms | eqn
+eqn    @TEST@/podoc        tbl highlight-bad-option.ms | eqn
+eqn    @TEST@/podoc        tbl highlight-cmd.ms | eqn
+eqn    @TEST@/podoc        tbl highlight-keywords-missing.ms | eqn
+eqn    @TEST@/podoc        tbl highlight-keywords-nocolon.ms | eqn
+eqn    @TEST@/podoc        tbl highlight-keywords-unknown.ms | eqn
+eqn    @TEST@/podoc        tbl highlight-keywords.ms | eqn
+eqn    @TEST@/podoc        tbl highlight-languages.ms | eqn
+eqn    @TEST@/podoc        tbl highlight-meta.ms | eqn
+eqn    @TEST@/podoc        tbl highlight-mono.ms | eqn
+eqn    @TEST@/podoc        tbl highlight-proportional.ms | eqn
+eqn    @TEST@/podoc        tbl html-extras.ms | eqn
+eqn    @TEST@/podoc        tbl html-features.ms | eqn
+eqn    @TEST@/podoc        tbl html-pagetitle.ms | eqn
+eqn    @TEST@/podoc        tbl html-prefix.ms | eqn
+eqn    @TEST@/podoc        tbl html-preserve.ms | eqn
+eqn    @TEST@/podoc        tbl html-standalone.ms | eqn
+eqn    @TEST@/podoc        tbl inc-deep.ms | eqn
+eqn    @TEST@/podoc        tbl inline-basic.ms | eqn
+eqn    @TEST@/podoc        tbl inlines.ms | eqn
+eqn    @TEST@/podoc        tbl links.ms | eqn
+eqn    @TEST@/podoc        tbl lists.ms | eqn
+eqn    @TEST@/podoc        tbl ms-features.ms | eqn
+eqn    @TEST@/podoc        tbl ms-pdf.ms | eqn
+eqn    @TEST@/podoc        tbl ms-standalone.ms | eqn
+eqn    @TEST@/podoc        tbl pdf-engine-missing.ms | eqn
+eqn    @TEST@/podoc        tbl plain-columns.ms | eqn
+eqn    @TEST@/podoc        tbl plain-wrap.ms | eqn
+eqn    @TEST@/podoc        tbl tables.ms | eqn
+eqn    @TEST@/podoc        tbl title-block-standalone.ms | eqn
+eqn    @TEST@/podoc        tbl unicode-case.ms | eqn
+neqn   @SRC@/checknr              tbl -Tlocale checknr.1 | neqn
+neqn   @SRC@/eqn/eqn.d            tbl -Tlocale eqn.1 | neqn
+neqn   @SRC@/eqn/eqn.d            tbl -Tlocale eqnchar.7.in | neqn
+neqn   @SRC@/grap                 tbl -Tlocale grap.1.in | neqn
+neqn   @SRC@/pic                  tbl -Tlocale pic.1 | neqn
+neqn   @SRC@/ptx                  tbl -Tlocale ptx.1.in | neqn
+neqn   @SRC@/picpack              tbl -Tlocale picpack.1 | neqn
+neqn   @SRC@/refer                tbl -Tlocale addbib.1 | neqn
+neqn   @SRC@/refer                tbl -Tlocale lookbib.1.in | neqn
+neqn   @SRC@/refer                tbl -Tlocale refer.1.in | neqn
+neqn   @SRC@/refer                tbl -Tlocale roffbib.1.in | neqn
+neqn   @SRC@/refer                tbl -Tlocale sortbib.1 | neqn
+neqn   @SRC@/soelim               tbl -Tlocale soelim.1.in | neqn
+neqn   @SRC@/tbl                  tbl -Tlocale tbl.1 | neqn
+neqn   @SRC@/troff/nroff.d        tbl -Tlocale nroff.1.in | neqn
+neqn   @SRC@/troff/troff.d/dhtml  tbl -Tlocale dhtml.1 | neqn
+neqn   @SRC@/troff/troff.d/dpost.d tbl -Tlocale dpost.1.in | neqn
+neqn   @SRC@/troff/troff.d        tbl -Tlocale otfdump.1 | neqn
+neqn   @SRC@/troff/troff.d/tmac.d tbl -Tlocale man.7 | neqn
+neqn   @SRC@/troff/troff.d/tmac.d tbl -Tlocale mcolor.7.in | neqn
+neqn   @SRC@/troff/troff.d/tmac.d tbl -Tlocale mdoc.7 | neqn
+neqn   @SRC@/troff/troff.d/tmac.d tbl -Tlocale mpictures.7 | neqn
+neqn   @SRC@/troff/troff.d        tbl -Tlocale troff.1.in | neqn
+neqn   @SRC@/vgrind               tbl -Tlocale vgrind.1.in | neqn
+neqn   @TEST@/podoc       tbl -Tlocale align-bad-meta.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale align-bad-option.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale align-cmd-beats-meta.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale align-elastic.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale align-fixed.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale align-hybrid.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale align-meta.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale align-none.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale align-template.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale blocks.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale default.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale edges.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale emoji-widths.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale filter-general-ms.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale filter-subs.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale grid-tables.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale highlight-bad-meta.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale highlight-bad-option.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale highlight-cmd.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale highlight-keywords-missing.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale highlight-keywords-nocolon.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale highlight-keywords-unknown.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale highlight-keywords.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale highlight-languages.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale highlight-meta.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale highlight-mono.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale highlight-proportional.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale html-extras.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale html-features.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale html-pagetitle.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale html-prefix.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale html-preserve.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale html-standalone.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale inc-deep.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale inline-basic.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale inlines.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale links.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale lists.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale ms-features.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale ms-pdf.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale ms-standalone.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale pdf-engine-missing.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale plain-columns.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale plain-wrap.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale tables.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale title-block-standalone.ms | neqn
+neqn   @TEST@/podoc       tbl -Tlocale unicode-case.ms | neqn
+
 # pic and grap (test/pic, test/grap)
 grap   @SRC@/test/pic       grap pic.roff
 pic    @SRC@/test/pic       grap pic.roff | pic

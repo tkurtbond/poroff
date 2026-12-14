@@ -1,0 +1,3677 @@
+.\" -*- nroff -*- vim: ft=nroff
+.ie n \{\
+.	pl 2000000000u
+.\}
+.el \{\
+.	pl 29.7c
+.	ll 20c
+.	po 0.5c
+.\}
+.TS
+.lf 2 table-at-line-10-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82
+.nr 80 0
+.nr 38 \wProduct
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wGeneral radio
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wClock radio
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wRadio/cassette
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wTape deck
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wCar radio
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wCar stereo
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \w1984
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w8,895
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w5,467
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w29,734
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w11,788
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w9,450
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w15,670
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \w1985
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w8,770
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w6,500
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w27,523
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w14,300
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w10,398
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w17,456
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 38 \wProduction of Audio Equipment-\n(80-3n-\n(81-3n-\n(82
+.if \n(38>0 .nr 38 \n(38/2
+.if \n(38<0 .nr 38 0
+.nr 80 +\n(38
+.nr 81 +\n(38
+.nr 38 \w(units: 1000 sets)-\n(80-3n-\n(81-3n-\n(82
+.if \n(38>0 .nr 38 \n(38/2
+.if \n(38<0 .nr 38 0
+.nr 80 +\n(38
+.nr 81 +\n(38
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr TW \n(82
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 27 file Input is too wide - \n(TW units
+.ie n .ne 24v
+.el .ne 10v
+.nr #I \n(.i
+.in +(\n(.lu-\n(TWu-\n(.iu)/2u
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2518'\h'|0'\U'2514'
+.ls
+.00
+.ec
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2510'\h'|0'\U'250C'
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Production of Audio Equipment
+.if \n(.X>0 .do warn \n(w.
+.ta \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'(units: 1000 sets)
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2524'\h'|0'\U'251c'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Product\h'|\n(41u'1984\h'|\n(42u'1985
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2524'\h'|0'\U'251c'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'General radio\h'|\n(41u'8,895\h'|\n(42u'8,770
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Clock radio\h'|\n(41u'5,467\h'|\n(42u'6,500
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Radio/cassette\h'|\n(41u'29,734\h'|\n(42u'27,523
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Tape deck\h'|\n(41u'11,788\h'|\n(42u'14,300
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Car radio\h'|\n(41u'9,450\h'|\n(42u'10,398
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Car stereo\h'|\n(41u'15,670\h'|\n(42u'17,456
+.fc
+.nr T. 1
+.T# 1
+.in \n(#Iu
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 27 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-17
+.if \n(.X>0 .do warn \n(w.
+.lf 28 Input
+.TS
+.lf 2 table-at-line-28-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 80 0
+.nr 38 \wPort
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w1
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w2
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w3, 4, 5
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wDevice
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wUser console
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wMonochromatic graphics terminal
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wColor graphics terminal
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 \wOutput Devices-\n(80-3n-\n(81
+.if \n(38>0 .nr 38 \n(38/1
+.if \n(38<0 .nr 38 0
+.nr 80 +\n(38
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 40 file Input is too wide - \n(TW units
+.ie n .ne 12v
+.el .ne 6v
+.nr #I \n(.i
+.in +(\n(.lu-\n(TWu-\n(.iu)/2u
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2518'\h'|0'\U'2514'
+.ls
+.00
+.ec
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2510'\h'|0'\U'250C'
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Output Devices
+.sp .5
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Port\h'|\n(41u'Device
+.sp .5
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'1\h'|\n(41u'User console
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'2\h'|\n(41u'Monochromatic graphics terminal
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'3, 4, 5\h'|\n(41u'Color graphics terminal
+.fc
+.nr T. 1
+.T# 1
+.in \n(#Iu
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 40 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-12
+.if \n(.X>0 .do warn \n(w.
+.lf 41 Input
+.\" -*- nroff -*- vim: ft=nroff
+.TS
+.lf 2 table-at-line-42-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82
+.nr 80 0
+.nr 38 \wItems
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wTV
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wColor
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wB/W
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wUnits
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w3,889,543
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w2,766,004
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w1,123,539
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \w1984/1983
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w(%)
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 31 0
+.nr 32 0
+.nr 38 \w145
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.7
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w110
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.7
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w12
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.5
+.if \n(32<\n(38 .nr 32 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 62 \n(31
+.nr 38 \n(62+\n(32
+.if \n(38>\n(82 .nr 82 \n(38
+.if \n(38<\n(82 .nr 62 +(\n(82-\n(38)/2
+.nr 38 \w1984 (Jan.-July)-\n(80-3n-\n(81-3n-\n(82
+.if \n(38>0 .nr 38 \n(38/2
+.if \n(38<0 .nr 38 0
+.nr 80 +\n(38
+.nr 81 +\n(38
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 62 +\n(42
+.nr TW \n(82
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 57 file Input is too wide - \n(TW units
+.ie n .ne 18v
+.el .ne 7v
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #b 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(#T>=0 .nr #b \n(#T
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2518'\h'|0'\U'2514'
+.ls
+.00
+.ec
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2510'\h'|0'\U'250C'
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'1984 (Jan.-July)
+.nr #^ \n(\*(#du
+.nr #- \n(#^
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\h'|\n(41u'\h'|\n(42u'\h'(|\n(42u+|\n(81u)/2u'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2524'\h'(|\n(42u+|\n(81u)/2u'\U'250C'
+.nr ^a \n(#^u
+.nr ^b \n(#^u
+.mk #b
+.nr #^ \n(\*(#du
+.nr #- \n(#^
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\v'-(\n(\*(#du-\n(^au-((\n(#-u-\n(^au)/2u))'\h'|\n(41u'\v'(\n(\*(#du-\n(^bu-((\n(#-u-\n(^bu)/2u))'\h'(|\n(42u+|\n(81u)/2u'\U'2502'\h'|\n(42u'1984/1983
+.nr #^ \n(\*(#du
+.nr #- \n(#^
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\v'-(\n(\*(#du-\n(^au-((\n(#-u-\n(^au)/2u))'Items\h'|\n(41u'Units\v'(\n(\*(#du-\n(^bu-((\n(#-u-\n(^bu)/2u))'\h'(|\n(42u+|\n(81u)/2u'\U'2502'\h'|\n(42u'(%)
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2524'\h'|0'\U'251c'\h'(|\n(42u+|\n(81u)/2u'\U'2534'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(62u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'TV\h'|\n(41u'3,889,543\h'|\n(42u'145.7
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(62u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Color\h'|\n(41u'2,766,004\h'|\n(42u'110.7
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(62u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'B/W\h'|\n(41u'1,123,539\h'|\n(42u'12.5
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.nr #c 0
+.if \n(.X>0 .do warn \n(w.
+.lf 57 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-15
+.if \n(.X>0 .do warn \n(w.
+.lf 58 Input
+.\" -*- nroff -*- vim: ft=nroff
+(\n%)
+.br
+.TS
+.lf 2 table-at-line-61-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 34 \n(.lu
+.eo
+.am 81 00
+.br
+.di a+
+.35
+.ft \n(.f
+.ll 3.25in
+.if \n(.l<\n(81 .ll \n(81u
+.in 0
+Matches any number (including zero) of the
+single character (including
+a character specified by e regular expression)
+that immediately precedes it.
+.br
+.di
+.nr a| \n(dn
+.nr a- \n(dl
+.00
+.ec \
+.eo
+.am 81 00
+.br
+.di b+
+.35
+.ft \n(.f
+.ll 3.25in
+.if \n(.l<\n(81 .ll \n(81u
+.in 0
+Matches any \fIone\fR of the characters enclosed
+between the brackets.
+A range of consecutive characters can be
+specified by separating the
+first and last character in the range with a hyphen.
+.br
+.di
+.nr b| \n(dn
+.nr b- \n(dl
+.00
+.ec \
+.35
+.nf
+.ll \n(34u
+.nr 80 0
+.nr 38 \w\f2Special Characters\fP
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w\fI.\fR
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w*
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w[...]
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1.25in
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 81 0
+.nr 38 \w\f2Usage\fP
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wMatches any single characterexcept \fInewline\fR.
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 \n(a-
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \n(b-
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 3.25in
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w\f3Some Pattern-Matching Characters in \fIvi\fR\fP-\n(80-3n-\n(81
+.if \n(38>0 .nr 38 \n(38/1
+.if \n(38<0 .nr 38 0
+.nr 80 +\n(38
+.35
+.nf
+.ll \n(34u
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 87 file Input is too wide - \n(TW units
+.ie n .ne 20v
+.el .ne 8v
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #c 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(#T>=0 .nr #c \n(#T
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2518'\h'|0'\U'2514'\h'(|\n(41u+|\n(80u)/2u'\U'2534'
+.ls
+.00
+.ec
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2510'\h'|0'\U'250C'\h'(|\n(41u+|\n(80u)/2u'\U'252C'
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\f3Some Pattern-Matching Characters in \fIvi\fR\f\n(31
+.mk #c
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2524'\h'|0'\U'251c'\h'(|\n(41u+|\n(80u)/2u'\U'252C'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\f2Special Characters\f\n(31\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'\f2Usage\f\n(31
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2524'\h'|0'\U'251c'\h'(|\n(41u+|\n(80u)/2u'\U'253c'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\fI.\fR\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'Matches any single characterexcept \fInewline\fR.
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'
+.ne \n(a|u+\n(.Vu
+.if \n(.X>0 .do warn -mac -reg
+.if (\n(a|+\n(#^-1v)>\n(#- .nr #- +(\n(a|+\n(#^-\n(#--1v)
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'*\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'
+.mk ##
+.nr 31 \n(##
+.sp |\n(##u-1v
+.nr 37 \n(41u
+.in +\n(37u
+.a+
+.in -\n(37u
+.mk 32
+.if \n(32>\n(31 .nr 31 \n(32
+.sp |\n(31u
+.sp -1
+\h'|0'\L'-(\n(31u-\n(##u)\U'2502''\v'\n(31u-\n(##u'\h'(|\n(41u+|\n(80u)/2u'\L'-(\n(31u-\n(##u)\U'2502''\v'\n(31u-\n(##u'\h'|\n(TWu'\L'-(\n(31u-\n(##u)\U'2502''\v'\n(31u-\n(##u'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'
+.ne \n(b|u+\n(.Vu
+.if \n(.X>0 .do warn -mac -reg
+.if (\n(b|+\n(#^-1v)>\n(#- .nr #- +(\n(b|+\n(#^-\n(#--1v)
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'[...]\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'
+.mk ##
+.nr 31 \n(##
+.sp |\n(##u-1v
+.nr 37 \n(41u
+.in +\n(37u
+.b+
+.in -\n(37u
+.mk 32
+.if \n(32>\n(31 .nr 31 \n(32
+.sp |\n(31u
+.sp -1
+\h'|0'\L'-(\n(31u-\n(##u)\U'2502''\v'\n(31u-\n(##u'\h'(|\n(41u+|\n(80u)/2u'\L'-(\n(31u-\n(##u)\U'2502''\v'\n(31u-\n(##u'\h'|\n(TWu'\L'-(\n(31u-\n(##u)\U'2502''\v'\n(31u-\n(##u'
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.nr #b 0
+.rm a+
+.rm b+
+.if \n(.X>0 .do warn \n(w.
+.lf 87 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-26
+.if \n(.X>0 .do warn \n(w.
+.lf 88 Input
+(\n%)
+.br
+(\n%)
+.br
+.TS
+.lf 2 table-at-line-92-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 80 0
+.nr 38 \w\f3font position\fP
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 31 0
+.nr 32 0
+.nr 38 \w1
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w2
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w3
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w4
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w5
+.if \n(32<\n(38 .nr 32 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.if \n(32>=\n(80 .nr 80 \n(32u+2n
+.nr 60 \n(31
+.nr 38 \n(60+\n(32
+.if \n(38>\n(80 .nr 80 \n(38
+.if \n(38<\n(80 .nr 60 +(\n(80-\n(38)/2
+.nr 81 0
+.nr 38 \w\f3font\fP
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 31 0
+.nr 32 0
+.nr 38 \wTimes Roman
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w\fITimes Italic\fP
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w\fBTimes Bold\fP
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w\fHHelvetica\fP
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w\f(CWConstant-Width\fP
+.if \n(32<\n(38 .nr 32 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.if \n(32>=\n(81 .nr 81 \n(32u+2n
+.nr 61 \n(31
+.nr 38 \n(61+\n(32
+.if \n(38>\n(81 .nr 81 \n(38
+.if \n(38<\n(81 .nr 61 +(\n(81-\n(38)/2
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 60 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 61 +\n(41
+.nr TW \n(81
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 107 file Input is too wide - \n(TW units
+.ie n .ne 24v
+.el .ne 7v
+.nr #I \n(.i
+.in +(\n(.lu-\n(TWu-\n(.iu)/2u
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. \h'|0'\h'-1p'\s\n(33\l'|\n(TWu+1p\U'2550''\s0
+.sp -1
+\h'|\n(TWu'\U'255D'\h'|0'\U'255A'\h'(|\n(41u+|\n(80u)/2u'\U'2567'
+.ls
+.00
+.ec
+\h'|0'\h'-1p'\s\n(33\l'|\n(TWu+1p\U'2550''\s0
+.sp -1
+\h'|\n(TWu'\U'2557'\h'|0'\U'2554'\h'(|\n(41u+|\n(80u)/2u'\U'2564'
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2551'\&\h'|0'\U'2551'\h'|\n(40u'\f3font position\f\n(31\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'\f3font\f\n(31
+\h'|0'\h'1p'\s\n(33\l'|\n(TWu-1p\U'2550''\s0
+.sp -1
+\h'|\n(TWu'\U'2563'\h'|0'\U'2560'\h'(|\n(41u+|\n(80u)/2u'\U'256A'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2551'\&\h'|0'\U'2551'\h'|\n(60u'1\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(61u'Times Roman
+\h'|0'\h'1p'\s\n(33\l'|\n(TWu-1p\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2562'\h'|0'\U'255F'\h'(|\n(41u+|\n(80u)/2u'\U'253c'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2551'\&\h'|0'\U'2551'\h'|\n(60u'2\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(61u'\fITimes Italic\fP
+\h'|0'\h'1p'\s\n(33\l'|\n(TWu-1p\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2562'\h'|0'\U'255F'\h'(|\n(41u+|\n(80u)/2u'\U'253c'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2551'\&\h'|0'\U'2551'\h'|\n(60u'3\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(61u'\fBTimes Bold\fP
+\h'|0'\h'1p'\s\n(33\l'|\n(TWu-1p\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2562'\h'|0'\U'255F'\h'(|\n(41u+|\n(80u)/2u'\U'253c'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2551'\&\h'|0'\U'2551'\h'|\n(60u'4\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(61u'\fHHelvetica\fP
+\h'|0'\h'1p'\s\n(33\l'|\n(TWu-1p\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2562'\h'|0'\U'255F'\h'(|\n(41u+|\n(80u)/2u'\U'253c'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2551'\&\h'|0'\U'2551'\h'|\n(60u'5\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(61u'\f(CWConstant-Width\fP
+.fc
+.nr T. 1
+.T# 1
+.in \n(#Iu
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 107 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-15
+.if \n(.X>0 .do warn \n(w.
+.lf 108 Input
+(\n%)
+.br
+.TS
+.lf 2 table-at-line-110-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82 83
+.nr 80 0
+.nr 38 \w\f3Item\fP
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 31 0
+.nr 32 0
+.nr 38 \wDt. Coke
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \wCrest
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \wKiwi Pol.
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \wSelzer
+.if \n(32<\n(38 .nr 32 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.if \n(32>=\n(80 .nr 80 \n(32u+2n
+.nr 60 \n(31
+.nr 38 \n(60+\n(32
+.if \n(38>\n(80 .nr 80 \n(38
+.if \n(38<\n(80 .nr 60 +(\n(80-\n(38)/2
+.nr 81 0
+.nr 38 \w\f3Qnty.\fP
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 31 0
+.nr 32 0
+.nr 38 \w2
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w1
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w1
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w6
+.if \n(31<\n(38 .nr 31 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 61 \n(31
+.nr 38 \n(61+\n(32
+.if \n(38>\n(81 .nr 81 \n(38
+.if \n(38<\n(81 .nr 61 +(\n(81-\n(38)/2
+.nr 82 0
+.nr 38 \w\f3Unit\fP
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w\f3Price\fP
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 31 0
+.nr 32 0
+.nr 38 \w1
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.39
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w1
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.99
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w0
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.79
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w0
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.25
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \wSubtotal
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w6
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w\|% Tax
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \wTotal
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 62 \n(31
+.nr 38 \n(62+\n(32
+.if \n(38>\n(82 .nr 82 \n(38
+.if \n(38<\n(82 .nr 62 +(\n(82-\n(38)/2
+.nr 83 0
+.nr 38 \w\f3Cost\fP
+.if \n(83<\n(38 .nr 83 \n(38
+.nr 31 0
+.nr 32 0
+.nr 38 \w2
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.78
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w1
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.99
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w0
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.79
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w1
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.50
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w_
+.if \n(83<\n(38 .nr 83 \n(38
+.nr 38 \w7
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.06
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w0
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.42
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w_
+.if \n(83<\n(38 .nr 83 \n(38
+.nr 38 \w7
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.48
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w=
+.if \n(83<\n(38 .nr 83 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.83
+.rm 83
+.if \n(.X>0 .do warn \n(w.
+.nr 63 \n(31
+.nr 38 \n(63+\n(32
+.if \n(38>\n(83 .nr 83 \n(38
+.if \n(38<\n(83 .nr 63 +(\n(83-\n(38)/2
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 60 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 61 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 62 +\n(42
+.nr 43 \n(82+(3*\n(38)
+.nr 83 +\n(43
+.nr 63 +\n(43
+.nr TW \n(83
+.if t .if \n(TW>\n(.l .tm Table at line 129 file Input is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'\f3\f\n(31\h'|\n(41u'\f3\f\n(31\h'|\n(42u'\f3Unit\f\n(31\h'|\n(43u'\f3\f\n(31
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'\f3Item\f\n(31\h'|\n(41u'\f3Qnty.\f\n(31\h'|\n(42u'\f3Price\f\n(31\h'|\n(43u'\f3Cost\f\n(31
+\h'|0'\s\n(33\l'|\n(TWu\U'2550''\s0
+.sp .5p
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(61u \n(62u \n(82u \n(63u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(60u'Dt. Coke\h'|\n(41u'2\h'|\n(42u'1.39\h'|\n(43u'2.78
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(61u \n(62u \n(82u \n(63u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(60u'Crest\h'|\n(41u'1\h'|\n(42u'1.99\h'|\n(43u'1.99
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(61u \n(62u \n(82u \n(63u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(60u'Kiwi Pol.\h'|\n(41u'1\h'|\n(42u'0.79\h'|\n(43u'0.79
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(61u \n(62u \n(82u \n(63u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(60u'Selzer\h'|\n(41u'6\h'|\n(42u'0.25\h'|\n(43u'1.50
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(60u'\h'|\n(41u'\h'|\n(42u'\h'|\n(43u'\h'(|\n(43u+|\n(82u)/2u'\s\n(33\l'|\n(TWu\U'2500''\s0
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(63u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(60u'\h'|\n(41u'\h'|\n(42u'Subtotal\h'|\n(43u'7.06
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(62u \n(82u \n(63u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(60u'\h'|\n(41u'\h'|\n(42u'6\|% Tax\h'|\n(43u'0.42
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(60u'\h'|\n(41u'\h'|\n(42u'\h'|\n(43u'\h'(|\n(43u+|\n(82u)/2u'\s\n(33\l'|\n(TWu\U'2500''\s0
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(63u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(60u'\h'|\n(41u'\h'|\n(42u'Total\h'|\n(43u'7.48
+.sp 3p
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(60u'\h'|\n(41u'\h'|\n(42u'\h'|\n(43u'\h'(|\n(43u+|\n(82u)/2u'\s\n(33\l'|\n(TWu\U'2550''\s0
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 129 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-19
+.if \n(.X>0 .do warn \n(w.
+.lf 130 Input
+(\n%)
+.br
+.if t .bp
+.EQ
+delim $$
+.EN
+.TS
+.lf 2 table-at-line-136-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 80 0
+.nr 38 \w\f3item denotation\fP
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w\f(CWsum\fP
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w\f(CWint\fP
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w\f(CWprod\fP
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w\f(CWunion\fP
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w\f(CWinter\fP
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w\f(CWoppE\fP
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \w\f3item\fP
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 31 0
+.nr 32 0
+.nr 38 \w$sum$
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w$int$
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w$prod$
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w$union$
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w$inter$
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w$oppE$
+.if \n(32<\n(38 .nr 32 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.if \n(32>=\n(81 .nr 81 \n(32u+2n
+.nr 61 \n(31
+.nr 38 \n(61+\n(32
+.if \n(38>\n(81 .nr 81 \n(38
+.if \n(38<\n(81 .nr 61 +(\n(81-\n(38)/2
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 61 +\n(41
+.nr TW \n(81
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 167 file Input is too wide - \n(TW units
+.ie n .ne 28v
+.el .ne 8v
+.nr #I \n(.i
+.in +(\n(.lu-\n(TWu-\n(.iu)/2u
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2518'\h'|0'\U'2514'\h'(|\n(41u+|\n(80u)/2u'\U'2534'
+.ls
+.00
+.ec
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2510'\h'|0'\U'250C'\h'(|\n(41u+|\n(80u)/2u'\U'252C'
+.mk #a
+.sp 3p
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\f3item denotation\f\n(31\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'\f3item\f\n(31
+.sp 3p
+\h'|0'\s\n(33\l'|\n(TWu\U'2550''\s0
+.sp -1
+\h'|\n(TWu'\U'2561'\h'|0'\U'255E'\h'(|\n(41u+|\n(80u)/2u'\U'256A'
+.sp 3p
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\f(CWsum\f\n(31\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(61u'$sum$
+.sp 3p
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2524'\h'|0'\U'251c'\h'(|\n(41u+|\n(80u)/2u'\U'253c'
+.sp 3p
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\f(CWint\f\n(31\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(61u'$int$
+.sp 3p
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2524'\h'|0'\U'251c'\h'(|\n(41u+|\n(80u)/2u'\U'253c'
+.sp 3p
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\f(CWprod\f\n(31\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(61u'$prod$
+.sp 3p
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2524'\h'|0'\U'251c'\h'(|\n(41u+|\n(80u)/2u'\U'253c'
+.sp 3p
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\f(CWunion\f\n(31\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(61u'$union$
+.sp 3p
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2524'\h'|0'\U'251c'\h'(|\n(41u+|\n(80u)/2u'\U'253c'
+.sp 3p
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\f(CWinter\f\n(31\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(61u'$inter$
+.sp 3p
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2524'\h'|0'\U'251c'\h'(|\n(41u+|\n(80u)/2u'\U'253c'
+.sp 3p
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\f(CWoppE\f\n(31\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(61u'$oppE$
+.sp 3p
+.fc
+.nr T. 1
+.T# 1
+.in \n(#Iu
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 167 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-31
+.if \n(.X>0 .do warn \n(w.
+.lf 168 Input
+.ce
+\fBEuler's Identities\fR
+.sp 3p
+.TS
+.lf 2 table-at-line-171-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 80 0
+.nr 38 \w\fBexpression\fR
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w$sin~theta$
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w$cos~theta$
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w$tan~theta$
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \w\fBidentity\fR
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w${e sup {i theta}~-~e sup {-i theta}} over 2i$
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w${e sup {i theta}~+~e sup {-i theta}} over 2$
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w${e sup {i theta}~-~e sup {-i theta}} over {i(e sup {i theta}~+~e sup{-i theta})}$
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 187 file Input is too wide - \n(TW units
+.ie n .ne 10v
+.el .ne 5v
+.nr #I \n(.i
+.in +(\n(.lu-\n(TWu-\n(.iu)/2u
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2518'\h'|0'\U'2514'
+.ls
+.00
+.ec
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2510'\h'|0'\U'250C'
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\fBexpression\fR\h'|\n(41u'\fBidentity\fR
+.sp 0.05i
+.vs +3p
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'$sin~theta$\h'|\n(41u'${e sup {i theta}~-~e sup {-i theta}} over 2i$
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'$cos~theta$\h'|\n(41u'${e sup {i theta}~+~e sup {-i theta}} over 2$
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'$tan~theta$\h'|\n(41u'${e sup {i theta}~-~e sup {-i theta}} over {i(e sup {i theta}~+~e sup{-i theta})}$
+.vs -3p
+.sp 0.05i
+.fc
+.nr T. 1
+.T# 1
+.in \n(#Iu
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 187 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-16
+.if \n(.X>0 .do warn \n(w.
+.lf 188 Input
+.\" -*- nroff -*- vim: ft=nroff
+.TS
+.lf 2 table-at-line-189-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80
+.nr 80 0
+.nr 38 \wX
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr TW \n(80
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 193 file Input is too wide - \n(TW units
+.ie n .ne 4v
+.el .ne 2v
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2518'\h'|0'\U'2514'
+.ls
+.00
+.ec
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2510'\h'|0'\U'250C'
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'X
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 193 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 194 Input
+.\" -*- nroff -*- vim: ft=nroff
+.TS
+.lf 2 table-at-line-195-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82 83
+.nr 80 0
+.nr 38 \w\f2Code\fP
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w\&_
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w\&=
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w\e_
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \w\eRx
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \w\f2Meaning\fP
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wJoined, single line.
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wJoined, double line.
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wOrphaned, single line.
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wRepeated \f2x\fP.
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \w\f2Example\fP
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w_
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w=
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w\_
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 38 \w\f3Single-Column\fP-\n(80-3n-\n(81-3n-\n(82
+.if \n(38>0 .nr 38 \n(38/2
+.if \n(38<0 .nr 38 0
+.nr 80 +\n(38
+.nr 81 +\n(38
+.nr 38 \w\f3Horizontal Lines\fP-\n(80-3n-\n(81-3n-\n(82
+.if \n(38>0 .nr 38 \n(38/2
+.if \n(38<0 .nr 38 0
+.nr 80 +\n(38
+.nr 81 +\n(38
+.nr 83 0
+.if \n(.X>0 .do warn -mac -reg
+.83
+.rm 83
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 43 \n(82+(3*\n(38)
+.nr 83 +\n(43
+.nr 83 (\n(43+\n(82)/2
+.nr TW \n(83
+.if t .if \n(TW>\n(.l .tm Table at line 210 file Input is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #b 0-1
+.nr #c 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #b \n(#T
+.if \n(#T>=0 .nr #c \n(#T
+.ls
+.00
+.ec
+.mk #b
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|0'\U'250C'\h'(|\n(43u+|\n(82u)/2u'\U'2510'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|0'\U'2502'\h'|\n(40u'\f3Single-Column\f\n(31\h'(|\n(43u+|\n(82u)/2u'\U'2502'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|0'\U'2502'\h'|\n(40u'\f3Horizontal Lines\f\n(31\h'(|\n(43u+|\n(82u)/2u'\U'2502'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|0'\U'2502'\h'|\n(40u'\f2Code\f\n(31\h'|\n(41u'\f2Meaning\f\n(31\h'|\n(42u'\f2Example\f\n(31\h'(|\n(43u+|\n(82u)/2u'\U'2502'
+.mk #c
+\h'|0'\s\n(33\l'|\n(TWu\U'2550''\s0
+.sp -1
+\h'|0'\U'255E'\h'(|\n(41u+|\n(80u)/2u'\U'2564'\h'(|\n(42u+|\n(81u)/2u'\U'2564'\h'(|\n(43u+|\n(82u)/2u'\U'2561'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|0'\U'2502'\h'|\n(40u'\&_\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'Joined, single line.\h'(|\n(42u+|\n(81u)/2u'\U'2502'\h'|\n(42u'\h'(|\n(42u+|\n(81u)/2u'\s\n(33\l'(|\n(82u+|\n(43u)/2u\U'2500''\s0\v'+.5m'
+.sp -1
+\h'(|\n(42u+|\n(81u)/2u'\U'251c'\h'(|\n(43u+|\n(82u)/2u'\U'2524'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|0'\U'2502'\h'|\n(40u'\&=\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'Joined, double line.\h'(|\n(42u+|\n(81u)/2u'\U'2502'\h'|\n(42u'\h'(|\n(42u+|\n(81u)/2u'\s\n(33\l'(|\n(82u+|\n(43u)/2u\U'2550''\s0\v'+.5m'
+.sp -1
+\h'(|\n(42u+|\n(81u)/2u'\U'255E'\h'(|\n(43u+|\n(82u)/2u'\U'2561'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|0'\U'2502'\h'|\n(40u'\e_\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'Orphaned, single line.\h'(|\n(42u+|\n(81u)/2u'\U'2502'\h'|\n(42u'\h'|\n(42u'\s\n(33\l'|\n(82u\U'2500''\s0\v'+.5m'\h'(|\n(43u+|\n(82u)/2u'\U'2502'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|0'\U'2502'\h'|\n(40u'\eRx\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'Repeated \f2x\fP.\h'(|\n(42u+|\n(81u)/2u'\U'2502'\h'|\n(42u'\l'|\n(82u\&x'\h'(|\n(43u+|\n(82u)/2u'\U'2502'
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|0'\U'2514'\h'(|\n(41u+|\n(80u)/2u'\U'2534'\h'(|\n(42u+|\n(81u)/2u'\U'2534'\h'(|\n(43u+|\n(82u)/2u'\U'2518'
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.nr #e 0
+.if \n(.X>0 .do warn \n(w.
+.lf 210 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-15
+.if \n(.X>0 .do warn \n(w.
+.lf 211 Input
+.\" -*- nroff -*- vim: ft=nroff
+.TS
+.lf 2 table-at-line-212-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82
+.nr 80 0
+.nr 38 \wStore
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wSupermarket
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wClothes
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wItem
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wBread
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wMilk
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wCake
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wSub-total
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wShirt
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wPants
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wSub-total
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w_
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wTotal
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \wCost
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 31 0
+.nr 32 0
+.nr 38 \w1
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.50
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w2
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.00
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w1
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.40
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w\_
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w4
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.90
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w12
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.70
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w14
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.25
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w\_
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w27
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.05
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w_
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \w31
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.95
+.if \n(32<\n(38 .nr 32 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 62 \n(31
+.nr 38 \n(62+\n(32
+.if \n(38>\n(82 .nr 82 \n(38
+.if \n(38<\n(82 .nr 62 +(\n(82-\n(38)/2
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 62 +\n(42
+.nr TW \n(82
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 230 file Input is too wide - \n(TW units
+.ie n .ne 30v
+.el .ne 10v
+.nr #I \n(.i
+.in +(\n(.lu-\n(TWu-\n(.iu)/2u
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2518'\h'|0'\U'2514'
+.ls
+.00
+.ec
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2510'\h'|0'\U'250C'
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Store\h'|\n(41u'Item\h'|\n(42u'Cost
+\h'|0'\s\n(33\l'|\n(TWu\U'2550''\s0
+.sp -1
+\h'|\n(TWu'\U'2561'\h'|0'\U'255E'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(62u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Supermarket\h'|\n(41u'Bread\h'|\n(42u'1.50
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(62u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\h'|\n(41u'Milk\h'|\n(42u'2.00
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(62u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\h'|\n(41u'Cake\h'|\n(42u'1.40
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\h'|\n(41u'\h'|\n(42u'\h'|\n(42u'\s\n(33\l'|\n(82u\U'2500''\s0
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(62u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\h'|\n(41u'Sub-total\h'|\n(42u'4.90
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2524'\h'|0'\U'251c'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(62u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Clothes\h'|\n(41u'Shirt\h'|\n(42u'12.70
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(62u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\h'|\n(41u'Pants\h'|\n(42u'14.25
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\h'|\n(41u'\h'|\n(42u'\h'|\n(42u'\s\n(33\l'|\n(82u\U'2500''\s0
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(62u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\h'|\n(41u'Sub-total\h'|\n(42u'27.05
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\h'|\n(41u'\h'(|\n(41u+|\n(80u)/2u'\s\n(33\l'|\n(TWu\U'2500''\s0\h'|\n(42u'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(62u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\h'|\n(41u'Total\h'|\n(42u'31.95
+.fc
+.nr T. 1
+.T# 1
+.in \n(#Iu
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 230 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-18
+.if \n(.X>0 .do warn \n(w.
+.lf 231 Input
+.\" -*- nroff -*- vim: ft=nroff
+.br
+(\n%)
+.br
+.TS
+.lf 2 table-at-line-235-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 80 0
+.nr 38 \wA
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wC
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wB
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wD
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.if t .if \n(TW>\n(.l .tm Table at line 241 file Input is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #b 0-1
+.nr #c 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #b \n(#T
+.if \n(#T>=0 .nr #c \n(#T
+.ls
+.00
+.ec
+.mk #b
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'A\h'(|\n(41u+|\n(80u)/2u'\U'2551'\h'|\n(41u'B
+.mk #c
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'(|\n(41u+|\n(80u)/2u'\U'255C'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'C\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'D
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.nr #b 0
+.if \n(.X>0 .do warn \n(w.
+.lf 241 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-6
+.if \n(.X>0 .do warn \n(w.
+.lf 242 Input
+.br
+(\n%)
+.br
+.\" -*- nroff -*- vim: ft=nroff
+.TS
+.lf 2 table-at-line-246-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 80 0
+.nr 38 \w\f3NES Gamepad\fP
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wUp
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \w\f3Keyboard\fP
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w\f2Keypad Up\fP
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 252 file Input is too wide - \n(TW units
+.ie n .ne 8v
+.el .ne 3v
+.nr #I \n(.i
+.in +(\n(.lu-\n(TWu-\n(.iu)/2u
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2518'\h'|0'\U'2514'\h'(|\n(41u+|\n(80u)/2u'\U'2534'
+.ls
+.00
+.ec
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2510'\h'|0'\U'250C'\h'(|\n(41u+|\n(80u)/2u'\U'252C'
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'\f3NES Gamepad\f\n(31\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'\f3Keyboard\f\n(31
+\h'|0'\s\n(33\l'|\n(TWu\U'2550''\s0
+.sp -1
+\h'|\n(TWu'\U'2561'\h'|0'\U'255E'\h'(|\n(41u+|\n(80u)/2u'\U'256A'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'Up\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'\f2Keypad Up\f\n(31
+.fc
+.nr T. 1
+.T# 1
+.in \n(#Iu
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 252 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-6
+.if \n(.X>0 .do warn \n(w.
+.lf 253 Input
+.\" -*- nroff -*- vim: ft=nroff
+.TS
+.lf 2 table-at-line-254-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 80 0
+.nr 38 \wfoo1
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wbar
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wfoo2
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wbaz
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 260 file Input is too wide - \n(TW units
+.ie n .ne 8v
+.el .ne 3v
+.nr #I \n(.i
+.in +(\n(.lu-\n(TWu-\n(.iu)/2u
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. \h'|0'\h'-1p'\s\n(33\l'|\n(TWu+1p\U'2550''\s0
+.sp -1
+\h'|\n(TWu'\U'255D'\h'|0'\U'255A'\h'(|\n(41u+|\n(80u)/2u'\U'2567'
+.ls
+.00
+.ec
+\h'|0'\h'-1p'\s\n(33\l'|\n(TWu+1p\U'2550''\s0
+.sp -1
+\h'|\n(TWu'\U'2557'\h'|0'\U'2554'\h'(|\n(41u+|\n(80u)/2u'\U'2564'
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2551'\&\h'|0'\U'2551'\h'|\n(40u'foo1\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'foo2
+\h'|0'\h'1p'\s\n(33\l'|\n(TWu-1p\U'2550''\s0
+.sp -1
+\h'|\n(TWu'\U'2563'\h'|0'\U'2560'\h'(|\n(41u+|\n(80u)/2u'\U'256A'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2551'\&\h'|0'\U'2551'\h'|\n(40u'bar\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'baz
+.fc
+.nr T. 1
+.T# 1
+.in \n(#Iu
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 260 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-6
+.if \n(.X>0 .do warn \n(w.
+.lf 261 Input
+.\" -*- nroff -*- vim: ft=nroff
+(\n%)
+.br
+.TS
+.lf 2 table-at-line-264-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wd
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wg
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wb
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w_
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \we
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \w_
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wh
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \wc
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \wf
+.if \n(82<\n(38 .nr 82 \n(38
+.nr 38 \wi
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr TW \n(82
+.if t .if \n(TW>\n(.l .tm Table at line 275 file Input is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #b 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #b \n(#T
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'a\h'|\n(41u'b\h'|\n(42u'c
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'\h'|\n(41u'\h'(|\n(41u+|\n(80u)/2u'\s\n(33\l'(|\n(81u+|\n(42u)/2u\U'2500''\s0
+.sp -1
+\h'(|\n(41u+|\n(80u)/2u'\U'250C'\h'(|\n(42u+|\n(81u)/2u'\U'2510'\h'|\n(42u'
+.mk #b
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'd\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'e\h'(|\n(42u+|\n(81u)/2u'\U'2502'\h'|\n(42u'f
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'\h'|\n(41u'\h'(|\n(41u+|\n(80u)/2u'\s\n(33\l'(|\n(81u+|\n(42u)/2u\U'2500''\s0
+.sp -1
+\h'(|\n(41u+|\n(80u)/2u'\U'2514'\h'(|\n(42u+|\n(81u)/2u'\U'2518'\h'|\n(42u'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'g\h'|\n(41u'h\h'|\n(42u'i
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #c 0
+.if \n(.X>0 .do warn \n(w.
+.lf 275 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-11
+.if \n(.X>0 .do warn \n(w.
+.lf 276 Input
+(\n%)
+.br
+.if t .bp
+.\" -*- nroff -*- vim: ft=nroff
+Bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla
+bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla
+bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla bla.
+.TS
+.lf 2 table-at-line-283-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82 83
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wbb
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \wccc
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 83 0
+.nr 38 \wdddd
+.if \n(83<\n(38 .nr 83 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.83
+.rm 83
+.if \n(.X>0 .do warn \n(w.
+.nr 38 0+\n(80+\n(81+\n(82+\n(83
+.nr 38 \n(.l-\n(.i-\n(38
+.nr 38 \n(38/9
+.if \n(38<1n .nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 43 \n(82+(3*\n(38)
+.nr 83 +\n(43
+.nr TW \n(83
+.if t .if \n(TW>\n(.l .tm Table at line 287 file Input is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'a\h'|\n(41u'bb\h'|\n(42u'ccc\h'|\n(43u'dddd
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 287 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 288 Input
+.TS
+.lf 2 table-at-line-288-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82 83
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wbb
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \wccc
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 83 0
+.nr 38 \wdddd
+.if \n(83<\n(38 .nr 83 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.83
+.rm 83
+.if \n(.X>0 .do warn \n(w.
+.nr 38 0+\n(80+\n(81+\n(82+\n(83
+.nr 38 \n(.l-\n(.i-\n(38-1n
+.nr 38 \n(38/11
+.if \n(38<1n .nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 43 \n(82+(3*\n(38)
+.nr 83 +\n(43
+.nr TW \n(83
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 292 file Input is too wide - \n(TW units
+.ie n .ne 4v
+.el .ne 2v
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2518'\h'|0'\U'2514'\h'(|\n(41u+|\n(80u)/2u'\U'2534'\h'(|\n(42u+|\n(81u)/2u'\U'2534'\h'(|\n(43u+|\n(82u)/2u'\U'2534'
+.ls
+.00
+.ec
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2510'\h'|0'\U'250C'\h'(|\n(41u+|\n(80u)/2u'\U'252C'\h'(|\n(42u+|\n(81u)/2u'\U'252C'\h'(|\n(43u+|\n(82u)/2u'\U'252C'
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'a\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'bb\h'(|\n(42u+|\n(81u)/2u'\U'2502'\h'|\n(42u'ccc\h'(|\n(43u+|\n(82u)/2u'\U'2502'\h'|\n(43u'dddd
+.sp -1
+\&
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 292 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 293 Input
+.TS
+.lf 2 table-at-line-293-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82 83 84
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wbb
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \wccc
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 83 0
+.nr 38 \wdddd
+.if \n(83<\n(38 .nr 83 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.83
+.rm 83
+.if \n(.X>0 .do warn \n(w.
+.nr 84 0
+.if \n(.X>0 .do warn -mac -reg
+.84
+.rm 84
+.if \n(.X>0 .do warn \n(w.
+.nr 38 0+\n(80+\n(81+\n(82+\n(83+\n(84
+.nr 38 \n(.l-\n(.i-\n(38
+.nr 38 \n(38/12
+.if \n(38<1n .nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 43 \n(82+(3*\n(38)
+.nr 83 +\n(43
+.nr 44 \n(83+(3*\n(38)
+.nr 84 +\n(44
+.nr 84 (\n(44+\n(83)/2
+.nr TW \n(84
+.if t .if \n(TW>\n(.l .tm Table at line 299 file Input is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #b 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #b \n(#T
+.ls
+.00
+.ec
+.mk #b
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'(|\n(44u+|\n(83u)/2u'\U'2510'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'a\h'|\n(41u'bb\h'|\n(42u'ccc\h'|\n(43u'dddd\h'(|\n(44u+|\n(83u)/2u'\U'2502'
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'(|\n(44u+|\n(83u)/2u'\U'2518'
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 299 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-6
+.if \n(.X>0 .do warn \n(w.
+.lf 300 Input
+\(-> Heirloom: Too narrow
+.TS
+.lf 2 table-at-line-301-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82 83 84
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wbb
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \wccc
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 83 0
+.nr 38 \wdddd
+.if \n(83<\n(38 .nr 83 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.83
+.rm 83
+.if \n(.X>0 .do warn \n(w.
+.nr 84 0
+.if \n(.X>0 .do warn -mac -reg
+.84
+.rm 84
+.if \n(.X>0 .do warn \n(w.
+.nr 38 0+\n(80+\n(81+\n(82+\n(83+\n(84
+.nr 38 \n(.l-\n(.i-\n(38
+.nr 38 \n(38/12
+.if \n(38<1n .nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 43 \n(82+(3*\n(38)
+.nr 83 +\n(43
+.nr 44 \n(83+(3*\n(38)
+.nr 84 +\n(44
+.nr 84 (\n(44+\n(83)/2
+.nr TW \n(84
+.if t .if \n(TW>\n(.l .tm Table at line 307 file Input is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #b 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #b \n(#T
+.ls
+.00
+.ec
+.mk #b
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|0'\U'250C'\h'(|\n(44u+|\n(83u)/2u'\U'2510'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|0'\U'2502'\h'|\n(40u'a\h'|\n(41u'bb\h'|\n(42u'ccc\h'|\n(43u'dddd\h'(|\n(44u+|\n(83u)/2u'\U'2502'
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|0'\U'2514'\h'(|\n(44u+|\n(83u)/2u'\U'2518'
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 307 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-6
+.if \n(.X>0 .do warn \n(w.
+.lf 308 Input
+\(-> Heirloom: Nearly correct (a little bit too narrow)
+.TS
+.lf 2 table-at-line-309-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82 83
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wbb
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \wccc
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 83 0
+.nr 38 \wdddd
+.if \n(83<\n(38 .nr 83 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.83
+.rm 83
+.if \n(.X>0 .do warn \n(w.
+.nr 38 0+\n(80+\n(81+\n(82+\n(83
+.nr 38 \n(.l-\n(.i-\n(38
+.nr 38 \n(38/9
+.if \n(38<1n .nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 43 \n(82+(3*\n(38)
+.nr 83 +\n(43
+.nr TW \n(83
+.if t .if \n(TW>\n(.l .tm Table at line 315 file Input is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #b 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #b \n(#T
+.ls
+.00
+.ec
+.mk #b
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|0'\U'250C'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|0'\U'2502'\h'|\n(40u'a\h'|\n(41u'bb\h'|\n(42u'ccc\h'|\n(43u'dddd
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|0'\U'2514'
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 315 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-6
+.if \n(.X>0 .do warn \n(w.
+.lf 316 Input
+\(-> Heirloom: Too wide!
+.TS
+.lf 2 table-at-line-317-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82 83
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wbb
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \wccc
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 83 0
+.nr 38 \wdddd
+.if \n(83<\n(38 .nr 83 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.83
+.rm 83
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 43 \n(82+(3*\n(38)
+.nr 83 +\n(43
+.nr TW \n(83
+.if t .if \n(TW>\n(.l .tm Table at line 320 file Input is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'a\h'|\n(41u'bb\h'|\n(42u'ccc\h'|\n(43u'dddd
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 320 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-3
+.if \n(.X>0 .do warn \n(w.
+.lf 321 Input
+.TS
+.lf 2 table-at-line-321-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82 83
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wbb
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \wccc
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 83 0
+.nr 38 \wdddd
+.if \n(83<\n(38 .nr 83 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.83
+.rm 83
+.if \n(.X>0 .do warn \n(w.
+.nr 38 0+\n(80+\n(81+\n(82+\n(83
+.nr 38 \n(.l-\n(.i-\n(38-9n/2
+.nr 80 +\n(38
+.nr 81 +\n(38
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 43 \n(82+(3*\n(38)
+.nr 83 +\n(43
+.nr TW \n(83
+.if t .if \n(TW>\n(.l .tm Table at line 324 file Input is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'a\h'|\n(41u'bb\h'|\n(42u'ccc\h'|\n(43u'dddd
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 324 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-3
+.if \n(.X>0 .do warn \n(w.
+.lf 325 Input
+.TS
+.lf 2 table-at-line-325-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82 83
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wbb
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \wccc
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 83 0
+.nr 38 \wdddd
+.if \n(83<\n(38 .nr 83 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.83
+.rm 83
+.if \n(.X>0 .do warn \n(w.
+.nr 38 0+\n(80+\n(81+\n(82+\n(83
+.nr 38 \n(.l-\n(.i-\n(38-12n/2
+.nr 80 +\n(38
+.nr 81 +\n(38
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 43 \n(82+(3*\n(38)
+.nr 83 +\n(43
+.nr TW \n(83
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 329 file Input is too wide - \n(TW units
+.ie n .ne 4v
+.el .ne 2v
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2518'\h'|0'\U'2514'\h'(|\n(41u+|\n(80u)/2u'\U'2534'\h'(|\n(42u+|\n(81u)/2u'\U'2534'\h'(|\n(43u+|\n(82u)/2u'\U'2534'
+.ls
+.00
+.ec
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2510'\h'|0'\U'250C'\h'(|\n(41u+|\n(80u)/2u'\U'252C'\h'(|\n(42u+|\n(81u)/2u'\U'252C'\h'(|\n(43u+|\n(82u)/2u'\U'252C'
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'a\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'bb\h'(|\n(42u+|\n(81u)/2u'\U'2502'\h'|\n(42u'ccc\h'(|\n(43u+|\n(82u)/2u'\U'2502'\h'|\n(43u'dddd
+.sp -1
+\&
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 329 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 330 Input
+.TS
+.lf 2 table-at-line-330-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81 82 83
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wbb
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 82 0
+.nr 38 \wccc
+.if \n(82<\n(38 .nr 82 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.82
+.rm 82
+.if \n(.X>0 .do warn \n(w.
+.nr 83 0
+.nr 38 \wdddd
+.if \n(83<\n(38 .nr 83 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.83
+.rm 83
+.if \n(.X>0 .do warn \n(w.
+.nr 38 0+\n(80+\n(81+\n(82+\n(83
+.nr 38 \n(.l-\n(.i-\n(38-12n/1
+.nr 83 +\n(38
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(1*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr 42 \n(81+(3*\n(38)
+.nr 82 +\n(42
+.nr 43 \n(82+(3*\n(38)
+.nr 83 +\n(43
+.nr TW \n(83
+.nr TW +1*\n(38
+.if t .if \n(TW>\n(.l .tm Table at line 334 file Input is too wide - \n(TW units
+.ie n .ne 4v
+.el .ne 2v
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #a \n(#T
+.if \n(T. \h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2518'\h'|0'\U'2514'\h'(|\n(41u+|\n(80u)/2u'\U'2534'\h'(|\n(42u+|\n(81u)/2u'\U'2534'\h'(|\n(43u+|\n(82u)/2u'\U'2534'
+.ls
+.00
+.ec
+\h'|0'\s\n(33\l'|\n(TWu\U'2500''\s0
+.sp -1
+\h'|\n(TWu'\U'2510'\h'|0'\U'250C'\h'(|\n(41u+|\n(80u)/2u'\U'252C'\h'(|\n(42u+|\n(81u)/2u'\U'252C'\h'(|\n(43u+|\n(82u)/2u'\U'252C'
+.mk #a
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u \n(82u \n(83u 
+.nr 31 \n(.f
+.nr 35 1m
+\h'|\n(TWu'\U'2502'\&\h'|0'\U'2502'\h'|\n(40u'a\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'bb\h'(|\n(42u+|\n(81u)/2u'\U'2502'\h'|\n(42u'ccc\h'(|\n(43u+|\n(82u)/2u'\U'2502'\h'|\n(43u'dddd
+.sp -1
+\&
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.if \n(.X>0 .do warn \n(w.
+.lf 334 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-4
+.if \n(.X>0 .do warn \n(w.
+.lf 335 Input
+.\" -*- nroff -*- vim: ft=nroff
+(\n%)
+.br
+.TS
+.lf 2 table-at-line-338-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80
+.nr 80 0
+.nr 31 0
+.nr 32 0
+.nr 38 \w13
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w4
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.2
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w26.4
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.12
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \wabc
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wabc
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w\&
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w43
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w\&3.22
+.if \n(32<\n(38 .nr 32 \n(38
+.nr 38 \w749
+.if \n(31<\n(38 .nr 31 \n(38
+.nr 38 \w.12
+.if \n(32<\n(38 .nr 32 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 60 \n(31
+.nr 38 \n(60+\n(32
+.if \n(38>\n(80 .nr 80 \n(38
+.if \n(38<\n(80 .nr 60 +(\n(80-\n(38)/2
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 60 +\n(40
+.nr TW \n(80
+.if t .if \n(TW>\n(.l .tm Table at line 347 file Input is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.ls
+.00
+.ec
+.if \n(.X>0 .do warn \n(w.
+.ta \n(60u \n(80u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'13
+.if \n(.X>0 .do warn \n(w.
+.ta \n(60u \n(80u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'4.2
+.if \n(.X>0 .do warn \n(w.
+.ta \n(60u \n(80u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'26.4.12
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'abc
+.if \n(.X>0 .do warn \n(w.
+.ta \n(60u \n(80u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'abc\&
+.if \n(.X>0 .do warn \n(w.
+.ta \n(60u \n(80u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'43\&3.22
+.if \n(.X>0 .do warn \n(w.
+.ta \n(60u \n(80u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'749.12
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.if \n(.X>0 .do warn \n(w.
+.lf 347 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-9
+.if \n(.X>0 .do warn \n(w.
+.lf 348 Input
+(\n%)
+.br
+.\" -*- nroff -*- vim: ft=nroff
+.TS
+.lf 2 table-at-line-351-of-Input
+.de 00
+..
+.do nr w. \n[.warn]
+.if \n(.X>0 .do warn -mac -reg
+.if \n+(b.=1 .nr d. \n(.c-\n(c.-1
+.if \n(.X>0 .do warn \n(w.
+.de 35 00
+.ps \n(.s
+.vs \n(.vu
+.in \n(.iu
+.if \n(.u .fi
+.if \n(.j .ad
+.if \n(.j=0 .na
+.00
+.nf
+.nr #~ 0
+.if n .nr #~ 0.6n
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.fc
+.nr 33 \n(.s
+.rm 80 81
+.nr 80 0
+.nr 38 \wa
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wc
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \we
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wg
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wi
+.if \n(80<\n(38 .nr 80 \n(38
+.nr 38 \wk
+.if \n(80<\n(38 .nr 80 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.80
+.rm 80
+.if \n(.X>0 .do warn \n(w.
+.nr 81 0
+.nr 38 \wb
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wd
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wf
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wh
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wj
+.if \n(81<\n(38 .nr 81 \n(38
+.nr 38 \wl
+.if \n(81<\n(38 .nr 81 \n(38
+.if \n(.X>0 .do warn -mac -reg
+.81
+.rm 81
+.if \n(.X>0 .do warn \n(w.
+.nr 38 1n
+.nr 79 0
+.nr 40 \n(79+(0*\n(38)
+.nr 80 +\n(40
+.nr 41 \n(80+(3*\n(38)
+.nr 81 +\n(41
+.nr TW \n(81
+.if t .if \n(TW>\n(.l .tm Table at line 365 file Input is too wide - \n(TW units
+.fc  
+.nr #T 0-1
+.nr #b 0-1
+.nr #c 0-1
+.nr #d 0-1
+.nr #e 0-1
+.nr #a 0-1
+.eo
+.de T# 00
+.ds #d .d
+.if \(ts\n(.z\(ts\(ts .ds #d nl
+.mk ##
+.nr ## -1v
+.ls 1
+.if \n(#T>=0 .nr #b \n(#T
+.if \n(#T>=0 .nr #c \n(#T
+.if \n(#T>=0 .nr #d \n(#T
+.if \n(#T>=0 .nr #e \n(#T
+.ls
+.00
+.ec
+.mk #b
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'a\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'b
+.mk #c
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'c\h'(|\n(41u+|\n(80u)/2u'\U'2551'\h'|\n(41u'd
+.mk #d
+\h'|0'\s\n(33\l'|\n(TWu\U'2550''\s0
+.sp -1
+\h'(|\n(41u+|\n(80u)/2u'\U'255D'
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'e\h'(|\n(41u+|\n(80u)/2u'\U'2502'\h'|\n(41u'f
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'g\h'|\n(41u'h
+.mk #e
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'i\h'(|\n(41u+|\n(80u)/2u'\U'2551'\h'|\n(41u'j
+.if \n(.X>0 .do warn \n(w.
+.ta \n(80u \n(81u 
+.nr 31 \n(.f
+.nr 35 1m
+\&\h'|\n(40u'k\h'|\n(41u'l
+.fc
+.nr T. 1
+.T# 1
+.35
+.if \n(.X>0 .do warn -mac -reg
+.nr #a 0
+.nr #b 0
+.nr #c 0
+.nr #f 0
+.if \n(.X>0 .do warn \n(w.
+.lf 365 Input
+.TE
+.if \n(.X>0 .do warn -mac -reg
+.if \n-(b.=0 .nr c. \n(.c-\n(d.-14
+.if \n(.X>0 .do warn \n(w.
+.lf 366 Input
+.if n \{\
+.	br
+.	pl 0
+.\}

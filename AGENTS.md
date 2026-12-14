@@ -349,6 +349,14 @@ characters (#1b, #2b), and eqnchar's tables in `data/doctools/pub`,
 (#4b). neqn's 72 cases match the reference neqn apart from eqn's
 agreed differences, checkeq's 13 apart from #2b; valgrind is clean,
 and the tests pass on the five x86 BSD hosts.
+Chunk 4 is done (2026-12-13, poc 0.20.0): eqn and neqn over every
+document of the corpus that goes through them (144 runs, and
+upstream's tbl tests and groff's `ms.ms`), all the same as the
+reference's (`make compare`: 395 of 406, the other eleven agreed),
+and five of them case tests (`test/cases/eqn/corpus-*`,
+`test/cases/neqn/corpus-*`). valgrind is clean, and the tests pass on
+the six BSD hosts. Phase 10.1 is done, and with it Phase 10 (Phase
+10.2's work was done in 10.1's chunks).
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
