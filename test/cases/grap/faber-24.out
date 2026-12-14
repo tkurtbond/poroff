@@ -1,0 +1,90 @@
+.lf 1 faber-24.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-24.in
+.lf 1 states.d
+.lf 7 faber-24.in
+Graph: [
+	# gg 0.3 .. 35, 0 .. 1
+define xy_gg @ 	(($1)-(-0.522879))*2.41903, (($2)-(0))*0.3 @
+define x_gg @ 	(($1)-(-0.522879))*2.41903 @
+define y_gg @ 	(($1)-(0))*0.3 @
+	frameht = 0.3
+	framewid = 5
+Frame:	box ht frameht wid framewid with .sw at 0,0 invis
+	line from Frame.nw to Frame.ne invis
+	line from Frame.sw to Frame.se 
+	line from Frame.sw to Frame.nw invis
+	line from Frame.se to Frame.ne invis
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "Populations (in Millions) of the 50 States" with .n at Frame.s - (0,2 * textht)
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(-0.30103),0)
+	box invis "0.5" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(0),0)
+	box invis "1" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(0.30103),0)
+	box invis "2" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(0.69897),0)
+	box invis "5" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(1),0)
+	box invis "10" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(1.30103),0)
+	box invis "20" ht .25 wid 0 with .n at last line.end
+box invis wid 0 ht 1*textht "\(or" at xy_gg(-0.343338,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(-0.259603,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(-0.249678,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(-0.194635,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(-0.176416,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(-0.157388,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(-0.0974179,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.0015018,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.00292121,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.0446295,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.0450302,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.0798441,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.0891729,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.180432,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.198213,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.236247,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.253696,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.371202,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.394027,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.410476,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.443538,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.453673,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.497701,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.516815,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.517776,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.542415,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.564101,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.566472,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.606444,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.62531,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.640988,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.679561,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.687234,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.688169,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.689466,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.709022,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.743836,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.779339,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.791505,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.811455,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.821424,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.88819,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(0.968263,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(1.03531,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(1.05807,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(1.07488,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(1.11186,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(1.2301,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(1.25504,0.5)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(1.47363,0.5)
+
+] 
+.PE
+.lf 9

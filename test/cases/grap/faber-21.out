@@ -1,0 +1,107 @@
+.lf 1 faber-21.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-21.in
+.lf 1 army.d
+.lf 8 faber-21.in
+A: [
+	# gg 17 .. 773, 249 .. 7284
+define xy_gg @ 	(($1)-(1.11441))*0.881939, (($2)-(2.29357))*0.997167 @
+define x_gg @ 	(($1)-(1.11441))*0.881939 @
+define y_gg @ 	(($1)-(2.29357))*0.997167 @
+	frameht = 1.6667
+	framewid = 1.6667
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "Male_Officers" with .n at Frame.s - (0,2 * textht)
+	textht = 0.166667
+	textwid = 0.8
+Label:	box invis wid 0 ht 1*textht "Enlisted_Men" wid textwid with .e at Frame.w - (0.2,0)
+box invis wid 0 ht 1*textht "\s-340\s+3" at xy_gg(1.23045,2.3962)
+box invis wid 0 ht 1*textht "\s-342\s+3" at xy_gg(2.27875,3.45743)
+box invis wid 0 ht 1*textht "\s-343\s+3" at xy_gg(2.71684,3.80332)
+box invis wid 0 ht 1*textht "\s-344\s+3" at xy_gg(2.84011,3.85394)
+box invis wid 0 ht 1*textht "\s-345\s+3" at xy_gg(2.88818,3.86237)
+box invis wid 0 ht 1*textht "\s-346\s+3" at xy_gg(2.38202,3.20575)
+box invis wid 0 ht 1*textht "\s-350\s+3" at xy_gg(1.79934,2.70927)
+box invis wid 0 ht 1*textht "\s-355\s+3" at xy_gg(2.02531,2.98989)
+box invis wid 0 ht 1*textht "\s-360\s+3" at xy_gg(1.93952,2.88195)
+box invis wid 0 ht 1*textht "\s-365\s+3" at xy_gg(1.99123,2.92737)
+box invis wid 0 ht 1*textht "\s-370\s+3" at xy_gg(2.13988,3.05729)
+box invis wid 0 ht 1*textht "\s-375\s+3" at xy_gg(1.92942,2.80686)
+box invis wid 0 ht 1*textht "\s-380\s+3" at xy_gg(1.89209,2.78746)
+box invis wid 0 ht 1*textht "\s-385\s+3" at xy_gg(1.92428,2.77743)
+box invis wid 0 ht 1*textht "\s-390\s+3" at xy_gg(1.90309,2.75358)
+box invis wid 0 ht 1*textht "\s-391\s+3" at xy_gg(1.88649,2.75128)
+box invis wid 0 ht 1*textht "\s-392\s+3" at xy_gg(1.86923,2.69548)
+box invis wid 0 ht 1*textht "\s-393\s+3" at xy_gg(1.81954,2.6464)
+
+]  
+.lf 1 army.d
+.lf 14 faber-21.in
+A: [
+	# gg 0.9 .. 63, 249 .. 7284
+define xy_gg @ 	(($1)-(-0.174914))*0.792379, (($2)-(2.29357))*0.997167 @
+define x_gg @ 	(($1)-(-0.174914))*0.792379 @
+define y_gg @ 	(($1)-(2.29357))*0.997167 @
+	frameht = 1.6667
+	framewid = 1.6667
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "Female_Officers" with .n at Frame.s - (0,2 * textht)
+box invis wid 0 ht 1*textht "\s-340\s+3" at xy_gg(-0.0457575,2.3962)
+box invis wid 0 ht 1*textht "\s-342\s+3" at xy_gg(1.07918,3.45743)
+box invis wid 0 ht 1*textht "\s-343\s+3" at xy_gg(1.5563,3.80332)
+box invis wid 0 ht 1*textht "\s-344\s+3" at xy_gg(1.68124,3.85394)
+box invis wid 0 ht 1*textht "\s-345\s+3" at xy_gg(1.79934,3.86237)
+box invis wid 0 ht 1*textht "\s-346\s+3" at xy_gg(1.23045,3.20575)
+box invis wid 0 ht 1*textht "\s-350\s+3" at xy_gg(0.60206,2.70927)
+box invis wid 0 ht 1*textht "\s-355\s+3" at xy_gg(0.69897,2.98989)
+box invis wid 0 ht 1*textht "\s-360\s+3" at xy_gg(0.60206,2.88195)
+box invis wid 0 ht 1*textht "\s-365\s+3" at xy_gg(0.477121,2.92737)
+box invis wid 0 ht 1*textht "\s-370\s+3" at xy_gg(0.69897,3.05729)
+box invis wid 0 ht 1*textht "\s-375\s+3" at xy_gg(0.69897,2.80686)
+box invis wid 0 ht 1*textht "\s-380\s+3" at xy_gg(0.845098,2.78746)
+box invis wid 0 ht 1*textht "\s-385\s+3" at xy_gg(1.04139,2.77743)
+box invis wid 0 ht 1*textht "\s-390\s+3" at xy_gg(1.07918,2.75358)
+box invis wid 0 ht 1*textht "\s-391\s+3" at xy_gg(1.07918,2.75128)
+box invis wid 0 ht 1*textht "\s-392\s+3" at xy_gg(1.07918,2.69548)
+box invis wid 0 ht 1*textht "\s-393\s+3" at xy_gg(1,2.6464)
+
+]  with .Frame.w at A.Frame.e +(.1,0)
+.lf 1 army.d
+.lf 20 faber-21.in
+A: [
+	# gg 1 .. 91, 249 .. 7284
+define xy_gg @ 	(($1)-(-0.137133))*0.746292, (($2)-(2.29357))*0.997167 @
+define x_gg @ 	(($1)-(-0.137133))*0.746292 @
+define y_gg @ 	(($1)-(2.29357))*0.997167 @
+	frameht = 1.6667
+	framewid = 1.6667
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "Enlisted_Women" with .n at Frame.s - (0,2 * textht)
+box invis wid 0 ht 1*textht "\s-340\s+3" at xy_gg(0,2.3962)
+box invis wid 0 ht 1*textht "\s-342\s+3" at xy_gg(0,3.45743)
+box invis wid 0 ht 1*textht "\s-343\s+3" at xy_gg(1.74036,3.80332)
+box invis wid 0 ht 1*textht "\s-344\s+3" at xy_gg(1.85126,3.85394)
+box invis wid 0 ht 1*textht "\s-345\s+3" at xy_gg(1.95904,3.86237)
+box invis wid 0 ht 1*textht "\s-346\s+3" at xy_gg(1.23045,3.20575)
+box invis wid 0 ht 1*textht "\s-350\s+3" at xy_gg(0.845098,2.70927)
+box invis wid 0 ht 1*textht "\s-355\s+3" at xy_gg(0.90309,2.98989)
+box invis wid 0 ht 1*textht "\s-360\s+3" at xy_gg(0.90309,2.88195)
+box invis wid 0 ht 1*textht "\s-365\s+3" at xy_gg(0.954243,2.92737)
+box invis wid 0 ht 1*textht "\s-370\s+3" at xy_gg(1.04139,3.05729)
+box invis wid 0 ht 1*textht "\s-375\s+3" at xy_gg(1.57978,2.80686)
+box invis wid 0 ht 1*textht "\s-380\s+3" at xy_gg(1.78533,2.78746)
+box invis wid 0 ht 1*textht "\s-385\s+3" at xy_gg(1.83251,2.77743)
+box invis wid 0 ht 1*textht "\s-390\s+3" at xy_gg(1.86332,2.75358)
+box invis wid 0 ht 1*textht "\s-391\s+3" at xy_gg(1.85126,2.75128)
+box invis wid 0 ht 1*textht "\s-392\s+3" at xy_gg(1.81291,2.69548)
+box invis wid 0 ht 1*textht "\s-393\s+3" at xy_gg(1.75587,2.6464)
+
+]  with .Frame.w at A.Frame.e +(.1,0)
+.PE
+.lf 22

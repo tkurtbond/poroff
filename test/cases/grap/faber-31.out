@@ -1,0 +1,45 @@
+.lf 1 faber-31.in
+.PS 4
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-31.in
+Graph: [
+	# gg 0 .. 1, 0 .. 1
+define xy_gg @ 	(($1)-(-0.07))*1.75439, (($2)-(-0.07))*1.75439 @
+define x_gg @ 	(($1)-(-0.07))*1.75439 @
+define y_gg @ 	(($1)-(-0.07))*1.75439 @
+	frameht = 2
+	framewid = 2
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Autoticks:	# x -0.07..1.07, y -0.07..1.07;   xt -0.07,1.07, yt -0.07,1.07, xq,xm = 0.5,0, yq,ym = 0.5,0
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(0),0)
+	box invis "0" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(0.5),0)
+	box invis "0.5" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(1),0)
+	box invis "1" ht .25 wid 0 with .n at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(0))
+	"0 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(0.5))
+	"0.5 " wid 0.50 rjust at last line.end
+	line  left ticklen from (0,y_gg(1))
+	"1 " wid 0.23 rjust at last line.end
+	textht = 0.166667
+	textwid = 1.13333
+Label:	box invis wid 0 ht 1*textht "Response Variable" wid textwid with .e at Frame.w - (0.2,0) + (-0.2,0)
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "Factor Variable" with .n at Frame.s - (0,2 * textht) + (0,-0.1)
+line  from xy_gg(0,0) to xy_gg(1,1)
+line dotted from xy_gg(0.5,0) to xy_gg(0.5,1)
+box invis wid 0 ht 1*textht "\v'.1m'\(bu\v'-.1m'" at xy_gg(0,0.5)
+box invis wid 0 ht 1*textht "\v'.1m'\(bu\v'-.1m'" at xy_gg(0.5,0.5)
+box invis wid 0 ht 1*textht "\v'.1m'\(bu\v'-.1m'" at xy_gg(1,0.5)
+
+] 
+.PE
+.lf 10

@@ -1,0 +1,166 @@
+.lf 1 faber-13.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-13.in
+.lf 1 states.d
+.lf 17 faber-13.in
+Graph: [
+	# rep 0 .. 51, 0.3 .. 100
+define xy_rep @ 	(($1)-(0))*0.0686275, (($2)-(-0.522879))*1.18912 @
+define x_rep @ 	(($1)-(0))*0.0686275 @
+define y_rep @ 	(($1)-(-0.522879))*1.18912 @
+	# gg 1e+30 .. -1e+30, 1e+30 .. -1e+30
+define xy_gg @ 	1.75, 1.5 @
+define x_gg @ 	1.75 @
+define y_gg @ 	1.5 @
+	# pop 0 .. 51, 0.2 .. 35
+define xy_pop @ 	(($1)-(0))*0.0686275, (($2)-(-0.69897))*1.33747 @
+define x_pop @ 	(($1)-(0))*0.0686275 @
+define y_pop @ 	(($1)-(-0.69897))*1.33747 @
+	frameht = 3
+	framewid = 3.5
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+	textht = 0.166667
+	textwid = 2.66667
+Label:	box invis wid 0 ht 1*textht "Population in Millions (Plotted as \(bu)" wid textwid with .e at Frame.w - (0.2,0)
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "Rank in Population" with .n at Frame.s - (0,2 * textht)
+	textht = 0.166667
+	textwid = 2.2
+Label:	box invis wid 0 ht 1*textht "Representatives (Plotted as \(sq)" wid textwid with .w at Frame.e + (0.2,0)
+Ticks_pop:
+	ticklen = 0.1
+	line  left ticklen from (0,y_pop(-0.522879))
+	"0.3 " wid 0.50 rjust at last line.end
+	line  left ticklen from (0,y_pop(0))
+	"1 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_pop(0.477121))
+	"3 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_pop(1))
+	"10 " wid 0.37 rjust at last line.end
+	line  left ticklen from (0,y_pop(1.47712))
+	"30 " wid 0.37 rjust at last line.end
+Ticks_pop:
+	ticklen = 0.1
+	line  down ticklen from (x_pop(1),0)
+	box invis "1" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_pop(50),0)
+	box invis "50" ht .25 wid 0 with .n at last line.end
+Ticks_rep:
+	ticklen = 0.1
+	line  right ticklen from (framewid,y_rep(0))
+	" 1" wid 0.23 ljust at last line.end
+	line  right ticklen from (framewid,y_rep(0.477121))
+	" 3" wid 0.23 ljust at last line.end
+	line  right ticklen from (framewid,y_rep(1))
+	" 10" wid 0.37 ljust at last line.end
+	line  right ticklen from (framewid,y_rep(1.47712))
+	" 30" wid 0.37 ljust at last line.end
+	line  right ticklen from (framewid,y_rep(2))
+	" 100" wid 0.50 ljust at last line.end
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(50,-0.343338)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(50,0)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(49,-0.259603)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(49,0)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(48,-0.249678)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(48,0)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(47,-0.194635)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(47,0)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(46,-0.176416)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(46,0)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(45,-0.157388)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(45,0)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(44,-0.0974179)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(44,0)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(43,0.0015018)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(43,0.30103)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(42,0.00292121)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(42,0.30103)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(41,0.0446295)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(41,0.30103)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(40,0.0450302)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(40,0.30103)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(39,0.0798441)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(39,0.30103)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(38,0.0891729)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(38,0.30103)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(37,0.180432)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(37,0.477121)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(36,0.198213)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(36,0.477121)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(35,0.236247)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(35,0.477121)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(34,0.253696)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(34,0.477121)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(33,0.371202)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(33,0.60206)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(32,0.394027)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(32,0.60206)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(31,0.410476)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(31,0.69897)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(30,0.443538)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(30,0.69897)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(29,0.453673)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(29,0.69897)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(28,0.497701)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(28,0.778151)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(27,0.516815)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(27,0.778151)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(26,0.517776)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(26,0.778151)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(25,0.542415)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(25,0.778151)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(24,0.564101)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(24,0.778151)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(23,0.566472)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(23,0.778151)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(22,0.606444)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(22,0.845098)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(21,0.62531)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(21,0.845098)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(20,0.640988)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(20,0.90309)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(19,0.679561)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(19,0.90309)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(18,0.687234)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(18,0.90309)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(17,0.688169)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(17,0.954243)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(16,0.689466)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(16,0.954243)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(15,0.709022)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(15,0.954243)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(14,0.743836)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(14,1)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(13,0.779339)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(13,1.04139)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(12,0.791505)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(12,1.04139)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(11,0.811455)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(11,1.04139)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(10,0.821424)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(10,1.07918)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(9,0.88819)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(9,1.11394)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(8,0.968263)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(8,1.20412)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(7,1.03531)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(7,1.27875)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(6,1.05807)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(6,1.30103)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(5,1.07488)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(5,1.32222)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(4,1.11186)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(4,1.36173)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(3,1.2301)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(3,1.47712)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(2,1.25504)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(2,1.49136)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_pop(1,1.47363)
+box invis wid 0 ht 1*textht "\s-2\(sq\s0" at xy_rep(1,1.716)
+
+] 
+.PE
+.lf 19

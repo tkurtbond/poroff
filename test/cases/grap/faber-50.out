@@ -1,0 +1,63 @@
+.lf 1 faber-50.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-50.in
+Graph: [
+	# B 1e+30 .. -1e+30, 1e+30 .. -1e+30
+define xy_B @ 	1, 1 @
+define x_B @ 	1 @
+define y_B @ 	1 @
+	# A 1e+30 .. -1e+30, 1e+30 .. -1e+30
+define xy_A @ 	1, 1 @
+define x_A @ 	1 @
+define y_A @ 	1 @
+	# gg 0 .. 100, 0 .. 100
+define xy_gg @ 	(($1)-(0))*0.02, (($2)-(0))*0.02 @
+define x_gg @ 	(($1)-(0))*0.02 @
+define y_gg @ 	(($1)-(0))*0.02 @
+	frameht = 2
+	framewid = 2
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Grid_gg:
+	line dotted up frameht from (x_gg(20),0)
+	box invis "20" ht .25 wid 0 with .n at last line.start
+	line dotted up frameht from (x_gg(40),0)
+	box invis "40" ht .25 wid 0 with .n at last line.start
+	line dotted up frameht from (x_gg(60),0)
+	box invis "60" ht .25 wid 0 with .n at last line.start
+	line dotted up frameht from (x_gg(80),0)
+	box invis "80" ht .25 wid 0 with .n at last line.start
+Grid_gg:
+	line dotted right framewid from (0,y_gg(20))
+	"20 " wid 0.27 rjust at last line.start
+	line dotted right framewid from (0,y_gg(40))
+	"40 " wid 0.27 rjust at last line.start
+	line dotted right framewid from (0,y_gg(60))
+	"60 " wid 0.27 rjust at last line.start
+	line dotted right framewid from (0,y_gg(80))
+	"80 " wid 0.27 rjust at last line.start
+box invis wid 0 ht 1*textht "Text above" above at xy_gg(50,50)
+box invis wid 0 ht 1*textht "Text rjust   " rjust at xy_gg(50,50)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(80,90)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(80,80)
+box invis wid 0 ht 1*textht "\s-4\(bx\s0" at xy_gg(80,70)
+box invis wid 0 ht 1*textht "\s-3\(mu\s0" at xy_gg(80,60)
+"\s-3\(ob\s0" at xy_gg(50,50)
+circle rad 0.25 at xy_gg(50,80)
+line dashed from xy_gg(10,90) to xy_gg(30,90)
+arrow  from xy_gg(10,70) to xy_gg(30,90)
+LA: xy_gg(10,10)
+LB: xy_gg(10,20)
+"\s-3\(*D\s0" at xy_gg(10,20)
+line  from LA to xy_gg(50,20); LA: Here
+line  from LA to xy_gg(90,10); LA: Here
+line dashed from LB to xy_gg(50,30); LB: Here
+"\s-3\(*D\s0" at xy_gg(50,30)
+line dashed from LB to xy_gg(90,30); LB: Here
+"\s-3\(*D\s0" at xy_gg(90,30)
+
+] 
+.PE
+.lf 28

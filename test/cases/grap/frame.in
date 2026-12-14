@@ -1,0 +1,15 @@
+.G1
+frame ht 3 wid 4 top invis right dotted bot solid left dashed 0.05
+label left "Y axis" "second" left .2
+label bot "X axis" up 0.1
+label top "Title" size +2
+label right "R" right .3
+coord x 0,10 y 1,100 log y
+ticks left out at 1 "one", 10 "ten", 100
+ticks bot in 0.05 from 0 to 10 by 2 "%g s"
+grid left dotted from 1 to 100 by *10
+grid bot ticks off at 5
+1 1
+5 10
+10 100
+.G2

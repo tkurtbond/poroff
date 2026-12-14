@@ -1,0 +1,7 @@
+grap: inputs nested too deep near ../../test/grap/fix/pushback.g:4
+ context is
+	r r r r r r r r r r r r r r r r r r r r r r r r >>>  r <<<                         
+.G2
+grap: arguments too deep near ../../test/grap/fix/stack.g:3
+ context is
+	a(1) a(1) a(1) a(1) a(1) a(1) a(1) a(1) a(1) >>>  a <<< (

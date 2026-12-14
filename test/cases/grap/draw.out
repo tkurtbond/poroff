@@ -1,0 +1,84 @@
+.lf 1 draw.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 draw.in
+Graph: [
+	# c 1e+30 .. -1e+30, 1e+30 .. -1e+30
+define xy_c @ 	1.5, 1 @
+define x_c @ 	1.5 @
+define y_c @ 	1 @
+	# gg 1 .. 5, 0 .. 25
+define xy_gg @ 	(($1)-(0.72))*0.657895, (($2)-(-1.75))*0.0701754 @
+define x_gg @ 	(($1)-(0.72))*0.657895 @
+define y_gg @ 	(($1)-(-1.75))*0.0701754 @
+	# b 1e+30 .. -1e+30, 1e+30 .. -1e+30
+define xy_b @ 	1.5, 1 @
+define x_b @ 	1.5 @
+define y_b @ 	1 @
+	# a 1e+30 .. -1e+30, 1e+30 .. -1e+30
+define xy_a @ 	1.5, 1 @
+define x_a @ 	1.5 @
+define y_a @ 	1 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Autoticks:	# x 0.72..5.28, y -1.75..26.75;   xt 0.72,5.28, yt -1.75,26.75, xq,xm = 1,0, yq,ym = 5,0
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(1),0)
+	box invis "1" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(2),0)
+	box invis "2" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(3),0)
+	box invis "3" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(4),0)
+	box invis "4" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(5),0)
+	box invis "5" ht .25 wid 0 with .n at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(0))
+	"0 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(5))
+	"5 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(10))
+	"10 " wid 0.37 rjust at last line.end
+	line  left ticklen from (0,y_gg(15))
+	"15 " wid 0.37 rjust at last line.end
+	line  left ticklen from (0,y_gg(20))
+	"20 " wid 0.37 rjust at last line.end
+	line  left ticklen from (0,y_gg(25))
+	"25 " wid 0.37 rjust at last line.end
+# for i from 1 to 5 by + 1 
+La: xy_gg(1,1)
+Lb: xy_gg(1,24)
+"\(sq" at xy_gg(1,24)
+line  from La to xy_gg(2,4); La: Here
+line dashed from Lb to xy_gg(2,21); Lb: Here
+"\(sq" at xy_gg(2,21)
+line  from La to xy_gg(3,9); La: Here
+line dashed from Lb to xy_gg(3,16); Lb: Here
+"\(sq" at xy_gg(3,16)
+line  from La to xy_gg(4,16); La: Here
+line dashed from Lb to xy_gg(4,9); Lb: Here
+"\(sq" at xy_gg(4,9)
+line  from La to xy_gg(5,25); La: Here
+line dashed from Lb to xy_gg(5,0); Lb: Here
+"\(sq" at xy_gg(5,0)
+Lc: xy_gg(1,1)
+"x" at xy_gg(1,1)
+line dotted from Lc to xy_gg(5,20); Lc: Here
+"x" at xy_gg(5,20)
+line dashed from xy_gg(1,1) to xy_gg(5,25)
+arrow  from xy_gg(2,2) to xy_gg(4,4)
+circle rad 0.2 at xy_gg(3,10)
+"\s-3\(ob\s0" at xy_gg(3,12)
+box invis wid 0 ht 1*textht "pt" at xy_gg(2,10)
+"3.14" at xy_gg(4,10)
+box invis wid 0 ht 1*textht "bare" rjust below at xy_gg(1,20)
+
+] 
+.PE
+.lf 19

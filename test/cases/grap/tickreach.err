@@ -1,0 +1,4 @@
+grap: warning: ticks from 10 to -10 never reach their limit near tickreach.in:3
+grap: warning: ticks from 1 to 10 never reach their limit near tickreach.in:4
+grap: warning: ticks from 10 to 1 never reach their limit near tickreach.in:5
+grap: warning: ticks from 5 to 1 never reach their limit near tickreach.in:11

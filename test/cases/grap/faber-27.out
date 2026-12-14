@@ -1,0 +1,86 @@
+.lf 1 faber-27.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-27.in
+.lf 1 states2.d
+.lf 10 faber-27.in
+Graph: [
+	# gg 0 .. 35, 0 .. 13
+define xy_gg @ 	(($1)-(0))*0.0857143, (($2)-(0))*0.153846 @
+define x_gg @ 	(($1)-(0))*0.0857143 @
+define y_gg @ 	(($1)-(0))*0.153846 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 invis
+	line from Frame.nw to Frame.ne invis
+	line from Frame.sw to Frame.se 
+	line from Frame.sw to Frame.nw invis
+	line from Frame.se to Frame.ne invis
+Autoticks:	# x 0..35, y 0..13;   xt 0,35, yt 0,13, xq,xm = 10,0, yq,ym = 5,0
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(0))
+	"0 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(5))
+	"5 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(10))
+	"10 " wid 0.37 rjust at last line.end
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "Populations (in Millions) of the 50 States" with .n at Frame.s - (0,2 * textht)
+	textht = 0.166667
+	textwid = 1.06667
+Label:	box invis wid 0 ht 1*textht "Number of States" wid textwid with .e at Frame.w - (0.2,0) + (-0.1,0)
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(0),0)
+	box invis "0" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(5),0)
+	box invis "5" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(10),0)
+	box invis "10" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(15),0)
+	box invis "15" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(20),0)
+	box invis "20" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(25),0)
+	box invis "25" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(30),0)
+	box invis "30" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(35),0)
+	box invis "35" ht .25 wid 0 with .n at last line.end
+line dotted from xy_gg(0.5,0) to xy_gg(0.5,7)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(0.5,7)
+line dotted from xy_gg(1.5,0) to xy_gg(1.5,10)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(1.5,10)
+line dotted from xy_gg(2.5,0) to xy_gg(2.5,5)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(2.5,5)
+line dotted from xy_gg(3.5,0) to xy_gg(3.5,6)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(3.5,6)
+line dotted from xy_gg(4.5,0) to xy_gg(4.5,7)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(4.5,7)
+line dotted from xy_gg(5.5,0) to xy_gg(5.5,2)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(5.5,2)
+line dotted from xy_gg(6.5,0) to xy_gg(6.5,4)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(6.5,4)
+line dotted from xy_gg(7.5,0) to xy_gg(7.5,1)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(7.5,1)
+line dotted from xy_gg(9.5,0) to xy_gg(9.5,1)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(9.5,1)
+line dotted from xy_gg(10.5,0) to xy_gg(10.5,1)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(10.5,1)
+line dotted from xy_gg(11.5,0) to xy_gg(11.5,2)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(11.5,2)
+line dotted from xy_gg(12.5,0) to xy_gg(12.5,1)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(12.5,1)
+line dotted from xy_gg(16.5,0) to xy_gg(16.5,1)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(16.5,1)
+line dotted from xy_gg(17.5,0) to xy_gg(17.5,1)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(17.5,1)
+line dotted from xy_gg(29.5,0) to xy_gg(29.5,1)
+box invis wid 0 ht 1*textht "\s+3\(bu\s-3" at xy_gg(29.5,1)
+
+] 
+.PE
+.lf 12

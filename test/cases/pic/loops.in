@@ -1,6 +1,5 @@
 .PS
 for i = 1 to 3 do { box wid i/4 ht 0.2; move }
-for i = 10 to 1 by -3 do { print i }
 for i = 1 to 16 by *2 do { print i }
 if 1 > 0 then { circle } else { box }
 if 2 < 1 then { circle } else { box }

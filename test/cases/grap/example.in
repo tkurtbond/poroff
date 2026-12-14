@@ -1,0 +1,17 @@
+.G1
+frame ht 2 wid 2
+label left "Population" "in millions"
+label bot "Year"
+ticks left from 0 to 250 by 50
+ticks bot from 1800 to 2000 by 50 "'%g"
+draw solid
+1790 3.9
+1800 5.3
+1850 23.2
+1900 76.2
+1950 151.3
+1990 248.7
+new dashed
+1790 4
+1990 200
+.G2

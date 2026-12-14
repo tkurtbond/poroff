@@ -1,0 +1,288 @@
+#!/bin/sh
+# mkgraplexdump SRC: makes test/GrapLexDumpTest.expected and .errors
+# with tools/graplexdump, the C oracle for GrapLex, GrapInput, GrapFor
+# and GrapMain's getdata: upstream's grap in SRC (on atla,
+# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools) with its
+# parser replaced by tools/graplexdump.c, its lexer made from grapl.l
+# by flex and its tokens' numbers from grap.y by bison, as upstream's
+# makefile makes them. It is run as the test runs each scenario, in
+# build/test, as "grap [-S] [-d] [-l] document", after "== document"
+# and before "status N", reading ../../data/grap.defines. It is built
+# with -fsanitize=address, recovering, and stops if the C makes a
+# memory error. Its sources are patched (below) with the fixes
+# GrapInput and GrapLex make (decision 11), the user's choices #1b,
+# #2b, #3b and #6a of 2026-12-14 (PLAN.md, Phase 12) and #1b, #3b and
+# #4b of Phase 12.1, chunk 1 and its #2b, and pic's lexer
+# choices #2b, #3b and #4b, made in grap as in pic. Run it from the
+# top of the tree; check what it wrote before committing it.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE). The oracle links
+# upstream's grap, Lucent Public License 1.02 (LICENSE.d/LUCENT.LICENSE).
+
+if [ $# -ne 1 ]; then
+  echo "usage: mkgraplexdump SRC" >&2
+  exit 2
+fi
+src=$1
+top=$(pwd)
+tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkgraplexdump.XXXXXX") || exit 2
+trap 'rm -rf "$tmp"' EXIT
+
+mkdir "$tmp/src" "$tmp/bin" "$tmp/asan" "$tmp/run" || exit 2
+for f in coord frame label plot ticks version; do
+  cp "$src/grap/$f.c" "$tmp/src" || exit 2
+done
+# check FILE PATTERN: stops if a patch below didn't apply
+check() {
+  grep -q -e "$2" "$1" ||
+    { echo "mkgraplexdump: $1 has changed" >&2; exit 2; }
+}
+# eprint's fixes (decision 11), as GrapInput makes them: the context
+# begun at ebuf, not the byte before it, and the rest of the line
+# empty when fgets reads none (the C printed what an earlier line left
+# in ebuf); -d's trace of a file pushed printing its name, which the C
+# took for its record (decision 11); the line eprint reads counted,
+# and not read past the input file's ".G2" (#2b); grap's output
+# flushed before sh runs (#6a); the context's every byte (chunk 1's
+# #3b) and its last word between the marks (chunk 1's #1b), as pic's;
+# perror's line only after "can't open file" (chunk 1's #4b); a sh
+# command's quotes left as written (chunk 1's #2b); the lines
+# do_first pushes kept out of ebuf until a character of the input file
+# is read (chunk 2's #1b)
+sed -e 's/^\tif (ep >= ebuf + sizeof ebuf)$/\tif (ringoff)\n\t\treturn c \& 0377;\n&/' \
+    -e 's/^\tif (--ep < ebuf)$/\tif (!ringoff \&\& --ep < ebuf)/' \
+    -e 's/^\(\twhile (\*p == .\\n.)\)$/\tif (p < ebuf) p = ebuf;\n\1/' \
+    -e '/^\t\tif (isprint((int)\*p))$/d' \
+    -e 's|^\t\tif (\*s == .\\..)\t{\t/\* protect interior quotes \*/$|\t\tif (0) {|' \
+    -e 's/^\tfprintf(stderr, " >>> ");$/&\n\tq = ep;/' \
+    -e 's/^\tif (ern > 0) {$/\tif (ern > 0 \&\& strncmp(s, "can'"'"'t open", 10) == 0) {/' \
+    -e 's/^\tfgets(ebuf, sizeof ebuf, curfile->fin);$/\teline();/' \
+    -e 's/^Src\t\*srcp\t= src;$/&\nstatic void eline(void);\nvoid track(int);\nint ringoff = 0;/' \
+    -e 's/^\t\tif (c == .\\n.)$/\t\tif (curfile == infile) {\n\t\t\ttrack(c);\n\t\t\tringoff = 0;\n\t\t}\n&/' \
+    -e 's/((Infile \*)ptr)->fname/ptr/' \
+    -e 's/^\t\tsystem(shellbuf);$/\t{ fflush(stdout); system(shellbuf); }/' \
+    "$src/grap/input.c" > "$tmp/src/input.c" || exit 2
+cat >> "$tmp/src/input.c" <<'EOC'
+
+/* #2b, as GrapInput makes it: whether the input file's last character
+   read in the graph ended a line, and whether its ".G2" line has been
+   read */
+int atbol = 1, fileg2 = 0;
+static int g2state = 0;	/* 0 at a line's start, 1 after ".", 2 after ".G", 3 in a line */
+
+void track(int c)
+{
+	if (c == '\n')
+		g2state = 0;
+	else if (g2state == 0)
+		g2state = c == '.' ? 1 : 3;
+	else if (g2state == 1)
+		g2state = c == 'G' ? 2 : 3;
+	else if (g2state == 2) {
+		if (c == '2')
+			fileg2 = 1;
+		g2state = 3;
+	}
+	atbol = g2state == 0;
+}
+
+void newgraph(void)
+{
+	g2state = 0;
+	atbol = 1;
+	fileg2 = 0;
+}
+
+/* eprint's fgets: none at the file's end (decision 11), none past the
+   input file's ".G2", and the line read counted (#2b) */
+static void eline(void)
+{
+	int c, i = 0;
+
+	if (!(curfile == infile && fileg2))
+		while (i < (int)sizeof ebuf - 1 &&
+		    (c = getc(curfile->fin)) != EOF) {
+			ebuf[i++] = c;
+			if (curfile == infile)
+				track(c);
+			if (c == '\n') {
+				curfile->lineno++;
+				break;
+			}
+		}
+	ebuf[i] = 0;
+}
+
+/* the pending input dropped when a graph is given up */
+void abandon(void)
+{
+	Src *k;
+
+	while (curfile > infile) {
+		if (curfile->fin != NULL && curfile->fin != stdin)
+			fclose(curfile->fin);
+		curfile--;
+	}
+	for (k = src + 1; k < srcp && k->type != File; k++)
+		;
+	if (k->type == File)
+		srcp = k;
+	pb = pbuf - 1;
+	argfp = args;
+	begin = 0;
+	thru = 0;
+	thrudef = 0;
+	untilstr = 0;
+}
+EOC
+in=$tmp/src/input.c
+check "$in" 'if (p < ebuf) p = ebuf;'
+check "$in" 'eline();'
+check "$in" 'track(c);'
+check "$in" 'if (ringoff)'
+check "$in" '!ringoff && --ep'
+check "$in" 'ringoff = 0;$'
+check "$in" 'push file %s\\n", ptr'
+check "$in" 'fflush(stdout); system'
+check "$in" 'q = ep;'
+check "$in" '^		if (0) {$'
+check "$in" 'strncmp(s, "can'"'"'t open", 10)'
+if grep -q isprint "$in"; then echo "mkgraplexdump: $in has changed" >&2; exit 2; fi
+# print.c: ebuf off from do_first's lines (chunk 2's #1b)
+sed -e 's/^\tpbstr(buf);\t$/\tpbstr(buf);\n\t{ extern int ringoff; ringoff = 1; }/' \
+    "$src/grap/print.c" > "$tmp/src/print.c" || exit 2
+check "$tmp/src/print.c" 'ringoff = 1;'
+# main.c: grap.defines read from the tree; the temporary file made in
+# the run's directory; a graph given up after an error that ended its
+# parse before its ".G2": the pending input dropped and the file's
+# lines skipped to the ".G2", as GrapMain's GiveUp does (#2b); the exit
+# status 1 if any graph had an error (#3b)
+sed -e 's|^char\t\*lib_defines\t= GRAPDEFINES;$|char\t*lib_defines\t= "../../data/grap.defines";|' \
+    -e 's|^char\ttempfile\[\] = "/var/tmp/grapXXXXXX";$|char\ttempfile[] = "'"$tmp"'/run/grapXXXXXX";|' \
+    -e 's/^void getdata(void);$/&\nstatic void giveup(void);\nextern int atbol, fileg2;\nstatic int anyerr;\nvoid abandon(void), lexabandon(void), forabandon(void), newgraph(void);/' \
+    -e 's/^extern void getdata(void);$/&\nstatic void giveup(void);\nextern int atbol, fileg2;\nstatic int anyerr;\nvoid abandon(void), lexabandon(void), forabandon(void), newgraph(void);/' \
+    -e 's/^\t\t\tsetup();$/\t\t\tnewgraph();\n&/' \
+    -e 's/^\t\t\tyyparse();$/&\n\t\t\tif (synerr) {\n\t\t\t\tanyerr = 1;\n\t\t\t\tif (!fileg2)\n\t\t\t\t\tgiveup();\n\t\t\t}/' \
+    -e 's/^\texit(0);$/\texit(anyerr);/' \
+    "$src/grap/main.c" > "$tmp/src/main.c" || exit 2
+cat >> "$tmp/src/main.c" <<'EOC'
+
+static void giveup(void)
+{
+	char *line = NULL;
+	size_t n = 0;
+
+	abandon();
+	lexabandon();
+	forabandon();
+	if (!atbol && getline(&line, &n, curfile->fin) > 0)
+		curfile->lineno++;
+	while (getline(&line, &n, curfile->fin) > 0) {
+		curfile->lineno++;
+		if (line[0] == '.' && line[1] == 'G' && line[2] == '2')
+			break;
+	}
+	free(line);
+}
+EOC
+m=$tmp/src/main.c
+check "$m" '"../../data/grap.defines"'
+check "$m" '/run/grapXXXXXX'
+check "$m" 'newgraph();'
+check "$m" 'giveup();'
+check "$m" 'exit(anyerr);'
+check "$m" 'static int anyerr;'
+# #1b: WARNING a warning, "grap: warning: s near file:line" (with no
+# perror's line: chunk 1's #4b), and the graph going on
+sed -e 's/^void WARNING(const char \*fmt, \.\.\.)$/void OLDWARNING(const char *fmt, ...)/' \
+    -e 's/^#include "y.tab.h"$/&\n#include <errno.h>/' \
+    "$src/grap/misc.c" > "$tmp/src/misc.c" || exit 2
+check "$tmp/src/misc.c" '^void OLDWARNING('
+cat >> "$tmp/src/misc.c" <<'EOC'
+
+void WARNING(const char *fmt, ...)
+{
+	extern char *cmdname;
+	va_list	ap;
+	char	errbuf[4096];
+
+	if (synerr)
+		return;
+	va_start(ap, fmt);
+	vsnprintf(errbuf, sizeof errbuf, fmt, ap);
+	va_end(ap);
+	fflush(stdout);
+	fprintf(stderr, "%s: warning: %s", cmdname, errbuf);
+	fprintf(stderr, " near %s:%d\n", curfile->fname, curfile->lineno+1);
+	errno = 0;
+}
+EOC
+# the lexer: a byte above 127 a token of its own (pic's #2b); a
+# newline after thru and anything but a name after define errors
+# (pic's #3b); what flex read ahead given back before a definition is
+# expanded (pic's #4b)
+sed -e 's/^<A>\.\t\t{ yylval.i = yytext\[0\]; return(yytext\[0\]); }$/<A>.\t\t{ yylval.i = (unsigned char)yytext[0]; return((unsigned char)yytext[0]); }/' \
+    -e 's/^<thru>{A}{B}\*|\..*$/&\n<thru>\\n\t\t{ yyerror("thru needs a macro'"'"'s name or a delimiter"); BEGIN A; }/' \
+    -e 's/^<def>{A}{B}\*.*$/&\n<def>.|\\n\t\t{ yyerror("define needs a name"); BEGIN A; }/' \
+    -e 's/^\(\t*\)c = input();$/\1{ static char ah[4096]; int n = 0;\n\1  while (yy_c_buf_p < YY_CURRENT_BUFFER->yy_ch_buf + yy_n_chars)\n\1\tah[n++] = input();\n\1  while (n > 0)\n\1\txxunput(ah[--n]); }\n&/' \
+    "$src/grap/grapl.l" > "$tmp/src/grapl.l" || exit 2
+cat >> "$tmp/src/grapl.l" <<'EOC'
+
+/* the scanner's state dropped when a graph is given up (#2b), as
+   GrapLex's Abandon drops it */
+void lexabandon(void)
+{
+	yyrestart(NULL);
+	BEGIN 0;
+	clen = 0;
+	delim = 0;
+	shcnt = 0;
+}
+EOC
+l=$tmp/src/grapl.l
+check "$l" '(unsigned char)yytext\[0\]'
+check "$l" 'thru needs a macro'
+check "$l" 'define needs a name'
+[ "$(grep -c 'static char ah' "$l")" -eq 2 ] ||
+  { echo "mkgraplexdump: grapl.l has changed" >&2; exit 2; }
+sed -e 's/^For\t\*forp = forstk;.*$/&\nvoid forabandon(void) { memset(forstk, 0, sizeof forstk); forp = forstk; }/' \
+    -e 's/^#include <stdlib.h>$/&\n#include <string.h>/' \
+    "$src/grap/for.c" > "$tmp/src/for.c" || exit 2
+check "$tmp/src/for.c" 'forabandon'
+(cd "$tmp/src" && bison -y -d -Wno-conflicts-sr -o grap.c "$src/grap/grap.y" &&
+  mv grap.h y.tab.h && rm grap.c) || exit 2
+flex -t "$tmp/src/grapl.l" > "$tmp/src/lex.c" || exit 2
+cc -std=gnu17 -O1 -g -fsanitize=address -fsanitize-recover=address -w \
+  -I"$src/grap" -I"$src/include" -I"$tmp/src" -o "$tmp/bin/grap" \
+  "$tmp"/src/*.c tools/graplexdump.c -lm || exit 2
+
+mkdir -p build/test
+cd build/test || exit 2
+# named grap, found on PATH, so its messages begin "grap:" as the test's
+ASAN_OPTIONS=detect_leaks=0:halt_on_error=0:log_path=$tmp/asan/log
+LC_ALL=C.UTF-8
+PATH=$tmp/bin:$PATH
+export ASAN_OPTIONS LC_ALL PATH
+d=../../test/grap/lex/
+# the scenarios, as test/GrapLexDumpTest.Mod runs them: NAME[:OPTIONS]
+{
+  for s in $(cat "$top/test/grap/lex/scenarios"); do
+    n=${s%%:*}.g
+    o=
+    case $s in *:*) o=$(echo "${s#*:}" | tr , ' ') ;; esac
+    echo "== $n${o:+ $o}"
+    grap $o $d$n < /dev/null
+    echo "status $?"
+  done
+} > "$top/test/GrapLexDumpTest.expected" 2> "$tmp/errors"
+
+if ls "$tmp"/asan/log.* > /dev/null 2>&1; then
+  cat "$tmp"/asan/log.* >&2
+  echo "mkgraplexdump: the C made a memory error" >&2
+  exit 1
+fi
+if [ -s "$tmp/errors" ]; then
+  cp "$tmp/errors" "$top/test/GrapLexDumpTest.errors"
+else
+  rm -f "$top/test/GrapLexDumpTest.errors"
+fi

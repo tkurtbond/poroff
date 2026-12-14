@@ -1,0 +1,9 @@
+.G1 4
+frame ht 2 wid 2
+label left "Response Variable" left .2
+label bot "Factor Variable" down .1
+line from 0,0 to 1,1
+line dotted from .5,0 to .5,1
+define blob X "\v'.1m'\(bu\v'-.1m'" X
+blob at 0,.5; blob at .5, .5; blob at 1,.5
+.G2

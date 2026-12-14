@@ -1,0 +1,13 @@
+.G1
+ticks right from 10 to -10 by *2
+ticks left from 1 to 10 by *1
+ticks bot from 10 to 1
+ticks top from 1 to 1000 by *10
+1 1
+10 10
+.G2
+.G1
+grid left from 5 to 1 by /0.5
+grid bot from 10 to -10 by -5
+1 1
+.G2

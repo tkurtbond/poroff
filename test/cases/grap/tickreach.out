@@ -1,0 +1,64 @@
+.lf 1 tickreach.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 tickreach.in
+Graph: [
+	# gg 1 .. 1000, 1 .. 10
+define xy_gg @ 	(($1)-(-68.93))*0.00263421, (($2)-(0.37))*0.194932 @
+define x_gg @ 	(($1)-(-68.93))*0.00263421 @
+define y_gg @ 	(($1)-(0.37))*0.194932 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Ticks_gg:
+	ticklen = 0.1
+Ticks_gg:
+	ticklen = 0.1
+Ticks_gg:
+	ticklen = 0.1
+Ticks_gg:
+	ticklen = 0.1
+	line  up ticklen from (x_gg(1),frameht)
+	box invis "1" ht .2 wid 0 with .s at last line.end
+	line  up ticklen from (x_gg(10),frameht)
+	box invis "10" ht .2 wid 0 with .s at last line.end
+	line  up ticklen from (x_gg(100),frameht)
+	box invis "100" ht .2 wid 0 with .s at last line.end
+	line  up ticklen from (x_gg(1000),frameht)
+	box invis "1000" ht .2 wid 0 with .s at last line.end
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(1,1)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(10,10)
+
+] 
+.PE
+.lf 9
+.PS
+scale = 1
+.lf 10
+Graph: [
+	# gg -10 .. 10, 1 .. 1
+define xy_gg @ 	(($1)-(-11.4))*0.131579, 1 @
+define x_gg @ 	(($1)-(-11.4))*0.131579 @
+define y_gg @ 	1 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Grid_gg:
+Grid_gg:
+	line  up frameht from (x_gg(10),0)
+	box invis "10" ht .25 wid 0 with .n at last line.start
+	line  up frameht from (x_gg(5),0)
+	box invis "5" ht .25 wid 0 with .n at last line.start
+	line  up frameht from (x_gg(0),0)
+	box invis "0" ht .25 wid 0 with .n at last line.start
+	line  up frameht from (x_gg(-5),0)
+	box invis "\-5" ht .25 wid 0 with .n at last line.start
+	line  up frameht from (x_gg(-10),0)
+	box invis "\-10" ht .25 wid 0 with .n at last line.start
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(1,1)
+
+] 
+.PE
+.lf 14

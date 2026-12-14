@@ -1,0 +1,55 @@
+.lf 1 manpage.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 manpage.in
+Graph: [
+	# gg 0 .. 10, 1 .. 3
+define xy_gg @ 	(($1)-(0))*0.3, (($2)-(0))*2.0959 @
+define x_gg @ 	(($1)-(0))*0.3 @
+define y_gg @ 	(($1)-(0))*2.0959 @
+	frameht = 1
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 invis
+	line from Frame.nw to Frame.ne invis
+	line from Frame.sw to Frame.se
+	line from Frame.sw to Frame.nw
+	line from Frame.se to Frame.ne invis
+Ticks_gg:
+	ticklen = 0.1
+	line  right ticklen from (0,y_gg(0))
+	"bottommost tick " wid 2.00 rjust at last line.start
+	line  right ticklen from (0,y_gg(0.30103))
+	line  right ticklen from (0,y_gg(0.477121))
+	"top tick " wid 1.07 rjust at last line.start
+Ticks_gg:
+	ticklen = 0.1
+	line  up ticklen from (x_gg(0),0)
+	box invis "0" ht .25 wid 0 with .n at last line.start
+	line  up ticklen from (x_gg(2),0)
+	box invis "2" ht .25 wid 0 with .n at last line.start
+	line  up ticklen from (x_gg(4),0)
+	box invis "4" ht .25 wid 0 with .n at last line.start
+	line  up ticklen from (x_gg(6),0)
+	box invis "6" ht .25 wid 0 with .n at last line.start
+	line  up ticklen from (x_gg(8),0)
+	box invis "8" ht .25 wid 0 with .n at last line.start
+	line  up ticklen from (x_gg(10),0)
+	box invis "10" ht .25 wid 0 with .n at last line.start
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "silly graph" with .n at Frame.s - (0,2 * textht)
+	textht = 0.166667
+	textwid = 1
+Label:	box invis wid 0 ht 2*textht "left side label" "here" wid textwid with .e at Frame.w - (0.2,0)
+Grid_gg:
+	line dashed right framewid from (0,y_gg(0.39794))
+"\s-3\(ob\s0" at xy_gg(1,0)
+"\s-3\(ob\s0" at xy_gg(2,0.176091)
+"\s-3\(ob\s0" at xy_gg(3,0.30103)
+"\s-3\(ob\s0" at xy_gg(4,0.176091)
+"\s-3\(ob\s0" at xy_gg(10,0.477121)
+
+] 
+.PE
+.lf 16

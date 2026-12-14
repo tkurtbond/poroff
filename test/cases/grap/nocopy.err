@@ -1,0 +1,5 @@
+grap: can't open file nosuch.dat???: No such file or directory
+ near nocopy.in:3
+ context is
+	copy "nosuch.dat" >>> 
+ <<< .G2

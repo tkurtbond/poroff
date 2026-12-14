@@ -384,6 +384,23 @@ Phase 11 is done (2026-12-14): Phases 11.2 and 11.3's work was done
 in 11.1's chunks, and at the phase's end the tests pass on the six,
 rackhir with pounix a4002a6 installed for it. Two nroff cases of
 Phase 9.2 that printed the day's date now pin it.
+Of Phase 12.1, grap, chunk 1 is done (2026-12-14, poc 0.20.0): flex's
+tables for grap's lexer (`src/GrapLexTables.Mod`, `tools/mkgraplex`)
+with its actions and input (`src/GrapLex.Mod`, `src/GrapInput.Mod`,
+`src/GrapMain.Mod`) give the same tokens and messages as upstream's
+through `tools/graplexdump.c` (`test/GrapLexDumpTest`), with the
+reference's memory bugs fixed (`test/GrapLexFixTest`). Chunk 2 is
+done (2026-12-14, poc 0.20.0): the rest of grap (`src/GrapParse.Mod`,
+`GrapAttr`, `GrapPlot`, `GrapTicks`, `GrapPrint`, `GrapMath`,
+`GrapFor`, `GrapSym`, `GrapOut`, `src/grap.Mod`), with pic's
+`random()` and format conversions moved to `src/RoffRandom.Mod` and
+`src/RoffSprintf.Mod`. Its 64 cases in `test/cases/grap` (35 of Ted
+Faber's example graphs among them) and the corpus's grap runs match
+the reference apart from decision 11's fixes and the user's choices
+(PLAN.md: ticks or grid with a list and no side a syntax error, the
+frame's size set back at `graph`, ticks that never reach their limit
+warned of); valgrind is clean, and the tests pass on the five x86 BSD
+hosts and rackhir (standing in for sadric).
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

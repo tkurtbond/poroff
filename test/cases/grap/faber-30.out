@@ -1,0 +1,52 @@
+.lf 1 faber-30.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-30.in
+Graph: [
+	# gg 0.5 .. 3.5, 0 .. 25
+define xy_gg @ 	(($1)-(0.5))*1, (($2)-(0))*0.16 @
+define x_gg @ 	(($1)-(0.5))*1 @
+define y_gg @ 	(($1)-(0))*0.16 @
+	frameht = 4
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 invis
+	line from Frame.nw to Frame.ne invis
+	line from Frame.sw to Frame.se 
+	line from Frame.sw to Frame.nw invis
+	line from Frame.se to Frame.ne invis
+box invis wid 0 ht 1*textht "\s-3- 5,000 -\s+3" at xy_gg(2,5)
+box invis wid 0 ht 1*textht "\s-3- 10,000 -\s+3" at xy_gg(2,10)
+box invis wid 0 ht 1*textht "\s-3- 15,000 -\s+3" at xy_gg(2,15)
+box invis wid 0 ht 1*textht "\s-3- 20,000 -\s+3" at xy_gg(2,20)
+box invis wid 0 ht 2*textht "Highest Point" "in 50 States" at xy_gg(1,23)
+box invis wid 0 ht 2*textht "Heights of" "219 Volcanos" at xy_gg(3,23)
+box invis wid 0 ht 1*textht "Feet" at xy_gg(2,21.5)
+arrow  from xy_gg(2,22.5) to xy_gg(2,24)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(1,0.3)
+box invis wid 0 ht 1*textht "\s-3   Florida\s+3" ljust at xy_gg(1,0.3)
+line  from xy_gg(1,0.3) to xy_gg(1,2)
+line  from xy_gg(0.85,2) to xy_gg(1.15,2)
+line  from xy_gg(0.85,4.6) to xy_gg(1.15,4.6)
+line  from xy_gg(0.85,11.2) to xy_gg(1.15,11.2)
+line  from xy_gg(0.85,2) to xy_gg(0.85,11.2)
+line  from xy_gg(1.15,2) to xy_gg(1.15,11.2)
+line  from xy_gg(1,11.2) to xy_gg(1,20.3)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(1,20.3)
+box invis wid 0 ht 1*textht "\s-3   Alaska\s+3" ljust at xy_gg(1,20.3)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(3,0.2)
+box invis wid 0 ht 1*textht "\s-3   Ilhanova\s+3" ljust at xy_gg(3,0.2)
+line  from xy_gg(3,0.2) to xy_gg(3,3.7)
+line  from xy_gg(2.85,3.7) to xy_gg(3.15,3.7)
+line  from xy_gg(2.85,6.5) to xy_gg(3.15,6.5)
+line  from xy_gg(2.85,9.5) to xy_gg(3.15,9.5)
+line  from xy_gg(2.85,3.7) to xy_gg(2.85,9.5)
+line  from xy_gg(3.15,3.7) to xy_gg(3.15,9.5)
+line  from xy_gg(3,9.5) to xy_gg(3,19.9)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(3,19.9)
+box invis wid 0 ht 1*textht "\s-3   Guallatiri\s+3" ljust at xy_gg(3,19.9)
+
+] 
+.PE
+.lf 29

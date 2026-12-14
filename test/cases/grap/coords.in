@@ -1,0 +1,21 @@
+.G1
+coord x 1,1000 y 0.01,10 log log
+ticks bot from 1 to 1000 by *10
+ticks left off
+1 0.01
+10 0.1
+100 1
+1000 10
+.G2
+.G1
+coord a x 0,1 y 0,1
+coord b x 10,20 y -5,5
+ticks left at a 0, 0.5, 1
+ticks right in at b -5 "low", 0, 5 "high"
+ticks bot from b 10 to 20 by 5
+next a at a 0.5, 0.5
+next a at a 1, 1
+next a at b 15, 0
+plot "q" at b 12,-2
+line from b 10,-5 to b 20,5
+.G2

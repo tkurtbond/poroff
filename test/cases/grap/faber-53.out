@@ -1,0 +1,47 @@
+.lf 1 faber-53.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-53.in
+Graph: [
+	# gg 1 .. 5, 1 .. 5
+define xy_gg @ 	(($1)-(0.72))*0.657895, (($2)-(0.72))*0.438596 @
+define x_gg @ 	(($1)-(0.72))*0.657895 @
+define y_gg @ 	(($1)-(0.72))*0.438596 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Autoticks:	# x 0.72..5.28, y 0.72..5.28;   xt 0.72,5.28, yt 0.72,5.28, xq,xm = 1,0, yq,ym = 1,0
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(1),0)
+	box invis "1" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(2),0)
+	box invis "2" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(3),0)
+	box invis "3" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(4),0)
+	box invis "4" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(5),0)
+	box invis "5" ht .25 wid 0 with .n at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(1))
+	"1 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(2))
+	"2 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(3))
+	"3 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(4))
+	"4 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(5))
+	"5 " wid 0.23 rjust at last line.end
+Lgg: xy_gg(1,1)
+line  from Lgg to xy_gg(2,2); Lgg: Here
+line  from Lgg to xy_gg(4,4); Lgg: Here
+line  from Lgg to xy_gg(5,5); Lgg: Here
+
+] 
+.PE
+.lf 14

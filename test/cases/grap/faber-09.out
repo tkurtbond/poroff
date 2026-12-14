@@ -1,0 +1,67 @@
+.lf 1 faber-09.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-09.in
+.lf 1 internet.d
+.lf 9 faber-09.in
+Graph: [
+	# gg 80 .. 100, 0.0001 .. 30
+define xy_gg @ 	(($1)-(80))*0.15, (($2)-(-4))*0.365155 @
+define x_gg @ 	(($1)-(80))*0.15 @
+define y_gg @ 	(($1)-(-4))*0.365155 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Autoticks:	# x 80..100, y 0.0001..30;   xt 80,100, yt 0.0001,30, xq,xm = 5,0, yq,ym = 0.0001,0
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(-4))
+	"0.0001 " wid 0.90 rjust at last line.end
+	line  left ticklen from (0,y_gg(-3))
+	"0.001 " wid 0.77 rjust at last line.end
+	line  left ticklen from (0,y_gg(-2))
+	"0.01 " wid 0.63 rjust at last line.end
+	line  left ticklen from (0,y_gg(-1))
+	"0.1 " wid 0.50 rjust at last line.end
+	line  left ticklen from (0,y_gg(0))
+	"1 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(1))
+	"10 " wid 0.37 rjust at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(80),0)
+	box invis "1980" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(100),0)
+	box invis "2000" ht .25 wid 0 with .n at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(85),0)
+	box invis "' 85" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(90),0)
+	box invis "' 90" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(95),0)
+	box invis "' 95" ht .25 wid 0 with .n at last line.end
+	textht = 0.166667
+	textwid = 1.13333
+Label:	box invis wid 0 ht 1*textht "Millions of Hosts" wid textwid with .e at Frame.w - (0.2,0) + (-0.25,0)
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "Year" with .n at Frame.s - (0,2 * textht)
+Lgg: xy_gg(81,-3.67162)
+line  from Lgg to xy_gg(83,-3.25026); Lgg: Here
+line  from Lgg to xy_gg(85,-2.70752); Lgg: Here
+line  from Lgg to xy_gg(87,-1.55015); Lgg: Here
+line  from Lgg to xy_gg(89,-0.798603); Lgg: Here
+line  from Lgg to xy_gg(90,-0.504456); Lgg: Here
+line  from Lgg to xy_gg(91,-0.209715); Lgg: Here
+line  from Lgg to xy_gg(92,0.0553783); Lgg: Here
+line  from Lgg to xy_gg(93,0.313023); Lgg: Here
+line  from Lgg to xy_gg(94,0.587037); Lgg: Here
+line  from Lgg to xy_gg(95,0.822299); Lgg: Here
+line  from Lgg to xy_gg(96,1.10995); Lgg: Here
+line  from Lgg to xy_gg(97,1.29092); Lgg: Here
+
+] 
+.PE
+.lf 11

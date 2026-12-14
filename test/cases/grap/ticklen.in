@@ -1,0 +1,8 @@
+.G1
+ticklen = 0.3
+ticks left from 0 to 2
+ticks bot in 0.05 at 1 "%g s", 2
+grid top dashed from 1 to 2 by 0.25 ""
+1 1
+2 2
+.G2

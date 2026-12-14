@@ -1,0 +1,90 @@
+.lf 1 faber-25.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-25.in
+.lf 1 states.d
+.lf 7 faber-25.in
+Graph: [
+	# gg 0.3 .. 35, 0 .. 1000
+define xy_gg @ 	(($1)-(-0.522879))*2.41903, (($2)-(0))*0.001 @
+define x_gg @ 	(($1)-(-0.522879))*2.41903 @
+define y_gg @ 	(($1)-(0))*0.001 @
+	frameht = 1
+	framewid = 5
+Frame:	box ht frameht wid framewid with .sw at 0,0 invis
+	line from Frame.nw to Frame.ne invis
+	line from Frame.sw to Frame.se 
+	line from Frame.sw to Frame.nw invis
+	line from Frame.se to Frame.ne invis
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "Populations (in Millions) of the 50 States" with .n at Frame.s - (0,2 * textht)
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(-0.30103),0)
+	box invis "0.5" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(0),0)
+	box invis "1" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(0.30103),0)
+	box invis "2" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(0.69897),0)
+	box invis "5" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(1),0)
+	box invis "10" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(1.30103),0)
+	box invis "20" ht .25 wid 0 with .n at last line.end
+box invis wid 0 ht 1*textht "\s-4WY\s+4" at xy_gg(-0.343338,856.169)
+box invis wid 0 ht 1*textht "\s-4AK\s+4" at xy_gg(-0.259603,454.945)
+box invis wid 0 ht 1*textht "\s-4VT\s+4" at xy_gg(-0.249678,804.789)
+box invis wid 0 ht 1*textht "\s-4ND\s+4" at xy_gg(-0.194635,818.596)
+box invis wid 0 ht 1*textht "\s-4DE\s+4" at xy_gg(-0.176416,920.483)
+box invis wid 0 ht 1*textht "\s-4SD\s+4" at xy_gg(-0.157388,277.796)
+box invis wid 0 ht 1*textht "\s-4MT\s+4" at xy_gg(-0.0974179,401.7)
+box invis wid 0 ht 1*textht "\s-4RI\s+4" at xy_gg(0.0015018,791.407)
+box invis wid 0 ht 1*textht "\s-4ID\s+4" at xy_gg(0.00292121,349.997)
+box invis wid 0 ht 1*textht "\s-4HI\s+4" at xy_gg(0.0446295,598.573)
+box invis wid 0 ht 1*textht "\s-4NH\s+4" at xy_gg(0.0450302,529.657)
+box invis wid 0 ht 1*textht "\s-4NV\s+4" at xy_gg(0.0798441,665.984)
+box invis wid 0 ht 1*textht "\s-4ME\s+4" at xy_gg(0.0891729,428.306)
+box invis wid 0 ht 1*textht "\s-4NM\s+4" at xy_gg(0.180432,562.061)
+box invis wid 0 ht 1*textht "\s-4NE\s+4" at xy_gg(0.198213,957.007)
+box invis wid 0 ht 1*textht "\s-4UT\s+4" at xy_gg(0.236247,924.576)
+box invis wid 0 ht 1*textht "\s-4WV\s+4" at xy_gg(0.253696,672.141)
+box invis wid 0 ht 1*textht "\s-4AR\s+4" at xy_gg(0.371202,745.567)
+box invis wid 0 ht 1*textht "\s-4KS\s+4" at xy_gg(0.394027,227.442)
+box invis wid 0 ht 1*textht "\s-4MS\s+4" at xy_gg(0.410476,646.272)
+box invis wid 0 ht 1*textht "\s-4IA\s+4" at xy_gg(0.443538,114.671)
+box invis wid 0 ht 1*textht "\s-4OR\s+4" at xy_gg(0.453673,318.598)
+box invis wid 0 ht 1*textht "\s-4OK\s+4" at xy_gg(0.497701,223.508)
+box invis wid 0 ht 1*textht "\s-4CT\s+4" at xy_gg(0.516815,823.759)
+box invis wid 0 ht 1*textht "\s-4CO\s+4" at xy_gg(0.517776,241.011)
+box invis wid 0 ht 1*textht "\s-4SC\s+4" at xy_gg(0.542415,460.85)
+box invis wid 0 ht 1*textht "\s-4AZ\s+4" at xy_gg(0.564101,216.811)
+box invis wid 0 ht 1*textht "\s-4KY\s+4" at xy_gg(0.566472,197.928)
+box invis wid 0 ht 1*textht "\s-4AL\s+4" at xy_gg(0.606444,999.032)
+box invis wid 0 ht 1*textht "\s-4LA\s+4" at xy_gg(0.62531,296.431)
+box invis wid 0 ht 1*textht "\s-4MN\s+4" at xy_gg(0.640988,561.639)
+box invis wid 0 ht 1*textht "\s-4MD\s+4" at xy_gg(0.679561,855.201)
+box invis wid 0 ht 1*textht "\s-4WA\s+4" at xy_gg(0.687234,651.376)
+box invis wid 0 ht 1*textht "\s-4TN\s+4" at xy_gg(0.688169,366.428)
+box invis wid 0 ht 1*textht "\s-4WI\s+4" at xy_gg(0.689466,673.797)
+box invis wid 0 ht 1*textht "\s-4MO\s+4" at xy_gg(0.709022,571.858)
+box invis wid 0 ht 1*textht "\s-4IN\s+4" at xy_gg(0.743836,544.225)
+box invis wid 0 ht 1*textht "\s-4MA\s+4" at xy_gg(0.779339,975.498)
+box invis wid 0 ht 1*textht "\s-4VA\s+4" at xy_gg(0.791505,363.265)
+box invis wid 0 ht 1*textht "\s-4GA\s+4" at xy_gg(0.811455,794.222)
+box invis wid 0 ht 1*textht "\s-4NC\s+4" at xy_gg(0.821424,574.07)
+box invis wid 0 ht 1*textht "\s-4NJ\s+4" at xy_gg(0.88819,792.922)
+box invis wid 0 ht 1*textht "\s-4MI\s+4" at xy_gg(0.968263,460.206)
+box invis wid 0 ht 1*textht "\s-4OH\s+4" at xy_gg(1.03531,902.377)
+box invis wid 0 ht 1*textht "\s-4IL\s+4" at xy_gg(1.05807,354.983)
+box invis wid 0 ht 1*textht "\s-4PA\s+4" at xy_gg(1.07488,417.213)
+box invis wid 0 ht 1*textht "\s-4FL\s+4" at xy_gg(1.11186,826.952)
+box invis wid 0 ht 1*textht "\s-4TX\s+4" at xy_gg(1.2301,927.124)
+box invis wid 0 ht 1*textht "\s-4NY\s+4" at xy_gg(1.25504,162.78)
+box invis wid 0 ht 1*textht "\s-4CA\s+4" at xy_gg(1.47363,954.394)
+
+] 
+.PE
+.lf 9

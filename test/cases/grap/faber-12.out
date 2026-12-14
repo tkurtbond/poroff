@@ -1,0 +1,96 @@
+.lf 1 faber-12.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-12.in
+.lf 1 states.d
+.lf 6 faber-12.in
+Graph: [
+	# gg 0.3 .. 35, 0.8 .. 60
+define xy_gg @ 	(($1)-(-0.522879))*1.45142, (($2)-(-0.09691))*1.06663 @
+define x_gg @ 	(($1)-(-0.522879))*1.45142 @
+define y_gg @ 	(($1)-(-0.09691))*1.06663 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Autoticks:	# x 0.3..35, y 0.8..60;   xt 0.3,35, yt 0.8,60, xq,xm = 0.1,0, yq,ym = 0.1,0
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(0),0)
+	box invis "1" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(1),0)
+	box invis "10" ht .25 wid 0 with .n at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(0))
+	"1 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(0.30103))
+	"2 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(0.69897))
+	"5 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(1))
+	"10 " wid 0.37 rjust at last line.end
+	line  left ticklen from (0,y_gg(1.30103))
+	"20 " wid 0.37 rjust at last line.end
+	line  left ticklen from (0,y_gg(1.69897))
+	"50 " wid 0.37 rjust at last line.end
+	textht = 0.166667
+	textwid = 1.8
+Label:	box invis wid 0 ht 1*textht "Representatives to Congress" wid textwid with .e at Frame.w - (0.2,0)
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "Population (Millions)" with .n at Frame.s - (0,2 * textht)
+"\s-3\(ob\s0" at xy_gg(-0.343338,0)
+"\s-3\(ob\s0" at xy_gg(-0.259603,0)
+"\s-3\(ob\s0" at xy_gg(-0.249678,0)
+"\s-3\(ob\s0" at xy_gg(-0.194635,0)
+"\s-3\(ob\s0" at xy_gg(-0.176416,0)
+"\s-3\(ob\s0" at xy_gg(-0.157388,0)
+"\s-3\(ob\s0" at xy_gg(-0.0974179,0)
+"\s-3\(ob\s0" at xy_gg(0.0015018,0.30103)
+"\s-3\(ob\s0" at xy_gg(0.00292121,0.30103)
+"\s-3\(ob\s0" at xy_gg(0.0446295,0.30103)
+"\s-3\(ob\s0" at xy_gg(0.0450302,0.30103)
+"\s-3\(ob\s0" at xy_gg(0.0798441,0.30103)
+"\s-3\(ob\s0" at xy_gg(0.0891729,0.30103)
+"\s-3\(ob\s0" at xy_gg(0.180432,0.477121)
+"\s-3\(ob\s0" at xy_gg(0.198213,0.477121)
+"\s-3\(ob\s0" at xy_gg(0.236247,0.477121)
+"\s-3\(ob\s0" at xy_gg(0.253696,0.477121)
+"\s-3\(ob\s0" at xy_gg(0.371202,0.60206)
+"\s-3\(ob\s0" at xy_gg(0.394027,0.60206)
+"\s-3\(ob\s0" at xy_gg(0.410476,0.69897)
+"\s-3\(ob\s0" at xy_gg(0.443538,0.69897)
+"\s-3\(ob\s0" at xy_gg(0.453673,0.69897)
+"\s-3\(ob\s0" at xy_gg(0.497701,0.778151)
+"\s-3\(ob\s0" at xy_gg(0.516815,0.778151)
+"\s-3\(ob\s0" at xy_gg(0.517776,0.778151)
+"\s-3\(ob\s0" at xy_gg(0.542415,0.778151)
+"\s-3\(ob\s0" at xy_gg(0.564101,0.778151)
+"\s-3\(ob\s0" at xy_gg(0.566472,0.778151)
+"\s-3\(ob\s0" at xy_gg(0.606444,0.845098)
+"\s-3\(ob\s0" at xy_gg(0.62531,0.845098)
+"\s-3\(ob\s0" at xy_gg(0.640988,0.90309)
+"\s-3\(ob\s0" at xy_gg(0.679561,0.90309)
+"\s-3\(ob\s0" at xy_gg(0.687234,0.90309)
+"\s-3\(ob\s0" at xy_gg(0.688169,0.954243)
+"\s-3\(ob\s0" at xy_gg(0.689466,0.954243)
+"\s-3\(ob\s0" at xy_gg(0.709022,0.954243)
+"\s-3\(ob\s0" at xy_gg(0.743836,1)
+"\s-3\(ob\s0" at xy_gg(0.779339,1.04139)
+"\s-3\(ob\s0" at xy_gg(0.791505,1.04139)
+"\s-3\(ob\s0" at xy_gg(0.811455,1.04139)
+"\s-3\(ob\s0" at xy_gg(0.821424,1.07918)
+"\s-3\(ob\s0" at xy_gg(0.88819,1.11394)
+"\s-3\(ob\s0" at xy_gg(0.968263,1.20412)
+"\s-3\(ob\s0" at xy_gg(1.03531,1.27875)
+"\s-3\(ob\s0" at xy_gg(1.05807,1.30103)
+"\s-3\(ob\s0" at xy_gg(1.07488,1.32222)
+"\s-3\(ob\s0" at xy_gg(1.11186,1.36173)
+"\s-3\(ob\s0" at xy_gg(1.2301,1.47712)
+"\s-3\(ob\s0" at xy_gg(1.25504,1.49136)
+"\s-3\(ob\s0" at xy_gg(1.47363,1.716)
+
+] 
+.PE
+.lf 8

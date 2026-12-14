@@ -1,0 +1,16 @@
+.G1
+label left "Winning Time" left .3
+label bot "Olympics Men's 400 m"
+bestsofar = 1000
+anchor = 0
+copy "400mpairs.d" thru {
+	bullet at $1,$2
+	if ( anchor != 0 ) then { 
+		line from anchor, bestsofar to $1,bestsofar
+	}
+	bestsofar = min(bestsofar,$2)
+	if ( bestsofar == $2 ) then { 
+		anchor = $1
+	}
+}
+.G2

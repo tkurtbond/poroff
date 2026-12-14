@@ -1,0 +1,26 @@
+.G1
+xv = 3
+yv = xv^2 + 1
+if xv > 2 then { print "big" } else { print "small" }
+if xv == 3 then { z = sqrt(16) }
+print z
+print log(100); print exp(0); print sin(0); print cos(0)
+print atan2(1,1); print int(3.7); print min(2,5); print max(2,5)
+s = 5
+copy until "XX" thru { $1 $2 }
+1 2
+3 4
+XX
+define m { $1, $2+1 }
+m(1,2)
+pic box at 0,0
+graph A
+1 1
+2 2
+graph B with .w at A.e + (0.1,0)
+coord B x 0,5 y 0,5
+3 3
+.G2
+.G1 3
+1 1
+.G2

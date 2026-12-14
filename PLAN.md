@@ -6304,6 +6304,23 @@ Phase 11.1, chunk 2's choices (2026-12-13):
 - **#8b**: the exit status is 1 if any picture had an error, as
   gpic's is; the C's was their count, 0 after 256 of them.
 
+Raised in Phase 12's survey (2026-12-14), as grap's #7b, and made in
+pic before grap:
+
+- **#7b**: a `for` loop goes the way its first step goes, and goes
+  round until the variable is past the limit that way by more than
+  0.001 of that step. The C went round while the variable was at most
+  1.001 times the limit ("BUG: this should depend on op and
+  direction"), so `3 to 1 by -1` and `16 to 1 by /2` never ran,
+  `-5 to -1` stopped at -2, `0 to 10 by 0.003` ran on to 10.008, and
+  `5 to 5 by -1` counted down for ever. `src/PicFor.Mod`,
+  `test/cases/pic/fordirection` (the expected files poroff's, checked
+  by hand, and the same as gpic's but for `by /2`, which gpic
+  lacks; the reference's run of it never ends), and
+  `docs/user/differences.md`; `loops` lost its line counting down,
+  which the reference never ran, and was made again with the
+  reference. `make test` passes on atla (2026-12-14, poc 0.20.0).
+
 ### Phase 11.1: Input
 
 - The lexer from `picl.l`: `define`, macros with arguments, `copy`,
@@ -6509,10 +6526,266 @@ compared.
 
 ## Phase 12: grap
 
+### Decisions (2026-12-14)
+
+The survey's choices (Phase 12.1, "Survey"), answered on 2026-12-14:
+
+- **#1b**: the C's `WARNING`s are real warnings ("grap: warning:
+  ... near file:line", no context), which let the graph through and
+  leave the status 0, as pic's #7b.
+- **#2b**: after a syntax error the graph is given up through its
+  `.G2`, none of it written, the `.lf` after naming the next line,
+  as pic's #1b.
+- **#3b**: the exit status is 1 if any graph had an error, as pic's
+  #8b.
+- **#4b**: a conversion in `sprintf`, `plot`'s format or a tick's
+  format other than `%e`, `%f`, `%g` (and capitals) or `%%` is
+  copied as written, the first in each format warned of, as pic's
+  #6b.
+- **#5a**: `-d`'s trace is ported, its crash fixed and the graph
+  written to standard output, not `grap.temp`, as pic's #6a.
+- **#6a**: grap's output is flushed before `sh` runs its command, as
+  poroff's pic does.
+- **#8b**: case tests for each statement, `grap.1`'s commented-out
+  example graph, and the examples of Ted Faber's grap (BSD licence)
+  that use none of its extensions.
+- **#7b**: a `for` loop goes the way its first step goes, and stops
+  once the variable is past the limit by more than 0.001 of that
+  step, as pic's #7b (Phase 11's decisions), made in pic first. The
+  C's test, the same as pic's, never ran a loop counting down and
+  lost a negative limit's last pass.
+
 ### Phase 12.1: The grammar
 
 - `grapl.l` and `grap.y`: frames, coordinates, ticks, labels, `plot`,
   `draw`, `iterate`, macros, `copy` with data files.
+
+#### Survey (2026-12-14, atla, flex 2.6.4, bison 3.8.2)
+
+- **What grap is in the C.** `grap/` (Lucent Public License 1.02):
+  `grap.y` (410 lines), `grapl.l` (240), `grap.h`, `main.c` (the
+  command, the built-in variables, `getdata`), `input.c` (the input
+  stack, `define`, `copy`, `thru`, `sh`, errors: nearly pic's),
+  `misc.c`, `for.c`, `coord.c`, `frame.c`, `label.c`, `plot.c`,
+  `ticks.c` and `print.c` (the output); 3327 lines, and
+  `grap.defines` (26 lines: `bullet`, `plus`, `box`, `star`, `dot`,
+  `times`, `htick`, `vtick`, `square`, `delta`), installed in
+  `ucblib`, not `ucblib/doctools`.
+- **What it does.** `getdata` copies text up to `.G1 [width]`, which
+  becomes `.PS width`, `scale = 1` and a `.lf`; the graph's
+  statements are parsed and its pic is written to a temporary file
+  (`/var/tmp/grapXXXXXX`, made at start even with no graphs); at
+  `.G2`, `print` writes the coordinate systems' `define`s to the
+  output and copies the temporary file after them. Each run begins
+  with `define pid /<pid>/` and `copy "<LIBDIR>/grap.defines"`
+  pushed (not with `-l`). Options: `-d` (trace), `-l` (no
+  `grap.defines`), `-S` (no `sh`), `-U` (ignored).
+- **flex's tables.** The default compressed tables: `yy_accept`
+  (301), `yy_ec` (256), `yy_meta` (49), `yy_base` and `yy_def`
+  (312), `yy_nxt` and `yy_chk` (537); 98 rule cases; start
+  conditions `A`, `str`, `def`, `thru`, `sh`; `^` rules (`^Endfor\n`,
+  `^"."`, so `yy_at_bol`); no `REJECT` or `yymore`, `nounput`.
+  `YY_INPUT` is `xxinput`, and a NUL ends the input as end of file
+  does. RoffFlex, made for pic, runs it as it is.
+- **bison's tables.** `bison -y grap.y`: 416 states, 47 shift/reduce
+  conflicts settled by shifting. RoffLalr runs them as it runs eqn's
+  and pic's.
+- **Floating point.** Everything is `double` (one `float`, a
+  constant 1.0, in `ticks.c`); the output is `%g` and `%.2f`; `log`,
+  `exp`, `sqrt` and `pow` come from libm, with `errno` checked
+  (`errcheck`: "log argument out of domain", "result out of range",
+  so pounix's `UnixErrors.ERANGE` again); `%` and `int()` go through
+  `(long)`. `rand()` is `(double)random()/RAND_MAX`, never seeded:
+  PicMath's glibc `random()` from seed 1. grap counts as
+  floating-point code for the hosts: the five x86 hosts and sadric.
+- **The reference's memory bugs** (decision 11): `getarg` and
+  `do_thru` copy an argument into `argval[1000]` unchecked; `copy`
+  pushes `infile[10]` unchecked; `sprntf` with six or more
+  arguments formats an uninitialized buffer; `-d` crashes at once
+  (`pushsrc`'s trace prints the file name string as an `Infile`),
+  and would `fclose(stdout)` in `print`, since `-d` writes the graph
+  to `grap.temp` and then to standard output; a fatal error leaves
+  its temporary file behind. poroff keeps the graph in memory, so
+  it makes no temporary file.
+- **Behaviours to settle** (checked on the reference, the choices
+  below):
+  - `WARNING` calls `yyerror`, so every warning ("division by 0",
+    "mod division by 0", errcheck's two, "newline in string",
+    "string too long", "too many numbers", "%s used as variable and
+    definition", "graph name %s must be capitalized", "no name on
+    graph statement", "-S inhibited execution of shell command",
+    "too many expressions in sprintf") gives the graph up, as pic's
+    did before its #7b: `a = 1/0` gives "division by 0 near
+    in.g:5", the graph is dropped, and `fgets` eats the rest of the
+    line after the error (the next line, here).
+  - After a syntax error ("syntax error near file:line", " context
+    is", ">>> <<<"), `eprint` reads the rest of the line with
+    `fgets` and pushes back `\n.G2\n`, so the rest of the graph is
+    written out as text, as pic's was before its #1b. The status
+    stays 0 (pic's #8b).
+  - A fatal error (`copy "nosuch"`: "can't open file nosuch???: No
+    such file or directory\n near in.g:3", `perror`'s form) exits 1
+    with `.PS` written and no `.PE`.
+  - `sprintf`, `plot`'s format and a tick's format (`ticks ... "%d"`)
+    hand doubles to the user's conversion: `%d` prints garbage.
+  - `sh`'s output comes before grap's own (unflushed) output when
+    standard output is a pipe or a file; pic's port flushes first.
+  - `for` with a negative step never runs (`nextfor` compares
+    `> SLOP * to`, the C's "BUG: this should depend on op and
+    direction"), as in pic, whose port keeps it.
+- **The corpus is thin.** `test/corpus.txt` has upstream's
+  `test/grap/grap.roff` (two graphs, `copy` of `data/ttrev.data`
+  and `data/rawgrades`) and `test/pic/pic.roff` (whose only graph is
+  commented out), each through `grap`, `pic`, `troff` and `dpost`.
+  `grap.1`'s example graph is commented out (it is plan9's
+  `grap.1`'s). plan9port's grap (`/usr/local/plan9/bin/grap`, the
+  same program, older) is on atla; no BSD host has a grap, and
+  nothing under `/usr/share/doc` has a `.G1`.
+
+#### Chunks (proposed)
+
+1. `tools/mkgraplex` (flex's tables into `src/GrapLexTables.Mod`),
+   `tools/mkgraptables` (bison's into `src/GrapTables.Mod`), the
+   lexer's actions (`src/GrapLex.Mod`) and the input
+   (`src/GrapInput.Mod`, `input.c`, sharing what it can with
+   PicInput), with `getdata`; checked token by token against
+   upstream's lexer and input through a dump oracle
+   (`tools/graplexdump.c`, `tools/mkgraplexdump`), as pic's were.
+2. The rest: the grammar's actions, coordinates, frames, labels,
+   ticks and grids, `plot`, `draw`, `next`, `for`, `if`, `sh`, the
+   functions, and `print`, the graph kept in memory; `grap.defines`
+   in `data`; `src/grap.Mod`. Case tests in `test/cases/grap`, the
+   corpus's grap runs in `make compare`, valgrind, and the hosts
+   (the five x86 and sadric, then the six at the phase's end).
+
+#### Chunk 1: the lexer and the input (2026-12-14, atla, poc 0.20.0)
+
+In progress: the code and its tests are written and pass on atla;
+the user made its four choices on 2026-12-14 (below).
+
+- The choices (2026-12-14):
+  - #1b: an error's context prints the last word read between `>>>`
+    and `<<<`, as pic's does (the C's loop for it began where the
+    line's loop stopped, so printed none).
+  - #2b: a `sh` command is given to `sh -c` as written, as pic's is.
+    The C writes each single quote `'\''` "to protect interior
+    quotes": plan9's grap, which heirloom's comes from, wrapped the
+    command in `rc -c '...'`; heirloom's dropped the wrapper and kept
+    the quoting, which broke a command with a quote in it (and its
+    message, sh's own, differed from system to system).
+  - #3b: the context prints every byte, as pic's does (the C printed
+    only those `isprint` passed).
+  - #4b: `perror`'s line follows only "can't open file", as pic's #5b
+    (the C printed it whenever `errno` was set: by `grap.defines` not
+    opening, or by a function out of range). Its test comes with
+    chunk 2, since `copy` opens its file from the parser.
+
+- `tools/mkgraplex` makes flex's tables for `grapl.l`
+  (`src/GrapLexTables.Mod`), run by RoffFlex as pic's are;
+  `tools/mkgraptables` makes bison's for `grap.y`
+  (`src/GrapTables.Mod`). `src/GrapLex.Mod` is the rules' actions,
+  `src/GrapInput.Mod` is `input.c` (the sources, pushback, `define`,
+  arguments, `thru`, `sh`, the messages), `src/GrapFor.Mod` is
+  `for.c`, `src/GrapSym.Mod` the symbol table, `src/GrapOut.Mod` the
+  graph's output kept in memory (no temporary file), and
+  `src/GrapMain.Mod` is `main.c`'s command and `getdata`, with
+  `grap.defines` in `data` (installed with the rest, read through
+  `RoffData.grapDefs`).
+- `tools/graplexdump.c` and `tools/mkgraplexdump` are the oracle:
+  upstream's grap with `yyparse` replaced by a loop printing each
+  token and its value, built with ASan, its sources patched with
+  decision 11's fixes, the choices #1b, #2b, #3b and #6a, and this
+  chunk's #1b, #3b and #4b, and with pic's lexer choices #2b, #3b and
+  #4b, as grap's port makes them.
+  `test/GrapDump.Mod` prints the same through GrapLex, and
+  `test/GrapLexDumpTest` runs the 21 scenarios of
+  `test/grap/lex/scenarios` (19 documents, with `-S`, `-d`, `-l`,
+  `-U` and an unknown option) against the oracle's output: it matches
+  byte for byte, standard output and standard error. `GrapLexFixTest`
+  (`test/grap/fix`) has the five documents the C crashes on or bounds
+  (`Endfor` with no loop, pushback and argument stack overflow, 105
+  arguments, a 1200-byte `sh` command), its expected output poroff's,
+  checked by hand against the reference up to its failure.
+- `make test` passes on atla (831 ok), and both dump tests, children
+  included, are clean under valgrind 3.27.1. The hosts wait for chunk
+  2, which brings grap's floating point.
+- Found on the way: `dot(ted)` and `dash(ed)` in `grapl.l` lack a
+  `?`, so only `dotted` and `dashed` are keywords, and `dot` is
+  `grap.defines`' macro; kept, as the C has it. A definition's
+  delimiter other than `{` is closed by the same character, so
+  `define m (a)` runs to the next `(`; kept.
+- The differences are in `docs/user/differences.md`, "grap".
+
+#### Chunk 2: the rest of grap (2026-12-14, atla, poc 0.20.0)
+
+Done (2026-12-14): the code and its cases pass on atla, and the tests
+pass on the five x86 BSD hosts (before the grid's #1b, which is pure
+Oberon, checked on atla) and rackhir (after it), standing in for
+sadric, which was out of reach.
+
+- The choices (2026-12-14):
+  - #1b: the lines `do_first` pushes (`copy` of `grap.defines`, the
+    file, `define pid`) are kept out of the error ring until a
+    character of the input file is read, so an error's context no
+    longer depends on the install path's length or the pid's digits
+    (the C's context was cut where the ring wrapped). The oracle
+    (`tools/mkgraplexdump`) is patched the same way, and
+    `GrapLexDumpTest`'s `ctx` shows it.
+  - The user asked how groff handles four of grap's oddities; groff
+    has no grap of its own, so Ted Faber's grap's source (the grap
+    used with groff) was read. Setting the variable `ticklen` does
+    nothing in either, so it is kept. For the others:
+  - #2b: `ticks at ...` with no side named before the list is a
+    syntax error, as in Faber's grammar (the C wrote only the
+    `Ticks_gg:` header, and `ticks at 1, 2 left` turned the left
+    side's own ticks off). Test `ticksnoside`.
+  - #3b: the frame's size is set back at a `graph` statement that
+    follows a graph written, as Faber's grap starts a new frame there
+    (the C set it back only at `.G1`). Test `frameht`.
+  - #4b: a `ticks` or `grid` iterator that never reaches its limit
+    (starting past it, which the C passed over in silence, or with a
+    step that doesn't bring it nearer, where the C stopped at 200
+    ticks) warns and draws nothing. Test `tickreach`.
+  - #1b (asked after #2b): `grid`'s list with no side named before
+    it is a syntax error too (the C wrote an empty `Grid_gg:`
+    header); `grid` with no side and no list still writes nothing.
+    Test `gridnoside`.
+
+- The modules: `src/GrapParse.Mod` (the grammar's actions, `grap.y`'s
+  tables through RoffLalr), `src/GrapAttr.Mod` (`misc.c`'s
+  attributes, `sprntf`, `label.c`, `coord.c`), `src/GrapPlot.Mod`
+  (`plot.c`, `frame.c`), `src/GrapTicks.Mod` (`ticks.c`),
+  `src/GrapPrint.Mod` (`print.c`, the graph written from memory),
+  `src/GrapMath.Mod` (the functions, `errcheck`, the `long`
+  conversions), and `src/grap.Mod`, the command. pic's `random()` and
+  its format conversions moved out of PicMath into
+  `src/RoffRandom.Mod` and `src/RoffSprintf.Mod`, which both use; pic's
+  cases are unchanged.
+- `tools/normalize` makes the `.lf` naming `grap.defines`
+  `@LIB@/grap.defines`.
+- 64 cases in `test/cases/grap`: one or more for each statement,
+  `grap.1`'s commented-out example (`manpage`), and 35 of Ted Faber's
+  example graphs (`faber-*`, with their data files, his licence in
+  `FABER-COPYRIGHT`, the source in `README`), all made by the
+  reference; and 15 `.differs` cases (`divzero`, `lowername`,
+  `syntax`, `nocopy`, `format`, `loops`, `sh`, `shsafe`, `shunsafe`,
+  `manynums`, `longname`, `ticksnoside`, `gridnoside`, `frameht`,
+  `tickreach`),
+  poroff's output, checked by hand against
+  the reference's. The other 19 of Faber's graphs use his extensions:
+  they are syntax errors to the reference too, and differ only by
+  #1b, #2b and #3b (five checked).
+- `make compare`: the corpus's two grap runs are the same as the
+  reference's. valgrind is clean on the 64 cases' runs (3.27.1).
+- Kept as the C has it (checked on the reference, the same in
+  poroff): the variable `ticklen` does nothing, since `endstat`
+  resets it to 0.1.
+- The reference's memory bugs fixed (decision 11): numbers past the
+  200th on a line, `sprintf` with six or more expressions, a graph's
+  name of 50 bytes or more, and `-d`'s `fclose(stdout)` (with #5a);
+  `%` and `int()` give x86-64's `long` for a double outside its range,
+  and a remainder by -1 is 0. The differences are in
+  `docs/user/differences.md`, "grap".
 
 ### Phase 12.2: Output
 

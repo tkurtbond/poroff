@@ -1,0 +1,166 @@
+.lf 1 faber-40.in
+.PS 4
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-40.in
+Graph: [
+	# gg -21 .. 21, 0 .. 70
+define xy_gg @ 	(($1)-(-21))*0.142857, (($2)-(0))*0.0714286 @
+define x_gg @ 	(($1)-(-21))*0.142857 @
+define y_gg @ 	(($1)-(0))*0.0714286 @
+	frameht = 5
+	framewid = 6
+Frame:	box ht frameht wid framewid with .sw at 0,0 invis
+	line from Frame.nw to Frame.ne invis
+	line from Frame.sw to Frame.se invis
+	line from Frame.sw to Frame.nw invis
+	line from Frame.se to Frame.ne invis
+.ps 14
+line dashed from xy_gg(0,0) to xy_gg(0,68)
+line dotted from xy_gg(-11,0) to xy_gg(-11,70)
+line dotted from xy_gg(11,0) to xy_gg(11,70)
+box invis wid 0 ht 1*textht "clock" rjust at xy_gg(-21,3.5)
+box invis wid 0 ht 1*textht "data" rjust at xy_gg(-21,35)
+box invis wid 0 ht 1*textht "timing reference" below at xy_gg(0,-1)
+box invis wid 0 ht 1*textht "recovery window" at xy_gg(0,70)
+arrow  from xy_gg(-6,70) to xy_gg(-10,70)
+arrow  from xy_gg(6,70) to xy_gg(10,70)
+box invis wid 0 ht 1*textht "``perfect'' data" at xy_gg(0,13.5)
+box invis wid 0 ht 1*textht "jitter" at xy_gg(0,23.5)
+box invis wid 0 ht 1*textht "timing offset" at xy_gg(0,38.3)
+box invis wid 0 ht 1*textht "timing offset + jitter" at xy_gg(0,58.3)
+.\"	clock
+Lgg: xy_gg(-21,7)
+line  from Lgg to xy_gg(-16,0); Lgg: Here
+line  from Lgg to xy_gg(-2.5,0); Lgg: Here
+line  from Lgg to xy_gg(2.5,7); Lgg: Here
+line  from Lgg to xy_gg(16,7); Lgg: Here
+line  from Lgg to xy_gg(21,0); Lgg: Here
+.\"	perfect data
+Lgg: xy_gg(-21,17)
+line  from Lgg to xy_gg(-16,10); Lgg: Here
+line  from Lgg to xy_gg(16,10); Lgg: Here
+line  from Lgg to xy_gg(21,17); Lgg: Here
+Lgg: xy_gg(-21,10)
+line  from Lgg to xy_gg(-16,17); Lgg: Here
+line  from Lgg to xy_gg(16,17); Lgg: Here
+line  from Lgg to xy_gg(21,10); Lgg: Here
+.\"	data with jitter +-3 ns
+Lgg: xy_gg(-21,27)
+line  from Lgg to xy_gg(-16,20); Lgg: Here
+line  from Lgg to xy_gg(16,20); Lgg: Here
+line  from Lgg to xy_gg(21,27); Lgg: Here
+Lgg: xy_gg(-21,20)
+line  from Lgg to xy_gg(-16,27); Lgg: Here
+line  from Lgg to xy_gg(16,27); Lgg: Here
+line  from Lgg to xy_gg(21,20); Lgg: Here
+.\"	+3 ns
+Lgg: xy_gg(-21,27)
+line dashed from Lgg to xy_gg(-18,27); Lgg: Here
+line dashed from Lgg to xy_gg(-13,20); Lgg: Here
+line dashed from Lgg to xy_gg(19,20); Lgg: Here
+line dashed from Lgg to xy_gg(21,22.8); Lgg: Here
+Lgg: xy_gg(-21,20)
+line dashed from Lgg to xy_gg(-18,20); Lgg: Here
+line dashed from Lgg to xy_gg(-13,27); Lgg: Here
+line dashed from Lgg to xy_gg(19,27); Lgg: Here
+line dashed from Lgg to xy_gg(21,24.2); Lgg: Here
+.\"	-3 ns
+Lgg: xy_gg(-21,22.8)
+line dashed from Lgg to xy_gg(-19,20); Lgg: Here
+line dashed from Lgg to xy_gg(13,20); Lgg: Here
+line dashed from Lgg to xy_gg(18,27); Lgg: Here
+line dashed from Lgg to xy_gg(21,27); Lgg: Here
+Lgg: xy_gg(-21,24.2)
+line dashed from Lgg to xy_gg(-19,27); Lgg: Here
+line dashed from Lgg to xy_gg(13,27); Lgg: Here
+line dashed from Lgg to xy_gg(18,20); Lgg: Here
+line dashed from Lgg to xy_gg(21,20); Lgg: Here
+.\"	timing offset +3 ns
+Lgg: xy_gg(-21,37)
+line  from Lgg to xy_gg(-18,37); Lgg: Here
+line  from Lgg to xy_gg(-13,30); Lgg: Here
+line  from Lgg to xy_gg(19,30); Lgg: Here
+line  from Lgg to xy_gg(21,32.8); Lgg: Here
+Lgg: xy_gg(-21,30)
+line  from Lgg to xy_gg(-18,30); Lgg: Here
+line  from Lgg to xy_gg(-13,37); Lgg: Here
+line  from Lgg to xy_gg(19,37); Lgg: Here
+line  from Lgg to xy_gg(21,34.2); Lgg: Here
+.\"	timing offset -3 ns
+Lgg: xy_gg(-21,44.2)
+line  from Lgg to xy_gg(-19,47); Lgg: Here
+line  from Lgg to xy_gg(13,47); Lgg: Here
+line  from Lgg to xy_gg(18,40); Lgg: Here
+line  from Lgg to xy_gg(21,40); Lgg: Here
+Lgg: xy_gg(-21,42.8)
+line  from Lgg to xy_gg(-19,40); Lgg: Here
+line  from Lgg to xy_gg(13,40); Lgg: Here
+line  from Lgg to xy_gg(18,47); Lgg: Here
+line  from Lgg to xy_gg(21,47); Lgg: Here
+.\"	+3 ns timing offset +-3 ns jitter
+.\"	+3 ns timing offset
+Lgg: xy_gg(-21,57)
+line  from Lgg to xy_gg(-18,57); Lgg: Here
+line  from Lgg to xy_gg(-13,50); Lgg: Here
+line  from Lgg to xy_gg(19,50); Lgg: Here
+line  from Lgg to xy_gg(21,52.8); Lgg: Here
+Lgg: xy_gg(-21,50)
+line  from Lgg to xy_gg(-18,50); Lgg: Here
+line  from Lgg to xy_gg(-13,57); Lgg: Here
+line  from Lgg to xy_gg(19,57); Lgg: Here
+line  from Lgg to xy_gg(21,54.2); Lgg: Here
+.\"	-3 ns jitter around +3 ns timing offset
+Lgg: xy_gg(-21,57)
+line dashed from Lgg to xy_gg(-15,57); Lgg: Here
+line dashed from Lgg to xy_gg(-10,50); Lgg: Here
+line dashed from Lgg to xy_gg(21,50); Lgg: Here
+Lgg: xy_gg(-21,50)
+line dashed from Lgg to xy_gg(-15,50); Lgg: Here
+line dashed from Lgg to xy_gg(-10,57); Lgg: Here
+line dashed from Lgg to xy_gg(21,57); Lgg: Here
+.\"	+3 ns jitter around +3 ns timing offset
+Lgg: xy_gg(-21,57)
+line dashed from Lgg to xy_gg(-16,50); Lgg: Here
+line dashed from Lgg to xy_gg(16,50); Lgg: Here
+line dashed from Lgg to xy_gg(21,57); Lgg: Here
+Lgg: xy_gg(-21,50)
+line dashed from Lgg to xy_gg(-16,57); Lgg: Here
+line dashed from Lgg to xy_gg(16,57); Lgg: Here
+line dashed from Lgg to xy_gg(21,50); Lgg: Here
+.\"	-3 ns timing offset +-3 ns jitter
+.\"	-3 ns timing offset
+Lgg: xy_gg(-21,64.2)
+line  from Lgg to xy_gg(-19,67); Lgg: Here
+line  from Lgg to xy_gg(13,67); Lgg: Here
+line  from Lgg to xy_gg(18,60); Lgg: Here
+line  from Lgg to xy_gg(21,60); Lgg: Here
+Lgg: xy_gg(-21,62.8)
+line  from Lgg to xy_gg(-19,60); Lgg: Here
+line  from Lgg to xy_gg(13,60); Lgg: Here
+line  from Lgg to xy_gg(18,67); Lgg: Here
+line  from Lgg to xy_gg(21,67); Lgg: Here
+.\"	-3 ns jitter around -3 ns timing offset
+Lgg: xy_gg(-21,67)
+line dashed from Lgg to xy_gg(10,67); Lgg: Here
+line dashed from Lgg to xy_gg(15,60); Lgg: Here
+line dashed from Lgg to xy_gg(21,60); Lgg: Here
+Lgg: xy_gg(-21,60)
+line dashed from Lgg to xy_gg(10,60); Lgg: Here
+line dashed from Lgg to xy_gg(15,67); Lgg: Here
+line dashed from Lgg to xy_gg(21,67); Lgg: Here
+.\"	+3 ns jitter around -3 ns timing offset
+Lgg: xy_gg(-21,60)
+line dashed from Lgg to xy_gg(-16,67); Lgg: Here
+line dashed from Lgg to xy_gg(16,67); Lgg: Here
+line dashed from Lgg to xy_gg(21,60); Lgg: Here
+Lgg: xy_gg(-21,67)
+line dashed from Lgg to xy_gg(-16,60); Lgg: Here
+line dashed from Lgg to xy_gg(16,60); Lgg: Here
+line dashed from Lgg to xy_gg(21,67); Lgg: Here
+.ps
+
+] 
+.PE
+.lf 175

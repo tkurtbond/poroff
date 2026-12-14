@@ -7,7 +7,7 @@
 .PS 2.667i 4.133i 
 .lf 64
 .lf 2
-.lf 1 /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/grap.defines
+.lf 1 @LIB@/grap.defines
 .lf 1 grap.roff
 .lf 1 data/ttrev.data
 .lf 10 grap.roff

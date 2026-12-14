@@ -1,0 +1,20 @@
+.G1
+define box {"\s-2\f(ZD\N'110'\fP\s0"}
+frame ht 2 wid 2
+coord x 0,3 y 0,6
+ticks off
+ticks left in left .1 from 1 to 5
+ticks right in from 1 to 5 ""
+ticks bot in down .1 from 1 to 2
+ticks top in from 1 to 2 ""
+bullet at 1,1
+plus at 1,2
+box at 1,3
+star at 1,4
+dot at 1,5
+times at 2,1
+htick at 2,2
+vtick at 2,3
+square at 2,4
+delta at 2,5
+.G2

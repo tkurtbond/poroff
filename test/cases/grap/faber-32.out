@@ -1,0 +1,64 @@
+.lf 1 faber-32.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-32.in
+Graph: [
+	# gg 0 .. 3, 0 .. 6
+define xy_gg @ 	(($1)-(0))*0.666667, (($2)-(0))*0.333333 @
+define x_gg @ 	(($1)-(0))*0.666667 @
+define y_gg @ 	(($1)-(0))*0.333333 @
+	frameht = 2
+	framewid = 2
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Ticks_gg:
+	ticklen = 0.1
+	line  right ticklen from (0,y_gg(1))
+	"1 " wid 0.13 rjust at last line.start + (-0.1,0)
+	line  right ticklen from (0,y_gg(2))
+	"2 " wid 0.13 rjust at last line.start + (-0.1,0)
+	line  right ticklen from (0,y_gg(3))
+	"3 " wid 0.13 rjust at last line.start + (-0.1,0)
+	line  right ticklen from (0,y_gg(4))
+	"4 " wid 0.13 rjust at last line.start + (-0.1,0)
+	line  right ticklen from (0,y_gg(5))
+	"5 " wid 0.13 rjust at last line.start + (-0.1,0)
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (framewid,y_gg(1))
+	" " wid 0.00 ljust at last line.start
+	line  left ticklen from (framewid,y_gg(2))
+	" " wid 0.00 ljust at last line.start
+	line  left ticklen from (framewid,y_gg(3))
+	" " wid 0.00 ljust at last line.start
+	line  left ticklen from (framewid,y_gg(4))
+	" " wid 0.00 ljust at last line.start
+	line  left ticklen from (framewid,y_gg(5))
+	" " wid 0.00 ljust at last line.start
+Ticks_gg:
+	ticklen = 0.1
+	line  up ticklen from (x_gg(1),0)
+	box invis "1" ht .25 wid 0 with .n at last line.start + (0,-0.1)
+	line  up ticklen from (x_gg(2),0)
+	box invis "2" ht .25 wid 0 with .n at last line.start + (0,-0.1)
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(1),frameht)
+	box invis "" ht .2 wid 0 with .s at last line.start
+	line  down ticklen from (x_gg(2),frameht)
+	box invis "" ht .2 wid 0 with .s at last line.start
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(1,1)
+box invis wid 0 ht 1*textht "\s-3\(pl\s0" at xy_gg(1,2)
+box invis wid 0 ht 1*textht "\s-2\f(ZD\N'110'\fP\s0" at xy_gg(1,3)
+box invis wid 0 ht 1*textht "\(**" at xy_gg(1,4)
+box invis wid 0 ht 1*textht "\v'-.2m'\s+4.\s0\v'.2m'" at xy_gg(1,5)
+box invis wid 0 ht 1*textht "\s-3\(mu\s0" at xy_gg(2,1)
+box invis wid 0 ht 1*textht "\-" at xy_gg(2,2)
+box invis wid 0 ht 1*textht "\(or" at xy_gg(2,3)
+box invis wid 0 ht 1*textht "\s-3\(sq\s0" at xy_gg(2,4)
+box invis wid 0 ht 1*textht "\s-3\(*D\s0" at xy_gg(2,5)
+
+] 
+.PE
+.lf 21

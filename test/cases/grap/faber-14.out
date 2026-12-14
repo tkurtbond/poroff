@@ -1,0 +1,105 @@
+.lf 1 faber-14.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-14.in
+Graph: [
+	# gg 0 .. 6.2, -0.999923 .. 0.999574
+define xy_gg @ 	(($1)-(-0.434))*0.424448, (($2)-(-1.13989))*0.438707 @
+define x_gg @ 	(($1)-(-0.434))*0.424448 @
+define y_gg @ 	(($1)-(-1.13989))*0.438707 @
+	frameht = 1
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Autoticks:	# x -0.434..6.634, y -1.13989..1.13954;   xt -0.434,6.634, yt -1.13989,1.13954, xq,xm = 2,0, yq,ym = 0.5,0
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(0),0)
+	box invis "0" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(2),0)
+	box invis "2" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(4),0)
+	box invis "4" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(6),0)
+	box invis "6" ht .25 wid 0 with .n at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(-1))
+	"\-1 " wid 0.50 rjust at last line.end
+	line  left ticklen from (0,y_gg(-0.5))
+	"\-0.5 " wid 0.77 rjust at last line.end
+	line  left ticklen from (0,y_gg(0))
+	"0 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(0.5))
+	"0.5 " wid 0.50 rjust at last line.end
+	line  left ticklen from (0,y_gg(1))
+	"1 " wid 0.23 rjust at last line.end
+# for i from 0 to 6.28319 by   0.1 
+Lgg: xy_gg(0,0)
+line  from Lgg to xy_gg(0.1,0.0998334); Lgg: Here
+line  from Lgg to xy_gg(0.2,0.198669); Lgg: Here
+line  from Lgg to xy_gg(0.3,0.29552); Lgg: Here
+line  from Lgg to xy_gg(0.4,0.389418); Lgg: Here
+line  from Lgg to xy_gg(0.5,0.479426); Lgg: Here
+line  from Lgg to xy_gg(0.6,0.564642); Lgg: Here
+line  from Lgg to xy_gg(0.7,0.644218); Lgg: Here
+line  from Lgg to xy_gg(0.8,0.717356); Lgg: Here
+line  from Lgg to xy_gg(0.9,0.783327); Lgg: Here
+line  from Lgg to xy_gg(1,0.841471); Lgg: Here
+line  from Lgg to xy_gg(1.1,0.891207); Lgg: Here
+line  from Lgg to xy_gg(1.2,0.932039); Lgg: Here
+line  from Lgg to xy_gg(1.3,0.963558); Lgg: Here
+line  from Lgg to xy_gg(1.4,0.98545); Lgg: Here
+line  from Lgg to xy_gg(1.5,0.997495); Lgg: Here
+line  from Lgg to xy_gg(1.6,0.999574); Lgg: Here
+line  from Lgg to xy_gg(1.7,0.991665); Lgg: Here
+line  from Lgg to xy_gg(1.8,0.973848); Lgg: Here
+line  from Lgg to xy_gg(1.9,0.9463); Lgg: Here
+line  from Lgg to xy_gg(2,0.909297); Lgg: Here
+line  from Lgg to xy_gg(2.1,0.863209); Lgg: Here
+line  from Lgg to xy_gg(2.2,0.808496); Lgg: Here
+line  from Lgg to xy_gg(2.3,0.745705); Lgg: Here
+line  from Lgg to xy_gg(2.4,0.675463); Lgg: Here
+line  from Lgg to xy_gg(2.5,0.598472); Lgg: Here
+line  from Lgg to xy_gg(2.6,0.515501); Lgg: Here
+line  from Lgg to xy_gg(2.7,0.42738); Lgg: Here
+line  from Lgg to xy_gg(2.8,0.334988); Lgg: Here
+line  from Lgg to xy_gg(2.9,0.239249); Lgg: Here
+line  from Lgg to xy_gg(3,0.14112); Lgg: Here
+line  from Lgg to xy_gg(3.1,0.0415807); Lgg: Here
+line  from Lgg to xy_gg(3.2,-0.0583741); Lgg: Here
+line  from Lgg to xy_gg(3.3,-0.157746); Lgg: Here
+line  from Lgg to xy_gg(3.4,-0.255541); Lgg: Here
+line  from Lgg to xy_gg(3.5,-0.350783); Lgg: Here
+line  from Lgg to xy_gg(3.6,-0.44252); Lgg: Here
+line  from Lgg to xy_gg(3.7,-0.529836); Lgg: Here
+line  from Lgg to xy_gg(3.8,-0.611858); Lgg: Here
+line  from Lgg to xy_gg(3.9,-0.687766); Lgg: Here
+line  from Lgg to xy_gg(4,-0.756802); Lgg: Here
+line  from Lgg to xy_gg(4.1,-0.818277); Lgg: Here
+line  from Lgg to xy_gg(4.2,-0.871576); Lgg: Here
+line  from Lgg to xy_gg(4.3,-0.916166); Lgg: Here
+line  from Lgg to xy_gg(4.4,-0.951602); Lgg: Here
+line  from Lgg to xy_gg(4.5,-0.97753); Lgg: Here
+line  from Lgg to xy_gg(4.6,-0.993691); Lgg: Here
+line  from Lgg to xy_gg(4.7,-0.999923); Lgg: Here
+line  from Lgg to xy_gg(4.8,-0.996165); Lgg: Here
+line  from Lgg to xy_gg(4.9,-0.982453); Lgg: Here
+line  from Lgg to xy_gg(5,-0.958924); Lgg: Here
+line  from Lgg to xy_gg(5.1,-0.925815); Lgg: Here
+line  from Lgg to xy_gg(5.2,-0.883455); Lgg: Here
+line  from Lgg to xy_gg(5.3,-0.832267); Lgg: Here
+line  from Lgg to xy_gg(5.4,-0.772764); Lgg: Here
+line  from Lgg to xy_gg(5.5,-0.70554); Lgg: Here
+line  from Lgg to xy_gg(5.6,-0.631267); Lgg: Here
+line  from Lgg to xy_gg(5.7,-0.550686); Lgg: Here
+line  from Lgg to xy_gg(5.8,-0.464602); Lgg: Here
+line  from Lgg to xy_gg(5.9,-0.373877); Lgg: Here
+line  from Lgg to xy_gg(6,-0.279415); Lgg: Here
+line  from Lgg to xy_gg(6.1,-0.182163); Lgg: Here
+line  from Lgg to xy_gg(6.2,-0.0830894); Lgg: Here
+
+] 
+.PE
+.lf 7

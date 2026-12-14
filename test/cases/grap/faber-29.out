@@ -1,0 +1,74 @@
+.lf 1 faber-29.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-29.in
+.lf 1 prof2.d
+.lf 11 faber-29.in
+Graph: [
+	# gg 0 .. 39, -8.7 .. 0
+define xy_gg @ 	(($1)-(-2.73))*0.0674764, (($2)-(-9.309))*0.30248 @
+define x_gg @ 	(($1)-(-2.73))*0.0674764 @
+define y_gg @ 	(($1)-(-9.309))*0.30248 @
+	frameht = 3
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 invis
+	line from Frame.nw to Frame.ne invis
+	line from Frame.sw to Frame.se invis
+	line from Frame.sw to Frame.nw invis
+	line from Frame.se to Frame.ne invis
+Autoticks:	# x -2.73..41.73, y -9.309..0.609;   xt -2.73,41.73, yt -9.309,0.609, xq,xm = 10,0, yq,ym = 2,0
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(0),0)
+	box invis "0" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(10),0)
+	box invis "10" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(20),0)
+	box invis "20" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(30),0)
+	box invis "30" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(40),0)
+	box invis "40" ht .25 wid 0 with .n at last line.end
+line  from xy_gg(0,0) to xy_gg(39,0)
+line  from xy_gg(39,0) to xy_gg(39,-0.7)
+line  from xy_gg(0,-0.7) to xy_gg(39,-0.7)
+box invis wid 0 ht 1*textht "  mcount" ljust at xy_gg(0,-0.35)
+line  from xy_gg(0,-1) to xy_gg(6.6,-1)
+line  from xy_gg(6.6,-1) to xy_gg(6.6,-1.7)
+line  from xy_gg(0,-1.7) to xy_gg(6.6,-1.7)
+box invis wid 0 ht 1*textht "  _strlen" ljust at xy_gg(0,-1.35)
+line  from xy_gg(0,-2) to xy_gg(6,-2)
+line  from xy_gg(6,-2) to xy_gg(6,-2.7)
+line  from xy_gg(0,-2.7) to xy_gg(6,-2.7)
+box invis wid 0 ht 1*textht "  _yylex__Fv" ljust at xy_gg(0,-2.35)
+line  from xy_gg(0,-3) to xy_gg(5.2,-3)
+line  from xy_gg(5.2,-3) to xy_gg(5.2,-3.7)
+line  from xy_gg(0,-3.7) to xy_gg(5.2,-3.7)
+box invis wid 0 ht 1*textht "  _write" ljust at xy_gg(0,-3.35)
+line  from xy_gg(0,-4) to xy_gg(4.6,-4)
+line  from xy_gg(4.6,-4) to xy_gg(4.6,-4.7)
+line  from xy_gg(0,-4.7) to xy_gg(4.6,-4.7)
+box invis wid 0 ht 1*textht "  _yyparse__Fv" ljust at xy_gg(0,-4.35)
+line  from xy_gg(0,-5) to xy_gg(2.6,-5)
+line  from xy_gg(2.6,-5) to xy_gg(2.6,-5.7)
+line  from xy_gg(0,-5.7) to xy_gg(2.6,-5.7)
+box invis wid 0 ht 1*textht "  ___as__6StringRC6String" ljust at xy_gg(0,-5.35)
+line  from xy_gg(0,-6) to xy_gg(2.5,-6)
+line  from xy_gg(2.5,-6) to xy_gg(2.5,-6.7)
+line  from xy_gg(0,-6.7) to xy_gg(2.5,-6.7)
+box invis wid 0 ht 1*textht "  ___13DisplayStringG6Stringidi" ljust at xy_gg(0,-6.35)
+line  from xy_gg(0,-7) to xy_gg(2.5,-7)
+line  from xy_gg(2.5,-7) to xy_gg(2.5,-7.7)
+line  from xy_gg(0,-7.7) to xy_gg(2.5,-7.7)
+box invis wid 0 ht 1*textht "  _malloc_bytes" ljust at xy_gg(0,-7.35)
+line  from xy_gg(0,-8) to xy_gg(2.1,-8)
+line  from xy_gg(2.1,-8) to xy_gg(2.1,-8.7)
+line  from xy_gg(0,-8.7) to xy_gg(2.1,-8.7)
+box invis wid 0 ht 1*textht "  __IO_dtoa" ljust at xy_gg(0,-8.35)
+line  from xy_gg(0,0) to xy_gg(0,-8.7)
+
+] 
+.PE
+.lf 16

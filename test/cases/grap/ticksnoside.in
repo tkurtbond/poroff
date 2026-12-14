@@ -1,0 +1,12 @@
+.G1
+ticks at 1, 2
+1 1
+.G2
+.G1
+ticks at 1, 2 left
+2 2
+.G2
+.G1
+ticks left at 1, 2
+3 3
+.G2

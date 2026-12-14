@@ -1,0 +1,11 @@
+.G1
+copy "copy.dat" thru X "$1" at $2,$3 X
+copy "copy.dat"
+define dot3 X circle at $2,$3 X
+copy "copy.dat" thru dot3
+copy thru { box at $1,$2 } until "END"
+4 4
+5 5
+END
+6 6
+.G2

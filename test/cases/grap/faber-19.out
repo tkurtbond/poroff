@@ -1,0 +1,79 @@
+.lf 1 faber-19.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-19.in
+.lf 1 boyhts.d
+.lf 15 faber-19.in
+Graph: [
+	# gg 2 .. 18, 2.68333 .. 6.15
+define xy_gg @ 	(($1)-(0.88))*0.164474, (($2)-(2.44067))*0.506073 @
+define x_gg @ 	(($1)-(0.88))*0.164474 @
+define y_gg @ 	(($1)-(2.44067))*0.506073 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Autoticks:	# x 0.88..19.12, y 2.44067..6.39267;   xt 0.88,19.12, yt 2.44067,6.39267, xq,xm = 5,0, yq,ym = 1,0
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(5),0)
+	box invis "5" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(10),0)
+	box invis "10" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(15),0)
+	box invis "15" ht .25 wid 0 with .n at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(3))
+	"3 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(4))
+	"4 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(5))
+	"5 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(6))
+	"6 " wid 0.23 rjust at last line.end
+	textht = 0.166667
+	textwid = 1
+Label:	box invis wid 0 ht 1*textht "Heights in Feet" wid textwid with .e at Frame.w - (0.2,0)
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "Heights of Boys in the US Ages 2-18" with .n at Frame.s - (0,2 * textht)
+line  from xy_gg(2,2.68333) to xy_gg(2,3.05)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(2,2.81667)
+line  from xy_gg(3,2.91667) to xy_gg(3,3.35)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(3,3.11667)
+line  from xy_gg(4,3.14167) to xy_gg(4,3.61667)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(4,3.38333)
+line  from xy_gg(5,3.35) to xy_gg(5,3.84167)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(5,3.61667)
+line  from xy_gg(6,3.54167) to xy_gg(6,4.05)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(6,3.80833)
+line  from xy_gg(7,3.70833) to xy_gg(7,4.25)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(7,3.99167)
+line  from xy_gg(8,3.875) to xy_gg(8,4.45)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(8,4.16667)
+line  from xy_gg(9,4.03333) to xy_gg(9,4.64167)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(9,4.33333)
+line  from xy_gg(10,4.19167) to xy_gg(10,4.85)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(10,4.5)
+line  from xy_gg(11,4.34167) to xy_gg(11,5.06667)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(11,4.7)
+line  from xy_gg(12,4.50833) to xy_gg(12,5.31667)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(12,4.9)
+line  from xy_gg(13,4.66667) to xy_gg(13,5.54167)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(13,5.125)
+line  from xy_gg(14,4.875) to xy_gg(14,5.76667)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(14,5.34167)
+line  from xy_gg(15,5.08333) to xy_gg(15,5.95833)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(15,5.53333)
+line  from xy_gg(16,5.28333) to xy_gg(16,6.075)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(16,5.68333)
+line  from xy_gg(17,5.4) to xy_gg(17,6.13333)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(17,5.78333)
+line  from xy_gg(18,5.43333) to xy_gg(18,6.15)
+box invis wid 0 ht 1*textht "\s-5\(bu\s0" at xy_gg(18,5.79167)
+line  from xy_gg(2,2.99134) to xy_gg(18,6.01944)
+
+] 
+.PE
+.lf 20

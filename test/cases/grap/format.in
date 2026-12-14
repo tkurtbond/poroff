@@ -1,0 +1,8 @@
+.G1
+label top sprintf("%5.2f and %e and %g", 3.14159, 12345.678, 0.0001)
+label bot sprintf("%d count", 7)
+plot 2 "%x" at 1,1
+ticks left at 1 "%e", 2 "%10.3f"
+1 1
+2 2
+.G2

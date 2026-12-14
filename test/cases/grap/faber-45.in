@@ -1,0 +1,15 @@
+.G1
+coord x 5,35 y 5, 35
+ticks off
+copy until "END" thru {
+.	ft H
+	"x" at $1, $2
+	pic box ht 0.1 wid 0.1 at Here
+.	ft R
+	"" "$3" below at $1, $2
+}
+10 10 here's
+20 20 some
+30 30 pic/troff
+END
+.G2

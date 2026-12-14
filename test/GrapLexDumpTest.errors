@@ -1,0 +1,21 @@
+grap: warning: newline in string near ../../test/grap/lex/strings.g:5
+grap: warning: string too long near ../../test/grap/lex/long.g:2
+grap: warning: newline in string near ../../test/grap/lex/long.g:3
+grap: warning: -S inhibited execution of shell command near ../../test/grap/lex/control.g:7
+grap: warning: -S inhibited execution of shell command near ../../test/grap/lex/control.g:7
+grap: warning: -S inhibited execution of shell command near ../../test/grap/lex/control.g:9
+grap: end of file inside .G1/.G2 near ../../test/grap/lex/noend.g:5
+ context is
+	y = 2 >>> 
+ <<< grap: define needs a name near ../../test/grap/lex/errors.g:4
+ context is
+	define >>>  3 <<<  rest of line
+grap: thru needs a macro's name or a delimiter near ../../test/grap/lex/errors.g:11
+ context is
+	thru >>> 
+ <<< z = 3
+grap: define needs a name near ../../test/grap/lex/ctx.g:2
+ context is
+	a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a a define >>>  9 <<<  tail tail tail tail tail tail tail tail tail tail 
+version Dec 30, 1995	5.7 (gritter) 12/25/06
+version Dec 30, 1995	5.7 (gritter) 12/25/06

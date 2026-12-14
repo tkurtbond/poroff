@@ -19,12 +19,25 @@ MODULE PicFor;
    What the C does, which this keeps:
    - A loop's body is pushed back with "\nEndfor\n" after it, and the
      lexer's Endfor (at a line's start) steps the variable and pushes
-     the body again while the variable is at most 1.001 times the
-     limit, whichever way the loop goes ("BUG: this should depend on
-     op and direction", the C says).
+     the body again while the variable has not passed the limit.
    - The step is added for "+" (or no operator), and subtracted,
      multiplied or divided by for "-", "*" or "/".
    - An if's part is pushed back between newlines.
+
+   What it changes (the user's #7b, 2026-12-14): the C goes round
+   while the variable is at most 1.001 times the limit, whichever way
+   the loop goes ("BUG: this should depend on op and direction", it
+   says), so a loop counting down or dividing never ran, and one
+   whose limit is negative lost its last pass (-5 to -1 stopped at
+   -2, 1.001 times -1 being below -1). Here the loop's direction is
+   the first step's (from the start to the start stepped once), and
+   the loop goes round until the variable is past the limit that way
+   by more than 0.001 of that first step, the slack being there, as
+   the C's 1.001 is, so that rounding (0.1 to 0.3 by 0.1 reaching
+   0.30000000000000004) doesn't lose the last pass. A loop whose
+   first step goes nowhere (by 0, by *1) goes round while the
+   variable is at most the limit, as the C's did for a limit of 0;
+   a variable that is not a number ends the loop.
 
    What it fixes (decision 11): an Endfor with no loop running, which
    the input may hold, made the C look up a NULL name and crash; here
@@ -34,13 +47,15 @@ IMPORT RoffStrings, RoffReals, RoffOut, PicInput, PicSym;
 
 CONST
   MaxFor = 10;
-  SLOP = 1.001D0;
+  Slack = 0.001D0;  (* of the first step: the C's SLOP, 1.001, less 1 *)
 
 TYPE
   Str = RoffStrings.String;
   For = RECORD
     var: Str;  (* the index variable *)
     to, by: LONGREAL;
+    up: BOOLEAN;  (* the first step went up, or nowhere *)
+    limit: LONGREAL;  (* to, and the slack the way the loop goes *)
     op: CHAR;
     str: Str  (* the body *)
   END;
@@ -59,10 +74,32 @@ BEGIN
   forp := 0
 END Abandon;
 
+(* x stepped once, by op and by *)
+PROCEDURE Step(x: LONGREAL; op: CHAR; by: LONGREAL): LONGREAL;
+BEGIN
+  CASE op OF
+  | "+", " ": x := x + by
+  | "-": x := x - by
+  | "*": x := x * by
+  | "/": x := x / by
+  ELSE
+  END;
+  RETURN x
+END Step;
+
+(* the variable past the loop's limit, which ends the loop (written
+   so that a variable that is not a number ends it too) *)
+PROCEDURE Done(v: LONGREAL): BOOLEAN;
+BEGIN
+  IF forstk[forp].up THEN RETURN ~(v <= forstk[forp].limit)
+  ELSE RETURN ~(v >= forstk[forp].limit)
+  END
+END Done;
+
 (* nextfor: one more time round, or the loop done *)
 PROCEDURE NextFor;
 BEGIN
-  IF PicInput.GetFval(forstk[forp].var^) > SLOP * forstk[forp].to THEN
+  IF Done(PicInput.GetFval(forstk[forp].var^)) THEN
     forstk[forp].str := NIL;
     DEC(forp)
   ELSE
@@ -81,6 +118,7 @@ END G;
 (* forloop *)
 PROCEDURE ForLoop*(var: Str; from, to: LONGREAL; op: CHAR; by: LONGREAL;
     str: Str);
+VAR next, slack: LONGREAL;
 BEGIN
   IF PicInput.dbg # 0 THEN
     RoffOut.String("# for "); RoffOut.String(var^);
@@ -93,6 +131,15 @@ BEGIN
   forstk[forp].var := var; forstk[forp].to := to;
   forstk[forp].op := op; forstk[forp].by := by;
   forstk[forp].str := str;
+  next := RoffReals.Double(Step(from, op, by));
+  forstk[forp].up := ~(next < from);
+  slack := RoffReals.Double(Slack * ABS(next - from));
+  IF ~(slack <= MAX(LONGREAL)) THEN slack := 0 END;  (* inf or NaN *)
+  IF forstk[forp].up THEN
+    forstk[forp].limit := RoffReals.Double(to + slack)
+  ELSE
+    forstk[forp].limit := RoffReals.Double(to - slack)
+  END;
   PicSym.SetFval(var^, from);
   NextFor;
   PicInput.Unput(0AX)
@@ -105,13 +152,7 @@ BEGIN
   IF forp > 0 THEN
     p := PicSym.Lookup(forstk[forp].var^);
     IF p # NIL THEN
-      CASE forstk[forp].op OF
-      | "+", " ": p.val.f := p.val.f + forstk[forp].by
-      | "-": p.val.f := p.val.f - forstk[forp].by
-      | "*": p.val.f := p.val.f * forstk[forp].by
-      | "/": p.val.f := p.val.f / forstk[forp].by
-      ELSE
-      END;
+      p.val.f := Step(p.val.f, forstk[forp].op, forstk[forp].by);
       NextFor
     END
   END

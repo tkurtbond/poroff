@@ -1,0 +1,13 @@
+.G1
+grid at 1, 2
+1 1
+.G2
+.G1
+grid from 1 to 2 left
+2 2
+.G2
+.G1
+grid x at 1, 2
+grid dotted
+3 3
+.G2

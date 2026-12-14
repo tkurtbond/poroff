@@ -26,22 +26,19 @@ MODULE PicMath;
    line, reads it.
 
    random() is glibc's, seeded with 1 (the C never seeds it), so rand()
-   gives the same numbers on every host.
+   gives the same numbers on every host (RoffRandom).
 
    A double outside a long's range, an infinity or a NaN, which the C
    converts to a long with undefined behaviour, gives the long x86-64
    gives (its lowest), and a remainder by -1 is 0, where the C's traps
    (decision 11). *)
 
-IMPORT PicInput, RoffReals, RoffStrings, UnixErrors;
+IMPORT PicInput, RoffReals, RoffRandom, RoffStrings, UnixErrors;
 
 CONST
   EDOM = 33;  (* the same on every host *)
-  RandMax = 2147483647;  (* glibc's RAND_MAX *)
 
 VAR
-  r: ARRAY 31 OF HUGEINT;  (* random()'s state, int32_t's *)
-  rf, rr: INTEGER;  (* its front and rear, as glibc's fptr and rptr *)
   ERANGE: INTEGER;
 
 PROCEDURE ["C", "log10"] CLog10(x: LONGREAL): LONGREAL;
@@ -181,42 +178,14 @@ BEGIN
   RETURN m
 END Rem;
 
-(* glibc's random(), seeded with 1: TYPE_3, its additive feedback
-   generator, r[i] = r[i-3] + r[i-31], its first 310 numbers thrown
-   away, each number the sum less its lowest bit *)
-PROCEDURE Random(): INTEGER;
-VAR v: HUGEINT;
-BEGIN
-  v := (r[rf] + r[rr]) MOD 100000000H;  (* as uint32_t *)
-  IF v >= 80000000H THEN r[rf] := v - 100000000H ELSE r[rf] := v END;
-  rf := (rf + 1) MOD 31; rr := (rr + 1) MOD 31;
-  RETURN SHORT(v DIV 2)
-END Random;
-
 (* rand(): (float) random() / RAND_MAX, in float *)
 PROCEDURE Rand*(): LONGREAL;
 VAR f, m: REAL; n: INTEGER;
 BEGIN
-  n := Random(); f := n; n := RandMax; m := n;
+  n := RoffRandom.Random(); f := n; n := RoffRandom.RandMax; m := n;
   RETURN RoffReals.Single(f / m)
 END Rand;
 
-PROCEDURE Seed;
-VAR i, n: INTEGER; word, hi, lo: HUGEINT;
 BEGIN
-  r[0] := 1; word := 1;
-  FOR i := 1 TO 30 DO
-    (* 16807 * word % 2147483647, by Schrage's method as glibc does *)
-    hi := word DIV 127773; lo := word MOD 127773;
-    word := 16807 * lo - 2836 * hi;
-    IF word < 0 THEN word := word + 2147483647 END;
-    r[i] := word
-  END;
-  rf := 3; rr := 0;
-  FOR i := 1 TO 310 DO n := Random() END
-END Seed;
-
-BEGIN
-  ERANGE := UnixErrors.ERANGE;
-  Seed
+  ERANGE := UnixErrors.ERANGE
 END PicMath.

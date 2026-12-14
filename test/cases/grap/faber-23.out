@@ -1,0 +1,120 @@
+.lf 1 faber-23.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-23.in
+.lf 1 states.d
+.lf 15 faber-23.in
+Graph: [
+	# gg 0.3 .. 35, 0 .. 51
+define xy_gg @ 	(($1)-(-0.522879))*2.41903, (($2)-(0))*0.0784314 @
+define x_gg @ 	(($1)-(-0.522879))*2.41903 @
+define y_gg @ 	(($1)-(0))*0.0784314 @
+	frameht = 4
+	framewid = 5
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+	textht = 0.166667
+	textwid = 1.2
+Label:	box invis wid 0 ht 1*textht "Rank in Population" wid textwid with .e at Frame.w - (0.2,0)
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "Population (in Millions)" with .n at Frame.s - (0,2 * textht)
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "$log sub 2$ Population" with .s at Frame.n + (0,2 * textht)
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(-0.30103),0)
+	box invis "0.5" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(0),0)
+	box invis "1" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(0.30103),0)
+	box invis "2" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(0.69897),0)
+	box invis "5" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(1),0)
+	box invis "10" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(1.30103),0)
+	box invis "20" ht .25 wid 0 with .n at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(10))
+	"10 " wid 0.37 rjust at last line.end
+	line  left ticklen from (0,y_gg(20))
+	"20 " wid 0.37 rjust at last line.end
+	line  left ticklen from (0,y_gg(30))
+	"30 " wid 0.37 rjust at last line.end
+	line  left ticklen from (0,y_gg(40))
+	"40 " wid 0.37 rjust at last line.end
+	line  left ticklen from (0,y_gg(50))
+	"50 " wid 0.37 rjust at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  up ticklen from (x_gg(-0.28043),frameht)
+	box invis "19" ht .2 wid 0 with .s at last line.end
+	line  up ticklen from (x_gg(0.0205999),frameht)
+	box invis "20" ht .2 wid 0 with .s at last line.end
+	line  up ticklen from (x_gg(0.32163),frameht)
+	box invis "21" ht .2 wid 0 with .s at last line.end
+	line  up ticklen from (x_gg(0.62266),frameht)
+	box invis "22" ht .2 wid 0 with .s at last line.end
+	line  up ticklen from (x_gg(0.92369),frameht)
+	box invis "23" ht .2 wid 0 with .s at last line.end
+	line  up ticklen from (x_gg(1.22472),frameht)
+	box invis "24" ht .2 wid 0 with .s at last line.end
+	line  up ticklen from (x_gg(1.52575),frameht)
+	box invis "25" ht .2 wid 0 with .s at last line.end
+box invis wid 0 ht 1*textht "\s-4WY\s+4" at xy_gg(-0.343338,50)
+box invis wid 0 ht 1*textht "\s-4AK\s+4" at xy_gg(-0.259603,49)
+box invis wid 0 ht 1*textht "\s-4VT\s+4" at xy_gg(-0.249678,48)
+box invis wid 0 ht 1*textht "\s-4ND\s+4" at xy_gg(-0.194635,47)
+box invis wid 0 ht 1*textht "\s-4DE\s+4" at xy_gg(-0.176416,46)
+box invis wid 0 ht 1*textht "\s-4SD\s+4" at xy_gg(-0.157388,45)
+box invis wid 0 ht 1*textht "\s-4MT\s+4" at xy_gg(-0.0974179,44)
+box invis wid 0 ht 1*textht "\s-4RI\s+4" at xy_gg(0.0015018,43)
+box invis wid 0 ht 1*textht "\s-4ID\s+4" at xy_gg(0.00292121,42)
+box invis wid 0 ht 1*textht "\s-4HI\s+4" at xy_gg(0.0446295,41)
+box invis wid 0 ht 1*textht "\s-4NH\s+4" at xy_gg(0.0450302,40)
+box invis wid 0 ht 1*textht "\s-4NV\s+4" at xy_gg(0.0798441,39)
+box invis wid 0 ht 1*textht "\s-4ME\s+4" at xy_gg(0.0891729,38)
+box invis wid 0 ht 1*textht "\s-4NM\s+4" at xy_gg(0.180432,37)
+box invis wid 0 ht 1*textht "\s-4NE\s+4" at xy_gg(0.198213,36)
+box invis wid 0 ht 1*textht "\s-4UT\s+4" at xy_gg(0.236247,35)
+box invis wid 0 ht 1*textht "\s-4WV\s+4" at xy_gg(0.253696,34)
+box invis wid 0 ht 1*textht "\s-4AR\s+4" at xy_gg(0.371202,33)
+box invis wid 0 ht 1*textht "\s-4KS\s+4" at xy_gg(0.394027,32)
+box invis wid 0 ht 1*textht "\s-4MS\s+4" at xy_gg(0.410476,31)
+box invis wid 0 ht 1*textht "\s-4IA\s+4" at xy_gg(0.443538,30)
+box invis wid 0 ht 1*textht "\s-4OR\s+4" at xy_gg(0.453673,29)
+box invis wid 0 ht 1*textht "\s-4OK\s+4" at xy_gg(0.497701,28)
+box invis wid 0 ht 1*textht "\s-4CT\s+4" at xy_gg(0.516815,27)
+box invis wid 0 ht 1*textht "\s-4CO\s+4" at xy_gg(0.517776,26)
+box invis wid 0 ht 1*textht "\s-4SC\s+4" at xy_gg(0.542415,25)
+box invis wid 0 ht 1*textht "\s-4AZ\s+4" at xy_gg(0.564101,24)
+box invis wid 0 ht 1*textht "\s-4KY\s+4" at xy_gg(0.566472,23)
+box invis wid 0 ht 1*textht "\s-4AL\s+4" at xy_gg(0.606444,22)
+box invis wid 0 ht 1*textht "\s-4LA\s+4" at xy_gg(0.62531,21)
+box invis wid 0 ht 1*textht "\s-4MN\s+4" at xy_gg(0.640988,20)
+box invis wid 0 ht 1*textht "\s-4MD\s+4" at xy_gg(0.679561,19)
+box invis wid 0 ht 1*textht "\s-4WA\s+4" at xy_gg(0.687234,18)
+box invis wid 0 ht 1*textht "\s-4TN\s+4" at xy_gg(0.688169,17)
+box invis wid 0 ht 1*textht "\s-4WI\s+4" at xy_gg(0.689466,16)
+box invis wid 0 ht 1*textht "\s-4MO\s+4" at xy_gg(0.709022,15)
+box invis wid 0 ht 1*textht "\s-4IN\s+4" at xy_gg(0.743836,14)
+box invis wid 0 ht 1*textht "\s-4MA\s+4" at xy_gg(0.779339,13)
+box invis wid 0 ht 1*textht "\s-4VA\s+4" at xy_gg(0.791505,12)
+box invis wid 0 ht 1*textht "\s-4GA\s+4" at xy_gg(0.811455,11)
+box invis wid 0 ht 1*textht "\s-4NC\s+4" at xy_gg(0.821424,10)
+box invis wid 0 ht 1*textht "\s-4NJ\s+4" at xy_gg(0.88819,9)
+box invis wid 0 ht 1*textht "\s-4MI\s+4" at xy_gg(0.968263,8)
+box invis wid 0 ht 1*textht "\s-4OH\s+4" at xy_gg(1.03531,7)
+box invis wid 0 ht 1*textht "\s-4IL\s+4" at xy_gg(1.05807,6)
+box invis wid 0 ht 1*textht "\s-4PA\s+4" at xy_gg(1.07488,5)
+box invis wid 0 ht 1*textht "\s-4FL\s+4" at xy_gg(1.11186,4)
+box invis wid 0 ht 1*textht "\s-4TX\s+4" at xy_gg(1.2301,3)
+box invis wid 0 ht 1*textht "\s-4NY\s+4" at xy_gg(1.25504,2)
+box invis wid 0 ht 1*textht "\s-4CA\s+4" at xy_gg(1.47363,1)
+line dotted from xy_gg(1.18469,1) to xy_gg(-0.288193,50)
+
+] 
+.PE
+.lf 18

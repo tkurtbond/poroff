@@ -1,0 +1,37 @@
+.lf 1 gridnoside.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 gridnoside.in
+.PE
+.lf 5
+.PS
+scale = 1
+.lf 6
+.PE
+.lf 9
+.PS
+scale = 1
+.lf 10
+Graph: [
+	# gg 1 .. 3, 3 .. 3
+define xy_gg @ 	(($1)-(0.86))*1.31579, 1 @
+define x_gg @ 	(($1)-(0.86))*1.31579 @
+define y_gg @ 	1 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Autoticks:	# x 0.86..3.14, y 3..3;   xt 0.86,3.14, yt 3,3, xq,xm = 0.5,0, yq,ym = 0,0
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(3))
+	"3 " wid 0.23 rjust at last line.end
+Grid_gg:
+	line  up frameht from (x_gg(1),0)
+	line  up frameht from (x_gg(2),0)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(3,3)
+
+] 
+.PE
+.lf 14

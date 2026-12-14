@@ -1,0 +1,142 @@
+.lf 1 faber-20.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-20.in
+.lf 1 army.d
+.lf 14 faber-20.in
+Graph: [
+	# em 1e+30 .. -1e+30, 1e+30 .. -1e+30
+define xy_em @ 	1.5, 1 @
+define x_em @ 	1.5 @
+define y_em @ 	1 @
+	# om 1e+30 .. -1e+30, 1e+30 .. -1e+30
+define xy_om @ 	1.5, 1 @
+define x_om @ 	1.5 @
+define y_om @ 	1 @
+	# ef 1e+30 .. -1e+30, 1e+30 .. -1e+30
+define xy_ef @ 	1.5, 1 @
+define x_ef @ 	1.5 @
+define y_ef @ 	1 @
+	# of 1e+30 .. -1e+30, 1e+30 .. -1e+30
+define xy_of @ 	1.5, 1 @
+define x_of @ 	1.5 @
+define y_of @ 	1 @
+	# gg 38 .. 95, 0.8 .. 10000
+define xy_gg @ 	(($1)-(38))*0.0526316, (($2)-(-0.09691))*0.488173 @
+define x_gg @ 	(($1)-(38))*0.0526316 @
+define y_gg @ 	(($1)-(-0.09691))*0.488173 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Autoticks:	# x 38..95, y 0.8..10000;   xt 38,95, yt 0.8,10000, xq,xm = 10,0, yq,ym = 0.1,0
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(40),0)
+	box invis "40" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(50),0)
+	box invis "50" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(60),0)
+	box invis "60" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(70),0)
+	box invis "70" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(80),0)
+	box invis "80" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(90),0)
+	box invis "90" ht .25 wid 0 with .n at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(0))
+	"1 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(1))
+	"10 " wid 0.37 rjust at last line.end
+	line  left ticklen from (0,y_gg(2))
+	"100 " wid 0.50 rjust at last line.end
+	line  left ticklen from (0,y_gg(3))
+	"1000 " wid 0.63 rjust at last line.end
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "U.S. Military Personnel" with .n at Frame.s - (0,2 * textht)
+	textht = 0.166667
+	textwid = 0.6
+Label:	box invis wid 0 ht 1*textht "Thousands" wid textwid with .e at Frame.w - (0.2,0) + (-0.25,0)
+Lof: xy_gg(40,-0.0457575)
+Lef: xy_gg(40,0)
+Lom: xy_gg(40,1.23045)
+Lem: xy_gg(40,2.3962)
+line  from Lof to xy_gg(42,1.07918); Lof: Here
+line dashed from Lef to xy_gg(42,0); Lef: Here
+line dotted from Lom to xy_gg(42,2.27875); Lom: Here
+line  from Lem to xy_gg(42,3.45743); Lem: Here
+line  from Lof to xy_gg(43,1.5563); Lof: Here
+line dashed from Lef to xy_gg(43,1.74036); Lef: Here
+line dotted from Lom to xy_gg(43,2.71684); Lom: Here
+line  from Lem to xy_gg(43,3.80332); Lem: Here
+line  from Lof to xy_gg(44,1.68124); Lof: Here
+line dashed from Lef to xy_gg(44,1.85126); Lef: Here
+line dotted from Lom to xy_gg(44,2.84011); Lom: Here
+line  from Lem to xy_gg(44,3.85394); Lem: Here
+line  from Lof to xy_gg(45,1.79934); Lof: Here
+line dashed from Lef to xy_gg(45,1.95904); Lef: Here
+line dotted from Lom to xy_gg(45,2.88818); Lom: Here
+line  from Lem to xy_gg(45,3.86237); Lem: Here
+line  from Lof to xy_gg(46,1.23045); Lof: Here
+line dashed from Lef to xy_gg(46,1.23045); Lef: Here
+line dotted from Lom to xy_gg(46,2.38202); Lom: Here
+line  from Lem to xy_gg(46,3.20575); Lem: Here
+line  from Lof to xy_gg(50,0.60206); Lof: Here
+line dashed from Lef to xy_gg(50,0.845098); Lef: Here
+line dotted from Lom to xy_gg(50,1.79934); Lom: Here
+line  from Lem to xy_gg(50,2.70927); Lem: Here
+line  from Lof to xy_gg(55,0.69897); Lof: Here
+line dashed from Lef to xy_gg(55,0.90309); Lef: Here
+line dotted from Lom to xy_gg(55,2.02531); Lom: Here
+line  from Lem to xy_gg(55,2.98989); Lem: Here
+line  from Lof to xy_gg(60,0.60206); Lof: Here
+line dashed from Lef to xy_gg(60,0.90309); Lef: Here
+line dotted from Lom to xy_gg(60,1.93952); Lom: Here
+line  from Lem to xy_gg(60,2.88195); Lem: Here
+line  from Lof to xy_gg(65,0.477121); Lof: Here
+line dashed from Lef to xy_gg(65,0.954243); Lef: Here
+line dotted from Lom to xy_gg(65,1.99123); Lom: Here
+line  from Lem to xy_gg(65,2.92737); Lem: Here
+line  from Lof to xy_gg(70,0.69897); Lof: Here
+line dashed from Lef to xy_gg(70,1.04139); Lef: Here
+line dotted from Lom to xy_gg(70,2.13988); Lom: Here
+line  from Lem to xy_gg(70,3.05729); Lem: Here
+line  from Lof to xy_gg(75,0.69897); Lof: Here
+line dashed from Lef to xy_gg(75,1.57978); Lef: Here
+line dotted from Lom to xy_gg(75,1.92942); Lom: Here
+line  from Lem to xy_gg(75,2.80686); Lem: Here
+line  from Lof to xy_gg(80,0.845098); Lof: Here
+line dashed from Lef to xy_gg(80,1.78533); Lef: Here
+line dotted from Lom to xy_gg(80,1.89209); Lom: Here
+line  from Lem to xy_gg(80,2.78746); Lem: Here
+line  from Lof to xy_gg(85,1.04139); Lof: Here
+line dashed from Lef to xy_gg(85,1.83251); Lef: Here
+line dotted from Lom to xy_gg(85,1.92428); Lom: Here
+line  from Lem to xy_gg(85,2.77743); Lem: Here
+line  from Lof to xy_gg(90,1.07918); Lof: Here
+line dashed from Lef to xy_gg(90,1.86332); Lef: Here
+line dotted from Lom to xy_gg(90,1.90309); Lom: Here
+line  from Lem to xy_gg(90,2.75358); Lem: Here
+line  from Lof to xy_gg(91,1.07918); Lof: Here
+line dashed from Lef to xy_gg(91,1.85126); Lef: Here
+line dotted from Lom to xy_gg(91,1.88649); Lom: Here
+line  from Lem to xy_gg(91,2.75128); Lem: Here
+line  from Lof to xy_gg(92,1.07918); Lof: Here
+line dashed from Lef to xy_gg(92,1.81291); Lef: Here
+line dotted from Lom to xy_gg(92,1.86923); Lom: Here
+line  from Lem to xy_gg(92,2.69548); Lem: Here
+line  from Lof to xy_gg(93,1); Lof: Here
+line dashed from Lef to xy_gg(93,1.75587); Lef: Here
+line dotted from Lom to xy_gg(93,1.81954); Lom: Here
+line  from Lem to xy_gg(93,2.6464); Lem: Here
+box invis wid 0 ht 1*textht "\s-3Enlisted Men\s+3" at xy_gg(60,3.07918)
+box invis wid 0 ht 1*textht "\s-3Male Officers\s+3" at xy_gg(60,2.14613)
+box invis wid 0 ht 1*textht "\s-3Enlisted Women\s+3" at xy_gg(60,1.07918)
+box invis wid 0 ht 1*textht "\s-3Female Officers\s+3" at xy_gg(60,0.39794)
+
+] 
+.PE
+.lf 22

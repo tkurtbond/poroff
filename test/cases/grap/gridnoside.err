@@ -1,0 +1,8 @@
+grap: syntax error near gridnoside.in:3
+ context is
+	grid at 1, 2 >>> 
+ <<< 1 1
+grap: syntax error near gridnoside.in:7
+ context is
+	grid from 1 to 2 left >>> 
+ <<< 2 2

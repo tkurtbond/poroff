@@ -1,0 +1,54 @@
+.lf 1 frameht.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 frameht.in
+Graph: [
+	frameht = 1
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+
+] 
+A: [
+	# gg 1 .. 1, 1 .. 1
+define xy_gg @ 	1.5, 0.75 @
+define x_gg @ 	1.5 @
+define y_gg @ 	0.75 @
+	frameht = 1.5
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Autoticks:	# x 1..1, y 1..1;   xt 1,1, yt 1,1, xq,xm = 0,0, yq,ym = 0,0
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(1),0)
+	box invis "1" ht .25 wid 0 with .n at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(1))
+	"1 " wid 0.23 rjust at last line.end
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(1,1)
+
+] 
+B: [
+	# gg 2 .. 2, 2 .. 2
+define xy_gg @ 	1.5, 1 @
+define x_gg @ 	1.5 @
+define y_gg @ 	1 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Autoticks:	# x 2..2, y 2..2;   xt 2,2, yt 2,2, xq,xm = 0,0, yq,ym = 0,0
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(2),0)
+	box invis "2" ht .25 wid 0 with .n at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(2))
+	"2 " wid 0.23 rjust at last line.end
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(2,2)
+
+]  with .w at A.e
+.PE
+.lf 9

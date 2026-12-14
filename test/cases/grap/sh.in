@@ -1,0 +1,5 @@
+.G1
+sh { echo hello }
+sh X echo 'it''s' X
+1 1
+.G2

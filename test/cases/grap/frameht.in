@@ -1,0 +1,8 @@
+.G1
+frame ht 1
+graph A
+frame ht 1.5
+1 1
+graph B with .w at A.e
+2 2
+.G2

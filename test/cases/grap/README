@@ -1,0 +1,12 @@
+The cases faber-NN.in are graphs from Ted Faber's grap
+(https://github.com/snorerot13/grap, at its commit bb899c8,
+2025-04-16): the NNth graph of its examples/example.ms, each between
+its .G1 and .G2, taken whole. The data files they copy (the *.d files
+here) are from the same examples directory. Only the 35 graphs that
+use none of Faber's extensions are here (PLAN.md, Phase 12, #8b):
+heirloom's grap takes them without error, and its output for them is
+their expected output.
+
+They are under Ted Faber's licence, in FABER-COPYRIGHT, which must
+stay with them. The other cases here were written for poroff, under
+its own licence (LICENSE).

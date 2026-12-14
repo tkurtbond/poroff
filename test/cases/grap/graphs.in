@@ -1,0 +1,9 @@
+.G1
+graph A
+1 1
+graph B
+2 2
+.G2
+.G1
+3 3
+.G2

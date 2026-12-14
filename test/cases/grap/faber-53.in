@@ -1,0 +1,13 @@
+.G1
+copy until "END" thru {
+if ( $1 == "yes" ) then {
+	next at $2, $3 
+}
+}
+"yes" 1 1
+"yes" 2 2
+"no" 3 3
+"yes" 4 4
+"yes" 5 5
+END
+.G2

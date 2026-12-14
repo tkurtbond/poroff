@@ -1,0 +1,168 @@
+.lf 1 faber-22.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-22.in
+Graph: [
+	# gg 0 .. 1, 0 .. 1
+define xy_gg @ 	(($1)-(0))*2.5, (($2)-(0))*2.5 @
+define x_gg @ 	(($1)-(0))*2.5 @
+define y_gg @ 	(($1)-(0))*2.5 @
+	frameht = 2.5
+	framewid = 2.5
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+	textht = 0.166667
+Label:	box invis wid 0 ht 1*textht "Direction Field is $y prime = x sup 2 / y$" with .n at Frame.s - (0,2 * textht)
+	textht = 0.166667
+	textwid = 2.4
+Label:	box invis wid 0 ht 1*textht "$y = sqrt { ( 2 x sup 3 + 1 ) / 3 }$" wid textwid with .e at Frame.w - (0.2,0)
+Ticks_gg:
+	ticklen = 0
+	line  right ticklen from (0,y_gg(0))
+	"0 " wid 0.13 rjust at last line.start + (-0.1,0)
+	line  right ticklen from (0,y_gg(1))
+	"1 " wid 0.13 rjust at last line.start + (-0.1,0)
+Ticks_gg:
+	ticklen = 0
+	line  up ticklen from (x_gg(0),0)
+	box invis "0" ht .25 wid 0 with .n at last line.start + (0,-0.1)
+	line  up ticklen from (x_gg(1),0)
+	box invis "1" ht .25 wid 0 with .n at last line.start + (0,-0.1)
+# for tx from 0.01 to 0.91 by   0.1 
+# for ty from 0.01 to 0.91 by   0.1 
+line  from xy_gg(0.01,0.01) to xy_gg(0.049998,0.0104)
+line  from xy_gg(0.01,0.11) to xy_gg(0.05,0.110036)
+line  from xy_gg(0.01,0.21) to xy_gg(0.05,0.210019)
+line  from xy_gg(0.01,0.31) to xy_gg(0.05,0.310013)
+line  from xy_gg(0.01,0.41) to xy_gg(0.05,0.41001)
+line  from xy_gg(0.01,0.51) to xy_gg(0.05,0.510008)
+line  from xy_gg(0.01,0.61) to xy_gg(0.05,0.610007)
+line  from xy_gg(0.01,0.71) to xy_gg(0.05,0.710006)
+line  from xy_gg(0.01,0.81) to xy_gg(0.05,0.810005)
+line  from xy_gg(0.01,0.91) to xy_gg(0.05,0.910004)
+# for ty from 0.01 to 0.91 by   0.1 
+line  from xy_gg(0.11,0.01) to xy_gg(0.135482,0.040833)
+line  from xy_gg(0.11,0.11) to xy_gg(0.14976,0.114374)
+line  from xy_gg(0.11,0.21) to xy_gg(0.149934,0.212301)
+line  from xy_gg(0.11,0.31) to xy_gg(0.14997,0.31156)
+line  from xy_gg(0.11,0.41) to xy_gg(0.149983,0.41118)
+line  from xy_gg(0.11,0.51) to xy_gg(0.149989,0.510949)
+line  from xy_gg(0.11,0.61) to xy_gg(0.149992,0.610793)
+line  from xy_gg(0.11,0.71) to xy_gg(0.149994,0.710682)
+line  from xy_gg(0.11,0.81) to xy_gg(0.149996,0.810597)
+line  from xy_gg(0.11,0.91) to xy_gg(0.149996,0.910532)
+# for ty from 0.01 to 0.91 by   0.1 
+line  from xy_gg(0.21,0.01) to xy_gg(0.218846,0.0490097)
+line  from xy_gg(0.21,0.11) to xy_gg(0.247127,0.124885)
+line  from xy_gg(0.21,0.21) to xy_gg(0.249146,0.218221)
+line  from xy_gg(0.21,0.31) to xy_gg(0.249601,0.315634)
+line  from xy_gg(0.21,0.41) to xy_gg(0.249771,0.414278)
+line  from xy_gg(0.21,0.51) to xy_gg(0.249851,0.513446)
+line  from xy_gg(0.21,0.61) to xy_gg(0.249896,0.612884)
+line  from xy_gg(0.21,0.71) to xy_gg(0.249923,0.71248)
+line  from xy_gg(0.21,0.81) to xy_gg(0.249941,0.812175)
+line  from xy_gg(0.21,0.91) to xy_gg(0.249953,0.911936)
+# for ty from 0.01 to 0.91 by   0.1 
+line  from xy_gg(0.31,0.01) to xy_gg(0.31414,0.0497852)
+line  from xy_gg(0.31,0.11) to xy_gg(0.340123,0.136317)
+line  from xy_gg(0.31,0.21) to xy_gg(0.346372,0.226645)
+line  from xy_gg(0.31,0.31) to xy_gg(0.348206,0.321844)
+line  from xy_gg(0.31,0.41) to xy_gg(0.348945,0.419128)
+line  from xy_gg(0.31,0.51) to xy_gg(0.349308,0.517407)
+line  from xy_gg(0.31,0.61) to xy_gg(0.349513,0.616225)
+line  from xy_gg(0.31,0.71) to xy_gg(0.349639,0.715365)
+line  from xy_gg(0.31,0.81) to xy_gg(0.349721,0.814713)
+line  from xy_gg(0.31,0.91) to xy_gg(0.349779,0.914201)
+# for ty from 0.01 to 0.91 by   0.1 
+line  from xy_gg(0.41,0.01) to xy_gg(0.412375,0.0499294)
+line  from xy_gg(0.41,0.11) to xy_gg(0.431902,0.143471)
+line  from xy_gg(0.41,0.21) to xy_gg(0.441227,0.234997)
+line  from xy_gg(0.41,0.31) to xy_gg(0.445163,0.329067)
+line  from xy_gg(0.41,0.41) to xy_gg(0.44701,0.425174)
+line  from xy_gg(0.41,0.51) to xy_gg(0.44799,0.522522)
+line  from xy_gg(0.41,0.61) to xy_gg(0.448563,0.620627)
+line  from xy_gg(0.41,0.71) to xy_gg(0.448924,0.719216)
+line  from xy_gg(0.41,0.81) to xy_gg(0.449165,0.818128)
+line  from xy_gg(0.41,0.91) to xy_gg(0.449335,0.917266)
+# for ty from 0.01 to 0.91 by   0.1 
+line  from xy_gg(0.51,0.01) to xy_gg(0.511537,0.0499705)
+line  from xy_gg(0.51,0.11) to xy_gg(0.525581,0.146841)
+line  from xy_gg(0.51,0.21) to xy_gg(0.535128,0.241122)
+line  from xy_gg(0.51,0.31) to xy_gg(0.540643,0.33571)
+line  from xy_gg(0.51,0.41) to xy_gg(0.543777,0.431428)
+line  from xy_gg(0.51,0.51) to xy_gg(0.545633,0.528173)
+line  from xy_gg(0.51,0.61) to xy_gg(0.546795,0.625689)
+line  from xy_gg(0.51,0.71) to xy_gg(0.547559,0.723759)
+line  from xy_gg(0.51,0.81) to xy_gg(0.548085,0.822229)
+line  from xy_gg(0.51,0.91) to xy_gg(0.54846,0.920993)
+# for ty from 0.01 to 0.91 by   0.1 
+line  from xy_gg(0.61,0.01) to xy_gg(0.611075,0.0499856)
+line  from xy_gg(0.61,0.11) to xy_gg(0.62134,0.148359)
+line  from xy_gg(0.61,0.21) to xy_gg(0.62966,0.244835)
+line  from xy_gg(0.61,0.31) to xy_gg(0.635603,0.340732)
+line  from xy_gg(0.61,0.41) to xy_gg(0.63962,0.436882)
+line  from xy_gg(0.61,0.51) to xy_gg(0.642314,0.533576)
+line  from xy_gg(0.61,0.61) to xy_gg(0.644148,0.63083)
+line  from xy_gg(0.61,0.71) to xy_gg(0.645429,0.728568)
+line  from xy_gg(0.61,0.81) to xy_gg(0.646348,0.826698)
+line  from xy_gg(0.61,0.91) to xy_gg(0.647024,0.925139)
+# for ty from 0.01 to 0.91 by   0.1 
+line  from xy_gg(0.71,0.01) to xy_gg(0.710793,0.0499921)
+line  from xy_gg(0.71,0.11) to xy_gg(0.718528,0.14908)
+line  from xy_gg(0.71,0.21) to xy_gg(0.725382,0.246924)
+line  from xy_gg(0.71,0.31) to xy_gg(0.730953,0.344073)
+line  from xy_gg(0.71,0.41) to xy_gg(0.735239,0.441032)
+line  from xy_gg(0.71,0.51) to xy_gg(0.738448,0.538119)
+line  from xy_gg(0.71,0.61) to xy_gg(0.740834,0.635481)
+line  from xy_gg(0.71,0.71) to xy_gg(0.742615,0.733157)
+line  from xy_gg(0.71,0.81) to xy_gg(0.74396,0.831135)
+line  from xy_gg(0.71,0.91) to xy_gg(0.74499,0.929383)
+# for ty from 0.01 to 0.91 by   0.1 
+line  from xy_gg(0.81,0.01) to xy_gg(0.81061,0.0499954)
+line  from xy_gg(0.81,0.11) to xy_gg(0.816614,0.149449)
+line  from xy_gg(0.81,0.21) to xy_gg(0.822194,0.248096)
+line  from xy_gg(0.81,0.31) to xy_gg(0.827088,0.346166)
+line  from xy_gg(0.81,0.41) to xy_gg(0.831198,0.443921)
+line  from xy_gg(0.81,0.51) to xy_gg(0.834549,0.541581)
+line  from xy_gg(0.81,0.61) to xy_gg(0.837236,0.639295)
+line  from xy_gg(0.81,0.71) to xy_gg(0.839377,0.737147)
+line  from xy_gg(0.81,0.81) to xy_gg(0.841083,0.835177)
+line  from xy_gg(0.81,0.91) to xy_gg(0.842446,0.933393)
+# for ty from 0.01 to 0.91 by   0.1 
+line  from xy_gg(0.91,0.01) to xy_gg(0.910483,0.0499971)
+line  from xy_gg(0.91,0.11) to xy_gg(0.915267,0.149652)
+line  from xy_gg(0.91,0.21) to xy_gg(0.919832,0.248773)
+line  from xy_gg(0.91,0.31) to xy_gg(0.924024,0.347461)
+line  from xy_gg(0.91,0.41) to xy_gg(0.927748,0.445847)
+line  from xy_gg(0.91,0.51) to xy_gg(0.930976,0.544059)
+line  from xy_gg(0.91,0.61) to xy_gg(0.933723,0.642206)
+line  from xy_gg(0.91,0.71) to xy_gg(0.936036,0.740367)
+line  from xy_gg(0.91,0.81) to xy_gg(0.93797,0.838595)
+line  from xy_gg(0.91,0.91) to xy_gg(0.939584,0.936922)
+# for tx from 0 to 1 by   0.05 
+Lgg: xy_gg(0,0.57735)
+line  from Lgg to xy_gg(0.05,0.577422); Lgg: Here
+line  from Lgg to xy_gg(0.1,0.577927); Lgg: Here
+line  from Lgg to xy_gg(0.15,0.579296); Lgg: Here
+line  from Lgg to xy_gg(0.2,0.581951); Lgg: Here
+line  from Lgg to xy_gg(0.25,0.586302); Lgg: Here
+line  from Lgg to xy_gg(0.3,0.592734); Lgg: Here
+line  from Lgg to xy_gg(0.35,0.601595); Lgg: Here
+line  from Lgg to xy_gg(0.4,0.613188); Lgg: Here
+line  from Lgg to xy_gg(0.45,0.627761); Lgg: Here
+line  from Lgg to xy_gg(0.5,0.645497); Lgg: Here
+line  from Lgg to xy_gg(0.55,0.666521); Lgg: Here
+line  from Lgg to xy_gg(0.6,0.690893); Lgg: Here
+line  from Lgg to xy_gg(0.65,0.718621); Lgg: Here
+line  from Lgg to xy_gg(0.7,0.749667); Lgg: Here
+line  from Lgg to xy_gg(0.75,0.783954); Lgg: Here
+line  from Lgg to xy_gg(0.8,0.821381); Lgg: Here
+line  from Lgg to xy_gg(0.85,0.861829); Lgg: Here
+line  from Lgg to xy_gg(0.9,0.90517); Lgg: Here
+line  from Lgg to xy_gg(0.95,0.951271); Lgg: Here
+line  from Lgg to xy_gg(1,1); Lgg: Here
+
+] 
+.PE
+.lf 21

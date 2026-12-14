@@ -1,0 +1,18 @@
+.G1
+draw a solid
+draw b dashed "\(sq"
+for i from 1 to 5 do {
+  next a at i, i*i
+  next b at i, 25-i*i
+}
+new c dotted "x" size -1
+next c at 1,1
+next c at 5,20
+line from 1,1 to 5,25 dashed
+arrow from 2,2 to 4,4
+circle at 3,10 radius 0.2
+circle at 3,12
+plot "pt" at 2,10
+plot 3.14159 "%.2f" at 4,10
+"bare" rjust below at 1,20
+.G2

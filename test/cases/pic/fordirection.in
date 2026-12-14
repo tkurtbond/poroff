@@ -1,0 +1,11 @@
+.PS
+for i = 3 to 1 by -1 do { print i }
+for i = -5 to -1 do { print i }
+for i = -3 to -1 by 0.5 do { print i }
+for i = 16 to 1 by /2 do { print i }
+for i = -1 to -16 by *2 do { print i }
+for i = 0.1 to 0.3 by 0.1 do { print i }
+for i = 1 to 3 do { box wid i/4 ht 0.2; move }
+for i = 3 to 1 do { print i }
+for i = 5 to 5 by -1 do { print i }
+.PE

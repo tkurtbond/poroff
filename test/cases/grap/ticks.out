@@ -1,0 +1,30 @@
+.lf 1 ticks.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 ticks.in
+Graph: [
+	# gg 1 .. 3, 1 .. 3
+define xy_gg @ 	(($1)-(0.86))*1.31579, (($2)-(0.86))*0.877193 @
+define x_gg @ 	(($1)-(0.86))*1.31579 @
+define y_gg @ 	(($1)-(0.86))*0.877193 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(1))
+	"1 " wid 0.23 rjust at last line.end
+	line  left ticklen from (0,y_gg(2))
+	"2 " wid 0.23 rjust at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(3),0)
+	box invis "3" ht .25 wid 0 with .n at last line.end
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(1,1)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(3,3)
+
+] 
+.PE
+.lf 7

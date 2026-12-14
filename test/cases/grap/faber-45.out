@@ -1,0 +1,33 @@
+.lf 1 faber-45.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-45.in
+Graph: [
+	# gg 5 .. 35, 5 .. 35
+define xy_gg @ 	(($1)-(5))*0.1, (($2)-(5))*0.0666667 @
+define x_gg @ 	(($1)-(5))*0.1 @
+define y_gg @ 	(($1)-(5))*0.0666667 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+.	ft H
+box invis wid 0 ht 1*textht "x" at xy_gg(10,10)
+box ht 0.1 wid 0.1 at Here
+.	ft R
+box invis wid 0 ht 2*textht "" "here's" below at xy_gg(10,10)
+.	ft H
+box invis wid 0 ht 1*textht "x" at xy_gg(20,20)
+box ht 0.1 wid 0.1 at Here
+.	ft R
+box invis wid 0 ht 2*textht "" "some" below at xy_gg(20,20)
+.	ft H
+box invis wid 0 ht 1*textht "x" at xy_gg(30,30)
+box ht 0.1 wid 0.1 at Here
+.	ft R
+box invis wid 0 ht 2*textht "" "pic/troff" below at xy_gg(30,30)
+
+] 
+.PE
+.lf 16

@@ -1,0 +1,55 @@
+.lf 1 faber-03.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-03.in
+.lf 1 400mpairs.d
+.lf 3 faber-03.in
+Graph: [
+	# gg 1896 .. 1992, 43.5 .. 54.2
+define xy_gg @ 	(($1)-(1889.28))*0.0274123, (($2)-(42.751))*0.163961 @
+define x_gg @ 	(($1)-(1889.28))*0.0274123 @
+define y_gg @ 	(($1)-(42.751))*0.163961 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Autoticks:	# x 1889.28..1998.72, y 42.751..54.949;   xt 1889.28,1998.72, yt 42.751,54.949, xq,xm = 50,0, yq,ym = 5,0
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(1900),0)
+	box invis "1900" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(1950),0)
+	box invis "1950" ht .25 wid 0 with .n at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(45))
+	"45 " wid 0.37 rjust at last line.end
+	line  left ticklen from (0,y_gg(50))
+	"50 " wid 0.37 rjust at last line.end
+Lgg: xy_gg(1896,54.2)
+line  from Lgg to xy_gg(1900,49.4); Lgg: Here
+line  from Lgg to xy_gg(1904,49.2); Lgg: Here
+line  from Lgg to xy_gg(1908,50); Lgg: Here
+line  from Lgg to xy_gg(1912,48.2); Lgg: Here
+line  from Lgg to xy_gg(1920,49.6); Lgg: Here
+line  from Lgg to xy_gg(1924,47.6); Lgg: Here
+line  from Lgg to xy_gg(1928,47.8); Lgg: Here
+line  from Lgg to xy_gg(1932,46.2); Lgg: Here
+line  from Lgg to xy_gg(1936,46.5); Lgg: Here
+line  from Lgg to xy_gg(1948,46.2); Lgg: Here
+line  from Lgg to xy_gg(1952,45.9); Lgg: Here
+line  from Lgg to xy_gg(1956,46.7); Lgg: Here
+line  from Lgg to xy_gg(1960,44.9); Lgg: Here
+line  from Lgg to xy_gg(1964,45.1); Lgg: Here
+line  from Lgg to xy_gg(1968,43.8); Lgg: Here
+line  from Lgg to xy_gg(1972,44.66); Lgg: Here
+line  from Lgg to xy_gg(1976,44.26); Lgg: Here
+line  from Lgg to xy_gg(1980,44.6); Lgg: Here
+line  from Lgg to xy_gg(1984,44.27); Lgg: Here
+line  from Lgg to xy_gg(1988,43.87); Lgg: Here
+line  from Lgg to xy_gg(1992,43.5); Lgg: Here
+
+] 
+.PE
+.lf 5

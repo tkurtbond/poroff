@@ -2402,6 +2402,22 @@ as the reference's).
 
 ## pic
 
+### `for` loops counting down (the user's #7b, 2026-12-14)
+
+heirloom's pic goes round a `for` loop while the variable is at most
+1.001 times the limit, whichever way the loop goes, so a loop
+counting down (`3 to 1 by -1`) or dividing (`16 to 1 by /2`) never
+runs, and one whose limit is negative loses its last pass (`-5 to
+-1` stops at -2). poroff's loop goes the way its first step goes,
+and goes round until the variable is past the limit by more than
+0.001 of that step: `3 to 1 by -1` gives 3, 2, 1, and `-5 to -1`
+ends at -1, as gpic's do. A loop counting up to a positive limit
+also no longer runs on past it by up to a thousandth of the limit:
+heirloom's `0 to 10 by 0.003` ends at 10.008, and `1000 to 1000.5
+by 0.4` at 1001.2; poroff's at 9.999 and 1000.4.
+
+Test: `pic/fordirection`.
+
 ### Warnings (the user's #7b, 2026-12-13)
 
 heirloom's pic reports its warnings as errors: with a context, and
@@ -2669,3 +2685,256 @@ Test: `test/cases/pic/aborted`, `syntax`.
 At `-d`, heirloom's pic prints an object's place in memory where it
 traces `whatpos`; poroff prints the object's number. The trace
 differs from the C's in that and the process id alone.
+
+## grap
+
+grap's lexer and input are pic's, nearly, and so are most of its
+differences. Those below were made in Phase 12.1, chunks 1 and 2.
+
+### Warnings (the user's #1b, 2026-12-14)
+
+heirloom's grap reports its warnings as errors: with a context, and
+the graph left unprinted. poroff writes them as "grap: warning:
+*message* near *file*:*line*", with no context and no `perror`'s
+line, and goes on: the
+graph is printed and the status is not changed. Those of the input
+are: newline in a string, string too long, and `-S` inhibiting a `sh`
+command; those of the grammar: division by 0, mod division by 0, a
+function's argument out of its domain or its result out of range, too
+many numbers, a name used as a variable and a definition, a graph's
+name not capitalized or missing, and too many expressions in
+`sprintf`.
+
+Tests: `GrapLexDumpTest` (`strings`, `long`, `control`), and the
+cases `grap/divzero`, `grap/lowername`, `grap/shsafe`,
+`grap/manynums` and `grap/loops`.
+
+### A graph given up after an error (the user's #2b, 2026-12-14)
+
+After a syntax error heirloom's grap pushes back `.G2` and writes the
+rest of the graph to its output as text. poroff gives the graph up
+through its `.G2`, writing none of it, and the `.lf` after it names
+the line after the `.G2`. The line the error's context reads to its
+end is counted as read, and is not read past the `.G2`.
+
+Test: `GrapLexDumpTest` (`errors`, `ctx`).
+
+### The exit status (the user's #3b, 2026-12-14)
+
+heirloom's grap exits with status 0 after an error that gave a graph
+up. poroff's status is 1 if any graph had one.
+
+Test: `GrapLexDumpTest` (`errors`, `noend`, `ctx`).
+
+### `sh` and grap's own output (the user's #6a, 2026-12-14)
+
+heirloom's grap doesn't flush its output before `sh` runs a command,
+so into a pipe or a file the command's output comes before what grap
+wrote ahead of it. poroff flushes first.
+
+Test: `GrapLexDumpTest`'s `shell`.
+
+### Quotes in a `sh` command (the user's #2b of Phase 12.1, chunk 1, 2026-12-14)
+
+heirloom's grap writes each single quote in a `sh` command as
+`'\''`, which protected it inside the `'...'` that plan9's grap
+wrapped the command in; heirloom's has no wrapper, so a command with
+a quote in it is a syntax error to sh. poroff gives the command to
+`sh -c` as written, as its pic does.
+
+Test: `GrapLexDumpTest`'s `shell`.
+
+### The error message's context (the user's choices of Phase 12.1, chunk 1, 2026-12-14)
+
+heirloom's grap prints an error's context as pic does, with two
+slips: its loop for the last word read begins where the loop for the
+line before it stopped, so nothing is printed between `>>>` and
+`<<<`, and it prints only the bytes `isprint` passes, so a tab or a
+byte above 126 is left out. poroff prints the last word between the
+marks (#1b) and every byte of the line (#3b), as pic does.
+
+Tests: `GrapLexDumpTest` (`errors`, `ctx`), `GrapLexFixTest`
+(`pushback`, `stack`).
+
+### The context and the lines read first (the user's #1b of Phase 12.1, chunk 2, 2026-12-14)
+
+heirloom's grap keeps the last 200 bytes it read in a ring, and an
+error's context is cut where the line crosses the ring's wrap. Before
+the first graph it reads `copy "<path>/grap.defines"`, the file, and
+`define pid /<pid>/` through the ring, so where the wrap falls, and so
+how much of a line the context shows, changes with the install path's
+length and the pid's digits. poroff keeps those lines out of the ring
+until a character of the input file is read, so the context depends
+on the input alone.
+
+Test: `GrapLexDumpTest`'s `ctx` (its oracle patched the same way).
+
+### `ticks` with a list and no side (the user's #2b of Phase 12.1, chunk 2, 2026-12-14)
+
+heirloom's grap takes `ticks at 1, 2` and `ticks at 1, 2 left`
+with no side named before the list, writes the ticks' header with no
+ticks under it, and in the second turns off the left side's own
+ticks. poroff makes both a syntax error, as Ted Faber's grap's
+grammar does: a list of ticks needs its side first (`ticks left at
+1, 2`).
+
+`grid`'s list is the same (the user's #1b, after #2b): heirloom's
+grap wrote an empty `Grid_gg:` header for `grid at 1, 2`, and `grid
+from 1 to 2 left` turned the left side's own ticks off; poroff makes
+both a syntax error. `grid` with no side and no list (`grid dotted`)
+still writes nothing, as in heirloom's grap (Faber's makes it an
+error too).
+
+Tests: `grap/ticksnoside`, `grap/gridnoside`.
+
+### The frame's size at each `graph` (the user's #3b of Phase 12.1, chunk 2, 2026-12-14)
+
+heirloom's grap sets the frame's size back to `frameht` and
+`framewid` only at `.G1`, so a `frame ht` given in one graph carried
+over into the next `graph` of the same block. poroff sets it back at
+a `graph` statement that follows a graph written, as Ted Faber's grap
+starts a new frame there.
+
+Test: `grap/frameht`.
+
+### Ticks that never reach their limit (the user's #4b of Phase 12.1, chunk 2, 2026-12-14)
+
+A `ticks` or `grid` iterator that starts past its limit (`from 10 to
+-10 by *2`, `from 10 to 1`) drew nothing in heirloom's grap, in
+silence, and one whose step goes nowhere or away from the limit
+(`from 1 to 10 by *1`) stopped grap with "too many ticks (200)".
+poroff warns of either, "ticks from 10 to -10 never reach their
+limit", and draws none of its ticks, the graph going on. An iterator
+that nears its limit but would make more than 200 ticks still stops
+with "too many ticks".
+
+Test: `grap/tickreach`.
+
+### `perror`'s line (the user's #4b of Phase 12.1, chunk 1, 2026-12-14)
+
+heirloom's grap adds the system's message to an error or a warning
+whenever `errno` is set: by `grap.defines` not opening, which leaves
+it set for the next message, or by a function's argument or result
+out of range. poroff adds it only to "can't open file", as poroff's
+pic does.
+
+Test: `grap/nocopy`.
+
+### The error message's context, the C's memory errors (decision 11)
+
+As pic's (above): poroff starts the context at its buffer, not a
+byte before it, and when the file has nothing left prints nothing as
+the rest of the line, where heirloom's grap prints what an earlier
+line left in its buffer (or, after the input file's end, lines of
+`grap.defines`).
+
+Test: `GrapLexDumpTest` (the oracle `tools/mkgraplexdump` builds
+carries both fixes).
+
+### Inputs nested too deep (decision 11)
+
+A macro that calls itself without arguments (`define r { r r }`, then
+`r`) fills grap's pushback, and one that calls itself with them
+(`define a { a(1) }`, then `a(1)`) its stack of arguments. heirloom's
+grap says "inputs nested too deep" and goes on past the stack's end,
+repeating the message; poroff says it once and stops, with status 1,
+as it does for "arguments too deep".
+
+Tests: `GrapLexFixTest`'s `pushback` and `stack`.
+
+### `Endfor` with no `for` (decision 11)
+
+As pic's: with no `for` open heirloom's grap reads through a null
+pointer and dies; poroff ignores it.
+
+Test: `GrapLexFixTest`'s `endfor`.
+
+### `.lf` with no number first (decision 11)
+
+As pic's: poroff uses 0 where heirloom's grap used what its stack
+happened to hold.
+
+Test: `GrapLexDumpTest`'s `lf`.
+
+### `-d`'s trace of a file (decision 11)
+
+`-d` made heirloom's grap die at once, printing the file it pushed by
+taking its name for its record; poroff prints the name.
+
+Under `-d` heirloom's grap would also write the graph to `grap.temp`
+in the current directory, copy it to standard output, and close
+standard output at the graph's end. poroff writes the graph straight
+to standard output, keeping it open (the user's #5a, 2026-12-14).
+
+Test: `GrapLexDumpTest`'s `debug` with `-d`.
+
+### Fixed tables (decision 11)
+
+- A macro call's arguments past the hundredth were written past
+  heirloom's table, and all of a call's arguments copied into its
+  1000 bytes unchecked; poroff drops those past the hundredth, and
+  has no bound on their length.
+- `copy`'s open files (10 in heirloom's, not checked) and a `sh`
+  command (1000 bytes, checked: "shell command too long") have no
+  fixed bound in poroff, as in poroff's pic.
+
+Tests: `GrapLexFixTest`'s `args` and `longsh`.
+
+### Conversions in a format (the user's #4b, 2026-12-14)
+
+`sprintf`, `plot`'s format and a tick's format hand doubles to the
+user's conversion, so in heirloom's grap `%d` or `%x` prints garbage.
+poroff takes `%e`, `%f`, `%g` (and their capitals) and `%%`, with
+their flags, widths and precisions; any other conversion is copied as
+written, and the first in each format is warned of ("invalid sprintf
+conversion specifier"), as poroff's pic does.
+
+Test: `grap/format`.
+
+### A `for` loop counting down (the user's #7b, 2026-12-14)
+
+As pic's: heirloom's grap never runs a loop whose step is negative,
+and loses a negative limit's last pass. poroff's loop goes the way its
+first step goes, and stops once the variable is past the limit by more
+than 0.001 of the step.
+
+Test: `grap/loops`.
+
+### `sprintf` with six or more expressions (decision 11)
+
+heirloom's grap formats nothing for six or more, and returns its
+buffer unset. poroff does what heirloom's does for five: it warns "too
+many expressions in sprintf" and formats the first four, a
+conversion with no value left printing 0.
+
+Test: `grap/loops`.
+
+### More than 200 numbers on a line (decision 11)
+
+heirloom's grap writes the 201st number of a line and those after it
+past the end of its table, and reads them back. poroff warns "too many
+numbers" for each, as heirloom's does (which, with #1b, gives the
+graph up), and drops them.
+
+Test: `grap/manynums`.
+
+### A graph's name of 50 bytes or more (decision 11)
+
+heirloom's grap copies a `graph` statement's name into 50 bytes
+unchecked, and what it writes after the name overwrites its end.
+poroff keeps the name whole.
+
+Test: `grap/longname`.
+
+### Arithmetic past a long (decision 11)
+
+`%` and `int()` convert through a C `long`. An infinity, a NaN or a
+value outside a long's range gives what x86-64 gives (the long's
+lowest value) on every host, where the C's result is undefined, and a
+remainder by -1 is 0, where the C traps.
+
+### No temporary file
+
+heirloom's grap writes each graph to a temporary file
+(`/var/tmp/grapXXXXXX`), made at its start, and leaves the file behind
+after a fatal error. poroff keeps the graph in memory.

@@ -1,0 +1,10 @@
+.G1
+coord x 80,100 y 1e-4, 30 log y
+ticks bot at 80 "1980", 100 "2000"
+ticks bot from 85 to 95 by 5 "' %g"
+ticks left 
+label left "Millions of Hosts" left .25
+label bot "Year"
+draw solid
+copy thru { next at $1, $2/1e6;} "internet.d"
+.G2

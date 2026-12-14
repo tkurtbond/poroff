@@ -1,0 +1,61 @@
+.lf 1 faber-01.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 faber-01.in
+.lf 1 400mtimes.d
+.lf 2 faber-01.in
+Graph: [
+	# gg 1 .. 22, 43.5 .. 54.2
+define xy_gg @ 	(($1)-(-0.47))*0.125313, (($2)-(42.751))*0.163961 @
+define x_gg @ 	(($1)-(-0.47))*0.125313 @
+define y_gg @ 	(($1)-(42.751))*0.163961 @
+	frameht = 2
+	framewid = 3
+Frame:	box ht frameht wid framewid with .sw at 0,0 
+Autoticks:	# x -0.47..23.47, y 42.751..54.949;   xt -0.47,23.47, yt 42.751,54.949, xq,xm = 5,0, yq,ym = 5,0
+Ticks_gg:
+	ticklen = 0.1
+	line  down ticklen from (x_gg(0),0)
+	box invis "0" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(5),0)
+	box invis "5" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(10),0)
+	box invis "10" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(15),0)
+	box invis "15" ht .25 wid 0 with .n at last line.end
+	line  down ticklen from (x_gg(20),0)
+	box invis "20" ht .25 wid 0 with .n at last line.end
+Ticks_gg:
+	ticklen = 0.1
+	line  left ticklen from (0,y_gg(45))
+	"45 " wid 0.37 rjust at last line.end
+	line  left ticklen from (0,y_gg(50))
+	"50 " wid 0.37 rjust at last line.end
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(1,54.2)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(2,49.4)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(3,49.2)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(4,50)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(5,48.2)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(6,49.6)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(7,47.6)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(8,47.8)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(9,46.2)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(10,46.5)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(11,46.2)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(12,45.9)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(13,46.7)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(14,44.9)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(15,45.1)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(16,43.8)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(17,44.66)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(18,44.26)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(19,44.6)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(20,44.27)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(21,43.87)
+box invis wid 0 ht 1*textht "\(bu" at xy_gg(22,43.5)
+
+] 
+.PE
+.lf 4

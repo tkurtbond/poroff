@@ -1,0 +1,6 @@
+.lf 1 nocopy.in
+.PS
+scale = 1
+.lf 2
+.lf 1 @LIB@/grap.defines
+.lf 1 nocopy.in

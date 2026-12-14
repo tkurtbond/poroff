@@ -1,0 +1,8 @@
+grap: syntax error near ticksnoside.in:3
+ context is
+	ticks at 1, 2 >>> 
+ <<< 1 1
+grap: syntax error near ticksnoside.in:7
+ context is
+	ticks at 1, 2 left >>> 
+ <<< 2 2

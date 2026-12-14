@@ -1,0 +1,9 @@
+.G1
+for i from 1 to 10 do { print rand() }
+for i from 10 to 1 by -3 do { print i }
+for i from 1 to 100 by *3 do { print i }
+for i = 0.1 to 0.5 by 0.1 do X print i X
+print sprintf("%g %g %g %g %g %g", 1, 2, 3, 4, 5, 6)
+print 2^0.5; print -7 % 3; print 1e300*1e300
+1 1
+.G2
