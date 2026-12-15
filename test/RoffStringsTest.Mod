@@ -100,6 +100,11 @@ BEGIN
   a := "ab"; Report(S.Length(a) = 2, "Length to the 0X");
   a := "abcdefg"; a[7] := "h";  (* no 0X at all *)
   Report(S.Length(a) = 8, "Length of a full array");
+  Report(S.Equal("", "") & S.Equal("abc", "abc") & ~S.Equal("abc", "abd")
+    & ~S.Equal("abc", "abcd") & ~S.Equal("abcd", "abc") & ~S.Equal("", "a"),
+    "Equal");
+  Report(S.Equal(a, "abcdefgh") & S.Equal("abcdefgh", a) & ~S.Equal(a, "abcdefghi")
+    & ~S.Equal("abcdefghi", a) & ~S.Equal(a, "abcdefg"), "Equal with a full array");
   t := S.Sub("abcdef", 2, 3); Report(S.Equal(t^, "cde"), "Sub");
   t := S.Sub("abc", 2, 10); Report(S.Equal(t^, "c"), "Sub past the end");
   t := S.Sub("abc", 5, 1); Report(S.Equal(t^, ""), "Sub after the end");

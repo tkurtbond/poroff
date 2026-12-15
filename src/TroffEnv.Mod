@@ -213,6 +213,11 @@ TYPE
     elpch*: ARRAY NSENT OF INTEGER;
     line*, word*: Tchars;
     wdpenal*: Ints;
+    (* wdpenal's entries from wdpenalHi on are 0: getword clears it
+       only that far, where the C clears it all with memset, a loop of
+       540 for every word here, 22% of nroff's instructions (PLAN.md,
+       Phase 14.2) *)
+    wdpenalHi*: INTEGER;
     para*, parsp*: Tchars;
     pgwordp*, pgspacp*, pgwordw*, pghyphw*, pgadspc*, pglsphc*, pgopt*,
     pgspacw*: Ints;
@@ -299,7 +304,7 @@ BEGIN
     e.sentch[i] := 0; e.transch[i] := 0; e.breakch[i] := 0;
     e.nhych[i] := 0; e.connectch[i] := 0; e.elpch[i] := 0
   END;
-  e.line := NIL; e.word := NIL; e.wdpenal := NIL;
+  e.line := NIL; e.word := NIL; e.wdpenal := NIL; e.wdpenalHi := 0;
   e.para := NIL; e.parsp := NIL;
   e.pgwordp := NIL; e.pgspacp := NIL; e.pgwordw := NIL;
   e.pghyphw := NIL; e.pgadspc := NIL; e.pglsphc := NIL; e.pgopt := NIL;
@@ -545,7 +550,7 @@ PROCEDURE Release*(VAR e: Env);
 BEGIN
   e.hcode := NIL; e.nhcode := 0;
   e.line := NIL; e.lnsize := 0;
-  e.word := NIL; e.wdpenal := NIL; e.wdsize := 0;
+  e.word := NIL; e.wdpenal := NIL; e.wdpenalHi := 0; e.wdsize := 0;
   e.para := NIL; e.pgcsize := 0;
   e.pgwordp := NIL; e.pgwordw := NIL; e.pghyphw := NIL;
   e.pgadspc := NIL; e.pglsphc := NIL; e.pgopt := NIL; e.pgspacw := NIL;
@@ -580,6 +585,7 @@ BEGIN
   env.wne := 0; env.wsp := 0; env.wdstart := Nil; env.wdend := Nil;
   env.lnsize := 0; env.line := NIL; env.linep := Nil;
   env.wdsize := 0; env.word := NIL; env.wdpenal := NIL;
+  env.wdpenalHi := 0;
   env.wordp := Nil; env.spflg := 0; env.seflg := 0; env.ce := 0;
   env.rj := 0; env.pgsize := 0; env.pgcsize := 0; env.pgssize := 0;
   env.pglines := 0; env.pgwords := 0; env.pgchars := 0;

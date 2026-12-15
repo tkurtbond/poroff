@@ -803,6 +803,9 @@ BEGIN
   END;
   q := E.env.wordp - 1;
   IF q < 0 THEN q := 0 END;
+  (* the entries written below are q and wordp - 1 after the INC: q + 1
+     at most *)
+  IF q + 2 > E.env.wdpenalHi THEN E.env.wdpenalHi := q + 2 END;
   IF C.IsXFunc(c, C.Penalty) THEN
     E.env.wdpenal[q] := C.Sbits(c) + PenalSet;
     RETURN
@@ -868,7 +871,11 @@ BEGIN
     E.env.hyoff := 0;
     E.env.wdhyf := -1;
     IF E.env.wdpenal # NIL THEN
-      FOR j := 0 TO SHORT(LEN(E.env.wdpenal^)) - 1 DO E.env.wdpenal[j] := 0 END
+      IF E.env.wdpenalHi > LEN(E.env.wdpenal^) THEN
+        E.env.wdpenalHi := SHORT(LEN(E.env.wdpenal^))
+      END;
+      FOR j := 0 TO E.env.wdpenalHi - 1 DO E.env.wdpenal[j] := 0 END;
+      E.env.wdpenalHi := 0
     END;
     st := G0;
     LOOP  (* the word's first character *)

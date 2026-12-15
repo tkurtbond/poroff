@@ -23,7 +23,7 @@ translated from the C keeps that C's licence and its header (decision
 
 ## Status
 
-As of 2026-12-14: the research, PLAN.md, this file and README.md
+As of 2026-12-15: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
 the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
@@ -448,6 +448,15 @@ user's #4a (the end of input at "Continue?" taken as `q`), #6b and
 decision 11's fixes; valgrind is clean, `make compare` gives 563 of
 576 (the other thirteen agreed), and the tests pass on the six.
 Phase 13.2 is done.
+Phase 14.1, the BSD hosts, was done as the phases went (2026-12-15).
+Phase 14.2, speed, is done (2026-12-15, poc 0.20.0): `tools/timecorpus`
+times the corpus against the reference; on atla the whole corpus takes
+1.25 times the reference's time, nroff the most behind (1.9 times its
+instructions on doc.tr). On i386 (cymoril, 1.96 times) most of the
+rest is poc-rtl built at `-opt 0` there, for IEEE reals on the x87:
+Peaseblossom's PLAN.md, "Ongoing implementation enhancements", item
+27 (#3b). `src/RoffHeap.Mod` sets the collector's first chunk to 2 MB
+for troff and nroff (#2a). The tests pass on the six.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

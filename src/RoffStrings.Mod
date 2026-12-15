@@ -25,7 +25,11 @@ END Length;
 PROCEDURE Sub*(s-: ARRAY OF CHAR; start, len: LONGINT): String;
   VAR r: String; n, i: LONGINT;
 BEGIN
-  n := Length(s);
+  (* s's length, but measured no further than the part wanted: dpost
+     takes words from buffers far longer (PLAN.md, Phase 14.2), and the
+     part is the same whether s ends there or after *)
+  n := 0;
+  WHILE (n < start + len) & (n < LEN(s)) & (s[n] # 0X) DO INC(n) END;
   IF start > n THEN start := n END;
   IF len > n - start THEN len := n - start END;
   IF len < 0 THEN len := 0 END;
@@ -65,10 +69,14 @@ END Concat3;
 PROCEDURE Equal*(s-, t-: ARRAY OF CHAR): BOOLEAN;
   VAR i, n: LONGINT;
 BEGIN
-  n := Length(s);
-  IF Length(t) # n THEN RETURN FALSE END;
-  i := 0; WHILE (i < n) & (s[i] = t[i]) DO INC(i) END;
-  RETURN i = n
+  (* one pass that stops at the first difference, as strcmp does: the
+     linear searches of the fonts' names call this most (Phase 14.2) *)
+  n := LEN(s); IF LEN(t) < n THEN n := LEN(t) END;
+  i := 0;
+  WHILE (i < n) & (s[i] = t[i]) & (s[i] # 0X) DO INC(i) END;
+  IF i < n THEN RETURN (s[i] = t[i]) END;
+  (* one ran out: the same if the other ends there too *)
+  RETURN ((i = LEN(s)) OR (s[i] = 0X)) & ((i = LEN(t)) OR (t[i] = 0X))
 END Equal;
 
 (* Whether ch is white space in the C locale, as isspace says *)

@@ -302,18 +302,12 @@ END GetStr;
 
 (* Reads the file into x; one that can't be read is empty *)
 PROCEDURE Slurp(r: RoffInput.Reader; VAR x: Text);
-  VAR ch: CHAR; t: String; i: LONGINT;
 BEGIN
-  NEW(x.buf, 4096); x.len := 0; x.pos := 0;
-  IF ~RoffInput.IsDirectory(r) THEN
-    WHILE RoffInput.Read(r, ch) DO
-      IF x.len + 1 >= LEN(x.buf^) THEN
-        NEW(t, 2 * LEN(x.buf^));
-        FOR i := 0 TO x.len - 1 DO t[i] := x.buf[i] END;
-        x.buf := t
-      END;
-      x.buf[x.len] := ch; INC(x.len)
-    END;
+  x.pos := 0;
+  IF RoffInput.IsDirectory(r) THEN
+    NEW(x.buf, 1); x.len := 0
+  ELSE
+    RoffInput.ReadAll(r, x.buf, x.len);
     IF r.failed THEN x.len := 0 END
   END;
   x.buf[x.len] := 0X

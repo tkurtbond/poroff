@@ -41,21 +41,20 @@ BEGIN
   WHILE t[j] # 0X DO Append(s, i, t[j]); INC(j) END
 END AppendString;
 
-(* d := d * k, k small *)
-PROCEDURE Mul(VAR d: Digits; VAR len: INTEGER; k: INTEGER);
-  VAR i, carry, v: INTEGER;
-BEGIN
-  carry := 0;
-  FOR i := 0 TO len - 1 DO
-    v := d[i] * k + carry; d[i] := v MOD 10; carry := v DIV 10
-  END;
-  WHILE carry > 0 DO d[len] := carry MOD 10; carry := carry DIV 10; INC(len) END
-END Mul;
-
 (* x, finite and more than 0, exactly in decimal: the digits
-   d[0 .. len-1], frac of them after the point *)
+   d[0 .. len-1], frac of them after the point.
+
+   The product m * 5^k or m * 2^k is made in limbs of nine decimal
+   digits, multiplied by up to 5^13 or 2^30 at a step, and spread into
+   digits at the end: a digit at a time and a 5 at a time, it was nearly
+   all of pic's time on a graph of grap's (PLAN.md, Phase 14.2). *)
 PROCEDURE Exact(x: LONGREAL; VAR d: Digits; VAR len, frac: INTEGER);
-  VAR e, k: INTEGER; m: HUGEINT;
+  CONST
+    Base = 1000000000;  (* 10^9: a limb's digits *)
+    MaxLimbs = MaxDigits DIV 9 + 2;
+  VAR
+    e, k, step, n, i, j: INTEGER; m, mult, v, carry: HUGEINT;
+    limb: ARRAY MaxLimbs OF HUGEINT;  (* little-endian, base 10^9 *)
 BEGIN
   (* x = m * 2^e exactly, 2^52 <= m < 2^53: halving and doubling are
      exact for these x *)
@@ -65,13 +64,34 @@ BEGIN
   m := ENTIER(x);
 
   (* m * 2^-k is m * 5^k / 10^k *)
+  n := 0;
+  REPEAT limb[n] := m MOD Base; m := m DIV Base; INC(n) UNTIL m = 0;
+  IF e >= 0 THEN frac := 0; k := e ELSE frac := -e; k := -e END;
+  WHILE k > 0 DO
+    (* a limb times mult, plus a carry, stays below 2^63: 10^9 * 5^13
+       and 10^9 * 2^30 are both under 1.3 * 10^18 *)
+    IF e >= 0 THEN
+      step := 30; IF k < step THEN step := k END;
+      mult := 1; FOR i := 1 TO step DO mult := mult * 2 END
+    ELSE
+      step := 13; IF k < step THEN step := k END;
+      mult := 1; FOR i := 1 TO step DO mult := mult * 5 END
+    END;
+    carry := 0;
+    FOR i := 0 TO n - 1 DO
+      v := limb[i] * mult + carry; limb[i] := v MOD Base; carry := v DIV Base
+    END;
+    WHILE carry > 0 DO limb[n] := carry MOD Base; carry := carry DIV Base; INC(n) END;
+    DEC(k, step)
+  END;
+
   len := 0;
-  REPEAT d[len] := SHORT(m MOD 10); m := m DIV 10; INC(len) UNTIL m = 0;
-  IF e >= 0 THEN
-    frac := 0; FOR k := 1 TO e DO Mul(d, len, 2) END
-  ELSE
-    frac := -e; FOR k := 1 TO -e DO Mul(d, len, 5) END
-  END
+  FOR i := 0 TO n - 1 DO
+    v := limb[i];
+    FOR j := 1 TO 9 DO d[len] := SHORT(v MOD 10); v := v DIV 10; INC(len) END
+  END;
+  (* the top limb's leading zeros are no digits *)
+  WHILE (len > 1) & (d[len - 1] = 0) DO DEC(len) END
 END Exact;
 
 (* the sign, and the words for a NaN and an infinity, as glibc writes

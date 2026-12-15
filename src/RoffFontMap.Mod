@@ -182,23 +182,13 @@ END GetWord;
 (* Reads all of r into b.buf[0 .. b.len-1]; FALSE, with the C's message,
    on a read error *)
 PROCEDURE Slurp(r: RoffInput.Reader; VAR b: Buffer): BOOLEAN;
-  VAR ch: CHAR; t: RoffStrings.String; i: LONGINT;
 BEGIN
   IF RoffInput.IsDirectory(r) THEN
     (* the C's read fails with EISDIR, whose text is this everywhere *)
     FailSys("Can't read font map file ", b.path^, "Is a directory");
     RETURN FALSE
   END;
-  NEW(b.buf, 256); b.len := 0;
-  WHILE RoffInput.Read(r, ch) DO
-    IF b.len + 1 >= LEN(b.buf^) THEN
-      NEW(t, 2 * LEN(b.buf^));
-      FOR i := 0 TO b.len - 1 DO t[i] := b.buf[i] END;
-      b.buf := t
-    END;
-    b.buf[b.len] := ch; INC(b.len)
-  END;
-  b.buf[b.len] := 0X;
+  RoffInput.ReadAll(r, b.buf, b.len);
   IF r.failed THEN
     FailSys("Can't read font map file ", b.path^, r.error);
     RETURN FALSE

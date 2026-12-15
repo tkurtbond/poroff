@@ -49,6 +49,11 @@ PROCEDURE Width*(r: INTEGER): INTEGER;
   VAR cat, eaw: INTEGER;
 BEGIN
   IF r = 0 THEN RETURN 0 END;
+  (* ASCII first, what the tables give it (Na and Cc), without their
+     searches, which were most of col's time (Phase 14.2) *)
+  IF (r >= 20H) & (r < 7FH) THEN RETURN 1
+  ELSIF (r > 0) & (r <= 7FH) THEN RETURN -1
+  END;
   IF (r < 0) OR (r > MaxRune) THEN RETURN -1 END;
   cat := Unicode.Category(r);
   CASE cat OF

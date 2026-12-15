@@ -192,14 +192,22 @@ BEGIN
   RETURN p
 END NewEntry;
 
-(* Adds GrowBy free slots to t. Unlike the C, it moves nothing. *)
+(* Adds free slots to t: GrowBy to contab, as the C does; a macro's
+   table of local macros starts at 4 and doubles, since most hold one
+   or two, and their 256 entries each were a twentieth of nroff's time
+   on a document whose macros make local ones (Phase 14.2). Unlike the
+   C, it moves nothing. *)
 PROCEDURE Grow(t: Table);
-VAR new: Slots; i: INTEGER;
+VAR new: Slots; i, by: INTEGER;
 BEGIN
-  NEW(new, t.n + GrowBy);
+  IF t = contab THEN by := GrowBy
+  ELSIF t.n = 0 THEN by := 4
+  ELSE by := t.n
+  END;
+  NEW(new, t.n + by);
   FOR i := 0 TO t.n - 1 DO new[i] := t.slots[i] END;
-  FOR i := t.n TO t.n + GrowBy - 1 DO new[i] := NewEntry(t, i) END;
-  t.slots := new; t.n := t.n + GrowBy
+  FOR i := t.n TO t.n + by - 1 DO new[i] := NewEntry(t, i) END;
+  t.slots := new; t.n := t.n + by
 END Grow;
 
 (* The entry in slot i of contab *)

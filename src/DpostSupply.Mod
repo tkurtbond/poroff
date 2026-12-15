@@ -218,7 +218,7 @@ END Dec;
 PROCEDURE Hex(s: Out.Stream; b: INTEGER);
   CONST Digits = "0123456789abcdef";
 BEGIN
-  Out.Char(s, Digits[b DIV 16]); Out.Char(s, Digits[b MOD 16])
+  Out.Hex(s, b, Digits)
 END Hex;
 
 (* v, 0 <= v, in at least n hex digits, upper case: %0nX *)
@@ -393,8 +393,10 @@ END Pfa;
 (* An OpenType font's CFF table, as a FontSet: supplyotf *)
 PROCEDURE Cff(font-: ARRAY OF CHAR; VAR f: File; encoding: INTEGER;
     VAR level: INTEGER);
-  CONST StartData = " StartData ";
-  VAR offset, length, i: LONGINT; m: S.String;
+  CONST StartData = " StartData "; Digits = "0123456789abcdef";
+    PerLine = 34;  (* bytes on a line of hex *)
+  VAR offset, length, i: LONGINT; m: S.String; c, k: INTEGER;
+    line: ARRAY 2 * PerLine + 1 OF CHAR;
 BEGIN
   IF ~Otf.CffTable(f.path^, f.buf^, f.size, offset, length) THEN RETURN END;
   (* the C's comment: "Adobe Technical Note #5176, "The Compact Font
@@ -425,10 +427,18 @@ BEGIN
     Out.String(rf, " currentfile /ASCIIHexDecode filter cvx exec"); Out.Ln(rf);
     FOR i := 0 TO LEN(StartData) - 2 DO Hex(rf, ORD(StartData[i])) END;
     Out.Ln(rf);
+    (* a line at a time, as the C's newline after every PerLine bytes
+       falls: a byte at a time was a third of dpost's time on a document
+       that supplies OpenType fonts (Phase 14.2) *)
+    k := 0;
     FOR i := offset TO offset + length - 1 DO
-      Hex(rf, Byte(f, i));
-      IF (i > offset) & ((i - offset + 1) MOD 34 = 0) THEN Out.Ln(rf) END
+      c := Byte(f, i);
+      line[k] := Digits[c DIV 16]; line[k + 1] := Digits[c MOD 16]; INC(k, 2);
+      IF k = 2 * PerLine THEN
+        line[k] := 0AX; Out.Bytes(rf, line, k + 1); k := 0
+      END
     END;
+    IF k > 0 THEN Out.Bytes(rf, line, k) END;
     Out.Char(rf, ">"); Out.Ln(rf)
   END;
   EndResource;
@@ -568,7 +578,7 @@ BEGIN
         Out.String(rf, "00>"); Out.Ln(rf); Out.Char(rf, "<")
       END;
       c := Byte(f, o + i);
-      Out.Char(rf, Hex[c DIV 16]); Out.Char(rf, Hex[c MOD 16]);
+      Out.Hex(rf, c, Hex);
       INC(i)
     END;
     WHILE i MOD 4 # 0 DO Out.String(rf, "00"); INC(i) END;

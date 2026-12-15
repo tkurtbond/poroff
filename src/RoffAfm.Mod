@@ -208,9 +208,22 @@ TYPE
     unimap: UniMap
   END;
 
+  (* A hash index of names 0 .. n-1 held elsewhere: head[h] is the
+     first with hash h, next[i] the one after i, -1 ending each chain.
+     A chain runs in ascending order, so the first name found is the
+     first of its spelling, as the C's linear searches find it. The
+     C searches these names one by one, for every character of every
+     font, which was the most of troff's start-up (PLAN.md, Phase
+     14.2). *)
+  Index = POINTER TO IndexDesc;
+  IndexDesc = RECORD head, next: POINTER TO ARRAY OF INTEGER END;
+
   Entry = RECORD code: INTEGER; tr, ps: ARRAY 16 OF CHAR END;
   Table = POINTER TO TableDesc;
-  TableDesc = RECORD n: INTEGER; e: POINTER TO ARRAY OF Entry END;
+  TableDesc = RECORD
+    n: INTEGER; e: POINTER TO ARRAY OF Entry;
+    ix: Index  (* of the ps names, made when first searched *)
+  END;
 
   CharlibEntry = RECORD
     name: ARRAY 4 OF CHAR;
@@ -231,6 +244,11 @@ VAR
   trNames, greekNames, mathNames, largeNames, punctNames, sNames,
     s1Names, asciiMap, mathAscii, punctAscii: Table;
   charlib: ARRAY NCharlib OF CharlibEntry;
+  charlibIx: Index;  (* of charlib's names *)
+  kernWord: String;  (* AddKern's name, kept from pair to pair *)
+  (* an index of the names of the device last searched, devIxOf, which
+     had devIxN of them then *)
+  devIx: Index; devIxOf: RoffDev.Device; devIxN: INTEGER;
 
 PROCEDURE DefaultReport(msg-: ARRAY OF CHAR);
 BEGIN
@@ -294,6 +312,53 @@ BEGIN
   END;
   RETURN h
 END Pjw;
+
+(* An index for n names, none of them entered *)
+PROCEDURE NewIndex(n: INTEGER): Index;
+  VAR x: Index; i: INTEGER;
+BEGIN
+  NEW(x); NEW(x.head, NextPrime(n)); NEW(x.next, n + 1);
+  FOR i := 0 TO SHORT(LEN(x.head^)) - 1 DO x.head[i] := -1 END;
+  RETURN x
+END NewIndex;
+
+(* Enters name i into x; entered last to first, chains run ascending *)
+PROCEDURE Enter1(x: Index; i: INTEGER; name-: ARRAY OF CHAR);
+  VAR h: LONGINT;
+BEGIN
+  h := Pjw(name) MOD LEN(x.head^);
+  x.next[i] := x.head[h]; x.head[h] := i
+END Enter1;
+
+(* The first name in x's chain for a name whose Pjw is h: its index,
+   or -1. A name is looked for in up to seven tables, so its hash is
+   reckoned once, by the caller. *)
+PROCEDURE Chain(x: Index; h: LONGINT): INTEGER;
+BEGIN
+  RETURN x.head[h MOD LEN(x.head^)]
+END Chain;
+
+(* t's index, made the first time *)
+PROCEDURE TableIndex(t: Table): Index;
+  VAR i: INTEGER;
+BEGIN
+  IF t.ix = NIL THEN
+    t.ix := NewIndex(t.n);
+    FOR i := t.n - 1 TO 0 BY -1 DO Enter1(t.ix, i, t.e[i].ps) END
+  END;
+  RETURN t.ix
+END TableIndex;
+
+(* The place of t's first entry for PostScript's name ps, whose Pjw is
+   h, or t.n *)
+PROCEDURE TableFind(t: Table; ps-: ARRAY OF CHAR; h: LONGINT): INTEGER;
+  VAR i: INTEGER;
+BEGIN
+  i := Chain(TableIndex(t), h);
+  WHILE (i >= 0) & ~RoffStrings.Equal(t.e[i].ps, ps) DO i := t.ix.next[i] END;
+  IF i < 0 THEN i := t.n END;
+  RETURN i
+END TableFind;
 
 (* troff's numbers for PostScript names, none given yet *)
 PROCEDURE NewCodes*(): Codes;
@@ -385,21 +450,25 @@ END Enter;
 PROCEDURE DevName(d: RoffDev.Device; n-: ARRAY OF CHAR): INTEGER;
   VAR j: INTEGER;
 BEGIN
-  j := 0;
-  WHILE (j < d.nnames) & ~RoffStrings.Equal(d.names[j]^, n) DO INC(j) END;
-  IF j = d.nnames THEN j := -1 END;
+  IF (d # devIxOf) OR (d.nnames # devIxN) THEN
+    devIx := NewIndex(d.nnames); devIxOf := d; devIxN := d.nnames;
+    FOR j := d.nnames - 1 TO 0 BY -1 DO Enter1(devIx, j, d.names[j]^) END
+  END;
+  j := Chain(devIx, Pjw(n));
+  WHILE (j >= 0) & ~RoffStrings.Equal(d.names[j]^, n) DO
+    j := devIx.next[j]
+  END;
   RETURN j
 END DevName;
 
 (* The troff character for PostScript's name psname in t, as 128 + its
    place in d's names, or 0: mapname1. Only t's first entry for psname
    counts. *)
-PROCEDURE MapName1(d: RoffDev.Device; psname-: ARRAY OF CHAR;
+PROCEDURE MapName1(d: RoffDev.Device; psname-: ARRAY OF CHAR; h: LONGINT;
     t: Table): INTEGER;
   VAR i, j: INTEGER;
 BEGIN
-  i := 0;
-  WHILE (i < t.n) & ~RoffStrings.Equal(t.e[i].ps, psname) DO INC(i) END;
+  i := TableFind(t, psname, h);
   IF i < t.n THEN
     j := DevName(d, t.e[i].tr);
     IF j >= 0 THEN RETURN j + 128 END
@@ -411,7 +480,7 @@ END MapName1;
    kinds in s, as 128 + its place in d's names, or 0: afmmapname *)
 PROCEDURE MapName*(d: RoffDev.Device; psname-: ARRAY OF CHAR;
     s: INTEGER): INTEGER;
-  VAR k: INTEGER;
+  VAR k: INTEGER; h: LONGINT;
 
   PROCEDURE Has(bits: INTEGER): BOOLEAN;
   BEGIN
@@ -419,39 +488,39 @@ PROCEDURE MapName*(d: RoffDev.Device; psname-: ARRAY OF CHAR;
   END Has;
 
 BEGIN
-  k := 0;
-  IF Has(S) THEN k := MapName1(d, psname, sNames) END;
-  IF (k = 0) & Has(S1) THEN k := MapName1(d, psname, s1Names) END;
-  IF (k = 0) & Has(Math + S) THEN k := MapName1(d, psname, mathNames) END;
+  k := 0; h := Pjw(psname);
+  IF Has(S) THEN k := MapName1(d, psname, h, sNames) END;
+  IF (k = 0) & Has(S1) THEN k := MapName1(d, psname, h, s1Names) END;
+  IF (k = 0) & Has(Math + S) THEN k := MapName1(d, psname, h, mathNames) END;
   IF (k = 0) & Has(Greek + S) THEN
-    k := MapName1(d, psname, greekNames)
+    k := MapName1(d, psname, h, greekNames)
   END;
   IF (k = 0) & Has(Large + S) THEN
-    k := MapName1(d, psname, largeNames)
+    k := MapName1(d, psname, h, largeNames)
   END;
   IF (k = 0) & Has(Punct + S1) THEN
-    k := MapName1(d, psname, punctNames)
+    k := MapName1(d, psname, h, punctNames)
   END;
-  IF k = 0 THEN k := MapName1(d, psname, trNames) END;
+  IF k = 0 THEN k := MapName1(d, psname, h, trNames) END;
   RETURN k
 END MapName;
 
 (* The ASCII character PostScript's name psc stands for in a font of
    the kinds in s, or 0: asciiequiv *)
 PROCEDURE AsciiEquiv(psc: String; s: INTEGER): INTEGER;
-  VAR c: INTEGER;
+  VAR c: INTEGER; h: LONGINT;
 
   PROCEDURE Look(t: Table): INTEGER;
     VAR i: INTEGER;
   BEGIN
-    i := 0;
-    WHILE (i < t.n) & ~RoffStrings.Equal(t.e[i].ps, psc^) DO INC(i) END;
+    i := TableFind(t, psc^, h);
     IF i < t.n THEN RETURN t.e[i].code ELSE RETURN 0 END
   END Look;
 
 BEGIN
   c := 0;
   IF psc # NIL THEN
+    h := Pjw(psc^);
     c := Look(asciiMap);
     IF (c = 0) & (SYSTEM.VAL(SET, s) * SYSTEM.VAL(SET, Math + S) # {}) THEN
       c := Look(mathAscii)
@@ -600,8 +669,18 @@ PROCEDURE AddCharlib(a: Font; symbol: BOOLEAN);
   VAR i, j: INTEGER; B: Box; d: RoffDev.Device;
 BEGIN
   d := a.dev;
+  IF charlibIx = NIL THEN
+    charlibIx := NewIndex(NCharlib);
+    FOR i := NCharlib - 1 TO 0 BY -1 DO
+      Enter1(charlibIx, i, charlib[i].name)
+    END
+  END;
   FOR j := 0 TO d.nnames - 1 DO
-    FOR i := 0 TO NCharlib - 1 DO
+    (* the C tries every charlib entry for every name: only those
+       spelled as the name can match, and they're found in the same
+       order through the index *)
+    i := Chain(charlibIx, Pjw(d.names[j]^));
+    WHILE i >= 0 DO
       IF (~charlib[i].symbol OR symbol)
         & (~(0 IN charlib[i].needs) OR (Fitab(a, ORD("f") - 32) # 0))
         & (~(1 IN charlib[i].needs) OR (Fitab(a, ORD("i") - 32) # 0))
@@ -616,7 +695,8 @@ BEGIN
         AddChar(a, NoCode, j + 128, charlib[i].code,
           SHORT(Quot(LONG(charlib[i].width) * a.unitsPerEm, 1024)),
           B, NIL, 0, 0)
-      END
+      END;
+      i := charlibIx.next[i]
     END
   END
 END AddCharlib;
@@ -870,6 +950,22 @@ BEGIN
   RETURN w
 END Word;
 
+(* The word at buf[i], as Word gives it, into w, made larger if it
+   must be; its length. AddKern reads two names a pair, thousands of
+   pairs a font: a String for each was much of troff's start-up, in
+   the collector (PLAN.md, Phase 14.2). *)
+PROCEDURE WordInto(VAR buf: ARRAY OF CHAR; size, i: LONGINT;
+    VAR w: String): LONGINT;
+  VAR j, k: LONGINT;
+BEGIN
+  j := i;
+  WHILE ~WordEnd(At(buf, size, j)) DO INC(j) END;
+  IF (w = NIL) OR (LEN(w^) < j - i + 1) THEN NEW(w, j - i + 64) END;
+  FOR k := i TO j - 1 DO w[k - i] := buf[k] END;
+  w[j - i] := 0X;
+  RETURN j - i
+END WordInto;
+
 (* The number at buf[i], as strtol reads it: across white space,
    newlines too *)
 PROCEDURE Number(VAR buf: ARRAY OF CHAR; VAR i: LONGINT): INTEGER;
@@ -950,16 +1046,15 @@ END AddMetrics;
 
 (* Reads a kerning pair's line, at buf[lp]: addkernpair *)
 PROCEDURE AddKern(a: Font; VAR buf: ARRAY OF CHAR; size, lp: LONGINT);
-  VAR n1, n2: Name; w: String; n, i, j: INTEGER;
+  VAR n1, n2: Name; n, i, j: INTEGER;
 
   (* The name at buf[lp], after blanks, or NIL at the end *)
   PROCEDURE Next(): Name;
   BEGIN
     WHILE Blank(At(buf, size, lp)) DO INC(lp) END;
-    w := Word(buf, size, lp);
-    lp := lp + RoffStrings.Length(w^);
+    lp := lp + WordInto(buf, size, lp, kernWord);
     IF At(buf, size, lp) = 0X THEN RETURN NIL END;
-    RETURN Find(a, w^)
+    RETURN Find(a, kernWord^)
   END Next;
 
 BEGIN

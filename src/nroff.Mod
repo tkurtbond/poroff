@@ -5,7 +5,7 @@ MODULE nroff;
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
-IMPORT TroffCmd;
+IMPORT RoffHeap, TroffCmd;
 
 BEGIN
   TroffCmd.Main(TRUE)

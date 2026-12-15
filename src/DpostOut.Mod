@@ -11,7 +11,7 @@ MODULE DpostOut;
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
-IMPORT UnixErrors, RoffInput, RoffOut;
+IMPORT SYSTEM, UnixErrors, RoffInput, RoffOut;
 
 TYPE
   Buffer = POINTER TO ARRAY OF CHAR;
@@ -38,26 +38,51 @@ BEGIN
   RETURN s
 END Discard;
 
+(* Room in s.buf for n more bytes. The buffer doubles, moved whole:
+   copied a byte at a time it was a quarter of dpost's time on a
+   document that supplies its fonts (PLAN.md, Phase 14.2). *)
+PROCEDURE Reserve(s: Stream; n: LONGINT);
+  VAR b: Buffer; m: LONGINT;
+BEGIN
+  IF s.len + n > LEN(s.buf^) THEN
+    m := 2 * LEN(s.buf^);
+    WHILE s.len + n > m DO m := 2 * m END;
+    NEW(b, m);
+    IF s.len > 0 THEN
+      SYSTEM.MOVE(SYSTEM.ADR(s.buf[0]), SYSTEM.ADR(b[0]), s.len)
+    END;
+    s.buf := b
+  END
+END Reserve;
+
 PROCEDURE Char*(s: Stream; ch: CHAR);
-  VAR b: Buffer; i: LONGINT;
 BEGIN
   IF ~s.discard THEN
-    IF s.len = LEN(s.buf^) THEN
-      NEW(b, 2 * LEN(s.buf^));
-      FOR i := 0 TO s.len - 1 DO b[i] := s.buf[i] END;
-      s.buf := b
-    END;
+    IF s.len = LEN(s.buf^) THEN Reserve(s, 1) END;
     s.buf[s.len] := ch; INC(s.len)
   END
 END Char;
 
+(* b, a byte, in two hex digits taken from digits, room made once: a
+   supplied font's bytes went out a Char at a time, a seventh of dpost's
+   time on a document that supplies OpenType fonts (Phase 14.2) *)
+PROCEDURE Hex*(s: Stream; b: LONGINT; digits-: ARRAY OF CHAR);
+BEGIN
+  IF ~s.discard THEN
+    Reserve(s, 2);
+    s.buf[s.len] := digits[b DIV 16]; s.buf[s.len + 1] := digits[b MOD 16];
+    INC(s.len, 2)
+  END
+END Hex;
+
 (* t[0 .. n-1], 0Xs and all *)
 PROCEDURE Bytes*(s: Stream; t-: ARRAY OF CHAR; n: LONGINT);
-  VAR i: LONGINT;
 BEGIN
   ASSERT((n >= 0) & (n <= LEN(t)));
-  IF ~s.discard THEN
-    FOR i := 0 TO n - 1 DO Char(s, t[i]) END
+  IF ~s.discard & (n > 0) THEN
+    Reserve(s, n);
+    SYSTEM.MOVE(SYSTEM.ADR(t[0]), SYSTEM.ADR(s.buf[s.len]), n);
+    INC(s.len, n)
   END
 END Bytes;
 
@@ -66,8 +91,15 @@ PROCEDURE String*(s: Stream; t-: ARRAY OF CHAR);
   VAR i: LONGINT;
 BEGIN
   IF ~s.discard THEN
+    (* measured, then moved whole: a Char a byte was a fifth of dpost's
+       time on a document that supplies a PostScript font (Phase 14.2) *)
     i := 0;
-    WHILE (i < LEN(t)) & (t[i] # 0X) DO Char(s, t[i]); INC(i) END
+    WHILE (i < LEN(t)) & (t[i] # 0X) DO INC(i) END;
+    IF i > 0 THEN
+      Reserve(s, i);
+      SYSTEM.MOVE(SYSTEM.ADR(t[0]), SYSTEM.ADR(s.buf[s.len]), i);
+      INC(s.len, i)
+    END
   END
 END String;
 

@@ -46,6 +46,8 @@ ok   - Basename of [/usr/lib/]
 ok   - New
 ok   - Length to the 0X
 ok   - Length of a full array
+ok   - Equal
+ok   - Equal with a full array
 ok   - Sub
 ok   - Sub past the end
 ok   - Sub after the end

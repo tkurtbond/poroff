@@ -7399,11 +7399,179 @@ Chunks:
 - `gmake test` passing on all six hosts, and any portability findings
   recorded here.
 
+Done as the phases went (2026-12-15): every phase from 3 on ended
+with the six passing, most recently Phase 13.2 on 2026-12-14 (1089
+ok on each), and the findings are in each phase's notes (OpenBSD's
+`grep`, the x87's doubles, pounix's versions on the hosts).
+
 ### Phase 14.2: Speed
 
 - The corpus timed against the reference on atla and on an i386 host.
   Profile `getch`, the line builder and dpost's output, and fix what
   is out of line with Phase 1.3's measurements.
+
+#### How it was measured (2026-12-15, poc 0.20.0, atla)
+
+- `tools/timecorpus REFDIR BINDIR OUTDIR [CORPUS [REPEAT [LOOP]]]`
+  runs each corpus line's stages before the last once, with the
+  reference, into a file, then times the last stage, the tool, on each
+  side from that file: the least user+system time of REPEAT samples
+  (3) of LOOP runs (10). It prints each run's two times and their
+  ratio, and the totals.
+- atla's CPU is hybrid (P- and E-cores), so times move by 10 to 20%
+  from run to run, the reference's as much as poroff's. A single
+  document was judged by its user-mode instructions instead, on one
+  core: `taskset -c 2 perf stat -e instructions:u` (the P- and
+  E-core counts summed), which give the same count to within 0.1% each
+  run, and profiled by `perf record -e instructions:u`. A profile's
+  collector time was put on its callers through `--call-graph=lbr`
+  (frame-pointer stacks don't work in poc's code).
+- poc's collector, `GarbageCollectedHeap`, has `SetChunkSize`. A first
+  chunk of 16 MB saved 9% of nroff's instructions on doc.tr: the cost
+  is in allocating, not in collecting, so it was not taken up.
+
+#### What was out of line, and the fixes
+
+Before Phase 14.2 the corpus took 4208 ms against the reference's
+2158 (1.95×); troff was 1.86×, dpost 2.68×, pic 14.6× and col 1.69×.
+Each fix leaves the output the same (`make test`, `make compare`):
+
+- **Reading whole files.** The font readers (TroffFonts, DpostFont,
+  RoffFontMap, TroffTerm, DpostSupply) took a file a byte at a time
+  through `RoffInput.Read`, the most of troff's start-up. They now
+  take it by `RoffInput.ReadAll`, a block at a time into one buffer
+  made the file's size (by `stat`) at the start.
+- **AFM names.** RoffAfm searched a font's names, the device's and
+  charlib's one by one, as the C does, for every character of every
+  font loaded. It now keeps a hash index of each (PJW's hash, chains
+  in ascending order, so the first name of a spelling is the one
+  found, as in the C), each name's hash reckoned once; and `AddKern`
+  reads a pair's names into one buffer kept from pair to pair, where
+  a String for each was much of the collector's work.
+- **Strings.** `RoffStrings.Equal` stops at the first difference, as
+  `strcmp` does, and `Sub` measures its string only as far as the
+  part wanted.
+- **pic's numbers.** `RoffReals.Exact`, the exact decimal expansion
+  behind `%g`, multiplied a digit at a time by 5 or 2 at a step,
+  nearly all of pic's time on grap's graphs. It now works in limbs of
+  nine digits, by up to 5^13 or 2^30 a step.
+- **dpost's output.** DpostOut's stream grew by copying a byte at a
+  time (it now doubles and moves the buffer whole, `Reserve`); a
+  string went out a `Char` at a time (now moved whole), and a supplied
+  font's bytes in hex a byte at a time (DpostSupply's CFF fonts now a
+  line at a time, Type 42 through `DpostOut.Hex`); RoffOtf's byte
+  copies are `SYSTEM.MOVE`s. dpost on a document supplying OpenType
+  fonts (the manuals' `just.dit`) fell from 377 to 245 million
+  instructions, the reference's 222.
+- **col.** `RoffCtype.Width` searched Unicode's East Asian width and
+  category tables for every character, 60% of col's time. ASCII now
+  takes what the tables give it (1 for a printing character, -1 for a
+  control) without them: col on the nroff output of doc.tr fell from
+  1023 to 302 million instructions, the reference's 386.
+- **Local macros.** TroffMacros made each macro's table of local
+  macros with 256 entries, as contab grows, where most hold one or
+  two: on doc.tr, 375 tables of 256 records. A local table now starts
+  at 4 and doubles (contab still grows by 256, as the C's).
+- **Word penalties.** TroffLine's `getword` cleared all 540 entries of
+  `wdpenal` for every word, as the C does with `memset`, but by a loop:
+  22% of nroff's instructions on doc.tr. It now clears only the part
+  `storeword` wrote (TroffEnv's `wdpenalHi`). nroff on doc.tr fell
+  from 1198 to 951 million instructions, troff from 3463 to 3216
+  (atla, 2026-12-15). This was first tried and wrongly judged to make
+  no difference, the count before it having been taken with it in;
+  a profile found it again.
+
+#### Where it stands (2026-12-15, poc 0.20.0)
+
+On atla, the whole corpus (576 runs): reference 2134 ms, poroff 2678
+ms, 1.25×, within Phase 1.3's 1.3×. By tool (ms, reference then
+poroff): troff 1225 and 1439 (1.17), nroff 411 and 704 (1.71), dpost
+315 and 344 (1.09), col 54 and 56 (1.04), refer 52 and 32 (0.62),
+tbl 27 and 33 (1.22); the others take under 30 ms each. By
+instructions on one document each: troff on doc.tr 3216 million
+against 2720 (1.18), eqn 56.5 against 34.4, dpost 245 against 222,
+col 302 against 386.
+
+nroff is the one still out of line, 951 million instructions on
+doc.tr against the reference's 473 (2.0×). Its profile is flat:
+`getch` 9%, the paragraph's penalties 7% (a division each, as the C
+makes), the terminal's widths 5%, the collector about 17% in all,
+spread over many callers (macros, frames, copy mode, hyphenation),
+none more than 2%. No one fix is left; what remains is the cost of
+the collector and of the abstract device's calls.
+
+On cymoril (OpenBSD 7.9 i386, a VM on atla, poroff built with `-opt
+2`, the reference its package 191015p1), the corpus less its runs of
+`/usr/share/doc/groff` (556 runs): reference 2718 ms, poroff 5316 ms,
+1.96×, where Phase 1.3's spike gave 1.65×. By tool (ms, reference
+then poroff): troff 1244 and 2769 (2.23), nroff 643 and 1344 (2.09),
+dpost 381 and 668 (1.75), pic 77 and 126 (1.64), eqn 67 and 110
+(1.64), neqn 77 and 99 (1.29), col 90 and 62 (0.69), refer 60 and 37
+(0.62). OpenBSD's times are counted in clock ticks, so a run under
+about 10 ms is coarse even over ten loops. The C's `tchar` is
+`int64_t` too, so the 64-bit `Tchar` costs both sides alike; there is
+no profiler for poc's code on i386 to say where the rest goes.
+
+timecorpus needed two changes to run on OpenBSD: its copy of
+upstream's tree no longer uses tar's `--exclude`, which OpenBSD's tar
+lacks, and the `|` in the patterns that split a command into its
+stages is quoted, since OpenBSD's sh, in a `case` arm, left the last
+stage empty with a bare one, and every piped run timed nothing.
+
+With every change above, the tests pass (`make test`, 1089 ok, 0
+FAIL) on the five x86 BSD hosts and sadric (2026-12-15).
+
+The user chose to look at the libraries on i386 and at the
+collector's first chunk ("#1c #2b", 2026-12-15):
+
+- **#1c, the libraries on i386.** poc's default on 32-bit x86 is
+  `-opt 0`, and nothing passes `-opt` to poc-rtl (Peaseblossom's
+  GNUmakefile), pounicode or pounix, so on yishana and cymoril they
+  are unoptimized, whatever poroff's own `-opt 2`. On cymoril, in a
+  scratch copy of `~/.local/lib/poc` (the installs untouched), poc-rtl
+  (e7fd1f17), pounicode and pounix built again with `-opt 2` made
+  poroff, otherwise the same, take 502 ms where it took 771 on six of
+  the corpus's runs (0.65): nroff on doc.tr 172 to 112 ms, troff on
+  mdoc.7 511 to 317, dpost 38 to 27, troff on tbl.doc 46 to 40.
+  That is most of the gap from Phase 1.3's 1.65×.
+- **#2b, the collector's first chunk.** `GarbageCollectedHeap`'s
+  chunks are 256 KB; a larger minimum, set by `SetChunkSize` at the
+  start, means fewer collections. On atla, doc.tr (millions of
+  instructions, then the most memory): nroff 951 and 7.3 MB at
+  256 KB, 925 and 7.5 MB at 1 MB, 907 and 7.6 MB at 2 MB, 913 and
+  7.7 MB at 4 MB, 876 and 11.7 MB at 8 MB; troff 3216 and 9.2 MB,
+  3185 and 10.5 MB, 3175 and 9.8 MB, 3145 and 11.4 MB, 3138 and
+  11.6 MB. Wall time on atla does not change measurably (0.06 s and
+  0.20 s).
+
+The user chose #1a and #2a (2026-12-15). #2a is `src/RoffHeap.Mod`,
+a first chunk of 2 MB, imported first by troff and nroff: nroff on
+doc.tr 907 million instructions, troff 3175. Before #1a was made,
+Peaseblossom's GNUmakefile was found to say why 32-bit x86 defaults
+to `-opt 0`: optimized, x87 arithmetic changes exact real results
+(its `llvm-out-extra` and `llvm-math-extra` are left out of
+`check-opt2` there), and poc-rtl holds `Math`, `MathL`, `Reals` and
+`RealDigits`.
+The user confirmed it: at `-opt 2` LLVM keeps intermediate values in
+the x87's 80-bit registers, so results are not IEEE doubles'. So #1a
+was not made. A second run on cymoril (scratch copies again, the tree
+with the word-penalty fix and RoffHeap) split the gain, poroff against
+itself on the same six runs: poc-rtl alone at `-opt 2`, 687 ms to 466
+(0.68; nroff on doc.tr 137 to 92, troff on mdoc.7 467 to 309, dpost
+38 to 25); pounicode and pounix alone, 686 to 693 (1.01, nothing); all
+three, 693 to 473 (0.68). All of it is the runtime's. With all three
+optimized, poroff's `make test` passes there (1089 ok, 0 FAIL): poroff
+formats its reals itself (RoffReals), not through the runtime's.
+The user chose to leave the runtime as it is and propose the change
+to Peaseblossom (#3b, 2026-12-15): its PLAN.md's "Ongoing
+implementation enhancements", item 27, poc-rtl at `-opt 2` on 32-bit
+x86 but for the modules that compute with reals.
+
+Phase 14.2 is done (2026-12-15, poc 0.20.0): with the word-penalty fix
+and RoffHeap, `make test` (1089 ok), `make compare` (563 of 576, the
+other thirteen agreed) and `make valgrind` for troff and nroff (clean
+on 161 and 183 runs) pass on atla, and `make test` (1089 ok, 0 FAIL)
+on the six.
 
 ### Phase 14.3: Memory
 

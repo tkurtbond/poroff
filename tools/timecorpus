@@ -1,0 +1,97 @@
+#!/bin/sh
+# timecorpus REFDIR BINDIR OUTDIR [CORPUS [REPEAT [LOOP]]]
+#
+# Times poroff (BINDIR) against the reference (REFDIR) over the corpus
+# (test/corpus.txt by default, in compare's form: tools/compare). For
+# each run, the stages before the last are run once, with the
+# reference, into a file, and the last stage, the tool, is then timed
+# on each side from that file, its output thrown away, so only the tool
+# is timed: REPEAT samples (3 by default), each LOOP runs one after
+# another (10 by default), since most runs take less than time's
+# hundredth of a second. A " ==> setter" is ignored.
+# @SRC@ is a fresh copy of upstream's source tree ($UPSTREAM), and
+# @TEST@ poroff's test directory, as in compare.
+#
+# Prints, for each run, the least user+system milliseconds a run of
+# each side took, over the samples, and their ratio, poroff's over the
+# reference's, and at the end the totals and their ratio; the lines are
+# kept in OUTDIR/times. A run whose reference takes under a millisecond
+# is counted in the totals but its ratio is shown as "-".
+
+if [ $# -lt 3 ]; then
+  echo "usage: timecorpus REFDIR BINDIR OUTDIR [CORPUS [REPEAT [LOOP]]]" >&2
+  exit 2
+fi
+here=$(cd "$(dirname "$0")" && pwd) || exit 2
+abs() { case $1 in /*) echo "$1" ;; *) echo "$(pwd)/$1" ;; esac; }
+refdir=$(abs "$1")
+bindir=$(abs "$2")
+outdir=$(abs "$3")
+corpus=$(abs "${4:-test/corpus.txt}")
+repeat=${5:-3}
+loop=${6:-10}
+upstream=${UPSTREAM:-/usr/local/sw/src/doctools/n-t-roff/heirloom-doctools}
+src=$outdir/src
+testdir=$(cd "$here/../test" && pwd) || exit 2
+mkdir -p "$outdir" || exit 2
+chmod -R u+w "$src" 2>/dev/null
+rm -rf "$src"
+mkdir "$src" || exit 2
+# Every top-level name but .git, since OpenBSD's tar has no --exclude.
+(cd "$upstream" && ls -A | grep -v '^\.git$' | xargs tar cf -) |
+  (cd "$src" && tar xf -) || exit 2
+input=$outdir/input
+tfile=$outdir/time
+: > "$outdir/times"
+# Each run's two times alone, for the totals: a command may span lines.
+sums=$outdir/sums
+: > "$sums"
+
+# The user+system milliseconds of running $last in $dir from $input
+# with $1 first on PATH: the least of $repeat samples of $loop runs. time -p, which Linux's
+# and the BSDs' time all take, writes to its standard error; the
+# command's own goes to /dev/null.
+best() {
+  b=
+  i=0
+  while [ $i -lt "$repeat" ]; do
+    (cd "$dir" && PATH=$1:$PATH /usr/bin/time -p sh -c \
+       "j=0; while [ \$j -lt $loop ]; do ($last) < '$input' > /dev/null 2>&1; j=\$((j + 1)); done") \
+       2> "$tfile" > /dev/null
+    t=$(awk -v l=$loop '$1 == "user" || $1 == "sys" { s += $2 } END { printf "%.1f", s * 1000 / l }' "$tfile")
+    if [ -z "$b" ] || awk "BEGIN { exit !($t < $b) }"; then b=$t; fi
+    i=$((i + 1))
+  done
+  echo "$b"
+}
+
+n=0
+while read -r tool dir command; do
+  case $tool in ''|'#'*) continue ;; esac
+  [ -x "$bindir/$tool" ] || continue
+  n=$((n + 1))
+  dir=$(echo "$dir" | sed "s|@SRC@|$src|g; s|@TEST@|$testdir|g")
+  command=$(echo "$command" | sed "s|@SRC@|$src|g; s|@TEST@|$testdir|g")
+  command=${command%% ==> *}
+  case $command in
+    # The | quoted: OpenBSD's sh, in a case arm, takes a bare one in
+    # these patterns as something else, leaving last empty.
+    *'|'*) pre=${command%'|'*} last=${command##*'|'} ;;
+    *) pre='cat /dev/null' last=$command ;;
+  esac
+  # A run whose directory is missing would time nothing.
+  if [ ! -d "$dir" ]; then echo "timecorpus: no directory $dir" >&2; exit 2; fi
+  (cd "$dir" && PATH=$refdir:$PATH && eval "$pre") < /dev/null > "$input" 2> /dev/null
+  r=$(best "$refdir")
+  p=$(best "$bindir")
+  line=$(awk -v n=$n -v tool="$tool" -v r="$r" -v p="$p" -v c="$command" 'BEGIN {
+    if (r + 0 >= 1) ratio = sprintf("%.2f", p / r); else ratio = "-"
+    printf "%4d %-8s %8.1f %8.1f %6s  %s\n", n, tool, r, p, ratio, c }')
+  echo "$line"
+  echo "$line" >> "$outdir/times"
+  echo "$r $p" >> "$sums"
+done < "$corpus"
+awk '{ r += $1; p += $2 } END {
+  printf "total: reference %.0f ms, poroff %.0f ms, ratio %.2f\n", r, p, (r > 0 ? p / r : 0) }' \
+  "$sums"
+rm -f "$input" "$tfile" "$sums"

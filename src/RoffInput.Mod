@@ -24,7 +24,7 @@ MODULE RoffInput;
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
-IMPORT UnixFiles, UnixErrors, RoffStrings, RoffDiag;
+IMPORT SYSTEM, UnixFiles, UnixErrors, RoffStrings, RoffDiag;
 
 CONST
   BufSize = 8192;
@@ -41,6 +41,7 @@ TYPE
     error-: ARRAY UnixErrors.TextLen OF CHAR;  (* then strerror's text *)
     fd: LONGINT;
     open: BOOLEAN;
+    named: BOOLEAN;  (* opened by Open: name is its path *)
     buf: ARRAY BufSize OF CHAR;
     pos, len: LONGINT;
     next: Reader  (* in the list of those open *)
@@ -52,7 +53,7 @@ VAR
 PROCEDURE Init(r: Reader; name-: ARRAY OF CHAR; fd: LONGINT);
 BEGIN
   r.name := RoffStrings.New(name);
-  r.eof := FALSE; r.line := 0; r.fd := fd; r.open := TRUE;
+  r.eof := FALSE; r.line := 0; r.fd := fd; r.open := TRUE; r.named := FALSE;
   r.failed := FALSE; r.error := "";
   r.pos := 0; r.len := 0;
   r.next := opened; opened := r
@@ -70,7 +71,7 @@ BEGIN
     UnixErrors.SetSystem(err, err.code, p^);
     RETURN FALSE
   END;
-  NEW(r); Init(r, p^, fd);
+  NEW(r); Init(r, p^, fd); r.named := TRUE;
   RETURN TRUE
 END Open;
 
@@ -92,19 +93,26 @@ BEGIN
   RETURN r
 END OpenFd;
 
+(* Ends r on the read error err, keeping strerror's text *)
+PROCEDURE Fail(r: Reader; err: UnixErrors.Error);
+  VAR msg: UnixErrors.Error; i: LONGINT;
+BEGIN
+  r.eof := TRUE; r.failed := TRUE;
+  (* the text is "<what>: <message>": an empty what leaves ": " *)
+  UnixErrors.SetSystem(msg, err.code, "");
+  i := 2;
+  WHILE msg.text[i] # 0X DO r.error[i - 2] := msg.text[i]; INC(i) END;
+  r.error[i - 2] := 0X
+END Fail;
+
 (* Refills r's buffer; FALSE at the end, or on an error *)
 PROCEDURE Fill(r: Reader): BOOLEAN;
-  VAR n, i: LONGINT; err, msg: UnixErrors.Error;
+  VAR n: LONGINT; err: UnixErrors.Error;
 BEGIN
   r.pos := 0; r.len := 0;
   IF ~r.eof THEN
     IF ~UnixFiles.Read(r.fd, r.buf, 0, BufSize, n, err) THEN
-      r.eof := TRUE; r.failed := TRUE;
-      (* the text is "<what>: <message>": an empty what leaves ": " *)
-      UnixErrors.SetSystem(msg, err.code, "");
-      i := 2;
-      WHILE msg.text[i] # 0X DO r.error[i - 2] := msg.text[i]; INC(i) END;
-      r.error[i - 2] := 0X
+      Fail(r, err)
     ELSIF n > 0 THEN
       r.len := n
     ELSE
@@ -146,6 +154,50 @@ BEGIN
   line[len] := 0X;
   RETURN len > 0
 END ReadLine;
+
+(* The rest of r in buf[0 .. n-1], with a 0X after it; buf is made as
+   large as it needs to be. The font readers take a whole file at once
+   so: read straight into buf, a block at a time, it costs a few calls
+   where Read's byte at a time was the most of troff's start-up
+   (PLAN.md, Phase 14.2). A read error ends it, as in Read: failed and
+   error tell. line is left as it was: no caller reads it after, and
+   counting the newlines cost as much as reading them. Halts (103) for
+   a Reader that is closed. *)
+PROCEDURE ReadAll*(r: Reader; VAR buf: RoffStrings.String; VAR n: LONGINT);
+  VAR b: RoffStrings.String; got, size: LONGINT; err: UnixErrors.Error;
+    info: UnixFiles.Info;
+BEGIN
+  ASSERT(r.open, Closed);
+  (* a file's size, if stat gives it, so that one buffer holds it all
+     and no read finds it too small: doubled from BufSize, a font's
+     buffers were a tenth of dpost's time (Phase 14.2). A file that
+     grows still gets the rest. *)
+  size := BufSize;
+  IF r.named & UnixFiles.Status(r.name^, info, err) & (info.size > 0) THEN
+    size := info.size + BufSize + 1
+  END;
+  NEW(buf, size); n := 0;
+  (* what Read left in r.buf first *)
+  WHILE r.pos < r.len DO
+    buf[n] := r.buf[r.pos]; INC(n); INC(r.pos)
+  END;
+  WHILE ~r.eof DO
+    IF LEN(buf^) - n < BufSize THEN
+      NEW(b, 2 * LEN(buf^));
+      SYSTEM.MOVE(SYSTEM.ADR(buf[0]), SYSTEM.ADR(b[0]), n);
+      buf := b
+    END;
+    (* one byte kept for the 0X *)
+    IF ~UnixFiles.Read(r.fd, buf^, n, LEN(buf^) - n - 1, got, err) THEN
+      Fail(r, err)
+    ELSIF got > 0 THEN
+      INC(n, got)
+    ELSE
+      r.eof := TRUE
+    END
+  END;
+  buf[n] := 0X
+END ReadAll;
 
 (* Whether r is a directory. Some systems read a directory's bytes
    (NetBSD), others fail (Linux, EISDIR); a caller that must treat a

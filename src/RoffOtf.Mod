@@ -115,7 +115,7 @@ MODULE RoffOtf;
      feature; the C compares the cut name with the whole tag, and so
      makes a new feature for each subtable. *)
 
-IMPORT Strings, OpenType, Afm := RoffAfm, Dev := RoffDev,
+IMPORT SYSTEM, Strings, OpenType, Afm := RoffAfm, Dev := RoffDev,
   S := RoffStrings;
 
 CONST
@@ -1785,7 +1785,8 @@ PROCEDURE Read(a: Afm.Font; buf-: ARRAY OF CHAR; size: LONGINT): BOOLEAN;
 BEGIN
   IF size > LEN(buf) THEN size := LEN(buf) END;
   NEW(d, size + 1);
-  FOR i := 0 TO size - 1 DO d[i] := buf[i] END;
+  (* a font is megabytes: one move, not a byte at a time *)
+  IF size > 0 THEN SYSTEM.MOVE(SYSTEM.ADR(buf[0]), SYSTEM.ADR(d[0]), size) END;
   d[size] := 0X;
   NEW(r); r.a := a; r.nhm := 0; r.cid := FALSE; r.supply := FALSE;
   r.extra := NIL; r.nExtra := 0; r.gotGid := NIL;
@@ -1820,7 +1821,8 @@ PROCEDURE SupplyReader(path-: ARRAY OF CHAR; buf-: ARRAY OF CHAR;
 BEGIN
   IF size > LEN(buf) THEN size := LEN(buf) END;
   NEW(d, size + 1);
-  FOR i := 0 TO size - 1 DO d[i] := buf[i] END;
+  (* a font is megabytes: one move, not a byte at a time *)
+  IF size > 0 THEN SYSTEM.MOVE(SYSTEM.ADR(buf[0]), SYSTEM.ADR(d[0]), size) END;
   d[size] := 0X;
   NEW(a); a.path := S.New(path); a.unitsPerEm := 0;
   NEW(r); r.a := a; r.supply := TRUE; r.nhm := 0; r.cid := FALSE;

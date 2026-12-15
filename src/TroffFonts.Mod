@@ -327,19 +327,10 @@ END Exists;
 (* The file at path, its bytes and then a 0X; FALSE if it can't be
    read *)
 PROCEDURE Slurp(path-: ARRAY OF CHAR; VAR buf: String; VAR n: LONGINT): BOOLEAN;
-VAR r: RoffInput.Reader; err: UnixErrors.Error; ch: CHAR; a: String;
-  i: LONGINT;
+VAR r: RoffInput.Reader; err: UnixErrors.Error;
 BEGIN
   IF ~RoffInput.Open(path, r, err) THEN RETURN FALSE END;
-  NEW(buf, 256); n := 0;
-  WHILE RoffInput.Read(r, ch) DO
-    IF n + 1 >= LEN(buf^) THEN
-      a := buf; NEW(buf, 2 * LEN(a^));
-      FOR i := 0 TO n - 1 DO buf[i] := a[i] END
-    END;
-    buf[n] := ch; INC(n)
-  END;
-  buf[n] := 0X;
+  RoffInput.ReadAll(r, buf, n);
   RoffInput.Close(r);
   RETURN TRUE
 END Slurp;
