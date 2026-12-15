@@ -1,0 +1,79 @@
+Text before.\*([.1\*(.]
+More text,\*([.2,\|3\*(.]
+and then.\*([.4\*(.]
+End.
+.]<
+.ds [F 1
+.]-
+.ds [r 17
+.ds [K cstr
+.ds [R Comp. Sci. Tech. Rep. No. 17
+.ds [I Bell Laboratories
+.ds [C Murray Hill, New Jersey
+.ds [A B. W. Kernighan
+.as [A " and L. L. Cherry
+.ds [T A System for Typesetting Mathematics
+.ds [d May 1974, revised April 1977
+.ds [J Comm. Assoc. Comp. Mach.
+.ds [K acm cacm
+.ds [V 18
+.ds [P 151-157
+.nr [P 1
+.ds [D March 1975
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+.ds [F 2
+.]-
+.ds [T The U\s-2NIX\s0 Time-Sharing System
+.ds [K unix bstj
+.ds [A D. M. Ritchie
+.as [A " and K. Thompson
+.ds [J Bell Sys. Tech. J.
+.ds [V 57
+.ds [N 6
+.ds [P 1905-1929
+.nr [P 1
+.ds [D 1978
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+.ds [F 3
+.]-
+.ds [T U\s-2NIX\s0 Time-Sharing System: The C Programming Language
+.ds [A D. M. Ritchie
+.as [A ", S. C. Johnson
+.as [A ", M. E. Lesk
+.as [A ", and B. W. Kernighan
+.ds [J Bell Sys. Tech. J.
+.ds [V 57
+.ds [N 6
+.ds [P 1991-2019
+.nr [P 1
+.ds [D 1978
+.ds [K bstj
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+.ds [F 4
+.]-
+.ds [T U\s-2NIX\s0 Time-Sharing System: Document Preparation
+.ds [K unix bstj
+.ds [A B. W. Kernighan
+.as [A ", M. E. Lesk
+.as [A ", and J. F. Ossanna
+.ds [J Bell Sys. Tech. J.
+.ds [V 57
+.ds [N 6
+.ds [P 2115-2135
+.nr [P 1
+.ds [D 1978
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+.]>
+After.

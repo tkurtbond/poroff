@@ -53,6 +53,8 @@ BINDIR ?= $(PREFIX)/bin
 LIBDIR ?= $(PREFIX)/lib/poroff
 REFERENCE ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucb
 REFLIB ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/doctools
+# the reference's mkey, inv and hunt, for `make case`
+REFTOOLDIR ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/reftools
 BUILD := build
 # A NEW that finds no memory stops the tool with "heap exhausted" (trap
 # 11): always, since poc 0.16.0, which removed -trap-heap-exhausted.
@@ -82,6 +84,10 @@ unexport TROFFMACS TYPESETTER TROFFONTS
 
 SRCS := $(wildcard src/*.Mod)
 TOOLS := $(patsubst src/%.Mod,%,$(wildcard src/[a-z]*.Mod))
+# refer's helpers, installed in $(LIBDIR)/reftools as upstream installs
+# them in its REFDIR (PLAN.md, Phase 13.2's #1a), not in $(BINDIR)
+REFTOOLS := mkey inv hunt
+BINTOOLS := $(filter-out $(REFTOOLS),$(TOOLS))
 TESTS := $(patsubst test/%.Mod,%,$(wildcard test/*Test.Mod))
 # the modules the tests share (PicDump)
 TESTLIBS := $(filter-out %Test.Mod,$(wildcard test/*.Mod))
@@ -89,16 +95,31 @@ TESTLIBS := $(filter-out %Test.Mod,$(wildcard test/*.Mod))
 # the build tree's data directory, made afresh when data/ changes
 DATA := $(shell find data -type f)
 DATA_STAMP := $(BUILD)/lib/poroff.stamp
+REFTOOLS_STAMP := $(BUILD)/lib/reftools.stamp
 
 .PHONY: all test valgrind compare case install uninstall clean FORCE
 .NOTPARALLEL:
 .SECONDEXPANSION:
 
-all: $(TOOLS:%=$(BUILD)/bin/%) $(DATA_STAMP)
+all: $(TOOLS:%=$(BUILD)/bin/%) $(DATA_STAMP) $(REFTOOLS_STAMP)
 
 $(DATA_STAMP): $(DATA) tools/installdata
 	rm -rf $(BUILD)/lib/poroff
 	tools/installdata data $(BUILD)/lib/poroff $(CURDIR)/$(BUILD)/lib/poroff
+	touch $@
+
+# refer's helpers in the build tree's reftools, as they are installed,
+# and the default database's index, papers/Ind, made from papers/R* by
+# them as upstream's runinv makes it (#7a): in the machine's format, so
+# made on each host
+MKPAPERS = cd $(1)/papers && ../mkey R* | ../inv -h997 -n Xind && \
+	  mv Xind.ia Ind.ia && mv Xind.ib Ind.ib && mv Xind.ic Ind.ic
+
+$(REFTOOLS_STAMP): $(REFTOOLS:%=$(BUILD)/bin/%) $(DATA_STAMP)
+	for t in $(REFTOOLS); do \
+	  cp $(BUILD)/bin/$$t $(BUILD)/lib/poroff/reftools/$$t || exit 1; \
+	done
+	$(call MKPAPERS,$(BUILD)/lib/poroff/reftools)
 	touch $@
 
 # RoffConfig for the build tree and for the installation, each rewritten
@@ -158,7 +179,7 @@ $(BUILD)/test/DpostDateTest.passed: export TZ := America/St_Johns
 $(BUILD)/test/DpostDateTest.passed: export SOURCE_DATE_EPOCH := 86400
 
 $(BUILD)/cases/%.passed: $(BUILD)/bin/% $$(wildcard test/cases/$$*/*) \
-  tools/runcases tools/normalize $(DATA_STAMP)
+  tools/runcases tools/normalize $(DATA_STAMP) $(REFTOOLS_STAMP)
 	tools/runcases $(BUILD)/bin $* $(BUILD)/cases/$*
 	touch $@
 
@@ -177,18 +198,23 @@ compare: all
 case:
 	@test -n "$(TOOL)" -a -n "$(NAME)" || \
 	  { echo "usage: make case TOOL=<tool> NAME=<name>" >&2; exit 2; }
-	tools/mkcase $(REFERENCE) $(TOOL) test/cases/$(TOOL)/$(NAME)
+	tools/mkcase $(if $(filter $(TOOL),$(REFTOOLS)),$(REFTOOLDIR),$(REFERENCE)) \
+	  $(TOOL) test/cases/$(TOOL)/$(NAME)
 
 install: $(TOOLS:%=$(BUILD)/install/bin/%)
 	install -d $(DESTDIR)$(BINDIR)
-	for t in $(TOOLS); do \
+	for t in $(BINTOOLS); do \
 	  install -m 755 $(BUILD)/install/bin/$$t $(DESTDIR)$(BINDIR)/$$t || exit 1; \
 	done
 	rm -rf $(DESTDIR)$(LIBDIR)
 	tools/installdata data $(DESTDIR)$(LIBDIR) $(LIBDIR)
+	for t in $(REFTOOLS); do \
+	  install -m 755 $(BUILD)/install/bin/$$t $(DESTDIR)$(LIBDIR)/reftools/$$t || exit 1; \
+	done
+	$(call MKPAPERS,$(DESTDIR)$(LIBDIR)/reftools)
 
 uninstall:
-	for t in $(TOOLS); do rm -f $(DESTDIR)$(BINDIR)/$$t; done
+	for t in $(BINTOOLS); do rm -f $(DESTDIR)$(BINDIR)/$$t; done
 	rm -rf $(DESTDIR)$(LIBDIR)
 	-rmdir $(DESTDIR)$(BINDIR) $(DESTDIR)$(PREFIX)/lib $(DESTDIR)$(PREFIX)
 

@@ -6,8 +6,10 @@ MODULE RefHunt;
    Ported from heirloom-doctools' refer/glue1.c (huntmain, todir,
    setfrom), refer/glue4.c (grepcall), refer/hunt2.c (doquery, hcomp,
    hexch), refer/hunt3.c (getq), refer/hunt5.c (result), refer/hunt6.c
-   (baddrop), refer/hunt7.c (findline), refer/hunt8.c (makefgrep,
-   ckexist, iopen) and refer/shell.c (shell), at 2e9b0c6, under their
+   (baddrop, auxil), refer/hunt7.c (findline), refer/hunt8.c
+   (makefgrep, ckexist, iopen), refer/refer3.c (corout, hunt's) and
+   refer/shell.c (shell), and the search of refer/hunt1.c's main (the
+   hunt command's, Phase 13.2), at 2e9b0c6, under their
    licence, the Regents of the University of California's
    (LICENSE.d/BERKELEY.LICENSE). Their header:
 
@@ -24,11 +26,13 @@ MODULE RefHunt;
 	from OpenSolaris "glue1.c	1.4	05/06/02 SMI"
 	from OpenSolaris "glue4.c	1.3	05/06/02 SMI"
 	from OpenSolaris "hunt2.c	1.3	05/06/02 SMI"
+	from OpenSolaris "hunt1.c	1.6	05/06/02 SMI"
 	from OpenSolaris "hunt3.c	1.3	05/06/02 SMI"
 	from OpenSolaris "hunt5.c	1.3	05/06/02 SMI"
 	from OpenSolaris "hunt6.c	1.3	05/06/02 SMI"
 	from OpenSolaris "hunt7.c	1.3	05/06/02 SMI"
 	from OpenSolaris "hunt8.c	1.3	05/06/02 SMI"
+	from OpenSolaris "refer3.c	1.3	05/06/02 SMI"
 	from OpenSolaris "shell.c	1.3	05/06/02 SMI"
 
 	Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
@@ -86,7 +90,7 @@ MODULE RefHunt;
      0X, where the C reads what was there before (decision 11). *)
 
 IMPORT S := RoffStrings, T := RefText, RefKeys, RefFgrep, RoffDiag, RoffOut,
-  UnixFiles, UnixErrors, Clocks, Instants;
+  UnixFiles, UnixErrors, UnixProcesses, Clocks, Instants;
 
 CONST
   Lmaster = 1000;	(* the records read from the first list, lmaster *)
@@ -102,7 +106,8 @@ TYPE
     name: S.String;	(* as given, the C's oldname *)
     date: HUGEINT;	(* .ib's time, or when the keys were made *)
     inverted: BOOLEAN;	(* typeindex 1, not 2 *)
-    ia, ib, ic: T.Buffer;	(* the index *)
+    ia, ib, ic: T.Buffer;	(* the index; a plain database's keys in ic *)
+    id: T.Buffer;	(* hunt's: the records' keys, inv -d's .id, or NIL *)
     nhash: LONGINT;
     long: BOOLEAN;	(* iflong: lists of longs, not ints *)
     hfrflg: BOOLEAN	(* all of hfreq is there *)
@@ -112,7 +117,10 @@ TYPE
     full*: LONGINT;	(* the records written whole, -F *)
     tags*: LONGINT;	(* the records' names written, -T *)
     falseDrops*: BOOLEAN;	(* records kept unchecked, -a *)
-    colevel*: LONGINT	(* the words that may be missing, -C *)
+    colevel*: LONGINT;	(* the words that may be missing, -C *)
+    lmaster*: LONGINT;	(* the records read from the first list, -l *)
+    prfreqs*: BOOLEAN;	(* each word's hash written, -P *)
+    rprog*: S.String	(* the program that gives a record, -r, or NIL *)
   END;
 
 VAR
@@ -139,7 +147,8 @@ END SetFrom;
 
 PROCEDURE Defaults*(VAR o: Options);
 BEGIN
-  o.full := 1000; o.tags := 0; o.falseDrops := FALSE; o.colevel := 0
+  o.full := 1000; o.tags := 0; o.falseDrops := FALSE; o.colevel := 0;
+  o.lmaster := Lmaster; o.prfreqs := FALSE; o.rprog := NIL
 END Defaults;
 
 (* "Error: " and msg and arg, as err, and exit status 1 *)
@@ -313,6 +322,14 @@ BEGIN
   END;
   (* with no words, hh[0] is the last query's first, as the C's *)
   FOR i := 0 TO nitem - 1 DO hh[i] := SHORT(RefKeys.Hash(words[i]^) MOD d.nhash) END;
+  IF o.prfreqs THEN
+    FOR i := 0 TO nitem - 1 DO
+      RoffDiag.Start; RoffDiag.String("item "); RoffDiag.String(words[i]^);
+      RoffDiag.String(" hash "); RoffDiag.Int(hh[i]);
+      RoffDiag.String(" hfreq "); RoffDiag.Int(Hfreq(d, hh[i])); RoffDiag.Ln;
+      RoffDiag.End
+    END
+  END;
   (* the least used hashes first, as shell with hcomp and hexch *)
   IF d.hfrflg THEN
     igap := nitem;
@@ -332,7 +349,7 @@ BEGIN
   NEW(coord, LEN(master^));
   lp := Hpt(d, hh[0]); i := 0;
   LOOP
-    IF i >= Lmaster THEN EXIT END;
+    IF i >= o.lmaster THEN EXIT END;	(* the C asserts lmaster > 0 *)
     Grow(master, i); Grow(coord, i);
     master[i] := Get(d.ib, d.long, lp); INC(lp, size); coord[i] := 1;
     IF master[i] = -1 THEN EXIT END;
@@ -485,6 +502,77 @@ BEGIN
   RETURN n
 END Deliver;
 
+(* The record's keys from .id, if there is one and the .ic line res
+   has ";start,length" (inv -d's), as auxil: TRUE if so, with the keys
+   in out, the line's first length - 1 bytes to its newline, as fgets.
+   The C never sets the length from them, so with .id every record is
+   dropped, or judged by the last length findline gave: here it is the
+   keys' (PLAN.md, Phase 13.2) *)
+PROCEDURE Auxil(d: Database; res: T.Buffer; out: T.Buffer): BOOLEAN;
+  VAR i, lp, n, e: LONGINT;
+BEGIN
+  IF d.id = NIL THEN RETURN FALSE END;
+  i := 0;
+  WHILE (i < res.len) & (res.s[i] # ";") DO INC(i) END;
+  IF i = res.len THEN RETURN FALSE END;
+  T.Clear(out); INC(i);
+  (* a field sscanf can't read gives no keys *)
+  IF ~Long(res.s^, i, lp) OR (res.s[i] # ",") THEN RETURN TRUE END;
+  INC(i);
+  IF ~Long(res.s^, i, n) OR (lp < 0) OR (lp >= d.id.len) THEN RETURN TRUE END;
+  e := lp;
+  WHILE (e < d.id.len) & (e - lp < n - 1) & (d.id.s[e] # 0AX) DO INC(e) END;
+  IF (e < d.id.len) & (e - lp < n - 1) THEN INC(e) END;	(* the newline *)
+  T.Bytes(out, d.id.s^, lp, e - lp);
+  i := 0;
+  WHILE (i < out.len) & (out.s[i] # 0X) DO INC(i) END;
+  T.Truncate(out, i);
+  RETURN TRUE
+END Auxil;
+
+(* The record named by tag, from the program prog (-r) given the tag
+   on its standard input, as corout: what it writes, to TxtLen bytes;
+   its length. The program is run from the database's directory, a
+   name with no "/" taken from there too, as execl does. One that
+   can't be run gives "Can't run", as the C's child says, and no
+   record *)
+PROCEDURE Corout(prog-, tag-: ARRAY OF CHAR; out: T.Buffer): LONGINT;
+  VAR cmd: UnixProcesses.Command; p: UnixProcesses.Process; err: UnixErrors.Error;
+    name, t: S.String; i, n: LONGINT; buf: ARRAY 4096 OF CHAR;
+BEGIN
+  T.Clear(out);
+  i := 0;
+  WHILE (prog[i] # 0X) & (prog[i] # "/") DO INC(i) END;
+  IF prog[i] = "/" THEN name := S.New(prog) ELSE name := S.Concat("./", prog) END;
+  cmd := UnixProcesses.NewCommand(name^);
+  UnixProcesses.SetInput(cmd, UnixProcesses.pipe);
+  UnixProcesses.SetOutput(cmd, UnixProcesses.pipe);
+  IF usedir[0] # 0X THEN UnixProcesses.SetDirectory(cmd, usedir^) END;
+  IF ~UnixProcesses.Start(cmd, p, err) THEN
+    RoffDiag.Start; RoffDiag.String("Error: Can't run "); RoffDiag.String(prog);
+    RoffDiag.Ln; RoffDiag.End;
+    RETURN 0
+  END;
+  t := S.New(tag); i := 0;
+  WHILE (i < S.Length(t^)) & UnixFiles.Write(p.in, t^, i, S.Length(t^) - i, n, err) & (n > 0) DO
+    INC(i, n)
+  END;
+  UnixProcesses.CloseInput(p);
+  (* read to its end, so the program never waits on a full pipe *)
+  WHILE UnixFiles.Read(p.out, buf, 0, LEN(buf), n, err) & (n > 0) DO
+    IF out.len < TxtLen THEN
+      IF n > TxtLen - out.len THEN n := TxtLen - out.len END;
+      T.Bytes(out, buf, 0, n)
+    END
+  END;
+  UnixProcesses.Close(p);
+  IF UnixProcesses.Wait(p, err) THEN END;
+  i := 0;
+  WHILE (i < out.len) & (out.s[i] # 0X) DO INC(i) END;
+  T.Truncate(out, i);
+  RETURN out.len
+END Corout;
+
 (* The records whose text holds the words, kept in master, as
    baddrop; their number. The first full of them are written whole,
    to soutput if not NIL (each over the last), else to standard
@@ -496,9 +584,13 @@ BEGIN
   res := T.New(); output := T.New(); g := 0;
   FOR i := 0 TO nf - 1 DO
     IcLine(d, master[i], res);
-    (* .id's keys (auxil) are hunt's, Phase 13.2: refer has none *)
-    IF Cut(res, ";", 0AX) THEN END;
-    len := FindLine(res.s^, TxtLen, indexDate, output);
+    IF Auxil(d, res, output) THEN len := output.len
+    ELSE
+      IF Cut(res, ";", 0AX) THEN END;
+      IF o.rprog # NIL THEN len := Corout(o.rprog^, res.s^, output)
+      ELSE len := FindLine(res.s^, TxtLen, indexDate, output)
+      END
+    END;
     IF len > 0 THEN
       IF o.colevel # 0 THEN need := reached ELSE need := nitem END;
       m := RefFgrep.New(words^, nitem);
@@ -587,8 +679,9 @@ BEGIN
 END GrepCall;
 
 (* The index name.ia, .ib and .ic, read whole into d *)
+PROCEDURE ^ Header(d: Database; name-: ARRAY OF CHAR);
+
 PROCEDURE OpenIndex(d: Database; name-: ARRAY OF CHAR);
-  VAR x: INTEGER; path: S.String; t: LONGINT;
 
   PROCEDURE Read(ext-: ARRAY OF CHAR; b: T.Buffer);
     VAR p, q: S.String;
@@ -600,6 +693,14 @@ PROCEDURE OpenIndex(d: Database; name-: ARRAY OF CHAR);
 BEGIN
   d.ia := T.New(); d.ib := T.New(); d.ic := T.New();
   Read(".ia", d.ia); Read(".ib", d.ib); Read(".ic", d.ic);
+  d.id := NIL;
+  Header(d, name)
+END OpenIndex;
+
+(* The index's date and .ia's header, as huntmain reads them *)
+PROCEDURE Header(d: Database; name-: ARRAY OF CHAR);
+  VAR x: INTEGER; path: S.String; t: LONGINT;
+BEGIN
   path := Path(name); path := S.Concat(path^, ".ib");
   IF Modified(path^, t) THEN d.date := t ELSE d.date := 0 END;
   (* a header cut short gives no hashes, where the C keeps the last
@@ -607,7 +708,7 @@ BEGIN
   IF T.GetInt(d.ia.s^, d.ia.len, 0, x) THEN d.nhash := x ELSE d.nhash := 0 END;
   d.long := ~T.GetInt(d.ia.s^, d.ia.len, SIZE(INTEGER), x) OR (x # 0);
   d.hfrflg := d.ia.len >= 2 * SIZE(INTEGER) + d.nhash * (SIZE(LONGINT) + SIZE(INTEGER))
-END OpenIndex;
+END Header;
 
 (* The database dbname searched for the records holding the query's
    words, as huntmain (refer's callhunt gives it -T, -F1 and its
@@ -665,6 +766,110 @@ BEGIN
     END
   END
 END Lookup;
+
+(* The database dbname opened for the hunt command, as hunt1.c's main:
+   an index if name.ia can be read (its .ib and .ic must be too, and
+   its .id is read if it is there), else a plain database, searched by
+   its keys, made at its first query *)
+PROCEDURE Open*(dbname-: ARRAY OF CHAR);
+  VAR name, p: S.String;
+
+  PROCEDURE Read(ext-: ARRAY OF CHAR; VAR b: T.Buffer): BOOLEAN;
+    VAR q: S.String;
+  BEGIN
+    p := S.Concat(name^, ext); q := Path(p^); b := T.New();
+    RETURN T.ReadFile(q^, b)
+  END Read;
+
+BEGIN
+  name := ToDir(dbname);
+  NEW(db); db.name := S.New(dbname); db.ic := NIL; db.id := NIL;
+  IF ~Read(".ia", db.ia) THEN
+    db.inverted := FALSE; db.name := name; db.date := 0; RETURN
+  END;
+  db.inverted := TRUE;
+  IF ~Read(".ib", db.ib) OR ~Read(".ic", db.ic) THEN
+    p := S.Concat(name^, ".ib"); Error("Index incomplete ", p^, "")
+  END;
+  IF ~Read(".id", db.id) THEN db.id := NIL END;
+  Header(db, name^);
+  indexDate := db.date
+END Open;
+
+(* The database Open opened searched for the n words, as the body of
+   hunt1.c's loop: the first full records written to standard output
+   (or the last into soutput, if not NIL), and the first tags records'
+   names written (or appended to tagout, if not NIL). Files newer than
+   the index, or a plain database, are searched by their keys, their
+   records written whole if full is not 0.
+
+   Unlike the C, the records of the files searched by their keys are
+   written once each, where the C writes all those found so far after
+   each file; their names are written from refer's directory, where
+   the C reads them under the database's directory twice over (and so
+   finds none if it is relative); and with no tagout the index's
+   records' names go to standard output, where after a search by keys
+   the C writes them into the 100 bytes it gave that search (PLAN.md,
+   Phase 13.2) *)
+PROCEDURE Search*(o: Options; words: Words; n: LONGINT; tagout, soutput: T.Buffer);
+  VAR master: Hits; nfound, i, start, end: LONGINT; q: S.String;
+    keys, tg, line, out: T.Buffer;
+
+  (* the records whose keys hold the words, their names appended to tg
+     and their records written if full, as grepcall and the loop after *)
+  PROCEDURE Grep(keys: T.Buffer);
+  BEGIN
+    start := tg.len;
+    GrepCall(q^, keys, tg);
+    IF o.full # 0 THEN
+      WHILE start < tg.len DO
+        end := start;
+        WHILE tg.s[end] # 0AX DO INC(end) END;
+        T.Clear(line); T.Bytes(line, tg.s^, start, end - start);
+        IF Deliver(line.s^, TxtLen, out) > 0 THEN RoffOut.Bytes(out.s^, out.len) END;
+        start := end + 1
+      END
+    END
+  END Grep;
+
+BEGIN
+  Distinct(words, n);
+  IF tagout # NIL THEN T.Clear(tagout); tg := tagout ELSE tg := T.New() END;
+  line := T.New(); out := T.New();
+  nfound := 0; NEW(master, 64);
+  IF db.inverted THEN
+    nfound := DoQuery(db, o, words, n, master);
+    nfg := 0;
+    IF ~o.falseDrops THEN
+      nfound := BadDrop(db, o, master, nfound, words, n, soutput)
+    END
+  END;
+  IF ~db.inverted OR (nfg > 0) THEN
+    q := S.New("");
+    FOR i := 0 TO n - 1 DO q := S.Concat3(q^, " ", words[i]^) END;
+    IF ~db.inverted THEN
+      IF db.ic = NIL THEN
+        db.ic := T.New();
+        IF ~MakeKeys(db.name^, db.ic) THEN
+          db.ic := NIL; RoffOut.Flush; Error("Can't read fgrep index ", db.name^, ".ig")
+        END
+      END;
+      Grep(db.ic)
+    ELSE
+      keys := T.New();
+      FOR i := 0 TO nfg - 1 DO
+        IF ~MakeKeys(fgnames[i]^, keys) THEN
+          RoffOut.Flush; Error("Can't read fgrep index ", fgnames[i]^, ".ig")
+        END;
+        Grep(keys)
+      END
+    END
+  END;
+  IF (o.tags > 0) & db.inverted THEN
+    IF nfound > o.tags THEN nfound := o.tags END;
+    Result(db, master, nfound, tagout)
+  END
+END Search;
 
 (* No database, file or query kept from an earlier search, as a new
    run of hunt starts *)

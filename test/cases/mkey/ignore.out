@@ -1,0 +1,6 @@
+ignore.in:0,167	nroff vim nroff comm assoc comp mach qed
+ignore.in:167,279	cstr comp sci tech rep bell labora murray hill new jersey may 1974 revise april 1977 comm assoc comp mach acm cacm
+ignore.in:446,175	unix bstj bell sys tech
+ignore.in:621,165	proc int conf softwa engine
+ignore.in:786,180	bell sys tech unix bstj
+ignore.in:966,96	unix bstj

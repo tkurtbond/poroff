@@ -422,6 +422,15 @@ with no words not found, `-p` with no database an error); valgrind is
 clean, and `make compare` gives 558 of 571, the other thirteen
 agreed, and the tests pass on the five x86 BSD hosts. The default
 database, `papers/Ind`, waits for Phase 13.2's `indxbib`.
+Of Phase 13.2, refer's companions, chunk 1 is done (2026-12-14, poc
+0.20.0): mkey, inv and hunt (`src/mkey.Mod`, `inv`, `hunt`), commands
+in `lib/poroff/reftools` (#1a), and indxbib (`src/indxbib.Mod`, #2a),
+with `papers/Ind` made from `data/reftools/papers` at `make` and
+`make install` (#7a). Their cases (`test/cases/mkey`, `inv`, `hunt`,
+`indxbib`, `refer/default*`) match the reference apart from the
+user's choices and decision 11's fixes; runcase's `.files` checks the
+files a tool writes. valgrind is clean, and the tests pass on the
+five x86 BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

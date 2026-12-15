@@ -2955,8 +2955,10 @@ writes "bad fgrep call" and stops refer with status 2, its output
 lost. poroff reads each citation's query afresh. With a plain
 database (no index) the two agree.
 
-Tests: `test/RefSearchTest`; the corpus's indexed refer runs cite one
-paper each, since the reference can't do more.
+Tests: `test/RefSearchTest`; `refer/default`, `refer/default-e` and
+`refer/default-s`, with the default database, `papers/Ind`; the
+corpus's indexed refer runs cite one paper each, since the reference
+can't do more.
 
 ### Adjacent citations' signals (the survey's #2b, 2026-12-14)
 
@@ -3074,3 +3076,63 @@ Test: `refer/bib-empty-s`.
 heirloom's refer keeps `-e`'s list, sorting, held-back text and
 fgrep's output in files in `/tmp` and sorts through `sort -f`. poroff
 keeps them in memory and sorts as `sort -f` does (the survey's #6b).
+
+## refer's companions: mkey, inv, hunt, indxbib
+
+Agreed in Phase 13.2 (PLAN.md). mkey, inv and hunt are installed in
+`lib/poroff/reftools`, as heirloom's are in `ucblib/reftools`, and
+`papers/Ind` is made there by poroff's own mkey and inv (#1a, #7a).
+
+### indxbib is one program (#2a, #3b, 2026-12-14)
+
+heirloom's indxbib is a shell script, `mkey "$@" | inv "_$1"` and
+three `mv`s. poroff's runs mkey's and inv's work itself:
+
+- A file it can't read is "Error: No file X", status 1, and no index
+  is made (#3b), as groff's indxbib does; heirloom's makes an index of
+  the files before it and exits 0.
+- The database's name is the first argument after mkey's options;
+  heirloom's takes the first argument, an option or not, so
+  `indxbib -l4 db` makes an index named `-l4`, and `mv` fails.
+- A database in another directory has its temporary files made
+  there; heirloom's puts `_` before the whole path, so inv can't make
+  them.
+- A fresh index is made even if `_db.ia`, `.ib` or `.ic` are left
+  from a run that failed (#2a); heirloom's inv adds to them, so the
+  new index keeps the old entries.
+
+Tests: `indxbib/nosuch`, `indxbib/opts`.
+
+### hunt's `-s`, `-o` and `-t` (#5b, 2026-12-14)
+
+They were for refer calling hunt in its own process: from the command
+line heirloom's hunt writes the records and their names into its
+argument strings, so nothing comes out. poroff's writes them to
+standard output at each query's end.
+
+Test: `hunt/strings`.
+
+### hunt finds a plain database in another directory (#3a, 2026-12-14)
+
+Given a database with no index by a path with a directory, as
+`hunt ../../refer/Rv7man`, heirloom's hunt puts the directory before
+the file's name twice and finds nothing; poroff's finds the records.
+
+Test: `hunt/plain`.
+
+### hunt's `-m` (#4a, 2026-12-14)
+
+heirloom's hunt divides seconds by 60, and clock ticks by 60 whatever
+the clock's rate. poroff's gives the elapsed time and the processor's
+in seconds, the processor's all the user's and the system's 0, as it
+has no `times()` yet. Splitting the two is to be done later (PLAN.md,
+Phase 13.2, chunk 1).
+
+### inv's errors (decision 11)
+
+- `-h0`, or an old index whose table's size is 0, is "Error: Bad hash
+  table size 0", status 1; heirloom's inv divides by 0.
+- `-i` with no file after it is "Error: -i needs a file", status 1;
+  heirloom's says "Can't read input (null)".
+
+Tests: `inv/hzero`, `inv/inone`.

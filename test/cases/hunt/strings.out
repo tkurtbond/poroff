@@ -1,0 +1,32 @@
+%T The U\s-2NIX\s0 Time-Sharing System
+%K unix bstj
+%A D. M. Ritchie
+%A K. Thompson
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1905-1929
+%D 1978
+
+../../../build/lib/poroff/reftools/papers/Rbstjissue:322,139
+../../../build/lib/poroff/reftools/papers/Rv7man:2472,139
+../../../build/lib/poroff/reftools/papers/Rv7man:2764,127
+../../../build/lib/poroff/reftools/papers/Rv7man:5341,126
+%T U\s-2NIX\s0 Time-Sharing System: The C Programming Language
+%A D. M. Ritchie
+%A S. C. Johnson
+%A M. E. Lesk
+%A B. W. Kernighan
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1991-2019
+%D 1978
+%K bstj
+
+../../../build/lib/poroff/reftools/papers/Rbstjissue:990,193
+../../../build/lib/poroff/reftools/papers/Rbstjissue:1874,175
+../../../build/lib/poroff/reftools/papers/Rv7man:167,279
+../../../build/lib/poroff/reftools/papers/Rv7man:446,175
+../../../build/lib/poroff/reftools/papers/Rv7man:1117,124
+../../../build/lib/poroff/reftools/papers/Rv7man:2714,50

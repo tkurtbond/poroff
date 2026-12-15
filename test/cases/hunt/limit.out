@@ -1,0 +1,21 @@
+.\" -*- nroff -*- vim: ft=nroff
+%T U\s-2NIX\s0 Time-Sharing System: Preface
+%A T. H. Crowley
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1897-1898
+%D 1978
+%K bstj unix
+
+%T U\s-2NIX\s0 Time-Sharing System: Foreword
+%A M. D. McIlroy
+%A E. N. Pinson
+%A B. A. Tague
+%J Bell Sys. Tech. J.
+%V 57
+%N 6
+%P 1899-1904
+%D 1978
+%K unix bstj
+

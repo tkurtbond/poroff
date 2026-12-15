@@ -10,6 +10,9 @@
 #   are made into name, with @MACDIR@ (LIBDIR/doctools/tmac) and
 #   @LIBDIR@ put in as upstream's tmac.d/Makefile.mk puts them in
 #   (the first of each on a line);
+# - reftools/papers/runinv.in is made into runinv, with @REFDIR@
+#   (LIBDIR/reftools) put in as upstream's refer/Makefile.mk puts it
+#   in;
 # - devpost's G, HM, HK and HL are H, and GI is HI;
 # - devps's postscript and charlib are devpost's;
 # - devpslow and devpsmed have only their own DESC: every other file is
@@ -47,6 +50,13 @@ for f in "$dest"/doctools/tmac/*.in; do
   sed "s:@MACDIR@:$mac:; s:@LIBDIR@:$lib:" "$f" > "${f%.in}"
   rm -f "$f"
 done
+runinv=$dest/reftools/papers/runinv
+if [ -f "$runinv.in" ]; then
+  ref=$(sedrepl "$libdir/reftools")
+  sed "s:@REFDIR@:$ref:g" "$runinv.in" > "$runinv"
+  chmod 755 "$runinv"
+  rm -f "$runinv.in"
+fi
 
 font=$dest/doctools/font
 if [ -d "$font/devpost" ]; then

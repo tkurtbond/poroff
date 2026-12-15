@@ -13,7 +13,7 @@ MODULE RefText;
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
-IMPORT SYSTEM, UnixErrors, RoffInput, S := RoffStrings;
+IMPORT SYSTEM, UnixErrors, UnixFiles, RoffInput, S := RoffStrings;
 
 TYPE
   (* Bytes appended one after another: s[0 .. len-1], with a 0X after
@@ -137,6 +137,33 @@ BEGIN
   RoffInput.Close(r);
   RETURN TRUE
 END ReadFile;
+
+(* The rest of r, appended to b *)
+PROCEDURE ReadAll*(r: RoffInput.Reader; b: Buffer);
+  VAR ch: CHAR;
+BEGIN
+  WHILE RoffInput.Read(r, ch) DO Char(b, ch) END
+END ReadAll;
+
+(* b written to the file at path, made if it isn't there (mode 666
+   less the umask, as fopen's), emptied first, or, with add, added to
+   at its end: FALSE if it can't be opened or written *)
+PROCEDURE WriteFile*(path-: ARRAY OF CHAR; b: Buffer; add: BOOLEAN): BOOLEAN;
+  VAR fd, pos, n: LONGINT; err: UnixErrors.Error; p: S.String; how: SET; ok: BOOLEAN;
+BEGIN
+  p := S.New(path);
+  IF add THEN how := {UnixFiles.create, UnixFiles.append}
+  ELSE how := {UnixFiles.create, UnixFiles.truncate}
+  END;
+  IF ~UnixFiles.OpenWrite(p^, how, 1B6H, fd, err) THEN RETURN FALSE END;
+  pos := 0; ok := TRUE;
+  WHILE ok & (pos < b.len) DO
+    ok := UnixFiles.Write(fd, b.s^, pos, b.len - pos, n, err) & (n > 0);
+    INC(pos, n)
+  END;
+  UnixFiles.Close(fd);
+  RETURN ok
+END WriteFile;
 
 PROCEDURE IsDigit*(ch: CHAR): BOOLEAN;
 BEGIN

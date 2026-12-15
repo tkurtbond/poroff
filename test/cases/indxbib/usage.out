@@ -1,0 +1,3 @@
+Usage:  indxbib database [ ... ]
+	first argument is the basename for indexes
+	indexes will be called database.{ia,ib,ic}

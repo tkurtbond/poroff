@@ -13,7 +13,13 @@
 #
 # for a tool that reads only standard input, such as col. If there is a
 # file CASE.env, its words (NAME=value, such as TROFFONTS=../../otf/troff
-# to find a case's own fonts) are put in the tool's environment. Writes its
+# to find a case's own fonts) are put in the tool's environment. If there
+# is a file CASE.files, its words name files the tool writes, in CASE's
+# directory (indxbib's and inv's index): each is removed before the run,
+# and after it a line "name: " and its cksum (or "name: none") is put
+# after the tool's standard output, and the file removed. A word
+# name=src gives the file a start, a copy of src made before the run
+# (an old index for inv to add to). Writes its
 # standard output to OUTBASE.out, its standard error to OUTBASE.err, both
 # normalized (tools/normalize), and its exit status to OUTBASE.status.
 # Used by mkcase, with the reference, and runcases, with poroff, so both
@@ -39,6 +45,21 @@ args=
 [ -f "$name.args" ] && args=$(cat "$name.args")
 vars=
 [ -f "$name.env" ] && vars=$(cat "$name.env")
+files=
+starts=
+if [ -f "$name.files" ]; then
+  for w in $(cat "$name.files"); do
+    case $w in
+    *=*) files="$files ${w%%=*}"; starts="$starts $w" ;;
+    *) files="$files $w" ;;
+    esac
+  done
+fi
+# shellcheck disable=SC2086
+[ -z "$files" ] || rm -f $files
+for w in $starts; do
+  cp "${w#*=}" "${w%%=*}" || exit 2
+done
 
 # $args and $vars are split into words on purpose
 # shellcheck disable=SC2086
@@ -50,6 +71,14 @@ else
     > "$outbase.raw" 2> "$outbase.rawerr"
 fi
 echo $? > "$outbase.status"
+for f in $files; do
+  if [ -f "$f" ]; then
+    echo "$f: $(cksum < "$f")"
+    rm -f "$f"
+  else
+    echo "$f: none"
+  fi
+done >> "$outbase.raw"
 "$here/normalize" < "$outbase.raw" > "$outbase.out" || exit 2
 "$here/normalize" < "$outbase.rawerr" > "$outbase.err" || exit 2
 rm -f "$outbase.raw" "$outbase.rawerr"

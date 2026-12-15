@@ -5,8 +5,8 @@ MODULE RefInv;
    keys).
 
    Ported from heirloom-doctools' refer/inv2.c (newkeys), refer/inv3.c
-   (getargs) and refer/inv6.c (whash, putl), and the sort inv1.c's
-   main runs, at 2e9b0c6, under their licence, the Regents of the
+   (getargs), refer/inv5.c (recopy) and refer/inv6.c (whash, putl),
+   and the sorts inv1.c's main runs, at 2e9b0c6, under their licence, the Regents of the
    University of California's (LICENSE.d/BERKELEY.LICENSE). Their
    header:
 
@@ -22,6 +22,7 @@ MODULE RefInv;
 
 	from OpenSolaris "inv2.c	1.3	05/06/02 SMI"
 	from OpenSolaris "inv3.c	1.3	05/06/02 SMI"
+	from OpenSolaris "inv5.c	1.3	05/06/02 SMI"
 	from OpenSolaris "inv6.c	1.3	05/06/02 SMI"
 
 	Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
@@ -45,14 +46,25 @@ MODULE RefInv;
    - The counts inv -v prints are the lines sorted, the hashes after
      the first that have keys (one fewer than all if hash 0 has keys),
      and the lines of keys.
+   - An index added to (inv's -a, its default) has its old lists made
+     lines again, "hash place" for each place in each hash's list in
+     turn, the table's size the old .ia's (recopy, saying "Changing
+     hash value to old" if it isn't the one asked for); the new lines
+     are sorted, and the two merged, as sort -m merges them, the old
+     first, before .ia and .ib are written again from them all. Places
+     in the old lists are kept as they were, so a place seen twice in
+     a hash's list is written once only if the two meet.
 
    What poroff does differently:
    - A line of keys is read whole, where the C reads 1249 bytes and
      the rest by getc, keys parted by blanks only, dropping the last.
      A line with no tab is taken as one with a tab before its newline,
      and a last line with no newline as ending, where the C reads past
-     the line and for ever (decision 11). What inv's own command does
-     with long lines is Phase 13.2's. *)
+     the line and for ever (decision 11). inv's own command reads its
+     lines the same way (PLAN.md, Phase 13.2).
+   - An old list read to the end of .ib ends there, where getl's long
+     is then the last one read, so the C reads for ever; an .ia cut
+     short has no table, or a smaller one (decision 11). *)
 
 IMPORT S := RoffStrings, T := RefText, RefKeys;
 
@@ -66,18 +78,30 @@ TYPE
 
   Lines = POINTER TO ARRAY OF S.String;
 
+  (* An old index's lists, as lines, for Make to add to *)
+  Old* = RECORD
+    lines: Lines;
+    n: LONGINT;
+    nhash*: LONGINT	(* the old table's size *)
+  END;
+
 VAR
   lines: Lines;
   nlines: LONGINT;
 
-PROCEDURE AddLine(b: T.Buffer);
+PROCEDURE Append(VAR to: Lines; VAR n: LONGINT; b: T.Buffer);
   VAR a: Lines; i: LONGINT;
 BEGIN
-  IF nlines = LEN(lines^) THEN
-    a := lines; NEW(lines, 2 * LEN(a^));
-    FOR i := 0 TO nlines - 1 DO lines[i] := a[i] END
+  IF n = LEN(to^) THEN
+    a := to; NEW(to, 2 * LEN(a^));
+    FOR i := 0 TO n - 1 DO to[i] := a[i] END
   END;
-  lines[nlines] := T.Copy(b); INC(nlines)
+  to[n] := T.Copy(b); INC(n)
+END Append;
+
+PROCEDURE AddLine(b: T.Buffer);
+BEGIN
+  Append(lines, nlines, b)
 END AddLine;
 
 (* Whether a sorts before b, byte by byte, as sort(1) under C.UTF-8 *)
@@ -212,19 +236,89 @@ BEGIN
   FOR i := 0 TO nhash - 1 DO T.PutInt(x.ia, hfreq[i]) END
 END WHash;
 
+(* The old index's lists, from its .ia and .ib, as recopy: the lines
+   "hash place" for each place in each hash's list, the hashes in
+   turn, into old, and old.nhash the size of its table: the hashes
+   whose place in .ib .ia holds whole *)
+PROCEDURE Recopy*(ia, ib: T.Buffer; VAR old: Old);
+  VAR n, long: INTEGER; i, lp, k, size: LONGINT; x: INTEGER; line: T.Buffer;
+    ok: BOOLEAN;
+BEGIN
+  NEW(old.lines, 64); old.n := 0; line := T.New();
+  IF ~T.GetInt(ia.s^, ia.len, 0, n) THEN n := 0 END;
+  IF ~T.GetInt(ia.s^, ia.len, SIZE(INTEGER), long) THEN long := 0 END;
+  IF long # 0 THEN size := SIZE(LONGINT) ELSE size := SIZE(INTEGER) END;
+  (* fread gives back the slots read whole *)
+  IF n < 0 THEN n := 0 END;
+  IF (ia.len - 2 * SIZE(INTEGER)) DIV size < n THEN
+    n := SHORT((ia.len - 2 * SIZE(INTEGER)) DIV size);
+    IF n < 0 THEN n := 0 END
+  END;
+  old.nhash := n;
+  FOR i := 0 TO n - 1 DO
+    IF long # 0 THEN ok := T.GetLong(ia.s^, ia.len, 2 * SIZE(INTEGER) + i * size, lp)
+    ELSE ok := T.GetInt(ia.s^, ia.len, 2 * SIZE(INTEGER) + i * size, x); lp := x
+    END;
+    LOOP
+      IF long # 0 THEN
+        IF ~T.GetLong(ib.s^, ib.len, lp, k) THEN EXIT END
+      ELSE
+        (* the C reads a short index's lists with fgetc, a byte at a
+           time, to the end of .ib *)
+        IF lp >= ib.len THEN EXIT END;
+        k := ORD(ib.s[lp])
+      END;
+      IF k = -1 THEN EXIT END;
+      IF long # 0 THEN INC(lp, size) ELSE INC(lp) END;
+      T.Clear(line); T.Int(line, i, 4); T.Char(line, " "); T.Int(line, k, 6);
+      T.Char(line, 0AX); Append(old.lines, old.n, line)
+    END
+  END
+END Recopy;
+
+(* The sorted lines merged with old's, as sort -m merges two files:
+   the lesser of the two first lines first, old's if they are the
+   same *)
+PROCEDURE Merge(VAR old: Old);
+  VAR all: Lines; i, j, k: LONGINT;
+BEGIN
+  NEW(all, nlines + old.n + 1);
+  i := 0; j := 0; k := 0;
+  WHILE (i < old.n) OR (j < nlines) DO
+    IF (j >= nlines) OR (i < old.n) & ~Before(lines[j], old.lines[i]) THEN
+      all[k] := old.lines[i]; INC(i)
+    ELSE all[k] := lines[j]; INC(j)
+    END;
+    INC(k)
+  END;
+  lines := all; nlines := k
+END Merge;
+
 (* The index of the key lines keys[0 .. len-1], with a table of nhash
-   (more than 0) hashes; with keep, its .id too. lp is the length of
-   the .ic it is to be added to, 0 for a new one *)
-PROCEDURE Make*(keys-: ARRAY OF CHAR; len: LONGINT; nhash: INTEGER; keep: BOOLEAN;
-    lp: LONGINT; VAR x: Index);
+   (more than 0) hashes, and the lists of old (if not NIL) too; with
+   keep, its .id too. lp is the length of the .ic it is to be added
+   to, 0 for a new one *)
+PROCEDURE Update*(keys-: ARRAY OF CHAR; len: LONGINT; nhash: INTEGER; keep: BOOLEAN;
+    lp: LONGINT; VAR old: Old; VAR x: Index);
 BEGIN
   x.ia := T.New(); x.ib := T.New(); x.ic := T.New(); x.id := T.New();
   x.keys := 0; x.hashes := 0; x.docs := 0;
   NEW(lines, 64); nlines := 0;
   NewKeys(keys, len, nhash, keep, lp, x);
   Sort;
+  IF old.n > 0 THEN Merge(old) END;
   WHash(nhash, x);
   lines := NIL
+END Update;
+
+(* The index of the key lines keys[0 .. len-1], new, as Update makes
+   it *)
+PROCEDURE Make*(keys-: ARRAY OF CHAR; len: LONGINT; nhash: INTEGER; keep: BOOLEAN;
+    lp: LONGINT; VAR x: Index);
+  VAR none: Old;
+BEGIN
+  none.lines := NIL; none.n := 0; none.nhash := nhash;
+  Update(keys, len, nhash, keep, lp, none, x)
 END Make;
 
 END RefInv.

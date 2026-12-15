@@ -57,7 +57,8 @@ MODULE RefKeys;
      negation overflows and the index taken from it falls before its
      table (decision 11). *)
 
-IMPORT UnixErrors, RoffInput, S := RoffStrings, T := RefText, RoffData;
+IMPORT UnixErrors, RoffInput, S := RoffStrings, T := RefText, RoffData,
+  RoffArgs;
 
 CONST
   MaxLine = 500;	(* the C's MAXLINE: a record's bytes kept *)
@@ -173,6 +174,46 @@ BEGIN
   comName := name; comCount := count; comRead := FALSE; comUsed := 0;
   FOR i := 0 TO ComSize - 1 DO comWords[i] := NIL END
 END SetCommon;
+
+(* The value after option -c, -f or -i: the next argument, k moved
+   past it; NIL if there is none *)
+PROCEDURE Value(VAR k: INTEGER): S.String;
+BEGIN
+  INC(k);
+  IF k < RoffArgs.count THEN RETURN RoffArgs.Get(k) END;
+  RETURN NIL
+END Value;
+
+(* mkey's options, from argument 1 on, into o, with -c and -n's common
+   words set and -f's list in inlist (NIL if none); k the first
+   argument after them. Options come first, each a word of its own:
+   -c file, -w, -f list, -i fields, -lN (3 if N is not more than 0),
+   -nN, -kN and -s; others are passed over. -c, -f or -i with
+   nothing after it is as if it weren't given *)
+PROCEDURE Args*(VAR o: Options; VAR inlist: S.String; VAR k: INTEGER);
+  VAR a, name: S.String; count: LONGINT;
+BEGIN
+  Defaults(o); name := NIL; count := 100; inlist := NIL;
+  k := 1;
+  LOOP
+    IF k >= RoffArgs.count THEN EXIT END;
+    a := RoffArgs.Get(k);
+    IF a[0] # "-" THEN EXIT END;
+    CASE a[1] OF
+    | "c": name := Value(k)
+    | "w": o.wholeFile := TRUE
+    | "f": inlist := Value(k)
+    | "i": o.ignore := Value(k); IF o.ignore = NIL THEN o.ignore := S.New("") END
+    | "l": o.minLen := S.Atoi(a^, 2); IF o.minLen <= 0 THEN o.minLen := 3 END
+    | "n": count := S.Atoi(a^, 2)
+    | "k": o.keyCount := S.Atoi(a^, 2)
+    | "s": o.labels := FALSE
+    ELSE
+    END;
+    INC(k)
+  END;
+  SetCommon(name, count)
+END Args;
 
 (* Whether c is in s, before its 0X, as mindex: never for 0X *)
 PROCEDURE In(s-: ARRAY OF CHAR; c: CHAR): BOOLEAN;

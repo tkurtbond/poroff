@@ -7117,6 +7117,168 @@ sadric, which was out of reach.
 - `indxbib` and the inverted index files (readable by the C tools, and
   the reverse), `hunt`, `lookbib`, `sortbib`, `addbib`, `roffbib`.
 
+#### Survey (2026-12-14, atla)
+
+- **What upstream installs.** In `BINDIR`: `refer`, `addbib`,
+  `lookbib`, `sortbib` (C) and `indxbib`, `roffbib` (sh scripts,
+  `@REFDIR@` and `@BINDIR@` filled in). In `REFDIR`
+  (`ucblib/reftools`): `mkey`, `inv`, `hunt`, and `papers/` with
+  `Rv7man`, `Rbstjissue`, `runinv` and `Ind.ia`, `.ib`, `.ic`, made at
+  build time by `runinv` (`mkey R* | inv -v -h997 -n Xind`, then `mv`).
+  The index is in the machine's format (Phase 13.1's #5a), so it must
+  be made on each host. poroff's refer looks for
+  `lib/poroff/reftools/papers/Ind` (RoffData's `refDir`).
+- **indxbib** (`indxbib.sh`): `mkey "$@" | inv "_$1"`, then the three
+  files moved to `$1.ia` and so on; the first argument is a database
+  too. With no arguments, its usage on standard output, status 0. A
+  file it can't read: mkey says "Error: No file X" and stops, so the
+  index holds the files before it (none, if it is the first: an empty
+  index is written), status 0. inv appends to an existing `_$1`
+  index, so in effect each run makes a new one.
+- **mkey, inv, hunt as commands.** Chunk 1's RefKeys, RefInv and
+  RefHunt are their work; their mains are thin. Not yet ported: inv's
+  append (`recopy`, `inv5.c`: an existing index's lists read back,
+  "Changing hash value to old N" if `-h` differs, merged; on the
+  reference the result is the same files as indexing everything at
+  once, `-v`'s count one fewer), `-p` (sort through a pipe), `-i file`
+  and `-iu` (input from a file, removed after). hunt reads queries,
+  one a line, until end of input, writing each hit's record and a
+  blank line. Its `-i`, `-s`, `-o` and `-t` were for refer calling it
+  in-process: from the command line `-s`, `-o` and `-t` take an
+  argument string as the buffer to write into (and `-s`/`-o` compare
+  the next argument's address with 16000 to take a length).
+- **lookbib** (`lookbib.c`): one database (`db.ia`, else `db`, else
+  `perror` and "Neither index file ... nor reference file ... found",
+  status 1); on a terminal asks "Instructions? "; prompts `> ` on
+  standard error, ignores lines of under three bytes with the
+  newline, lowercases each query and pipes it to `REFDIR/hunt db`
+  (`popen`, once a query); "EOT" at the end, status 0. A plain
+  database gets its `.ig` written (poroff: none, #7b of 13.1).
+- **sortbib** (`sortbib.c`): records parted by blank lines or by
+  `.[`; keys from `-sKEYS` (default `AD`, `A+` every author): `%A` as
+  surname then given names (a `Jr.,` kept with the surname), `%Q`
+  unreversed for `A`, `%D` year then month, `%T` and `%J` without a
+  leading article (The, A, An, Le, La, Der, Die, Das, El, Den); a line
+  `i offset length : keys` per record in `/tmp/SbibXXXXXX`, sorted by
+  `sort +4f +0n +1n`, the records then read back by offset. GNU sort
+  refuses `+4f` ("sort: cannot read: +4f"), so on atla the reference
+  gives the records unsorted, status 0; with `_POSIX2_VERSION=199209`
+  in its environment GNU sort takes the old keys, and the reference
+  sorts as meant (checked 2026-12-14), which `make case` and the
+  corpus can use. Usage on standard output, status 1; more than 16
+  databases, or a record over 8 × BUFSIZ bytes, an error (#4b of
+  13.1: no limits). Memory bugs: `parse` reads `wd[n-2]` of a `%A`
+  line with no words, and copies words unbounded into `BUF/4` bytes.
+- **addbib** (`addbib.c`): prompts on standard output for each field
+  of a skeleton (or `-p promptfile`'s `prompt<TAB>%key` lines, up to
+  50), appending `%key value` lines to the database; `-` goes back a
+  field, a trailing `\` continues a field over lines; without `-a`
+  an abstract, as `%X`, to end of input; then "Continue?": `q` or `n`
+  ends, `e...` or `v...` runs that word as an editor on the database
+  (`vi` with `+$`), anything else another record. Bugs:
+  - at end of input, "Continue?" reads nothing and keeps the last
+    line read, so unless that began with `q` or `n` addbib loops for
+    ever, appending newlines to the database (2.4 MB in two seconds
+    on atla, with and without `-a`);
+  - `bibedit` closes the database and reopens it into its own
+    variable, so later records are written through the closed `FILE`
+    (decision 11);
+  - an editor that can't be run leaves the child running as a second
+    addbib on the same input;
+  - the promptfile's prompt (20 bytes) and key (5) are copied
+    unbounded, the 51st entry written before the count is checked,
+    and a line of one byte read at `line[-1]` (decision 11).
+- **roffbib** (`roffbib.sh`): `-[onsrT]*`, `-q`, `-e`, `-h` passed to
+  the formatter, `-x` (`-B"X.ig ]-"`, abstracts dropped), `-m mac`,
+  `-Q` (troff, not nroff), `-H header`; then `(echo .ds TL $headr;
+  refer -a1 -B"$abstr" files) | nroff flags -mbib`. An unknown flag's
+  message goes to standard output, ahead of the bibliography.
+  `tmac/bib` is installed (Phase 7.8's `installdata`).
+- **groff, for the visible choices**: its indxbib, given a file it
+  can't open, says "indxbib: error: cannot open 'nosuch': No such
+  file or directory", writes no index and exits 1; with no arguments,
+  usage on standard error, status 2. Its lookbib with no database
+  exits 2, with one it can't open 3. groff has no addbib, sortbib or
+  roffbib.
+
+The user's choices (2026-12-14):
+
+- **#1a**: mkey, inv and hunt are commands, installed in
+  `lib/poroff/reftools` as upstream's are, inv with its append (the
+  default), `-p`, `-i` and `-iu`.
+- **#2a**: indxbib and roffbib are Oberon commands, indxbib running
+  mkey's and inv's work in-process, roffbib running refer and the
+  formatter through pounix.
+- **#3b**: indxbib given a file it can't read says so, writes no
+  index and exits 1, as groff's does. Its usage stays the C's
+  (standard output, status 0).
+- **#4a**: addbib takes end of input, wherever it comes, as `q`: the
+  record so far is finished and addbib stops. Its other memory bugs
+  are fixed (decision 11).
+- **#5b**: hunt keeps `-s`, `-o` and `-t`, writing what they gave
+  refer to standard output instead of into an argument.
+- **#6b**: roffbib's "unknown flag" goes to standard error.
+- **#7a**: `data/reftools/papers` holds Rv7man and Rbstjissue, and
+  `papers/Ind` is made from them by poroff's mkey and inv at `make`
+  and `make install` (runinv's work).
+
+Chunks:
+
+1. mkey, inv (with its append, `-p`, `-i`, `-iu`), hunt and indxbib as
+   commands; `papers/Ind` made at build time from
+   `data/reftools/papers`, so refer's default database works; refer's
+   cases that need it.
+2. lookbib and sortbib.
+3. addbib and roffbib; the corpus's and cases' runs of the
+   companions; `make valgrind`; the six BSD hosts at the phase's end.
+
+#### Chunk 1: mkey, inv, hunt, indxbib (2026-12-14, atla, poc 0.20.0)
+
+- **The commands.** `src/mkey.Mod`, `src/inv.Mod` and `src/hunt.Mod`
+  are thin mains over RefKeys, RefInv and RefHunt; mkey's options are
+  `RefKeys.Args`, which indxbib shares. inv gained its append (an old
+  index's lists read back and merged, "Changing hash value to old N"),
+  `-p` (taken, nothing to do: the sort is in the process), `-i` and
+  `-iu`. `src/indxbib.Mod` runs mkey's and inv's work in-process and
+  writes the index through temporaries renamed into place.
+- **The build.** `REFTOOLS` (mkey, inv, hunt) are built as the other
+  tools but installed in `lib/poroff/reftools`, not `bin`; at `make`
+  they are copied into `build/lib/poroff/reftools` and `papers/Ind`
+  is made there from `data/reftools/papers` (`MKPAPERS`, runinv's
+  work), byte for byte the reference's `papers/Ind` on atla. `make
+  install` does the same under `$(LIBDIR)`, and `installdata` fills
+  `runinv`'s `@REFDIR@`. `make case` takes the reference's mkey, inv
+  and hunt from `REFTOOLDIR`.
+- **runcase's `.files`.** A case's `.files` names files the tool
+  writes in its directory: each is removed before the run, and its
+  cksum (or "none") is put after standard output; `name=src` starts
+  the file as a copy of `src` (inv's old index).
+- **The tests.** `test/cases/mkey` (7), `inv` (9, two `.differs`:
+  `-h0`, `-i` with no file), `hunt` (11, two `.differs`: a plain
+  database in another directory, `-s`/`-t` #5b), `indxbib` (4, two
+  `.differs`: #3b, options before the name), and refer's default
+  database (`refer/default*`, five, three `.differs` by the survey's
+  #1b of Phase 13.1, the second citation the C can't look up). The
+  hunt cases name `build/lib/poroff/reftools/papers/Ind`. indxbib's
+  index is the same as the reference's `mkey ARGS | inv _x` for every
+  option tried.
+- **Results** (2026-12-14, poc 0.20.0): `make test` on atla passes
+  (1021 ok); `make valgrind VGTOOLS="mkey inv hunt indxbib refer"` is
+  clean; `make compare` gives 558 of 571, the other thirteen the
+  agreed ones of cc7a750; the tests pass on the five x86 BSD hosts.
+- **The user's choices** (2026-12-14), raised after the chunk:
+  - #1a: indxbib's database name is the first argument after the
+    options; the C's script takes `$1`, an option or not.
+  - #2a: indxbib makes a fresh index even if `_db.ia`, `.ib` or `.ic`
+    are left from a failed run; the C's inv adds to them.
+  - #3a: hunt given a plain database by a path with a directory finds
+    its records; the C applies the directory twice and finds nothing
+    (`hunt/plain`).
+  - #4a: hunt's `-m` gives seconds, the processor's time all the
+    user's and sys 0, for now. **To do later:** split the user's and
+    the system's time, once pounix (or poroff) has `times()` or
+    `getrusage()`.
+
 ## Phase 14: Portability and speed
 
 ### Phase 14.1: The BSD hosts
