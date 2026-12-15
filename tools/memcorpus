@@ -1,0 +1,101 @@
+#!/bin/sh
+# memcorpus REFDIR BINDIR OUTDIR [CORPUS]
+#
+# Measures poroff's (BINDIR) peak memory against the reference's
+# (REFDIR) over the corpus (test/corpus.txt by default, in compare's
+# form: tools/compare), as timecorpus times it: for each run, the stages
+# before the last are run once, with the reference, into a file, and the
+# last stage, the tool, is then run on each side from that file, its
+# output thrown away. A " ==> setter" is ignored. @SRC@ is a fresh copy
+# of upstream's source tree ($UPSTREAM), and @TEST@ poroff's test
+# directory, as in compare.
+#
+# The measure is the process's maximum resident set in KB: GNU time's
+# %M, or the "maximum resident set size" of the BSDs' time -l. The last
+# stage is run by env, not by a shell, so the measure is the tool's
+# and not a shell's (a shell's own resident set would be a floor under
+# the small tools'). So a last stage is words and VAR=value
+# assignments only, as the corpus's are: no quotes or redirections.
+#
+# Prints, for each run, the two peaks and their ratio, poroff's over
+# the reference's, and the input's size in bytes, and at the end the
+# totals and their ratio, and the same for each tool; the lines are
+# kept in OUTDIR/mem.
+
+if [ $# -lt 3 ]; then
+  echo "usage: memcorpus REFDIR BINDIR OUTDIR [CORPUS]" >&2
+  exit 2
+fi
+here=$(cd "$(dirname "$0")" && pwd) || exit 2
+abs() { case $1 in /*) echo "$1" ;; *) echo "$(pwd)/$1" ;; esac; }
+refdir=$(abs "$1")
+bindir=$(abs "$2")
+outdir=$(abs "$3")
+corpus=$(abs "${4:-test/corpus.txt}")
+upstream=${UPSTREAM:-/usr/local/sw/src/doctools/n-t-roff/heirloom-doctools}
+src=$outdir/src
+testdir=$(cd "$here/../test" && pwd) || exit 2
+mkdir -p "$outdir" || exit 2
+chmod -R u+w "$src" 2>/dev/null
+rm -rf "$src"
+mkdir "$src" || exit 2
+# Every top-level name but .git, since OpenBSD's tar has no --exclude.
+(cd "$upstream" && ls -A | grep -v '^\.git$' | xargs tar cf -) |
+  (cd "$src" && tar xf -) || exit 2
+input=$outdir/input
+mfile=$outdir/m
+: > "$outdir/mem"
+# Each run's tool and two peaks alone, for the totals: a command may
+# span lines.
+sums=$outdir/sums
+: > "$sums"
+if /usr/bin/time -f %M true > /dev/null 2>&1; then gnu=1; else gnu=0; fi
+
+# The peak resident KB of running $last in $dir from $input with $1
+# first on PATH. GNU time's -o file ends with %M's line, after any
+# "Command exited" line; the BSDs' -l lines go to standard error.
+peak() {
+  if [ $gnu = 1 ]; then
+    (cd "$dir" && PATH=$1:$PATH /usr/bin/time -f %M -o "$mfile" \
+       env $last < "$input" > /dev/null 2>&1)
+    tail -1 "$mfile"
+  else
+    (cd "$dir" && PATH=$1:$PATH /usr/bin/time -l env $last \
+       < "$input" > /dev/null 2> "$mfile")
+    awk '/maximum resident set size/ { print $1 }' "$mfile"
+  fi
+}
+
+n=0
+while read -r tool dir command; do
+  case $tool in ''|'#'*) continue ;; esac
+  [ -x "$bindir/$tool" ] || continue
+  n=$((n + 1))
+  dir=$(echo "$dir" | sed "s|@SRC@|$src|g; s|@TEST@|$testdir|g")
+  command=$(echo "$command" | sed "s|@SRC@|$src|g; s|@TEST@|$testdir|g")
+  command=${command%% ==> *}
+  case $command in
+    # The | quoted, as in timecorpus, for OpenBSD's sh.
+    *'|'*) pre=${command%'|'*} last=${command##*'|'} ;;
+    *) pre='cat /dev/null' last=$command ;;
+  esac
+  if [ ! -d "$dir" ]; then echo "memcorpus: no directory $dir" >&2; exit 2; fi
+  (cd "$dir" && PATH=$refdir:$PATH && eval "$pre") < /dev/null > "$input" 2> /dev/null
+  r=$(peak "$refdir")
+  p=$(peak "$bindir")
+  size=$(wc -c < "$input")
+  line=$(awk -v n=$n -v tool="$tool" -v r="$r" -v p="$p" -v s="$size" -v c="$command" 'BEGIN {
+    printf "%4d %-8s %8d %8d %6.2f %8d  %s\n", n, tool, r, p, (r > 0 ? p / r : 0), s, c }')
+  echo "$line"
+  echo "$line" >> "$outdir/mem"
+  echo "$tool $r $p" >> "$sums"
+done < "$corpus"
+awk '{ r += $2; p += $3; tr[$1] += $2; tp[$1] += $3; c[$1]++
+       if ($2 > mr[$1]) mr[$1] = $2; if ($3 > mp[$1]) mp[$1] = $3 }
+  END {
+    printf "total: reference %d KB, poroff %d KB, ratio %.2f\n", r, p, (r > 0 ? p / r : 0)
+    for (t in c)
+      printf "%-8s %4d runs, ratio %.2f, largest: reference %d KB, poroff %d KB\n",
+        t, c[t], (tr[t] > 0 ? tp[t] / tr[t] : 0), mr[t], mp[t]
+  }' "$sums"
+rm -f "$input" "$mfile" "$sums"

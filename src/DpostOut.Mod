@@ -4,29 +4,52 @@ MODULE DpostOut;
    the document's global data, resources, supplied and needed resources
    and custom page setup to five more, and at the end writes the header
    to the real standard output and copies each file into its place
-   (dpost.c, main and header). Here each is a Stream, a growing buffer
+   (dpost.c, main and header). Here each is a Stream kept in memory
    (PLAN.md, Phase 6.2, choice 1); the output is the same. A Stream made
    by Discard keeps nothing: it is dpost's /dev/null, for the pages -o
    leaves out (redirect).
+
+   A Stream is a chain of blocks, never copied once written. A buffer
+   that doubled as it grew held a document's supplied fonts in up to
+   twice their size, and twice again while it moved, and the collector
+   keeps its heap at twice the live data: dpost took four times the
+   reference's memory on a document that supplies its OpenType fonts
+   (PLAN.md, Phase 14.3, #1b).
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
 IMPORT SYSTEM, UnixErrors, RoffInput, RoffOut;
 
+CONST
+  firstSize = 4096;  (* most streams hold a few lines *)
+  maxSize = 65536;   (* blocks double up to this size *)
+
 TYPE
-  Buffer = POINTER TO ARRAY OF CHAR;
+  Block = POINTER TO BlockDesc;
+  BlockDesc = RECORD
+    data: POINTER TO ARRAY OF CHAR;
+    len: LONGINT;  (* bytes used in data *)
+    next: Block
+  END;
 
   Stream* = POINTER TO StreamDesc;
   StreamDesc* = RECORD
-    buf: Buffer;
-    len: LONGINT;
+    first, last: Block;  (* written into last *)
     discard: BOOLEAN
   END;
+
+PROCEDURE NewBlock(size: LONGINT): Block;
+  VAR b: Block;
+BEGIN
+  NEW(b); NEW(b.data, size); b.len := 0; b.next := NIL;
+  RETURN b
+END NewBlock;
 
 PROCEDURE New*(): Stream;
   VAR s: Stream;
 BEGIN
-  NEW(s); NEW(s.buf, 4096); s.len := 0; s.discard := FALSE;
+  NEW(s); s.first := NewBlock(firstSize); s.last := s.first;
+  s.discard := FALSE;
   RETURN s
 END New;
 
@@ -34,32 +57,40 @@ END New;
 PROCEDURE Discard*(): Stream;
   VAR s: Stream;
 BEGIN
-  NEW(s); s.buf := NIL; s.len := 0; s.discard := TRUE;
+  NEW(s); s.first := NIL; s.last := NIL; s.discard := TRUE;
   RETURN s
 END Discard;
 
-(* Room in s.buf for n more bytes. The buffer doubles, moved whole:
-   copied a byte at a time it was a quarter of dpost's time on a
-   document that supplies its fonts (PLAN.md, Phase 14.2). *)
-PROCEDURE Reserve(s: Stream; n: LONGINT);
-  VAR b: Buffer; m: LONGINT;
+(* A new last block for s, s.last being full *)
+PROCEDURE Grow(s: Stream);
+  VAR size: LONGINT;
 BEGIN
-  IF s.len + n > LEN(s.buf^) THEN
-    m := 2 * LEN(s.buf^);
-    WHILE s.len + n > m DO m := 2 * m END;
-    NEW(b, m);
-    IF s.len > 0 THEN
-      SYSTEM.MOVE(SYSTEM.ADR(s.buf[0]), SYSTEM.ADR(b[0]), s.len)
-    END;
-    s.buf := b
+  size := 2 * LEN(s.last.data^);
+  IF size > maxSize THEN size := maxSize END;
+  s.last.next := NewBlock(size); s.last := s.last.next
+END Grow;
+
+(* The n bytes at adr, moved a block's room at a time *)
+PROCEDURE Put(s: Stream; adr: SYSTEM.ADDRESS; n: LONGINT);
+  VAR b: Block; m: LONGINT;
+BEGIN
+  WHILE n > 0 DO
+    b := s.last;
+    IF b.len = LEN(b.data^) THEN Grow(s); b := s.last END;
+    m := LEN(b.data^) - b.len;
+    IF m > n THEN m := n END;
+    SYSTEM.MOVE(adr, SYSTEM.ADR(b.data[b.len]), m);
+    INC(b.len, m); INC(adr, m); DEC(n, m)
   END
-END Reserve;
+END Put;
 
 PROCEDURE Char*(s: Stream; ch: CHAR);
+  VAR b: Block;
 BEGIN
   IF ~s.discard THEN
-    IF s.len = LEN(s.buf^) THEN Reserve(s, 1) END;
-    s.buf[s.len] := ch; INC(s.len)
+    b := s.last;
+    IF b.len = LEN(b.data^) THEN Grow(s); b := s.last END;
+    b.data[b.len] := ch; INC(b.len)
   END
 END Char;
 
@@ -67,11 +98,16 @@ END Char;
    supplied font's bytes went out a Char at a time, a seventh of dpost's
    time on a document that supplies OpenType fonts (Phase 14.2) *)
 PROCEDURE Hex*(s: Stream; b: LONGINT; digits-: ARRAY OF CHAR);
+  VAR k: Block;
 BEGIN
   IF ~s.discard THEN
-    Reserve(s, 2);
-    s.buf[s.len] := digits[b DIV 16]; s.buf[s.len + 1] := digits[b MOD 16];
-    INC(s.len, 2)
+    k := s.last;
+    IF k.len + 2 <= LEN(k.data^) THEN
+      k.data[k.len] := digits[b DIV 16]; k.data[k.len + 1] := digits[b MOD 16];
+      INC(k.len, 2)
+    ELSE
+      Char(s, digits[b DIV 16]); Char(s, digits[b MOD 16])
+    END
   END
 END Hex;
 
@@ -80,9 +116,7 @@ PROCEDURE Bytes*(s: Stream; t-: ARRAY OF CHAR; n: LONGINT);
 BEGIN
   ASSERT((n >= 0) & (n <= LEN(t)));
   IF ~s.discard & (n > 0) THEN
-    Reserve(s, n);
-    SYSTEM.MOVE(SYSTEM.ADR(t[0]), SYSTEM.ADR(s.buf[s.len]), n);
-    INC(s.len, n)
+    Put(s, SYSTEM.ADR(t[0]), n)
   END
 END Bytes;
 
@@ -96,9 +130,7 @@ BEGIN
     i := 0;
     WHILE (i < LEN(t)) & (t[i] # 0X) DO INC(i) END;
     IF i > 0 THEN
-      Reserve(s, i);
-      SYSTEM.MOVE(SYSTEM.ADR(t[0]), SYSTEM.ADR(s.buf[s.len]), i);
-      INC(s.len, i)
+      Put(s, SYSTEM.ADR(t[0]), i)
     END
   END
 END String;
@@ -137,8 +169,15 @@ END CopyFile;
 
 (* Writes s to standard output (RoffOut) *)
 PROCEDURE Write*(s: Stream);
+  VAR b: Block;
 BEGIN
-  IF s.len > 0 THEN RoffOut.Bytes(s.buf^, s.len) END
+  IF ~s.discard THEN
+    b := s.first;
+    WHILE b # NIL DO
+      IF b.len > 0 THEN RoffOut.Bytes(b.data^, b.len) END;
+      b := b.next
+    END
+  END
 END Write;
 
 (* Whether s is a Stream made by Discard *)

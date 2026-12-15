@@ -7578,6 +7578,87 @@ on the six.
 - `make valgrind` over every case test; the collector's heap on the
   largest documents.
 
+#### Findings (2026-12-15, poc 0.20.0, atla)
+
+- `make valgrind` over every tool's cases is clean: no memory error,
+  no block lost, no descriptor left open, every output as expected
+  (addbib 24 runs, checkeq 13, checknr 26, col 24, dpost 183, eqn 70,
+  grap 64, hunt 11, indxbib 4, inv 9, lookbib 5, mkey 7, neqn 74,
+  nroff 183, pic 34, refer 98, roffbib 9, soelim 13, sortbib 28,
+  tbl 52, troff 161).
+- Peak memory, as GNU `time`'s `%M` (maximum resident set, KB), for the
+  last stage of each of the corpus's 576 runs, on each side. The stages
+  before it were run once, by the reference, into a file. The
+  measurement was made with a throwaway script modelled on
+  `tools/timecorpus`, which became `tools/memcorpus` (below). In all,
+  poroff takes 1.44 times the reference's memory:
+
+  | Tool | Runs | Ratio of the sums | Largest, reference | Largest, poroff |
+  |---|---|---|---|---|
+  | troff | 146 | 1.48 | 13904 | 19440 |
+  | nroff | 82 | 1.52 | 9560 | 7852 |
+  | dpost | 73 | 2.04 | 4424 | 16328 |
+  | eqn | 79 | 1.19 | 1916 | 2272 |
+  | neqn | 75 | 1.19 | 1916 | 2272 |
+  | pic | 50 | 1.17 | 2576 | 3016 |
+  | tbl | 21 | 1.11 | 1928 | 2488 |
+  | col | 28 | 1.11 | 1980 | 2448 |
+  | refer | 15 | 1.06 | 3516 | 2980 |
+  | roffbib | 3 | 1.42 | 4012 | 5680 |
+  | grap | 2 | 1.10 | 2232 | 2836 |
+  | sortbib | 2 | 0.61 | 3476 | 2164 |
+
+- Most of the excess comes from the collector, not from leaks. After a
+  collection, the collector grows its heap to twice the live data
+  (`GrowAfterCollection`).
+  - troff on `doc/troff` set in TeX Gyre: 6.8 MB of live data in a
+    16.7 MB heap, 19.4 MB resident, against the reference's 10.7 MB.
+    The live data is mostly the fonts' metrics and names, 57,000
+    blocks of at most 64 bytes.
+- dpost is the exception: its output is kept in memory (Phase 6.2,
+  choice 1), where the C writes it to temporary files.
+  - `doc/just` set in Linux Libertine, with its four OpenType fonts
+    supplied: the output is 2.9 MB, held in a 4 MB buffer that
+    doubles as it grows. Live data is 6.8 MB, the heap 16.0 MB, and
+    16.3 MB resident, against the reference's 4.2 MB.
+  - The same document without its `SupplyFont` lines: live data is
+    2.6 MB and 7.6 MB resident, against the reference's 3.6 MB.
+
+#### Choices (the user, 2026-12-15)
+
+- #1b: dpost's output streams kept in memory, as a chain of blocks,
+  never copied (`src/DpostOut.Mod`), not in temporary files as the C
+  does (#1c) and not left as they were (#1a). The blocks double from
+  4 KB up to 64 KB.
+- #2b: the collector's twice-the-live-data heap accepted, and a
+  setting for its growth factor proposed to Peaseblossom: its PLAN.md,
+  "Ongoing implementation enhancements", item 28.
+- #3a: the measuring script kept as `tools/memcorpus REFDIR BINDIR
+  OUTDIR [CORPUS]`, beside timecorpus. It runs the last stage under
+  `env`, not a shell, since a shell's own resident set (about 3.5 MB)
+  would be a floor under the small tools' figures. It reads GNU
+  `time`'s `%M`, or the BSDs' `time -l`.
+
+#### Results (2026-12-15, poc 0.20.0, atla)
+
+- dpost on `doc/just` with its fonts supplied: 16.3 MB resident before
+  the change and 11.2 MB after, against the reference's 4.2 MB. The
+  output is the same apart from its dates, and it takes 232 million
+  instructions where it took 245.
+- `tools/memcorpus` over the corpus after the change: dpost 1.79 times
+  the reference (its largest run 11180 KB against 4372), troff 1.38,
+  nroff 1.43, the other tools 0.66 to 1.30; 1.33 in all.
+- The reference's figures move by about 10% from one run of the corpus
+  to the next. poroff's sums stay within 1% for troff, nroff, eqn,
+  neqn and pic, and within 4% for col, tbl, refer and roffbib, but move
+  by 7% for grap and sortbib, which have two runs each. The
+  reference's sums were 1,580,824 KB in the first run and 1,701,716 in
+  the second. So compare poroff's figures across runs, not the ratios,
+  which take in that movement. poroff's dpost sum went from 338,936 KB
+  to 327,780 KB.
+- `make test` (1089 ok, 0 FAIL) and `make valgrind` for dpost (clean on
+  183 runs) pass on atla.
+
 ## Phase 15: Installing and documenting
 
 ### Phase 15.1: Installing
