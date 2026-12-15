@@ -4,9 +4,10 @@ MODULE EqnIo;
    Ported from heirloom-doctools' eqn/glob.c (the globals), eqn/lex.c
    (gtc, openinfile, pbstr and putbak), eqn/io.c (error, oalloc, ofree,
    setps, nrwid, init) and eqn/size.c (tsize), and e.h's macros (EM,
-   EFFPS), at 2e9b0c6, with their NEQN parts for neqn (one program
-   for both, the choice made at run time by SetNeqn), under their
-   licence, the CDDL (LICENSE.d/OPENSOLARIS.LICENSE). Their headers:
+   EFFPS), at 2e9b0c6, with their NEQN parts for neqn (one program for
+   both, the choice made at run time by SetNeqn), under their licence,
+   the Regents of the University of California's
+   (LICENSE.d/BERKELEY.LICENSE). Their headers:
 
 	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T
 	  All Rights Reserved

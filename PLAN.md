@@ -5952,7 +5952,8 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
 
 #### Survey (2026-12-13, atla, bison 3.8.2)
 
-- **What eqn is in the C.** `eqn/` (CDDL): `e.y` (215 lines), `e.h`,
+- **What eqn is in the C.** `eqn/` (`e.y` CDDL, the rest the
+  Regents', as Phase 15.2 found): `e.y` (215 lines), `e.h`,
   `lex.c`, `io.c`, `lookup.c`, `glob.c`, and one file for each
   construction (`eqnbox`, `size`, `font`, `text`, `over`, `sqrt`,
   `shift`, `integral`, `mark`, `move`, `funny`, `fromto`, `paren`,
@@ -6076,8 +6077,9 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
 
 #### Chunk 2 (2026-12-13, atla, poc 0.20.0)
 
-- **Module.** `src/EqnLayout.Mod` (CDDL): `over.c`, `sqrt.c`,
-  `shift.c` (`bshiftb`, `shift`, `shift2`), `integral.c`,
+- **Module.** `src/EqnLayout.Mod` (the Regents', Phase 15.2):
+  `over.c`, `sqrt.c`, `shift.c` (`bshiftb`, `shift`, `shift2`),
+  `integral.c`,
   `fromto.c`, `paren.c` (with `brack`), `pile.c`, `matrix.c`
   (`column`, `matrix`), `diacrit.c` and `move.c`, each float
   operation rounded by `RoffReals.Single`; `shift2`'s `effps` and
@@ -7728,6 +7730,75 @@ Phase 15.1 is done (2026-12-15).
   `differences.md`.
 - The developer documentation of the module layering, kept in step
   with the source.
+
+#### Choices (the user, 2026-12-15)
+
+- #1b: the user guide in separate files: `docs/user/building.md`,
+  `installing.md` and `using.md`.
+- #2a: `differences.md` keeps every entry, and gains a contents list
+  and an opening section on the differences a user would notice.
+- #3a: `docs/developer/modules.md`, each module's layer, job and C
+  origin, with troff's layers drawn; `make test` fails if a
+  `src/*.Mod` is missing from it or it names one that is gone.
+- #4a: README.md's status, building and licence brought up to date,
+  pointing at `docs/user/`.
+- #5b: the guide's examples run once by hand from an installed copy,
+  recorded here; kept few.
+
+#### Results
+
+- The user guide (#1b): `docs/user/building.md` (what poroff needs,
+  `make`, `make test`, testing against the reference),
+  `docs/user/installing.md` (`make install`, `PREFIX`, `MANDIR`, the
+  man pages, `make uninstall`) and `docs/user/using.md` (the tools and
+  their pipelines, macro packages, devices, the environment, examples,
+  and what an error status means).
+- `docs/user/differences.md` (#2a): every entry kept, with a contents
+  list and an opening section, "The differences you are likely to
+  notice", linking to the entries an ordinary document shows. Its 43
+  links were checked against GitHub's anchors for its headings.
+- `docs/developer/modules.md` (#3a): the 138 modules in `src`, each
+  with its job and the C it comes from, in tables by tool, the shared
+  Roff modules' layers and troff's eleven bands drawn. A script
+  checked that no troff module imports one in a higher band
+  (2026-12-15); the calls upward go through hooks. `make test` runs
+  `tools/checkmodules`, which fails if a `src/*.Mod` is missing from
+  the tables, or they name one that is gone, or one twice (checked by
+  hand with a module removed and a false one added).
+- README.md (#4a): the status, a section pointing at the four user
+  documents, and the licence text; `LICENSE`'s list of modules by
+  licence now covers all 138.
+- Found while listing the licences: `EqnBox`, `EqnIo`, `EqnLayout`,
+  `EqnLex` and `EqnMain` said in their first comment that they were
+  CDDL, but the C they come from (eqn's `io.c`, `lex.c`, `text.c` and
+  the rest, and `e.h`) carries the Regents' notice, which their copied
+  headers already held: only `e.y` is CDDL (EqnParse, EqnTables).
+  Their comments now name the Regents' licence (decision 1); no code
+  changed.
+- AGENTS.md and the makefile's header no longer say poroff needs
+  Ropes: it imports only pounicode, pounix, pofonts and poDateTime.
+- The guide's examples (#5b) were run on atla (2026-12-15, poc 0.20.0)
+  from a copy installed by `make install` under `/usr/local/sw/tmp`,
+  with only its `bin` on `PATH`: `indxbib` and the paper through
+  `refer -p`, tbl, eqn, `troff -ms` and dpost, to PDF by `ps2pdf`
+  (its text right by `pdftotext`); the same through neqn,
+  `nroff -ms -Tlp` and `col -b`; a man page through
+  `nroff -mandoc -Tutf8`; a document in TeX Gyre's OpenType fonts
+  through `TROFFONTS`; and `SOURCE_DATE_EPOCH` fixing dpost's date.
+- Found while running them: `troff -mg` warned "lc_ctype: en_US is
+  not a UTF-8 locale; input is still read as UTF-8" on every run,
+  from `tmac/g`'s `.lc_ctype en_US` and Phase 8.4, chunk 2's #2b; the
+  reference is silent. The user's choice (2026-12-15), #1b: a name
+  with no codeset (`en_US`, `C`) isn't warned of, only one naming a
+  codeset other than UTF-8 (TroffOut's `OtherCodeset`), rather than
+  #1a (keep the warning), #1c (`tmac/g` changed to `en_US.UTF-8`) or
+  #1d (no warning). `lc_ctype-label`, in `test/cases/troff` and
+  `nroff`, now sets `en_US` too, unwarned.
+- `make test` (1089 ok, 0 FAIL, the man pages' and modules' checks
+  passing) passes on atla (2026-12-15, poc 0.20.0). The BSD hosts
+  run `tools/checkmodules` at Phase 15's end, on all six.
+
+Phase 15.2 is done (2026-12-15).
 
 ### Phase 15.3: podoc
 

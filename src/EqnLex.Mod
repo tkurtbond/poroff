@@ -4,9 +4,10 @@ MODULE EqnLex;
 
    Ported from heirloom-doctools' eqn/lex.c (yylex, getstr, cstr,
    define, delim, include), eqn/lookup.c (the tables of keywords,
-   reserved words and definitions), eqn/size.c (globsize) and
-   eqn/font.c (globfont), at 2e9b0c6, under their licence, the CDDL
-   (LICENSE.d/OPENSOLARIS.LICENSE). Their headers:
+   reserved words and definitions), eqn/size.c (globsize) and eqn/font.c
+   (globfont), at 2e9b0c6, under their licence, the Regents of the
+   University of California's (LICENSE.d/BERKELEY.LICENSE). Their
+   headers:
 
 	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T
 	  All Rights Reserved

@@ -7,8 +7,9 @@ MODULE EqnMain;
    half-lines, fonts and reserved words.
 
    Ported from heirloom-doctools' eqn/io.c (main, eqn, getline,
-   do_inline, setfile), at 2e9b0c6, under its licence, the CDDL
-   (LICENSE.d/OPENSOLARIS.LICENSE). Its headers:
+   do_inline, setfile), at 2e9b0c6, under its licence, the Regents of
+   the University of California's (LICENSE.d/BERKELEY.LICENSE). Its
+   headers:
 
 	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T
 	  All Rights Reserved

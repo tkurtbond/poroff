@@ -6,10 +6,10 @@ MODULE EqnLayout;
    Ported from heirloom-doctools' eqn/over.c (boverb), eqn/sqrt.c,
    eqn/shift.c (bshiftb, shift, shift2), eqn/integral.c (integral,
    setintegral), eqn/fromto.c, eqn/paren.c (paren, brack), eqn/pile.c
-   (lpile), eqn/matrix.c (column, matrix), eqn/diacrit.c and
-   eqn/move.c, at 2e9b0c6, both troff's side of them and NEQN's, under
-   their licence, the CDDL (LICENSE.d/OPENSOLARIS.LICENSE). Their
-   headers:
+   (lpile), eqn/matrix.c (column, matrix), eqn/diacrit.c and eqn/move.c,
+   at 2e9b0c6, both troff's side of them and NEQN's, under their
+   licence, the Regents of the University of California's
+   (LICENSE.d/BERKELEY.LICENSE). Their headers:
 
 	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T
 	  All Rights Reserved

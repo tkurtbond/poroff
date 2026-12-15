@@ -7,6 +7,85 @@ by the user first (PLAN.md, "Decisions") and has a case test that
 shows it: `test/cases/<tool>/<name>`, marked by an empty
 `<name>.differs`, whose expected output is poroff's, checked by hand.
 
+Most entries concern input heirloom's tools mishandle: malformed
+requests, overlong lines, files that can't be opened, and the C's
+memory errors, which poroff fixes (decision 11). The first section
+lists the differences an ordinary document is likely to show.
+
+## Contents
+
+- [The differences you are likely to notice](#the-differences-you-are-likely-to-notice)
+- [All tools](#all-tools)
+- [col](#col)
+- [checknr](#checknr)
+- [tbl](#tbl)
+- [Device descriptions and font files (troff, dpost)](#device-descriptions-and-font-files-troff-dpost)
+- [AFM files (troff, dpost)](#afm-files-troff-dpost)
+- [OpenType and TrueType fonts (troff, dpost)](#opentype-and-truetype-fonts-troff-dpost)
+- [Font maps (troff, dpost)](#font-maps-troff-dpost)
+- [Reading ditroff (dpost)](#reading-ditroff-dpost)
+- [dpost](#dpost)
+- [troff](#troff)
+- [nroff](#nroff)
+- [eqn](#eqn)
+- [checkeq](#checkeq)
+- [neqn](#neqn)
+- [eqnchar's tables](#eqnchars-tables)
+- [pic](#pic)
+- [grap](#grap)
+- [refer](#refer)
+- [refer's companions: mkey, inv, hunt, indxbib](#refers-companions-mkey-inv-hunt-indxbib)
+- [lookbib and sortbib](#lookbib-and-sortbib)
+- [addbib and roffbib](#addbib-and-roffbib)
+
+## The differences you are likely to notice
+
+Each is described in full in its tool's section.
+
+- **UTF-8 always.** poroff reads and writes UTF-8 whatever the
+  locale, and takes which characters are printable, and their
+  widths, from Unicode 18.0
+  ([Unicode version](#unicode-version-decision-8),
+  [`x X LC_CTYPE`](#x-x-lc_ctype-decision-3)).
+- **The last line.** troff, nroff and eqn read a last line with no
+  newline as if it had one, as groff does; heirloom's lose it
+  ([troff](#a-last-input-line-with-no-newline-planmd-phase-76-chunk-4-1b),
+  [eqn](#a-last-line-with-no-newline-the-users-1b-2a-3b-and-4b-2026-12-13)).
+- **`\[uXXXX]` and `\[charNNN]`** are read always, as groff reads
+  them, not only under groff's emulation
+  ([details](#uxxxx-and-charnnn-planmd-phase-91-chunk-5-2b)).
+- **nroff's italic** underlines characters outside ASCII as it does
+  letters, as groff does
+  ([details](#underlining-characters-outside-ascii-planmd-phase-92-1c)).
+- **`.lg 2` and `.bd S`** do what heirloom's manual says, as groff
+  does ([`.lg 2`](#lg-2-planmd-phase-77-chunk-3-1b),
+  [`.bd S F N`](#bd-s-f-n-under-the-default--x-planmd-phase-77-chunk-2-1b)).
+- **dpost** names itself poroff's in `%%Creator`, writes the time
+  zone's offset correctly, and takes the date from
+  `SOURCE_DATE_EPOCH` if it is set
+  ([`%%Creator`](#creator-planmd-phase-62-2b),
+  [the date](#the-date-planmd-phase-62-3c)).
+- **pic and grap** give a picture or graph with an error up as gpic
+  does, and exit with status 1 after one
+  ([pic](#a-picture-given-up-after-an-error-the-users-1b-2026-12-13),
+  [pic's status](#the-exit-status-the-users-8b-2026-12-13),
+  [grap's status](#the-exit-status-the-users-3b-2026-12-14)).
+- **refer** looks every citation up in an index, where heirloom's
+  stops after the first, and has no limits on lengths or counts
+  ([index](#every-citation-looked-up-in-an-index-the-surveys-1b-2026-12-14),
+  [lengths](#no-fixed-lengths-the-surveys-4b-and-chunk-2s-1a-2026-12-14)).
+- **sortbib and refer's `-s`** sort in-process, folding every
+  letter's case as GNU sort `-f` does in UTF-8; `-A` folds ASCII's
+  alone ([details](#sortbibs-sorting-2b-3b-2026-12-14)).
+- **indxbib and roffbib** are programs, not shell scripts, and run
+  nothing through a shell
+  ([indxbib](#indxbib-is-one-program-2a-3b-2026-12-14),
+  [roffbib](#roffbib-runs-its-commands-with-no-shell-2a-6b-2026-12-14)).
+- **Not yet:** troff catches no signals
+  ([details](#signals-planmd-phase-77-chunk-5-4a)), and `-mpm` doesn't
+  pipe its output to `pm`, which comes with mpm
+  ([details](#-mpm-doesnt-pipe-its-output-to-pm-planmd-phase-84-chunk-2-3b)).
+
 ## All tools
 
 ### Unicode version (decision 8)
@@ -2098,8 +2177,10 @@ Tests: `test/cases/troff/pi`, `pi-late`, `pi-quoted`, `pi-noexec`.
 
 poroff reads its input as UTF-8 under every locale (decision 3).
 `.lc_ctype`'s name is written in the output and given by
-`\n[.lc_ctype]` as heirloom's troff does, with a warning if it isn't
-a UTF-8 locale. heirloom's troff, after `.lc_ctype C` or another
+`\n[.lc_ctype]` as heirloom's troff does, with a warning if it names
+a codeset other than UTF-8 (`en_US.ISO-8859-1`); a name with no
+codeset (`en_US`, as `-mg` sets, or `C`) gets none (Phase 15.2's
+#1b). heirloom's troff, after `.lc_ctype C` or another
 locale that isn't UTF-8, reads its input as bytes; and it leaves
 `\n[.lc_ctype]` as it was for a locale that isn't installed, which
 poroff can't tell.

@@ -472,6 +472,13 @@ links checkeq.1, neqn.1, indxbib.1), five of section 7, and a new
 dpost, and nroff, from an installed copy outside the repository is
 the reference's on atla and right on alerik, and `make uninstall`
 leaves nothing. The tests pass on the five x86 BSD hosts.
+Phase 15.2, the documentation, is done (2026-12-15): the user
+guide in `docs/user/` (`building.md`, `installing.md`, `using.md`,
+and `differences.md` with a contents list and a summary of what a user
+would notice), and `docs/developer/modules.md`, every module's job,
+layer and C origin, checked by `make test`. `LICENSE` lists every
+module by licence. A `.lc_ctype` name with no codeset (`-mg`'s
+`en_US`) is no longer warned of (#1b).
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -492,8 +499,9 @@ they already settled:
 - **pounix**: processes and files (`UnixProcesses`, `UnixFiles`),
   for troff's `.pi`, `.sy`, `.open` and refer's helpers; its notes on
   the BSD hosts and valgrind.
-- **Ropes**: strings with no fixed bound (file names, search paths,
-  messages built from pieces); installed for `-OC` on every host.
+- **Ropes**: strings with no fixed bound. poroff doesn't use it
+  (`RoffStrings` serves), though it is installed for `-OC` on every
+  host.
 - **pounicode**: `Utf8`, `Unicode`, `Utf8Strings`, `Utf8Files`.
 - **pofonts**: `OpenType` and its kin, the font library shared with
   polout (decision 12), which RoffOtf reads fonts through.
@@ -571,6 +579,9 @@ PLAN.md, "Testing", has the details. In short:
 - `make test` also installs the man pages into `build/man` and
   formats each with the built `nroff -mandoc` (`tools/checkman`),
   comparing its messages with `test/man.expected`.
+- `make test` also checks that `docs/developer/modules.md` lists
+  every module in `src` and none that is gone (`tools/checkmodules`):
+  a new module needs its row there.
 - `make valgrind` runs every tool's cases again, each run under
   memcheck (`tools/vgcases`, `test/poc-gc.supp`), and fails on a memory
   error, a block lost, a descriptor open at exit (`tools/vgfds`) or an
@@ -671,7 +682,7 @@ work in a checkout on a host. From atla, all six at once:
 
 with T a session directory under `/usr/local/sw/tmp`. OpenBSD's
 `mktemp` needs at least six Xs. Each host needs
-pounicode, Ropes, pounix, pofonts and poDateTime installed for `-OC`
+pounicode, pounix, pofonts and poDateTime installed for `-OC`
 in `~/.local/lib/poc`; pofonts was there at its 9bc2a0b on 2026-12-07,
 and poDateTime's `Calendar` and `TimeZones` were there for `-OC` on all
 six on 2026-12-07 (which version is still to be checked);

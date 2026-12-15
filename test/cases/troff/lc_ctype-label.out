@@ -19,6 +19,7 @@ x X LC_CTYPE xx_YY.UTF-8
 x X LC_CTYPE C
 x X LC_CTYPE en_US.ISO-8859-1
 x X LC_CTYPE de_DE.utf8@euro
+x X LC_CTYPE en_US
 H72000
 V12000
 cA
@@ -52,6 +53,12 @@ h9210ce
 h4440cu
 h5000cr
 h3330co
+wh8330cD
+wh10550ce
+h4440cn
+h5000c_
+h5000cU
+h7220cS
 n12000 0
 x trailer
 V792000

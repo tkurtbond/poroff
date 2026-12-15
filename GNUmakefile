@@ -44,9 +44,9 @@
 # tools/installdata makes when it copies data/ into $(BUILD)/lib/poroff
 # and $(DESTDIR)$(LIBDIR).
 #
-# The libraries poroff uses (pounicode, pounix, Ropes) are found in
-# $(POCLIBDIR), ~/.local/lib/poc by default, where their own makefiles
-# install them. It does not follow PREFIX.
+# The libraries poroff uses (pounicode, pounix, pofonts, poDateTime)
+# are found in $(POCLIBDIR), ~/.local/lib/poc by default, where their
+# own makefiles install them. It does not follow PREFIX.
 
 POC ?= poc
 PREFIX ?= $(HOME)/.local/poroff
@@ -166,7 +166,14 @@ $(BUILD)/install/bin/%: src/%.Mod $(SRCS) $(INSTALL_CONFIG) $(POC_STAMP)
 	  -o $@ $<
 
 test: $(TESTS:%=$(BUILD)/test/%.passed) $(TOOLS:%=$(BUILD)/cases/%.passed) \
-  $(BUILD)/man.passed
+  $(BUILD)/man.passed $(BUILD)/modules.passed
+
+# every module in src listed in docs/developer/modules.md, and none
+# listed that is gone (tools/checkmodules)
+$(BUILD)/modules.passed: docs/developer/modules.md tools/checkmodules src $(SRCS)
+	mkdir -p $(BUILD)
+	tools/checkmodules docs/developer/modules.md src
+	touch $@
 
 # the man pages installed in the build tree and set by its nroff, every
 # command in bin with a page (tools/checkman)

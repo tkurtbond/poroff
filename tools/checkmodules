@@ -1,0 +1,35 @@
+#!/bin/sh
+# checkmodules DOC SRCDIR: check that DOC (docs/developer/modules.md)
+# lists every module in SRCDIR, and names none that isn't there
+# (PLAN.md, Phase 15.2, #3a). A module is listed by its name in
+# backquotes at the start of a table row: "| `TroffLine` | ...". It
+# writes each difference and exits 1 if there is any.
+#
+# Part of poroff's build: BSD 3-Clause (LICENSE).
+
+case $# in
+2) ;;
+*) echo "usage: checkmodules DOC SRCDIR" >&2; exit 2 ;;
+esac
+doc=$1
+src=$2
+
+listed=$(sed -n 's/^| `\([A-Za-z0-9]*\)` |.*/\1/p' "$doc" | sort)
+present=$(for f in "$src"/*.Mod; do b=${f##*/}; echo "${b%.Mod}"; done |
+  sort)
+
+status=0
+for m in $present; do
+  case " $(echo $listed) " in
+  *" $m "*) ;;
+  *) echo "checkmodules: $m is not in $doc" >&2; status=1 ;;
+  esac
+done
+for m in $listed; do
+  [ -f "$src/$m.Mod" ] ||
+    { echo "checkmodules: $doc names $m, which isn't in $src" >&2; status=1; }
+done
+dups=$(echo "$listed" | uniq -d)
+[ -z "$dups" ] ||
+  { echo "checkmodules: listed twice in $doc:" $dups >&2; status=1; }
+exit $status

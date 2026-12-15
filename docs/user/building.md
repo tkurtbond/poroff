@@ -1,0 +1,96 @@
+# Building poroff
+
+How to build poroff and run its tests. Installing it is in
+[installing.md](installing.md), and using it in [using.md](using.md).
+
+## What it needs
+
+- **poc**, the Peaseblossom Oberon Compiler, 0.20.0, the version
+  poroff is tested with
+  ([peaseblossom](https://github.com/tkurtbond/peaseblossom)).
+- **GNU make**: `make` on Linux, `gmake` on the BSDs.
+- **Four poc libraries**, each installed for the `-OC` size model in
+  `~/.local/lib/poc` by its own `make install` (`gmake install` on the
+  BSDs):
+
+  | Library | What poroff uses it for |
+  |---|---|
+  | [pounicode](https://github.com/tkurtbond/pounicode) | UTF-8, and Unicode's character classes and widths |
+  | [pounix](https://github.com/tkurtbond/pounix) | files, processes (`.pi`, `.sy`, lookbib's hunt, roffbib), the terminal |
+  | [pofonts](https://github.com/tkurtbond/pofonts) | OpenType, TrueType and CFF fonts |
+  | [poDateTime](https://github.com/tkurtbond/poDateTime) | the date in dpost's PostScript |
+
+  They don't depend on one another, so they can be installed in any
+  order. poc refuses a library another poc built: after upgrading poc,
+  install each library again. If they are somewhere else, give the
+  directory as `POCLIBDIR`.
+
+The tools need nothing at run time beyond the C and maths libraries
+and their own data directory. ghostscript (`ps2pdf`) turns dpost's
+PostScript into PDF.
+
+poroff builds and passes its tests on:
+
+| System | Machines |
+|---|---|
+| Linux (Fedora 44; Raspberry Pi OS) | x86-64; arm64 |
+| FreeBSD 15.1 | amd64, arm64 |
+| NetBSD 11.0 | amd64, i386 |
+| OpenBSD 7.9 | amd64, i386 |
+
+## Building
+
+    make
+
+builds the eighteen commands in `build/bin`: addbib, checkeq, checknr,
+col, dpost, eqn, grap, indxbib, lookbib, neqn, nroff, pic, refer,
+roffbib, soelim, sortbib, tbl and troff. It also copies the data (the
+macro packages, fonts, PostScript prologues, terminal tables,
+hyphenation patterns and eqn's character tables) to `build/lib/poroff`,
+and builds refer's helpers (mkey, inv and hunt) and its default
+database there.
+
+The commands in `build/bin` read that data, so they can be run from
+there without being installed. The installed commands are built apart,
+naming the installed data directory instead (installing.md).
+
+Each tool is built with poc's `-OC -lto`, and with `-opt 2` on 32-bit
+x86, where poc's default is no optimization. `POCFLAGS` replaces the
+flags.
+
+## Testing
+
+    make test
+
+runs every test, and needs nothing but poroff:
+
+- the unit tests, `test/<Name>Test.Mod`, which print `ok   - ` or
+  `FAIL - ` for each check;
+- the case tests, `test/cases/<tool>/`, each a tool run on an input
+  and its output, messages and exit status compared with those
+  expected;
+- the man pages, installed into `build/` and formatted with the
+  built `nroff -mandoc`, its messages compared with
+  `test/man.expected`.
+
+`make` exits 0 if all of them pass. The expected outputs are those of
+heirloom-doctools, built from source at 2e9b0c6, except where poroff
+differs on purpose ([differences.md](differences.md)).
+
+`make clean` removes `build/`.
+
+## Testing against heirloom-doctools
+
+These need heirloom-doctools built from source (AGENTS.md, "Rebuilding
+the reference"), its commands in `REFERENCE` and its data in `REFLIB`:
+
+- `make compare` runs poroff and heirloom-doctools over the corpus
+  (`test/corpus.txt`: upstream's tests and manuals, the man pages, and
+  documents for each macro package), and reports the runs whose
+  outputs differ.
+- `make case TOOL=<tool> NAME=<name>` makes a case test's expected
+  output with heirloom-doctools.
+
+`make valgrind` runs every case test under valgrind's memcheck, and
+fails on a memory error, a block lost or a file left open
+(`VGTOOLS=<tool>` runs one tool's). It needs valgrind, so Linux.

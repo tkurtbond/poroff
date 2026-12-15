@@ -5,7 +5,8 @@ MODULE EqnBox;
    Ported from heirloom-doctools' eqn/text.c, eqn/eqnbox.c, eqn/size.c
    (size, setsize), eqn/font.c (setfont, font, fatbox), eqn/mark.c,
    eqn/funny.c and eqn/io.c (putout), at 2e9b0c6, under their licence,
-   the CDDL (LICENSE.d/OPENSOLARIS.LICENSE). Their headers:
+   the Regents of the University of California's
+   (LICENSE.d/BERKELEY.LICENSE). Their headers:
 
 	Copyright (c) 1984, 1986, 1987, 1988, 1989 AT&T
 	  All Rights Reserved

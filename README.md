@@ -8,10 +8,16 @@ eqn, pic, grap and refer. It reads what the heirloom tools read, uses
 their macro packages, fonts and hyphenation patterns, and writes what
 they write.
 
-**Status:** soelim, col, checknr and tbl are ported and tested
-(Phases 1 to 4); the fonts (Phase 5) are next. The research is in
+**Status:** every tool is ported and tested: troff, nroff, dpost,
+tbl, eqn, neqn, checkeq, pic, grap, refer and its companions (mkey,
+inv, hunt, indxbib, lookbib, sortbib, addbib, roffbib), soelim, col
+and checknr (Phases 1 to 15.1, December 2026). Over the corpus their
+output is the reference's byte for byte, apart from the differences
+listed in [docs/user/differences.md](docs/user/differences.md). The
+research is in
 [docs/developer/heirloom-doctools-port.md](docs/developer/heirloom-doctools-port.md),
-and the plan, phase by phase, in [PLAN.md](PLAN.md).
+the plan, phase by phase, in [PLAN.md](PLAN.md), and the modules and
+their layers in [docs/developer/modules.md](docs/developer/modules.md).
 
 ## Why
 
@@ -35,18 +41,23 @@ and the plan, phase by phase, in [PLAN.md](PLAN.md).
 Each stage is ported and tested on its own, its output compared byte
 for byte with the C original's.
 
-## Building
+## Building, installing and using
 
-Not yet. It will need `poc`, GNU make, and the poc libraries
-pounicode and pounix installed in `~/.local/lib/poc`. Testing against
-the original needs heirloom-doctools built from source (see
-AGENTS.md). ghostscript and poppler-utils are used to check
-PostScript and PDF output.
+- [docs/user/building.md](docs/user/building.md): what poroff needs
+  (poc, GNU make, and the poc libraries pounicode, pounix, pofonts and
+  poDateTime), `make` and `make test`.
+- [docs/user/installing.md](docs/user/installing.md): `make install`,
+  `PREFIX`, `MANDIR`, and `make uninstall`.
+- [docs/user/using.md](docs/user/using.md): the pipelines, devices,
+  fonts, macro packages and environment variables, with examples.
+- [docs/user/differences.md](docs/user/differences.md): where poroff
+  and heirloom-doctools differ, and why.
 
 ## Licence
 
-poroff translates code under several licences (CDDL, BSD, the Lucent
-Public License, Caldera's, LGPL). Each translated module keeps the
-licence of the code it came from, and new code is under the BSD
-3-Clause licence. `LICENSE` will list which modules each covers. See
-the research, "Licences", and PLAN.md, decision 1.
+poroff translates code under several licences (CDDL, the Regents of
+the University of California's, the Lucent Public License, BSD
+2-Clause, LGPL). Each translated module keeps the licence of the code
+it came from, and new code is under the BSD 3-Clause licence.
+[LICENSE](LICENSE) lists which modules each covers. See the research,
+"Licences", and PLAN.md, decision 1.

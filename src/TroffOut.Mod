@@ -287,9 +287,11 @@ END Locale;
 (* caselc_ctype: .lc_ctype name, the locale, given to the
    postprocessor by x X LC_CTYPE; an empty name is the environment's.
    Input and output stay UTF-8 whatever it is (decision 3). *)
-(* TRUE if the locale name's codeset, after its "." and before any
-   "@", is UTF-8 (UTF-8 or utf8, in either case) *)
-PROCEDURE IsUtf8(name-: ARRAY OF CHAR): BOOLEAN;
+(* TRUE if the locale name names a codeset, after its "." and before
+   any "@", that isn't UTF-8 (UTF-8 or utf8, in either case). A name
+   with no codeset (en_US, C) names none, and isn't warned of: tmac/g's
+   .lc_ctype en_US would warn on every run (Phase 15.2's #1b). *)
+PROCEDURE OtherCodeset(name-: ARRAY OF CHAR): BOOLEAN;
 VAR i, j: INTEGER; cs: ARRAY 8 OF CHAR; ch: CHAR;
 BEGIN
   i := 0;
@@ -303,13 +305,14 @@ BEGIN
     INC(i)
   END;
   cs[j] := 0X;
-  RETURN ((name[i] = 0X) OR (name[i] = "@")) & (cs = "UTF8")
-END IsUtf8;
+  RETURN ~(((name[i] = 0X) OR (name[i] = "@")) & (cs = "UTF8"))
+END OtherCodeset;
 
 (* caselc_ctype: .lc_ctype name. poroff reads its input as UTF-8 under
    every locale (decision 3), so the name is only a label: it is written
-   in the output and given by \n[.lc_ctype], with a warning if it isn't
-   a UTF-8 locale (#2b, PLAN.md, Phase 8.4, chunk 2). The C's setlocale
+   in the output and given by \n[.lc_ctype], with a warning if it names
+   a codeset other than UTF-8 (#2b, PLAN.md, Phase 8.4, chunk 2; Phase
+   15.2's #1b). The C's setlocale
    also tells whether the locale is installed, leaving the register
    unchanged if not; poroff can't tell. *)
 PROCEDURE CaseLcCtype;
@@ -327,7 +330,7 @@ BEGIN
   END;
   buf[i] := 0X;
   IF buf[0] = 0X THEN ctype := Locale() ELSE ctype := buf END;
-  IF (buf[0] # 0X) & ~IsUtf8(buf^) THEN
+  IF (buf[0] # 0X) & OtherCodeset(buf^) THEN
     TroffMsg.Begin; RoffDiag.String("lc_ctype: "); RoffDiag.String(buf^);
     RoffDiag.String(" is not a UTF-8 locale; input is still read as UTF-8");
     TroffMsg.End
