@@ -1,0 +1,136 @@
+.TL
+Refs
+.PP
+The editor\*([.1\*(.]
+.ds [F 1
+.]-
+.ds [\" -*- nroff -*- vim: ft=nroff
+.ds [A L. P. D\s-2EUTSCH\s+2
+.as [A " \s-2AND\s+2 B. W. L\s-2AMPSON\s+2
+.ds [T A\s-2N\s+2 O\s-2NLINE\s+2 E\s-2DITOR\s+2
+.ds [J Comm. Assoc. Comp. Mach.
+.ds [V 10
+.ds [N 12
+.ds [D December 1967
+.ds [P 793-799, 803
+.nr [P 1
+.ds [K qed
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+and eqn\*([.2\*(.]
+.ds [F 2
+.]-
+.ds [r 17
+.ds [K cstr
+.ds [R Comp. Sci. Tech. Rep. No. 17
+.ds [I Bell Laboratories
+.ds [C Murray Hill, New Jersey
+.ds [A B. W. K\s-2ERNIGHAN\s+2
+.as [A " \s-2AND\s+2 L. L. C\s-2HERRY\s+2
+.ds [T A S\s-2YSTEM\s+2 F\s-2OR\s+2 T\s-2YPESETTING\s+2 M\s-2ATHEMATICS\s+2
+.ds [d May 1974, revised April 1977
+.ds [J Comm. Assoc. Comp. Mach.
+.ds [K acm cacm
+.ds [V 18
+.ds [P 151-157
+.nr [P 1
+.ds [D March 1975
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+and the shell.\*([.3\*(.]
+.ds [F 3
+.]-
+.ds [T U\S-2N\s-2IX\s+2\S0 T\s-2IME\s+2-S\s-2HARING\s+2 S\s-2YSTEM\s+2: T\s-2HE\s+2 U\S-2N\s-2IX\s+2\S0 S\s-2HELL\s+2
+.ds [A S. R. B\s-2OURNE\s+2
+.ds [K unix bstj
+.ds [J Bell Sys. Tech. J.
+.ds [V 57
+.ds [N 6
+.ds [P 1971-1990
+.nr [P 1
+.ds [D 1978
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+Parsing\*([.4\*(.]
+.ds [F 4
+.]-
+.ds [T D\s-2ETERMINISTIC\s+2 P\s-2ARSING\s+2 O\s-2F\s+2 A\s-2MBIGUOUS\s+2 G\s-2RAMMARS\s+2
+.ds [A A. V. A\s-2HO\s+2
+.as [A ", S. C. J\s-2OHNSON\s+2
+.as [A ", \s-2AND\s+2 J. D. U\s-2LLMAN\s+2
+.ds [J Comm. Assoc. Comp. Mach.
+.ds [K acm cacm
+.ds [V 18
+.ds [N 8
+.ds [P 441-452
+.nr [P 1
+.ds [D August 1975
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+and lex,\*([.5\*(.]
+.ds [F 5
+.]-
+.ds [r 39
+.ds [K CSTR
+.ds [R Comp. Sci. Tech. Rep. No. 39
+.ds [I Bell Laboratories
+.ds [C Murray Hill, New Jersey
+.ds [A M. E. L\s-2ESK\s+2
+.ds [T L\s-2EX\s+2 \(E\s-2M\s+2 A L\s-2EXICAL\s+2 A\s-2NALYZER\s+2 G\s-2ENERATOR\s+2
+.ds [D October 1975
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 4 tech-report
+yacc\*([.6\*(.]
+.ds [F 6
+.]-
+.ds [r 32
+.ds [K CSTR
+.ds [R Comp. Sci. Tech. Rep. No. 32
+.ds [I Bell Laboratories
+.ds [C Murray Hill, New Jersey
+.ds [A S. C. J\s-2OHNSON\s+2
+.ds [T Y\s-2ACC\s+2 \(E\s-2M\s+2  Y\s-2ET\s+2 A\s-2NOTHER\s+2 C\s-2OMPILER\s+2-C\s-2OMPILER\s+2
+.ds [D July 1975
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 4 tech-report
+done.\*([.7,\|8\*(.]
+.ds [F 7
+.]-
+.ds [T T\s-2HE\s+2 C P\s-2ROGRAMMING\s+2 L\s-2ANGUAGE\s+2
+.ds [A B. W. K\s-2ERNIGHAN\s+2
+.as [A " \s-2AND\s+2 D. M. R\s-2ITCHIE\s+2
+.ds [I Prentice-Hall
+.ds [C Englewood Cliffs, New Jersey
+.ds [D 1978
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 2 book
+.ds [F 8
+.]-
+.ds [A E. W. D\s-2IJKSTRA\s+2
+.ds [T C\s-2OOPERATING\s+2 S\s-2EQUENTIAL\s+2 P\s-2ROCESSES\s+2
+.ds [B Programming Languages
+.ds [E F. Genuys
+.ds [I Academic Press
+.ds [C New York
+.ds [D 1968
+.ds [P 43-112
+.nr [P 1
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 3 article-in-book
+The end.

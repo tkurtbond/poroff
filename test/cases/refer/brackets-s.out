@@ -1,0 +1,49 @@
+See [2 ].
+x(1,\|3
+y
+.]<
+.\"Kernighan.B.W.-1975-1
+.ds [F 1
+.]-
+.ds [A Brian W. Kernighan
+.as [A " and Lorinda L. Cherry
+.ds [T A System for Typesetting Mathematics
+.ds [J Comm. ACM
+.ds [V 18
+.ds [D 1975
+.ds [P 151-157
+.nr [P 1
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+.\"Lesk.M.E.-1978-2
+.ds [F 2
+.]-
+.ds [A M. E. Lesk
+.ds [T Some Applications of Inverted Indexes on the UNIX System
+.ds [R Comp. Sci. Tech. Rep. No. 69
+.ds [I Bell Laboratories
+.ds [C Murray Hill, New Jersey
+.ds [D 1978
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 4 tech-report
+.\"Ritchie.D.M.-1978-3
+.ds [F 3
+.]-
+.ds [A D. M. Ritchie
+.as [A " and K. Thompson
+.ds [T The UNIX Time-Sharing System
+.ds [J Bell Sys. Tech. J.
+.ds [V 57
+.ds [N 6
+.ds [D 1978
+.ds [P 1905-1929
+.nr [P 1
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+.]>

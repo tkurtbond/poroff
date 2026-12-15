@@ -2940,3 +2940,137 @@ remainder by -1 is 0, where the C traps.
 heirloom's grap writes each graph to a temporary file
 (`/var/tmp/grapXXXXXX`), made at its start, and leaves the file behind
 after a fatal error. poroff keeps the graph in memory.
+
+## refer
+
+refer's differences were agreed in Phase 13.1 (PLAN.md): the survey's
+choices, chunk 1's (the search) and chunk 2's (refer itself).
+
+### Every citation looked up in an index (the survey's #1b, 2026-12-14)
+
+heirloom's refer reads the first citation's query from an inverted
+index and then no other: a flag set at the first query is never
+cleared, so the second has no words, and fgrep, called with none,
+writes "bad fgrep call" and stops refer with status 2, its output
+lost. poroff reads each citation's query afresh. With a plain
+database (no index) the two agree.
+
+Tests: `test/RefSearchTest`; the corpus's indexed refer runs cite one
+paper each, since the reference can't do more.
+
+### Adjacent citations' signals (the survey's #2b, 2026-12-14)
+
+Without `-s` or `-l`, heirloom's refer parts the signals of
+citations with nothing between them by the byte 007, which troff takes
+as its leader character. poroff parts them by `,\|`, as `-l` does
+(`tools/reffix` makes the reference's the same, since it shows in
+nearly every document).
+
+Tests: `refer/dups`, `refer/v7`.
+
+### A group ended by a miss or `$LIST$` (the survey's #3b, 2026-12-14)
+
+heirloom's refer holds back the text of a group of adjacent citations
+until the last of them writes the signal; when that last one isn't
+found, or is `$LIST$`, the group's signals and references are never
+written. poroff writes the group as if the miss or `$LIST$` were not
+in it.
+
+Tests: `refer/miss-group`, `refer/miss-group-e`, `refer/list-group`,
+`refer/list-group-e`.
+
+### No fixed lengths (the survey's #4b and chunk 2's #1a, 2026-12-14)
+
+heirloom's refer cuts a line at 999 bytes, a query at 512, a label at
+99, a database's path at 100, and stops at 500 references (250 with
+`-s`), 29 fields and 200 bytes of signals; `-s`'s ranges keep three
+digits of a number. A record of a plain database is cut at 512 bytes:
+Brooks's *Mythical Man-Month* in `papers/Rv7man` loses its last three
+quotations. poroff has none of these limits.
+
+Test: `refer/long-record`.
+
+### No `.ig` file (the survey's #7b, 2026-12-14)
+
+heirloom's refer runs `mkey` to write a plain database's key list,
+`db.ig`, beside it, and fails if it can't. poroff makes the keys in
+memory each run and writes nothing.
+
+### The search (Phase 13.1, chunk 1's #1b, #2b, #5b, #6b, #7b, #8c, 2026-12-14)
+
+- A query's repeated word counts once (`kernighan kernighan cherry`
+  finds what `kernighan cherry` finds; heirloom's index search finds
+  nothing).
+- Words are matched exactly: heirloom's fgrep misses `lesk` in a plain
+  database when asked for `les lesk`.
+- The database kept from one search to the next is known by its whole
+  name, not the first 29 bytes of its last component.
+- A file newer than its index is judged by the index's own date at
+  every search.
+- A query word beginning with `-` is a word, not one of fgrep's
+  options.
+- A blank line, or an empty file name, in an index's `.ic` gives no
+  record; heirloom's reads the document on standard input as the
+  record.
+
+Tests: `test/RefSearchTest` (`test/refer/differs`).
+
+### Several hits in a plain database (chunk 2's #2a, 2026-12-14)
+
+After "Too many hits", heirloom's refer delivers the database file's
+first 512 bytes, the wrong paper, and the list's numbers go wrong
+after it. poroff delivers the first hit, as the index search does.
+
+Tests: `refer/many-hits`, `refer/many-hits-e`.
+
+### A citation after `$LIST$` with `-e` (chunk 2's #3a, 2026-12-14)
+
+heirloom's refer crashes. poroff starts a new list, numbered on from
+the last, written at the next `$LIST$` or at the end; a reference
+listed before is listed again.
+
+Tests: `refer/after-list`, `refer/after-list-s`.
+
+### A citation with no text before it (chunk 2's #4a, 2026-12-14)
+
+heirloom's refer drops the signal of a citation at the top of the
+input or right after a list. poroff writes it on a line of its own,
+`\*([.1\*(.]`. Upstream's own `test/refer/32` shows heirloom's way.
+
+Tests: `refer/first-line`, `refer/first-line-nonl`, `refer/upstream-32`.
+
+### Years in a query (chunk 2's #5a, 2026-12-14)
+
+heirloom's refer keeps only the years 1900 to 1999 of a query, so
+`kernighan 2005` finds a 1975 paper. poroff keeps 1000 to 2099, the
+years `mkey` keys.
+
+Test: `refer/years`.
+
+### A query with no words left (chunk 2's #6a, 2026-12-14)
+
+When every word of a query is blanked (`x`, too short), heirloom's
+refer calls fgrep with none: "bad fgrep call", status 2, output lost.
+poroff writes "No such paper" and goes on.
+
+Test: `refer/no-words`.
+
+### `-p` with no database (chunk 2's #7a, 2026-12-14)
+
+heirloom's refer reads past its arguments. poroff writes "Error: -p
+needs a database" and exits with status 1.
+
+Test: `refer/no-db`.
+
+### An empty record with `-B -s` (decision 11)
+
+heirloom's refer labels it `(null)` and writes a NUL byte, which cuts
+the list. poroff gives it an empty label and keeps the list.
+
+Test: `refer/bib-empty-s`.
+
+### No temporary files
+
+heirloom's refer keeps `-e`'s list, sorting, held-back text and
+fgrep's output in files in `/tmp` and sorts through `sort -f`. poroff
+keeps them in memory and sorts as `sort -f` does (the survey's #6b).

@@ -1,0 +1,12 @@
+.\" -*- nroff -*- vim: ft=nroff
+.pl 20
+.PP\*([.1\*(.]
+.ds [F 1
+.]-
+.ds [\" -*- nroff -*- vim: ft=nroff
+.ds [B foo
+.ds [T bar
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 3 article-in-book

@@ -1,0 +1,18 @@
+.]-
+.ds [A Y, X
+.ds [T Tee
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 0 other
+.AP
+An annotation
+more text
+.]-
+.ds [A Z,
+.ds [T Two
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 0 other
+.AP

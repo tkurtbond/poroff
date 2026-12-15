@@ -473,6 +473,18 @@ BEGIN
   RETURN llen
 END FindLine;
 
+(* The record named by spec into out, as refer's dodeliv: findline
+   with no date, from refer's own directory, since a name hunt gives
+   back already has the database's directory before it *)
+PROCEDURE Deliver*(spec-: ARRAY OF CHAR; outlen: LONGINT; out: T.Buffer): LONGINT;
+  VAR save: S.String; n: LONGINT;
+BEGIN
+  save := usedir; usedir := S.New("");
+  n := FindLine(spec, outlen, 0, out);
+  usedir := save;
+  RETURN n
+END Deliver;
+
 (* The records whose text holds the words, kept in master, as
    baddrop; their number. The first full of them are written whole,
    to soutput if not NIL (each over the last), else to standard

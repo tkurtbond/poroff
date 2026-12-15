@@ -1,0 +1,53 @@
+Text before.
+.]-
+.ds [A Brian W. Kernighan
+.as [A " and Lorinda L. Cherry
+.ds [T A System for Typesetting Mathematics
+.ds [J Comm. ACM
+.ds [V 18
+.ds [D 1975
+.ds [P 151-157
+.nr [P 1
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+More text,
+.]-
+.ds [A D. M. Ritchie
+.as [A " and K. Thompson
+.ds [T The UNIX Time-Sharing System
+.ds [J Bell Sys. Tech. J.
+.ds [V 57
+.ds [N 6
+.ds [D 1978
+.ds [P 1905-1929
+.nr [P 1
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+.]-
+.ds [A M. E. Lesk
+.ds [T Some Applications of Inverted Indexes on the UNIX System
+.ds [R Comp. Sci. Tech. Rep. No. 69
+.ds [I Bell Laboratories
+.ds [C Murray Hill, New Jersey
+.ds [D 1978
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 4 tech-report
+and then.
+.]-
+.ds [A J. F. Ossanna, Jr.
+.ds [T Nroff/Troff User's Manual
+.ds [I Bell Laboratories
+.ds [D 1976
+.ds [O An old one.
+.nr [T 0
+.nr [A 1
+.nr [O 1
+.][ 2 book
+End.
+After.

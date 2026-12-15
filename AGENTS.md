@@ -405,6 +405,23 @@ Phase 12.2 is done (2026-12-14), and with it Phase 12: grap's 46
 cases made by the reference go through pic, troff and dpost in `make
 compare` (542 of 554, the other twelve agreed, one of them
 `grap faber-20.in | pic` by pic's #3b), and the tests pass on the six.
+Of Phase 13.1, refer, chunk 1 is done (2026-12-14, poc 0.20.0): the
+search (`src/RefText.Mod`, `RefKeys`, `RefInv`, `RefFgrep`,
+`RefHunt`: `mkey`'s keys, the inverted index in the machine's format,
+fgrep and hunt's look-up), matching the reference's `mkey`, `inv` and
+`hunt` through `test/RefIndexTest` and `test/RefSearchTest`, apart
+from the user's choices; the tests pass on the five x86 BSD hosts.
+Chunk 2 is done (2026-12-14, poc 0.20.0): refer itself
+(`src/refer.Mod`). Its 90 cases in `test/cases/refer` and the
+corpus's refer runs (`test/refer/cite.ms` with ten sets of options,
+upstream's two tests) match the reference apart from the user's
+choices (PLAN.md, the survey's and chunk 2's #1a to #7a: records of
+any length, the first of several hits, a new list after `$LIST$`, a
+signal with no line before it on its own line, years to 2099, a query
+with no words not found, `-p` with no database an error); valgrind is
+clean, and `make compare` gives 558 of 571, the other thirteen
+agreed, and the tests pass on the five x86 BSD hosts. The default
+database, `papers/Ind`, waits for Phase 13.2's `indxbib`.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

@@ -1,0 +1,37 @@
+.TL
+Refs
+.PP
+The editor
+.[
+online editor
+.]
+and eqn
+.[
+kernighan cherry typesetting
+.]
+and the shell.
+.[
+bourne shell
+.]
+Parsing
+.[
+deterministic parsing ambiguous
+.]
+and lex,
+.[
+lesk lex
+.]
+yacc
+.[
+johnson yacc
+.]
+done.
+.[
+ritchie c programming language
+.]
+.[
+dijkstra cooperating
+.]
+.[
+$LIST$
+.]

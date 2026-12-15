@@ -1,1 +1,4 @@
 build/
+# the reference refer's key lists, written beside a plain database
+# (make case, make compare); poroff makes them in memory (#7b)
+test/**/*.ig

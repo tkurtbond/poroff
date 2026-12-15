@@ -7042,6 +7042,76 @@ sadric, which was out of reach.
 - `make test` passes on atla with these, and RefSearchTest is clean
   under valgrind (2026-12-14).
 
+#### Chunk 2: refer (2026-12-14, atla, poc 0.20.0)
+
+- **The module.** `src/refer.Mod` (`refer0`–`8.c`, `refer..c`,
+  `glue1.c`'s `huntmain` through RefHunt's new `Deliver`, and
+  `deliv2.c`): citations, signals and their joining (#2b of the
+  survey), the references' strings, `-e`'s list and `$LIST$`, `-s`'s
+  sorting (in-process, as `sort -f`) and condensing, `-l`, `-k`,
+  `-a`, `-b`, `-c`, `-f`, `-B`, `-S`, `-P`, `-n`, `-p`, `REFER` and
+  the messages, with no temporary files: the C's `/tmp/rj<pid>`
+  files are buffers. A group of adjacent citations ended by a miss
+  or `$LIST$` is written as if those weren't in it (the survey's
+  #3b).
+- **Found in the reference while testing:**
+  - `-B -s` on an empty record gives `.\"(null)` and a NUL byte, so
+    `sort` and what reads the list after stop there (decision 11:
+    poroff gives the record an empty label and keeps the list;
+    `bib-empty-s`).
+  - A `-e` citation after `$LIST$` segfaults (#3a below).
+  - A citation after `$LIST$` repeating one listed before got, in
+    poroff's first draft, the old number and no reference; the
+    duplicate check now looks only at the list being made.
+- **The user's choices (2026-12-14), chunk 2**, all tested in
+  `.differs` cases (poroff's output, checked by hand):
+  - #1a: a plain database's record delivered whole. The C cuts it at
+    512 bytes (`refer2.c` delivers it through `corout` with `QLEN`): Brooks's *Mythical Man-Month* in
+    `Rv7man` loses its last three quotations (`long-record`).
+  - #2a: with several hits in a plain database, after "Too many
+    hits", the first hit is delivered, as the index search delivers
+    it; the C delivers the database file's first 512 bytes, the wrong
+    paper (`aho johnson lr parsing` gave Deutsch's online editor), and
+    the list's numbers and duplicates go wrong after
+    (`many-hits`, `many-hits-e`).
+  - #3a: with `-e`, a citation after `$LIST$` starts a new list,
+    numbered on from the last, written at the next `$LIST$` or the
+    end; one repeating a reference listed before is listed again
+    (`after-list`, `after-list-s`).
+  - #4a: a citation with no text line before it (at the top of the
+    file, or after a `$LIST$`) has its signal on a line of its own,
+    `\*([.1\*(.]`; the C drops it. Upstream's `test/refer/32` shows
+    the C's way, so its case is poroff's output now (`first-line`,
+    `first-line-nonl`, `upstream-32`).
+  - #5a: query words that are years kept from 1000 to 2099, the
+    years `mkey` keys; the C keeps only `19xx`, so `kernighan 2005`
+    found Kernighan's 1975 paper (`years`).
+  - #6a: a query whose words are all blanked (`x`) gives "No such
+    paper" and goes on; the C calls fgrep with none, "bad fgrep
+    call", exit 2, output lost. A query of blanks only is a citation
+    with no query, written as a reference of its fields alone, as the
+    C writes an empty one (`no-words`).
+  - #7a: `-p` as the last argument gives "Error: -p needs a
+    database", status 1; the C reads past `argv` (`no-db`).
+- **The tests.** 90 cases in `test/cases/refer`: every option and
+  most pairs on `test.bib` and `Rv7man`, duplicates, brackets,
+  fields, `-B` with `-b`, `-a`, `-c`, `-e`, `-s`, `-l`, standard
+  input, `REFER`, a missing file, upstream's two tests; 74 made by
+  the reference (`make case`), 16 `.differs`. `tools/reffix` makes
+  the reference's 007 between adjacent signals `,\|` (#2b).
+  `test/refer/cite.ms`, a document citing `Rv7man` and `Rbstjissue`
+  through `-p` with adjacent citations, repeats, a field-only citation
+  and `$LIST$`, goes through refer with ten sets of options, and then
+  `troff -ms` and `nroff -ms`, in `make compare`, with three
+  single-citation runs on an index the reference's `indxbib` makes
+  (#1b keeps the reference from a second). The default `papers/Ind`
+  waits for Phase 13.2's `indxbib`, so the tests use `-n` or `-p`.
+  valgrind is clean on the 90 (`make valgrind VGTOOLS=refer`).
+  `make test` passes on atla, and `make compare` gives 558 of 571
+  the same, the other thirteen agreed (the twelve before, and
+  upstream's `test/refer/32` by #4a). The tests pass on the five x86
+  BSD hosts (2026-12-14).
+
 ### Phase 13.2: The index and the companions
 
 - `indxbib` and the inverted index files (readable by the C tools, and

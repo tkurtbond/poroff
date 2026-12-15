@@ -1,0 +1,13 @@
+See
+and\*([.1\*(.]
+.ds [F 1
+.]-
+.ds [A A. N. Other
+.ds [T A Paper of the Next Century
+.ds [J J. Later Res.
+.ds [D 2005
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+end

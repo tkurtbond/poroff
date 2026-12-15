@@ -1,0 +1,57 @@
+Text before.\*([.1\*(.]
+.ds [F 1
+.]-
+.ds [A B\s-2RIAN\s+2 W. K\s-2ERNIGHAN\s+2
+.as [A " \s-2AND\s+2 L\s-2ORINDA\s+2 L. C\s-2HERRY\s+2
+.ds [T A S\s-2YSTEM\s+2 F\s-2OR\s+2 T\s-2YPESETTING\s+2 M\s-2ATHEMATICS\s+2
+.ds [J Comm. ACM
+.ds [V 18
+.ds [D 1975
+.ds [P 151-157
+.nr [P 1
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+More text,\*([.2,\|3\*(.]
+.ds [F 2
+.]-
+.ds [A D. M. R\s-2ITCHIE\s+2
+.as [A " \s-2AND\s+2 K. T\s-2HOMPSON\s+2
+.ds [T T\s-2HE\s+2 U\s-2NIX\s+2 T\s-2IME\s+2-S\s-2HARING\s+2 S\s-2YSTEM\s+2
+.ds [J Bell Sys. Tech. J.
+.ds [V 57
+.ds [N 6
+.ds [D 1978
+.ds [P 1905-1929
+.nr [P 1
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+.ds [F 3
+.]-
+.ds [A M. E. L\s-2ESK\s+2
+.ds [T S\s-2OME\s+2 A\s-2PPLICATIONS\s+2 O\s-2F\s+2 I\s-2NVERTED\s+2 I\s-2NDEXES\s+2 O\s-2N\s+2 T\s-2HE\s+2 U\s-2NIX\s+2 S\s-2YSTEM\s+2
+.ds [R Comp. Sci. Tech. Rep. No. 69
+.ds [I Bell Laboratories
+.ds [C Murray Hill, New Jersey
+.ds [D 1978
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 4 tech-report
+and then.\*([.4\*(.]
+.ds [F 4
+.]-
+.ds [A J. F. O\s-2SSANNA\s+2, J\s-2R\s+2.
+.ds [T N\s-2ROFF\s+2/T\s-2ROFF\s+2 U\s-2SER\s+2'S M\s-2ANUAL\s+2
+.ds [I Bell Laboratories
+.ds [D 1976
+.ds [O An old one.
+.nr [T 0
+.nr [A 1
+.nr [O 1
+.][ 2 book
+End.
+After.

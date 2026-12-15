@@ -1,0 +1,23 @@
+.]<
+.\"
+.]-
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 0 other
+.\"Y.X-2
+.]-
+.ds [A X Y
+.ds [T Tee
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 0 other
+.\"Z-3
+.]-
+.ds [A Z
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 0 other
+.]>

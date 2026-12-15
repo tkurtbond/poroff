@@ -1,0 +1,19 @@
+See\*([.1\*(.]
+z
+.]<
+.ds [F 1
+.]-
+.ds [A M. E. Lesk
+.ds [T Some Applications of Inverted Indexes on the UNIX System
+.ds [R Comp. Sci. Tech. Rep. No. 69
+.ds [I Bell Laboratories
+.ds [C Murray Hill, New Jersey
+.ds [D 1978
+.ds [P 3
+.nr [P 0
+.ds [ds xx
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 4 tech-report
+.]>

@@ -1,0 +1,11 @@
+text
+%A X Y
+%T Tee
+.]<
+.]-
+.ds [A Z
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 0 other
+.]>

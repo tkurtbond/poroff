@@ -1,0 +1,136 @@
+.TL
+Refs
+.PP
+The editor (Deutsch, 1967)
+.ds [F Deutsch, 1967
+.]-
+.ds [\" -*- nroff -*- vim: ft=nroff
+.ds [A L. P. Deutsch
+.as [A " and B. W. Lampson
+.ds [T An online editor
+.ds [J Comm. Assoc. Comp. Mach.
+.ds [V 10
+.ds [N 12
+.ds [D December 1967
+.ds [P 793-799, 803
+.nr [P 1
+.ds [K qed
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+and eqn (Kernighan, 1975)
+.ds [F Kernighan, 1975
+.]-
+.ds [r 17
+.ds [K cstr
+.ds [R Comp. Sci. Tech. Rep. No. 17
+.ds [I Bell Laboratories
+.ds [C Murray Hill, New Jersey
+.ds [A B. W. Kernighan
+.as [A " and L. L. Cherry
+.ds [T A System for Typesetting Mathematics
+.ds [d May 1974, revised April 1977
+.ds [J Comm. Assoc. Comp. Mach.
+.ds [K acm cacm
+.ds [V 18
+.ds [P 151-157
+.nr [P 1
+.ds [D March 1975
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+and the shell. (Bourne, 1978)
+.ds [F Bourne, 1978
+.]-
+.ds [T U\s-2NIX\s0 Time-Sharing System: The U\s-2NIX\s0 Shell
+.ds [A S. R. Bourne
+.ds [K unix bstj
+.ds [J Bell Sys. Tech. J.
+.ds [V 57
+.ds [N 6
+.ds [P 1971-1990
+.nr [P 1
+.ds [D 1978
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+Parsing (Aho, 1975)
+.ds [F Aho, 1975
+.]-
+.ds [T Deterministic Parsing of Ambiguous Grammars
+.ds [A A. V. Aho
+.as [A ", S. C. Johnson
+.as [A ", and J. D. Ullman
+.ds [J Comm. Assoc. Comp. Mach.
+.ds [K acm cacm
+.ds [V 18
+.ds [N 8
+.ds [P 441-452
+.nr [P 1
+.ds [D August 1975
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 1 journal-article
+and lex, (Lesk, 1975)
+.ds [F Lesk, 1975
+.]-
+.ds [r 39
+.ds [K CSTR
+.ds [R Comp. Sci. Tech. Rep. No. 39
+.ds [I Bell Laboratories
+.ds [C Murray Hill, New Jersey
+.ds [A M. E. Lesk
+.ds [T Lex \(em A Lexical Analyzer Generator
+.ds [D October 1975
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 4 tech-report
+yacc (Johnson, 1975)
+.ds [F Johnson, 1975
+.]-
+.ds [r 32
+.ds [K CSTR
+.ds [R Comp. Sci. Tech. Rep. No. 32
+.ds [I Bell Laboratories
+.ds [C Murray Hill, New Jersey
+.ds [A S. C. Johnson
+.ds [T Yacc \(em  Yet Another Compiler-Compiler
+.ds [D July 1975
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 4 tech-report
+done. (Kernighan, 1978,\|Dijkstra, 1968)
+.ds [F Kernighan, 1978
+.]-
+.ds [T The C Programming Language
+.ds [A B. W. Kernighan
+.as [A " and D. M. Ritchie
+.ds [I Prentice-Hall
+.ds [C Englewood Cliffs, New Jersey
+.ds [D 1978
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 2 book
+.ds [F Dijkstra, 1968
+.]-
+.ds [A E. W. Dijkstra
+.ds [T Cooperating Sequential Processes
+.ds [B Programming Languages
+.ds [E F. Genuys
+.ds [I Academic Press
+.ds [C New York
+.ds [D 1968
+.ds [P 43-112
+.nr [P 1
+.nr [T 0
+.nr [A 0
+.nr [O 0
+.][ 3 article-in-book
+The end.

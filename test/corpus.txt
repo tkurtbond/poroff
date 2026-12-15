@@ -611,3 +611,26 @@ nroff  @TEST@/podoc       tbl -Tlocale unicode-case.ms | neqn | nroff -Tlocale -
 nroff  /usr/share/doc/groff tbl -Tlocale meintro.me | nroff -Tlocale -me
 nroff  /usr/share/doc/groff tbl -Tlocale meintro_fr.me | nroff -Tlocale -me
 nroff  /usr/share/doc/groff/examples/mm tbl -Tlocale letter.mm | nroff -Tlocale -mm
+
+# refer (Phase 13.1, chunk 2): test/refer/cite.ms over upstream's
+# refer/papers with each option (upstream's two tests are above). A
+# plain database first: the copy of @SRC@ lasts the whole
+# comparison, so the inverted index the reference's indxbib makes for
+# the last runs goes in its own directory, ix, where only those look.
+# The reference reads only a document's first citation from an index
+# (PLAN.md, Phase 13.1, #1b), so those documents have one each.
+refer  @SRC@/refer/papers   refer -n -p Rv7man -p Rbstjissue @TEST@/refer/cite.ms
+refer  @SRC@/refer/papers   refer -e -n -p Rv7man -p Rbstjissue @TEST@/refer/cite.ms
+refer  @SRC@/refer/papers   refer -s -n -p Rv7man -p Rbstjissue @TEST@/refer/cite.ms
+refer  @SRC@/refer/papers   refer -sA+T -n -p Rv7man -p Rbstjissue @TEST@/refer/cite.ms
+refer  @SRC@/refer/papers   refer -l -n -p Rv7man -p Rbstjissue @TEST@/refer/cite.ms
+refer  @SRC@/refer/papers   refer -s -l3,2 -n -p Rv7man -p Rbstjissue @TEST@/refer/cite.ms
+refer  @SRC@/refer/papers   refer -k -n -p Rv7man -p Rbstjissue @TEST@/refer/cite.ms
+refer  @SRC@/refer/papers   refer -e -S -n -p Rv7man -p Rbstjissue @TEST@/refer/cite.ms
+refer  @SRC@/refer/papers   refer -e -P -a1 -cA -n -p Rv7man -p Rbstjissue @TEST@/refer/cite.ms
+refer  @SRC@/refer/papers   refer -b1 -n -p Rv7man -p Rbstjissue @TEST@/refer/cite.ms
+troff  @SRC@/refer/papers   refer -e -n -p Rv7man -p Rbstjissue @TEST@/refer/cite.ms | troff -ms
+nroff  @SRC@/refer/papers   refer -s -l -n -p Rv7man -p Rbstjissue @TEST@/refer/cite.ms | nroff -Tlocale -ms
+refer  @SRC@/refer/papers   mkdir -p ix && cp Rv7man Rbstjissue ix && (cd ix && indxbib Rv7man Rbstjissue) && printf 'See\n.[\nkernighan cherry\n.]\nend\n' | refer -p ix/Rv7man
+refer  @SRC@/refer/papers   mkdir -p ix && cp Rv7man Rbstjissue ix && (cd ix && indxbib Rv7man Rbstjissue) && printf 'Its overview\n.[\nritchie thompson bstj 1978\n.]\nsays so.\n' | refer -e -n -p ix/Rv7man
+refer  @SRC@/refer/papers   mkdir -p ix && cp Rv7man Rbstjissue ix && (cd ix && indxbib Rv7man Rbstjissue) && printf 'Lex\n.[\nlesk lex\n.]\n' | refer -s -l -p ix/Rv7man

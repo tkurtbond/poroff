@@ -1,0 +1,28 @@
+The book\*([.1\*(.]
+.ds [F 1
+.]-
+.ds [A F. P. Brooks, Jr.
+.ds [T The Mythical Man-Month
+.ds [I Addison-Wesley
+.ds [C Reading, Mass.
+.ds [D 1975
+.ds [br
+.as [b " "The second is the most dangerous system a man every designs." p.55.
+.ds [br
+.as [b " "Hence plan to throw one away; you will, anyhow." p.116.
+.ds [br
+.as [b " "Cosgrove has perceptively pointed out that the programmer delivers
+.as [b " satisfaction of a user need rather than any tangible product.
+.as [b " And both the actual need and the user's perception of that need
+.as [b " will change as programs are built, tested, and used." p.117.
+.ds [br
+.as [b " "The total cost of maintaining a widely used program is typically 40 percent
+.as [b " or more of the cost of developing it." p.121.
+.ds [br
+.as [b " "As shown above, amalgamating prose and program reduces the total
+.as [b " number of characters to be stored." p.175.
+.nr [T 0
+.nr [A 1
+.nr [O 0
+.][ 2 book
+says so.

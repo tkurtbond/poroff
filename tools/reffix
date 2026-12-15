@@ -41,6 +41,12 @@
 # it once. So where such a message and its macro lines come twice in a
 # row, they are kept once; four, as from two \f[ on a line, become
 # two.
+#
+# refer: the signals of adjacent citations, without -s or -l, are
+# joined in the C by the 007 it keeps for -s to sort them by (AFLAG),
+# which troff takes as its leader; poroff joins them with ",\|", as
+# -l and -s do (PLAN.md, Phase 13.1, #2b). A document's own 007 would
+# be changed too; none is expected.
 
 err=
 if [ "$1" = -e ]; then
@@ -118,6 +124,8 @@ tbl)
 dpost)
   LC_ALL=C exec sed -e 's|^\t\t\t/backcolor colordict /black get def$|\t\t\t/backcolor /black def|' \
     -e 's|^\t\t\t/textcolor colordict /white get def$|\t\t\t/textcolor /white def|' ;;
+refer)
+  LC_ALL=C exec perl -pe 's/\x07/,\\|/g' ;;
 *)
   exec cat ;;
 esac
