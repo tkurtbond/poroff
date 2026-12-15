@@ -620,6 +620,7 @@ END Unimplemented;
 PROCEDURE Other(k: INTEGER; j: Tchar; VAR i: Tchar): BOOLEAN;
 VAR x, k1: INTEGER; p, hp: TroffRegs.Reg; c: Tchar; g: BOOLEAN;
 BEGIN
+  IF TroffInput.bol THEN TroffInput.escAtBol := TRUE END;
   x := TroffInput.xflag;
   g := (TroffInput.gflag # 0) OR TroffNum.gemu;
   (* what tryglf leaves to be done *)

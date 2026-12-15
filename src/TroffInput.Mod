@@ -211,6 +211,9 @@ VAR
   lgf*: INTEGER;  (* reading a name: no .char characters *)
   charf*, bol*: BOOLEAN;  (* no .char characters: in one, at the line's
     beginning *)
+  escAtBol*: BOOLEAN;  (* getch took an escape (TroffEscapes' Other) at
+    the line's beginning: under groff's ways the line is text, not a
+    request, as groff reads it (Phase 15.3, #3b) *)
   noschr*: INTEGER;  (* nor after a request's name, or in a number: a
     count, as nested expressions add to it *)
   argdelim*: INTEGER;  (* nor this delimiter, if # 0 *)
@@ -1618,7 +1621,7 @@ VAR k: INTEGER;
 BEGIN
   ch := 0; nlflg := FALSE; tailflg := FALSE; copyf := 0; raw := 0;
   init := TRUE; app := FALSE; lgf := 0; charf := FALSE; noschr := 0;
-  bol := FALSE; argdelim := 0; nflush := FALSE; donef := 0;
+  bol := FALSE; escAtBol := FALSE; argdelim := 0; nflush := FALSE; donef := 0;
   lastByte := Nl; inputEnded := FALSE;
   ndone := FALSE; abandoned := FALSE; exiting := FALSE; landing := NIL; error := 0;
   em := 0; maxRecursionDepth := MaxRecursionDepth; maxTailDepth := 0; xflag := 1; gflag := 0;

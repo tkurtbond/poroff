@@ -1,0 +1,26 @@
+.cp 0
+.de XX
+[XX:\\$1]
+..
+.ds e E
+.nr z 0
+.nf
+a
+\fB.XX f
+\f[CR].XX fCR
+\s+2.XX s
+\kx.XX k
+\R'r 1'.XX R
+\H'12'.XX H
+\S'5'.XX S
+\z.XX z
+\p.XX p
+\*[e].XX star
+\E.XX E
+\n[z].XX n
+\&.XX amp
+.XX plain
+\fB
+.XX after-font-line
+'XX c2
+\fB'XX c2esc

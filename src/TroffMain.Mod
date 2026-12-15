@@ -362,7 +362,7 @@ END Control;
    (its longjmp to f's jmp). Abandoned for another's frame, it returns
    still abandoned, to the main loop below it. *)
 PROCEDURE Loop(f: I.Frame);
-VAR i: Tchar; j, tailCnt, ejects: INTEGER;
+VAR i: Tchar; j, tailCnt, ejects: INTEGER; esc: BOOLEAN;
 BEGIN
   xflag0 := I.xflag;
   ejects := 0;  (* the pages ended in a row at a macro's end: the C's
@@ -397,14 +397,24 @@ BEGIN
       ejects := 0;
       I.bol := TRUE; i := I.Getch(); I.bol := FALSE;
       j := C.Cbits(i);
-      IF I.abandoned OR (i = 0) THEN
-        (* CK's fix for a .bp followed by .. : the text's end waits *)
-      ELSIF E.env.pendt # 0 THEN Text(i)
-      ELSIF j = C.XPar THEN Transparent(i)
-      ELSIF ((j = E.env.cc) OR (j = E.env.c2) OR C.IsXFunc(i, C.CC))
-          & ~((I.gflag # 0) & C.IsDi(i)) THEN
-        Control(j)
-      ELSE Text(i)
+      IF I.abandoned THEN I.escAtBol := FALSE
+      ELSIF i = 0 THEN
+        (* CK's fix for a .bp followed by .. : the text's end waits. An
+           escape that gave nothing (\H, \S) leaves escAtBol for the
+           rest of the line, read next time round *)
+      ELSE
+        (* Under groff's ways (-mg's .cp 0) a line that begins with an
+           escape getch takes (\f, \s, \k, \z ...) is text, though a
+           control character follows it, as groff has it; the C reads
+           it as a request (Phase 15.3, #3b) *)
+        esc := I.escAtBol & (I.gflag # 0); I.escAtBol := FALSE;
+        IF E.env.pendt # 0 THEN Text(i)
+        ELSIF j = C.XPar THEN Transparent(i)
+        ELSIF ((j = E.env.cc) OR (j = E.env.c2) OR C.IsXFunc(i, C.CC))
+            & ~((I.gflag # 0) & C.IsDi(i)) & ~esc THEN
+          Control(j)
+        ELSE Text(i)
+        END
       END
     END
   END

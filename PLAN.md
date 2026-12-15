@@ -7805,6 +7805,54 @@ Phase 15.2 is done (2026-12-15).
 - podoc's `-t ms` output through poroff to PDF, with podoc's makefile
   variables naming poroff's commands.
 
+#### Findings (2026-12-15, poc 0.20.0, atla)
+
+podoc's guide (`docs/user/podoc.md`, `differences.md`, through
+`podoc -t ms -s`, podoc 0.3.2 at 82f54e0) was set through poroff's
+tbl, eqn, troff and dpost and the reference's:
+
+- podoc's ms is groff's: `\f[CR]` and macro names longer than two
+  characters (`.de HLINE`) need groff's ways, `-mg`. With plain
+  `-ms` the macro swallows the document (six lines of ditroff, the
+  same in the reference).
+- With `-mg -ms` poroff's ditroff is the reference's, but the page is
+  blank: the standalone template's `.nr PS 10p`, `.nr VS 12p`,
+  `.nr FPS (\n[PS] - 2000)` and `.nr PSINCR 1p` are groff's units
+  (scaled points), and heirloom's ms sets a negative size from them.
+  With `.nr PS 10`, `.nr VS 12`, `.nr FPS \n[PS]-2` and
+  `.nr PSINCR 1` the guide is 17 good pages, the reference's the
+  same.
+- Eight lines begin `\f[CR].SH` (code that begins with a period):
+  groff sets them as text, heirloom runs `.SH`, losing the text.
+  pandoc 3.14 writes the same lines; they are right for groff, whose
+  line is text after any escape `getch` takes.
+- groff's tbl must not come first on `PATH`: its output loops the
+  reference's troff and exhausts poroff's heap.
+
+#### Choices (the user, 2026-12-15)
+
+- #1a: podoc gains `--pdf-engine=poroff`, running `tbl | eqn | troff
+  -mg -ms | dpost | ps2pdf`, each command named by a variable
+  (`TBL`, `EQN`, `TROFF`, `DPOST`, `PS2PDF`): the plan's "makefile
+  variables". It changes podoc, at a time the user says.
+- #2a: podoc writes heirloom's units in its template when the engine
+  is poroff; groff's runs are unchanged.
+- #3b: under `-mg` (groff's ways, `.cp 0`) poroff's troff reads a
+  line that begins with an escape `getch` takes (`\f`, `\s`, `\k`,
+  `\R`, `\H`, `\S`, `\z`, `\p` ...) as text, though a control
+  character follows, as groff does. Escapes replaced by text (`\*`,
+  `\n`, `\E`) are read through, as both do.
+
+#### Results
+
+- #3b: TroffEscapes' `Other` marks an escape taken at the line's
+  beginning (`TroffInput.escAtBol`), and TroffMain's loop reads the
+  line as text if groff's ways are on. Cases
+  `test/cases/troff/escbol-groff`, `test/cases/nroff/escbol-groff`
+  and `escbol-mg` (`.differs`, poroff's output, checked against
+  groff 1.25.0 line by line), and `escbol` in both, the reference's
+  (no `-mg`, unchanged). `docs/user/differences.md` lists it.
+
 ## Phase 16: Later tools
 
 Each only when the user asks for it.

@@ -81,6 +81,9 @@ Each is described in full in its tool's section.
   nothing through a shell
   ([indxbib](#indxbib-is-one-program-2a-3b-2026-12-14),
   [roffbib](#roffbib-runs-its-commands-with-no-shell-2a-6b-2026-12-14)).
+- **`-mg`**: a line that begins with an escape, such as
+  `\f[CR].SH`, is text, as groff reads it
+  ([details](#a-line-that-begins-with-an-escape-under--mg-planmd-phase-153-3b)).
 - **Not yet:** troff catches no signals
   ([details](#signals-planmd-phase-77-chunk-5-4a)), and `-mpm` doesn't
   pipe its output to `pm`, which comes with mpm
@@ -2196,6 +2199,22 @@ standard output.
 
 Test: `test/cases/troff/pm-eq`.
 
+### A line that begins with an escape, under `-mg` (PLAN.md, Phase 15.3, #3b)
+
+Under groff's ways (`-mg`, whose `.cp 0` sets them), a line that
+begins with an escape troff takes as it reads (`\f`, `\s`, `\k`,
+`\R`, `\H`, `\S`, `\z`, `\p` and the like) is text, though a control
+character follows the escape, as groff reads it: `\f[CR].SH` sets
+".SH" in the font CR. heirloom's troff reads such a line as a
+request, so the text is lost and the macro runs. pandoc's and podoc's
+ms output writes such lines, for code that begins with a period. An
+escape that is replaced by text (`\*`, `\n`, `\E`) is read through
+as both groff and heirloom read it, and without `-mg` poroff reads
+the line as heirloom does.
+
+Tests: `test/cases/troff/escbol-groff`, `escbol`;
+`test/cases/nroff/escbol-groff`, `escbol-mg`, `escbol`.
+
 ## nroff
 
 ### A terminal table that ends early (decision 11)
@@ -2322,7 +2341,8 @@ typesetter hold for nroff too, and its cases show them again:
 `test/cases/nroff` has a copy of every input of `test/cases/troff`,
 and those marked `.differs` there (`char-eol`, `el-warn`,
 `hylang-dir`, `hylang-empty`, `lc_ctype-label`, `m-nosuch`,
-`para-kzero`, `pm-eq`, `r-one`, `version`) are marked here too. One
+`para-kzero`, `pm-eq`, `r-one`, `version`, `escbol-groff`) are marked
+here too. One
 more shows a troff difference only in nroff: heirloom's nroff crashes
 on `.lpfx "\-` (`test/cases/nroff/hang2`), the uninitialised prefix
 of "`.lpfx` with a leading quote", above.
