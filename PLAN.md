@@ -7674,6 +7674,54 @@ Phase 14.3 is done (2026-12-15, poc 0.20.0): at 065ad19 `make test`
   Checked by formatting a document from an installed copy outside the
   repository, on atla and a BSD host.
 
+#### Choices (the user, 2026-12-15)
+
+- #1a: the man pages go in `$(MANDIR)`, `$(PREFIX)/share/man`, which
+  man-db and FreeBSD's `man` find from `$(PREFIX)/bin` on `PATH`
+  (NetBSD's and OpenBSD's need `MANPATH`).
+- #2a: the section 1 pages of the thirteen tools ported, and the links
+  upstream makes (checkeq.1 and neqn.1 to eqn.1, indxbib.1 to
+  lookbib.1), and five of section 7: eqnchar, man, mcolor, mdoc,
+  mpictures. Those of dhtml, otf_info, picpack, ptx and vgrind wait
+  for Phase 16.
+- #3a: upstream has no page for col, so poroff writes a short one,
+  `man/man1/col.1`, under the BSD 3-Clause licence, from col.c.
+- #4a: refer's and sortbib's `-A` and `-U` (Phase 13.2, chunk 2) are
+  added to their pages, each change marked "poroff (2026-12-15)";
+  every other difference stays in `docs/user/differences.md`.
+
+#### Results (2026-12-15, poc 0.20.0)
+
+- `tools/installman` copies `man/`'s pages, putting the paths into
+  the `.in` ones as upstream's `make install` does, with three
+  substitutions, since poroff's data directory is laid out as
+  upstream's `LIBDIR` (decision 7): `/usr/ucblib/` to `LIBDIR/`,
+  `/usr/pub/` to `LIBDIR/doctools/pub/`, `/usr/lib/lp/postscript/` to
+  `LIBDIR/doctools/font/devpost/postscript/`. Upstream's sed misses
+  nroff.1's font directory (in a comment); poroff's puts it in.
+- `make test` installs them into `build/man` and formats each with
+  the built `nroff -mandoc` (`tools/checkman`), its messages compared
+  with `test/man.expected`: only mdoc.7 warns, twice (`.Bk`, `.Rv`),
+  as the reference nroff does on upstream's mdoc.7.
+- On atla, `make install` into a prefix under `/usr/local/sw/tmp`:
+  no installed file names the repository. A document using refer's
+  default database, grap, pic, tbl, eqn and `-ms`, set with only the
+  installed `bin` on `PATH`, gives the reference's ditroff apart from
+  the font directory's path, a PDF with the right text through dpost,
+  `ps2pdf` and `pdftotext`, and nroff output the reference's byte for
+  byte. `man -w` finds the pages and links. `make uninstall` keeps a
+  page it didn't install, and its directories; without it, removes
+  the whole prefix.
+- On alerik (FreeBSD 15.1 amd64), the same document from an installed
+  copy: troff and dpost exit 0, the PDF's and nroff's text is right,
+  `man -w` finds the pages from `PATH`, and `make uninstall` removes
+  the prefix.
+
+- `make test` (1089 ok, 0 FAIL, the man pages' check passing) passes
+  on atla and the five x86 BSD hosts.
+
+Phase 15.1 is done (2026-12-15).
+
 ### Phase 15.2: The documentation
 
 - `docs/user/`: how to build, install and use poroff, and

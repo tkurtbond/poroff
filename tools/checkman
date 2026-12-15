@@ -1,0 +1,32 @@
+#!/bin/sh
+# checkman BINDIR MANDIR TOOL...: check poroff's man pages as
+# tools/installman installed them in MANDIR (PLAN.md, Phase 15.1): that
+# each TOOL, a command installed in bin, has a page in man1, and that
+# every page is set by BINDIR's nroff -mandoc with status 0. It writes
+# what nroff says on its standard error for each page, after a line
+# naming the page, and any status or missing page, for the makefile to
+# compare with test/man.expected: mdoc.7's two usage messages are its
+# own, the reference's nroff giving the same.
+#
+# Part of poroff's build: BSD 3-Clause (LICENSE).
+
+case $# in
+0|1) echo "usage: checkman BINDIR MANDIR TOOL..." >&2; exit 2 ;;
+esac
+bindir=$1
+mandir=$2
+shift 2
+
+for t in "$@"; do
+  [ -f "$mandir/man1/$t.1" ] || echo "no page for $t"
+done
+# nroff's output, beside MANDIR, in the build tree
+out=${mandir%/}.out
+for f in "$mandir"/man1/*.1 "$mandir"/man7/*.7; do
+  echo "== ${f##*/}"
+  "$bindir/nroff" -mandoc "$f" 2>&1 > "$out"
+  st=$?
+  [ $st -eq 0 ] || echo "status $st"
+  [ -s "$out" ] || echo "no output"
+done
+rm -f "$out"

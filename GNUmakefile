@@ -28,7 +28,8 @@
 # ~/.local/poroff by default (decision 4: the commands have upstream's
 # names, which groff and util-linux use too, so they live apart and are
 # chosen by PATH), or $(DESTDIR)$(PREFIX) for a package; `make uninstall`
-# removes them. `make clean` removes build/.
+# removes them. The man pages go in $(MANDIR), $(PREFIX)/share/man,
+# by tools/installman. `make clean` removes build/.
 #
 # The tools find their data (macros, fonts, tables: PLAN.md, decision 7)
 # in a directory written into them, by the module RoffConfig that
@@ -52,6 +53,8 @@ PREFIX ?= $(HOME)/.local/poroff
 POCLIBDIR ?= $(HOME)/.local/lib/poc
 BINDIR ?= $(PREFIX)/bin
 LIBDIR ?= $(PREFIX)/lib/poroff
+# man-db and FreeBSD's man find it from $(BINDIR) on PATH (Phase 15.1, #1a)
+MANDIR ?= $(PREFIX)/share/man
 REFERENCE ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucb
 REFLIB ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/doctools
 # the reference's mkey, inv and hunt, for `make case`
@@ -89,6 +92,10 @@ TOOLS := $(patsubst src/%.Mod,%,$(wildcard src/[a-z]*.Mod))
 # them in its REFDIR (PLAN.md, Phase 13.2's #1a), not in $(BINDIR)
 REFTOOLS := mkey inv hunt
 BINTOOLS := $(filter-out $(REFTOOLS),$(TOOLS))
+# the man pages, as installed: name.in is installed as name
+MANPAGES := $(patsubst man/%.in,man/%,$(wildcard man/man1/* man/man7/*))
+MANLINKS := man/man1/checkeq.1 man/man1/neqn.1 man/man1/indxbib.1
+MANSRC := $(wildcard man/man1/* man/man7/*)
 TESTS := $(patsubst test/%.Mod,%,$(wildcard test/*Test.Mod))
 # the modules the tests share (PicDump)
 TESTLIBS := $(filter-out %Test.Mod,$(wildcard test/*.Mod))
@@ -158,7 +165,18 @@ $(BUILD)/install/bin/%: src/%.Mod $(SRCS) $(INSTALL_CONFIG) $(POC_STAMP)
 	  -import-path $(BUILD)/install/gen -output-dir $(BUILD)/install/obj \
 	  -o $@ $<
 
-test: $(TESTS:%=$(BUILD)/test/%.passed) $(TOOLS:%=$(BUILD)/cases/%.passed)
+test: $(TESTS:%=$(BUILD)/test/%.passed) $(TOOLS:%=$(BUILD)/cases/%.passed) \
+  $(BUILD)/man.passed
+
+# the man pages installed in the build tree and set by its nroff, every
+# command in bin with a page (tools/checkman)
+$(BUILD)/man.passed: $(MANSRC) tools/installman tools/checkman \
+  test/man.expected $(BUILD)/bin/nroff $(DATA_STAMP)
+	rm -rf $(BUILD)/man
+	tools/installman man $(BUILD)/man $(CURDIR)/$(BUILD)/lib/poroff
+	tools/checkman $(BUILD)/bin $(BUILD)/man $(BINTOOLS) > $(BUILD)/man.check
+	diff -u test/man.expected $(BUILD)/man.check
+	touch $@
 
 $(BUILD)/test/%.passed: test/%.Mod test/%.expected $$(wildcard test/$$*.errors) \
   $(SRCS) $(TESTLIBS) $(CONFIG) $(POC_STAMP) $(DATA_STAMP) $$(shell find test/dev test/afm test/otf test/fontmap test/ditroff test/supply test/nterm test/pic test/grap test/refer -type f)
@@ -218,10 +236,18 @@ install: $(TOOLS:%=$(BUILD)/install/bin/%)
 	  install -m 755 $(BUILD)/install/bin/$$t $(DESTDIR)$(LIBDIR)/reftools/$$t || exit 1; \
 	done
 	$(call MKPAPERS,$(DESTDIR)$(LIBDIR)/reftools)
+	tools/installman man $(DESTDIR)$(MANDIR) $(LIBDIR)
 
+# MANDIR may be shared (/usr/local/share/man), so only poroff's pages
+# are removed, and only directories left empty
 uninstall:
 	for t in $(BINTOOLS); do rm -f $(DESTDIR)$(BINDIR)/$$t; done
 	rm -rf $(DESTDIR)$(LIBDIR)
+	for p in $(patsubst man/%,%,$(MANPAGES) $(MANLINKS)); do \
+	  rm -f $(DESTDIR)$(MANDIR)/$$p; \
+	done
+	-rmdir $(DESTDIR)$(MANDIR)/man1 $(DESTDIR)$(MANDIR)/man7 \
+	  $(DESTDIR)$(MANDIR) $(DESTDIR)$(PREFIX)/share
 	-rmdir $(DESTDIR)$(BINDIR) $(DESTDIR)$(PREFIX)/lib $(DESTDIR)$(PREFIX)
 
 clean:

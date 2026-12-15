@@ -1,0 +1,64 @@
+#!/bin/sh
+# installman MAN DEST LIBDIR: install poroff's man pages (MAN, the
+# repository's man/) into DEST ($(DESTDIR)$(MANDIR), or build/man for
+# the tests), as upstream's `make install` installs them (PLAN.md,
+# Phase 15.1, #1a #2a). LIBDIR is where the tools find their data:
+# what RoffConfig says.
+#
+# - a page kept as name.in, which names a directory, is made into
+#   name with the directory put in. Upstream gives each such page its
+#   own sed, of one or more of MACDIR, FNTDIR, PSTDIR, TABDIR, REFDIR,
+#   LIBDIR and PUBDIR, but every one of those is LIBDIR, or a directory
+#   under it, as poroff lays LIBDIR out as upstream's (decision 7), but
+#   for PUBDIR, which is LIBDIR/doctools/pub, so three substitutions
+#   serve every page: /usr/ucblib/ for LIBDIR/, /usr/pub/ for
+#   LIBDIR/doctools/pub/, and /usr/lib/lp/postscript/ for PSTDIR/.
+#   (Upstream's sed for nroff.1 leaves out its font directory, in a
+#   comment; this puts it in.)
+# - checkeq.1 and neqn.1 are links to eqn.1, and indxbib.1 to
+#   lookbib.1, as upstream makes them in eqn/checkeq.d, eqn/neqn.d and
+#   refer's Makefile.mk.
+#
+# Part of poroff's build: BSD 3-Clause (LICENSE).
+
+set -e
+case $# in
+3) ;;
+*) echo "usage: installman MAN DEST LIBDIR" >&2; exit 2 ;;
+esac
+man=$1
+dest=$2
+libdir=$3
+
+# a replacement for sed's s, with its delimiter ':', '\' and '&' escaped
+sedrepl() {
+  printf '%s\n' "$1" | sed 's/[:\\&]/\\&/g'
+}
+lib=$(sedrepl "$libdir")
+
+for sect in man1 man7; do
+  mkdir -p "$dest/$sect"
+  for f in "$man/$sect"/*; do
+    [ -f "$f" ] || continue
+    name=${f##*/}
+    case $name in
+    *.in)
+      out=$dest/$sect/${name%.in}
+      sed -e "s:/usr/ucblib/:$lib/:g" \
+          -e "s:/usr/pub/:$lib/doctools/pub/:g" \
+          -e "s:/usr/lib/lp/postscript/:$lib/doctools/font/devpost/postscript/:g" \
+          "$f" > "$out"
+      ;;
+    *)
+      out=$dest/$sect/$name
+      cp "$f" "$out"
+      ;;
+    esac
+    chmod 644 "$out"
+  done
+done
+
+for l in checkeq.1:eqn.1 neqn.1:eqn.1 indxbib.1:lookbib.1; do
+  rm -f "$dest/man1/${l%%:*}"
+  ln -s "${l#*:}" "$dest/man1/${l%%:*}"
+done

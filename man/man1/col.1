@@ -1,0 +1,97 @@
+.\" col.1: poroff's page for col, which upstream ships without one.
+.\" Written for poroff (PLAN.md, Phase 15.1, #3a) from what upstream's
+.\" col/col.c does at 2e9b0c6.
+.\"
+.\" Part of poroff: BSD 3-Clause (LICENSE).
+.\" Copyright (c) 2026, T. Kurt Bond
+.TH COL 1 "December 15, 2026" "poroff" "User Commands"
+.SH NAME
+col \- filter reverse line feeds from input
+.SH SYNOPSIS
+.B col
+[
+.B \-bfpx
+]
+.SH DESCRIPTION
+.I Col
+reads text from its standard input and writes it to its standard
+output with the reverse line feeds taken out,
+so that a terminal or printer that moves only forward can show it.
+It is written to take
+.IR nroff 's
+output, and that of
+.IR tbl (1)
+and
+.IR neqn (1)
+through it, which may move back up the page for multiple columns,
+vertical lines and the like.
+.PP
+.I Col
+keeps up to 128 lines in memory, and writes a line out
+when the input has moved that many lines below it,
+or at the end of the input.
+A motion further back than that is lost.
+A last line with no newline is lost too:
+a line is kept only when the input moves off it.
+.PP
+The motions it reads are
+the newline,
+the reverse line feed
+.RB ( ESC\-7
+or
+.BR VT ),
+the reverse half-line feed
+.RB ( ESC\-8 ),
+the forward half-line feed
+.RB ( ESC\-9 ),
+the carriage return,
+the backspace and the tab (to the next column of eight).
+Other control characters are ignored, and so are escape sequences
+other than those three, unless
+.B \-p
+is given.
+.I SO
+and
+.I SI
+shift into and out of an alternate character set.
+.PP
+Characters written over one another at one column are written with
+backspaces between them, so that bold and underlining survive.
+Unless
+.B \-x
+is given, runs of spaces that reach a tab stop are written as tabs.
+.SH OPTIONS
+.TP
+.B \-b
+The output device cannot backspace:
+write only the last of the characters written at each column.
+.TP
+.B \-f
+Fine mode: write forward half-line motions as
+.BR ESC\-9 .
+Without it, a half-line motion is put off until the next full line,
+and text that would be on a half-line is moved down to it.
+.TP
+.B \-p
+Pass escape sequences other than the line motions through to the
+output, rather than ignoring them.
+Use it with care: a sequence that moves the output device
+is passed through as well.
+.TP
+.B \-x
+Write spaces, never tabs.
+.SH DIAGNOSTICS
+.TP
+.B "col: Line too long"
+A line reached its 4096th column; the exit status is 2.
+.TP
+.B "col: Line too long."
+A line's characters filled
+.IR col 's
+buffer; the exit status is 1.
+.PP
+An unknown option, or any operand, gets a usage message.
+.SH "SEE ALSO"
+.IR nroff (1),
+.IR tbl (1),
+.IR neqn (1)

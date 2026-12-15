@@ -464,6 +464,14 @@ times on atla, most of it the collector's heap at twice the live data,
 Peaseblossom's PLAN.md item 28, #2b). dpost's output streams are
 chains of blocks (#1b): 11.2 MB where it took 16.3 on a document
 supplying OpenType fonts. The tests pass on the six.
+Phase 15.1, installing, is done (2026-12-15, poc 0.20.0): `make
+install` adds upstream's man pages for the thirteen tools (and the
+links checkeq.1, neqn.1, indxbib.1), five of section 7, and a new
+`col.1` (#1a, #2a, #3a), with refer's and sortbib's `-A` and `-U`
+(#4a); a document through refer, grap, pic, tbl, eqn, troff and
+dpost, and nroff, from an installed copy outside the repository is
+the reference's on atla and right on alerik, and `make uninstall`
+leaves nothing. The tests pass on the five x86 BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -537,7 +545,11 @@ on 32-bit x86, where poc's default is 0 (PLAN.md, Phase 1.3). The size
 model is `-OC` only (decision 5), so
 pounicode, pounix, pofonts and poDateTime must be installed for OC, as `make install` in
 each does (their model is `-OC` too). `make install` puts the commands in
-`$(PREFIX)/bin`, `PREFIX` defaulting to `~/.local/poroff` (decision 4).
+`$(PREFIX)/bin`, `PREFIX` defaulting to `~/.local/poroff` (decision 4),
+the data and refer's helpers in `$(PREFIX)/lib/poroff`, and the man
+pages from `man/` in `$(MANDIR)`, `$(PREFIX)/share/man`
+(`tools/installman`, which puts the paths into the `.in` pages);
+`make uninstall` removes them, and the directories left empty.
 
 ## Test
 
@@ -556,6 +568,9 @@ PLAN.md, "Testing", has the details. In short:
   It needs no reference and runs on every host.
 - `make case TOOL=tbl NAME=box` makes a case's expected files with the
   reference (`tools/mkcase`), from a `.in` (and `.args`) already there.
+- `make test` also installs the man pages into `build/man` and
+  formats each with the built `nroff -mandoc` (`tools/checkman`),
+  comparing its messages with `test/man.expected`.
 - `make valgrind` runs every tool's cases again, each run under
   memcheck (`tools/vgcases`, `test/poc-gc.supp`), and fails on a memory
   error, a block lost, a descriptor open at exit (`tools/vgfds`) or an

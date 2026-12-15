@@ -1,0 +1,25 @@
+== addbib.1
+== checkeq.1
+== checknr.1
+== col.1
+== dpost.1
+== eqn.1
+== grap.1
+== indxbib.1
+== lookbib.1
+== neqn.1
+== nroff.1
+== pic.1
+== refer.1
+== roffbib.1
+== soelim.1
+== sortbib.1
+== tbl.1
+== troff.1
+== eqnchar.7
+== man.7
+== mcolor.7
+== mdoc.7
+Usage: .Bk [-lines | -words] (#1063)
+Usage: .Rv -std sections 2 and 3 only
+== mpictures.7
