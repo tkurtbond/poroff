@@ -158,6 +158,15 @@ BEGIN
   RETURN UnixFiles.KindOf(r.fd, kind, err) & (kind = UnixFiles.directory)
 END IsDirectory;
 
+(* Lets r be read again after its end, as clearerr lets stdio: a
+   terminal gives more after a ctrl-D (addbib). A read error stays the
+   end. Halts (103) for a Reader that is closed. *)
+PROCEDURE ClearEof*(r: Reader);
+BEGIN
+  ASSERT(r.open, Closed);
+  IF ~r.failed THEN r.eof := FALSE END
+END ClearEof;
+
 (* Closes r; standard input stays open, as the C tools leave it *)
 PROCEDURE Close*(r: Reader);
   VAR p: Reader;

@@ -1,0 +1,5 @@
+You must specify a bibliography file (database).
+Usage:  addbib [-p promptfile] [-a] database
+	-p: the promptfile defines alternate fields
+	-a: don't include prompting for the abstract
+

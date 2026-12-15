@@ -1,0 +1,34 @@
+%A M. E. Lesk
+%T Some Applications of Inverted Indexes on the UNIX System
+%R Computing Science Technical Report No. 69
+%I Bell Laboratories
+%C Murray Hill, New Jersey
+%D 1978
+%X Inverted indexes make searching a large file of references
+quick: the keys of each record are gathered once, and a query
+then reads only the records that might match.
+
+%A B. W. Kernighan
+%A D. M. Ritchie
+%T The C Programming Language
+%I Prentice-Hall
+%C Englewood Cliffs, New Jersey
+%D 1978
+
+%A D. M. Ritchie
+%A K. Thompson
+%T The UNIX Time-Sharing System
+%J Communications of the ACM
+%V 17
+%N 7
+%P 365-375
+%D July 1974
+%X A general-purpose, multi-user, interactive operating system.
+
+%A J. F. Ossanna
+%T Nroff/Troff User's Manual
+%B UNIX Programmer's Manual, Volume 2
+%E B. W. Kernighan
+%I Bell Laboratories
+%D 1979
+%O Seventh Edition

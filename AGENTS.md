@@ -440,6 +440,14 @@ letter's case folded, as GNU sort `-f` does in UTF-8, in sortbib and
 refer's `-s`, `src/RefFold.Mod`, or ASCII's alone with `-A`;
 every word of a `%` line a key); valgrind is clean,
 and the tests pass on the five x86 BSD hosts.
+Chunk 3 is done (2026-12-14, poc 0.20.0): addbib (`src/addbib.Mod`)
+and roffbib (`src/roffbib.Mod`, running refer and nroff or troff from
+the commands' directory, `RoffConfig.BinDir`). Their cases
+(`test/cases/addbib`, `roffbib`) match the reference apart from the
+user's #4a (the end of input at "Continue?" taken as `q`), #6b and
+decision 11's fixes; valgrind is clean, `make compare` gives 563 of
+576 (the other thirteen agreed), and the tests pass on the six.
+Phase 13.2 is done.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

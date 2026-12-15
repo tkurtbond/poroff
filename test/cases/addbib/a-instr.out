@@ -1,0 +1,16 @@
+Instructions? 
+Addbib will prompt you for various bibliographic fields.
+If you don't need a particular field, just hit RETURN,
+	and that field will not appear in the output file.
+If you want to return to previous fields in the skeleton,
+	a single minus sign will go back a field at a time.
+	(This is the best way to input multiple authors.)
+If you have to continue a field or add an unusual field,
+	a trailing backslash will allow a temporary escape.
+Finally, (without -a) you will be prompted for an abstract
+Type in as many lines as you need, and end with a ctrl-d.
+To quit, type `q' or `n' when asked if you want to continue.
+To edit the database, type `edit', `vi', or `ex' instead.
+
+   Author:	    Title:	  Journal:	   Volume:	    Pages:	Publisher:	     City:	     Date:	    Other:	 Keywords:	
+Continue? out.db: 4014201584 6

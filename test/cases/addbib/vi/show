@@ -1,0 +1,5 @@
+#!/bin/sh
+# an editor for the editor case: says how it was run, adds a field
+echo "editor: $0 $*" >&2
+shift
+echo "%Z edited by vi" >> "$1"

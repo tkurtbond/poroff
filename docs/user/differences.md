@@ -3201,3 +3201,49 @@ and `refer/bib-fold-sA` (the same as heirloom's without `-A` under
   reads before its array of words.
 
 Tests: `sortbib/in-keys`, `sortbib/s-alone`, `sortbib/empty`.
+
+## addbib and roffbib
+
+### addbib at the end of its input (#4a, 2026-12-14)
+
+heirloom's addbib, at the end of its input, asks "Continue?", reads
+nothing and keeps the last line it read: unless that began with `q`,
+`n`, `e` or `v`, it asks again for ever, adding a blank line to the
+database each time (megabytes in seconds). poroff's takes the end of
+input at "Continue?" as `q`, and stops. At a field, or in the
+abstract, the end of input ends the record's fields, or the abstract,
+as heirloom's does, so a ctrl-D at a terminal still ends a record;
+read from a file, the end of input anywhere finishes the record and
+stops addbib. The end of input inside a field continued by `\` ends
+the field; heirloom's loops for ever on the line it last read.
+
+Tests: `addbib/abstract`, `addbib/eof-continue`,
+`addbib/eof-continued`.
+
+### addbib's editor (decision 11)
+
+After an editor run from "Continue?", heirloom's addbib writes the
+records that follow through the database file it has closed; poroff's
+opens the database again. An editor that can't be run leaves
+heirloom's child going on as a second addbib, reading the same input;
+poroff's says "addbib: name: message" on standard error and asks
+"Continue?" again. Both ignore interrupt and quit while the editor
+runs, so they end the editor alone.
+
+Prompts and keys in a promptfile may be of any length (heirloom's
+writes past 20 and 5 bytes), and the 51st entry is refused before it
+is stored.
+
+Test: `addbib/editor-missing`.
+
+### roffbib runs its commands with no shell (#2a, #6b, 2026-12-14)
+
+heirloom's roffbib is a shell script; poroff's is a program that runs
+refer and nroff (or troff) itself, so a database's name or a flag
+holding a blank or a shell's special character is taken as it is,
+and `-H`'s header is not matched against file names. "roffbib:
+unknown flag: ..." is written on standard error; heirloom's echoes it
+on standard output, ahead of the bibliography. A formatter that can't
+be run gets "roffbib: path: message" and status 127.
+
+Test: `roffbib/unknown`.

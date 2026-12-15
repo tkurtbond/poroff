@@ -1,0 +1,5 @@
+Not enough arguments for -p option.
+Usage:  addbib [-p promptfile] [-a] database
+	-p: the promptfile defines alternate fields
+	-a: don't include prompting for the abstract
+

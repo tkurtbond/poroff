@@ -1,0 +1,5 @@
+No bibliofile specified after -a.
+Usage:  addbib [-p promptfile] [-a] database
+	-p: the promptfile defines alternate fields
+	-a: don't include prompting for the abstract
+

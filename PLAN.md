@@ -466,7 +466,10 @@ where text is built from many pieces, as troff's will be.
   writes one naming the build tree's `build/lib/poroff` (for `build/bin`
   and the tests) and one naming `$(LIBDIR)`, `$(PREFIX)/lib/poroff`,
   with which `make install` builds the tools it installs, in
-  `build/install`. Each is rewritten only when it changes. No data is
+  `build/install`. Each is rewritten only when it changes. Since Phase
+  13.2, chunk 3, it names the commands' directory too (`build/bin`,
+  `$(BINDIR)`), for roffbib, which runs refer and nroff from it as
+  upstream's script runs them from `@BINDIR@`. No data is
   shipped yet: each file comes with the phase that first reads it.
 
 ### Phase 2.3: Command lines [done]
@@ -6931,7 +6934,8 @@ sadric, which was out of reach.
   indexes made by the reference's `indxbib`) with each option; the
   manuals' refer pages already go through tbl and eqn. `tmac/bib`,
   for `roffbib`, is still `data/doctools/tmac/bib.in`, its
-  `@MACDIR@` not filled in (Phase 13.2).
+  `@MACDIR@` not filled in (Phase 13.2). (Phase 13.2, chunk 3: it was
+  already filled in and installed by Phase 7.8's `installdata`.)
 
 - **The user's choices (2026-12-14):** #1b, each citation's query
   read afresh, so every lookup in an index works; #2b, adjacent
@@ -7335,6 +7339,58 @@ Chunks:
     (`sortbib/words`).
   - #4b: lookbib with no hunt to run says so and goes on to the next
     query, as the C's does.
+
+#### Chunk 3: addbib and roffbib (2026-12-14, atla, poc 0.20.0)
+
+- **addbib** (`src/addbib.Mod`): as the C's, prompts, `-p`'s
+  promptfile, `-a`, `-` going back, `\` continuing a field, the
+  abstract, "Continue?" and the editor. The end of input (#4a): at a
+  field it ends the record's fields, and in the abstract the abstract,
+  as the C's `clearerr` does (on a terminal, a ctrl-D there ends the
+  record, as the C's); at "Continue?" it is `q`, where the C keeps the
+  last line read and, unless that began with `q`, `n`, `e` or `v`,
+  loops for ever. Read from a file, then, the end of input anywhere
+  finishes the record and stops addbib, as #4a has it. `RoffInput`
+  gained `ClearEof`, the C's `clearerr`, for the terminal.
+  Fixed (decision 11): the end of input inside a continued field
+  (the C loops on its stale line), the database written through a
+  closed `FILE` after the editor (poroff reopens it), an editor that
+  can't be run (the C's child goes on as a second addbib; poroff says
+  "addbib: name: message" and asks "Continue?" again), the
+  promptfile's prompts and keys copied unbounded and its 51st entry
+  stored before the count is checked, a one-byte line read at
+  `line[-1]`. SIGINT and SIGQUIT are ignored while the editor runs,
+  as in the C, through pounix's new `UnixProcesses.IgnoreInterrupts`
+  and `RestoreInterrupts` (pounix's Phase 14), the child getting them
+  back as they were: the user's #1b (2026-12-14), raised when pounix
+  had no way to ignore a signal.
+- **roffbib** (`src/roffbib.Mod`): the script's options, then
+  `.ds TL` and the header's words, as echo writes them, and refer
+  `-a1 -B` of the databases, given to nroff (or troff with `-Q`) with
+  the flags and the macros, run through pounix with no shell (#2a),
+  refer's output copied into the formatter's input. refer, nroff and
+  troff are run from the commands' directory, which `RoffConfig`
+  now names too (`BinDir`, written by `tools/mkconfig LIBDIR BINDIR`:
+  `build/bin` in the build tree, `$(BINDIR)` installed), as the
+  script's `@BINDIR@`. An unknown flag is said on standard error
+  (#6b). A formatter that can't be run is "roffbib: path: message",
+  status 127, as the shell's.
+- **The tests.** `test/cases/addbib` (23, run with `.stdin`, the
+  database in `.files`; four `.differs`, where the C loops for ever
+  or runs a second addbib: `abstract`, `eof-continue`,
+  `eof-continued`, `editor-missing`; `editor` runs the scripts
+  `ed/show` and `vi/show` as editors) and `test/cases/roffbib` (9,
+  one `.differs`, `unknown` (#6b)); `abstract-q` compares an abstract
+  with the reference, the C's stale last line beginning with `q`.
+- **Results** (2026-12-14, poc 0.20.0): `make test` on atla 1089 ok;
+  `make valgrind VGTOOLS="addbib roffbib"` clean (24 and 9 runs);
+  `make compare` 563 of 576, the five new runs (sortbib and roffbib
+  over `refer/papers`) the same and the other thirteen agreed. On the
+  six BSD hosts roffbib's `troff` case first failed (status 127):
+  roffbib's cases ran before troff was built, as each tool's cases
+  needed only its own program; the `GNUmakefile` now makes them need
+  refer, nroff and troff too, and with that the tests pass on the six
+  (1089 ok each). Phase 13.2 is done.
 
 ## Phase 14: Portability and speed
 

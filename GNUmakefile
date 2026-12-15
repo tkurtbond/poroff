@@ -32,10 +32,11 @@
 #
 # The tools find their data (macros, fonts, tables: PLAN.md, decision 7)
 # in a directory written into them, by the module RoffConfig that
-# tools/mkconfig generates: $(BUILD)/gen's names the build tree's
-# $(BUILD)/lib/poroff, for build/bin and the tests; $(BUILD)/install/gen's
-# names $(LIBDIR), $(PREFIX)/lib/poroff, and `make install` installs tools
-# built with it, in $(BUILD)/install.
+# tools/mkconfig generates, and roffbib the commands it runs in another:
+# $(BUILD)/gen's names the build tree's $(BUILD)/lib/poroff and
+# $(BUILD)/bin, for build/bin and the tests; $(BUILD)/install/gen's names
+# $(LIBDIR), $(PREFIX)/lib/poroff, and $(BINDIR), and `make install`
+# installs tools built with it, in $(BUILD)/install.
 #
 # The data is kept in data/, laid out as it is installed, but for the
 # links upstream's install makes and the macro packages' paths, which
@@ -129,12 +130,12 @@ INSTALL_CONFIG := $(BUILD)/install/gen/RoffConfig.Mod
 
 $(CONFIG): FORCE
 	@mkdir -p $(dir $@)
-	@tools/mkconfig $(CURDIR)/$(BUILD)/lib/poroff > $@.new
+	@tools/mkconfig $(CURDIR)/$(BUILD)/lib/poroff $(CURDIR)/$(BUILD)/bin > $@.new
 	@if cmp -s $@.new $@; then rm -f $@.new; else mv $@.new $@; fi
 
 $(INSTALL_CONFIG): FORCE
 	@mkdir -p $(dir $@)
-	@tools/mkconfig $(LIBDIR) > $@.new
+	@tools/mkconfig $(LIBDIR) $(BINDIR) > $@.new
 	@if cmp -s $@.new $@; then rm -f $@.new; else mv $@.new $@; fi
 
 # what poc -version says, rewritten only when it changes, so that what is
@@ -182,6 +183,11 @@ $(BUILD)/cases/%.passed: $(BUILD)/bin/% $$(wildcard test/cases/$$*/*) \
   tools/runcases tools/normalize $(DATA_STAMP) $(REFTOOLS_STAMP)
 	tools/runcases $(BUILD)/bin $* $(BUILD)/cases/$*
 	touch $@
+
+# roffbib runs refer and nroff or troff from build/bin, so its cases
+# need them built too
+$(BUILD)/cases/roffbib.passed: $(BUILD)/bin/refer $(BUILD)/bin/nroff \
+  $(BUILD)/bin/troff
 
 VGTOOLS ?= $(TOOLS)
 

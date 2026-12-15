@@ -1,0 +1,2 @@
+No tabs between promptfile fields.
+Format: prompt-string <TAB> %key

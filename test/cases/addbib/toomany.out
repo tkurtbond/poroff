@@ -1,0 +1,7 @@
+Too many arguments with no options.
+Usage:  addbib [-p promptfile] [-a] database
+	-p: the promptfile defines alternate fields
+	-a: don't include prompting for the abstract
+
+out.db: none
+other.db: none

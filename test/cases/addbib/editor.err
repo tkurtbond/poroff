@@ -1,0 +1,3 @@
+editor: ed/show out.db
+editor: vi/show +$ out.db
+editor: vi/show +$ out.db

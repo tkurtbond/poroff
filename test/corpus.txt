@@ -634,3 +634,12 @@ nroff  @SRC@/refer/papers   refer -s -l -n -p Rv7man -p Rbstjissue @TEST@/refer/
 refer  @SRC@/refer/papers   mkdir -p ix && cp Rv7man Rbstjissue ix && (cd ix && indxbib Rv7man Rbstjissue) && printf 'See\n.[\nkernighan cherry\n.]\nend\n' | refer -p ix/Rv7man
 refer  @SRC@/refer/papers   mkdir -p ix && cp Rv7man Rbstjissue ix && (cd ix && indxbib Rv7man Rbstjissue) && printf 'Its overview\n.[\nritchie thompson bstj 1978\n.]\nsays so.\n' | refer -e -n -p ix/Rv7man
 refer  @SRC@/refer/papers   mkdir -p ix && cp Rv7man Rbstjissue ix && (cd ix && indxbib Rv7man Rbstjissue) && printf 'Lex\n.[\nlesk lex\n.]\n' | refer -s -l -p ix/Rv7man
+
+# refer's companions (Phase 13.2, chunk 3): upstream's papers sorted
+# and set as a bibliography. The reference's sortbib sorts only with
+# _POSIX2_VERSION=199209 (PLAN.md, Phase 13.2, chunk 2).
+sortbib @SRC@/refer/papers  _POSIX2_VERSION=199209 sortbib Rv7man Rbstjissue
+sortbib @SRC@/refer/papers  _POSIX2_VERSION=199209 sortbib -sT Rv7man
+roffbib @SRC@/refer/papers  roffbib Rv7man
+roffbib @SRC@/refer/papers  _POSIX2_VERSION=199209 sortbib Rbstjissue | roffbib -x -H Papers
+roffbib @SRC@/refer/papers  roffbib -Q Rbstjissue

@@ -1,0 +1,6 @@
+Invalid command line flag: -z
+Usage:  addbib [-p promptfile] [-a] database
+	-p: the promptfile defines alternate fields
+	-a: don't include prompting for the abstract
+
+out.db: none
