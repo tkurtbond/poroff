@@ -3136,3 +3136,68 @@ Phase 13.2, chunk 1).
   heirloom's says "Can't read input (null)".
 
 Tests: `inv/hzero`, `inv/inone`.
+
+## lookbib and sortbib
+
+### lookbib runs hunt with no shell
+
+heirloom's lookbib gives each query to `hunt database` through a
+shell (`popen`); poroff's runs hunt itself, with the database as its
+one argument, so a name holding a blank or a shell's special
+character is taken as it is. A query line is read whole, where
+heirloom's takes more than BUFSIZ bytes as several lines. If hunt
+can't be run, poroff's lookbib says so in the system's words, where
+heirloom's shell says hunt is not found; both go on to the next line
+(#4b, 2026-12-14).
+
+### sortbib's sorting (#2b, #3b, 2026-12-14)
+
+heirloom's sortbib writes its keys to a temporary file and sorts it
+with `sort +4f +0n +1n`, which GNU sort refuses unless
+`_POSIX2_VERSION=199209` is in the environment (the records then
+come out unsorted). poroff's sorts in its own process, with no
+temporary file and no limit on the number of databases or a record's
+length. It folds every letter's case, as GNU sort `-f` does in a
+UTF-8 locale (Fedora's, with its multibyte patch): each character
+made upper case by Unicode's simple mapping, then compared by code
+point, so "élan" comes before "Émile". refer's `-s` folds the same
+way. Under the C locale, and with upstream's GNU sort in any locale,
+only ASCII letters are folded.
+
+poroff's sortbib and refer do not look at the locale. They take two
+new options instead (the user's #1a, #2a): `-A` folds only the ASCII
+letters, as heirloom's does in the C locale, and `-U` folds every
+letter, the default; the last given wins. heirloom's refer ignores
+both letters, and its sortbib opens either as a database. In sortbib,
+like `-s`, each is taken only before at least one database, and the
+options may come in any order (heirloom's takes `-s` only as the
+first argument); its usage lists them.
+
+Every word of a `%` line counts: heirloom's reads only the first
+eight, so the surname of a nine-word `%A` line is its eighth word,
+and titles alike in their first seven words sort as equal.
+
+A line with no field letter, as `% text`, is part of no key (#1b):
+heirloom's matches it against the end of the key string, so with
+fewer than four key letters it is one more key.
+
+Tests: `sortbib/fold`, `sortbib/utf-fold`, `refer/bib-fold-s`,
+`refer/bib-fold-sT` (the same as heirloom's on atla), `sortbib/fold-A`
+and `refer/bib-fold-sA` (the same as heirloom's without `-A` under
+`LC_ALL=C`), `sortbib/fold-U`, `sortbib/usage`, `sortbib/words`,
+`sortbib/percent`.
+
+### sortbib's errors (decision 11)
+
+- The key letters are the ones given: heirloom's reads four letters
+  whatever the length of `-sKEYS`, past its end into the next
+  argument, so `sortbib -sA Rv7man` sorts by `%R` and `%v` too.
+- `-s` with no letters sorts by `AD`, the default; heirloom's
+  crashes.
+- An empty file has no records: nothing is written, status 0;
+  heirloom's reads a line it never read and says "sortbib: Success",
+  status 1.
+- A `%A` line with no words sorts as the surname `%A`; heirloom's
+  reads before its array of words.
+
+Tests: `sortbib/in-keys`, `sortbib/s-alone`, `sortbib/empty`.

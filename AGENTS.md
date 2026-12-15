@@ -431,6 +431,15 @@ with `papers/Ind` made from `data/reftools/papers` at `make` and
 user's choices and decision 11's fixes; runcase's `.files` checks the
 files a tool writes. valgrind is clean, and the tests pass on the
 five x86 BSD hosts.
+Chunk 2 is done (2026-12-14, poc 0.20.0): lookbib
+(`src/lookbib.Mod`, running reftools' hunt through pounix) and
+sortbib (`src/sortbib.Mod`, sorting in-process). Their cases
+(`test/cases/lookbib`, `sortbib`) match the reference apart from
+decision 11's fixes and the user's choices (#1b to #4b: every
+letter's case folded, as GNU sort `-f` does in UTF-8, in sortbib and
+refer's `-s`, `src/RefFold.Mod`, or ASCII's alone with `-A`;
+every word of a `%` line a key); valgrind is clean,
+and the tests pass on the five x86 BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

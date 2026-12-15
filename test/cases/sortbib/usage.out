@@ -1,0 +1,4 @@
+Usage:  sortbib [-A|-U] [-sKEYS] database [...]
+	-s: sort by fields in KEYS (default is AD)
+	-A: fold the case of ASCII letters only
+	-U: fold the case of every letter (the default)

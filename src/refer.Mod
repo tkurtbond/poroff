@@ -69,7 +69,10 @@ MODULE refer;
    - The list, the text held for sorting and the references held back
      are kept in memory, not in files in /tmp; the list is sorted in
      the process, as sort -f in C.UTF-8 sorts it (PLAN.md, Phase 13.1,
-     #6b).
+     #6b), every letter's case folded, not ASCII's alone (RefFold;
+     Phase 13.2, chunk 2's #2b). -A folds the ASCII letters' alone, as
+     sort -f does in the C locale, and -U every letter's, the default
+     (the user's #1a #2a); the C takes either as no option.
    - Signals one after another, with no -s, are parted by ",\|", as
      -l's are, where the C parts them by the byte 7, meant for -s's
      ranges only (#2b).
@@ -103,7 +106,7 @@ MODULE refer;
    - -p with no file after it is an error, where the C searches a
      database with no name and crashes (#7a). *)
 
-IMPORT S := RoffStrings, T := RefText, RefHunt, RefKeys, RoffInput,
+IMPORT S := RoffStrings, T := RefText, RefFold, RefHunt, RefKeys, RoffInput,
   RoffOut, RoffDiag, RoffArgs, RoffData, UnixErrors;
 
 CONST
@@ -929,26 +932,19 @@ BEGIN
 END ChkDup;
 
 (* Whether line a comes before line b, as sort -f orders them in
-   C.UTF-8: ASCII letters folded to capitals, then the bytes as they
-   are *)
-PROCEDURE Before(a, b: S.String): BOOLEAN;
-  VAR i: LONGINT; x, y: CHAR;
+   C.UTF-8: their case folded (RefFold, fa and fb), then, if the same,
+   the bytes as they are *)
+PROCEDURE Before(a, fa, b, fb: S.String): BOOLEAN;
+  VAR c: INTEGER;
 BEGIN
-  i := 0;
-  WHILE (a[i] # 0X) & (CAP(a[i]) = CAP(b[i])) OR
-      (a[i] # 0X) & ~T.IsAlpha(a[i]) & (a[i] = b[i]) DO INC(i) END;
-  x := a[i]; y := b[i];
-  IF T.IsAlpha(x) THEN x := CAP(x) END;
-  IF T.IsAlpha(y) THEN y := CAP(y) END;
-  IF x # y THEN RETURN x < y END;
-  i := 0;
-  WHILE (a[i] # 0X) & (a[i] = b[i]) DO INC(i) END;
-  RETURN a[i] < b[i]
+  c := RefFold.Compare(fa^, fb^);
+  IF c = 0 THEN c := RefFold.Compare(a^, b^) END;
+  RETURN c < 0
 END Before;
 
 (* The list's lines sorted, as sort -f, in a stable merge sort *)
 PROCEDURE SortF(b: T.Buffer);
-  VAR lines, tmp: Strings; n, i, start: LONGINT;
+  VAR lines, folded, tmp, ftmp: Strings; n, i, start: LONGINT;
 
   PROCEDURE Merge(lo, hi: LONGINT);
     VAR mid, i, j, k: LONGINT;
@@ -958,14 +954,15 @@ PROCEDURE SortF(b: T.Buffer);
     Merge(lo, mid); Merge(mid, hi);
     i := lo; j := mid; k := lo;
     WHILE (i < mid) & (j < hi) DO
-      IF Before(lines[j], lines[i]) THEN tmp[k] := lines[j]; INC(j)
-      ELSE tmp[k] := lines[i]; INC(i)
+      IF Before(lines[j], folded[j], lines[i], folded[i]) THEN
+        tmp[k] := lines[j]; ftmp[k] := folded[j]; INC(j)
+      ELSE tmp[k] := lines[i]; ftmp[k] := folded[i]; INC(i)
       END;
       INC(k)
     END;
-    WHILE i < mid DO tmp[k] := lines[i]; INC(i); INC(k) END;
-    WHILE j < hi DO tmp[k] := lines[j]; INC(j); INC(k) END;
-    FOR k := lo TO hi - 1 DO lines[k] := tmp[k] END
+    WHILE i < mid DO tmp[k] := lines[i]; ftmp[k] := folded[i]; INC(i); INC(k) END;
+    WHILE j < hi DO tmp[k] := lines[j]; ftmp[k] := folded[j]; INC(j); INC(k) END;
+    FOR k := lo TO hi - 1 DO lines[k] := tmp[k]; folded[k] := ftmp[k] END
   END Merge;
 
 BEGIN
@@ -973,12 +970,13 @@ BEGIN
   FOR i := 0 TO b.len - 1 DO IF b.s[i] = 0AX THEN INC(n) END END;
   IF (b.len > 0) & (b.s[b.len - 1] # 0AX) THEN INC(n) END;
   IF n = 0 THEN RETURN END;
-  NEW(lines, n); NEW(tmp, n);
+  NEW(lines, n); NEW(folded, n); NEW(tmp, n); NEW(ftmp, n);
   n := 0; start := 0;
   FOR i := 0 TO b.len - 1 DO
     IF b.s[i] = 0AX THEN lines[n] := S.Sub(b.s^, start, i - start); INC(n); start := i + 1 END
   END;
   IF start < b.len THEN lines[n] := S.Sub(b.s^, start, b.len - start); INC(n) END;
+  FOR i := 0 TO n - 1 DO folded[i] := RefFold.Fold(lines[i]^) END;
   Merge(0, n);
   T.Clear(b);
   FOR i := 0 TO n - 1 DO T.String(b, lines[i]^); T.Char(b, 0AX) END
@@ -1285,6 +1283,8 @@ BEGIN
       IF a[2] # 0X THEN convert := Tail(a^, 2) END
     | "S": science := TRUE; labels := TRUE
     | "P": postpunct := TRUE
+    | "A": RefFold.unicode := FALSE
+    | "U": RefFold.unicode := TRUE
     ELSE
     END;
     INC(k)

@@ -7279,6 +7279,63 @@ Chunks:
     the system's time, once pounix (or poroff) has `times()` or
     `getrusage()`.
 
+#### Chunk 2: lookbib and sortbib (2026-12-14, atla, poc 0.20.0)
+
+- **lookbib** (`src/lookbib.Mod`): as the C's, but it runs
+  `lib/poroff/reftools/hunt` with the database as its one argument
+  (pounix, no shell), so a name with a blank is taken as it is, and a
+  line is read whole. Checked against the reference on an index
+  (`papers/Ind`) and a plain database, lines of three bytes or fewer,
+  lines holding a 0X, a missing database, the usage, and on a
+  terminal (`script`) the instructions: all the same.
+- **sortbib** (`src/sortbib.Mod`): the records and keys as the C's,
+  sorted in-process as `sort +4f +0n +1n` (Phase 13.1's #6b, the
+  case folded as below, #2b), with no temporary file and no
+  limits (#4b of 13.1). The reference sorts only with
+  `_POSIX2_VERSION=199209` in its environment, so the cases have it
+  in `.env`. Fixed (decision 11): the key string read past its end
+  into the next argument (`-sA Rv7man` sorts by `%R` and `%v` too),
+  `-s` with no letters (a crash; poroff takes `AD`), an empty file
+  (`line` read uninitialized: "sortbib: Success", status 1; poroff
+  gives nothing, status 0), and a `%A` line with no words (`wd[-1]`).
+- **The tests.** `test/cases/sortbib` (28, six `.differs`:
+  `in-keys`, `s-alone`, `empty`, `percent` (#1b), `words` (#3b) and
+  `usage` (the options #1a))
+  and `test/cases/lookbib` (5, its plain
+  database `small.bib` in the case's directory, as hunt's #3a
+  requires of the reference).
+- **Results** (2026-12-14, poc 0.20.0): `make test` on atla passes
+  (1051 ok); `make valgrind VGTOOLS="sortbib lookbib"` is clean; the
+  tests pass on the five x86 BSD hosts (1051 ok each). After the
+  user's choices below: `make test` on atla 1054 ok, `make valgrind
+  VGTOOLS="sortbib lookbib refer"` clean (26, 5 and 97 runs), and
+  the tests pass on the five x86 BSD hosts (1054 ok each). With the
+  options `-A` and `-U` (pure Oberon, so atla alone): `make test`
+  1057 ok, `make valgrind VGTOOLS="sortbib refer"` clean (28 and 98
+  runs).
+- **The user's choices** (2026-12-14), raised after the chunk:
+  - #1b: a `%` line with no field letter (`% text`) is part of no
+    key; the C matches it against the key string's terminator, so
+    under `AD` it is a third key (`sortbib/percent`).
+  - #2b: case folded for every letter, as GNU sort `-f` (Fedora's)
+    does in C.UTF-8: Unicode's simple upper case, compared by code
+    point, invalid bytes as they are (`src/RefFold.Mod`), in sortbib
+    and refer's `-s` alike; the same as the reference on atla
+    (`sortbib/fold`, `utf-fold`, `refer/bib-fold-s`, `bib-fold-sT`).
+    "Maybe" options to force ASCII or UTF-8, raised with the user,
+    who chose (2026-12-14) #1a, `-A` (ASCII letters only) and `-U`
+    (every letter) in both sortbib and refer, the last given winning,
+    and #2a, every letter folded by default, the locale not looked at.
+    sortbib takes them, as its `-s`, only before at least one
+    database, in any order; its usage lists them (`sortbib/usage` now
+    `.differs`). Tests: `sortbib/fold-A` and `refer/bib-fold-sA`, made
+    by the reference without `-A` under `LC_ALL=C`, and
+    `sortbib/fold-U` (`-A -U`, `fold`'s expected files).
+  - #3b: every word of a `%` line counts, not the first eight
+    (`sortbib/words`).
+  - #4b: lookbib with no hunt to run says so and goes on to the next
+    query, as the C's does.
+
 ## Phase 14: Portability and speed
 
 ### Phase 14.1: The BSD hosts
