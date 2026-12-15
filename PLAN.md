@@ -7659,6 +7659,9 @@ on the six.
 - `make test` (1089 ok, 0 FAIL) and `make valgrind` for dpost (clean on
   183 runs) pass on atla.
 
+Phase 14.3 is done (2026-12-15, poc 0.20.0): at 065ad19 `make test`
+(1089 ok, 0 FAIL) passes on the six.
+
 ## Phase 15: Installing and documenting
 
 ### Phase 15.1: Installing

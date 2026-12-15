@@ -457,6 +457,13 @@ rest is poc-rtl built at `-opt 0` there, for IEEE reals on the x87:
 Peaseblossom's PLAN.md, "Ongoing implementation enhancements", item
 27 (#3b). `src/RoffHeap.Mod` sets the collector's first chunk to 2 MB
 for troff and nroff (#2a). The tests pass on the six.
+Phase 14.3, memory, is done (2026-12-15, poc 0.20.0): `make
+valgrind` is clean over every tool's cases, and `tools/memcorpus`
+measures each corpus run's peak memory against the reference's (1.33
+times on atla, most of it the collector's heap at twice the live data,
+Peaseblossom's PLAN.md item 28, #2b). dpost's output streams are
+chains of blocks (#1b): 11.2 MB where it took 16.3 on a document
+supplying OpenType fonts. The tests pass on the six.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
