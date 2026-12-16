@@ -1,0 +1,19 @@
+'vI
+'vS
+'ta 4i 4.25i 5.5iR
+'in .5i
+'-F
+.ds =F lang-mlisp-index.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+;\c\c
+'+C
+	a	comment
+\c
+'-C
+(defun	foo	(x)
+	(setq	y	"str")
+	(if	(=	x	1)	\'a	\'b))
+(defun	bar	()	(foo	1))
+'vE

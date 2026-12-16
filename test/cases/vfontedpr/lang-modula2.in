@@ -1,0 +1,11 @@
+MODULE Hello;
+(* comment (* nested *) *)
+FROM InOut IMPORT WriteString, WriteLn;
+VAR i: INTEGER;
+PROCEDURE P(x: INTEGER): INTEGER;
+BEGIN
+	RETURN x * 2
+END P;
+BEGIN
+	WriteString("Hello"); WriteString('it''s'); WriteLn
+END Hello.

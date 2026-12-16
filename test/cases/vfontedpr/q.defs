@@ -1,0 +1,20 @@
+# a comment entry: q|never
+base|b:\
+	:pb=^\d?(static|extern)?\d?\p\d?\(\a?\)(\d|{):\
+	:bb={:be=}:cb=/*:ce=*/:sb=":se=\e":lb=':le=\e':\
+	:kw=if else while for return int static extern:
+child|ch:oc:kw=IF ELSE Begin End:tc=base:
+cancel:kw@:sb@:tc=base:
+lisp|l:pl:px=\(def:pb=^\d?\(def\a\d\p\d:bb=\(:be=\):cb=;:ce=$:sb=":se=\e":id=-_*?!:kw=defun setq let lambda:
+top:tl:pb=^\d?\p\d?\(:bb={:be=}:kw=int:
+alt:pb=(proc|func)\d\p:cb=(#|//):ce=$:ab=\{:ae=\}:bb=begin|do:be=end|od:kw=proc func begin end do od:
+empty::kw=foo bar:cb=#:ce=$:
+esc:cb=x\:y:ce=$:kw=a\:b c:
+opt:pb=^ab?c\d\p:sb=q?r:se=r:kw=x:
+hat:sb=^%:se=$:cb=\$\$:ce=$$:kw=%:
+paren:sb=(a(b|c)d)?e:se=z:kw=k:
+loop:tc=loop2:
+loop2:tc=loop:
+bad
+noend:kw=x:tc=nonesuch:
+short:tc=b

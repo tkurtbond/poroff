@@ -1,0 +1,31 @@
+'vI
+'vS
+'-F
+.ds =F lang-csh.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+#\c\c
+'+C
+!\f2\h'\w' 'u-\w'/'u'/\fPbin\f2\h'\w' 'u-\w'/'u'/\fPcsh
+\c
+'-C
+#\c\c
+'+C
+ a comment
+\c
+'-C
+\*(+Kforeach\*(-K f (\f2*\fP\&.c)
+\h'|11n'\*(+Kecho\*(-K "$f"; \*(+Kset\*(-K x = \`ls\`
+\*(+Kend\*(-K
+\*(+Kif\*(-K ($#\c\c
+'+C
+\c
+'-C
+\*(+Kargv\*(-K > 0) \*(+Kthen\*(-K
+\h'|11n'\*(+Kswitch\*(-K ($1)
+\h'|11n'\*(+Kcase\*(-K a:
+\h'|21n'\*(+Kbreaksw\*(-K
+\h'|11n'\*(+Kendsw\*(-K
+\*(+Kendif\*(-K
+'vE

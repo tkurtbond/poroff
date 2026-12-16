@@ -1,0 +1,44 @@
+'vI
+'vS
+'ta 4i 4.25i 5.5iR
+'in .5i
+'-F
+.ds =F lang-c-index.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+\f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP\c\c
+'+C
+	A	sample	for	vfontedpr:	procedures,	comments,	strings,	characters,
+	\f2*\fP	tabs	and	keywords\&.	\f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP\c
+'-C
+
+#include	<stdio\&.h>
+
+static	int	count;	\f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP\c\c
+'+C
+	how	many	\f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP\c
+'-C
+
+
+int
+main(int	argc,	char	\f2*\fP\f2*\fPargv)
+\*(+K{\*(-K
+	int	i;
+	char	c	=	\'\e\'\';
+
+	for	(i	=	0;	i	<	argc;	i++)	\*(+K{\*(-K
+	if	(argv[i][0]	==	\'\*-\')	\f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP\c\c
+'+C
+	an	option	\f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP\c
+'-C
+
+	count++;
+	else
+	printf("%s:	\e"%d\e"\en",	argv[i],	i);
+	\*(+K}\*(-K
+	return	0;
+\*(+K}\*(-K
+
+static	void	helper(void)	\*(+K{\*(-K	while	(count\*-\*-)	continue;	\*(+K}\*(-K
+'vE

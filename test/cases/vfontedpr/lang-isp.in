@@ -1,0 +1,6 @@
+! isp comment
+CPU.state :=
+begin
+** section **
+x<0:7> := y + 1 next
+end

@@ -1,0 +1,11 @@
+#!/bin/sh
+# comment with `quotes' and "dq"
+f() {
+	for i in a b c; do
+		echo "$i" 'x' `date`
+	done
+}
+case $1 in
+-x) exit 1 ;;
+esac
+if test -f x; then cat x; fi

@@ -1,0 +1,16 @@
+// a C++ comment
+#include <iostream>
+class Foo {
+public:
+	Foo() : x(0) {}
+	virtual ~Foo() {}
+	int get() const { return x; }  /* old style */
+private:
+	int x;
+};
+template <class T> T max(T a, T b) { return a > b ? a : b; }
+int Foo::bar(int y)
+{
+	std::cout << "x\n" << 'c' << y;
+	return y;
+}

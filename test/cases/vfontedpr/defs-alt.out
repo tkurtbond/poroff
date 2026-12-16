@@ -1,0 +1,50 @@
+'vI
+'vS
+'-F
+.ds =F defs-alt.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+static int main(int argc)
+\*(+K{\*(-K\c\c
+'+C
+
+\h'|11n'if (x) \f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP c \f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP return "a\e"b" 'c'; else x;
+\h'|11n'while (1) \*(+K{\*(-K for (;;) ; \*(+K}\*(-K\c
+'-C
+
+\*(+K}\*(-K
+int f() \*(+K{\*(-K\c\c
+'+C
+ return 0; \*(+K}\*(-K\c
+'-C
+
+(defun foo (a) (setq b "s") ; cmt
+  (let ((c 1)) c))
+(def x (defun bar () 1))
+\*(+Kproc\*(-K go \*(+Kbegin\*(-K #\c\c
+'+C
+ c
+\c
+'-C
+  \*(+Kdo\*(-K x \*(+Kod\*(-K \f2\h'\w' 'u-\w'/'u'/\fP\f2\h'\w' 'u-\w'/'u'/\fP\c\c
+'+C
+ c2
+\c
+'-C
+  \*(+K{\*(-K\c\c
+'+C
+ alt comment \*(+K}\*(-K\c
+'-C
+
+\*(+Kend\*(-K
+\*(+Kfunc\*(-K h
+abc name
+ac other
+ab name2
+qrxr qq rr
+%start x $$ y $$ z
+aede abde zz e z
+x a:b y foo bar ae
+IF If if Begin BEGIN
+'vE

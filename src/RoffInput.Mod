@@ -219,6 +219,16 @@ BEGIN
   IF ~r.failed THEN r.eof := FALSE END
 END ClearEof;
 
+(* What fstat says of r's file, standard input's too, which has no
+   path: vfontedpr writes the time it was last modified. Halts (103)
+   for a Reader that is closed. *)
+PROCEDURE FileStatus*(r: Reader; VAR info: UnixFiles.Info;
+    VAR err: UnixErrors.Error): BOOLEAN;
+BEGIN
+  ASSERT(r.open, Closed);
+  RETURN UnixFiles.FileStatus(r.fd, info, err)
+END FileStatus;
+
 (* Closes r; standard input stays open, as the C tools leave it *)
 PROCEDURE Close*(r: Reader);
   VAR p: Reader;

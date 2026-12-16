@@ -1,0 +1,11 @@
+# ratfor comment
+	subroutine copy
+	character getc
+	integer c
+	while (getc(c) != EOF)
+		call putc(c)
+	return
+	end
+	function f(x)
+	string s "abc"
+	end

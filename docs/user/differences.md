@@ -37,6 +37,8 @@ lists the differences an ordinary document is likely to show.
 - [refer's companions: mkey, inv, hunt, indxbib](#refers-companions-mkey-inv-hunt-indxbib)
 - [lookbib and sortbib](#lookbib-and-sortbib)
 - [addbib and roffbib](#addbib-and-roffbib)
+- [ptx](#ptx)
+- [vfontedpr](#vfontedpr)
 
 ## The differences you are likely to notice
 
@@ -81,6 +83,13 @@ Each is described in full in its tool's section.
   nothing through a shell
   ([indxbib](#indxbib-is-one-program-2a-3b-2026-12-14),
   [roffbib](#roffbib-runs-its-commands-with-no-shell-2a-6b-2026-12-14)).
+- **ptx** takes a tab as a space, keeps a last line with no newline,
+  and sorts in its own process, the same in every locale
+  ([tab](#a-tab-is-a-space-1b-2026-12-16),
+  [last line](#a-last-line-with-no-newline-2b-2026-12-16),
+  [sort](#the-sort-3b-2026-12-16)).
+- **vfontedpr**, vgrind's filter, passes UTF-8 text through
+  ([details](#a-byte-above-127-1b-2026-12-16)).
 - **`-mg`**: a line that begins with an escape, such as
   `\f[CR].SH`, is text, as groff reads it
   ([details](#a-line-that-begins-with-an-escape-under--mg-planmd-phase-153-3b)).
@@ -3348,3 +3357,150 @@ on standard output, ahead of the bibliography. A formatter that can't
 be run gets "roffbib: path: message" and status 127.
 
 Test: `roffbib/unknown`.
+
+## ptx
+
+### A tab is a space (#1b, 2026-12-16)
+
+A tab in a line of input is taken as a space, so it separates words,
+as ptx's manual says a tab does. heirloom's drops it, so
+"`fox<tab>jumps`" is the word "foxjumps".
+
+Test: `ptx/tab`.
+
+### A last line with no newline (#2b, 2026-12-16)
+
+A last line with no newline is read as if it had one, as in troff
+and eqn; heirloom's loses it. So is the last word of an ignore or
+only file with no break character after it (`-i`, `-o`), which
+heirloom's never stores.
+
+Tests: `ptx/nonewline`, `ptx/ignore-nonewline`.
+
+### The sort (#3b, 2026-12-16)
+
+heirloom's writes the permutations to a temporary file and sorts them
+with `sort -d [-f] -t<DEL> +0 -1 +1`, so their order follows the
+locale and the system's sort. poroff's sorts them in its own process,
+with no temporary file, as GNU sort does under `LC_ALL=C.UTF-8`
+(Fedora's, with its multibyte patch): with only letters, digits and
+blanks counted (`-d`), every letter made upper case with `-f`, and the
+characters compared by code point. Its order is the same everywhere.
+
+Tests: every case in `ptx` not marked `.differs`, the same as
+heirloom's on atla, among them `ptx/fold`, `ptx/unicode`,
+`ptx/unicodef` and `ptx/dashd`.
+
+### An option with no argument (#4a, 2026-12-16)
+
+`-w`, `-g`, `-i`, `-o` or `-b` as the last argument says "Missing
+argument: -w" (with the option's letter) on standard error, status 1.
+heirloom's reads past its arguments: `-w` or `-g` dies of a
+segmentation fault, `-i` or `-o` says "Cannot open  file (null)",
+and `-b` is passed over.
+
+Tests: `ptx/missing`, `ptx/missing-i`.
+
+### No limit on the ignore or only file (#5b, 2026-12-16)
+
+The ignore or only file may hold any number of words. heirloom's
+stops with "Too many words" after 2048, or about 245,000 characters.
+
+Test: `ptx/manywords`.
+
+### Long lines (decision 11)
+
+A line may be of any length. heirloom's makes room for a line 200
+bytes at a time where it needs four bytes a character, so a line of
+50 characters or more writes past its buffer, and it usually dies
+("malloc(): invalid size", status 134) before writing anything.
+
+Test: `ptx/longline` (the same as heirloom's with its buffer made
+large enough).
+
+### No temporary file, no signals caught
+
+poroff's ptx writes no temporary file, so it catches no signals to
+remove one: a broken pipe ends it as it ends any program. heirloom's
+catches SIGHUP, SIGINT, SIGPIPE and SIGTERM, and exits with the
+signal's number as its status.
+
+## vfontedpr
+
+vfontedpr is vgrind's filter, installed beside the data, as
+heirloom's is; vgrind runs it.
+
+### A byte above 127 (#1b, 2026-12-16)
+
+A byte above 127 is written as it is, so UTF-8 text comes through
+whole. heirloom's takes it for a control character, on a machine
+where `char` is signed (x86), and writes `^` and the byte with 40H
+set: `café` becomes `caf^\xC3^\xE9`. Where `char` is unsigned (arm64)
+heirloom's passes it through too. Tabs are set as heirloom's sets
+them, counting a UTF-8 character's columns.
+
+Tests: `vfontedpr/utf8`, `vfontedpr/utf8-width`.
+
+### A last line with no newline (#2b, 2026-12-16)
+
+A last line with no newline is read as if it had one. heirloom's
+writes the next request on the end of it (`}'vE`), so troff never
+sees the request.
+
+Tests: `vfontedpr/nonl`, `vfontedpr/nonl-comment`.
+
+### No limits in vgrindefs (#3b, 2026-12-16)
+
+An entry of the vgrindefs file may be of any length, and so may a
+`tc=` name. heirloom's cuts an entry at 1024 bytes ("Vgrind entry too
+long"), reading the rest of the line as another entry, and a `tc=`
+name at 15 bytes.
+
+Tests: `vfontedpr/defs-long`, `vfontedpr/defs-longtc`.
+
+### The last entry with no newline (#4b, 2026-12-16)
+
+The vgrindefs file's last entry is read when no newline follows it.
+heirloom's never reads it: "no entry for language".
+
+Test: `vfontedpr/defs-noeol`.
+
+### Errors (#6b, #9b, 2026-12-16)
+
+- `-d` with no file says "missing argument to option -d" and exits
+  1. heirloom's looks for a file named by a null pointer, "cannot
+  find vgrindefs file (null)".
+- An option vfontedpr doesn't know, `--` among them, says "bad option
+  -z" (with the option) and exits 1. heirloom's passes over it.
+- "no entry for language" and "cannot find vgrindefs file" exit 1, as
+  do "Bad vgrind entry" and "Infinite tc= loop", which come before
+  "no entry for language". heirloom's says the same, and exits 0.
+
+Tests: `vfontedpr/opt-d-missing`, `vfontedpr/opt-bad`,
+`vfontedpr/opt-dashdash`, `vfontedpr/no-language`,
+`vfontedpr/no-defs`, `vfontedpr/defs-loop`, `vfontedpr/defs-bad`,
+`vfontedpr/defs-noend`.
+
+### Memory bugs fixed (decision 11)
+
+- A second standard input (`- -`, or `-f` given twice) reads what is
+  left of it, nothing. heirloom's reads from the stream it closed,
+  and dies of a segmentation fault.
+- A regular expression in vgrindefs may hold a string of any length,
+  and an alternative of any length. heirloom's keeps their lengths
+  and offsets in a signed byte, so past 127 bytes it matches wrongly,
+  or not at all.
+- A `|` with nothing before it, as in `cb=|#`, is an alternation with
+  an empty first choice. heirloom's writes through a null pointer, and
+  dies.
+- `$` at the end of a last line with no newline matches there.
+  heirloom's goes on past it into what an earlier, longer line left.
+- heirloom's reads before an entry looking for its last `:`, past a
+  `tc=` name with no `:` after it, and before a string's area to see
+  whether its first byte follows a backslash. poroff stops at the
+  entry's ends, and a value's first byte follows nothing.
+
+Tests: `vfontedpr/stdin-twice`, `vfontedpr/defs-longlit`,
+`vfontedpr/defs-longalt`, `vfontedpr/defs-bar`,
+`vfontedpr/nonl-comment`, and `vfontedpr/defs-short` and
+`vfontedpr/defs-noend`.

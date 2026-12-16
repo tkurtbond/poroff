@@ -1,0 +1,9 @@
+'vI
+'vS
+'-F
+.ds =F nul.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+\*(+Kint\*(-K a\*(+Kint\*(-K d;
+'vE

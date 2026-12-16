@@ -1,0 +1,18 @@
+'vI
+'vS
+'-F
+.ds =F lang-isp.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+!\c\c
+'+C
+ isp comment
+\c
+'-C
+CPU\&.state :=
+\*(+Kbegin\*(-K
+\f2*\fP\f2*\fP section \f2*\fP\f2*\fP
+x<0:7> := y + 1 \*(+Knext\*(-K
+\*(+Kend\*(-K
+'vE

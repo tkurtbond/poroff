@@ -1,0 +1,28 @@
+'vI
+'vS
+'-F
+.ds =F lang-yacc.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+%\*(+K{\*(-K
+\*(+K#include\*(-K <stdio\&.h>
+\f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP\c\c
+'+C
+ comment \f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP\c
+'-C
+
+%\*(+K}\*(-K
+%token NUM
+%%
+expr\h'|11n': expr \'+\' term\h'|31n'\*(+K{\*(-K $$ = $1 + $3; \*(+K}\*(-K
+\h'|11n'| term
+\h'|11n';
+term\h'|11n': NUM ;
+%%
+int main(void) \*(+K{\*(-K return yyparse(); \*(+K}\*(-K
+static int f(int x)
+\*(+K{\*(-K
+\h'|11n'return x\f2\h'\w' 'u-\w'/'u'/\fP2\f2*\fP3;
+\*(+K}\*(-K
+'vE

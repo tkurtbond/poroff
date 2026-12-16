@@ -1,0 +1,22 @@
+static int main(int argc)
+{
+	if (x) /* c */ return "a\"b" 'c'; else x;
+	while (1) { for (;;) ; }
+}
+int f() { return 0; }
+(defun foo (a) (setq b "s") ; cmt
+  (let ((c 1)) c))
+(def x (defun bar () 1))
+proc go begin # c
+  do x od // c2
+  { alt comment }
+end
+func h
+abc name
+ac other
+ab name2
+qrxr qq rr
+%start x $$ y $$ z
+aede abde zz e z
+x a:b y foo bar ae
+IF If if Begin BEGIN

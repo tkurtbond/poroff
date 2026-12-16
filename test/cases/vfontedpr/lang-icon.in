@@ -1,0 +1,9 @@
+# icon comment
+procedure main(args)
+	local x
+	every x := !args do write("arg: ", x)
+	if *args = 0 then stop("none")
+end
+procedure f(s)
+	return s || 'c'
+end

@@ -1,0 +1,15 @@
+program Hello(output);
+{ a comment }
+(* another
+   comment *)
+var i: integer; s: string;
+procedure Greet(n: integer);
+begin
+	if n > 0 then writeln('Hi, it''s ', n)
+	else writeln("x");
+end;
+function Sq(x: real): real;
+begin Sq := x * x end;
+BEGIN
+	Greet(3); s := 'a.b-c_d\e';
+END.

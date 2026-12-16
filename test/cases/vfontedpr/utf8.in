@@ -1,0 +1,4 @@
+int café(x)
+{
+	if (x) return "é";
+}

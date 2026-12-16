@@ -1,0 +1,30 @@
+'vI
+'vS
+'-F
+.ds =F lang-sh.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+#\c\c
+'+C
+!\f2\h'\w' 'u-\w'/'u'/\fPbin\f2\h'\w' 'u-\w'/'u'/\fPsh
+\c
+'-C
+#\c\c
+'+C
+ comment with `quotes' and "dq"
+\c
+'-C
+'FN f
+f() \*(+K{\*(-K
+\h'|11n'\*(+Kfor\*(-K i \*(+Kin\*(-K a b c; \*(+Kdo\*(-K
+\h'|21n'echo "$i" \'x\' \`date\`
+\h'|11n'\*(+Kdone\*(-K
+\*(+K}\*(-K\c\c
+'-F
+
+\*(+Kcase\*(-K $1 \*(+Kin\*(-K
+\*-x) \*(+Kexit\*(-K 1 ;;
+\*(+Kesac\*(-K
+\*(+Kif\*(-K \*(+Ktest\*(-K \*-f x; \*(+Kthen\*(-K cat x; \*(+Kfi\*(-K
+'vE

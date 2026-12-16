@@ -1,0 +1,4 @@
+# russell comment #
+let f == func[x: Short] { x + 1 } in
+	put["hello"]
+ni

@@ -1,0 +1,30 @@
+'vI
+'vS
+'-F
+.ds =F defs-esc.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+static int main(int argc)
+\*(+K{\*(-K
+\h'|11n'if (x) \f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP \*(+Kc\*(-K \f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP return "\*(+Ka\*(-K\e"b" \'\*(+Kc\*(-K\'; else x;
+\h'|11n'while (1) \*(+K{\*(-K for (;;) ; \*(+K}\*(-K
+\*(+K}\*(-K
+int f() \*(+K{\*(-K return 0; \*(+K}\*(-K
+(defun foo (\*(+Ka\*(-K) (setq b "s") ; cmt
+  (let ((\*(+Kc\*(-K 1)) \*(+Kc\*(-K))
+(def x (defun bar () 1))
+proc go begin # \*(+Kc\*(-K
+  do x od \f2\h'\w' 'u-\w'/'u'/\fP\f2\h'\w' 'u-\w'/'u'/\fP c2
+  \*(+K{\*(-K alt comment \*(+K}\*(-K
+end
+func h
+abc name
+ac other
+ab name2
+qrxr qq rr
+%start x $$ y $$ z
+aede abde zz e z
+x \*(+Ka\*(-K:b y foo bar ae
+IF If if Begin BEGIN
+'vE

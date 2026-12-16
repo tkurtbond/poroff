@@ -1,0 +1,17 @@
+'vI
+'vS
+'-F
+.ds =F lang-model.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+$\c\c
+'+C
+ model comment
+\c
+'-C
+program p;
+\h'|11n'def f(x) begin \*(+Kreturn\*(-K x; \*(+Kend\*(-K;
+\h'|11n'"string"
+\*(+Kend\*(-K
+'vE

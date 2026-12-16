@@ -1,0 +1,13 @@
+'vI
+'vS
+'-F
+.ds =F lang-ldl.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+\f2\h'\w' 'u-\w'/'u'/\fP\f2\h'\w' 'u-\w'/'u'/\fP ldl comment
+module m \*(+K{\*(-K
+\h'|11n'define x = "str";
+\h'|11n'routine r(a) \*(+K{\*(-K \*(+Kreturn\*(-K a; \*(+K}\*(-K
+\*(+K}\*(-K
+'vE

@@ -1,0 +1,5 @@
+// ldl comment
+module m {
+	define x = "str";
+	routine r(a) { return a; }
+}

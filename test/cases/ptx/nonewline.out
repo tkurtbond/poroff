@@ -1,0 +1,6 @@
+.xx "" "The quick" "brown fox" ""
+.xx "" "jumps over the lazy" "dog" ""
+.xx "" "The quick brown" "fox" ""
+.xx "" "" "jumps over the lazy dog" ""
+.xx "" "jumps over the" "lazy dog" ""
+.xx "" "The" "quick brown fox" ""

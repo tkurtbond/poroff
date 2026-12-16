@@ -1,0 +1,32 @@
+'vI
+'vS
+'-F
+.ds =F lang-cxx.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+\f2\h'\w' 'u-\w'/'u'/\fP\f2\h'\w' 'u-\w'/'u'/\fP\c\c
+'+C
+ a C++ comment
+\c
+'-C
+\*(+K#include\*(-K <iostream>
+\*(+Kclass\*(-K Foo \*(+K{\*(-K
+\*(+Kpublic\*(-K:
+\h'|11n'Foo() : x(0) \*(+K{\*(-K\*(+K}\*(-K
+\h'|11n'\*(+Kvirtual\*(-K ~Foo() \*(+K{\*(-K\*(+K}\*(-K
+\h'|11n'\*(+Kint\*(-K get() \*(+Kconst\*(-K \*(+K{\*(-K \*(+Kreturn\*(-K x; \*(+K}\*(-K  \f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP\c\c
+'+C
+ old style \f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP\c
+'-C
+
+\*(+Kprivate\*(-K:
+\h'|11n'\*(+Kint\*(-K x;
+\*(+K}\*(-K;
+template <\*(+Kclass\*(-K T> T max(T a, T b) \*(+K{\*(-K \*(+Kreturn\*(-K a > b ? a : b; \*(+K}\*(-K
+\*(+Kint\*(-K Foo::bar(\*(+Kint\*(-K y)
+\*(+K{\*(-K
+\h'|11n'std::cout << "x\en" << \'c\' << y;
+\h'|11n'\*(+Kreturn\*(-K y;
+\*(+K}\*(-K
+'vE

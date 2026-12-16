@@ -1,0 +1,14 @@
+'vI
+'vS
+'-F
+.ds =F defs-long.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+alpha \*(+Kword1\*(-K #\c\c
+'+C
+ a comment
+\c
+'-C
+\*(+Kword150\*(-K \*(+Klast\*(-K \*(+Kword149\*(-K x
+'vE

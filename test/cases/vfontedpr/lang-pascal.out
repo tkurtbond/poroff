@@ -1,0 +1,40 @@
+'vI
+'vS
+'-F
+.ds =F lang-pascal.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+'FN Hello
+\*(+Kprogram\*(-K Hello(output);
+\*(+K{\*(-K\c\c
+'+C
+ a comment \*(+K}\*(-K\c
+'-C
+
+(\f2*\fP\c\c
+'+C
+ another
+   comment \f2*\fP)\c
+'-C
+
+\*(+Kvar\*(-K i: integer; s: string;
+'FN Greet
+\*(+Kprocedure\*(-K Greet(n: integer);
+\*(+Kbegin\*(-K
+\h'|11n'\*(+Kif\*(-K n > 0 \*(+Kthen\*(-K writeln(\'Hi, it\'\'s \', n)
+\h'|11n'\*(+Kelse\*(-K writeln("x");
+\*(+Kend\*(-K;\c\c
+'-F
+
+'FC Hello
+'FN Sq
+\*(+Kfunction\*(-K Sq(x: real): real;
+\*(+Kbegin\*(-K Sq := x \f2*\fP x \*(+Kend\*(-K;\c\c
+'-F
+
+'FC Hello
+BEGIN
+\h'|11n'Greet(3); s := \'a\&.b\*-c\*_d\ee\';
+END\&.
+'vE

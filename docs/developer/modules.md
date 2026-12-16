@@ -15,10 +15,11 @@ A module ported from the C keeps the C's licence (decision 1): CDDL
 for troff, nroff, dpost, col, the font readers and eqn's grammar
 (`e.y`: `EqnTables`, `EqnParse`); the Regents of the University of
 California's for the rest of eqn, tbl, refer and its companions,
-checknr, soelim and checkeq; the Lucent Public License for pic and
-grap; BSD 2-Clause (Carsten Kunze's) for `RoffFontMap` and
-`TroffPic`; the LGPL for `TroffHnj`. A module written for poroff
-("new" below) is BSD 3-Clause. LICENSE has the details.
+checknr, soelim, checkeq and vgrind; Caldera International's for ptx; the
+Lucent Public License for pic and grap; BSD 2-Clause (Carsten
+Kunze's) for `RoffFontMap` and `TroffPic`; the LGPL for `TroffHnj`.
+A module written for poroff ("new" below) is BSD 3-Clause. LICENSE
+has the details.
 
 One generated module is not in `src/`: `RoffConfig`, the data and
 command directories, written into `build/` by `tools/mkconfig`
@@ -265,3 +266,12 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `sortbib` | Sorting records | `sortbib.c` |
 | `addbib` | Adding records at prompts | `addbib.c` |
 | `roffbib` | A database set as a bibliography | `roffbib.sh` |
+
+## ptx, vgrind
+
+| Module | What it does | From |
+|---|---|---|
+| `ptx` | A permuted index of the lines of a file | `ptx/ptx.c` |
+| `vfontedpr` | vgrind's filter: a program's text as troff input, its keywords, comments and strings marked | `vgrind/vfontedpr.c` |
+| `VgrindDefs` | A language's entry in vgrindefs, its flags and strings | `vgrind/vgrindefs.c` |
+| `VgrindRegexp` | vgrindefs' regular expressions, converted and matched | `vgrind/regexp.c` |

@@ -23,7 +23,7 @@ translated from the C keeps that C's licence and its header (decision
 
 ## Status
 
-As of 2026-12-15: the research, PLAN.md, this file and README.md
+As of 2026-12-16: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
 the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
@@ -484,6 +484,20 @@ begins with an escape troff takes as it reads (`\f[CR].SH`) is text,
 as groff reads it (#3b), and podoc's `--pdf-engine=poroff` (podoc's
 Phase 33, ee3146b) sets its ms through poroff's commands to a PDF.
 Phase 15 is done: at 37f354b the tests pass on the six (2026-12-15).
+Of Phase 16.1, ptx and vgrind, chunk 1 is done (2026-12-16, poc
+0.20.0): `src/ptx.Mod`, with `data/eign` and its man page. Its 37
+cases in `test/cases/ptx` match the reference apart from the user's
+#1b, #2b, #4a, #5b and decision 11's fix (lines of 50 characters or
+more); valgrind is clean, and the tests pass on the five x86 BSD
+hosts.
+Chunk 2 is done (2026-12-16, poc 0.20.0): vgrind's filter,
+`src/vfontedpr.Mod` with `src/VgrindDefs.Mod` and
+`src/VgrindRegexp.Mod`, installed in `$(LIBDIR)` (`LIBTOOLS`), and
+`data/vgrindefs`. Its 63 cases in `test/cases/vfontedpr` match the
+reference apart from the user's #1b, #2b, #3b, #4b, #6b, #9b, a bad
+option an error, and decision 11's fixes; `.ds =M` of standard input
+comes through pounix's new `UnixFiles.FileStatus` (#5a). valgrind is
+clean, and the tests pass on the five x86 BSD hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -557,8 +571,9 @@ built apart in `build/install` (decision 7). `POC` from `PATH`; output under `bu
 on 32-bit x86, where poc's default is 0 (PLAN.md, Phase 1.3). The size
 model is `-OC` only (decision 5), so
 pounicode, pounix, pofonts and poDateTime must be installed for OC, as `make install` in
-each does (their model is `-OC` too). pounix must be at 9611439 or later
-(`UnixProcesses.Times`, for hunt's `-m`). `make install` puts the commands in
+each does (their model is `-OC` too). pounix must be at cf242cf or later
+(`UnixFiles.FileStatus`, for vfontedpr's `=M` of standard input;
+9611439 added `UnixProcesses.Times`, for hunt's `-m`). `make install` puts the commands in
 `$(PREFIX)/bin`, `PREFIX` defaulting to `~/.local/poroff` (decision 4),
 the data and refer's helpers in `$(PREFIX)/lib/poroff`, and the man
 pages from `man/` in `$(MANDIR)`, `$(PREFIX)/share/man`
@@ -700,7 +715,11 @@ on the five x86 hosts and sadric on 2026-12-13, and on rackhir on
 2026-12-14. hunt's `-m` needs `UnixProcesses.Times` (pounix's Phase 15), so
 that pounix (9611439, from an archive of its working tree after its
 tests passed there) was installed on the six and sadric on
-2026-12-15. On 2026-12-09 all six
+2026-12-15. vfontedpr needs `UnixFiles.FileStatus` (pounix's Phase
+16, cf242cf), so pounix's working tree with it, the same as cf242cf,
+was installed the same way on the five x86 hosts on 2026-12-16, its
+tests passing there; sadric (unreachable that day) and rackhir are still to have
+it. On 2026-12-09 all six
 had poc 0.19.0, which refuses libraries written by an older poc, and
 the five were built again there with it (in another session; their
 versions not recorded here). Exact comparisons are made on atla

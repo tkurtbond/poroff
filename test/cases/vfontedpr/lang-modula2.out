@@ -1,0 +1,30 @@
+'vI
+'vS
+'-F
+.ds =F lang-modula2.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+'FN Hello
+\*(+KMODULE\*(-K Hello;
+(\f2*\fP\c\c
+'+C
+ comment (\f2*\fP nested \f2*\fP)\c
+'-C
+ \f2*\fP)
+\*(+KFROM\*(-K InOut \*(+KIMPORT\*(-K WriteString, WriteLn;
+\*(+KVAR\*(-K i: INTEGER;
+'FN P
+\*(+KPROCEDURE\*(-K P(x: INTEGER): INTEGER;
+\*(+KBEGIN\*(-K
+\h'|11n'\*(+KRETURN\*(-K x \f2*\fP 2
+\*(+KEND\*(-K\c\c
+'-F
+ P;
+'FC Hello
+\*(+KBEGIN\*(-K
+\h'|11n'WriteString("Hello"); WriteString(\'it\'\'s\'); WriteLn
+\*(+KEND\*(-K\c\c
+'-F
+ Hello\&.
+'vE

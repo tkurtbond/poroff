@@ -1,0 +1,22 @@
+'vI
+'vS
+'-F
+.ds =F utf8-width.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+abcÃ©\h'|11n'x
+abä¸­\h'|11n'y
+abcÿ\h'|11n'z
+ab^A\h'|11n'w
+abcÃ\h'|11n'v
+abä¸\h'|11n'q
+abcô€€\h'|11n'r
+abcí €\h'|11n's
+abcøˆ€€€\h'|11n't
+abcÌ\h'|11n'u
+abcâ€‹\h'|11n'u
+abc\h'|11n'u
+abcÀ€\h'|11n'u
+abcü„€€€€\h'|11n'u
+'vE

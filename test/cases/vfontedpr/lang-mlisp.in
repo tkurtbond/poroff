@@ -1,0 +1,5 @@
+; a comment
+(defun foo (x)
+	(setq y "str")
+	(if (= x 1) 'a 'b))
+(defun bar () (foo 1))

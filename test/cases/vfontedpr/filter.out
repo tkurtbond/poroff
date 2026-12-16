@@ -1,0 +1,19 @@
+'vI
+'-F
+text before
+.vS
+\*(+Kint\*(-K f() \*(+K{\*(-K
+\h'|11n'\*(+Kif\*(-K (x) \*(+Kreturn\*(-K;
+\*(+K}\*(-K
+.vE
+after it
+.bp
+
+int g() { }
+.vS
+.bp
+\*(+Kint\*(-K h()\*(+K{\*(-K\*(+K}\*(-K
+.Other
+'-F
+.()
+.bp

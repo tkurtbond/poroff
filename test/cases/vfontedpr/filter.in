@@ -1,0 +1,12 @@
+text before
+.vS
+int f() {
+	if (x) return;
+}
+.vE
+after it
+
+int g() { }
+.vS
+int h(){}
+.Other

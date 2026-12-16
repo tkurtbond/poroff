@@ -7927,6 +7927,173 @@ Each only when the user asks for it.
 
 ### Phase 16.1: ptx and vgrind
 
+Upstream: `ptx/ptx.c` (Caldera's licence, from 7th Edition) and
+`ptx/eign`; `vgrind/vgrind.sh` (Sun's and UCB's), `vfontedpr.c`,
+`regexp.c` and `vgrindefs.c` (UCB, through OpenSolaris), and
+`vgrindefs.src`. The survey (2026-12-16, the reference on atla):
+
+- **ptx** reads the ignore (`-i`, default `eign`) or only (`-o`)
+  file into a hash table of 2048 slots, writes each line's
+  permutations to a file in `/tmp`, runs `sort -dt^? +0 -1 +1` (with
+  `-f` folding) over it, and writes `.xx` lines from the sorted file.
+  Its `getline` drops a tab (`c = ' '; break;` never stores it:
+  `fox<TAB>jumps` gives `foxjumps`) and a last line with no newline.
+  An option that takes an argument, given last, reads `argv[argc]`:
+  `ptx -w` dies of a segmentation fault, `ptx -i` says "Cannot open
+  file (null)".
+- **Memory bugs** (decision 11): the line buffer is `mlen` bytes but
+  indexed as `wchar_t`, and `getsort` writes the sorted lines, longer
+  by their doubled quotes, into it; a full hash table loops forever;
+  vgrindefs' "Vgrind entry too long" overruns a fixed buffer.
+- **vgrind** is a shell script: vfontedpr, then `troff -i` with
+  `tmac/vgrind`, then dpost, then `lp` or `lpr` when standard output
+  is a terminal and there is a default printer. With `./index`
+  present, troff's standard error is the index, and the old entries
+  of the files formatted are first removed with sed; but `for i in
+  "$files"` runs once with every name joined, so only one file's are.
+  `-h`'s header goes through `eval` in single quotes, so a `'` in it
+  breaks the command.
+- **vfontedpr** exits 0 after "no entry for language" and "cannot
+  find vgrindefs file". Its `.ds =M` is the file's time, local.
+
+The user's choices (2026-12-16):
+
+- **#1b**: a tab in ptx's input is a space, as its comment meant.
+- **#2b**: a last line with no newline is read as if it had one.
+- **#3b**: ptx sorts in-process, with no temporary file: `-d` keeps
+  blanks and Unicode letters and digits, `-f` folds case as RefFold
+  does (sortbib's #1b).
+- **#4a**: an option missing its argument says "Missing argument:
+  -w" (ptx's message style) and exits 1.
+- **#5b**: no limit on the ignore or only file's words.
+- **#6a**: vgrind is an Oberon command running vfontedpr, troff,
+  dpost and `lp` or `lpr` through pounix, as roffbib does; vfontedpr
+  is a helper in `lib/poroff`, as upstream's is.
+- **#7b**: the index loses every named file's old entries, and is
+  sorted in-process (`-dfu` on its first two fields) as in #3b.
+- **#8a**: `-h`'s header is passed as it is.
+- **#9b**: vfontedpr exits 1 after "no entry for language" and
+  "cannot find vgrindefs file".
+
+Chunks:
+
+1. ptx, with `eign` installed in `lib/poroff`, its man page and its
+   cases.
+2. vfontedpr (with regexp and vgrindefs), its cases against the
+   reference's vfontedpr, `vgrindefs` installed.
+3. vgrind, with the index and printing; its man page; the corpus's
+   runs; the six BSD hosts at the phase's end.
+
+#### Phase 16.1, chunk 1: ptx (Done, 2026-12-16, poc 0.20.0)
+
+`src/ptx.Mod`, with `data/eign` installed in `lib/poroff`
+(`RoffData.eign`) and `man/man1/ptx.1.in` (its `LC_COLLATE` and
+`/usr/5bin/sort` entries changed for #3b). Its 37 cases in
+`test/cases/ptx` match the reference on atla, apart from nine
+`.differs` cases for #1b, #2b, #4a, #5b and decision 11, listed in
+`docs/user/differences.md`. Found while porting:
+
+- heirloom's line buffer grows by 200 bytes where it holds `wchar_t`,
+  so a line of 50 characters or more overruns it (an abort or a
+  segfault). Fixed (decision 11); `ptx/longline` is the same as
+  heirloom's built with the buffer large enough (`-DEUC`, as the
+  reference is built; without it decoding and `isspace` differ).
+  Over 162 runs (the corpus's man pages, `meintro_fr.me`, UTF-8 text,
+  18 option sets) poroff is the same as that fixed build, apart from
+  #2b and `-w -5`, where the fixed build still crashes and the
+  reference doesn't.
+- At tiny widths (`-w 3`, `-w -5`) the C reads the place before the
+  sorted line; poroff takes it as no character, which gives the
+  reference's output (`ptx/wtiny`, `ptx/wneg`).
+- Under #4a an option with no argument is an error. heirloom crashes
+  on `-w` and `-g`, opens a null name for `-i` and `-o`, and passes
+  over `-b` harmlessly (`argv[argc]` is NULL), so a trailing `-b` is
+  now an error where heirloom isn't. The user kept it so (chunk 1's
+  #1a, 2026-12-16).
+- #2b extends to the ignore and only files: a last word with no
+  newline is kept (`ptx/ignore-nonewline`); heirloom drops it. The
+  user kept it so (chunk 1's #2a, 2026-12-16).
+
+valgrind is clean over ptx's cases, `make compare` is unchanged (563
+of 576, the other thirteen agreed), and the tests pass on atla and
+the five x86 BSD hosts.
+
+#### Phase 16.1, chunk 2: vfontedpr (Done)
+
+The survey of `vfontedpr.c`, `regexp.c` and `vgrindefs.c`
+(2026-12-16, the reference on atla):
+
+- `putcp` takes a byte above 127, a negative `char` on x86, for a
+  control character: `^` and the byte with 0x40 set, so `café` is
+  written `caf^\xC3^\xE9`; on arm64, where `char` is unsigned, it
+  passes through.
+- A last line with no newline has the next directive joined to it
+  (`}'vE`).
+- vgrindefs' entry is cut at 1024 bytes ("Vgrind entry too long",
+  the rest of the line read as another entry), a `tc=` name at 15,
+  `id` at 255; its last entry with no newline is never read.
+- `.ds =M` is the file's time by `fstat`; pounix stats only paths.
+- `-d` with no file: "cannot find vgrindefs file (null)". An unknown
+  option is passed over. `-s` takes any character for a digit
+  (`c - '0'`). `-x` formats an index: the first run of blanks of a
+  line is troff's leader, ^A, and a tab.
+- Memory bugs (decision 11): a second standard input (`- -`, `-f -f`)
+  is read from a closed stream (a segmentation fault); `tnchktc`
+  reads before its entry, and past a `tc=` name with no colon;
+  `convexp` keeps offsets in a `char`, so a long expression's are
+  wild; a leading `|` writes through a null pointer, a trailing `\`
+  reads past the expression; `$` at the end of a line with no
+  newline goes on into the data of an earlier, longer line; `\p`'s
+  name and `tdecode`'s area are fixed buffers; `tdecode` reads before
+  its area at a value's first `:`.
+
+The user's choices (2026-12-16):
+
+- **#1b**: a byte above 127 is passed through, as on arm64.
+- **#2b**: a last line with no newline is read as if it had one.
+- **#3b**: no limits in vgrindefs.
+- **#4b**: its last entry with no newline is read.
+- **#5a**: `=M` of standard input through a new
+  `UnixFiles.FileStatus(fd)` in pounix.
+- **#6b**: `-d` with no file says "missing argument to option -d"
+  and exits 1.
+- An unknown option says "bad option -z" and exits 1.
+
+`--` is an unknown option too, so "bad option --", status 1, where the
+C passes over it: vgrind never passes it (vgrind.sh builds
+vfontedpr's arguments from its own options).
+
+What was done (2026-12-16, poc 0.20.0):
+
+- `src/vfontedpr.Mod` (`vfontedpr.c`), `src/VgrindDefs.Mod`
+  (`vgrindefs.c`) and `src/VgrindRegexp.Mod` (`regexp.c`), under
+  Berkeley's licence; `data/vgrindefs`, upstream's `vgrindefs.src`
+  (CDDL). vfontedpr is installed in `$(LIBDIR)` as upstream installs
+  it in its LIBDIR (the GNUmakefile's `LIBTOOLS`), and copied to the
+  build tree's `build/lib/poroff` for vgrind; `make case` runs the
+  reference's from its `ucblib` (`REFLIBTOOLDIR`).
+- `RoffInput.FileStatus`, through pounix's new
+  `UnixFiles.FileStatus(fd)` (pounix's Phase 16, #5a), for `=M` of
+  standard input; `tools/normalize` makes `.ds =M` a fixed token, the
+  time a checkout gives a case's file.
+- Compared with the reference on atla (`LC_ALL=C.UTF-8`): 15
+  languages over 14 samples, plain and `-x` (420 runs), and every
+  upstream source file as C, C++, sh and Pascal (1044 runs), the same
+  but for #1b in `tbl/t8.c` and `tbl/tu.c`; tab widths after every
+  kind of UTF-8 and invalid byte; a vgrindefs of its own exercising
+  `tc=`, `@`, empty fields, `\:`, `oc`, `id`, `pl`, `px`, `tl` and
+  every operator of the expressions; and the options, alone and
+  together.
+- 63 cases in `test/cases/vfontedpr`, 19 of them `.differs` (#1b,
+  #2b, #3b, #4b, #6b, the bad option, #9b's statuses, and decision
+  11's fixes: a second standard input, an expression's string or
+  alternative of more than 127 bytes, a leading `|`, `$` at a last
+  line with no newline), listed in `docs/user/differences.md`.
+  `make test` passes, valgrind is clean on the 63, and `make compare`
+  gives 563 of 576 as before (the other thirteen agreed). The tests
+  pass on the five x86 BSD hosts, each with pounix's Phase 16
+  installed.
+
 ### Phase 16.2: picpack, mpm and dhtml
 
 ### Phase 16.3: ta, otfdump and otf_info

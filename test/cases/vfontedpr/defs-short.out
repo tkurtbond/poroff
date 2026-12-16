@@ -1,0 +1,41 @@
+'vI
+'vS
+'-F
+.ds =F defs-short.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+\*(+Kstatic\*(-K \*(+Kint\*(-K main(\*(+Kint\*(-K argc)
+\*(+K{\*(-K
+'FN if
+\h'|11n'\*(+Kif\*(-K (x) \f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP\c\c
+'+C
+ c \f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP\c
+'-C
+ \*(+Kreturn\*(-K "a\e"b" \'c\'; \*(+Kelse\*(-K x;
+'FN while
+\h'|11n'\*(+Kwhile\*(-K (1) \*(+K{\*(-K \*(+Kfor\*(-K (;;) ; \*(+K}\*(-K\c\c
+'-F
+
+'FC if
+\*(+K}\*(-K\c\c
+'-F
+
+\*(+Kint\*(-K f() \*(+K{\*(-K \*(+Kreturn\*(-K 0; \*(+K}\*(-K
+(defun foo (a) (setq b "s") ; cmt
+  (let ((c 1)) c))
+(def x (defun bar () 1))
+proc go begin # c
+  do x od \f2\h'\w' 'u-\w'/'u'/\fP\f2\h'\w' 'u-\w'/'u'/\fP c2
+  \*(+K{\*(-K alt comment \*(+K}\*(-K
+end
+func h
+abc name
+ac other
+ab name2
+qrxr qq rr
+%start x $$ y $$ z
+aede abde zz e z
+x a:b y foo bar ae
+IF If \*(+Kif\*(-K Begin BEGIN
+'vE

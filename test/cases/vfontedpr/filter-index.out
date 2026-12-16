@@ -1,0 +1,21 @@
+'vI
+'ta 4i 4.25i 5.5iR
+'in .5i
+'-F
+text before
+.vS
+int	f()	\*(+K{\*(-K
+	if	(x)	return;
+\*(+K}\*(-K
+.vE
+after it
+.bp
+
+int g() { }
+.vS
+.bp
+int	h()\*(+K{\*(-K\*(+K}\*(-K
+.Other
+'-F
+.()
+.bp

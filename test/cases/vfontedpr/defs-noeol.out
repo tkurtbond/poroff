@@ -1,0 +1,13 @@
+'vI
+'vS
+'-F
+.ds =F defs-noeol.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+one \*(+Ktwo\*(-K \*(+Kthree\*(-K #\c\c
+'+C
+ four
+\c
+'-C
+'vE

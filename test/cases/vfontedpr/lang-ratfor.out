@@ -1,0 +1,26 @@
+'vI
+'vS
+'-F
+.ds =F lang-ratfor.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+#\c\c
+'+C
+ ratfor comment
+\c
+'-C
+\h'|11n'\*(+Ksubroutine\*(-K copy
+\h'|11n'\*(+Kcharacter\*(-K getc
+\h'|11n'\*(+Kinteger\*(-K c
+\h'|11n'while (getc(c) != EOF)
+\h'|21n'call putc(c)
+\h'|11n'\*(+Kreturn\*(-K
+\h'|11n'end
+'FN f
+\h'|11n'\*(+Kfunction\*(-K f(x)
+\h'|11n'\*(+Kstring\*(-K s "abc"
+\h'|11n'end\c\c
+'-F
+
+'vE

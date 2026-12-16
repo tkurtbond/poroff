@@ -1,0 +1,10 @@
+.xx "" "" "Appendix of examples" "" A1
+.xx "" "Appendix of" "examples" "" A1
+.xx "" "" "Fonts and point sizes" "" 2.1
+.xx "" "Line length and" "indent" "" 2.10
+.xx "" "" "Introduction to troff" "" 1.1
+.xx "" "Line" "length and indent" "" 2.10
+.xx "" "Requests and" "macros" "" 1.2
+.xx "" "" "Requests and macros" "" 1.2
+.xx "" "Fonts and point" "sizes" "" 2.1
+.xx "" "Introduction to" "troff" "" 1.1

@@ -1,0 +1,27 @@
+'vI
+'vS
+'-F
+.ds =F lang-icon.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+#\c\c
+'+C
+ icon comment
+\c
+'-C
+'FN main
+\*(+Kprocedure\*(-K main(args)
+\h'|11n'\*(+Klocal\*(-K x
+\h'|11n'\*(+Kevery\*(-K x := !args \*(+Kdo\*(-K write("arg: ", x)
+\h'|11n'\*(+Kif\*(-K \f2*\fPargs = 0 \*(+Kthen\*(-K stop("none")
+\*(+Kend\*(-K
+\c\c
+'-F
+'FN f
+\*(+Kprocedure\*(-K f(s)
+\h'|11n'\*(+Kreturn\*(-K s || \'c\'
+\*(+Kend\*(-K
+\c\c
+'-F
+'vE

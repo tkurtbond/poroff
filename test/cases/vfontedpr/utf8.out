@@ -1,0 +1,12 @@
+'vI
+'vS
+'-F
+.ds =F utf8.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+\*(+Kint\*(-K café(x)
+\*(+K{\*(-K
+\h'|11n'\*(+Kif\*(-K (x) \*(+Kreturn\*(-K "é";
+\*(+K}\*(-K
+'vE

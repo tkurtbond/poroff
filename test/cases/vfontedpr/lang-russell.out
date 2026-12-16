@@ -1,0 +1,12 @@
+'vI
+'vS
+'-F
+.ds =F lang-russell.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+# russell comment #
+\*(+Klet\*(-K f == \*(+Kfunc\*(-K[x: Short] \*(+K{\*(-K x + 1 \*(+K}\*(-K \*(+Kin\*(-K
+\h'|11n'put["hello"]
+\*(+Kni\*(-K
+'vE

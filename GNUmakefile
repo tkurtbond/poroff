@@ -59,6 +59,8 @@ REFERENCE ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucb
 REFLIB ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/doctools
 # the reference's mkey, inv and hunt, for `make case`
 REFTOOLDIR ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/reftools
+# the reference's vfontedpr, for `make case`
+REFLIBTOOLDIR ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib
 BUILD := build
 # A NEW that finds no memory stops the tool with "heap exhausted" (trap
 # 11): always, since poc 0.16.0, which removed -trap-heap-exhausted.
@@ -91,7 +93,10 @@ TOOLS := $(patsubst src/%.Mod,%,$(wildcard src/[a-z]*.Mod))
 # refer's helpers, installed in $(LIBDIR)/reftools as upstream installs
 # them in its REFDIR (PLAN.md, Phase 13.2's #1a), not in $(BINDIR)
 REFTOOLS := mkey inv hunt
-BINTOOLS := $(filter-out $(REFTOOLS),$(TOOLS))
+# vgrind's filter, installed in $(LIBDIR) as upstream installs it in
+# its LIBDIR (PLAN.md, Phase 16.1)
+LIBTOOLS := vfontedpr
+BINTOOLS := $(filter-out $(REFTOOLS) $(LIBTOOLS),$(TOOLS))
 # the man pages, as installed: name.in is installed as name
 MANPAGES := $(patsubst man/%.in,man/%,$(wildcard man/man1/* man/man7/*))
 MANLINKS := man/man1/checkeq.1 man/man1/neqn.1 man/man1/indxbib.1
@@ -109,7 +114,8 @@ REFTOOLS_STAMP := $(BUILD)/lib/reftools.stamp
 .NOTPARALLEL:
 .SECONDEXPANSION:
 
-all: $(TOOLS:%=$(BUILD)/bin/%) $(DATA_STAMP) $(REFTOOLS_STAMP)
+all: $(TOOLS:%=$(BUILD)/bin/%) $(DATA_STAMP) $(REFTOOLS_STAMP) \
+  $(LIBTOOLS:%=$(BUILD)/lib/poroff/%)
 
 $(DATA_STAMP): $(DATA) tools/installdata
 	rm -rf $(BUILD)/lib/poroff
@@ -129,6 +135,11 @@ $(REFTOOLS_STAMP): $(REFTOOLS:%=$(BUILD)/bin/%) $(DATA_STAMP)
 	done
 	$(call MKPAPERS,$(BUILD)/lib/poroff/reftools)
 	touch $@
+
+# vfontedpr in the build tree's data directory, as it is installed, for
+# vgrind
+$(LIBTOOLS:%=$(BUILD)/lib/poroff/%): $(BUILD)/lib/poroff/%: $(BUILD)/bin/% $(DATA_STAMP)
+	cp $< $@
 
 # RoffConfig for the build tree and for the installation, each rewritten
 # only when what it says changes, so a tool is rebuilt only then
@@ -229,7 +240,8 @@ compare: all
 case:
 	@test -n "$(TOOL)" -a -n "$(NAME)" || \
 	  { echo "usage: make case TOOL=<tool> NAME=<name>" >&2; exit 2; }
-	tools/mkcase $(if $(filter $(TOOL),$(REFTOOLS)),$(REFTOOLDIR),$(REFERENCE)) \
+	tools/mkcase $(if $(filter $(TOOL),$(REFTOOLS)),$(REFTOOLDIR),$(if \
+	  $(filter $(TOOL),$(LIBTOOLS)),$(REFLIBTOOLDIR),$(REFERENCE))) \
 	  $(TOOL) test/cases/$(TOOL)/$(NAME)
 
 install: $(TOOLS:%=$(BUILD)/install/bin/%)
@@ -243,6 +255,9 @@ install: $(TOOLS:%=$(BUILD)/install/bin/%)
 	  install -m 755 $(BUILD)/install/bin/$$t $(DESTDIR)$(LIBDIR)/reftools/$$t || exit 1; \
 	done
 	$(call MKPAPERS,$(DESTDIR)$(LIBDIR)/reftools)
+	for t in $(LIBTOOLS); do \
+	  install -m 755 $(BUILD)/install/bin/$$t $(DESTDIR)$(LIBDIR)/$$t || exit 1; \
+	done
 	tools/installman man $(DESTDIR)$(MANDIR) $(LIBDIR)
 
 # MANDIR may be shared (/usr/local/share/man), so only poroff's pages

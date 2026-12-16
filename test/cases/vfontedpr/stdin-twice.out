@@ -1,0 +1,52 @@
+'vI
+'vS
+'-F
+.ds =F 
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+\f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP\c\c
+'+C
+ A sample for vfontedpr: procedures, comments, strings, characters,
+ \f2*\fP tabs and keywords\&. \f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP\c
+'-C
+
+\*(+K#include\*(-K <stdio\&.h>
+
+\*(+Kstatic\*(-K \*(+Kint\*(-K count;\h'|31n'\f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP\c\c
+'+C
+ how many \f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP\c
+'-C
+
+
+\*(+Kint\*(-K
+'FN main
+main(\*(+Kint\*(-K argc, \*(+Kchar\*(-K \f2*\fP\f2*\fPargv)
+\*(+K{\*(-K
+\h'|11n'\*(+Kint\*(-K i;
+\h'|11n'\*(+Kchar\*(-K c = \'\e\'\';
+
+\h'|11n'\*(+Kfor\*(-K (i = 0; i < argc; i++) \*(+K{\*(-K
+\h'|21n'\*(+Kif\*(-K (argv[i][0] == \'\*-\')\h'|51n'\f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP\c\c
+'+C
+ an option \f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP\c
+'-C
+
+\h'|31n'count++;
+\h'|21n'\*(+Kelse\*(-K
+\h'|31n'printf("%s: \e"%d\e"\en", argv[i], i);
+\h'|11n'\*(+K}\*(-K
+\h'|11n'\*(+Kreturn\*(-K 0;
+\*(+K}\*(-K\c\c
+'-F
+
+
+\*(+Kstatic\*(-K \*(+Kvoid\*(-K helper(\*(+Kvoid\*(-K) \*(+K{\*(-K \*(+Kwhile\*(-K (count\*-\*-) \*(+Kcontinue\*(-K; \*(+K}\*(-K
+'-F
+.ds =F 
+.()
+.bp
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+'vE

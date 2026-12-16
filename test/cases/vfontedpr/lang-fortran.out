@@ -1,0 +1,32 @@
+'vI
+'vS
+'-F
+.ds =F lang-fortran.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+c\c\c
+'+C
+     a comment line
+\c
+'-C
+      PROGRAM MAIN
+      \*(+KINTEGER\*(-K I
+      \*(+KDO\*(-K 10 I = 1, 10
+         WRITE (\f2*\fP,\f2*\fP) \'HELLO\', I
+10    \*(+KCONTINUE\*(-K
+      \*(+KCALL\*(-K SUB(I)
+      \*(+KEND\*(-K
+'FN SUB
+      \*(+KSUBROUTINE\*(-K SUB(J)
+      \*(+KRETURN\*(-K
+      \*(+KEND\*(-K\c\c
+'-F
+
+'FN f
+      \*(+Kfunction\*(-K f(x)
+      f = x\f2*\fP2\&.0
+      \*(+Kend\*(-K\c\c
+'-F
+
+'vE

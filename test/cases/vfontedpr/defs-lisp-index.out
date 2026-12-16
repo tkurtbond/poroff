@@ -1,0 +1,48 @@
+'vI
+'vS
+'ta 4i 4.25i 5.5iR
+'in .5i
+'-F
+.ds =F defs-lisp-index.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+static	int	main(int	argc)
+\*(+K{\*(-K
+	if	(x)	\f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP	c	\f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP	return	"a\e"b"	\'c\';\c\c
+'+C
+	else	x;
+\c
+'-C
+	while	(1)	\*(+K{\*(-K	for	(;\c\c
+'+C
+;)	;	\*(+K}\*(-K
+\c
+'-C
+\*(+K}\*(-K
+int	f()	\*(+K{\*(-K	return	0;\c\c
+'+C
+	\*(+K}\*(-K
+\c
+'-C
+(defun	foo	(a)	(setq	b	"s")	;\c\c
+'+C
+	cmt
+\c
+'-C
+	(let	((c	1))	c))
+(def	x	(defun	bar	()	1))
+proc	go	begin	#	c
+	do	x	od	\f2\h'\w' 'u-\w'/'u'/\fP\f2\h'\w' 'u-\w'/'u'/\fP	c2
+	\*(+K{\*(-K	alt	comment	\*(+K}\*(-K
+end
+func	h
+abc	name
+ac	other
+ab	name2
+qrxr	qq	rr
+%start	x	$$	y	$$	z
+aede	abde	zz	e	z
+x	a:b	y	foo	bar	ae
+IF	If	if	Begin	BEGIN
+'vE

@@ -1,0 +1,14 @@
+'vI
+'vS
+'-F
+.ds =F defs-longlit.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+\*(+Kk\*(-K a <xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx>\c\c
+'+C
+ comment k
+\c
+'-C
+\*(+Kk\*(-K b
+'vE

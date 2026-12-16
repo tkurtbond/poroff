@@ -1,0 +1,6 @@
+.xx "" "" "Blank lines between" ""
+.xx "" "" "Leading blanks here" ""
+.xx "" "" "Trailing blanks there" ""
+.xx "" "Leading" "blanks here" ""
+.xx "" "Trailing" "blanks there" ""
+.xx "" "Blank" "lines between" ""

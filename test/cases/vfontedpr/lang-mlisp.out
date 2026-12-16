@@ -1,0 +1,23 @@
+'vI
+'vS
+'-F
+.ds =F lang-mlisp.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+;\c\c
+'+C
+ a comment
+\c
+'-C
+(\*(+Kdefun\*(-K foo (x)
+'FN setq
+\h'|11n'(setq y "str")\c\c
+'-F
+
+'FN if
+\h'|11n'(\*(+Kif\*(-K (= x 1) \'a \'b)\c\c
+'-F
+)
+(\*(+Kdefun\*(-K bar () (foo 1))
+'vE

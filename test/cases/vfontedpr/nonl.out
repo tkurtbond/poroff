@@ -1,0 +1,16 @@
+'vI
+'vS
+'-F
+.ds =F nonl.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+\*(+Kint\*(-K main()
+\*(+K{\*(-K
+  \*(+Kreturn\*(-K 0; \f2\h'\w' 'u-\w'/'u'/\fP\f2*\fP\c\c
+'+C
+ end \f2*\fP\f2\h'\w' 'u-\w'/'u'/\fP\c
+'-C
+
+\*(+K}\*(-K
+'vE

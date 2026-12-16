@@ -1,0 +1,3 @@
+A line of more than fifty characters, which the C's buffer can't hold
+Short line
+"Quotes" in a line long enough to need "the" buffer to grow, "twice"

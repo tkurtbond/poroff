@@ -1,0 +1,9 @@
+'vI
+'vS
+'-F
+.ds =F defs-longtc.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+\*(+Kbeta\*(-K \*(+Kalpha\*(-K gamma
+'vE

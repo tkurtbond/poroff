@@ -1,0 +1,11 @@
+#!/bin/csh
+# a comment
+foreach f (*.c)
+	echo "$f"; set x = `ls`
+end
+if ($#argv > 0) then
+	switch ($1)
+	case a:
+		breaksw
+	endsw
+endif

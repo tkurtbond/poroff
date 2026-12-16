@@ -105,7 +105,11 @@ Berkeley (LICENSE.d/BERKELEY.LICENSE): checknr, soelim; tbl, TblInput,
 TblLine, TblPut, TblRead, TblRun, TblSpec, TblTable, TblTroff,
 TblVert, TblWidth; checkeq, EqnBox, EqnIo, EqnLayout, EqnLex,
 EqnMain (eqn's C but e.y); refer, RefFgrep, RefHunt, RefInv, RefKeys,
-addbib, hunt, indxbib, inv, lookbib, mkey, roffbib, sortbib.
+addbib, hunt, indxbib, inv, lookbib, mkey, roffbib, sortbib;
+vfontedpr, VgrindDefs, VgrindRegexp.
+
+Caldera International (LICENSE.d/CALDERA.LICENSE): ptx, from Unix 7th
+Edition's ptx.c.
 
 Lucent Public License 1.02 (LICENSE.d/LUCENT.LICENSE): pic, PicFor,
 PicGen, PicInput, PicLex, PicLexTables, PicMain, PicMath, PicObj,
@@ -163,6 +167,14 @@ beginning "poroff (2026-12-11)": an .ie no .el follows becomes an .if,
 in doc.in, doc-common, mmn and mmt (PLAN.md, Phase 7.8, chunk 2, #2),
 and an .if an .el follows becomes an .ie, in pm.in.
 
+data/eign, ptx's default list of words to ignore, is upstream's
+ptx/eign at 2e9b0c6, unchanged, from Unix 7th Edition's, under
+Caldera International's licence as ptx is; it carries no header.
+
+data/vgrindefs, vgrind's language definitions, is upstream's
+vgrind/vgrindefs.src at 2e9b0c6, unchanged, under the CDDL 1.0
+(LICENSE.d/OPENSOLARIS.LICENSE), with its header.
+
 data/doctools/nterm holds nroff's terminal tables, tab.*, as
 upstream's `make install` installed them at 2e9b0c6: each is
 troff/nroff.d/terms.d's a.NAME and b.lp or b.300 put together, or its
@@ -199,7 +211,7 @@ copied from upstream at 2e9b0c6, each with its header:
   same conditions), roffbib.1.in, soelim.1.in, sortbib.1, and mdoc.7
   (groff's, from NetBSD's mdoc.samples.7).
 - Caldera International (LICENSE.d/CALDERA.LICENSE): eqn.1, nroff.1.in,
-  tbl.1, troff.1.in, eqnchar.7.in.
+  ptx.1.in, tbl.1, troff.1.in, eqnchar.7.in.
 - CDDL 1.0 (LICENSE.d/OPENSOLARIS.LICENSE): dpost.1.in.
 - Lucent Public License 1.02 (LICENSE.d/LUCENT.LICENSE): grap.1.in,
   pic.1, mcolor.7.in, mpictures.7.

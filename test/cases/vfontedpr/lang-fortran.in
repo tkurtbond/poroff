@@ -1,0 +1,14 @@
+c     a comment line
+      PROGRAM MAIN
+      INTEGER I
+      DO 10 I = 1, 10
+         WRITE (*,*) 'HELLO', I
+10    CONTINUE
+      CALL SUB(I)
+      END
+      SUBROUTINE SUB(J)
+      RETURN
+      END
+      function f(x)
+      f = x*2.0
+      end

@@ -1,0 +1,33 @@
+'vI
+'vS
+'ta 4i 4.25i 5.5iR
+'in .5i
+'-F
+.ds =F lang-pascal-index.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+program	Hello(output);
+\*(+K{\*(-K\c\c
+'+C
+	a	comment	\*(+K}\*(-K\c
+'-C
+
+(\f2*\fP\c\c
+'+C
+	another
+	comment	\f2*\fP)\c
+'-C
+
+var	i:	integer;	s:	string;
+procedure	Greet(n:	integer);
+begin
+	if	n	>	0	then	writeln(\'Hi,	it\'\'s	\',	n)
+	else	writeln("x");
+end;
+function	Sq(x:	real):	real;
+begin	Sq	:=	x	\f2*\fP	x	end;
+BEGIN
+	Greet(3);	s	:=	\'a\&.b\*-c\*_d\ee\';
+END\&.
+'vE
