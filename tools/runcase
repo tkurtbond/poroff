@@ -19,7 +19,11 @@
 # and after it a line "name: " and its cksum (or "name: none") is put
 # after the tool's standard output, and the file removed. A word
 # name=src gives the file a start, a copy of src made before the run
-# (an old index for inv to add to). Writes its
+# (an old index for inv to add to). If there is a file CASE.mtime, its
+# word, a time as touch -t takes it, is made CASE.in's modification
+# time before the run, and the tool runs with TZ=UTC0, for a tool that
+# prints its input's time (vgrind's header), so that a checkout's times
+# and a host's zone don't change the output. Writes its
 # standard output to OUTBASE.out, its standard error to OUTBASE.err, both
 # normalized (tools/normalize), and its exit status to OUTBASE.status.
 # Used by mkcase, with the reference, and runcases, with poroff, so both
@@ -60,6 +64,10 @@ fi
 for w in $starts; do
   cp "${w#*=}" "${w%%=*}" || exit 2
 done
+if [ -f "$name.mtime" ]; then
+  TZ=UTC0 touch -t "$(cat "$name.mtime")" "$name.in" || exit 2
+  vars="$vars TZ=UTC0"
+fi
 
 # $args and $vars are split into words on purpose
 # shellcheck disable=SC2086

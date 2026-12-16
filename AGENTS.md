@@ -625,7 +625,9 @@ PLAN.md, "Testing", has the details. In short:
   with `.args`, `.out`, `.err`, `.status`) through `tools/runcases`.
   A case runs as `tool [args] name.in`, or, if an empty `name.stdin`
   is there, as `tool [args] < name.in`; a `name.env` holds words
-  `NAME=value` put in its environment (`TROFFONTS=../../otf/troff`).
+  `NAME=value` put in its environment (`TROFFONTS=../../otf/troff`);
+  a `name.mtime`, a time as `touch -t` takes it, is made the `.in`'s
+  modification time, the tool run under `TZ=UTC0` (vgrind's header).
   Expected `.err` and `.status`
   are left out when empty or 0. An empty `name.differs` marks a case
   that shows a difference listed in `docs/user/differences.md`: its

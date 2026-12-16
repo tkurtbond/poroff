@@ -270,7 +270,10 @@ are assigned.
   makes the case run as `<tool> [args] < <name>.in`, and a
   `<name>.env`'s words (`NAME=value`) are put in its environment, as
   `TROFFONTS=../../otf/troff` for troff to find a test font (Phase
-  8.2). An empty
+  8.2). A `<name>.mtime` holds a time, as `touch -t` takes it, made
+  `<name>.in`'s modification time before the run, the tool run under
+  `TZ=UTC0`, for a tool that prints its input's time (vgrind's
+  header; Phase 16.1). An empty
   `<name>.differs` marks a case showing a deliberate difference
   (decision 2): its expected files are poroff's, checked by hand, and
   `mkcase` refuses to remake them.
@@ -7947,6 +7950,19 @@ Each only when the user asks for it.
   17.6, `gmake test` passes on the six BSD hosts, rackhir among them
   (pounix 9d4b4f7 installed there). sadric, unreachable from the
   network atla was on, is still to have pounix 9d4b4f7 and the run.
+- A bug in the cases (found 2026-12-16, at Phase 17.4's all-six
+  run, fixed that day): vgrind's header shows its file's modification
+  time, and 19 of its cases' expected outputs held the `.in` files'
+  times in the working tree they were made in, so from a `git archive`
+  or a fresh clone 18 of them failed (the earlier runs copied the
+  working tree with `tar`, which keeps the times). `tools/runcase` now
+  reads a case's `<name>.mtime` (every vgrind case's is
+  `202601010000`), touches the `.in` to it and runs under `TZ=UTC0`;
+  the reference made the expected outputs again (`index-old`, which
+  `.differs`, poroff), only the date changing. `make test` passes on
+  atla in a copy with every `.in` touched to the present, under
+  `TZ=Asia/Tokyo`, `make valgrind` (vgrind) is clean, and the tests
+  pass from a `git archive` on the five x86 BSD hosts.
 
 Upstream: `ptx/ptx.c` (Caldera's licence, from 7th Edition) and
 `ptx/eign`; `vgrind/vgrind.sh` (Sun's and UCB's), `vfontedpr.c`,
