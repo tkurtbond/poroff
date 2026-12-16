@@ -8268,7 +8268,8 @@ Recorded as they come up.
   the commands as `potroff`, `potbl`, `podpost` and so on, so poroff
   can be on `PATH` beside heirloom's (or groff's) commands with no
   doubt which runs, as distributions install groff's as `gtroff`.
-  `PROGPREFIX` is empty by default, which installs as now.
+  `PROGPREFIX` is empty by default, which installs as now. To be
+  done with Phase 17.7 (the user's #3a, 2026-12-16).
 - What it touches (read on 2026-12-15, at fd86c85):
   - `make install` and `make uninstall`: the names in `$(BINDIR)`.
     refer's helpers in `$(LIBDIR)/reftools` (hunt, inv, mkey) and the
@@ -8346,7 +8347,7 @@ Recorded as they come up.
   and nroff, and runs vgrind. The tests pass on the five x86 BSD
   hosts (2026-12-16).
 
-### Phase 17.7: A packager's layout, the data apart from the programs
+### Phase 17.7: The standard layout, the data apart from the programs
 
 - Open (recorded 2026-12-16, at the user's request, after Phase 17.6).
   A distribution's package (Fedora's, say) builds with `PREFIX=/usr`,
@@ -8366,15 +8367,34 @@ Recorded as they come up.
     `/usr/libexec/poroff`; and refer's default index
     (`reftools/papers/Ind.*`), written in the machine's format, so
     the machine's own, for `/usr/lib/poroff` (or made at install).
-- What it would take: `LIBDIR` split into a data directory and a
-  directory of programs (say `DATADIR` and `LIBEXECDIR`, each
-  defaulting to `$(PREFIX)/lib/poroff`, so an install by hand is as
-  now), both written into `RoffConfig` by `tools/mkconfig`, with
+- The user's choice (2026-12-16): the split is the default layout,
+  not a packager's option, so every `make install` (and Phase 15.1's
+  test of an installed copy) checks the layout a package uses, as
+  GNU's conventions lay out any prefix. By default:
+  - commands: `$(PREFIX)/bin`, `~/.local/poroff/bin` (decision 4's
+    reason for poroff's own prefix, groff's names, still holds);
+  - data: `$(PREFIX)/share/poroff`;
+  - programs run only by poroff's commands: `$(PREFIX)/libexec/poroff`;
+  - refer's default index: `$(PREFIX)/lib/poroff`;
+  - man pages: `$(PREFIX)/share/man`, as now.
+  An older install's `lib/poroff` is taken away as Phase 17.6's
+  `doctools` was, by `make install` and `make uninstall` removing the
+  directories first, now three of them rather than one.
+- What it would take: `LIBDIR` split into a data directory, a
+  directory of programs and one for the index (`DATADIR`,
+  `LIBEXECDIR` and `INDEXDIR`, defaulting as above), all written into
+  `RoffConfig` by `tools/mkconfig`, with
   `RoffData` and the tools that run the helpers (refer, lookbib,
   vgrind) reading the right one, and `tools/installdata`,
   `tools/installman` and `make install` and `make uninstall` putting
   each part in its place.
-- To settle with the user: the variables' names; where refer's index
-  goes; whether this and Phase 17.5 are done together, and whether
-  the test of an installed copy (Phase 15.1) is run with a packager's
-  layout.
+- The user's choices on the rest (2026-12-16, #1b #2a #3a):
+  - #1b: the variables are `DATADIR` (`$(PREFIX)/share/poroff`),
+    `LIBEXECDIR` (`$(PREFIX)/libexec/poroff`) and `INDEXDIR`
+    (`$(PREFIX)/lib/poroff`), and `LIBDIR` goes away, so an old
+    `LIBDIR=` is ignored rather than given a new meaning.
+  - #2a: refer's default index is made at `make`, as now, and
+    installed in `INDEXDIR`.
+  - #3a: Phase 17.5's `PROGPREFIX` is done with this, as one piece of
+    work on installing; 17.5's own questions (the name, whether `make
+    uninstall` needs the prefix given again) are still to settle.
