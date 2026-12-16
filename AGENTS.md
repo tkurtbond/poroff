@@ -498,6 +498,16 @@ reference apart from the user's #1b, #2b, #3b, #4b, #6b, #9b, a bad
 option an error, and decision 11's fixes; `.ds =M` of standard input
 comes through pounix's new `UnixFiles.FileStatus` (#5a). valgrind is
 clean, and the tests pass on the five x86 BSD hosts.
+Chunk 3 is done (2026-12-16, poc 0.20.0): `src/vgrind.Mod`, the
+script as a program, its pipeline joined with no shell through
+pounix's new `UnixProcesses.SetInputFrom` (#1a). Its 36 cases in
+`test/cases/vgrind` match the reference apart from the user's #2b,
+#3c (the first failure's status; a program that can't be run 127,
+the later ones not run), #4a and #5a (a named file's old `index`
+entries dropped), and the corpus's vgrind runs are the same as the
+reference's (`make compare`: 566 of 579, the other thirteen agreed).
+valgrind is clean, and the tests pass on the five x86 BSD hosts.
+Phase 16.1 is done.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -571,9 +581,10 @@ built apart in `build/install` (decision 7). `POC` from `PATH`; output under `bu
 on 32-bit x86, where poc's default is 0 (PLAN.md, Phase 1.3). The size
 model is `-OC` only (decision 5), so
 pounicode, pounix, pofonts and poDateTime must be installed for OC, as `make install` in
-each does (their model is `-OC` too). pounix must be at cf242cf or later
-(`UnixFiles.FileStatus`, for vfontedpr's `=M` of standard input;
-9611439 added `UnixProcesses.Times`, for hunt's `-m`). `make install` puts the commands in
+each does (their model is `-OC` too). pounix must be at 9d4b4f7 or later
+(`UnixProcesses.SetInputFrom`, its Phase 17, for vgrind's pipeline;
+cf242cf added `UnixFiles.FileStatus`, for vfontedpr's `=M` of
+standard input, and 9611439 `UnixProcesses.Times`, for hunt's `-m`). `make install` puts the commands in
 `$(PREFIX)/bin`, `PREFIX` defaulting to `~/.local/poroff` (decision 4),
 the data and refer's helpers in `$(PREFIX)/lib/poroff`, and the man
 pages from `man/` in `$(MANDIR)`, `$(PREFIX)/share/man`
@@ -719,7 +730,9 @@ tests passed there) was installed on the six and sadric on
 16, cf242cf), so pounix's working tree with it, the same as cf242cf,
 was installed the same way on the five x86 hosts on 2026-12-16, its
 tests passing there; sadric (unreachable that day) and rackhir are still to have
-it. On 2026-12-09 all six
+it. vgrind needs `UnixProcesses.SetInputFrom` (pounix's Phase 17, 9d4b4f7),
+installed the same way on the five x86 hosts on 2026-12-16, its
+tests passing there; sadric and rackhir are still to have it. On 2026-12-09 all six
 had poc 0.19.0, which refuses libraries written by an older poc, and
 the five were built again there with it (in another session; their
 versions not recorded here). Exact comparisons are made on atla

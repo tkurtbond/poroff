@@ -275,3 +275,4 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `vfontedpr` | vgrind's filter: a program's text as troff input, its keywords, comments and strings marked | `vgrind/vfontedpr.c` |
 | `VgrindDefs` | A language's entry in vgrindefs, its flags and strings | `vgrind/vgrindefs.c` |
 | `VgrindRegexp` | vgrindefs' regular expressions, converted and matched | `vgrind/regexp.c` |
+| `vgrind` | vgrind's command: vfontedpr, troff with the vgrind macros, dpost and the printer in a pipeline, with the index | `vgrind/vgrind.sh` |

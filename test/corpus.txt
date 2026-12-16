@@ -643,3 +643,8 @@ sortbib @SRC@/refer/papers  _POSIX2_VERSION=199209 sortbib -sT Rv7man
 roffbib @SRC@/refer/papers  roffbib Rv7man
 roffbib @SRC@/refer/papers  _POSIX2_VERSION=199209 sortbib Rbstjissue | roffbib -x -H Papers
 roffbib @SRC@/refer/papers  roffbib -Q Rbstjissue
+
+# vgrind over upstream's own sources: C, sh, vfontedpr's options
+vgrind @SRC@/vgrind              vgrind -t vfontedpr.c regexp.c
+vgrind @SRC@/vgrind              vgrind -t -lsh -n -x vgrind.sh
+vgrind @SRC@/vgrind              vgrind vgrindefs.c

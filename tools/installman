@@ -10,8 +10,9 @@
 #   own sed, of one or more of MACDIR, FNTDIR, PSTDIR, TABDIR, REFDIR,
 #   LIBDIR and PUBDIR, but every one of those is LIBDIR, or a directory
 #   under it, as poroff lays LIBDIR out as upstream's (decision 7), but
-#   for PUBDIR, which is LIBDIR/doctools/pub, so three substitutions
-#   serve every page: /usr/ucblib/ for LIBDIR/, /usr/pub/ for
+#   for PUBDIR, which is LIBDIR/doctools/pub, so these substitutions
+#   serve every page: /usr/ucblib/ for LIBDIR/ (but /usr/ucblib/tmac/,
+#   vgrind.1's MACDIR, for LIBDIR/doctools/tmac/), /usr/pub/ for
 #   LIBDIR/doctools/pub/, and /usr/lib/lp/postscript/ for PSTDIR/.
 #   (Upstream's sed for nroff.1 leaves out its font directory, in a
 #   comment; this puts it in.)
@@ -44,7 +45,8 @@ for sect in man1 man7; do
     case $name in
     *.in)
       out=$dest/$sect/${name%.in}
-      sed -e "s:/usr/ucblib/:$lib/:g" \
+      sed -e "s:/usr/ucblib/tmac/:$lib/doctools/tmac/:g" \
+          -e "s:/usr/ucblib/:$lib/:g" \
           -e "s:/usr/pub/:$lib/doctools/pub/:g" \
           -e "s:/usr/lib/lp/postscript/:$lib/doctools/font/devpost/postscript/:g" \
           "$f" > "$out"

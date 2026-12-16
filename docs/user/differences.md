@@ -39,6 +39,7 @@ lists the differences an ordinary document is likely to show.
 - [addbib and roffbib](#addbib-and-roffbib)
 - [ptx](#ptx)
 - [vfontedpr](#vfontedpr)
+- [vgrind](#vgrind)
 
 ## The differences you are likely to notice
 
@@ -90,6 +91,12 @@ Each is described in full in its tool's section.
   [sort](#the-sort-3b-2026-12-16)).
 - **vfontedpr**, vgrind's filter, passes UTF-8 text through
   ([details](#a-byte-above-127-1b-2026-12-16)).
+- **vgrind** runs its pipeline with no shell, asks `lpstat` for the
+  default printer only on a terminal, gives the first failure's status,
+  and drops a file's old entries from `index`
+  ([pipeline](#vgrind-runs-its-programs-with-no-shell-1a-3c-2026-12-16),
+  [printer](#the-default-printer-2b-2026-12-16),
+  [index](#the-index-5a-2026-12-16)).
 - **`-mg`**: a line that begins with an escape, such as
   `\f[CR].SH`, is text, as groff reads it
   ([details](#a-line-that-begins-with-an-escape-under--mg-planmd-phase-153-3b)).
@@ -3504,3 +3511,58 @@ Tests: `vfontedpr/stdin-twice`, `vfontedpr/defs-longlit`,
 `vfontedpr/defs-longalt`, `vfontedpr/defs-bar`,
 `vfontedpr/nonl-comment`, and `vfontedpr/defs-short` and
 `vfontedpr/defs-noend`.
+
+## vgrind
+
+heirloom's vgrind is a shell script; poroff's is a program that runs
+vfontedpr, troff, dpost and the printer's command itself.
+
+### vgrind runs its programs with no shell (#1a, #3c, 2026-12-16)
+
+The programs are joined by pipes, as the script joins them, with no
+shell between, so a file's name or an option's argument holding a
+blank or a shell's special character is taken as it is.
+
+The status is that of the first program in the pipeline that fails,
+or 0; the script's is the last program's. So `vgrind -lfoo` (vfontedpr
+finds no language foo) gives status 1, where heirloom's gives troff's
+0.
+
+A program that can't be run (`VFONTEDPR`, `TROFF` or `LP` naming no
+program) gets "vgrind: path: message" and status 127, and the
+programs after it are not run; heirloom's has the shell's message,
+runs the rest, and gives the last one's status.
+
+With `-f`, macros that can't be read (`TMAC_VGRIND`) get "vgrind:
+path: message" and status 1, and vfontedpr's text follows; heirloom's
+has cat's message and vfontedpr's status.
+
+`-d ''` is "-d : file not readable" and status 1, as any other file
+that can't be read (#4a).
+
+Tests: `vgrind/lang-unknown`, `vgrind/no-vfontedpr`,
+`vgrind/no-troff`, `vgrind/f-no-macros`.
+
+### The default printer (#2b, 2026-12-16)
+
+With no `-P` and no `-t` or `-f`, vgrind prints when its standard
+output is a terminal, to the default printer `lpstat -d` names, as the
+script does; it runs `lpstat` only then, with its standard error
+discarded, and if `lpstat` can't be run there is no default printer,
+so the output is written. heirloom's runs `lpstat -d` whenever `-P`
+isn't given, before it looks at the terminal, and its error messages
+show.
+
+### The index (#5a, 2026-12-16)
+
+When `index` is there, its entries are sorted with the new ones, as
+the script sorts them (`sort -dfu +0 -2`: up to the end of the second
+field, letters and digits and blanks only, case folded, the first of
+equal keys kept), in vgrind's own process. An old entry whose second
+field is one of the files named is dropped first, so an entry for a
+function that has gone from the file goes too, and one that has moved
+takes its new page. heirloom's script means to drop them (its `sed`
+deletes lines that match a file's name), but its pattern never
+matches, so they stay, and an entry kept there hides the new one.
+
+Test: `vgrind/index-old` (`vgrind/index-new` the same as heirloom's).

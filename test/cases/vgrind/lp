@@ -1,0 +1,6 @@
+#!/bin/sh
+# A printer for vgrind's cases: its arguments, and how many lines it
+# was given (dpost's dates differ run to run), then a failure, status 3
+echo "lp: $*"
+echo "lines: $(sed -n '$=')"
+exit 3

@@ -225,6 +225,11 @@ $(BUILD)/cases/%.passed: $(BUILD)/bin/% $$(wildcard test/cases/$$*/*) \
 $(BUILD)/cases/roffbib.passed: $(BUILD)/bin/refer $(BUILD)/bin/nroff \
   $(BUILD)/bin/troff
 
+# vgrind runs troff and dpost from build/bin, and vfontedpr from
+# build/lib/poroff
+$(BUILD)/cases/vgrind.passed: $(BUILD)/bin/troff $(BUILD)/bin/dpost \
+  $(BUILD)/lib/poroff/vfontedpr
+
 VGTOOLS ?= $(TOOLS)
 
 valgrind: all

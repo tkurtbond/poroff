@@ -7925,7 +7925,7 @@ Phase 15.3 is done (2026-12-15), and with it Phase 15.
 
 Each only when the user asks for it.
 
-### Phase 16.1: ptx and vgrind
+### Phase 16.1: ptx and vgrind (Done, 2026-12-16)
 
 Upstream: `ptx/ptx.c` (Caldera's licence, from 7th Edition) and
 `ptx/eign`; `vgrind/vgrind.sh` (Sun's and UCB's), `vfontedpr.c`,
@@ -8093,6 +8093,83 @@ What was done (2026-12-16, poc 0.20.0):
   gives 563 of 576 as before (the other thirteen agreed). The tests
   pass on the five x86 BSD hosts, each with pounix's Phase 16
   installed.
+
+#### Phase 16.1, chunk 3: vgrind (Done)
+
+The survey of `vgrind.sh` and `vgrind.1.in` (2026-12-16, the
+reference on atla):
+
+- The pipeline is `vfontedpr args | troff -i -t troffopts macros - |
+  dpost dpostopts | lp lpopts`; with `-t`, troff's ditroff is the
+  output (no dpost, no lp); with `-f`, `vfontedpr args | cat macros
+  -`, the macros then the filtered text. `TROFF`, `VFONTEDPR`,
+  `TMAC_VGRIND` and `LP` override the commands (`LP`'s base name must
+  be `lp` or `lpr`: "unknown print program", status 1).
+- Options (getopts `2d:fh:l:no:P:s:tT:wWx`): `-2` gives vfontedpr
+  `-2` and dpost `-p l`; `-d` (tested readable first: "-d nofile:
+  file not readable"), `-h`, `-l`, `-n`, `-s` and `-x` go to
+  vfontedpr, `-w` as its `-t`; `-o` and `-T` go to troff; `-P`
+  names the printer; `-W` does nothing. "bad option -z" and "missing
+  argument to option -d", status 1. `-f` is incompatible with `-2`,
+  `-P` and `-t`, and `-t` with `-2` and `-P`, said in that order.
+- Printing: with `-P`, `lp -dprinter` (or `lpr -Pprinter`); else, if
+  standard output is a terminal and `lpstat -d` names a default
+  printer, that one; else the PostScript is the output. `lpstat -d`
+  is run whenever vgrind may print (not `-t`, `-f`), even when
+  standard output isn't a terminal, and its standard error isn't
+  redirected.
+- The index: with `./index` present, troff gets `-rx1` (the macros
+  `.tm` each function's name, file and page) and its standard error is
+  appended to what is kept of the old index, which is then sorted
+  `-dfu +0 -2` into `index`. The old entries of the files formatted
+  are meant to be removed first, but the sed lines are `/ 'a.c'
+  'b.c' /d`, the names quoted and joined (`for i in "$files"`), so
+  none is ever removed, and `sort -u` keeps the first of equal keys,
+  the old entry: a function that moved keeps its old page.
+- Everything goes through `eval`: a `'` in `-h`'s header or a file's
+  name breaks the command (#8a passes them as they are). `-d ''`
+  passes the `[ -r ]` test and its empty name vanishes, so vfontedpr
+  takes the next argument for its file.
+- The status is the pipeline's last command's (dpost's, lp's, or
+  troff's with `-t`); with `./index`, `rm`'s, 0; with `-f`, `cat`'s,
+  so 0 when vfontedpr fails ("no entry for language").
+- The man page's macro path `/usr/ucblib/tmac/` is upstream's
+  MACDIR; `-d`'s default is written `/usr/lib/vgrindefs`, where the
+  file is LIBDIR's.
+
+The user's choices (2026-12-16):
+
+- **#1a**: the programs are joined as a shell joins them, each
+  reading the one before's output directly, through pounix's new
+  `UnixProcesses.SetInputFrom` (pounix's Phase 17).
+- **#2b**: `lpstat -d` is run only when standard output is a
+  terminal and `-P` isn't given, its standard error thrown away; if
+  it can't be run, there is no default printer.
+- **#3c**: the status is that of the first program that fails, or 0,
+  in every mode (with `-f`, vfontedpr's).
+- **#4a**: `-d ''` is "-d : file not readable", status 1.
+- **#5a**: an old index entry is one of a named file's when its second
+  field is that name, compared as it is.
+- A program that can't be run says "vgrind: path: message", status
+  127, as roffbib does; under `-f`, macros that can't be read are
+  said so, status 1, and the text follows, as `cat` gives it.
+- The man page: installman gives `/usr/ucblib/tmac/` as MACDIR, and
+  `-d`'s default names LIBDIR's `vgrindefs`.
+
+What was done (2026-12-16, poc 0.20.0, pounix 9d4b4f7, its Phase 17):
+`src/vgrind.Mod`, the script as a program, with `man/man1/vgrind.1.in`
+(installman's MACDIR mapping added). Its 36 cases in
+`test/cases/vgrind` (a fake `lp` and `lpr` for printing, `.files` for
+the index) match the reference apart from the five `.differs` ones
+(#3c's `lang-unknown`, `no-vfontedpr` and `no-troff`, `f-no-macros`,
+#5a's `index-old`), and the corpus's three vgrind runs over
+upstream's own sources are the same as the reference's (`make
+compare`: 566 of 579, the other thirteen agreed). valgrind is clean.
+One thing the user hadn't been shown: when a program can't be run,
+heirloom's still runs those after it (troff's empty ditroff, 50
+bytes), and poroff's runs none. pounix's Phase 17 was installed on
+the five x86 BSD hosts from an archive of its working tree after its
+tests passed there, and poroff's tests pass there.
 
 ### Phase 16.2: picpack, mpm and dhtml
 

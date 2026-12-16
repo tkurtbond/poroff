@@ -106,7 +106,7 @@ TblLine, TblPut, TblRead, TblRun, TblSpec, TblTable, TblTroff,
 TblVert, TblWidth; checkeq, EqnBox, EqnIo, EqnLayout, EqnLex,
 EqnMain (eqn's C but e.y); refer, RefFgrep, RefHunt, RefInv, RefKeys,
 addbib, hunt, indxbib, inv, lookbib, mkey, roffbib, sortbib;
-vfontedpr, VgrindDefs, VgrindRegexp.
+vfontedpr, vgrind, VgrindDefs, VgrindRegexp.
 
 Caldera International (LICENSE.d/CALDERA.LICENSE): ptx, from Unix 7th
 Edition's ptx.c.
