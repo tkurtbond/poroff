@@ -180,7 +180,9 @@ upstream's `make install` installed them at 2e9b0c6: each is
 troff/nroff.d/terms.d's a.NAME and b.lp or b.300 put together, or its
 ab.NAME, as terms.d/Makefile.mk does, and tab.utf8 (Carsten Kunze,
 2014), under the CDDL 1.0 as the rest of upstream's nroff is; the
-files carry no header (terms.d/README carries upstream's). The links
+files carry no header (terms.d/README carries upstream's). tab.ansi
+is poroff's, tab.utf8 with its name and its bold and italic codes
+changed, under the same licence. The links
 tab.300S, tab.300S-12 and tab.4000A are made by tools/installdata.
 
 data/hyphen holds the hyphenation dictionaries .hylang loads,

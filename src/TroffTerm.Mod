@@ -89,7 +89,10 @@ MODULE TroffTerm;
    The table's NAME is nroff's -T: "locale" reads tab.utf8 under a
    UTF-8 locale and tab.lp under any other, and "lp", or "locale" read
    as lp, marks the table as lp's (the C's tlp), which the output
-   treats apart.
+   treats apart. "ansi" (poroff's own, PLAN.md, Phase 17.4) reads
+   tab.ansi and marks it as UTF-8, as "locale" is under a UTF-8
+   locale, and as a table of ANSI SGR codes, whose bold and italic the
+   output turns off at each line's end.
 
    Differences from the C (decision 11): the C reads past the end of
    its copy of the file where the table ends early: skipstr, getstr and
@@ -138,6 +141,7 @@ TYPE
     added: INTEGER;  (* the names added: the C's nch *)
     utf8-: BOOLEAN;  (* "locale" read as tab.utf8 *)
     lp-: BOOLEAN;  (* tab.lp: the C's tlp *)
+    ansi-: BOOLEAN;  (* tab.ansi, -Tansi: poroff's own *)
     table: ARRAY Buckets OF Name
   END;
   (* The file, as the C's codestr and nread: buf[0 .. len - 1], and a
@@ -414,7 +418,8 @@ END Charset;
 
 (* Reads the table for -T name from prefix + name (prefix the C's
    termtab: RoffData's tabDir and "/tab.", or -F's), "locale" as
-   "utf8" if utf8Locale, else as "lp". Gives 0 and the table, or, with
+   "utf8" if utf8Locale, else as "lp"; "ansi" as itself, UTF-8 if
+   utf8Locale. Gives 0 and the table, or, with
    the C's message, the status the tool exits with (255 if the file
    can't be opened, 1 if the table is wrong) and t NIL. *)
 PROCEDURE Read*(prefix-, name-: ARRAY OF CHAR; utf8Locale: BOOLEAN;
@@ -423,8 +428,11 @@ PROCEDURE Read*(prefix-, name-: ARRAY OF CHAR; utf8Locale: BOOLEAN;
     x: Text; i: INTEGER; status: INTEGER;
 BEGIN
   NEW(t);
-  t.utf8 := FALSE; t.lp := FALSE;
-  IF name # "locale" THEN
+  t.utf8 := FALSE; t.lp := FALSE; t.ansi := FALSE;
+  IF name = "ansi" THEN
+    path := RoffStrings.Concat(prefix, name);
+    t.utf8 := utf8Locale; t.ansi := TRUE
+  ELSIF name # "locale" THEN
     path := RoffStrings.Concat(prefix, name);
     t.lp := name = "lp"
   ELSIF utf8Locale THEN

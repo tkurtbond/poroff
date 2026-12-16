@@ -1033,7 +1033,10 @@ BEGIN
         LOOP
           IF wp < 0 THEN EXIT END;
           j := C.Cbits(WordAt(wp)); DEC(wp);
-          IF ~C.IsTrans(WordAt(wp + 1)) & ~IsTransChar(j) THEN
+          (* nroff -Tansi's CuOff, ending a .cu line, is passed over
+             as a transparent character is *)
+          IF ~C.IsTrans(WordAt(wp + 1)) & ~IsTransChar(j)
+              & ~C.IsXFunc(WordAt(wp + 1), C.CuOff) THEN
             IF IsSentEnd(j) THEN
               IF I.nlflg THEN INC(E.env.spflg) ELSE INC(E.env.seflg) END
             END;

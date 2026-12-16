@@ -1,0 +1,23 @@
+.ll 30
+.cu 2
+under lined. Yes.
+second line
+after cu
+.cu
+long text with many words that wraps across the output line here
+.cu 0
+normal \fIit cu\fP end
+.hy 1
+.di X
+.cu
+in a diversion
+.di
+.X
+.br
+.cu 3
+abc \fBbold\fP xyz.
+Sentence ends here.
+.cu 0
+\fBnot under\fP
+.cu
+supercalifragilisticexpialidocious incomprehensibilities

@@ -7943,6 +7943,11 @@ Each only when the user asks for it.
 
 ### Phase 16.1: ptx and vgrind (Done, 2026-12-16)
 
+- All six (2026-12-16): at 259f7da, which holds Phases 16.1 and
+  17.6, `gmake test` passes on the six BSD hosts, rackhir among them
+  (pounix 9d4b4f7 installed there). sadric, unreachable from the
+  network atla was on, is still to have pounix 9d4b4f7 and the run.
+
 Upstream: `ptx/ptx.c` (Caldera's licence, from 7th Edition) and
 `ptx/eign`; `vgrind/vgrind.sh` (Sun's and UCB's), `vfontedpr.c`,
 `regexp.c` and `vgrindefs.c` (UCB, through OpenSolaris), and
@@ -8274,6 +8279,76 @@ Recorded as they come up.
   its tests. (groff's answer, turning the codes off before `col`,
   would leave `-Tansi` unusable for tables with boxes, which need
   `col`.)
+- Chunk 1 (2026-12-16, poc 0.20.0, on atla): `data/nterm/tab.ansi`
+  (`tab.utf8` with the name `ansi` and the five codes), read by
+  TroffTerm as UTF-8 under a UTF-8 locale with a flag `ansi`;
+  TroffTerminal's `EndLine` turns italic and bold off at each line's
+  end under it (the next line's first character turning them on
+  again, as `Ptout1` already does on a change of font), and `GetText`
+  leaves punctuation in the underline font (`.cu`'s spaces still go
+  to font 1, as underscores). poroff's `col` reads a control sequence
+  whole (`ReadSeq`): dropped without `-p`; with `-p` kept once in a
+  table and stored in the half-line as ESC and a negative mark,
+  put in before what is at its column (`InsertSeq`), not through
+  `Outc`'s overstriking, which over text written earlier (after a
+  reverse feed) loses the ESC and cuts the line off after it, as the
+  reference does to its ESC pairs; a sequence broken off by another
+  byte is dropped and the byte read as usual. Cases
+  `test/cases/nroff/ansi-fonts` and `test/cases/col/csi`, `csi-b`,
+  `csi-p`, `csi-x` (`.differs`, checked by hand); the differences in
+  `docs/user/differences.md`, the nroff and col man pages, and
+  LICENSE's note on `tab.ansi`. `make test` and `make valgrind` (col,
+  nroff) pass, and `make compare` is unchanged (566 of 579, the
+  other thirteen agreed). Colour waits for chunk 2.
+- The user's choices for the rest (2026-12-16, #1b #2b #3a #4a):
+  - #1b: under `-Tansi`, `.cu` is the terminal's underline
+    (`\033[4m` to `\033[24m`) over its words and the spaces between
+    them alike, with no `_` written; `.ul` and italic stay italic.
+  - #2b: colour, from `\X'SetColor:val'` (the `color` macros' `.CL`),
+    as SGR codes: the eight names of dpost's `color.ps` (`red`,
+    `green`, `blue`, `cyan`, `magenta`, `yellow`, `white`, `black`),
+    in any case, as 30 to 37, and `fg on bg` with the background as
+    40 to 47; `r g b rgb`, `h s b hsb` and `c m y k cmyk` as 24-bit
+    colour (`38;2;r;g;b`, `48;2;r;g;b`). Any other `val` (arbitrary
+    PostScript) is ignored.
+  - #3a: groff's `\m` and `\M` are not added now; they are Phase
+    17.8, for later.
+  - #4a: `black` is the terminal's default colour (39, and 49 for a
+    background), since `.CL` with no arguments sets `black` back, and
+    a terminal's text may be light on dark.
+- Chunk 2, `.cu` (2026-12-16, poc 0.20.0, on atla, #1b): under
+  `-Tansi`, TroffTerminal's `GetText` puts each run of `.cu`'s text
+  (characters in the underline font while `.cu` is in force) between
+  two new zero-width extended functions, `CuOn` and `CuOff`
+  (TroffChars), the `CuOff` before the line's newline (pushed back,
+  with `nlflg` cleared), so the space the newline becomes is not
+  underlined; TroffLine's look for a sentence's end passes over a
+  `CuOff`. `Ptout1` keeps what the terminal has been told (italic,
+  bold, underline) and, between the two, underlines (SGR 4 and 24),
+  writes the underline font upright and `.cu`'s spaces (`_` in font
+  1, as the C makes them) as spaces; `EndLine` turns the underline
+  off too. As in the C, `.cu 0` sets back only the font, `.cu`'s flag
+  staying until a `.ul` or `.cu` count runs out, so `\fI` after
+  `.cu 0` is still `.cu`'s; the lines are laid out as the reference
+  nroff `-Tlocale` lays them out. Case `test/cases/nroff/ansi-cu`
+  (`.differs`), and `ansi-fonts` made again (a change between B and
+  BI now writes only italic's code). `make test` and `make valgrind`
+  (nroff) pass, and `make compare` is unchanged (566 of 579).
+- Chunk 3, color (2026-12-16, poc 0.20.0, on atla, #2b #4a): under
+  `-Tansi`, TroffOut's `Pchar` gathers the text of a `\X` (between
+  its `XOn` and `XOff`) and hands it to a hook, `xcopy`, which
+  TroffTerminal sets to `XCopy`: a `SetColor` value read as dpost's
+  `NewColor` and `color.ps` read it (lower case, a name and a
+  background, `rgb`, `hsb`, `cmyk`), the rest passed over, becomes a
+  zero-width extended function, `Color` (TroffChars), whose size bits
+  index a table of SGR parameters, each kept once. `Ptout1` writes a
+  color's code before the first character in it, and `EndLine` sets
+  the default (39, 49) back at a line's end. The numbers are reckoned
+  in millionths, as integers, so no machine's floating point enters.
+  Case `test/cases/nroff/ansi-color` (`.differs`). `make test`,
+  `make valgrind` (nroff) and `make compare` (566 of 579, unchanged)
+  pass on atla, and the tests of chunks 1 to 3 together pass on the
+  five x86 BSD hosts (2026-12-16).
 
 ### Phase 17.5: `PROGRAM_PREFIX`, the commands installed under a prefix (Done, 2026-12-16)
 
@@ -8363,6 +8438,11 @@ Recorded as they come up.
   installed copy sets a document through tbl, eqn, troff and dpost,
   and nroff, and runs vgrind. The tests pass on the five x86 BSD
   hosts (2026-12-16).
+
+- All six (2026-12-16): at 259f7da, which holds Phases 16.1 and
+  17.6, `gmake test` passes on the six BSD hosts, rackhir among them
+  (pounix 9d4b4f7 installed there). sadric, unreachable from the
+  network atla was on, is still to have pounix 9d4b4f7 and the run.
 
 ### Phase 17.7: The standard layout, the data apart from the programs (Done, 2026-12-16)
 
@@ -8472,3 +8552,12 @@ Recorded as they come up.
   `/usr/share/poroff` and `/usr/libexec/poroff`; and an install with
   its list removed, uninstalled by `PROGRAM_PREFIX`. `make test`
   passes on the five x86 BSD hosts.
+
+### Phase 17.8: groff's `\m` and `\M`
+
+- Open (recorded 2026-12-16, the user's #3a in Phase 17.4). groff's
+  escapes for the drawing and filling colours (`\m[name]`,
+  `\M[name]`, with `.defcolor`), which heirloom lacks: under `-g` n1.c
+  only warns "unimplemented". To be brought in for troff (dpost's
+  `SetColor`) and nroff `-Tansi` (Phase 17.4's SGR codes) alike, so
+  groff's documents that use them come out coloured.

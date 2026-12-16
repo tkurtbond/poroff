@@ -68,7 +68,16 @@ MODULE col;
      long.", sometimes aborts in free(), sometimes goes on. Here lbuff
      has Slack places more, so that what is read past LbuffEnd is 0 or
      what wsinsert put there, and a wsinsert that would fill the last of
-     them ends col with "col: Line too long." and 1. *)
+     them ends col with "col: Line too long." and 1.
+
+   What poroff does that the C doesn't (docs/user/differences.md):
+   - A control sequence, ESC [, its parameter and intermediate bytes
+     (20H..3FH) and its final byte (40H..7EH), as nroff -Tansi writes
+     for bold and italic, is read as one (the C reads ESC [ alone, so
+     the rest came out as text). Without -p it is dropped; with -p it
+     is passed on taking no columns, stored in the half-line as ESC and
+     one negative number, Seq's index in seqs. One that is broken off
+     by any other byte is dropped, and the byte read as usual. *)
 
 IMPORT RoffInput, RoffOut, RoffDiag, RoffArgs, RoffCtype,
   S := RoffStrings;
@@ -80,9 +89,12 @@ CONST
   LbuffEnd = LineLn - 1;  (* the last place in lbuff that is used *)
   Esc = 1BX; Rlf = 0BX; Si = 0FX; So = 0EX; Bs = 08X;
   Eof = -1;
+  SeqMax = 64;  (* the longest control sequence passed on *)
 
 TYPE
   Line = POINTER TO ARRAY OF INTEGER;
+  Seq = POINTER TO ARRAY OF CHAR;  (* a control sequence, with its 0X *)
+  Seqs = POINTER TO ARRAY OF Seq;
 
 VAR
   page: ARRAY PL OF Line;
@@ -102,6 +114,10 @@ VAR
   (* mbtowc's hidden state: the sequence begun, by its first byte, the
      bytes it has and the bytes it still needs, and its value so far *)
   mbLead, mbHave, mbNeed, mbVal: INTEGER;
+  held: INTEGER;  (* a character read and given back, or Eof *)
+  hasHeld: BOOLEAN;
+  seqs: Seqs;  (* -p's control sequences, each kept once *)
+  nseqs: INTEGER;
 
 (* A message and a newline, then the exit *)
 PROCEDURE Die(msg-: ARRAY OF CHAR; code: INTEGER);
@@ -115,6 +131,7 @@ END Die;
 PROCEDURE GetWchar(): INTEGER;
   VAR ch: CHAR; b, n, c, min: INTEGER;
 BEGIN
+  IF hasHeld THEN hasHeld := FALSE; RETURN held END;
   IF inputEnded OR ~RoffInput.Read(stdin, ch) THEN
     inputEnded := TRUE; RETURN Eof
   END;
@@ -210,6 +227,7 @@ PROCEDURE Width(c: INTEGER): INTEGER;
   VAR w: INTEGER;
 BEGIN
   IF c = 0 THEN RETURN 1 END;
+  IF c < 0 THEN RETURN 0 END;  (* a control sequence's mark *)
   w := RoffCtype.Width(c);
   IF w > 0 THEN RETURN w END;
   RETURN 0
@@ -283,7 +301,11 @@ BEGIN
       DEC(n, i); INC(lp, i)
     END
   END;
-  WHILE lbuff[line] = ORD(Esc) DO IncrLine(6) END;
+  (* past the C's smart sequences, ESC [ ^H ESC ] c, and poroff's
+     control sequences, ESC and a mark *)
+  WHILE lbuff[line] = ORD(Esc) DO
+    IF lbuff[line + 1] < Eof THEN IncrLine(2) ELSE IncrLine(6) END
+  END;
   widthc := Width(c);
   widthl := Width(lbuff[line]);
   IF bflag OR (lbuff[line] = 0) OR (lbuff[line] = ORD(" ")) THEN
@@ -353,6 +375,27 @@ BEGIN
   END
 END Outc;
 
+(* -p: puts a control sequence's ESC and mark in at column cp of the
+   current half-line, before what is there, moving the rest right. The
+   C's ESC pairs go through Outc, as an overstrike, which over text
+   already there (after a reverse feed) loses the ESC and cuts the line
+   off after the pair; a sequence is put in whole instead. *)
+PROCEDURE InsertSeq(mark: INTEGER);
+BEGIN
+  IF lp > cp THEN line := 0; lp := 0 END;
+  WHILE lp < cp DO  (* as in Outc *)
+    CASE lbuff[line] OF
+    | ORD(Esc): IncrLine(1)
+    | 0: lbuff[line] := ORD(" "); INC(lp)
+    | ORD(Bs): DEC(lp)
+    ELSE INC(lp, Width(lbuff[line]))
+    END;
+    IncrLine(1)
+  END;
+  WsInsert(line, 2);
+  lbuff[line] := ORD(Esc); IncrLine(1); lbuff[line] := mark; IncrLine(1)
+END InsertSeq;
+
 (* Puts c in the current half-line where line is, and moves on *)
 PROCEDURE Put(c: INTEGER);
 BEGIN
@@ -401,7 +444,11 @@ BEGIN
       IF s[p] = 0 THEN EXIT END;
       WHILE pcp < ncp DO PutChar(" "); INC(pcp) END;
       c := s[p];
-      PutWchar(c);
+      (* a control sequence's mark writes the whole sequence, and the ESC
+         before it nothing *)
+      IF c < Eof THEN RoffOut.String(seqs[Eof - 1 - c]^)
+      ELSIF (c # ORD(Esc)) OR (s[p + 1] >= Eof) THEN PutWchar(c)
+      END;
       IF c = ORD(Bs) THEN
         IF (p >= 2) & (s[p - 2] = ORD(Esc)) THEN INC(pcp) ELSE DEC(pcp) END
       ELSE
@@ -411,6 +458,39 @@ BEGIN
     END
   END
 END Emit;
+
+(* After ESC [: reads the rest of a control sequence. With -p, TRUE and
+   its mark, the index of its text in seqs, Eof - 1 - mark; without, or
+   for one broken off or too long, FALSE. *)
+PROCEDURE ReadSeq(VAR mark: INTEGER): BOOLEAN;
+  VAR buf: ARRAY SeqMax + 1 OF CHAR; n, c, i: INTEGER; s: Seq; t: Seqs;
+BEGIN
+  buf[0] := Esc; buf[1] := "["; n := 2;
+  LOOP
+    c := GetWchar();
+    IF (c < 20H) OR (c > 7EH) THEN  (* broken off: c read as usual *)
+      hasHeld := TRUE; held := c; RETURN FALSE
+    END;
+    IF n < SeqMax THEN buf[n] := CHR(c) END;
+    INC(n);
+    IF c >= 40H THEN EXIT END
+  END;
+  IF ~pflag OR (n > SeqMax) THEN RETURN FALSE END;
+  buf[n] := 0X;
+  i := 0;
+  WHILE (i < nseqs) & (seqs[i]^ # buf) DO INC(i) END;
+  IF i = nseqs THEN
+    IF nseqs = LEN(seqs^) THEN
+      NEW(t, 2 * nseqs);
+      FOR i := 0 TO nseqs - 1 DO t[i] := seqs[i] END;
+      seqs := t
+    END;
+    NEW(s, n + 1); COPY(buf, s^);
+    seqs[nseqs] := s; i := nseqs; INC(nseqs)
+  END;
+  mark := Eof - 1 - i;
+  RETURN TRUE
+END ReadSeq;
 
 (* Down a half-line *)
 PROCEDURE Incr;
@@ -473,11 +553,12 @@ BEGIN
   IF operands > 0 THEN Usage END
 END Options;
 
-VAR c, i, wc: INTEGER;
+VAR c, i, wc, mark: INTEGER;
 
 BEGIN
   stdin := RoffInput.OpenStdin("-"); inputEnded := FALSE;
-  greek := FALSE; mbNeed := 0;
+  greek := FALSE; mbNeed := 0; hasHeld := FALSE;
+  NEW(seqs, 8); nseqs := 0;
   bflag := FALSE; xflag := FALSE; fflag := FALSE; pflag := FALSE;
   Options;
   FOR i := 0 TO PL - 1 DO page[i] := NIL END;
@@ -529,6 +610,11 @@ BEGIN
           INC(half);
           IF half > 0 THEN Incr; Incr; DEC(half, 2) END
         END
+      | ORD("["):  (* a control sequence: poroff's *)
+        IF ReadSeq(mark) THEN  (* passed on *)
+          InsertSeq(mark);
+          smart := FALSE  (* as the C's ESC [ did *)
+        END
       ELSE
         IF pflag THEN  (* passed through *)
           Outc(ORD(Esc));
@@ -540,7 +626,6 @@ BEGIN
             underline := FALSE; tempOff := FALSE
           END;
           IF c = ORD("]") THEN smart := TRUE END;
-          IF c = ORD("[") THEN smart := FALSE END
         END
       END
     | ORD(So):

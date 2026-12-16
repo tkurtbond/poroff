@@ -1,0 +1,18 @@
+.ll 40
+Plain \fBbold words\fP and \fIthis is italic!\fP then
+\fIitalic that runs on across the line break here and on\fP done.
+.ft BI
+Bold italic, (with punctuation); and on
+to the next line.
+.ft R
+Back to roman, x\u2\d and \fB(bold)\fP.
+.br
+.cu
+under lined
+.cu 0
+.ul
+ul text, here
+.sp
+.nf
+\fBno fill\fP
+\fItwo\fP

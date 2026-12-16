@@ -93,6 +93,12 @@ CONST
   FldMark* = 6;  LetSh* = 7;  NLetSh* = 8;  Hyphed* = 9;  Olt* = 10;
   YOn* = 11;  CC* = 12;  RQ* = 13;  Char* = 18;  Indent* = 19;
   Penalty* = 20;  DPenal* = 21;  ULinkOn* = 22;  ULinkOff* = 23;
+  (* nroff -Tansi's .cu, its words between them underlined by the
+     terminal (TroffTerminal, PLAN.md, Phase 17.4) *)
+  CuOn* = 24;  CuOff* = 25;
+  (* nroff -Tansi's color, from \X'SetColor:...', its index in
+     TroffTerminal's table in the low bits *)
+  Color* = 26;
 
   (* the flags, as bit numbers *)
   Mot* = 21;  VMot* = 22;  NMot* = 23;

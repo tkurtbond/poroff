@@ -143,6 +143,12 @@ VAR
   oltNext: BOOLEAN;  (* an OLT was output: the next tchar is its RQ *)
   (* pchar's: an HX was seen, the next motion its \x; in \X; in \D *)
   hx, xon, drawfcn: BOOLEAN;
+  (* nroff -Tansi (PLAN.md, Phase 17.4): a \X's text, which the
+     terminal turns into a tchar (a color's) or 0, and its text so far,
+     its length (past xtext's end it is not kept) *)
+  xcopy*: PROCEDURE (text-: ARRAY OF CHAR): Tchar;
+  xtext: ARRAY 500 OF CHAR;
+  xlen: INTEGER;
 
 (* Writing *)
 
@@ -496,8 +502,26 @@ BEGIN
       i := C.SetCbits(i, F.Ftrans(C.Fbits(i), C.Cbits(i)))
     END
   END;
-  (* nroff has no \X: what is between XON and XOFF is dropped *)
-  IF Dev.dev.terminal & xon & (I.xflag # 0) THEN RETURN END;
+  (* nroff has no \X: what is between XON and XOFF is dropped. Under
+     -Tansi it is gathered, and given at XOFF to xcopy, whose tchar
+     follows the XOFF, into the line or the diversion *)
+  IF Dev.dev.terminal & (I.xflag # 0) THEN
+    IF xcopy # NIL THEN
+      IF j = C.XOn THEN xlen := 0
+      ELSIF xon THEN
+        IF j = C.Unpad THEN j := ORD(" ") END;
+        IF (xlen < LEN(xtext) - 1) & (j > 0) & (j < 128) THEN
+          xtext[xlen] := CHR(j); INC(xlen)
+        END
+      ELSIF j = C.XOff THEN
+        Pchar1(i);
+        xtext[xlen] := 0X; xlen := 0;
+        i := xcopy(xtext);
+        IF i = 0 THEN RETURN END
+      END
+    END;
+    IF xon THEN RETURN END
+  END;
   Pchar1(i)
 END Pchar;
 
@@ -565,5 +589,6 @@ BEGIN
   d := NewDiv();
   dip := d; ralss := 0; po := 0; po1 := 0; realpage := 0;
   olt := NIL; nolt := 0; oltNext := FALSE;
-  hx := FALSE; xon := FALSE; drawfcn := FALSE
+  hx := FALSE; xon := FALSE; drawfcn := FALSE;
+  xcopy := NIL; xlen := 0
 END TroffOut.

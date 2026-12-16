@@ -60,6 +60,10 @@ Each is described in full in its tool's section.
 - **nroff's italic** underlines characters outside ASCII as it does
   letters, as groff does
   ([details](#underlining-characters-outside-ascii-planmd-phase-92-1c)).
+- **`nroff -Tansi`** shows bold, italic, `.cu` and the color macros'
+  colors on a terminal by ANSI codes, as groff does, and **col** reads those codes whole
+  ([nroff](#-tansi-planmd-phase-174),
+  [col](#control-sequences-planmd-phase-174)).
 - **`.lg 2` and `.bd S`** do what heirloom's manual says, as groff
   does ([`.lg 2`](#lg-2-planmd-phase-77-chunk-3-1b),
   [`.bd S F N`](#bd-s-f-n-under-the-default--x-planmd-phase-77-chunk-2-1b)).
@@ -130,6 +134,23 @@ and status 1, the message and status col gives when it catches the
 overflow itself.
 
 Test: `col/overflow`.
+
+### Control sequences (PLAN.md, Phase 17.4)
+
+heirloom's col reads an escape sequence as ESC and one character, so
+a control sequence such as `\033[1m`, which `nroff -Tansi` writes for
+bold, comes out without `-p` as `1m`, and with `-p` passes through
+with its `1m` counted as two columns, so a tab after it lands in the
+wrong place. poroff's col reads a control sequence, ESC `[`, its
+parameter and intermediate bytes (`0x20`..`0x3F`) and its final byte
+(`0x40`..`0x7E`), as one: without `-p` it drops it, and with `-p` it
+passes it on taking no columns. It is put in before what is at its
+column, so text written there later, after a reverse line feed,
+leaves it whole (heirloom's `-p` loses an ESC written over text, and
+cuts the line off after it). One broken off by any other byte is
+dropped, and that byte read as usual.
+
+Tests: `col/csi`, `col/csi-b`, `col/csi-p`, `col/csi-x`.
 
 ## checknr
 
@@ -2232,6 +2253,42 @@ Tests: `test/cases/troff/escbol-groff`, `escbol`;
 `test/cases/nroff/escbol-groff`, `escbol-mg`, `escbol`.
 
 ## nroff
+
+### `-Tansi` (PLAN.md, Phase 17.4)
+
+`-Tansi` is poroff's own: heirloom has no `tab.ansi`. It reads text
+as `-Tlocale` does under a UTF-8 locale, and writes bold and italic
+as ANSI SGR codes (`\033[1m` and `\033[22m`, `\033[3m` and
+`\033[23m`), as groff's grotty does, in place of overstriking and
+underlining, with `\033[0m` at the end. Four things differ from the
+other tables, which keep the C's way:
+
+- Punctuation is italic too: the C puts what is not a letter or a
+  digit in the underline font back in font 1, so that `_` is not put
+  under it; under `-Tansi` it stays italic.
+- `.cu`'s text is underlined, by `\033[4m` and `\033[24m`, and not
+  italic, its words and the spaces between them alike: the C writes
+  the spaces as underscores (`.ul` and `\fI` stay italic). The line
+  is laid out as the C lays it out.
+- `\X'SetColor:...'`, which the color macros' `.CL` writes and dpost
+  reads, sets the text's color, where the C passes it over. A name of
+  dpost's `color.ps` (`red`, `green`, `yellow`, `blue`, `magenta`,
+  `cyan`, `white`, `black`, in any case) is SGR's 30 to 37, and a
+  background after it (`red on blue`) 40 to 47; `black` is the
+  terminal's own color (39, 49), which `.CL` with no arguments sets
+  back to, since a terminal may be light on dark. As in dpost, a name
+  it doesn't know is black, and a pair with one it doesn't know white
+  on black. `r g b rgb`, `h s b hsb` and `c m y k cmyk` are 24-bit
+  colors (`\033[38;2;r;g;bm`), on the terminal's background; any
+  other value, PostScript for dpost, is passed over.
+- Each line turns its bold, italic and color off at its end, and the
+  next line turns them on again, so every line stands alone: a pager
+  starting on a later line, `grep` or `head` shows it right.
+
+To keep the codes through `col`, give it `-p` (poroff's col reads a
+whole control sequence, [above](#control-sequences-planmd-phase-174)).
+
+Tests: `nroff/ansi-fonts`, `ansi-cu`, `ansi-color`.
 
 ### A terminal table that ends early (decision 11)
 

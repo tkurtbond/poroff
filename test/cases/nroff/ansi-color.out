@@ -1,0 +1,67 @@
+plain  [31;49mred text  [34;43mblue on yellow  [39;49mback
+[38;2;255;128;0;49morange[39;49m
+[38;2;1;255;0;49mhsb green[38;2;255;0;0;49mcmyk red[39;49m
+purple[37;49moddps[39;49m
+[32;49m[1mbold green [22mand [3mital [31;49m[23min red [39;49mafter
+[36;49mdiverted uncoloured?[39;49m
+[36;49ma long line that should wrap across the  line  end  so  that  the[39;49m
+[36;49mcolour is set again at the start of the next line of text here[39;49m
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[0m

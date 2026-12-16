@@ -1,0 +1,27 @@
+plain
+.CL red
+red text
+.CL "blue on yellow"
+blue on yellow
+.CL
+back
+.br
+\X'SetColor:1 0.5 0 rgb'orange\X'SetColor:black'
+.br
+\X'SetColor:0.333 1 1 hsb'hsb green\X'SetColor: 0 1 1 0 cmyk'cmyk red\X'SetColor:'
+.br
+\X'SetColor:purple'purple\X'SetColor:red on mauve'odd\X'SetColor:/foo setgray'ps
+.br
+\X'SetColor:GREEN'\fBbold green\fP and \fIital\fP
+.CL red "in red"
+after
+.br
+.di X
+\X'SetColor:cyan'diverted
+.br
+.di
+.X
+uncoloured?
+.CL cyan
+.ti 0
+a long line that should wrap across the line end so that the colour is set again at the start of the next line of text here

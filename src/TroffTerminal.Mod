@@ -70,6 +70,7 @@ IMPORT RoffCtype, RoffDiag, RoffOut, S := RoffStrings, UnixFiles, UnixErrors,
   UnixTerminals;
 
 CONST
+  Unit = 1000000;  (* a -Tansi color's 1, in millionths *)
   Space = 32;
   Inch = 240;  (* INCH: basic units an inch, on every terminal *)
   NFont = 10;  (* NFONT: the font positions, 0 .. NFONT *)
@@ -77,6 +78,7 @@ CONST
   BiFont = 4;  (* BIFONT: bold italic, underlined as .ul's font is *)
 
 TYPE
+  ColorTable = POINTER TO ARRAY OF S.String;
   Tchar = C.Tchar;
   Tchars = POINTER TO ARRAY OF Tchar;
   Terminal = POINTER TO RECORD (Dev.DeviceDesc) END;
@@ -98,6 +100,15 @@ VAR
   esc, lead: INTEGER;  (* the motion not yet put out, across and down *)
   esct: INTEGER;  (* where across the line the output is *)
   oxfont: INTEGER;  (* the font output is in *)
+  (* -Tansi (PLAN.md, Phase 17.4): what the terminal has been told to
+     show, italic, bold and underline; whether the text is .cu's, as
+     the output sees it (cuMode) and as the input does (inCu) *)
+  oit, obd, oul, cuMode, inCu: BOOLEAN;
+  (* -Tansi's colors, each the parameters of its SGR code (foreground
+     and background), 0 the terminal's default; the color the terminal
+     has been told, and the one the text is in *)
+  colors: ColorTable;
+  ncolors, ocolor, color: INTEGER;
   oline: Tchars;  (* the line being put out *)
   olinep: INTEGER;
   convs: Conv;  (* utf8oc *)
@@ -900,11 +911,253 @@ BEGIN
   esc := 0; lead := 0
 END Move;
 
+(* -Tansi's underline, which tab.ansi has no strings for: the
+   terminal's own (SGR 4 and 24) *)
+PROCEDURE PutUl(on: BOOLEAN);
+BEGIN
+  O.Put(1BX);
+  IF on THEN O.PutStr("[4m") ELSE O.PutStr("[24m") END
+END PutUl;
+
 PROCEDURE Bold(f: INTEGER): INTEGER;
 BEGIN
   IF (f >= 0) & (f < LEN(FT.bd^)) THEN RETURN FT.bd[f] END;
   RETURN 0
 END Bold;
+
+(* Colors, under -Tansi (PLAN.md, Phase 17.4, the user's #2b and
+   #4a). The value of \X'SetColor:value' (the color macros' .CL), as
+   dpost reads it (NewColor, SetColor): in lower case, blanks and
+   colons before it skipped, cut at a newline. A value beginning with a
+   letter names a color, and a background after it, "on" between them
+   or not; color.ps's eight names are SGR's 30 to 37 (40 to 47 for a
+   background), but black, which .CL with no arguments sets back to
+   and which is the terminal's default (39, 49), since a terminal may
+   be light on dark. A name color.ps hasn't is black, and a pair with
+   one it hasn't white on black, as color.ps makes them. "r g b rgb",
+   "h s b hsb" and "c m y k cmyk" are 24-bit colors (38;2;r;g;b) on
+   the default background. Any other value, PostScript for dpost, is
+   passed over. Numbers are reckoned in millionths, as integers, so
+   every machine gives the same; each is held to 0..1, as PostScript's
+   operators hold them. *)
+
+(* d after s, cut at s's end *)
+PROCEDURE Append(VAR s: ARRAY OF CHAR; d-: ARRAY OF CHAR);
+VAR k, j: INTEGER;
+BEGIN
+  k := 0; WHILE s[k] # 0X DO INC(k) END;
+  j := 0;
+  WHILE (d[j] # 0X) & (k < LEN(s) - 1) DO s[k] := d[j]; INC(k); INC(j) END;
+  s[k] := 0X
+END Append;
+
+(* the color's code in color.ps's eight, 0 to 7 as SGR orders them,
+   or -1 *)
+PROCEDURE ColorCode(name-: ARRAY OF CHAR): INTEGER;
+BEGIN
+  IF name = "black" THEN RETURN 0
+  ELSIF name = "red" THEN RETURN 1
+  ELSIF name = "green" THEN RETURN 2
+  ELSIF name = "yellow" THEN RETURN 3
+  ELSIF name = "blue" THEN RETURN 4
+  ELSIF name = "magenta" THEN RETURN 5
+  ELSIF name = "cyan" THEN RETURN 6
+  ELSIF name = "white" THEN RETURN 7
+  END;
+  RETURN -1
+END ColorCode;
+
+(* n (0 to 7) as an SGR parameter, base 30 or 40, black the default *)
+PROCEDURE AddCode(VAR sgr: ARRAY OF CHAR; n, base: INTEGER);
+VAR k: INTEGER; d: ARRAY 3 OF CHAR;
+BEGIN
+  IF n = 0 THEN n := base + 9 ELSE n := base + n END;
+  d[0] := CHR(ORD("0") + n DIV 10); d[1] := CHR(ORD("0") + n MOD 10);
+  d[2] := 0X;
+  k := 0; WHILE sgr[k] # 0X DO INC(k) END;
+  IF k > 0 THEN sgr[k] := ";"; INC(k); sgr[k] := 0X END;
+  Append(sgr, d)
+END AddCode;
+
+(* x, in millionths held to 0..1, as 0..255, after ";" *)
+PROCEDURE AddByte(VAR sgr: ARRAY OF CHAR; x: LONGINT);
+VAR n, k: INTEGER; d: ARRAY 5 OF CHAR;
+BEGIN
+  IF x < 0 THEN x := 0 ELSIF x > Unit THEN x := Unit END;
+  n := SHORT((x * 255 + Unit DIV 2) DIV Unit);
+  d[0] := ";"; k := 1;
+  IF n >= 100 THEN d[k] := CHR(ORD("0") + n DIV 100); INC(k) END;
+  IF n >= 10 THEN d[k] := CHR(ORD("0") + n DIV 10 MOD 10); INC(k) END;
+  d[k] := CHR(ORD("0") + n MOD 10); d[k + 1] := 0X;
+  Append(sgr, d)
+END AddByte;
+
+(* a number at v[p], in millionths held to 0..1, p past it; FALSE if
+   there is none *)
+PROCEDURE Number(v-: ARRAY OF CHAR; VAR p: INTEGER; VAR x: LONGINT): BOOLEAN;
+VAR neg, any: BOOLEAN; scale: LONGINT;
+BEGIN
+  neg := FALSE; any := FALSE; x := 0;
+  IF (v[p] = "-") OR (v[p] = "+") THEN neg := v[p] = "-"; INC(p) END;
+  WHILE (v[p] >= "0") & (v[p] <= "9") DO
+    IF x <= Unit THEN x := x * 10 + Unit * (ORD(v[p]) - ORD("0")) END;
+    any := TRUE; INC(p)
+  END;
+  IF v[p] = "." THEN
+    INC(p); scale := Unit DIV 10;
+    WHILE (v[p] >= "0") & (v[p] <= "9") DO
+      INC(x, scale * (ORD(v[p]) - ORD("0"))); scale := scale DIV 10;
+      any := TRUE; INC(p)
+    END
+  END;
+  IF neg OR (x < 0) THEN x := 0 ELSIF x > Unit THEN x := Unit END;
+  RETURN any & ((v[p] = " ") OR (v[p] = 09X))
+END Number;
+
+(* hue, saturation and brightness as red, green and blue, as
+   PostScript's sethsbcolor makes them *)
+PROCEDURE HsbToRgb(h, sat, v: LONGINT; VAR r, g, b: LONGINT);
+VAR i, f, pp, q, tt: LONGINT;
+BEGIN
+  h := h * 6; i := h DIV Unit; f := h MOD Unit;
+  IF i >= 6 THEN i := 0 END;
+  pp := v * (Unit - sat) DIV Unit;
+  q := v * (Unit - sat * f DIV Unit) DIV Unit;
+  tt := v * (Unit - sat * (Unit - f) DIV Unit) DIV Unit;
+  CASE i OF
+  | 0: r := v; g := tt; b := pp
+  | 1: r := q; g := v; b := pp
+  | 2: r := pp; g := v; b := tt
+  | 3: r := pp; g := q; b := v
+  | 4: r := tt; g := pp; b := v
+  | 5: r := v; g := pp; b := q
+  END
+END HsbToRgb;
+
+(* sgr, the SGR parameters of the color value v gives (NewColor's
+   text, lower case); FALSE if v is not one this reads *)
+PROCEDURE ParseColor(v-: ARRAY OF CHAR; VAR sgr: ARRAY OF CHAR): BOOLEAN;
+VAR p, n, fg, bg: INTEGER; x: ARRAY 4 OF LONGINT; r, g, b: LONGINT;
+  w1, w2: ARRAY 64 OF CHAR;
+
+  PROCEDURE Word(VAR w: ARRAY OF CHAR);
+  VAR k: INTEGER;
+  BEGIN
+    WHILE v[p] = " " DO INC(p) END;
+    k := 0;
+    WHILE (v[p] # 0X) & (v[p] # " ") DO
+      IF k < LEN(w) - 1 THEN w[k] := v[p]; INC(k) END;
+      INC(p)
+    END;
+    w[k] := 0X
+  END Word;
+
+BEGIN
+  sgr[0] := 0X; p := 0;
+  IF v[0] = 0X THEN
+    AddCode(sgr, 0, 30); AddCode(sgr, 0, 40); RETURN TRUE
+  ELSIF (v[0] >= "a") & (v[0] <= "z") THEN
+    Word(w1); Word(w2);
+    IF w2 = "on" THEN Word(w2) END;
+    fg := ColorCode(w1);
+    IF w2[0] = 0X THEN
+      IF fg < 0 THEN fg := 0 END; bg := 0
+    ELSE
+      bg := ColorCode(w2);
+      IF (fg < 0) OR (bg < 0) THEN fg := 7; bg := 0 END
+    END;
+    AddCode(sgr, fg, 30); AddCode(sgr, bg, 40);
+    RETURN TRUE
+  END;
+  n := 0;
+  LOOP
+    WHILE v[p] = " " DO INC(p) END;
+    IF (n = LEN(x)) OR ~((v[p] >= "0") & (v[p] <= "9") OR (v[p] = ".")
+        OR (v[p] = "-") OR (v[p] = "+")) THEN EXIT
+    END;
+    IF ~Number(v, p, x[n]) THEN RETURN FALSE END;
+    INC(n)
+  END;
+  Word(w1); Word(w2);
+  IF w2[0] # 0X THEN RETURN FALSE
+  ELSIF (w1 = "rgb") & (n = 3) THEN r := x[0]; g := x[1]; b := x[2]
+  ELSIF (w1 = "hsb") & (n = 3) THEN HsbToRgb(x[0], x[1], x[2], r, g, b)
+  ELSIF (w1 = "cmyk") & (n = 4) THEN
+    r := Unit - x[0] - x[3]; g := Unit - x[1] - x[3];
+    b := Unit - x[2] - x[3]
+  ELSE RETURN FALSE
+  END;
+  COPY("38;2", sgr); AddByte(sgr, r); AddByte(sgr, g); AddByte(sgr, b);
+  AddCode(sgr, 0, 40);
+  RETURN TRUE
+END ParseColor;
+
+(* xcopy: a \X's text, SetColor's value a Color tchar, anything else
+   0, passed over *)
+PROCEDURE XCopy(text-: ARRAY OF CHAR): C.Tchar;
+VAR i, j: INTEGER; v: ARRAY 500 OF CHAR; sgr: ARRAY 64 OF CHAR;
+  n: ColorTable; head: ARRAY 9 OF CHAR;
+BEGIN
+  i := 0;
+  WHILE (i < 8) & (text[i] # 0X) DO head[i] := text[i]; INC(i) END;
+  head[i] := 0X;
+  IF (head # "SetColor") OR (text[i] # ":") & (text[i] # " ") THEN
+    RETURN 0
+  END;
+  WHILE (text[i] = " ") OR (text[i] = ":") DO INC(i) END;
+  j := 0;
+  WHILE (text[i] # 0X) & (text[i] # 0AX) DO
+    IF (text[i] >= "A") & (text[i] <= "Z") THEN
+      v[j] := CHR(ORD(text[i]) - ORD("A") + ORD("a"))
+    ELSIF text[i] = 09X THEN v[j] := " "
+    ELSE v[j] := text[i]
+    END;
+    INC(i); INC(j)
+  END;
+  WHILE (j > 0) & (v[j - 1] = " ") DO DEC(j) END;
+  v[j] := 0X;
+  IF ~ParseColor(v, sgr) THEN RETURN 0 END;
+  i := 0;
+  WHILE (i < ncolors) & ~S.Equal(colors[i]^, sgr) DO INC(i) END;
+  IF i = ncolors THEN
+    IF ncolors = LEN(colors^) THEN
+      NEW(n, 2 * ncolors);
+      FOR j := 0 TO ncolors - 1 DO n[j] := colors[j] END;
+      colors := n
+    END;
+    colors[i] := S.New(sgr); INC(ncolors)
+  END;
+  RETURN Es.MkXFunc(C.Color, i)
+END XCopy;
+
+(* the color the text is in, told the terminal if it isn't the one
+   it was last told *)
+PROCEDURE AnsiColor;
+BEGIN
+  IF color # ocolor THEN
+    O.Put(1BX); O.Put("["); PutS(colors[color]); O.Put("m");
+    ocolor := color
+  END
+END AnsiColor;
+
+(* Under -Tansi, the terminal told what changes of italic, bold and
+   underline the next character needs. The underline font (.ul's, and
+   I) is italic but in .cu's text, which is underlined instead (the
+   user's #1b, PLAN.md, Phase 17.4); BI is italic and bold always. *)
+PROCEDURE AnsiFont(xfont: INTEGER);
+VAR it, bd: BOOLEAN;
+BEGIN
+  it := (xfont = Fi.ulfont) & ~cuMode OR (xfont = BiFont);
+  bd := Bold(xfont) # 0;
+  IF oul & ~cuMode THEN PutUl(FALSE) END;
+  IF oit & ~it THEN PutS(t.itoff) END;
+  IF obd & ~bd THEN PutS(t.bdoff) END;
+  IF it & ~oit THEN PutS(t.iton) END;
+  IF bd & ~obd THEN PutS(t.bdon) END;
+  IF cuMode & ~oul THEN PutUl(TRUE) END;
+  oit := it; obd := bd; oul := cuMode;
+  oxfont := xfont
+END AnsiFont;
 
 (* ptout1: the line in oline put out, its motions gathered into esc
    and lead and put out before each character *)
@@ -922,6 +1175,13 @@ BEGIN
       k := C.Cbits(i);
       IF k <= Space THEN
         IF k = Space THEN INC(esc, t.char)
+        ELSIF C.IsXFunc(i, C.Color) THEN color := C.Sbits(i)
+        ELSIF C.IsXFunc(i, C.CuOn) THEN cuMode := TRUE
+        ELSIF C.IsXFunc(i, C.CuOff) THEN
+          (* off at once, before the motions after it, so the space
+             after a .cu line's last word is not underlined *)
+          cuMode := FALSE;
+          IF oul THEN PutUl(FALSE); oul := FALSE END
         ELSIF (k = 1BH) OR (k = 7) OR (k = 0EH) OR (k = 0FH) THEN
           O.Put(CHR(k))
         END
@@ -938,7 +1198,12 @@ BEGIN
         IF (esc # 0) OR (lead # 0) THEN Move END;
         INC(esct, w);
         xfont := C.Fbits(i);
-        IF xfont # oxfont THEN
+        IF t.ansi THEN
+          AnsiColor; AnsiFont(xfont);
+          (* .cu's spaces, made "_" in font 1 by GetText, are spaces
+             the terminal underlines *)
+          IF cuMode & (k = ORD("_")) & (xfont = 1) THEN k := Space END
+        ELSIF xfont # oxfont THEN
           IF (oxfont = Fi.ulfont) OR (oxfont = BiFont) THEN
             PutS(t.itoff)
           END;
@@ -1011,6 +1276,24 @@ BEGIN
   END
 END Ptout1;
 
+(* Under -Tansi (PLAN.md, Phase 17.4), each line's bold and italic
+   turned off at its end, and the font taken as R, so the next line
+   turns back on what is still in force: every line stands alone, for
+   a pager started on a later line, grep or head. Upstream's tables,
+   whose bold and italic strings are empty or not ANSI's, keep the C's
+   way, the font carried from line to line. *)
+PROCEDURE EndLine;
+BEGIN
+  IF oul THEN PutUl(FALSE) END;
+  IF oit THEN PutS(t.itoff) END;
+  IF obd THEN PutS(t.bdoff) END;
+  IF ocolor # 0 THEN
+    O.Put(1BX); O.Put("["); PutS(colors[0]); O.Put("m"); ocolor := 0
+  END;
+  oit := FALSE; obd := FALSE; oul := FALSE;
+  oxfont := 1
+END EndLine;
+
 (* ptout: i into the line, which a newline puts out: its leading, the
    line, the table's newline, the leading after *)
 PROCEDURE Ptout(i: Tchar);
@@ -1030,7 +1313,9 @@ BEGIN
   O.dip.blss := 0;
   esct := 0; esc := 0;
   IF olinep > 0 THEN
-    Move; Ptout1; PutS(t.twnl)
+    Move; Ptout1;
+    IF t.ansi THEN EndLine END;
+    PutS(t.twnl)
   ELSE
     INC(lead, t.newline); Move
   END;
@@ -1052,13 +1337,40 @@ END Ptout;
    shows it, since it drops their font. Here every one of them is
    underlined, as groff does, but for ASCII's codes, which keep ASCII's
    rule (an ' may come as code 39 outside the table, as in the man
-   pages' "User's"): the user's choice #1c (PLAN.md, Phase 9.2). *)
+   pages' "User's"): the user's choice #1c (PLAN.md, Phase 9.2).
+   Under -Tansi, whose italic is the terminal's own, the rule is not
+   applied, so punctuation is italic too (PLAN.md, Phase 17.4); .cu's
+   spaces are still underscores in font 1, which Ptout1 writes as
+   underlined spaces, and its text is put between a CuOn and a CuOff. *)
+(* i, read, pushed back to be read next; a newline is not yet read
+   (nlflg), so the CuOff given in its place is a character of the
+   line. TroffLine keeps getch's own lookahead, ch, for itself *)
+PROCEDURE Hold(i: C.Tchar);
+BEGIN
+  IF C.Cbits(i) = 0AH THEN I.nlflg := FALSE END;
+  I.Unget(i)
+END Hold;
+
 PROCEDURE GetText(): C.Tchar;
-VAR i: C.Tchar; j: INTEGER;
+VAR i: C.Tchar; j: INTEGER; cu: BOOLEAN;
 BEGIN
   i := I.Getch();
   j := C.Cbits(i);
+  IF t.ansi & ~I.abandoned & ~C.IsMot(i) THEN
+    (* .cu's text, a run of characters in the underline font while .cu
+       is in force (which, as in the C, .cu 0 and the end of its lines
+       leave in force, setting back only the font), between a CuOn and
+       a CuOff; the CuOff comes before the newline, so that the space
+       the newline becomes is not underlined *)
+    cu := (E.env.cu # 0) & (C.Fbits(i) = Fi.ulfont) & (j # 0AH);
+    IF inCu & ~cu THEN
+      inCu := FALSE; Hold(i); RETURN Es.MkXFunc(C.CuOff, 0)
+    ELSIF ~inCu & cu THEN
+      inCu := TRUE; Hold(i); RETURN Es.MkXFunc(C.CuOn, 0)
+    END
+  END;
   IF C.IsMot(i) OR (C.Fbits(i) # Fi.ulfont) THEN RETURN i END;
+  IF t.ansi & (E.env.cu = 0) THEN RETURN i END;
   IF E.env.cu # 0 THEN
     IF (j < LEN(FT.trtab^)) & (FT.trtab[j] = ORD(" ")) THEN
       i := C.SetFbits(C.SetCbits(i, ORD("_")), 1)
@@ -1209,6 +1521,10 @@ BEGIN
   multi := multiLocale; E.NoLetters;
   csiWidth[0] := 1; csiWidth[1] := 1; csiWidth[2] := 2; csiWidth[3] := 3;
   IF t.utf8 THEN csiWidth[0] := 0 END;
+  IF t.ansi THEN
+    NEW(colors, 8); colors[0] := S.New("39;49"); ncolors := 1;
+    O.xcopy := XCopy
+  END;
   NEW(d); d.terminal := TRUE; d.hor := t.hor; d.adj := t.adj;
   d.lp := t.lp; d.utf8 := t.utf8; Dev.dev := d;
   N.nroff := TRUE; N.inch := Inch;
@@ -1269,6 +1585,8 @@ BEGIN
   t := NIL; multi := FALSE; hflg := FALSE; initbd := 3; dtab := 0;
   ttySaved := FALSE; ttyEcho := TRUE;
   esc := 0; lead := 0; esct := 0; oxfont := 1;
+  oit := FALSE; obd := FALSE; oul := FALSE; cuMode := FALSE; inCu := FALSE;
+  colors := NIL; ncolors := 0; ocolor := 0; color := 0;
   NEW(oline, 100); olinep := 0; convs := NIL;
   nl := Str(0AX); empty := Str(""); bs := Str(08X); sp := Str(" ");
   csiWidth[0] := 1; csiWidth[1] := 1; csiWidth[2] := 2; csiWidth[3] := 3

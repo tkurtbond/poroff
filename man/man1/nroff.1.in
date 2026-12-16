@@ -197,6 +197,27 @@ the current locale,
 and has the same effect as
 .I lp
 otherwise.
+The
+.I name
+.B ansi
+is as
+.BR locale ,
+but writes bold and italic as the ANSI codes a terminal shows them by,
+in place of overstriking and underlining,
+and the text of
+.B .cu
+underlined by the terminal,
+and the colors of
+.B \eX\(aqSetColor:\fIcolor\fP\(aq
+(the color macros'
+.BR .CL )
+in the terminal's colors;
+each line turns them off at its end and on again at the next.
+Pass its output through
+.I col
+with
+.B \-p
+to keep the codes, or without it to drop them.
 .TP
 .B \-e
 Produce equally-spaced words in adjusted

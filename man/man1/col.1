@@ -50,6 +50,16 @@ Other control characters are ignored, and so are escape sequences
 other than those three, unless
 .B \-p
 is given.
+An escape sequence is
+.B ESC
+and one character, except that a control sequence,
+.B ESC\-[
+with its parameters and its final character
+(such as
+.B ESC\-[1m
+for bold, as
+.B "nroff \-Tansi"
+writes it), is read whole.
 .I SO
 and
 .I SI
@@ -75,6 +85,8 @@ and text that would be on a half-line is moved down to it.
 .B \-p
 Pass escape sequences other than the line motions through to the
 output, rather than ignoring them.
+A control sequence is taken to fill no columns,
+so the text after it stays in its place.
 Use it with care: a sequence that moves the output device
 is passed through as well.
 .TP
