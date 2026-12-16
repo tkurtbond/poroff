@@ -8345,3 +8345,36 @@ Recorded as they come up.
   installed copy sets a document through tbl, eqn, troff and dpost,
   and nroff, and runs vgrind. The tests pass on the five x86 BSD
   hosts (2026-12-16).
+
+### Phase 17.7: A packager's layout, the data apart from the programs
+
+- Open (recorded 2026-12-16, at the user's request, after Phase 17.6).
+  A distribution's package (Fedora's, say) builds with `PREFIX=/usr`,
+  so the default `~/.local/poroff` (decision 4) is no obstacle, and
+  `BINDIR`, `LIBDIR` and `MANDIR` can already be set apart. Two things
+  are:
+  - The commands' names. `/usr/bin/troff` and the rest would clash
+    with groff's (and `col` with util-linux's), and a distribution
+    allows no two packages the same file. Phase 17.5's `PROGPREFIX`
+    is the usual answer (`potroff`, as groff is sometimes installed
+    as `gtroff`); a distribution's `alternatives` is the other.
+  - What `LIBDIR` holds. `lib/poroff` mixes what the FHS keeps apart:
+    data that is the same on every machine (`tmac`, `font`, `nterm`,
+    `hyphen`, `pub`, `eign`, `grap.defines`, `vgrindefs`), for
+    `/usr/share/poroff`; programs run only by poroff's commands
+    (`vfontedpr`, and `reftools`' `mkey`, `inv`, `hunt`), for
+    `/usr/libexec/poroff`; and refer's default index
+    (`reftools/papers/Ind.*`), written in the machine's format, so
+    the machine's own, for `/usr/lib/poroff` (or made at install).
+- What it would take: `LIBDIR` split into a data directory and a
+  directory of programs (say `DATADIR` and `LIBEXECDIR`, each
+  defaulting to `$(PREFIX)/lib/poroff`, so an install by hand is as
+  now), both written into `RoffConfig` by `tools/mkconfig`, with
+  `RoffData` and the tools that run the helpers (refer, lookbib,
+  vgrind) reading the right one, and `tools/installdata`,
+  `tools/installman` and `make install` and `make uninstall` putting
+  each part in its place.
+- To settle with the user: the variables' names; where refer's index
+  goes; whether this and Phase 17.5 are done together, and whether
+  the test of an installed copy (Phase 15.1) is run with a packager's
+  layout.

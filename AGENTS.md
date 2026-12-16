@@ -734,10 +734,12 @@ tests passed there) was installed on the six and sadric on
 2026-12-15. vfontedpr needs `UnixFiles.FileStatus` (pounix's Phase
 16, cf242cf), so pounix's working tree with it, the same as cf242cf,
 was installed the same way on the five x86 hosts on 2026-12-16, its
-tests passing there; sadric (unreachable that day) and rackhir are still to have
-it. vgrind needs `UnixProcesses.SetInputFrom` (pounix's Phase 17, 9d4b4f7),
+tests passing there; rackhir has it through 9d4b4f7 (below), and sadric is still
+to have it. vgrind needs `UnixProcesses.SetInputFrom` (pounix's Phase 17, 9d4b4f7),
 installed the same way on the five x86 hosts on 2026-12-16, its
-tests passing there; sadric and rackhir are still to have it. On 2026-12-09 all six
+tests passing there, and on rackhir on 2026-12-16 (from a `git
+archive` of 9d4b4f7, its 176 tests passing there); sadric (not
+reachable from the network atla was on) is still to have it. On 2026-12-09 all six
 had poc 0.19.0, which refuses libraries written by an older poc, and
 the five were built again there with it (in another session; their
 versions not recorded here). Exact comparisons are made on atla
