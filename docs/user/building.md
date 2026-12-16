@@ -16,11 +16,13 @@ How to build poroff and run its tests. Installing it is in
   | Library | What poroff uses it for |
   |---|---|
   | [pounicode](https://github.com/tkurtbond/pounicode) | UTF-8, and Unicode's character classes and widths |
-  | [pounix](https://github.com/tkurtbond/pounix) | files, processes (`.pi`, `.sy`, lookbib's hunt, roffbib), the terminal |
+  | [pounix](https://github.com/tkurtbond/pounix), at commit 9611439 or later | files, processes (`.pi`, `.sy`, lookbib's hunt, roffbib), the terminal, the processor's time (hunt's `-m`) |
   | [pofonts](https://github.com/tkurtbond/pofonts) | OpenType, TrueType and CFF fonts |
   | [poDateTime](https://github.com/tkurtbond/poDateTime) | the date in dpost's PostScript |
 
-  They don't depend on one another, so they can be installed in any
+  pounix must be at commit 9611439 (2026-12-15) or later, which adds
+  `UnixProcesses.Times`: an older one fails to compile `hunt`. They
+  don't depend on one another, so they can be installed in any
   order. poc refuses a library another poc built: after upgrading poc,
   install each library again. If they are somewhere else, give the
   directory as `POCLIBDIR`.

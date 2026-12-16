@@ -557,7 +557,8 @@ built apart in `build/install` (decision 7). `POC` from `PATH`; output under `bu
 on 32-bit x86, where poc's default is 0 (PLAN.md, Phase 1.3). The size
 model is `-OC` only (decision 5), so
 pounicode, pounix, pofonts and poDateTime must be installed for OC, as `make install` in
-each does (their model is `-OC` too). `make install` puts the commands in
+each does (their model is `-OC` too). pounix must be at 9611439 or later
+(`UnixProcesses.Times`, for hunt's `-m`). `make install` puts the commands in
 `$(PREFIX)/bin`, `PREFIX` defaulting to `~/.local/poroff` (decision 4),
 the data and refer's helpers in `$(PREFIX)/lib/poroff`, and the man
 pages from `man/` in `$(MANDIR)`, `$(PREFIX)/share/man`
