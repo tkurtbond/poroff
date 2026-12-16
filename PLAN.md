@@ -7974,3 +7974,47 @@ Recorded as they come up.
   its tests. (groff's answer, turning the codes off before `col`,
   would leave `-Tansi` unusable for tables with boxes, which need
   `col`.)
+
+### Phase 17.5: `PROGPREFIX`, the commands installed under a prefix
+
+- Open (recorded 2026-12-15). `make install PROGPREFIX=po` installs
+  the commands as `potroff`, `potbl`, `podpost` and so on, so poroff
+  can be on `PATH` beside heirloom's (or groff's) commands with no
+  doubt which runs, as distributions install groff's as `gtroff`.
+  `PROGPREFIX` is empty by default, which installs as now.
+- What it touches (read on 2026-12-15, at fd86c85):
+  - `make install` and `make uninstall`: the names in `$(BINDIR)`.
+    refer's helpers in `$(LIBDIR)/reftools` (hunt, inv, mkey) and the
+    data in `$(LIBDIR)` keep their names: they are found through
+    `RoffConfig`, not `PATH`.
+  - roffbib runs `refer` and `nroff` or `troff` by name in
+    `RoffConfig.BinDir` (`src/roffbib.Mod`), so `tools/mkconfig`
+    writes the prefix into `RoffConfig` too, for roffbib to run
+    `porefer` and the rest. Nothing else runs a tool by name: the
+    macro packages' `.so`s read files, and a document's `.sy` or
+    `.pi` is its author's.
+  - `tools/installman`: the pages and their links (`checkeq.1`,
+    `neqn.1`, `indxbib.1`) take the prefix; the section-7 pages,
+    which describe macros, do not. The pages' own text still says
+    `troff` and so on, as groff's prefixed packages leave theirs.
+  - Messages begin with `argv[0]`, as the C's do (`RoffDiag.SetName`
+    in each tool), so an installed `potroff` writes `potroff: ...`,
+    as it should. The tests run the build tree's commands, which keep
+    the bare names, so they don't change.
+- To settle with the user: whether the option is named `PROGPREFIX`
+  (GNU's configure calls it `--program-prefix`); whether `make
+  install` records the prefix so `make uninstall` needs it given
+  again or not; whether the test of an installed copy (Phase 15.1)
+  is run again with a prefix.
+- podoc (to note in podoc's plan when this is taken up): its
+  `--pdf-engine=poroff` runs `tbl`, `pic`, `eqn`, `troff` and
+  `dpost` by bare name from `PATH`, each overridden by `TBL`, `PIC`,
+  `EQN`, `TROFF`, `DPOST` (`PdPdf.Poroff`). Prefixed commands work
+  through those variables now, but without them podoc either finds
+  no poroff or, worse, runs heirloom's tools with no warning, whose
+  troff lacks Phase 15.3's `-mg` fix (#3b). podoc would want one
+  setting for the prefix (a `--poroff-prefix` or `POROFF_PREFIX`),
+  the variables still winning, perhaps `po`-names tried before the
+  bare ones; and `tools/runporoff`'s check of the real commands,
+  which puts `$(POROFF)` on `PATH` and expects bare names, would set
+  the prefix for a prefixed install.
