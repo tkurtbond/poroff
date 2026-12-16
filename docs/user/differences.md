@@ -3221,13 +3221,13 @@ the file's name twice and finds nothing; poroff's finds the records.
 
 Test: `hunt/plain`.
 
-### hunt's `-m` (#4a, 2026-12-14)
+### hunt's `-m` (#4a, 2026-12-14; #1a, 2026-12-15)
 
 heirloom's hunt divides seconds by 60, and clock ticks by 60 whatever
 the clock's rate. poroff's gives the elapsed time and the processor's
-in seconds, the processor's all the user's and the system's 0, as it
-has no `times()` yet. Splitting the two is to be done later (PLAN.md,
-Phase 13.2, chunk 1).
+in seconds, the processor's split into the user's and the system's
+as the C's is (through `getrusage`, PLAN.md, Phase 13.2, chunk 1).
+No case tests it, since the times differ from run to run.
 
 ### inv's errors (decision 11)
 

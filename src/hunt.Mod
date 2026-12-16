@@ -44,13 +44,13 @@ MODULE hunt;
      written whole and the records' names in the buffer str, write
      them to standard output at each query's end (#5b); the C writes
      them into its argument, and nothing comes out.
-   - -m gives the elapsed time and the processor's in seconds; the C
-     divides seconds by 60, and clock ticks by 60, whatever the clock's
-     rate. The processor's time is all the user's, sys 0, as poroff
-     has no times() yet; splitting them is to be done later (#4a). *)
+   - -m gives the elapsed time and the processor's in seconds, the
+     user's and the system's from pounix's getrusage (#4a, finished by
+     #1a, 2026-12-15); the C divides seconds by 60, and clock ticks by
+     60, whatever the clock's rate. *)
 
 IMPORT S := RoffStrings, T := RefText, RefHunt, RoffInput, RoffOut, RoffDiag,
-  RoffArgs, RoffReals, Clocks, Durations;
+  RoffArgs, RoffReals, Clocks, Durations, UnixProcesses, UnixErrors;
 
 VAR
   o: RefHunt.Options;
@@ -59,7 +59,8 @@ VAR
   tagout, soutput, line: T.Buffer;
   words: RefHunt.Words; n, pos: LONGINT;
   in: RoffInput.Reader;
-  started: BOOLEAN; elapsed, cpu: Durations.Duration;
+  started: BOOLEAN; elapsed: Durations.Duration;
+  user, sys: LONGINT;  (* the processor's time at tick, in microseconds *)
 
 (* The next argument, k moved past it; exit 1 if there is none, as the
    C's argc falls below 2 *)
@@ -90,23 +91,32 @@ BEGIN
   END
 END GetQuery;
 
-PROCEDURE Seconds(d: Durations.Duration);
+PROCEDURE Seconds(t: LONGREAL);
   VAR s: ARRAY 64 OF CHAR;
 BEGIN
-  RoffReals.Format(Durations.ToSeconds(d), "f", 2, FALSE, s);
+  RoffReals.Format(t, "f", 2, FALSE, s);
   RoffOut.String(s)
 END Seconds;
 
+(* The processor's time so far, in microseconds, the program's and the
+   system's; 0 if getrusage fails, which it doesn't for this process *)
+PROCEDURE Times(VAR user, sys: LONGINT);
+  VAR err: UnixErrors.Error;
+BEGIN
+  IF ~UnixProcesses.Times(user, sys, err) THEN user := 0; sys := 0 END
+END Times;
+
 (* The time since tick, as tock *)
 PROCEDURE Tock;
-  VAR e, c: Durations.Duration;
+  VAR e: Durations.Duration; u, s: LONGINT; use, sy: LONGREAL;
 BEGIN
   IF ~started THEN RETURN END;
-  e := Clocks.Since(elapsed); c := Durations.Difference(Clocks.ProcessTime(), cpu);
-  RoffOut.String("Elapsed "); Seconds(e);
-  RoffOut.String(" CPU "); Seconds(c);
-  RoffOut.String(" (user "); Seconds(c);
-  RoffOut.String(", sys "); Seconds(0); RoffOut.String(")"); RoffOut.Ln
+  e := Clocks.Since(elapsed); Times(u, s);
+  use := (u - user) / 1.0D6; sy := (s - sys) / 1.0D6;
+  RoffOut.String("Elapsed "); Seconds(Durations.ToSeconds(e));
+  RoffOut.String(" CPU "); Seconds(use + sy);
+  RoffOut.String(" (user "); Seconds(use);
+  RoffOut.String(", sys "); Seconds(sy); RoffOut.String(")"); RoffOut.Ln
 END Tock;
 
 BEGIN
@@ -144,7 +154,7 @@ BEGIN
   WHILE ~eof DO
     GetQuery;
     IF measure THEN
-      started := TRUE; elapsed := Clocks.Monotonic(); cpu := Clocks.ProcessTime()
+      started := TRUE; elapsed := Clocks.Monotonic(); Times(user, sys)
     END;
     IF n > 0 THEN
       IF soutput # NIL THEN T.Clear(soutput) END;

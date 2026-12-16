@@ -7283,7 +7283,10 @@ Chunks:
   - #4a: hunt's `-m` gives seconds, the processor's time all the
     user's and sys 0, for now. **To do later:** split the user's and
     the system's time, once pounix (or poroff) has `times()` or
-    `getrusage()`.
+    `getrusage()`. Done (2026-12-15, the user's #1a of that day):
+    pounix's `UnixProcesses.Times` (`getrusage`, its Phase 15) gives
+    hunt the two apart; on a 12.6 MB plain database one query's
+    `-m` gave user 0.42, sys 0.08, as `/usr/bin/time` did.
 
 #### Chunk 2: lookbib and sortbib (2026-12-14, atla, poc 0.20.0)
 

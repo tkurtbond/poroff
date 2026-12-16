@@ -696,7 +696,10 @@ its HEAD, fd77666, after its `gmake test` passed there), and must be
 reinstalled there when poroff needs a newer one. pic needs
 `UnixErrors.ERANGE`, so pounix a4002a6 was installed, the same way,
 on the five x86 hosts and sadric on 2026-12-13, and on rackhir on
-2026-12-14. On 2026-12-09 all six
+2026-12-14. hunt's `-m` needs `UnixProcesses.Times` (pounix's Phase 15), so
+that pounix (9611439, from an archive of its working tree after its
+tests passed there) was installed on the six and sadric on
+2026-12-15. On 2026-12-09 all six
 had poc 0.19.0, which refuses libraries written by an older poc, and
 the five were built again there with it (in another session; their
 versions not recorded here). Exact comparisons are made on atla
