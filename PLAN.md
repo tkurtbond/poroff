@@ -7852,6 +7852,34 @@ tbl, eqn, troff and dpost and the reference's:
   and `escbol-mg` (`.differs`, poroff's output, checked against
   groff 1.25.0 line by line), and `escbol` in both, the reference's
   (no `-mg`, unchanged). `docs/user/differences.md` lists it.
+- #1a and #2a, in podoc (its Phase 33, decisions 125 to 128, ee3146b
+  on its `devel`, 2026-12-15): `--pdf-engine=poroff` runs `tbl`,
+  `pic` (when the ms has `.PS`), `eqn`, `troff -mg -ms` (with
+  `-mpictures` for images), `dpost` and `ps2pdf`, each named by
+  `TBL`, `PIC`, `EQN`, `TROFF`, `DPOST` and `PS2PDF` with any
+  options, and checked for first. Its template, `default.poroff.ms`,
+  has heirloom's units and no `.pdfhref`, `.fam` or colours; links
+  are their text, strikeout grey through `SetColor`, `CBI` mounted
+  from devps's `CX`, images EPS set by `.BP` (the user's #1a, #2a,
+  #3a, #4a in podoc).
+- The paper size is `.mediasize`: `.papersize` sets troff's page and
+  dpost's `/pagebbox` but not the PostScript's media, so `ps2pdf`
+  kept letter; dpost's `-p` is the orientation. A size ending in `l`
+  is landscape, the template setting the page again with width and
+  height swapped (`-pl` turns the PostScript but troff still lays the
+  page out upright).
+- A podoc bug found on the way: text after display math's `.RE` was
+  left on the `.RE` line and lost, as in pandoc 3.14's fallback;
+  fixed in podoc (#2a there).
+- podoc's `make test` with poroff's `build/bin` (`POROFF`) passes on
+  atla under `-O2` and `-OC`, with a real check that every case's
+  ms goes through poroff to a PDF holding its words; a document with
+  a table, an image, sub- and superscripts, strikeout, a pic diagram
+  and an `eq` equation, set on A4, looked right.
+- `make test` (1094 ok, 0 FAIL, the man pages' and modules' checks
+  passing) passes on the six BSD hosts at 37f354b (2026-12-15).
+
+Phase 15.3 is done (2026-12-15), and with it Phase 15.
 
 ## Phase 16: Later tools
 

@@ -479,6 +479,11 @@ would notice), and `docs/developer/modules.md`, every module's job,
 layer and C origin, checked by `make test`. `LICENSE` lists every
 module by licence. A `.lc_ctype` name with no codeset (`-mg`'s
 `en_US`) is no longer warned of (#1b).
+Phase 15.3, podoc, is done (2026-12-15): under `-mg` a line that
+begins with an escape troff takes as it reads (`\f[CR].SH`) is text,
+as groff reads it (#3b), and podoc's `--pdf-engine=poroff` (podoc's
+Phase 33, ee3146b) sets its ms through poroff's commands to a PDF.
+Phase 15 is done: at 37f354b the tests pass on the six (2026-12-15).
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
