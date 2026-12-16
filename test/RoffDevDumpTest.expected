@@ -1,4 +1,4 @@
-device ../lib/poroff/font/devpost/DESC
+device ../share/poroff/font/devpost/DESC
 res 720
 hor 1
 vert 1
@@ -715,7 +715,7 @@ fitab Lb 8
 fitab L1 5
 fitab LA 6
 fitab vr 179
-device ../lib/poroff/font/devps/DESC
+device ../share/poroff/font/devps/DESC
 res 72000
 hor 1
 vert 1
@@ -803,7 +803,7 @@ special 1
 ligatures 0
 nwfont 0
 hash 0 0 0 0
-device ../lib/poroff/font/devpslow/DESC
+device ../share/poroff/font/devpslow/DESC
 res 432
 hor 1
 vert 1
@@ -891,7 +891,7 @@ special 1
 ligatures 0
 nwfont 0
 hash 0 0 0 0
-device ../lib/poroff/font/devpsmed/DESC
+device ../share/poroff/font/devpsmed/DESC
 res 3600
 hor 1
 vert 1
@@ -979,7 +979,7 @@ special 1
 ligatures 0
 nwfont 0
 hash 0 0 0 0
-device ../lib/poroff/font/devhtml/DESC
+device ../share/poroff/font/devhtml/DESC
 res 2160
 hor 1
 vert 1

@@ -27,22 +27,34 @@
 # `make install` puts the tools in $(BINDIR), under $(PREFIX),
 # ~/.local/poroff by default (decision 4: the commands have upstream's
 # names, which groff and util-linux use too, so they live apart and are
-# chosen by PATH), or $(DESTDIR)$(PREFIX) for a package; `make uninstall`
-# removes them. The man pages go in $(MANDIR), $(PREFIX)/share/man,
-# by tools/installman. `make clean` removes build/.
+# chosen by PATH), or $(DESTDIR)$(PREFIX) for a package, each command's
+# name begun with $(PROGRAM_PREFIX), empty by default (PLAN.md, Phase
+# 17.5: PROGRAM_PREFIX=po installs potroff and so on). The rest is laid
+# out as the FHS and GNU lay out any prefix (Phase 17.7): the data
+# (macros, fonts, tables) in $(DATADIR), $(PREFIX)/share/poroff; the
+# programs only poroff's commands run (refer's helpers, vgrind's
+# filter) in $(LIBEXECDIR), $(PREFIX)/libexec/poroff; refer's default
+# index, in the machine's format, in $(INDEXDIR), $(PREFIX)/lib/poroff;
+# the man pages in $(MANDIR), $(PREFIX)/share/man, by tools/installman.
+# The commands and man pages it installed, in directories others may
+# share, are listed in $(DATADIR)/installed-files, which `make
+# uninstall` reads to remove them; the three directories of poroff's
+# own it removes whole. `make clean` removes build/.
 #
-# The tools find their data (macros, fonts, tables: PLAN.md, decision 7)
-# in a directory written into them, by the module RoffConfig that
-# tools/mkconfig generates, and roffbib the commands it runs in another:
-# $(BUILD)/gen's names the build tree's $(BUILD)/lib/poroff and
-# $(BUILD)/bin, for build/bin and the tests; $(BUILD)/install/gen's names
-# $(LIBDIR), $(PREFIX)/lib/poroff, and $(BINDIR), and `make install`
-# installs tools built with it, in $(BUILD)/install.
+# The tools find those directories, and the commands' directory and
+# prefix (for roffbib and vgrind, which run others), written into them
+# by the module RoffConfig that tools/mkconfig generates:
+# $(BUILD)/gen's names the build tree's $(BUILD)/share/poroff,
+# $(BUILD)/libexec/poroff, $(BUILD)/lib/poroff and $(BUILD)/bin, with no
+# prefix, for build/bin and the tests; $(BUILD)/install/gen's names the
+# installed ones, and `make install` installs tools built with it, in
+# $(BUILD)/install.
 #
-# The data is kept in data/, laid out as it is installed, but for the
+# The data is kept in data/, laid out as it is installed in DATADIR, but
+# for refer's database, data/papers, installed in INDEXDIR, and the
 # links upstream's install makes and the macro packages' paths, which
-# tools/installdata makes when it copies data/ into $(BUILD)/lib/poroff
-# and $(DESTDIR)$(LIBDIR).
+# tools/installdata makes when it copies data/ into the build tree and
+# $(DESTDIR)$(PREFIX).
 #
 # The libraries poroff uses (pounicode, pounix, pofonts, poDateTime)
 # are found in $(POCLIBDIR), ~/.local/lib/poc by default, where their
@@ -52,7 +64,10 @@ POC ?= poc
 PREFIX ?= $(HOME)/.local/poroff
 POCLIBDIR ?= $(HOME)/.local/lib/poc
 BINDIR ?= $(PREFIX)/bin
-LIBDIR ?= $(PREFIX)/lib/poroff
+DATADIR ?= $(PREFIX)/share/poroff
+LIBEXECDIR ?= $(PREFIX)/libexec/poroff
+INDEXDIR ?= $(PREFIX)/lib/poroff
+PROGRAM_PREFIX ?=
 # man-db and FreeBSD's man find it from $(BINDIR) on PATH (Phase 15.1, #1a)
 MANDIR ?= $(PREFIX)/share/man
 REFERENCE ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucb
@@ -90,55 +105,65 @@ unexport TROFFMACS TYPESETTER TROFFONTS
 
 SRCS := $(wildcard src/*.Mod)
 TOOLS := $(patsubst src/%.Mod,%,$(wildcard src/[a-z]*.Mod))
-# refer's helpers, installed in $(LIBDIR)/reftools as upstream installs
-# them in its REFDIR (PLAN.md, Phase 13.2's #1a), not in $(BINDIR)
+# refer's helpers, installed in $(LIBEXECDIR)/reftools as upstream
+# installs them in its REFDIR (PLAN.md, Phase 13.2's #1a), not in
+# $(BINDIR)
 REFTOOLS := mkey inv hunt
-# vgrind's filter, installed in $(LIBDIR) as upstream installs it in
-# its LIBDIR (PLAN.md, Phase 16.1)
+# vgrind's filter, installed in $(LIBEXECDIR) as upstream installs it in
+# its LIBDIR (PLAN.md, Phases 16.1 and 17.7)
 LIBTOOLS := vfontedpr
 BINTOOLS := $(filter-out $(REFTOOLS) $(LIBTOOLS),$(TOOLS))
 # the man pages, as installed: name.in is installed as name
 MANPAGES := $(patsubst man/%.in,man/%,$(wildcard man/man1/* man/man7/*))
 MANLINKS := man/man1/checkeq.1 man/man1/neqn.1 man/man1/indxbib.1
+# the pages' and links' names as installed, section 1's with the prefix
+MANINSTALLED := $(patsubst man/man1/%,man1/$(PROGRAM_PREFIX)%,$(filter \
+  man/man1/%,$(MANPAGES) $(MANLINKS))) $(patsubst man/%,%,$(filter \
+  man/man7/%,$(MANPAGES)))
 MANSRC := $(wildcard man/man1/* man/man7/*)
 TESTS := $(patsubst test/%.Mod,%,$(wildcard test/*Test.Mod))
 # the modules the tests share (PicDump)
 TESTLIBS := $(filter-out %Test.Mod,$(wildcard test/*.Mod))
 
-# the build tree's data directory, made afresh when data/ changes
+# the build tree's directories, laid out as installed
+B_DATA := $(BUILD)/share/poroff
+B_LIBEXEC := $(BUILD)/libexec/poroff
+B_INDEX := $(BUILD)/lib/poroff
+# the build tree's data, made afresh when data/ changes
 DATA := $(shell find data -type f)
-DATA_STAMP := $(BUILD)/lib/poroff.stamp
-REFTOOLS_STAMP := $(BUILD)/lib/reftools.stamp
+DATA_STAMP := $(BUILD)/data.stamp
+REFTOOLS_STAMP := $(BUILD)/reftools.stamp
 
 .PHONY: all test valgrind compare case install uninstall clean FORCE
 .NOTPARALLEL:
 .SECONDEXPANSION:
 
 all: $(TOOLS:%=$(BUILD)/bin/%) $(DATA_STAMP) $(REFTOOLS_STAMP) \
-  $(LIBTOOLS:%=$(BUILD)/lib/poroff/%)
+  $(LIBTOOLS:%=$(B_LIBEXEC)/%)
 
 $(DATA_STAMP): $(DATA) tools/installdata
-	rm -rf $(BUILD)/lib/poroff
-	tools/installdata data $(BUILD)/lib/poroff $(CURDIR)/$(BUILD)/lib/poroff
+	rm -rf $(B_DATA) $(B_INDEX)
+	tools/installdata data $(B_DATA) $(B_INDEX) $(CURDIR)/$(B_DATA) \
+	  $(CURDIR)/$(B_LIBEXEC)
 	touch $@
 
 # refer's helpers in the build tree's reftools, as they are installed,
 # and the default database's index, papers/Ind, made from papers/R* by
 # them as upstream's runinv makes it (#7a): in the machine's format, so
-# made on each host
-MKPAPERS = cd $(1)/papers && ../mkey R* | ../inv -h997 -n Xind && \
-	  mv Xind.ia Ind.ia && mv Xind.ib Ind.ib && mv Xind.ic Ind.ic
-
+# made on each host, at make (Phase 17.7's #2a), and installed from here
 $(REFTOOLS_STAMP): $(REFTOOLS:%=$(BUILD)/bin/%) $(DATA_STAMP)
+	mkdir -p $(B_LIBEXEC)/reftools
 	for t in $(REFTOOLS); do \
-	  cp $(BUILD)/bin/$$t $(BUILD)/lib/poroff/reftools/$$t || exit 1; \
+	  cp $(BUILD)/bin/$$t $(B_LIBEXEC)/reftools/$$t || exit 1; \
 	done
-	$(call MKPAPERS,$(BUILD)/lib/poroff/reftools)
+	cd $(B_INDEX)/papers && $(CURDIR)/$(BUILD)/bin/mkey R* | \
+	  $(CURDIR)/$(BUILD)/bin/inv -h997 -n Xind && \
+	  mv Xind.ia Ind.ia && mv Xind.ib Ind.ib && mv Xind.ic Ind.ic
 	touch $@
 
-# vfontedpr in the build tree's data directory, as it is installed, for
-# vgrind
-$(LIBTOOLS:%=$(BUILD)/lib/poroff/%): $(BUILD)/lib/poroff/%: $(BUILD)/bin/% $(DATA_STAMP)
+# vfontedpr in the build tree's libexec, as it is installed, for vgrind
+$(LIBTOOLS:%=$(B_LIBEXEC)/%): $(B_LIBEXEC)/%: $(BUILD)/bin/%
+	mkdir -p $(B_LIBEXEC)
 	cp $< $@
 
 # RoffConfig for the build tree and for the installation, each rewritten
@@ -148,12 +173,14 @@ INSTALL_CONFIG := $(BUILD)/install/gen/RoffConfig.Mod
 
 $(CONFIG): FORCE
 	@mkdir -p $(dir $@)
-	@tools/mkconfig $(CURDIR)/$(BUILD)/lib/poroff $(CURDIR)/$(BUILD)/bin > $@.new
+	@tools/mkconfig $(CURDIR)/$(B_DATA) $(CURDIR)/$(B_LIBEXEC) \
+	  $(CURDIR)/$(B_INDEX) $(CURDIR)/$(BUILD)/bin '' > $@.new
 	@if cmp -s $@.new $@; then rm -f $@.new; else mv $@.new $@; fi
 
 $(INSTALL_CONFIG): FORCE
 	@mkdir -p $(dir $@)
-	@tools/mkconfig $(LIBDIR) $(BINDIR) > $@.new
+	@tools/mkconfig '$(DATADIR)' '$(LIBEXECDIR)' '$(INDEXDIR)' '$(BINDIR)' \
+	  '$(PROGRAM_PREFIX)' > $@.new
 	@if cmp -s $@.new $@; then rm -f $@.new; else mv $@.new $@; fi
 
 # what poc -version says, rewritten only when it changes, so that what is
@@ -191,7 +218,8 @@ $(BUILD)/modules.passed: docs/developer/modules.md tools/checkmodules src $(SRCS
 $(BUILD)/man.passed: $(MANSRC) tools/installman tools/checkman \
   test/man.expected $(BUILD)/bin/nroff $(DATA_STAMP)
 	rm -rf $(BUILD)/man
-	tools/installman man $(BUILD)/man $(CURDIR)/$(BUILD)/lib/poroff
+	tools/installman man $(BUILD)/man $(CURDIR)/$(B_DATA) \
+	  $(CURDIR)/$(B_LIBEXEC) $(CURDIR)/$(B_INDEX) '' > /dev/null
 	tools/checkman $(BUILD)/bin $(BUILD)/man $(BINTOOLS) > $(BUILD)/man.check
 	diff -u test/man.expected $(BUILD)/man.check
 	touch $@
@@ -226,9 +254,9 @@ $(BUILD)/cases/roffbib.passed: $(BUILD)/bin/refer $(BUILD)/bin/nroff \
   $(BUILD)/bin/troff
 
 # vgrind runs troff and dpost from build/bin, and vfontedpr from
-# build/lib/poroff
+# build/libexec/poroff
 $(BUILD)/cases/vgrind.passed: $(BUILD)/bin/troff $(BUILD)/bin/dpost \
-  $(BUILD)/lib/poroff/vfontedpr
+  $(B_LIBEXEC)/vfontedpr
 
 VGTOOLS ?= $(TOOLS)
 
@@ -249,33 +277,56 @@ case:
 	  $(filter $(TOOL),$(LIBTOOLS)),$(REFLIBTOOLDIR),$(REFERENCE))) \
 	  $(TOOL) test/cases/$(TOOL)/$(NAME)
 
-install: $(TOOLS:%=$(BUILD)/install/bin/%)
+# The three directories of poroff's own are made afresh, which also takes
+# away an older install's lib/poroff (INDEXDIR, as it was LIBDIR's)
+# whole. refer's index is the build tree's, made at make (Phase 17.7's
+# #2a). The list of what went in shared directories, by the paths `make
+# uninstall` sees, with no DESTDIR (Phase 17.5), sorted and undated, so
+# a package's build gives the same file every time.
+INSTALLED := $(DESTDIR)$(DATADIR)/installed-files
+
+install: $(TOOLS:%=$(BUILD)/install/bin/%) $(REFTOOLS_STAMP)
 	install -d $(DESTDIR)$(BINDIR)
 	for t in $(BINTOOLS); do \
-	  install -m 755 $(BUILD)/install/bin/$$t $(DESTDIR)$(BINDIR)/$$t || exit 1; \
+	  install -m 755 $(BUILD)/install/bin/$$t \
+	    $(DESTDIR)$(BINDIR)/$(PROGRAM_PREFIX)$$t || exit 1; \
 	done
-	rm -rf $(DESTDIR)$(LIBDIR)
-	tools/installdata data $(DESTDIR)$(LIBDIR) $(LIBDIR)
+	rm -rf $(DESTDIR)$(DATADIR) $(DESTDIR)$(LIBEXECDIR) $(DESTDIR)$(INDEXDIR)
+	tools/installdata data $(DESTDIR)$(DATADIR) $(DESTDIR)$(INDEXDIR) \
+	  $(DATADIR) $(LIBEXECDIR)
+	install -d $(DESTDIR)$(LIBEXECDIR)/reftools
 	for t in $(REFTOOLS); do \
-	  install -m 755 $(BUILD)/install/bin/$$t $(DESTDIR)$(LIBDIR)/reftools/$$t || exit 1; \
+	  install -m 755 $(BUILD)/install/bin/$$t \
+	    $(DESTDIR)$(LIBEXECDIR)/reftools/$$t || exit 1; \
 	done
-	$(call MKPAPERS,$(DESTDIR)$(LIBDIR)/reftools)
 	for t in $(LIBTOOLS); do \
-	  install -m 755 $(BUILD)/install/bin/$$t $(DESTDIR)$(LIBDIR)/$$t || exit 1; \
+	  install -m 755 $(BUILD)/install/bin/$$t $(DESTDIR)$(LIBEXECDIR)/$$t || exit 1; \
 	done
-	tools/installman man $(DESTDIR)$(MANDIR) $(LIBDIR)
+	for f in Ind.ia Ind.ib Ind.ic; do \
+	  install -m 644 $(B_INDEX)/papers/$$f $(DESTDIR)$(INDEXDIR)/papers/$$f || exit 1; \
+	done
+	tools/installman man $(DESTDIR)$(MANDIR) $(DATADIR) $(LIBEXECDIR) \
+	  $(INDEXDIR) '$(PROGRAM_PREFIX)' > $(INSTALLED).man
+	{ for t in $(BINTOOLS); do echo '$(BINDIR)'/'$(PROGRAM_PREFIX)'$$t; done; \
+	  sed 's:^:$(MANDIR)/:' $(INSTALLED).man; } | LC_ALL=C sort > $(INSTALLED)
+	rm -f $(INSTALLED).man
 
-# MANDIR may be shared (/usr/local/share/man), so only poroff's pages
-# are removed, and only directories left empty
+# MANDIR may be shared (/usr/local/share/man), and BINDIR too, so only
+# the commands and pages installed are removed, as installed-files lists
+# them, or, from an install with no list, as PROGRAM_PREFIX names them;
+# then poroff's own directories, and only directories left empty
 uninstall:
-	for t in $(BINTOOLS); do rm -f $(DESTDIR)$(BINDIR)/$$t; done
-	rm -rf $(DESTDIR)$(LIBDIR)
-	for p in $(patsubst man/%,%,$(MANPAGES) $(MANLINKS)); do \
-	  rm -f $(DESTDIR)$(MANDIR)/$$p; \
-	done
+	if [ -f $(INSTALLED) ]; then \
+	  while IFS= read -r f; do rm -f "$(DESTDIR)$$f"; done < $(INSTALLED); \
+	else \
+	  for t in $(BINTOOLS); do rm -f $(DESTDIR)$(BINDIR)/$(PROGRAM_PREFIX)$$t; done; \
+	  for p in $(MANINSTALLED); do rm -f $(DESTDIR)$(MANDIR)/$$p; done; \
+	fi
+	rm -rf $(DESTDIR)$(DATADIR) $(DESTDIR)$(LIBEXECDIR) $(DESTDIR)$(INDEXDIR)
 	-rmdir $(DESTDIR)$(MANDIR)/man1 $(DESTDIR)$(MANDIR)/man7 \
-	  $(DESTDIR)$(MANDIR) $(DESTDIR)$(PREFIX)/share
-	-rmdir $(DESTDIR)$(BINDIR) $(DESTDIR)$(PREFIX)/lib $(DESTDIR)$(PREFIX)
+	  $(DESTDIR)$(MANDIR) $(DESTDIR)$(dir $(DATADIR)) \
+	  $(DESTDIR)$(dir $(LIBEXECDIR)) $(DESTDIR)$(dir $(INDEXDIR)) \
+	  $(DESTDIR)$(BINDIR) $(DESTDIR)$(PREFIX)
 
 clean:
 	rm -rf $(BUILD)

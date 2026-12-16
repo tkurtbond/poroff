@@ -1,5 +1,5 @@
-device ../lib/poroff/font/devps/DESC nchtab 171
-afm ../lib/poroff/font/devps/R.afm
+device ../share/poroff/font/devps/DESC nchtab 171
+afm ../share/poroff/font/devps/R.afm
 fontname Times-Roman
 spec 4 nchars 233 fichars 514 nwfont 233 ligfont 6
 xheight 450 capheight 662 ascender 683 descender -217 fixed 0 space 250
@@ -1771,39 +1771,39 @@ kern 379 89 -10
 kern 379 316 -10
 kern 379 336 -10
 psmaxcode 117
-afm ../lib/poroff/font/devps/I.afm
+afm ../share/poroff/font/devps/I.afm
 lines 1789 hash 4006725822
-afm ../lib/poroff/font/devps/B.afm
+afm ../share/poroff/font/devps/B.afm
 lines 1828 hash 338466912
-afm ../lib/poroff/font/devps/BI.afm
+afm ../share/poroff/font/devps/BI.afm
 lines 1753 hash 3714307741
-afm ../lib/poroff/font/devps/H.afm
+afm ../share/poroff/font/devps/H.afm
 lines 2040 hash 3226596594
-afm ../lib/poroff/font/devps/HI.afm
+afm ../share/poroff/font/devps/HI.afm
 lines 2040 hash 3409597258
-afm ../lib/poroff/font/devps/HB.afm
+afm ../share/poroff/font/devps/HB.afm
 lines 1925 hash 2680275890
-afm ../lib/poroff/font/devps/HX.afm
+afm ../share/poroff/font/devps/HX.afm
 lines 1925 hash 4021749392
-afm ../lib/poroff/font/devps/CW.afm
+afm ../share/poroff/font/devps/CW.afm
 lines 704 hash 3714497868
-afm ../lib/poroff/font/devps/CI.afm
+afm ../share/poroff/font/devps/CI.afm
 lines 704 hash 3841528814
-afm ../lib/poroff/font/devps/CB.afm
+afm ../share/poroff/font/devps/CB.afm
 lines 704 hash 1330601629
-afm ../lib/poroff/font/devps/CX.afm
+afm ../share/poroff/font/devps/CX.afm
 lines 704 hash 475182157
-afm ../lib/poroff/font/devps/S.afm
+afm ../share/poroff/font/devps/S.afm
 lines 607 hash 2058867389
-afm ../lib/poroff/font/devps/S1.afm
+afm ../share/poroff/font/devps/S1.afm
 lines 84 hash 1875230542
-afm ../lib/poroff/font/devps/ZD.afm
+afm ../share/poroff/font/devps/ZD.afm
 lines 617 hash 460938551
-afm ../lib/poroff/font/devps/R.afm
+afm ../share/poroff/font/devps/R.afm
 lines 1772 hash 3445709134
-afm ../lib/poroff/font/devps/S.afm
+afm ../share/poroff/font/devps/S.afm
 lines 607 hash 765351722
-afm ../lib/poroff/font/devps/ZD.afm
+afm ../share/poroff/font/devps/ZD.afm
 lines 637 hash 3430870710
 afm ../../test/afm/odd.afm
 fontname Odd-Roman
@@ -2094,36 +2094,36 @@ afm ../../test/afm/nofont.afm
 afmget failed
 afm ../../test/afm/none.afm
 can't open
-device ../lib/poroff/font/devpost/DESC nchtab 171
-afm ../lib/poroff/font/devps/R.afm
+device ../share/poroff/font/devpost/DESC nchtab 171
+afm ../share/poroff/font/devps/R.afm
 lines 1758 hash 3371065544
-afm ../lib/poroff/font/devps/I.afm
+afm ../share/poroff/font/devps/I.afm
 lines 1786 hash 887190082
-afm ../lib/poroff/font/devps/B.afm
+afm ../share/poroff/font/devps/B.afm
 lines 1825 hash 2866871699
-afm ../lib/poroff/font/devps/BI.afm
+afm ../share/poroff/font/devps/BI.afm
 lines 1750 hash 229752048
-afm ../lib/poroff/font/devps/H.afm
+afm ../share/poroff/font/devps/H.afm
 lines 2037 hash 1640491734
-afm ../lib/poroff/font/devps/HI.afm
+afm ../share/poroff/font/devps/HI.afm
 lines 2037 hash 2977441356
-afm ../lib/poroff/font/devps/HB.afm
+afm ../share/poroff/font/devps/HB.afm
 lines 1922 hash 1412762851
-afm ../lib/poroff/font/devps/HX.afm
+afm ../share/poroff/font/devps/HX.afm
 lines 1922 hash 490266841
-afm ../lib/poroff/font/devps/CW.afm
+afm ../share/poroff/font/devps/CW.afm
 lines 701 hash 3717572610
-afm ../lib/poroff/font/devps/CI.afm
+afm ../share/poroff/font/devps/CI.afm
 lines 701 hash 296178047
-afm ../lib/poroff/font/devps/CB.afm
+afm ../share/poroff/font/devps/CB.afm
 lines 701 hash 3108515699
-afm ../lib/poroff/font/devps/CX.afm
+afm ../share/poroff/font/devps/CX.afm
 lines 701 hash 3256269574
-afm ../lib/poroff/font/devps/S.afm
+afm ../share/poroff/font/devps/S.afm
 lines 607 hash 234666824
-afm ../lib/poroff/font/devps/S1.afm
+afm ../share/poroff/font/devps/S1.afm
 lines 84 hash 2639731206
-afm ../lib/poroff/font/devps/ZD.afm
+afm ../share/poroff/font/devps/ZD.afm
 lines 617 hash 3799278750
 afm ../../test/afm/odd.afm
 fontname Odd-Roman
@@ -2413,38 +2413,38 @@ afm ../../test/afm/nofont.afm
 afmget failed
 afm ../../test/afm/none.afm
 can't open
-device ../lib/poroff/font/devps/DESC nchtab 171
-afm ../lib/poroff/font/devps/R.afm
+device ../share/poroff/font/devps/DESC nchtab 171
+afm ../share/poroff/font/devps/R.afm
 lines 703 hash 899600145
-afm ../lib/poroff/font/devps/I.afm
+afm ../share/poroff/font/devps/I.afm
 lines 703 hash 4203403631
-afm ../lib/poroff/font/devps/B.afm
+afm ../share/poroff/font/devps/B.afm
 lines 703 hash 4019490105
-afm ../lib/poroff/font/devps/BI.afm
+afm ../share/poroff/font/devps/BI.afm
 lines 703 hash 4275938792
-afm ../lib/poroff/font/devps/H.afm
+afm ../share/poroff/font/devps/H.afm
 lines 703 hash 2154916045
-afm ../lib/poroff/font/devps/HI.afm
+afm ../share/poroff/font/devps/HI.afm
 lines 703 hash 2830041663
-afm ../lib/poroff/font/devps/HB.afm
+afm ../share/poroff/font/devps/HB.afm
 lines 703 hash 3972435377
-afm ../lib/poroff/font/devps/HX.afm
+afm ../share/poroff/font/devps/HX.afm
 lines 703 hash 2875665909
-afm ../lib/poroff/font/devps/CW.afm
+afm ../share/poroff/font/devps/CW.afm
 lines 703 hash 1622047542
-afm ../lib/poroff/font/devps/CI.afm
+afm ../share/poroff/font/devps/CI.afm
 lines 703 hash 3648369650
-afm ../lib/poroff/font/devps/CB.afm
+afm ../share/poroff/font/devps/CB.afm
 lines 703 hash 428163847
-afm ../lib/poroff/font/devps/CX.afm
+afm ../share/poroff/font/devps/CX.afm
 lines 703 hash 1364708791
-afm ../lib/poroff/font/devps/S.afm
+afm ../share/poroff/font/devps/S.afm
 lines 606 hash 2342359867
-afm ../lib/poroff/font/devps/S1.afm
+afm ../share/poroff/font/devps/S1.afm
 lines 83 hash 1874557620
-afm ../lib/poroff/font/devps/ZD.afm
+afm ../share/poroff/font/devps/ZD.afm
 lines 616 hash 206031017
-afm ../lib/poroff/font/devps/S.afm
+afm ../share/poroff/font/devps/S.afm
 lines 606 hash 3645086755
 afm ../../test/afm/odd.afm
 fontname Odd-Roman
@@ -2719,36 +2719,36 @@ afm ../../test/afm/nofont.afm
 afmget failed
 afm ../../test/afm/none.afm
 can't open
-device ../lib/poroff/font/devpost/DESC nchtab 171
-afm ../lib/poroff/font/devps/R.afm
+device ../share/poroff/font/devpost/DESC nchtab 171
+afm ../share/poroff/font/devps/R.afm
 lines 700 hash 3795845437
-afm ../lib/poroff/font/devps/I.afm
+afm ../share/poroff/font/devps/I.afm
 lines 700 hash 2119062446
-afm ../lib/poroff/font/devps/B.afm
+afm ../share/poroff/font/devps/B.afm
 lines 700 hash 3670944028
-afm ../lib/poroff/font/devps/BI.afm
+afm ../share/poroff/font/devps/BI.afm
 lines 700 hash 2899230057
-afm ../lib/poroff/font/devps/H.afm
+afm ../share/poroff/font/devps/H.afm
 lines 700 hash 1649967123
-afm ../lib/poroff/font/devps/HI.afm
+afm ../share/poroff/font/devps/HI.afm
 lines 700 hash 223152393
-afm ../lib/poroff/font/devps/HB.afm
+afm ../share/poroff/font/devps/HB.afm
 lines 700 hash 358616159
-afm ../lib/poroff/font/devps/HX.afm
+afm ../share/poroff/font/devps/HX.afm
 lines 700 hash 2844783713
-afm ../lib/poroff/font/devps/CW.afm
+afm ../share/poroff/font/devps/CW.afm
 lines 700 hash 503596328
-afm ../lib/poroff/font/devps/CI.afm
+afm ../share/poroff/font/devps/CI.afm
 lines 700 hash 2762201629
-afm ../lib/poroff/font/devps/CB.afm
+afm ../share/poroff/font/devps/CB.afm
 lines 700 hash 417749593
-afm ../lib/poroff/font/devps/CX.afm
+afm ../share/poroff/font/devps/CX.afm
 lines 700 hash 4182365484
-afm ../lib/poroff/font/devps/S.afm
+afm ../share/poroff/font/devps/S.afm
 lines 606 hash 110585229
-afm ../lib/poroff/font/devps/S1.afm
+afm ../share/poroff/font/devps/S1.afm
 lines 83 hash 1623178522
-afm ../lib/poroff/font/devps/ZD.afm
+afm ../share/poroff/font/devps/ZD.afm
 lines 616 hash 340746004
 afm ../../test/afm/odd.afm
 fontname Odd-Roman

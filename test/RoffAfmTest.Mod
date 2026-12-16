@@ -4,14 +4,14 @@ MODULE RoffAfmTest;
    RoffAfmDumpTest compares the rest with the C.
 
    It runs in build/test, reads the build tree's devices
-   (../lib/poroff), and makes its fonts in memory.
+   (../share/poroff), and makes its fonts in memory.
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
 IMPORT Out, Afm := RoffAfm, Dev := RoffDev, S := RoffStrings;
 
 CONST
-  Data = "../lib/poroff/font/";
+  Data = "../share/poroff/font/";
 
 TYPE
   Buffer = POINTER TO ARRAY OF CHAR;

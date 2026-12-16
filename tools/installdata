@@ -1,18 +1,23 @@
 #!/bin/sh
-# installdata DATA DEST LIBDIR: copy poroff's data (DATA, the
-# repository's data/) into DEST (build/lib/poroff, or
-# $(DESTDIR)$(LIBDIR) for `make install`), and make what upstream's
-# install makes (PLAN.md, decision 7), so that DEST is laid out as
-# upstream's LIBDIR, less its doctools level (Phase 17.6). LIBDIR is where the tools will find DEST: what
-# RoffConfig says.
+# installdata DATA DATADEST INDEXDEST DATADIR LIBEXECDIR: copy poroff's
+# data (DATA, the repository's data/) into DATADEST (build/share/poroff,
+# or $(DESTDIR)$(DATADIR) for `make install`), but for refer's default
+# database, DATA/papers, which goes into INDEXDEST/papers (build/lib/poroff,
+# or $(DESTDIR)$(INDEXDIR)), where its index is made in the machine's
+# format (PLAN.md, Phase 17.7); and make what upstream's install makes
+# (decision 7), so that DATADEST is laid out as upstream's LIBDIR, less
+# its doctools level (Phase 17.6). DATADIR and LIBEXECDIR are where the
+# tools will find the data and the programs they run: what RoffConfig
+# says.
 #
 # - the macro packages kept as name.in, which name their directories,
-#   are made into name, with @MACDIR@ (LIBDIR/tmac) and
-#   @LIBDIR@ put in as upstream's tmac.d/Makefile.mk puts them in
+#   are made into name, with @MACDIR@ (DATADIR/tmac) and @LIBDIR@
+#   (LIBEXECDIR, where pm's program would be: it names a program,
+#   not data) put in as upstream's tmac.d/Makefile.mk puts them in
 #   (the first of each on a line);
-# - reftools/papers/runinv.in is made into runinv, with @REFDIR@
-#   (LIBDIR/reftools) put in as upstream's refer/Makefile.mk puts it
-#   in;
+# - papers/runinv.in is made into runinv, with @REFDIR@
+#   (LIBEXECDIR/reftools, where mkey and inv are) put in as upstream's
+#   refer/Makefile.mk puts it in;
 # - devpost's G, HM, HK and HL are H, and GI is HI;
 # - devps's postscript and charlib are devpost's;
 # - devpslow and devpsmed have only their own DESC: every other file is
@@ -28,31 +33,37 @@
 
 set -e
 case $# in
-3) ;;
-*) echo "usage: installdata DATA DEST LIBDIR" >&2; exit 2 ;;
+5) ;;
+*) echo "usage: installdata DATA DATADEST INDEXDEST DATADIR LIBEXECDIR" >&2
+   exit 2 ;;
 esac
 data=$1
 dest=$2
-libdir=$3
+index=$3
+datadir=$4
+libexecdir=$5
 
-mkdir -p "$dest"
-# tar keeps modes and copies directories whole on every host
+mkdir -p "$dest" "$index"
+# tar keeps modes and copies directories whole on every host (but not
+# every host's takes --exclude, so papers is copied and then removed)
 (cd "$data" && tar -cf - .) | (cd "$dest" && tar -xf -)
+rm -rf "$dest/papers"
+(cd "$data" && tar -cf - papers) | (cd "$index" && tar -xf -)
 
 # a replacement for sed's s, with its delimiter ':', '\' and '&' escaped
 sedrepl() {
   printf '%s\n' "$1" | sed 's/[:\\&]/\\&/g'
 }
-mac=$(sedrepl "$libdir/tmac")
-lib=$(sedrepl "$libdir")
+mac=$(sedrepl "$datadir/tmac")
+lib=$(sedrepl "$libexecdir")
 for f in "$dest"/tmac/*.in; do
   [ -f "$f" ] || continue
   sed "s:@MACDIR@:$mac:; s:@LIBDIR@:$lib:" "$f" > "${f%.in}"
   rm -f "$f"
 done
-runinv=$dest/reftools/papers/runinv
+runinv=$index/papers/runinv
 if [ -f "$runinv.in" ]; then
-  ref=$(sedrepl "$libdir/reftools")
+  ref=$(sedrepl "$libexecdir/reftools")
   sed "s:@REFDIR@:$ref:g" "$runinv.in" > "$runinv"
   chmod 755 "$runinv"
   rm -f "$runinv.in"

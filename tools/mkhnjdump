@@ -10,7 +10,7 @@
 # Without it, it runs it as TroffHnjDumpTest runs, in build/test, over
 # the same dictionaries and word lists in the same order, and writes
 # test/TroffHnjDumpTest.expected. Run it from the top of the tree,
-# after `make test` has made build/lib/poroff; check what it wrote
+# after `make test` has made build/share/poroff; check what it wrote
 # before committing it.
 #
 # Part of poroff's tests: BSD 3-Clause (LICENSE). hnjdump.c and the
@@ -41,10 +41,10 @@ if [ -n "$out" ]; then
   exit 0
 fi
 
-[ -d build/lib/poroff ] || { echo "mkhnjdump: no build/lib/poroff" >&2; exit 2; }
+[ -d build/share/poroff ] || { echo "mkhnjdump: no build/share/poroff" >&2; exit 2; }
 mkdir -p build/test
 cd build/test || exit 2
-d=../lib/poroff/hyphen
+d=../share/poroff/hyphen
 t=../../test/hnj
 {
   for l in de_DE de_DE@traditional en_US fr_FR it_IT la_VA nl_NL; do

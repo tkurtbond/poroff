@@ -15,7 +15,7 @@ MODULE TroffGlyphsTest;
    Each scenario is run as a child, which reads its file as troff does,
    through TroffMain.Run, with devps's fonts from the build tree. Its
    expected output, messages and statuses are the reference troff's
-   (191015-2e9b0c6, on atla, 2026-12-10), troff -F../lib/poroff/font
+   (191015-2e9b0c6, on atla, 2026-12-10), troff -F../share/poroff/font
    with each scenario's file in C.UTF-8, run in build/test so that its
    font paths are the test's, apart from n0.tr's, hw.tr's,
    hw2.tr's, n2.tr's and neg.tr's, and the "no glyph" messages,
@@ -259,7 +259,7 @@ IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
 CONST
   Scenarios = 15;
   Max = 8192;  (* a document's bytes *)
-  FontDir = "../lib/poroff/font";  (* from build/test *)
+  FontDir = "../share/poroff/font";  (* from build/test *)
 
 VAR
   buf: ARRAY Max OF CHAR;  (* the document being made *)

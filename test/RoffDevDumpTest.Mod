@@ -7,14 +7,14 @@ MODULE RoffDevDumpTest;
    differently from the C.
 
    It runs in build/test, and reads the build tree's data
-   (../lib/poroff) and the devices in test/dev (../../test/dev).
+   (../share/poroff) and the devices in test/dev (../../test/dev).
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
 IMPORT Out, RoffDiag, Dev := RoffDev, S := RoffStrings;
 
 CONST
-  Data = "../lib/poroff/font/";
+  Data = "../share/poroff/font/";
   Tests = "../../test/dev/";
 
 VAR

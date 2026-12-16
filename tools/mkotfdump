@@ -10,7 +10,7 @@
 # or over /usr/share/fonts. Without it, it runs them over test/otf's
 # fonts, as RoffOtfDumpTest runs, in build/test, and writes
 # test/RoffOtfDumpTest.expected and .errors. Run it from the top of the
-# tree, after `make test` has made build/lib/poroff; check what it
+# tree, after `make test` has made build/share/poroff; check what it
 # wrote before committing it.
 #
 # Part of poroff's tests: BSD 3-Clause (LICENSE). afmdump.c and the
@@ -45,10 +45,10 @@ if [ -n "$out" ]; then
   exit 0
 fi
 
-[ -d build/lib/poroff ] || { echo "mkotfdump: no build/lib/poroff" >&2; exit 2; }
+[ -d build/share/poroff ] || { echo "mkotfdump: no build/share/poroff" >&2; exit 2; }
 mkdir -p build/test
 cd build/test || exit 2
-d=../lib/poroff/font
+d=../share/poroff/font
 fonts=$(LC_ALL=C ls ../../test/otf/*.otf ../../test/otf/*.ttf 2>/dev/null |
   sed 's/^/-f /')
 [ -n "$fonts" ] || { echo "mkotfdump: no fonts in test/otf" >&2; exit 2; }

@@ -5,8 +5,9 @@ MODULE vfontedpr;
    in the index ('FN, '-F), tabs as motions, and troff's special
    bytes escaped. The language's comments, strings, blocks, keywords
    and procedures come from its entry in vgrindefs (VgrindDefs), as
-   expressions (VgrindRegexp). vgrind runs it, from the library
-   directory, as upstream installs it in its LIBDIR.
+   expressions (VgrindRegexp). vgrind runs it, from the directory of
+   programs poroff's commands run (RoffData.libexecDir, PLAN.md, Phase
+   17.7), as upstream installs it in its LIBDIR.
 
    Ported from heirloom-doctools' vgrind/vfontedpr.c (main, putScp,
    putKcp, tabs, width, putcp, isproc, iskw, fgetline), at 2e9b0c6,
@@ -475,7 +476,7 @@ BEGIN
   NEW(args, n + 1);
   FOR i := 0 TO n - 1 DO args[i] := RoffArgs.Get(SHORT(i + 1)) END;
   a := 0;
-  defsfile := S.Concat(RoffData.libDir^, "/vgrindefs");
+  defsfile := RoffData.vgrindefs;
   language := S.New("c");
   LOOP
     IF (n <= 0) OR (args[a][0] # "-") THEN EXIT END;

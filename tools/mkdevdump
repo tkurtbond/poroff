@@ -4,7 +4,7 @@
 # in SRC (on atla, /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools)
 # and run as RoffDevDumpTest runs, in build/test, on what it reads, in
 # the same order. Run it from the top of the tree, after `make test` has
-# made build/lib/poroff; check what it wrote before committing it.
+# made build/share/poroff; check what it wrote before committing it.
 #
 # Part of poroff's tests: BSD 3-Clause (LICENSE). devdump.c is CDDL.
 
@@ -19,11 +19,11 @@ trap 'rm -rf "$tmp"' EXIT
 
 cc -O2 -w -I"$src/include" -I"$src/troff/troff.d" -o "$tmp/devdump" \
   tools/devdump.c || exit 2
-[ -d build/lib/poroff ] || { echo "mkdevdump: no build/lib/poroff" >&2; exit 2; }
+[ -d build/share/poroff ] || { echo "mkdevdump: no build/share/poroff" >&2; exit 2; }
 mkdir -p build/test
 cd build/test || exit 2
 
-d=../lib/poroff/font
+d=../share/poroff/font
 t=../../test/dev
 {
   "$tmp/devdump" $d/devpost/DESC 1 10

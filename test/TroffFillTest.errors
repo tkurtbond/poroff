@@ -26,7 +26,7 @@ brnl=0 brpnl=0
 brnl=0 brpnl=0
 troff: spreadlimit exceeded, 1.41373m; line 32, file e.tr; page 1
 trap at 8
-troff: Can't load font ../lib/poroff/font/devps/XX; line 26, file f.tr; page 1
+troff: Can't load font ../share/poroff/font/devps/XX; line 26, file f.tr; page 1
 f=2
 done
 warn=68

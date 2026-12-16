@@ -10,7 +10,7 @@ MODULE RoffOtfDumpTest;
    can't show.
 
    It runs in build/test, and reads the build tree's data
-   (../lib/poroff) and the fonts in test/otf (../../test/otf), made by
+   (../share/poroff) and the fonts in test/otf (../../test/otf), made by
    tools/mkotftests.
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
@@ -19,7 +19,7 @@ IMPORT Out, RoffDiag, RoffInput, UnixErrors, Afm := RoffAfm,
   Dev := RoffDev, S := RoffStrings, RoffOtf;
 
 CONST
-  Data = "../lib/poroff/font/";
+  Data = "../share/poroff/font/";
   Tests = "../../test/otf/";
 
 TYPE

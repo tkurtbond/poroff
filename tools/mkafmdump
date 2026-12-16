@@ -5,7 +5,7 @@
 # twice: afmdump as troff reads AFM files, afmdump-dpost as dpost does.
 # They are run as RoffAfmDumpTest runs, in build/test, on what it reads,
 # in the same order. Run it from the top of the tree, after `make test`
-# has made build/lib/poroff; check what it wrote before committing it.
+# has made build/share/poroff; check what it wrote before committing it.
 #
 # Part of poroff's tests: BSD 3-Clause (LICENSE). afmdump.c is CDDL.
 
@@ -23,11 +23,11 @@ cc -O2 -w $inc -c -o "$tmp/makedev.o" "$src/troff/troff.d/makedev.c" &&
 cc -O2 -w $inc -o "$tmp/afmdump" tools/afmdump.c "$tmp/makedev.o" &&
 cc -O2 -w $inc -DDPOST -o "$tmp/afmdump-dpost" tools/afmdump.c \
   "$tmp/makedev.o" || exit 2
-[ -d build/lib/poroff ] || { echo "mkafmdump: no build/lib/poroff" >&2; exit 2; }
+[ -d build/share/poroff ] || { echo "mkafmdump: no build/share/poroff" >&2; exit 2; }
 mkdir -p build/test
 cd build/test || exit 2
 
-d=../lib/poroff/font
+d=../share/poroff/font
 t=../../test/afm
 # all devps's AFM fonts, R first, in full if $1 is -f
 all() {

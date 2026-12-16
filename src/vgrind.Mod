@@ -32,7 +32,7 @@ MODULE vgrind;
      troff; -P names the printer; -W does nothing. "bad option -z" and
      "missing argument to option -d", status 1. -f is incompatible
      with -2, -P and -t, and -t with -2 and -P.
-   - vfontedpr (from the library directory) | troff -i -t with the
+   - vfontedpr (from RoffData.libexecDir) | troff -i -t with the
      vgrind macros | dpost | lp: with -t, troff's ditroff is the
      output, with no dpost; with -f, the macros then vfontedpr's
      output, unformatted. The output is printed with -P's printer, or
@@ -517,10 +517,10 @@ VAR
 BEGIN
   Init(vfArgs); Init(troffOpts); Init(dpostOpts); Init(files);
   printer := S.New("");
-  troff := Program("TROFF", S.Concat(RoffData.binDir^, "/troff"));
-  vfontedpr := Program("VFONTEDPR", S.Concat(RoffData.libDir^, "/vfontedpr"));
+  troff := Program("TROFF", RoffData.Command("troff"));
+  vfontedpr := Program("VFONTEDPR", S.Concat(RoffData.libexecDir^, "/vfontedpr"));
   macros := Program("TMAC_VGRIND", S.Concat(RoffData.macDir^, "/vgrind"));
-  dpost := S.Concat(RoffData.binDir^, "/dpost");
+  dpost := RoffData.Command("dpost");
   lp := Program("LP", S.New("lp"));
   k := Options();
   WHILE k < RoffArgs.count DO

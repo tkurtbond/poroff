@@ -4,16 +4,16 @@ x res 72000 1 1
 x init
 V0
 p1
-x font 1 R ../lib/poroff/font/devps/R.afm 4
-x font 2 I ../lib/poroff/font/devps/I.afm 4
-x font 3 B ../lib/poroff/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/font/devps/S.afm 1028
+x font 1 R ../share/poroff/font/devps/R.afm 4
+x font 2 I ../share/poroff/font/devps/I.afm 4
+x font 3 B ../share/poroff/font/devps/B.afm 4
+x font 4 BI ../share/poroff/font/devps/BI.afm 4
+x font 5 CW ../share/poroff/font/devps/CW.afm 4
+x font 6 H ../share/poroff/font/devps/H.afm 4
+x font 7 HB ../share/poroff/font/devps/HB.afm 4
+x font 8 HX ../share/poroff/font/devps/HX.afm 4
+x font 9 S1 ../share/poroff/font/devps/S1.afm 516
+x font 10 S ../share/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -471,16 +471,16 @@ h5000ce
 n12000 0
 V216000
 p2
-x font 1 R ../lib/poroff/font/devps/R.afm 4
-x font 2 I ../lib/poroff/font/devps/I.afm 4
-x font 3 B ../lib/poroff/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/font/devps/S.afm 1028
+x font 1 R ../share/poroff/font/devps/R.afm 4
+x font 2 I ../share/poroff/font/devps/I.afm 4
+x font 3 B ../share/poroff/font/devps/B.afm 4
+x font 4 BI ../share/poroff/font/devps/BI.afm 4
+x font 5 CW ../share/poroff/font/devps/CW.afm 4
+x font 6 H ../share/poroff/font/devps/H.afm 4
+x font 7 HB ../share/poroff/font/devps/HB.afm 4
+x font 8 HX ../share/poroff/font/devps/HX.afm 4
+x font 9 S1 ../share/poroff/font/devps/S1.afm 516
+x font 10 S ../share/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -837,16 +837,16 @@ h5000ce
 n12000 0
 V216000
 p3
-x font 1 R ../lib/poroff/font/devps/R.afm 4
-x font 2 I ../lib/poroff/font/devps/I.afm 4
-x font 3 B ../lib/poroff/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/font/devps/S.afm 1028
+x font 1 R ../share/poroff/font/devps/R.afm 4
+x font 2 I ../share/poroff/font/devps/I.afm 4
+x font 3 B ../share/poroff/font/devps/B.afm 4
+x font 4 BI ../share/poroff/font/devps/BI.afm 4
+x font 5 CW ../share/poroff/font/devps/CW.afm 4
+x font 6 H ../share/poroff/font/devps/H.afm 4
+x font 7 HB ../share/poroff/font/devps/HB.afm 4
+x font 8 HX ../share/poroff/font/devps/HX.afm 4
+x font 9 S1 ../share/poroff/font/devps/S1.afm 516
+x font 10 S ../share/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -1309,31 +1309,31 @@ h5000ct
 n12000 0
 V216000
 p4
-x font 1 R ../lib/poroff/font/devps/R.afm 4
-x font 2 I ../lib/poroff/font/devps/I.afm 4
-x font 3 B ../lib/poroff/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/font/devps/S.afm 1028
+x font 1 R ../share/poroff/font/devps/R.afm 4
+x font 2 I ../share/poroff/font/devps/I.afm 4
+x font 3 B ../share/poroff/font/devps/B.afm 4
+x font 4 BI ../share/poroff/font/devps/BI.afm 4
+x font 5 CW ../share/poroff/font/devps/CW.afm 4
+x font 6 H ../share/poroff/font/devps/H.afm 4
+x font 7 HB ../share/poroff/font/devps/HB.afm 4
+x font 8 HX ../share/poroff/font/devps/HX.afm 4
+x font 9 S1 ../share/poroff/font/devps/S1.afm 516
+x font 10 S ../share/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
 V216000
 p5
-x font 1 R ../lib/poroff/font/devps/R.afm 4
-x font 2 I ../lib/poroff/font/devps/I.afm 4
-x font 3 B ../lib/poroff/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/font/devps/S.afm 1028
+x font 1 R ../share/poroff/font/devps/R.afm 4
+x font 2 I ../share/poroff/font/devps/I.afm 4
+x font 3 B ../share/poroff/font/devps/B.afm 4
+x font 4 BI ../share/poroff/font/devps/BI.afm 4
+x font 5 CW ../share/poroff/font/devps/CW.afm 4
+x font 6 H ../share/poroff/font/devps/H.afm 4
+x font 7 HB ../share/poroff/font/devps/HB.afm 4
+x font 8 HX ../share/poroff/font/devps/HX.afm 4
+x font 9 S1 ../share/poroff/font/devps/S1.afm 516
+x font 10 S ../share/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -1353,16 +1353,16 @@ x res 72000 1 1
 x init
 V0
 p1
-x font 1 R ../lib/poroff/font/devps/R.afm 4
-x font 2 I ../lib/poroff/font/devps/I.afm 4
-x font 3 B ../lib/poroff/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/font/devps/S.afm 1028
+x font 1 R ../share/poroff/font/devps/R.afm 4
+x font 2 I ../share/poroff/font/devps/I.afm 4
+x font 3 B ../share/poroff/font/devps/B.afm 4
+x font 4 BI ../share/poroff/font/devps/BI.afm 4
+x font 5 CW ../share/poroff/font/devps/CW.afm 4
+x font 6 H ../share/poroff/font/devps/H.afm 4
+x font 7 HB ../share/poroff/font/devps/HB.afm 4
+x font 8 HX ../share/poroff/font/devps/HX.afm 4
+x font 9 S1 ../share/poroff/font/devps/S1.afm 516
+x font 10 S ../share/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -1508,16 +1508,16 @@ h4440cd
 n12000 0
 V108000
 p2
-x font 1 R ../lib/poroff/font/devps/R.afm 4
-x font 2 I ../lib/poroff/font/devps/I.afm 4
-x font 3 B ../lib/poroff/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/font/devps/S.afm 1028
+x font 1 R ../share/poroff/font/devps/R.afm 4
+x font 2 I ../share/poroff/font/devps/I.afm 4
+x font 3 B ../share/poroff/font/devps/B.afm 4
+x font 4 BI ../share/poroff/font/devps/BI.afm 4
+x font 5 CW ../share/poroff/font/devps/CW.afm 4
+x font 6 H ../share/poroff/font/devps/H.afm 4
+x font 7 HB ../share/poroff/font/devps/HB.afm 4
+x font 8 HX ../share/poroff/font/devps/HX.afm 4
+x font 9 S1 ../share/poroff/font/devps/S1.afm 516
+x font 10 S ../share/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -1650,31 +1650,31 @@ h4440c.
 n12000 0
 V108000
 p3
-x font 1 R ../lib/poroff/font/devps/R.afm 4
-x font 2 I ../lib/poroff/font/devps/I.afm 4
-x font 3 B ../lib/poroff/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/font/devps/S.afm 1028
+x font 1 R ../share/poroff/font/devps/R.afm 4
+x font 2 I ../share/poroff/font/devps/I.afm 4
+x font 3 B ../share/poroff/font/devps/B.afm 4
+x font 4 BI ../share/poroff/font/devps/BI.afm 4
+x font 5 CW ../share/poroff/font/devps/CW.afm 4
+x font 6 H ../share/poroff/font/devps/H.afm 4
+x font 7 HB ../share/poroff/font/devps/HB.afm 4
+x font 8 HX ../share/poroff/font/devps/HX.afm 4
+x font 9 S1 ../share/poroff/font/devps/S1.afm 516
+x font 10 S ../share/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
 V108000
 p4
-x font 1 R ../lib/poroff/font/devps/R.afm 4
-x font 2 I ../lib/poroff/font/devps/I.afm 4
-x font 3 B ../lib/poroff/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/font/devps/S.afm 1028
+x font 1 R ../share/poroff/font/devps/R.afm 4
+x font 2 I ../share/poroff/font/devps/I.afm 4
+x font 3 B ../share/poroff/font/devps/B.afm 4
+x font 4 BI ../share/poroff/font/devps/BI.afm 4
+x font 5 CW ../share/poroff/font/devps/CW.afm 4
+x font 6 H ../share/poroff/font/devps/H.afm 4
+x font 7 HB ../share/poroff/font/devps/HB.afm 4
+x font 8 HX ../share/poroff/font/devps/HX.afm 4
+x font 9 S1 ../share/poroff/font/devps/S1.afm 516
+x font 10 S ../share/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -1826,16 +1826,16 @@ h4440Chy
 n12000 0
 V108000
 p5
-x font 1 R ../lib/poroff/font/devps/R.afm 4
-x font 2 I ../lib/poroff/font/devps/I.afm 4
-x font 3 B ../lib/poroff/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/font/devps/S.afm 1028
+x font 1 R ../share/poroff/font/devps/R.afm 4
+x font 2 I ../share/poroff/font/devps/I.afm 4
+x font 3 B ../share/poroff/font/devps/B.afm 4
+x font 4 BI ../share/poroff/font/devps/BI.afm 4
+x font 5 CW ../share/poroff/font/devps/CW.afm 4
+x font 6 H ../share/poroff/font/devps/H.afm 4
+x font 7 HB ../share/poroff/font/devps/HB.afm 4
+x font 8 HX ../share/poroff/font/devps/HX.afm 4
+x font 9 S1 ../share/poroff/font/devps/S1.afm 516
+x font 10 S ../share/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8

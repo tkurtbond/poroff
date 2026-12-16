@@ -8,10 +8,10 @@
 %P 1905-1929
 %D 1978
 
-../../../build/lib/poroff/reftools/papers/Rbstjissue:322,139
-../../../build/lib/poroff/reftools/papers/Rv7man:2472,139
-../../../build/lib/poroff/reftools/papers/Rv7man:2764,127
-../../../build/lib/poroff/reftools/papers/Rv7man:5341,126
+../../../build/lib/poroff/papers/Rbstjissue:322,139
+../../../build/lib/poroff/papers/Rv7man:2472,139
+../../../build/lib/poroff/papers/Rv7man:2764,127
+../../../build/lib/poroff/papers/Rv7man:5341,126
 %T U\s-2NIX\s0 Time-Sharing System: The C Programming Language
 %A D. M. Ritchie
 %A S. C. Johnson
@@ -24,9 +24,9 @@
 %D 1978
 %K bstj
 
-../../../build/lib/poroff/reftools/papers/Rbstjissue:990,193
-../../../build/lib/poroff/reftools/papers/Rbstjissue:1874,175
-../../../build/lib/poroff/reftools/papers/Rv7man:167,279
-../../../build/lib/poroff/reftools/papers/Rv7man:446,175
-../../../build/lib/poroff/reftools/papers/Rv7man:1117,124
-../../../build/lib/poroff/reftools/papers/Rv7man:2714,50
+../../../build/lib/poroff/papers/Rbstjissue:990,193
+../../../build/lib/poroff/papers/Rbstjissue:1874,175
+../../../build/lib/poroff/papers/Rv7man:167,279
+../../../build/lib/poroff/papers/Rv7man:446,175
+../../../build/lib/poroff/papers/Rv7man:1117,124
+../../../build/lib/poroff/papers/Rv7man:2714,50

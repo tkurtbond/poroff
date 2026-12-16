@@ -15,14 +15,14 @@ MODULE TroffHnjDumpTest;
    and nosuch.dic, which isn't there; each with edge.words.
 
    It runs in build/test, and reads the build tree's data
-   (../lib/poroff) and test/hnj (../../test/hnj).
+   (../share/poroff) and test/hnj (../../test/hnj).
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
 IMPORT Out, RoffInput, UnixErrors, H := TroffHnj, S := RoffStrings;
 
 CONST
-  Data = "../lib/poroff/hyphen/hyph_";
+  Data = "../share/poroff/hyphen/hyph_";
   Tests = "../../test/hnj/";
   EdgeWords = "../../test/hnj/edge.words";
 

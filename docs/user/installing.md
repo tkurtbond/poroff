@@ -7,35 +7,71 @@ where it puts things. Using it is in [using.md](using.md).
 
     make install
 
-builds the commands again, naming the installed data directory, and
+builds the commands again, naming the installed directories, and
 installs them, the data and the man pages under `PREFIX`, which is
-`~/.local/poroff` by default:
+`~/.local/poroff` by default, laid out as GNU and the Filesystem
+Hierarchy Standard lay out any prefix:
 
 | Where | What |
 |---|---|
-| `$(PREFIX)/bin` (`BINDIR`) | the eighteen commands, under heirloom-doctools' names |
-| `$(PREFIX)/lib/poroff` (`LIBDIR`) | the data: `tmac` (macro packages), `font` (devices, fonts, PostScript prologues), `nterm` (terminal tables), `hyphen` (hyphenation patterns), `pub` (eqnchar's tables), `grap.defines`, and `reftools` (refer's helpers mkey, inv and hunt, and its default database, `papers`) |
+| `$(PREFIX)/bin` (`BINDIR`) | the twenty commands, under heirloom-doctools' names |
+| `$(PREFIX)/share/poroff` (`DATADIR`) | the data: `tmac` (macro packages), `font` (devices, fonts, PostScript prologues), `nterm` (terminal tables), `hyphen` (hyphenation patterns), `pub` (eqnchar's tables), `grap.defines`, ptx's `eign`, vgrind's `vgrindefs`, and `installed-files` (below) |
+| `$(PREFIX)/libexec/poroff` (`LIBEXECDIR`) | the programs only poroff's commands run: vgrind's filter `vfontedpr`, and refer's helpers mkey, inv and hunt in `reftools` |
+| `$(PREFIX)/lib/poroff` (`INDEXDIR`) | refer's default database, `papers`, with its index, which is written in the machine's own format |
 | `$(PREFIX)/share/man` (`MANDIR`) | the man pages: section 1 for the commands, section 7 for eqnchar and the macro packages man, mdoc, mcolor and mpictures |
 
-`BINDIR`, `LIBDIR` and `MANDIR` can each be set on their own. The
-data directory's path is written into the commands when they are
-built, so the commands find it wherever they are run from, and it
-must not be moved once installed: to move it, install again.
+`BINDIR`, `DATADIR`, `LIBEXECDIR`, `INDEXDIR` and `MANDIR` can each
+be set on their own. The paths of the last four directories but
+`MANDIR` are written into the commands when they are built, so the
+commands find them wherever they are run from, and they must not be
+moved once installed: to move them, install again.
 
 The data directory is laid out as heirloom-doctools' `ucblib`, but
 without its `doctools` level, which a directory of poroff's own has no
 need of: what heirloom-doctools installs in `ucblib/doctools/tmac`,
-poroff installs in `lib/poroff/tmac`, and so for `font`, `nterm` and
+poroff installs in `share/poroff/tmac`, and so for `font`, `nterm` and
 `hyphen`; `pub`, which heirloom-doctools installs in `$(PREFIX)/pub`,
-is there too. Installs made before 2026-12-16 kept these under
-`lib/poroff/doctools`; both `make install` and `make uninstall` remove
-the whole data directory first, so they take the old one away too.
+is there too. What heirloom-doctools keeps in `ucblib` that is a
+program, not data, is in `libexec/poroff`, and refer's index, which
+can't be shared between machines of different kinds, in
+`lib/poroff`. Installs made before 2026-12-16 kept everything in
+`lib/poroff` (under `lib/poroff/doctools`, at first); both `make
+install` and `make uninstall` remove poroff's three directories whole
+first, so they take the old one away too.
+
+### A prefix to the commands' names
+
+    make install PROGRAM_PREFIX=po
+
+installs the commands as `potroff`, `potbl`, `podpost` and so on, and
+their man pages as `potroff.1` and so on (section 7's, which describe
+macros, keep their names), so that poroff can be on `PATH` beside
+groff or heirloom-doctools with no doubt which runs, as some systems
+install groff's as `gtroff`. roffbib and vgrind, which run other
+commands, run them by these names. Messages begin with the name the
+command was run by, `potroff: ...`; the man pages' text still says
+`troff`.
+
+### What was installed
+
+`make install` writes the paths of the commands and man pages it
+installed, in directories other programs may share, to
+`$(DATADIR)/installed-files`, sorted, for `make uninstall`.
+
+### Packages
 
 To install for a package, set `DESTDIR` as well. The files go under
-`$(DESTDIR)$(PREFIX)`, while the commands and man pages name the data
-directory as `$(LIBDIR)`, without `DESTDIR`:
+`$(DESTDIR)$(PREFIX)`, while the commands, the man pages and
+`installed-files` name the directories without `DESTDIR`:
 
-    make install PREFIX=/usr/local/poroff DESTDIR=$PWD/stage
+    make install PREFIX=/usr PROGRAM_PREFIX=po DESTDIR=$PWD/stage
+
+A package's tools record what lands in `DESTDIR` and remove it
+themselves, so `installed-files` is to them one more file of the
+package. `installed-files` and the rest are the same on every build
+from the same source and settings; refer's index is made at `make`,
+in the machine's format, so it belongs to a package for that kind of
+machine.
 
 On the BSDs, use `gmake` in place of `make`.
 
@@ -43,10 +79,15 @@ On the BSDs, use `gmake` in place of `make`.
 
 poroff's commands have the names heirloom-doctools gives them, which
 groff (troff, nroff, tbl, eqn, pic, refer, soelim, ...) and
-util-linux or the BSDs (col) use too. So poroff is installed in a
-prefix of its own, and which `troff` a shell runs is chosen by `PATH`:
+util-linux or the BSDs (col) use too. So poroff is installed by
+default in a prefix of its own, and which `troff` a shell runs is
+chosen by `PATH`:
 
     PATH=$HOME/.local/poroff/bin:$PATH
+
+In a prefix shared with other programs (`/usr/local`, or `/usr` for a
+package), give the commands a `PROGRAM_PREFIX`, so that they don't
+take the place of groff's.
 
 ## The man pages
 
@@ -75,8 +116,11 @@ col has no page in heirloom-doctools; poroff has written one.
 
     make uninstall
 
-with the same `PREFIX` (and `BINDIR`, `LIBDIR`, `MANDIR`, `DESTDIR`)
-as `make install` removes the commands, the whole data directory and
-poroff's man pages, then the directories that are left empty. Since
-`MANDIR` may be shared with other programs, any other pages there,
-and their directories, are kept.
+with the same `PREFIX` (and `DATADIR`, `LIBEXECDIR`, `INDEXDIR`,
+`DESTDIR`) as `make install` removes the commands and man pages that
+`installed-files` lists, poroff's three directories whole, then the
+directories that are left empty. Since `BINDIR` and `MANDIR` may be
+shared with other programs, anything else there, and their
+directories, are kept. An install made before `installed-files` is
+uninstalled by the names `PROGRAM_PREFIX` gives, with `BINDIR` and
+`MANDIR` as `make install` had them.

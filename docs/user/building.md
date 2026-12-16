@@ -45,17 +45,19 @@ poroff builds and passes its tests on:
 
     make
 
-builds the eighteen commands in `build/bin`: addbib, checkeq, checknr,
-col, dpost, eqn, grap, indxbib, lookbib, neqn, nroff, pic, refer,
-roffbib, soelim, sortbib, tbl and troff. It also copies the data (the
+builds the twenty commands in `build/bin`: addbib, checkeq, checknr,
+col, dpost, eqn, grap, indxbib, lookbib, neqn, nroff, pic, ptx, refer,
+roffbib, soelim, sortbib, tbl, troff and vgrind. It also lays out the
+rest as it is installed ([installing.md](installing.md)): the data (the
 macro packages, fonts, PostScript prologues, terminal tables,
-hyphenation patterns and eqn's character tables) to `build/lib/poroff`,
-and builds refer's helpers (mkey, inv and hunt) and its default
-database there.
+hyphenation patterns, eqn's character tables and the rest) in
+`build/share/poroff`, refer's helpers (mkey, inv and hunt) and
+vgrind's filter (vfontedpr) in `build/libexec/poroff`, and refer's
+default database, with its index, in `build/lib/poroff`.
 
-The commands in `build/bin` read that data, so they can be run from
-there without being installed. The installed commands are built apart,
-naming the installed data directory instead (installing.md).
+The commands in `build/bin` read those, so they can be run from there
+without being installed. The installed commands are built apart,
+naming the installed directories instead.
 
 Each tool is built with poc's `-OC -lto`, and with `-opt 2` on 32-bit
 x86, where poc's default is no optimization. `POCFLAGS` replaces the

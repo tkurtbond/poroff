@@ -1,4 +1,4 @@
-device ../lib/poroff/font/devps/DESC nchtab 171
+device ../share/poroff/font/devps/DESC nchtab 171
 afm ../../test/otf/cff.otf
 fontname TestCFF
 type 1
@@ -4855,7 +4855,7 @@ fitab 135 1
 fitab 136 2
 fitab 137 3
 psmaxcode 290
-device ../lib/poroff/font/devps/DESC nchtab 171
+device ../share/poroff/font/devps/DESC nchtab 171
 afm ../../test/otf/cff.otf
 fontname TestCFF
 type 1

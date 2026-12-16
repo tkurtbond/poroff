@@ -1,7 +1,15 @@
-ok   - libDir, the build tree's
+ok   - dataDir, the build tree's
+ok   - libexecDir, the build tree's
+ok   - indexDir, the build tree's
+ok   - binDir, the build tree's
 ok   - macDir
 ok   - fontDir
 ok   - pstDir
 ok   - tabDir
 ok   - hypDir
+ok   - grapDefs
+ok   - eign
+ok   - vgrindefs
 ok   - refDir
+ok   - refIndex
+ok   - Command, with no prefix

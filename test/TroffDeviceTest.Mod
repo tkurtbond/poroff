@@ -136,7 +136,7 @@ IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
 CONST
   Scenarios = 10;
   Max = 8192;  (* a document's bytes *)
-  FontDir = "../lib/poroff/font";  (* from build/test *)
+  FontDir = "../share/poroff/font";  (* from build/test *)
 
 VAR
   buf: ARRAY Max OF CHAR;  (* the document being made *)

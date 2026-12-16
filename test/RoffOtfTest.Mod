@@ -6,7 +6,7 @@ MODULE RoffOtfTest;
    are errors. RoffOtfDumpTest compares the rest with the C.
 
    It runs in build/test, reads the build tree's devps
-   (../lib/poroff), and the fonts in test/otf/hand
+   (../share/poroff), and the fonts in test/otf/hand
    (../../test/otf/hand), made by tools/mkotftests, whose comments say
    what each holds. The values expected were worked out by hand from
    them: devps's res is 72000 and its unitwidth 1, so a font of 1000
@@ -19,7 +19,7 @@ IMPORT Out, RoffInput, UnixErrors, Afm := RoffAfm, Dev := RoffDev,
   S := RoffStrings, RoffOtf;
 
 CONST
-  Data = "../lib/poroff/font/";
+  Data = "../share/poroff/font/";
   Hand = "../../test/otf/hand/";
 
 TYPE

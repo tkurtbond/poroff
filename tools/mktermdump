@@ -9,7 +9,7 @@
 # test gives as Read's result. termdump is built with
 # -fsanitize=address, so a table that makes the C read past its buffer
 # stops it here. Run it from the top of the tree, after `make test` has
-# made build/lib/poroff; check what it wrote before committing it.
+# made build/share/poroff; check what it wrote before committing it.
 #
 # Part of poroff's tests: BSD 3-Clause (LICENSE). termdump.c is CDDL.
 
@@ -24,14 +24,14 @@ trap 'rm -rf "$tmp"' EXIT
 
 cc -O1 -g -fsanitize=address -w -I"$src/stuff/bst" -o "$tmp/termdump" \
   tools/termdump.c "$src/stuff/bst/bst.c" || exit 2
-[ -d build/lib/poroff ] || { echo "mktermdump: no build/lib/poroff" >&2; exit 2; }
+[ -d build/share/poroff ] || { echo "mktermdump: no build/share/poroff" >&2; exit 2; }
 mkdir -p build/test
 cd build/test || exit 2
 
 # the C's names in the tree leak, as nroff's do, which is no matter here
 ASAN_OPTIONS=detect_leaks=0
 export ASAN_OPTIONS
-d=../lib/poroff/nterm/tab.
+d=../share/poroff/nterm/tab.
 f=../../test/nterm/tab.
 # the tables, as test/TroffTermDumpTest.Mod reads them
 {

@@ -1291,7 +1291,7 @@ BEGIN
   END;
   s := RoffArgs.Getenv("REFER");
   IF s # NIL THEN AddDb(s)
-  ELSIF ~nodeflt THEN AddDb(S.Concat(RoffData.refDir^, "/papers/Ind"))
+  ELSIF ~nodeflt THEN AddDb(RoffData.refIndex)
   END
 END Options;
 

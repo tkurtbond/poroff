@@ -513,6 +513,18 @@ is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`
 level (decision 7, amended); the tests pass on the five x86 BSD
 hosts.
+Phases 17.5 and 17.7 are done (2026-12-16, poc 0.20.0, the user's
+#1b #2a #3a and #2c with a list): `make install` lays out any
+`PREFIX` as the FHS does, the data in `$(DATADIR)`
+(`share/poroff`), vfontedpr and `reftools` in `$(LIBEXECDIR)`
+(`libexec/poroff`), refer's default index in `$(INDEXDIR)`
+(`lib/poroff`), with `LIBDIR` gone (decision 7, amended again);
+`PROGRAM_PREFIX=po` installs the commands and their section-1 pages
+as `potroff` and so on; and `$(DATADIR)/installed-files` lists what
+was installed, for `make uninstall`. `make test`, `make compare` and
+`make valgrind` pass on atla, a scratch check of four installs and
+uninstalls passes there, and the tests pass on the five x86 BSD
+hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -577,10 +589,12 @@ documents it): `make` builds each tool, one per lowercase main module
 `src/<tool>.Mod`, into `build/bin` (poc finds the other modules from
 the imports); `make test`, `make compare` (atla only), `make case`,
 `make clean`, `make install`, `make uninstall`, and `make valgrind`
-(atla). The data directory is written into the tools by a generated
-module, `RoffConfig` (`tools/mkconfig`): the build tree's in `build/bin`
-and the tests, `$(PREFIX)/lib/poroff` in what `make install` installs,
-built apart in `build/install` (decision 7). `POC` from `PATH`; output under `build/`; `.NOTPARALLEL`;
+(atla). The directories are written into the tools by a generated
+module, `RoffConfig` (`tools/mkconfig`): the build tree's
+(`build/share/poroff`, `build/libexec/poroff`, `build/lib/poroff`,
+`build/bin`) in `build/bin` and the tests, the installed ones in what
+`make install` installs, built apart in `build/install` (decision 7,
+Phase 17.7). `POC` from `PATH`; output under `build/`; `.NOTPARALLEL`;
 `POC_LIBRARY_PATH` unexported; the libraries from `POCLIBDIR`
 (`~/.local/lib/poc`). Tools are built with `-lto`, and with `-opt 2`
 on 32-bit x86, where poc's default is 0 (PLAN.md, Phase 1.3). The size
@@ -590,11 +604,17 @@ each does (their model is `-OC` too). pounix must be at 9d4b4f7 or later
 (`UnixProcesses.SetInputFrom`, its Phase 17, for vgrind's pipeline;
 cf242cf added `UnixFiles.FileStatus`, for vfontedpr's `=M` of
 standard input, and 9611439 `UnixProcesses.Times`, for hunt's `-m`). `make install` puts the commands in
-`$(PREFIX)/bin`, `PREFIX` defaulting to `~/.local/poroff` (decision 4),
-the data and refer's helpers in `$(PREFIX)/lib/poroff`, and the man
-pages from `man/` in `$(MANDIR)`, `$(PREFIX)/share/man`
-(`tools/installman`, which puts the paths into the `.in` pages);
-`make uninstall` removes them, and the directories left empty.
+`$(BINDIR)`, `$(PREFIX)/bin`, `PREFIX` defaulting to `~/.local/poroff`
+(decision 4), each name begun with `$(PROGRAM_PREFIX)` (Phase 17.5),
+the data in `$(DATADIR)`, `$(PREFIX)/share/poroff`, vfontedpr and
+refer's helpers (`reftools`) in `$(LIBEXECDIR)`,
+`$(PREFIX)/libexec/poroff`, refer's default database and its index
+(`papers`, from `data/papers`) in `$(INDEXDIR)`, `$(PREFIX)/lib/poroff`
+(Phase 17.7), and the man pages from `man/` in `$(MANDIR)`,
+`$(PREFIX)/share/man` (`tools/installman`, which puts the paths into
+the `.in` pages); it lists the commands and pages in
+`$(DATADIR)/installed-files`, which `make uninstall` reads, removing
+them, the three directories and the directories left empty.
 
 ## Test
 

@@ -3197,8 +3197,9 @@ keeps them in memory and sorts as `sort -f` does (the survey's #6b).
 ## refer's companions: mkey, inv, hunt, indxbib
 
 Agreed in Phase 13.2 (PLAN.md). mkey, inv and hunt are installed in
-`lib/poroff/reftools`, as heirloom's are in `ucblib/reftools`, and
-`papers/Ind` is made there by poroff's own mkey and inv (#1a, #7a).
+`libexec/poroff/reftools`, as heirloom's are in `ucblib/reftools`,
+and `papers/Ind`, in `lib/poroff/papers`, is made by poroff's own mkey
+and inv (#1a, #7a; Phase 17.7).
 
 ### indxbib is one program (#2a, #3b, 2026-12-14)
 

@@ -1,4 +1,4 @@
-map ../lib/poroff/font/devps/FONTMAP
+map ../share/poroff/font/devps/FONTMAP
 TR TR
 HR HR
 A A
@@ -15,7 +15,7 @@ PR PR
 nosuch nosuch
  
 status 0
-map ../lib/poroff/font/devpost/FONTMAP
+map ../share/poroff/font/devpost/FONTMAP
 TR R
 HR H
 A A

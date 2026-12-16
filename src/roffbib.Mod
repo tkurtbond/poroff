@@ -33,8 +33,9 @@ MODULE roffbib;
    - ".ds TL header", the header's words parted by single blanks as
      echo parts them, then what refer -a1 -B gives of the databases
      (standard input if none), go to the formatter, run with the flags
-     and the macros, both from the commands' directory (RoffData's
-     binDir, the script's @BINDIR@). Its status is roffbib's.
+     and the macros, both from the commands' directory by their
+     installed names (RoffData.Command, the script's @BINDIR@). Its
+     status is roffbib's.
 
    What poroff does differently (PLAN.md, Phase 13.2):
    - refer and the formatter are run with no shell (#2a), so an
@@ -125,7 +126,7 @@ BEGIN
     RETURN 127
   END;
   t := Title(); WriteAll(pf.in, t^, S.Length(t^));
-  refer := S.Concat(RoffData.binDir^, "/refer");
+  refer := RoffData.Command("refer");
   ref := UnixProcesses.NewCommand(refer^);
   UnixProcesses.Add(ref, "-a1");
   t := S.Concat("-B", abstr^); UnixProcesses.Add(ref, t^);
@@ -164,7 +165,7 @@ VAR
 BEGIN
   NEW(flags, 8); nflags := 0;
   abstr := S.New(""); headr := S.New("BIBLIOGRAPHY");
-  xroff := S.Concat(RoffData.binDir^, "/nroff"); macro := S.New("-mbib");
+  xroff := RoffData.Command("nroff"); macro := S.New("-mbib");
   k := 1;
   LOOP
     IF k >= RoffArgs.count THEN EXIT END;
@@ -181,7 +182,7 @@ BEGIN
       ELSE macro := S.New("-m")
       END
     ELSIF (a[1] = "Q") & (a[2] = 0X) THEN
-      xroff := S.Concat(RoffData.binDir^, "/troff")
+      xroff := RoffData.Command("troff")
     ELSIF (a[1] = "H") & (a[2] = 0X) THEN
       INC(k);
       IF k < RoffArgs.count THEN headr := RoffArgs.Get(k)

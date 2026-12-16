@@ -9,7 +9,7 @@ bare ps .s=10
 v 12770 sb=0 st=12500 ct=1 rst=4410 rsb=-2060
 HB 24450 .f=7
 CW 30000 .f=5
-troff: Can't load font ../lib/poroff/font/devps/XX; line 30, file a.tr
+troff: Can't load font ../share/poroff/font/devps/XX; line 30, file a.tr
 XX .f=5
 .s=7.3 .ps=7300 .psr=7300 .sr=7.3
 .s=9.3
@@ -33,7 +33,7 @@ no QQ again
 fp=11
 text done
 esc 16992 11328 20768 13216 9768 24500
-troff: Can't load font ../lib/poroff/font/devps/[; line 8, file b.tr
+troff: Can't load font ../share/poroff/font/devps/[; line 8, file b.tr
 font 28880 22230
 ps 7.3 7
 ps 2i 144
