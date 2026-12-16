@@ -1,0 +1,86 @@
+'vI
+'vS
+'-F
+.ds =F lang-ada.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+\*-\*-\c\c
+'+C
+  Counts the words of standard input, and the lines that hold "("\&.
+\c
+'-C
+\*(+Kwith\*(-K Ada\&.Text\*_IO; \*(+Kuse\*(-K Ada\&.Text\*_IO;
+
+\*(+Kpackage\*(-K Counts \*(+Kis\*(-K
+   \*(+Ktype\*(-K Tally \*(+Kis\*(-K \*(+Krecord\*(-K
+      Words, Parens : Natural := 0;
+   \*(+Kend\*(-K \*(+Krecord\*(-K;
+
+   \*(+Ktype\*(-K Empty \*(+Kis\*(-K \*(+Ktagged\*(-K \*(+Knull\*(-K \*(+Krecord\*(-K;
+
+   \*(+Kprocedure\*(-K Skip (Line : String; I : \*(+Kin\*(-K \*(+Kout\*(-K Positive);
+   \*(+Kfunction\*(-K Is\*_Blank (C : Character) \*(+Kreturn\*(-K Boolean \*(+Kis\*(-K (C = \' \');
+
+   \*(+Ktask\*(-K Reporter \*(+Kis\*(-K
+      \*(+Kentry\*(-K Show (T : Tally);
+   \*(+Kend\*(-K Reporter;
+\*(+Kend\*(-K Counts;
+
+\*(+Kpackage\*(-K \*(+Kbody\*(-K Counts \*(+Kis\*(-K
+   \*(+Ktask\*(-K \*(+Kbody\*(-K Reporter \*(+Kis\*(-K
+   \*(+Kbegin\*(-K
+      \*(+Kaccept\*(-K Show (T : Tally) \*(+Kdo\*(-K
+         Put\*_Line (Natural\'Image (T\&.Words) & " words");
+      \*(+Kend\*(-K Show;
+   \*(+Kend\*(-K Reporter;
+
+'FN Skip
+   \*(+Kprocedure\*(-K Skip (Line : String; I : \*(+Kin\*(-K \*(+Kout\*(-K Positive) \*(+Kis\*(-K
+'FN Step
+      \*(+Kprocedure\*(-K Step \*(+Kis\*(-K
+      \*(+Kbegin\*(-K
+         I := I + 1;
+      \*(+Kend\*(-K \c\c
+'-F
+Step;
+'FC Skip
+   \*(+Kbegin\*(-K
+      \*(+Kwhile\*(-K I <= Line\'Last \*(+Kand\*(-K \*(+Kthen\*(-K Is\*_Blank (Line (I)) \*(+Kloop\*(-K
+         Step;
+      \*(+Kend\*(-K \*(+Kloop\*(-K;
+   \*(+Kend\*(-K \c\c
+'-F
+Skip;
+\*(+Kend\*(-K Counts;
+
+\*(+Kwith\*(-K Ada\&.Text\*_IO; \*(+Kuse\*(-K Ada\&.Text\*_IO;
+\*(+Kwith\*(-K Counts; \*(+Kuse\*(-K Counts;
+'FN Main
+\*(+Kprocedure\*(-K Main \*(+Kis\*(-K
+   T : Tally;
+\*(+Kbegin\*(-K
+   \*(+Kwhile\*(-K \*(+Knot\*(-K End\*_Of\*_File \*(+Kloop\*(-K
+      \*(+Kdeclare\*(-K
+         Line : \*(+Kconstant\*(-K String := Get\*_Line;
+      \*(+Kbegin\*(-K
+         \*(+Kif\*(-K Line\'Length > 0 \*(+Kand\*(-K \*(+Kthen\*(-K Line (Line\'First) = \'"\' \*(+Kthen\*(-K
+            \*(+Knull\*(-K;   \*-\*-\c\c
+'+C
+ a line that begins with a quote
+\c
+'-C
+         \*(+Kelsif\*(-K (\*(+Kfor\*(-K \*(+Ksome\*(-K C \*(+Kof\*(-K Line => C = \'(\') \*(+Kthen\*(-K
+            T\&.Parens := T\&.Parens + 1;
+         \*(+Kend\*(-K \*(+Kif\*(-K;
+         \*(+Kcase\*(-K Line\'Length \*(+Kis\*(-K
+            \*(+Kwhen\*(-K 0 => \*(+Knull\*(-K;
+            \*(+Kwhen\*(-K \*(+Kothers\*(-K => T\&.Words := T\&.Words + 1;
+         \*(+Kend\*(-K \*(+Kcase\*(-K;
+      \*(+Kend\*(-K;
+   \*(+Kend\*(-K \*(+Kloop\*(-K;
+   Reporter\&.Show (T);
+\*(+Kend\*(-K \c\c
+'-F
+Main;
+'vE

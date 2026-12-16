@@ -161,8 +161,17 @@ YACC
 .RB ( \-lyacc ),
 ISP
 .RB ( \-lisp ),
-and ICON
-.RB ( \-lI ).
+ICON
+.RB ( \-lI ),
+and, added by poroff,
+Ada
+.RB ( \-lada ),
+Common Lisp
+.RB ( \-llisp ),
+Oberon-2
+.RB ( \-lo2 )
+and Scheme
+.RB ( \-lscheme ).
 .IP \fB\-P\fP
 specifies that output is directed to the named printer.
 .IP \fB\-T\fP
@@ -208,6 +217,44 @@ For
 \- function names need to appear on the same line as the keywords
 .I is
 .I beginproc.
+.PP
+For
+.B Ada
+\- the name of a procedure or function body needs to appear on the
+same line as the keyword
+.I procedure
+or
+.I function,
+and that line must end with
+.I is.
+A record type or package declared inside a subprogram ends its marginal
+name early.
+.PP
+For
+.B "Common Lisp"
+\- a
+.I defun,
+.I defmacro,
+.I defgeneric
+or
+.I defmethod
+must begin a line, with its name on that line.
+.PP
+For
+.B Oberon-2
+\- procedure names need to appear on the same line as the keyword
+.I PROCEDURE.
+Forward declarations and procedure types are not taken as procedures.
+.PP
+For
+.B Scheme
+\- a
+.I define
+of a procedure,
+.I define-syntax
+or
+.I define-record-type
+must begin a line, with its name on that line.
 .PP
 If these conventions are not followed, the indexing and marginal function
 name comment mechanisms will fail.

@@ -1,0 +1,66 @@
+'vI
+'vS
+'-F
+.ds =F lang-scheme.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+;\c\c
+'+C
+;; words: counts the words of standard input, and the parentheses\&.
+\c
+'-C
+
+(\*(+Kimport\*(-K (scheme base) (scheme char) (scheme write))
+
+#|\c\c
+'+C
+ A block comment, with ( and ) in it\&. |#\c
+'-C
+
+
+(\*(+Kdefine\*(-K table \'())
+
+'FN paren?
+(\*(+Kdefine\*(-K (paren? c)
+  ;\c\c
+'+C
+; #\e( and #\e) are characters, not parentheses\&.
+\c
+'-C
+  (\*(+Kor\*(-K (char=? c #\e() (char=? c #\e))))\c\c
+'-F
+
+
+'FN tally
+(\*(+Kdefine\*-record\*-type\*(-K tally
+  (make\*-tally words parens)
+  tally?
+  (words tally\*-words set\*-tally\*-words!)
+  (parens tally\*-parens set\*-tally\*-parens!))\c\c
+'-F
+
+
+'FN swap!
+(\*(+Kdefine\*-syntax\*(-K swap!
+  (\*(+Ksyntax\*-rules\*(-K ()
+    [(\*_ a b) (\*(+Klet\*(-K ([tmp a]) (\*(+Kset!\*(-K a b) (\*(+Kset!\*(-K b tmp))]))\c\c
+'-F
+
+
+'FN count-line
+(\*(+Kdefine\*(-K (count\*-line line t)
+  (\*(+Klet\*(-K loop ([i 0])
+    (\*(+Kwhen\*(-K (< i (string\*-length line))
+      (\*(+Kif\*(-K (paren? (string\*-ref line i))
+          (set\*-tally\*-parens! t (+ 1 (tally\*-parens t))))
+      (loop (+ i 1)))))\c\c
+'-F
+
+
+'FN main
+(\*(+Kdefine\*(-K (main)
+  (display "done\en"))\c\c
+'-F
+
+'vE

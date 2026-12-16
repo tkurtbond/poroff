@@ -1,0 +1,40 @@
+MODULE Sample;  (* a sample, for vgrind *)
+IMPORT Out;
+
+TYPE
+  Node* = POINTER TO NodeDesc;
+  NodeDesc* = RECORD (Base) next: Node END;
+  Pair = RECORD
+    a, b: INTEGER
+  END;
+  Handler = PROCEDURE (n: Node): BOOLEAN;
+
+VAR h: PROCEDURE (x: INTEGER);
+
+PROCEDURE^ Later(x: INTEGER);
+
+PROCEDURE (n: Node) Visit*(VAR count: INTEGER);
+  VAR i: INTEGER;
+
+  PROCEDURE Inner(k: INTEGER): INTEGER;
+  BEGIN
+    IF k > 0 THEN RETURN k ELSE RETURN 0 END
+  END Inner;
+
+BEGIN
+  FOR i := 0 TO 10 DO
+    WHILE count < i DO INC(count) END;
+    Out.String("END of a string"); Out.Char('"')
+  END;
+  LOOP
+    IF count = 0 THEN EXIT END END;
+  REPEAT DEC(count) UNTIL count = 0;
+  CASE count OF 0: Out.Ln | 1: END
+END Visit;
+
+PROCEDURE Later(x: INTEGER);
+BEGIN Out.Int(x, 0)
+END Later;
+
+BEGIN Later(1)
+END Sample.

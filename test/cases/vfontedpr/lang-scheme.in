@@ -1,0 +1,31 @@
+;;; words: counts the words of standard input, and the parentheses.
+
+(import (scheme base) (scheme char) (scheme write))
+
+#| A block comment, with ( and ) in it. |#
+
+(define table '())
+
+(define (paren? c)
+  ;; #\( and #\) are characters, not parentheses.
+  (or (char=? c #\() (char=? c #\))))
+
+(define-record-type tally
+  (make-tally words parens)
+  tally?
+  (words tally-words set-tally-words!)
+  (parens tally-parens set-tally-parens!))
+
+(define-syntax swap!
+  (syntax-rules ()
+    [(_ a b) (let ([tmp a]) (set! a b) (set! b tmp))]))
+
+(define (count-line line t)
+  (let loop ([i 0])
+    (when (< i (string-length line))
+      (if (paren? (string-ref line i))
+          (set-tally-parens! t (+ 1 (tally-parens t))))
+      (loop (+ i 1)))))
+
+(define (main)
+  (display "done\n"))

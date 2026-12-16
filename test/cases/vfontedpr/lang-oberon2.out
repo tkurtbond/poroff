@@ -1,0 +1,62 @@
+'vI
+'vS
+'-F
+.ds =F lang-oberon2.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+\*(+KMODULE\*(-K Sample;  (\f2*\fP\c\c
+'+C
+ a sample, for vgrind \f2*\fP)\c
+'-C
+
+\*(+KIMPORT\*(-K Out;
+
+\*(+KTYPE\*(-K
+  Node\f2*\fP = \*(+KPOINTER\*(-K \*(+KTO\*(-K NodeDesc;
+  NodeDesc\f2*\fP = \*(+KRECORD\*(-K (Base) next: Node \*(+KEND\*(-K;
+  Pair = \*(+KRECORD\*(-K
+    a, b: INTEGER
+  \*(+KEND\*(-K;
+  Handler = \*(+KPROCEDURE\*(-K (n: Node): BOOLEAN;
+
+\*(+KVAR\*(-K h: \*(+KPROCEDURE\*(-K (x: INTEGER);
+
+\*(+KPROCEDURE\*(-K^ Later(x: INTEGER);
+
+'FN Visit
+\*(+KPROCEDURE\*(-K (n: Node) Visit\f2*\fP(\*(+KVAR\*(-K count: INTEGER);
+  \*(+KVAR\*(-K i: INTEGER;
+
+'FN Inner
+  \*(+KPROCEDURE\*(-K Inner(k: INTEGER): INTEGER;
+  \*(+KBEGIN\*(-K
+    \*(+KIF\*(-K k > 0 \*(+KTHEN\*(-K \*(+KRETURN\*(-K k \*(+KELSE\*(-K \*(+KRETURN\*(-K 0 \*(+KEND\*(-K
+  \*(+KEND\*(-K\c\c
+'-F
+ Inner;
+'FC Visit
+
+\*(+KBEGIN\*(-K
+  \*(+KFOR\*(-K i := 0 \*(+KTO\*(-K 10 \*(+KDO\*(-K
+    \*(+KWHILE\*(-K count < i \*(+KDO\*(-K INC(count) \*(+KEND\*(-K;
+    Out\&.String("END of a string"); Out\&.Char(\'"\')
+  \*(+KEND\*(-K;
+  \*(+KLOOP\*(-K
+    \*(+KIF\*(-K count = 0 \*(+KTHEN\*(-K \*(+KEXIT\*(-K \*(+KEND\*(-K \*(+KEND\*(-K;
+  \*(+KREPEAT\*(-K DEC(count) \*(+KUNTIL\*(-K count = 0;
+  \*(+KCASE\*(-K count \*(+KOF\*(-K 0: Out\&.Ln | 1: \*(+KEND\*(-K
+\*(+KEND\*(-K\c\c
+'-F
+ Visit;
+
+'FN Later
+\*(+KPROCEDURE\*(-K Later(x: INTEGER);
+\*(+KBEGIN\*(-K Out\&.Int(x, 0)
+\*(+KEND\*(-K\c\c
+'-F
+ Later;
+
+\*(+KBEGIN\*(-K Later(1)
+\*(+KEND\*(-K Sample\&.
+'vE

@@ -168,3 +168,73 @@ russell|Russell:\
 	:cb=\(*:ce=*\):kw=cand cor do od if fi else enum record prod union\
 	extend export hide with constants let use in ni val var func type\
 	field characters readonly:sb=":se=":lb=':le=':
+#
+# The four entries below are poroff's, not upstream's (Phase 17.9).  A
+# pattern's "|" joins single parts, so a sequence is an alternative only
+# as a group of its own, and a group is kept short: upstream's vfontedpr
+# keeps a jump in a signed byte, and goes wild over a long one.
+#
+# Oberon-2: a procedure's name on its PROCEDURE line (a receiver and a
+# mark allowed, a forward declaration and a procedure type not taken);
+# blocks are the statements and declarations that END ends.  An
+# identifier that begins with END after a blank is taken as an END, and
+# comments do not nest.
+Oberon-2|oberon2|oberon|o2:\
+	:pb=^\d?PROCEDURE\d(\(\a\)\d?)?\p(\d|;|\(|\*|-):\
+	:bb=(^|\d)(PROCEDURE|MODULE|RECORD|IF|WHILE|FOR|CASE|LOOP|WITH)(\d|\():\
+	:be=\dEND:\
+	:cb=\(*:ce=*\):\
+	:sb=":se=":lb=':le=':\
+	:kw=ARRAY BEGIN BY CASE CONST DIV DO ELSE ELSIF END EXIT FOR IF\
+	IMPORT IN IS LOOP MOD MODULE NIL OF OR POINTER PROCEDURE RECORD\
+	REPEAT RETURN THEN TO TYPE UNTIL VAR WHILE WITH:
+#
+# Ada: a subprogram body whose line ends in "is" (a specification, and
+# "is null", "is new", "is separate" and an expression function, are
+# not bodies).  Blocks are begin, if, loop, case, record, select, a line
+# that ends in "do", and a package, protected unit or task (not a task
+# body, whose begin counts) whose line ends in "is".  A record type or
+# package declared inside a subprogram ends its entry in the index early.
+Ada|ada|adb|ads:\
+	:pb=^\d?((overriding\d)|(not\doverriding\d))?(procedure|function)\d\p((\dis$)|(\d\a\dis$)):\
+	:bb=(\d(begin|if|loop|case|record|select)\d)|(\ddo$)|(^\d?(package|protected)\d\a\dis$)|(^\d?task\d(type\d)?\p\dis$):\
+	:be=\dend(;|(\d(if|loop|case|record|select|return)?)):\
+	:cb=--:ce=$:sb=":se=":lb=(\d|\(|,|&|=|>)':le=':oc:\
+	:kw=abort abs abstract accept access aliased all and array at begin\
+	body case constant declare delay delta digits do else elsif end entry\
+	exception exit for function generic goto if in interface is limited\
+	loop mod new not null of or others out overriding package parallel\
+	pragma private procedure protected raise range record rem renames\
+	requeue return reverse select separate some subtype synchronized\
+	tagged task terminate then type until use when while with xor:
+#
+# Common Lisp: a defun, defmacro, defgeneric or defmethod at the start of
+# a line, at the top level; #\( and #\) are characters, not parentheses.
+# (-lisp is ISP, above: Common Lisp is -llisp.)
+CommonLisp|common-lisp|commonlisp|cl|lisp|lsp:\
+	:pb=^\(def(un|macro|generic|method)\d\p(\d|$):tl:oc:\
+	:bb=\(:be=\):cb=;:ce=$:ab=#\|:ae=\|#:sb=":se=\e":\
+	:lb=#\\:le=(\(|\)|"|;|\||\\)?:\
+	:id=-+*/@$%^&_=<>~.!?[]{}:\
+	:kw=and block case catch cond declare defclass defconstant defgeneric\
+	defmacro defmethod defpackage defparameter defstruct defun defvar\
+	destructuring-bind do do* dolist dotimes ecase etypecase eval-when\
+	flet function go handler-bind handler-case if in-package labels lambda\
+	let let* locally loop macrolet multiple-value-bind not or prog1 prog2\
+	progn quote restart-case return return-from setf setq tagbody the\
+	throw typecase unless unwind-protect when:
+#
+# Scheme (R7RS): a define of a procedure, define-syntax or
+# define-record-type at the start of a line, at the top level; [ and ]
+# are parentheses, and #\( and #\) characters.
+Scheme|scheme|scm|ss|sld:\
+	:pb=^\(define((\d\()|(-syntax\d)|(-record-type\d))\p(\d|\)|$):tl:\
+	:bb=\(|\[:be=\)|\]:cb=;:ce=$:ab=#\|:ae=\|#:sb=":se=\e":\
+	:lb=#\\:le=(\(|\)|\[|\]|"|;|\||\\)?:\
+	:id=-+*/@$%^&_=<>~.!?\::\
+	:kw=and begin case case-lambda cond define define-library\
+	define-record-type define-syntax define-values delay delay-force do or\
+	else export guard if import include include-ci lambda let let*\
+	let*-values let-syntax let-values letrec letrec* letrec-syntax\
+	parameterize quasiquote quote set! syntax-rules unless unquote\
+	unquote-splicing when:

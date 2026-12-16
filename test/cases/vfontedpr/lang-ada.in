@@ -1,0 +1,60 @@
+--  Counts the words of standard input, and the lines that hold "(".
+with Ada.Text_IO; use Ada.Text_IO;
+
+package Counts is
+   type Tally is record
+      Words, Parens : Natural := 0;
+   end record;
+
+   type Empty is tagged null record;
+
+   procedure Skip (Line : String; I : in out Positive);
+   function Is_Blank (C : Character) return Boolean is (C = ' ');
+
+   task Reporter is
+      entry Show (T : Tally);
+   end Reporter;
+end Counts;
+
+package body Counts is
+   task body Reporter is
+   begin
+      accept Show (T : Tally) do
+         Put_Line (Natural'Image (T.Words) & " words");
+      end Show;
+   end Reporter;
+
+   procedure Skip (Line : String; I : in out Positive) is
+      procedure Step is
+      begin
+         I := I + 1;
+      end Step;
+   begin
+      while I <= Line'Last and then Is_Blank (Line (I)) loop
+         Step;
+      end loop;
+   end Skip;
+end Counts;
+
+with Ada.Text_IO; use Ada.Text_IO;
+with Counts; use Counts;
+procedure Main is
+   T : Tally;
+begin
+   while not End_Of_File loop
+      declare
+         Line : constant String := Get_Line;
+      begin
+         if Line'Length > 0 and then Line (Line'First) = '"' then
+            null;   -- a line that begins with a quote
+         elsif (for some C of Line => C = '(') then
+            T.Parens := T.Parens + 1;
+         end if;
+         case Line'Length is
+            when 0 => null;
+            when others => T.Words := T.Words + 1;
+         end case;
+      end;
+   end loop;
+   Reporter.Show (T);
+end Main;

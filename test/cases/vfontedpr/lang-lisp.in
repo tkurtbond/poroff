@@ -1,0 +1,29 @@
+;;;; Words: counts the words of a stream, and the parentheses.
+
+(in-package :cl-user)
+
+#| A block comment, with ( and ) and "quotes" in it,
+   over two lines. |#
+
+(defvar *table* (make-hash-table :test #'equal))
+
+(defun paren-p (c)
+  "Whether C is a parenthesis: #\( or #\)."
+  (or (char= c #\() (char= c #\))))
+
+(defmacro with-counts ((var) &body body)
+  `(let ((,var 0))
+     ,@body
+     ,var))
+
+(defgeneric tally (thing))
+
+(defmethod tally ((s stream))
+  (let ((n 0))
+    (loop for line = (read-line s nil)
+          while line
+          do (incf n (count-if #'paren-p line)))
+    n))
+
+(defun main ()
+  (format t "~D~%" (tally *standard-input*)))

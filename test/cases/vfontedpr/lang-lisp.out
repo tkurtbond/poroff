@@ -1,0 +1,60 @@
+'vI
+'vS
+'-F
+.ds =F lang-lisp.in
+.ds =M @DATE@
+'wh 0 vH
+'wh -1i vF
+;\c\c
+'+C
+;;; Words: counts the words of a stream, and the parentheses\&.
+\c
+'-C
+
+(\*(+Kin\*-package\*(-K :cl\*-user)
+
+#|\c\c
+'+C
+ A block comment, with ( and ) and "quotes" in it,
+   over two lines\&. |#\c
+'-C
+
+
+(\*(+Kdefvar\*(-K \f2*\fPtable\f2*\fP (make\*-hash\*-table :test #\'equal))
+
+'FN paren-p
+(\*(+Kdefun\*(-K paren\*-p (c)
+  "Whether C is a parenthesis: #\e( or #\e)\&."
+  (\*(+Kor\*(-K (char= c #\e() (char= c #\e))))\c\c
+'-F
+
+
+'FN with-counts
+(\*(+Kdefmacro\*(-K with\*-counts ((var) &body body)
+  \`(\*(+Klet\*(-K ((,var 0))
+     ,@body
+     ,var))\c\c
+'-F
+
+
+'FN tally
+(\*(+Kdefgeneric\*(-K tally (thing))\c\c
+'-F
+
+
+'FN tally
+(\*(+Kdefmethod\*(-K tally ((s stream))
+  (\*(+Klet\*(-K ((n 0))
+    (\*(+Kloop\*(-K for line = (read\*-line s nil)
+          while line
+          \*(+Kdo\*(-K (incf n (count\*-if #\'paren\*-p line)))
+    n))\c\c
+'-F
+
+
+'FN main
+(\*(+Kdefun\*(-K main ()
+  (format t "~D~%" (tally \f2*\fPstandard\*-input\f2*\fP)))\c\c
+'-F
+
+'vE

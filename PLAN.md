@@ -8577,3 +8577,67 @@ Recorded as they come up.
   only warns "unimplemented". To be brought in for troff (dpost's
   `SetColor`) and nroff `-Tansi` (Phase 17.4's SGR codes) alike, so
   groff's documents that use them come out coloured.
+
+### Phase 17.9: vgrind for Ada, Common Lisp, Oberon-2 and Scheme (Done, 2026-12-16)
+
+The user asked for these four on 2026-12-16. Each is a new entry at
+the end of `data/vgrindefs`, after upstream's. A comment there marks
+them as poroff's. No code changed.
+
+- **Oberon-2** (`-lo2`, also `oberon2`, `oberon`). A procedure's
+  name is taken from its `PROCEDURE` line, with or without a receiver
+  or an export mark. `PROCEDURE^` and procedure types are not taken.
+  The blocks counted are `PROCEDURE`, `MODULE`, `RECORD`, `IF`,
+  `WHILE`, `FOR`, `CASE`, `LOOP` and `WITH`, each ended by a bare
+  `\dEND`. With trailing context, `be` would eat the blank between
+  the two words of `END END`, and lose the second. Like Modula-2's
+  entry, it takes a word that begins with END after a blank (PicTables'
+  `ENDTOK`) as an END. Comments do not nest.
+- **Ada** (`-lada`, also `adb`, `ads`). A body is a `procedure` or
+  `function` line that ends in `is`, optionally after `overriding`.
+  The blocks counted are `begin`, `if`, `loop`, `case`, `record`,
+  `select`, `do` at a line's end, and `package`, `protected` and
+  `task` heads that end in `is`. Each is ended by `end` with its
+  optional word. The entry is case-insensitive (`oc`). Its limit:
+  a record type or package declared inside a subprogram ends that
+  subprogram's index entry early, because `is record` opens a block
+  before the subprogram's `begin` does. Upstream's Pascal entry has
+  the same limit.
+- **Common Lisp** (`-llisp`, also `common-lisp`, `cl`, `lsp`;
+  `-lisp` is upstream's ISP). `defun`, `defmacro`, `defgeneric` and
+  `defmethod` at the start of a line are taken, at top level (`tl`).
+  `#|…|#` is a second kind of comment, and `#\(` and `#\)` are
+  characters.
+- **Scheme** (`-lscheme`, also `scm`, `ss`, `sld`, R7RS). A
+  `(define (`, `define-syntax` or `define-record-type` at the start
+  of a line is taken, at top level. `[` and `]` are parentheses.
+
+Findings about vfontedpr's patterns (the C and VgrindRegexp agree on
+each, checked by hand):
+
+- `|` joins single parts, not sequences: `x\d|\d\(` is `x(\d|\d)\(`.
+  An alternative of several parts needs its own group.
+- `\p` at a pattern's very end, or directly before `\a`, never
+  matches.
+- An optional group, `(…)?`, doesn't backtrack into an `\a` inside it.
+  Write it as two alternatives instead.
+- A group that jumps over more than 127 cells sends upstream's
+  vfontedpr into an endless loop, since the C keeps the offset in a
+  signed `char`. poroff fixes this (decision 11, VgrindRegexp's
+  header). The new entries keep their groups short, so the reference
+  runs them too.
+
+Checks on atla:
+
+- Each language has a case in `test/cases/vfontedpr`: `lang-oberon2`,
+  `lang-ada`, `lang-lisp` and `lang-scheme`. The reference vfontedpr
+  made the expected outputs through `-d` with our file, so they are
+  the reference's.
+- The Oberon-2 entry was run over all 143 modules in `src`. A script
+  checked that each margin name matched the procedure open at that
+  point. It found no mismatches. A mutation check, with the entry's
+  first `be`, made the script report errors, so the check bites.
+- All four samples were typeset through `vgrind -t | dpost` and
+  looked at.
+- `vgrind.1` lists the four under `-l` and gives each one's
+  conventions in NOTES.
