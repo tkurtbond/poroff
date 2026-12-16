@@ -44,7 +44,7 @@ MODULE TroffTerm;
  * contributors.
  *)
 
-(* TroffTerm: nroff's terminal tables, data/doctools/nterm/tab.NAME,
+(* TroffTerm: nroff's terminal tables, data/nterm/tab.NAME,
    which say how to drive a terminal or printer: its motions, the
    strings that start and end bold and italic, and for each character
    name the string that prints it and its width in characters. From

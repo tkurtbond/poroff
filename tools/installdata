@@ -3,11 +3,11 @@
 # repository's data/) into DEST (build/lib/poroff, or
 # $(DESTDIR)$(LIBDIR) for `make install`), and make what upstream's
 # install makes (PLAN.md, decision 7), so that DEST is laid out as
-# upstream's LIBDIR. LIBDIR is where the tools will find DEST: what
+# upstream's LIBDIR, less its doctools level (Phase 17.6). LIBDIR is where the tools will find DEST: what
 # RoffConfig says.
 #
 # - the macro packages kept as name.in, which name their directories,
-#   are made into name, with @MACDIR@ (LIBDIR/doctools/tmac) and
+#   are made into name, with @MACDIR@ (LIBDIR/tmac) and
 #   @LIBDIR@ put in as upstream's tmac.d/Makefile.mk puts them in
 #   (the first of each on a line);
 # - reftools/papers/runinv.in is made into runinv, with @REFDIR@
@@ -43,9 +43,9 @@ mkdir -p "$dest"
 sedrepl() {
   printf '%s\n' "$1" | sed 's/[:\\&]/\\&/g'
 }
-mac=$(sedrepl "$libdir/doctools/tmac")
+mac=$(sedrepl "$libdir/tmac")
 lib=$(sedrepl "$libdir")
-for f in "$dest"/doctools/tmac/*.in; do
+for f in "$dest"/tmac/*.in; do
   [ -f "$f" ] || continue
   sed "s:@MACDIR@:$mac:; s:@LIBDIR@:$lib:" "$f" > "${f%.in}"
   rm -f "$f"
@@ -58,7 +58,7 @@ if [ -f "$runinv.in" ]; then
   rm -f "$runinv.in"
 fi
 
-font=$dest/doctools/font
+font=$dest/font
 if [ -d "$font/devpost" ]; then
   for f in G HM HK HL; do
     rm -f "$font/devpost/$f"
@@ -84,7 +84,7 @@ for d in devpslow devpsmed; do
 done
 # the terminal tables' links, as troff/nroff.d/terms.d/Makefile.mk
 # makes them
-nterm=$dest/doctools/nterm
+nterm=$dest/nterm
 if [ -d "$nterm" ]; then
   for l in 300S:300s 300S-12:300s-12 4000A:4000a; do
     rm -f "$nterm/tab.${l%%:*}"

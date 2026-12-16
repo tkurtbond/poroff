@@ -44,7 +44,7 @@ MODULE TroffHnj;
  *)
 
 (* TroffHnj: Liang's hyphenation by patterns, the dictionaries .hylang
-   loads (data/doctools/hyphen/hyph_*.dic). From heirloom-doctools'
+   loads (data/hyphen/hyph_*.dic). From heirloom-doctools'
    troff/libhnj/hyphen.c (hnj_hyphen_load, hnj_hyphen_hyphenate, and
    the hash table and states they build with), LGPL 2.1 or later
    (LICENSE.d/COPYING.LGPL), or MPL 1.0, as this module is; poroff

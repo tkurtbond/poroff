@@ -8,7 +8,7 @@ MODULE TroffTermDumpTest;
    what TroffTerm does differently from the C.
 
    It runs in build/test, and reads the build tree's tables
-   (../lib/poroff/doctools/nterm) and those in test/nterm
+   (../lib/poroff/nterm) and those in test/nterm
    (../../test/nterm).
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
@@ -16,7 +16,7 @@ MODULE TroffTermDumpTest;
 IMPORT Out, RoffDiag, T := TroffTerm;
 
 CONST
-  Data = "../lib/poroff/doctools/nterm/tab.";
+  Data = "../lib/poroff/nterm/tab.";
   Tests = "../../test/nterm/tab.";
 
 (* s quoted, its bytes outside printable ASCII, " and \ as \ooo *)

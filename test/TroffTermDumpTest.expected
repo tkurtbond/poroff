@@ -1,4 +1,4 @@
-table ../lib/poroff/doctools/nterm/tab.2631
+table ../lib/poroff/nterm/tab.2631
 utf8 0 lp 0
 bset 0
 breset 0
@@ -679,7 +679,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.2631-c
+table ../lib/poroff/nterm/tab.2631-c
 utf8 0 lp 0
 bset 0
 breset 0
@@ -1360,7 +1360,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.2631-e
+table ../lib/poroff/nterm/tab.2631-e
 utf8 0 lp 0
 bset 0
 breset 0
@@ -2041,7 +2041,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.300
+table ../lib/poroff/nterm/tab.300
 utf8 0 lp 0
 bset 0
 breset 44
@@ -2340,7 +2340,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.300-12
+table ../lib/poroff/nterm/tab.300-12
 utf8 0 lp 0
 bset 0
 breset 44
@@ -2639,7 +2639,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.300s
+table ../lib/poroff/nterm/tab.300s
 utf8 0 lp 0
 bset 0
 breset 44
@@ -2938,7 +2938,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.300s-12
+table ../lib/poroff/nterm/tab.300s-12
 utf8 0 lp 0
 bset 0
 breset 44
@@ -3237,7 +3237,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.300S
+table ../lib/poroff/nterm/tab.300S
 utf8 0 lp 0
 bset 0
 breset 44
@@ -3536,7 +3536,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.300S-12
+table ../lib/poroff/nterm/tab.300S-12
 utf8 0 lp 0
 bset 0
 breset 44
@@ -3835,7 +3835,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.37
+table ../lib/poroff/nterm/tab.37
 utf8 0 lp 0
 bset 0
 breset 0
@@ -4162,7 +4162,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.382
+table ../lib/poroff/nterm/tab.382
 utf8 0 lp 0
 bset 0
 breset 44
@@ -4461,7 +4461,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.4000a
+table ../lib/poroff/nterm/tab.4000a
 utf8 0 lp 0
 bset 0
 breset 44
@@ -4760,7 +4760,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.4000A
+table ../lib/poroff/nterm/tab.4000A
 utf8 0 lp 0
 bset 0
 breset 44
@@ -5059,7 +5059,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.450
+table ../lib/poroff/nterm/tab.450
 utf8 0 lp 0
 bset 0
 breset 44
@@ -5358,7 +5358,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.450-12
+table ../lib/poroff/nterm/tab.450-12
 utf8 0 lp 0
 bset 0
 breset 44
@@ -5657,7 +5657,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.832
+table ../lib/poroff/nterm/tab.832
 utf8 0 lp 0
 bset 0
 breset 44
@@ -5956,7 +5956,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.8510
+table ../lib/poroff/nterm/tab.8510
 utf8 0 lp 0
 bset 0
 breset 0
@@ -6255,7 +6255,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.lp
+table ../lib/poroff/nterm/tab.lp
 utf8 0 lp 1
 bset 0
 breset 0
@@ -6936,7 +6936,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.tn300
+table ../lib/poroff/nterm/tab.tn300
 utf8 0 lp 0
 bset 0
 breset 0
@@ -7235,7 +7235,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.utf8
+table ../lib/poroff/nterm/tab.utf8
 utf8 0 lp 0
 bset 0
 breset 0
@@ -8026,7 +8026,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.X
+table ../lib/poroff/nterm/tab.X
 utf8 0 lp 0
 bset 0
 breset 0
@@ -8325,7 +8325,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.locale
+table ../lib/poroff/nterm/tab.locale
 utf8 1 lp 0
 bset 0
 breset 0
@@ -9116,7 +9116,7 @@ find 0 probe "__"
 find 0 probe "nosuch"
 find 0 probe ""
 status 0
-table ../lib/poroff/doctools/nterm/tab.locale
+table ../lib/poroff/nterm/tab.locale
 utf8 0 lp 1
 bset 0
 breset 0

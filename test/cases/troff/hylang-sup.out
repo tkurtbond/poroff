@@ -7,7 +7,7 @@ x font 1 R @LIB@/font/devps/R.afm 4
 x font 2 I @LIB@/font/devps/I.afm 4
 x font 3 B @LIB@/font/devps/B.afm 4
 x font 4 BI @LIB@/font/devps/BI.afm 4
-x font 5 X @LIB@/font/devps/../../../../../../test/hnj/sup.ttf 4
+x font 5 X @LIB@/font/devps/../../../../../test/hnj/sup.ttf 4
 x font 6 H @LIB@/font/devps/H.afm 4
 x font 7 HB @LIB@/font/devps/HB.afm 4
 x font 8 HX @LIB@/font/devps/HX.afm 4

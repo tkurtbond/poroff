@@ -2509,7 +2509,7 @@ U+208F, U+209D to U+209F, U+20C2 to U+20C4, U+2E60 to U+2E63, U+A7DD,
 U+A7E2, U+AB6C, U+AB6D), which poroff's table shows and heirloom's
 leaves blank.
 
-The tables are installed in `doctools/pub` under poroff's library
+The tables are installed in `pub` under poroff's library
 directory, beside its other data, not in upstream's `$(PREFIX)/pub`.
 No tool reads them: they are for people to read, and for documents to
 include (`eqnchar` with `.so`, or named to eqn).

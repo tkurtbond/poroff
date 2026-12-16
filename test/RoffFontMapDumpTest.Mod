@@ -16,7 +16,7 @@ MODULE RoffFontMapDumpTest;
 IMPORT Out, RoffDiag, M := RoffFontMap, S := RoffStrings;
 
 CONST
-  Data = "../lib/poroff/doctools/font/";
+  Data = "../lib/poroff/font/";
   Tests = "../../test/fontmap";
 
 (* As mapdump -m dir/name, with mkmapdump's names *)

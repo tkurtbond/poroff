@@ -202,7 +202,7 @@ the date's registers, `-o`'s pages, `-s`'s stops, `-a`'s
 reference troff, apart from #1b (`-V`), #2b, #3b, #4a (no signals
 caught yet), #5a and a decision-11 fix; they are clean under
 valgrind, and the tests pass on the six BSD hosts. Phase 7.7 is done.
-Phase 7.8, the core corpus, is done (2026-12-11, poc 0.19.0): upstream's macro packages in `data/doctools/tmac` (six lines
+Phase 7.8, the core corpus, is done (2026-12-11, poc 0.19.0): upstream's macro packages in `data/tmac` (six lines
 changed, marked "poroff (2026-12-11)"; `pm`'s `.pi` commented out on
 2026-12-12, Phase 8.4, chunk 2), the corpus's troff runs over
 upstream's tbl tests and man pages and podoc's ms files
@@ -212,7 +212,7 @@ cases on atla. The tests pass on the six BSD hosts.
 Phase 8.1, hyphenation with patterns, is done (2026-12-11, poc
 0.19.0): `src/TroffHnj.Mod` (libhnj, LGPL) matches upstream's
 `hyphen.c` through `tools/hnjdump.c` (`tools/mkhnjdump`) on its
-seven dictionaries (`data/doctools/hyphen`), and TroffHyph's
+seven dictionaries (`data/hyphen`), and TroffHyph's
 `.hylang`, `.hypp` and their registers match the reference troff's
 ditroff in `test/cases/troff/hylang*`, apart from the differences the
 user agreed to (#1b, #2b, #3b, and chunk 2's #1b). `.hylang` needs
@@ -281,7 +281,7 @@ behind it (`src/TroffTypeset.Mod`), and troff's command in
 `src/TroffCmd.Mod` under a thin `src/troff.Mod` (#2b); troff is
 unchanged byte for byte, and valgrind is clean.
 Chunk 2 is done (2026-12-12, poc 0.20.0): the terminal tables in
-`data/doctools/nterm`, read by `src/TroffTerm.Mod` (n10.c's
+`data/nterm`, read by `src/TroffTerm.Mod` (n10.c's
 `ptinit`), the same as the C's parse through `tools/termdump.c`
 (`tools/mktermdump`) apart from decision 11's fixes
 (`test/TroffTermTest`); the tests pass on the five x86 BSD hosts.
@@ -344,7 +344,7 @@ Chunk 3 is done (2026-12-13, poc 0.20.0): neqn, one core with eqn
 (`src/EqnMain.Mod` under thin `src/eqn.Mod` and `src/neqn.Mod`,
 nroff's units chosen at run time, #3a), checkeq (`src/checkeq.Mod`),
 in-line delimiters and checkeq's delimiter taken as whole UTF-8
-characters (#1b, #2b), and eqnchar's tables in `data/doctools/pub`,
+characters (#1b, #2b), and eqnchar's tables in `data/pub`,
 `utf-8` made from pounicode's Unicode 18.0.0 by `tools/mkutf8pub`
 (#4b). neqn's 72 cases match the reference neqn apart from eqn's
 agreed differences, checkeq's 13 apart from #2b; valgrind is clean,
@@ -508,6 +508,11 @@ entries dropped), and the corpus's vgrind runs are the same as the
 reference's (`make compare`: 566 of 579, the other thirteen agreed).
 valgrind is clean, and the tests pass on the five x86 BSD hosts.
 Phase 16.1 is done.
+Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
+is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
+directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`
+level (decision 7, amended); the tests pass on the five x86 BSD
+hosts.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

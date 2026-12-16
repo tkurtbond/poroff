@@ -14,7 +14,7 @@ MODULE RoffDevDumpTest;
 IMPORT Out, RoffDiag, Dev := RoffDev, S := RoffStrings;
 
 CONST
-  Data = "../lib/poroff/doctools/font/";
+  Data = "../lib/poroff/font/";
   Tests = "../../test/dev/";
 
 VAR

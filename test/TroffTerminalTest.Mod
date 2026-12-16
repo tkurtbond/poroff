@@ -125,7 +125,7 @@ IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
 CONST
   Scenarios = 6;
   Max = 4096;  (* a document's bytes *)
-  Tables = "../lib/poroff/doctools/nterm/tab.";  (* from build/test *)
+  Tables = "../lib/poroff/nterm/tab.";  (* from build/test *)
 
 VAR
   buf: ARRAY Max OF CHAR;  (* the document being made *)

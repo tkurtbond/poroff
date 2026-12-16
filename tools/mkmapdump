@@ -29,7 +29,7 @@ cd build/test || exit 2
 
 "$tmp/mapdump" -u > "$top/test/RoffUnimapDumpTest.expected" || exit 2
 
-d=../lib/poroff/doctools/font
+d=../lib/poroff/font
 f=../../test/fontmap
 # the names each map is asked for: as test/RoffFontMapDumpTest.Mod's
 names="TR HR A B C D CR CW Z R ABI ZCMI PR nosuch"

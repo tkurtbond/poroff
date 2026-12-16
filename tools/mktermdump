@@ -31,7 +31,7 @@ cd build/test || exit 2
 # the C's names in the tree leak, as nroff's do, which is no matter here
 ASAN_OPTIONS=detect_leaks=0
 export ASAN_OPTIONS
-d=../lib/poroff/doctools/nterm/tab.
+d=../lib/poroff/nterm/tab.
 f=../../test/nterm/tab.
 # the tables, as test/TroffTermDumpTest.Mod reads them
 {

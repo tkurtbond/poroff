@@ -27,7 +27,7 @@ cc -O2 -w $inc -DDPOST -o "$tmp/afmdump-dpost" tools/afmdump.c \
 mkdir -p build/test
 cd build/test || exit 2
 
-d=../lib/poroff/doctools/font
+d=../lib/poroff/font
 t=../../test/afm
 # all devps's AFM fonts, R first, in full if $1 is -f
 all() {

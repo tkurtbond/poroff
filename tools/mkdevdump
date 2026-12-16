@@ -23,7 +23,7 @@ cc -O2 -w -I"$src/include" -I"$src/troff/troff.d" -o "$tmp/devdump" \
 mkdir -p build/test
 cd build/test || exit 2
 
-d=../lib/poroff/doctools/font
+d=../lib/poroff/font
 t=../../test/dev
 {
   "$tmp/devdump" $d/devpost/DESC 1 10

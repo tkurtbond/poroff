@@ -48,7 +48,7 @@ fi
 [ -d build/lib/poroff ] || { echo "mkotfdump: no build/lib/poroff" >&2; exit 2; }
 mkdir -p build/test
 cd build/test || exit 2
-d=../lib/poroff/doctools/font
+d=../lib/poroff/font
 fonts=$(LC_ALL=C ls ../../test/otf/*.otf ../../test/otf/*.ttf 2>/dev/null |
   sed 's/^/-f /')
 [ -n "$fonts" ] || { echo "mkotfdump: no fonts in test/otf" >&2; exit 2; }

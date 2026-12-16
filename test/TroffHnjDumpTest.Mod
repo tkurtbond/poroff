@@ -22,7 +22,7 @@ MODULE TroffHnjDumpTest;
 IMPORT Out, RoffInput, UnixErrors, H := TroffHnj, S := RoffStrings;
 
 CONST
-  Data = "../lib/poroff/doctools/hyphen/hyph_";
+  Data = "../lib/poroff/hyphen/hyph_";
   Tests = "../../test/hnj/";
   EdgeWords = "../../test/hnj/edge.words";
 

@@ -10,11 +10,12 @@
 #   ".../font/dev<name>", as in ditroff's "x font" lines and troff's
 #   "Can't load font" message, become @LIB@;
 # - where the macro packages were installed: an absolute path's
-#   directories before ".../doctools/tmac", as in the .F register read
-#   in a package or the s package's \*(//, become @LIB@/tmac; and so,
-#   for nroff's terminal tables, ".../doctools/nterm" becomes
-#   @LIB@/nterm, and grap's ".../grap.defines", in the .lf line naming
-#   it, @LIB@/grap.defines;
+#   directories before ".../doctools/tmac" (the reference's) or
+#   ".../poroff/tmac" (poroff's, Phase 17.6), as in the .F register
+#   read in a package or the s package's \*(//, become @LIB@/tmac; and
+#   so, for nroff's terminal tables, ".../doctools/nterm" or
+#   ".../poroff/nterm" becomes @LIB@/nterm, and grap's
+#   ".../grap.defines", in the .lf line naming it, @LIB@/grap.defines;
 # - dpost's dates, "%%CreationDate:" and the pdfmark's "/CreationDate";
 # - dpost's name for itself, "%%Creator:" and the pdfmark's "/Creator"
 #   (PLAN.md, Phase 6.2, choice 2);
@@ -28,6 +29,9 @@ LC_ALL=C exec sed \
   -e 's|/[^ ;:]*/doctools/tmac|@LIB@/tmac|g' \
   -e 's|/[^ ;:]*/doctools/hyphen|@LIB@/hyphen|g' \
   -e 's|/[^ ;:]*/doctools/nterm|@LIB@/nterm|g' \
+  -e 's|/[^ ;:]*/poroff/tmac|@LIB@/tmac|g' \
+  -e 's|/[^ ;:]*/poroff/hyphen|@LIB@/hyphen|g' \
+  -e 's|/[^ ;:]*/poroff/nterm|@LIB@/nterm|g' \
   -e 's|/[^ ;:]*/grap\.defines|@LIB@/grap.defines|g' \
   -e 's|^%%CreationDate: .*|%%CreationDate: @DATE@|' \
   -e 's|^\[ /CreationDate (D:[^)]*)|[ /CreationDate (D:@DATE@)|' \

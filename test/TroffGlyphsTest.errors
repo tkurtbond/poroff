@@ -31,9 +31,9 @@ troff: no glyph available for U+01C5; line 10, file u1.tr; page 1
 troff: no glyph available for U+0400; line 10, file u1.tr; page 1
 é\U'E9'
 w=\w'é' \w'∑' \w'中'
-troff: Can't load font ../lib/poroff/doctools/font/devps/ZZ; line 14, file f1.tr; page 1
-troff: Can't load font ../lib/poroff/doctools/font/devps/99; line 15, file f1.tr; page 1
-troff: Can't load font ../lib/poroff/doctools/font/devps/ZZ; line 8, file h1.tr; page 1
+troff: Can't load font ../lib/poroff/font/devps/ZZ; line 14, file f1.tr; page 1
+troff: Can't load font ../lib/poroff/font/devps/99; line 15, file f1.tr; page 1
+troff: Can't load font ../lib/poroff/font/devps/ZZ; line 8, file h1.tr; page 1
 troff: no glyph available for U+263A; line 5, file g1.tr; page 1
 troff: no glyph available for U+1F600; line 5, file g1.tr; page 1
 troff: missing glyph \[u12]; line 5, file g1.tr; page 1

@@ -120,7 +120,7 @@ GrapParse, GrapPlot, GrapPrint, GrapSym, GrapTables, GrapTicks.
 Data
 ----
 
-data/doctools/font is copied from upstream's build, as `make install`
+data/font is copied from upstream's build, as `make install`
 installed it at 2e9b0c6:
 
 - devpost, devps, devpslow and devpsmed: upstream's
@@ -136,13 +136,13 @@ installed it at 2e9b0c6:
 - devps's *.afm: Adobe's Core 14 AFM files, Copyright (c) 1985-1997
   Adobe Systems Incorporated, with changes by Gunnar Ritter (2005)
   noted in each. Adobe's terms, which allow them to be copied and
-  changed, are in data/doctools/font/devps/MustRead.html, which must
+  changed, are in data/font/devps/MustRead.html, which must
   go with them.
 - devhtml: upstream's devhtml/*.in and DESC, with what devhtml's
   makefont (Copyright (c) 2015, Carsten Kunze; BSD 2-Clause) appends
   to them. Upstream states no licence for the files themselves.
 
-data/doctools/tmac holds the macro packages upstream installs, from
+data/tmac holds the macro packages upstream installs, from
 troff/troff.d/tmac.d at 2e9b0c6 (those kept as name.in have their
 paths put in by tools/installdata, as upstream's Makefile.mk does),
 each with its header:
@@ -175,7 +175,7 @@ data/vgrindefs, vgrind's language definitions, is upstream's
 vgrind/vgrindefs.src at 2e9b0c6, unchanged, under the CDDL 1.0
 (LICENSE.d/OPENSOLARIS.LICENSE), with its header.
 
-data/doctools/nterm holds nroff's terminal tables, tab.*, as
+data/nterm holds nroff's terminal tables, tab.*, as
 upstream's `make install` installed them at 2e9b0c6: each is
 troff/nroff.d/terms.d's a.NAME and b.lp or b.300 put together, or its
 ab.NAME, as terms.d/Makefile.mk does, and tab.utf8 (Carsten Kunze,
@@ -183,7 +183,7 @@ ab.NAME, as terms.d/Makefile.mk does, and tab.utf8 (Carsten Kunze,
 files carry no header (terms.d/README carries upstream's). The links
 tab.300S, tab.300S-12 and tab.4000A are made by tools/installdata.
 
-data/doctools/hyphen holds the hyphenation dictionaries .hylang loads,
+data/hyphen holds the hyphenation dictionaries .hylang loads,
 upstream's troff/libhnj/hyphen.d at 2e9b0c6, unchanged, each made by
 Gunnar Ritter from TeX's patterns and carrying its notice:
 

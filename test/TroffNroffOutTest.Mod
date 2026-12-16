@@ -32,7 +32,7 @@ IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixErrors,
 
 CONST
   Scenarios = 29;
-  Tables = "../lib/poroff/doctools/nterm/tab.";  (* from build/test *)
+  Tables = "../lib/poroff/nterm/tab.";  (* from build/test *)
   Docs = "../../test/nroff/";
 
 TYPE

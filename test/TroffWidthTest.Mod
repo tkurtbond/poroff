@@ -145,7 +145,7 @@ IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
 CONST
   Scenarios = 2;
   Max = 4096;  (* a document's bytes *)
-  FontDir = "../lib/poroff/doctools/font";  (* from build/test *)
+  FontDir = "../lib/poroff/font";  (* from build/test *)
 
 VAR
   started: BOOLEAN;  (* a text line has begun the first page *)

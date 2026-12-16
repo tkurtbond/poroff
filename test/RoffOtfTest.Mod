@@ -19,7 +19,7 @@ IMPORT Out, RoffInput, UnixErrors, Afm := RoffAfm, Dev := RoffDev,
   S := RoffStrings, RoffOtf;
 
 CONST
-  Data = "../lib/poroff/doctools/font/";
+  Data = "../lib/poroff/font/";
   Hand = "../../test/otf/hand/";
 
 TYPE

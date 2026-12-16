@@ -4,16 +4,16 @@ x res 72000 1 1
 x init
 V0
 p1
-x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
-x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
-x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+x font 1 R ../lib/poroff/font/devps/R.afm 4
+x font 2 I ../lib/poroff/font/devps/I.afm 4
+x font 3 B ../lib/poroff/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -81,16 +81,16 @@ x res 72000 1 1
 x init
 V0
 p1
-x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
-x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
-x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+x font 1 R ../lib/poroff/font/devps/R.afm 4
+x font 2 I ../lib/poroff/font/devps/I.afm 4
+x font 3 B ../lib/poroff/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -116,16 +116,16 @@ x res 72000 1 1
 x init
 V0
 p1
-x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
-x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
-x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+x font 1 R ../lib/poroff/font/devps/R.afm 4
+x font 2 I ../lib/poroff/font/devps/I.afm 4
+x font 3 B ../lib/poroff/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -161,16 +161,16 @@ x res 72000 1 1
 x init
 V0
 p1
-x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
-x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
-x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+x font 1 R ../lib/poroff/font/devps/R.afm 4
+x font 2 I ../lib/poroff/font/devps/I.afm 4
+x font 3 B ../lib/poroff/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -217,16 +217,16 @@ x res 72000 1 1
 x init
 V0
 p1
-x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
-x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
-x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+x font 1 R ../lib/poroff/font/devps/R.afm 4
+x font 2 I ../lib/poroff/font/devps/I.afm 4
+x font 3 B ../lib/poroff/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -299,16 +299,16 @@ x res 72000 1 1
 x init
 V0
 p1
-x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
-x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
-x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+x font 1 R ../lib/poroff/font/devps/R.afm 4
+x font 2 I ../lib/poroff/font/devps/I.afm 4
+x font 3 B ../lib/poroff/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -365,16 +365,16 @@ x res 72000 1 1
 x init
 V0
 p1
-x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
-x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
-x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+x font 1 R ../lib/poroff/font/devps/R.afm 4
+x font 2 I ../lib/poroff/font/devps/I.afm 4
+x font 3 B ../lib/poroff/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -420,16 +420,16 @@ x res 72000 1 1
 x init
 V0
 p1
-x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
-x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
-x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+x font 1 R ../lib/poroff/font/devps/R.afm 4
+x font 2 I ../lib/poroff/font/devps/I.afm 4
+x font 3 B ../lib/poroff/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -477,16 +477,16 @@ x res 72000 1 1
 x init
 V0
 p1
-x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
-x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
-x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+x font 1 R ../lib/poroff/font/devps/R.afm 4
+x font 2 I ../lib/poroff/font/devps/I.afm 4
+x font 3 B ../lib/poroff/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8
@@ -530,16 +530,16 @@ x res 72000 1 1
 x init
 V0
 p1
-x font 1 R ../lib/poroff/doctools/font/devps/R.afm 4
-x font 2 I ../lib/poroff/doctools/font/devps/I.afm 4
-x font 3 B ../lib/poroff/doctools/font/devps/B.afm 4
-x font 4 BI ../lib/poroff/doctools/font/devps/BI.afm 4
-x font 5 CW ../lib/poroff/doctools/font/devps/CW.afm 4
-x font 6 H ../lib/poroff/doctools/font/devps/H.afm 4
-x font 7 HB ../lib/poroff/doctools/font/devps/HB.afm 4
-x font 8 HX ../lib/poroff/doctools/font/devps/HX.afm 4
-x font 9 S1 ../lib/poroff/doctools/font/devps/S1.afm 516
-x font 10 S ../lib/poroff/doctools/font/devps/S.afm 1028
+x font 1 R ../lib/poroff/font/devps/R.afm 4
+x font 2 I ../lib/poroff/font/devps/I.afm 4
+x font 3 B ../lib/poroff/font/devps/B.afm 4
+x font 4 BI ../lib/poroff/font/devps/BI.afm 4
+x font 5 CW ../lib/poroff/font/devps/CW.afm 4
+x font 6 H ../lib/poroff/font/devps/H.afm 4
+x font 7 HB ../lib/poroff/font/devps/HB.afm 4
+x font 8 HX ../lib/poroff/font/devps/HX.afm 4
+x font 9 S1 ../lib/poroff/font/devps/S1.afm 516
+x font 10 S ../lib/poroff/font/devps/S.afm 1028
 s10
 f1
 x X LC_CTYPE C.UTF-8

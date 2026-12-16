@@ -1,5 +1,5 @@
 #!/bin/sh
-# mkutf8pub: makes data/doctools/pub/utf-8, eqnchar's table of UTF-8
+# mkutf8pub: makes data/pub/utf-8, eqnchar's table of UTF-8
 # characters, with tools/Utf8Pub.Mod: genutf8.c's table made from
 # pounicode's Unicode, not glibc's (the user's #4b, 2026-12-13; PLAN.md,
 # Phase 10.1, chunk 3). Run it from the top of the tree, with poc and
@@ -20,5 +20,5 @@ trap 'rm -rf "$tmp"' EXIT
 ${POC:-poc} -OC -library-path "${POCLIBDIR:-$HOME/.local/lib/poc}" \
   -import-path src -output-dir "$tmp/obj" -o "$tmp/utf8pub" \
   tools/Utf8Pub.Mod || exit 2
-mkdir -p data/doctools/pub || exit 2
-"$tmp/utf8pub" > data/doctools/pub/utf-8 || exit 2
+mkdir -p data/pub || exit 2
+"$tmp/utf8pub" > data/pub/utf-8 || exit 2

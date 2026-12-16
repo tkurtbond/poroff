@@ -12,7 +12,7 @@ MODULE TroffTabsTest;
    Each scenario is run as a child, which reads its file as troff does,
    through TroffMain.Run, with devps's fonts from the build tree. Its
    expected output, messages and statuses are the reference troff's
-   (191015-2e9b0c6, on atla, 2026-12-09), troff -F../lib/poroff/doctools/font
+   (191015-2e9b0c6, on atla, 2026-12-09), troff -F../lib/poroff/font
    with each scenario's file in C.UTF-8, run in build/test so that its
    font paths are the test's, with the reference's program name made
    "troff", apart from these, checked by hand:
@@ -223,7 +223,7 @@ IMPORT RoffOut, RoffDiag, RoffArgs, RoffStrings, UnixFiles, UnixErrors,
 CONST
   Scenarios = 5;
   Max = 8192;  (* a document's bytes *)
-  FontDir = "../lib/poroff/doctools/font";  (* from build/test *)
+  FontDir = "../lib/poroff/font";  (* from build/test *)
 
 VAR
   buf: ARRAY Max OF CHAR;  (* the document being made *)

@@ -100,7 +100,7 @@ PostScript:
 nroff sets for `-T37` by default (a Teletype Model 37). `-Tlp` is a
 line printer or terminal with no half-line motions, and `-Tutf8` the
 same writing UTF-8. The tables are in the data directory's
-`doctools/nterm`, as `tab.<name>`.
+`nterm`, as `tab.<name>`.
 
 ## The environment
 

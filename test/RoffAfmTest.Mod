@@ -11,7 +11,7 @@ MODULE RoffAfmTest;
 IMPORT Out, Afm := RoffAfm, Dev := RoffDev, S := RoffStrings;
 
 CONST
-  Data = "../lib/poroff/doctools/font/";
+  Data = "../lib/poroff/font/";
 
 TYPE
   Buffer = POINTER TO ARRAY OF CHAR;

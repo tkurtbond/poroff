@@ -1,10 +1,11 @@
 MODULE RoffData;
 (* RoffData: where the tools' data is, laid out as upstream's mk.config
-   lays it out under its LIBDIR (PLAN.md, decision 7): macros in
-   doctools/tmac, fonts in doctools/font (PostScript's in
-   doctools/font/devpost/postscript), terminal tables in doctools/nterm,
-   hyphenation patterns in doctools/hyphen, refer's in reftools, and
-   grap's grap.defines and ptx's eign in the directory itself. binDir
+   lays it out under its LIBDIR, but for its doctools level, which
+   poroff's own directory has no need of (PLAN.md, decision 7, and
+   Phase 17.6): macros in tmac, fonts in font (PostScript's in
+   font/devpost/postscript), terminal tables in nterm, hyphenation
+   patterns in hyphen, refer's in reftools, and grap's grap.defines and
+   ptx's eign in the directory itself. binDir
    is where the commands are, for roffbib, which runs refer and nroff
    from it as upstream's script runs them from @BINDIR@.
 
@@ -29,11 +30,11 @@ END Under;
 
 BEGIN
   libDir := RoffStrings.New(RoffConfig.LibDir);
-  macDir := Under(libDir^, "doctools/tmac");
-  fontDir := Under(libDir^, "doctools/font");
+  macDir := Under(libDir^, "tmac");
+  fontDir := Under(libDir^, "font");
   pstDir := Under(fontDir^, "devpost/postscript");
-  tabDir := Under(libDir^, "doctools/nterm");
-  hypDir := Under(libDir^, "doctools/hyphen");
+  tabDir := Under(libDir^, "nterm");
+  hypDir := Under(libDir^, "hyphen");
   refDir := Under(libDir^, "reftools");
   grapDefs := Under(libDir^, "grap.defines");
   eign := Under(libDir^, "eign");

@@ -44,7 +44,7 @@ fi
 [ -d build/lib/poroff ] || { echo "mkhnjdump: no build/lib/poroff" >&2; exit 2; }
 mkdir -p build/test
 cd build/test || exit 2
-d=../lib/poroff/doctools/hyphen
+d=../lib/poroff/hyphen
 t=../../test/hnj
 {
   for l in de_DE de_DE@traditional en_US fr_FR it_IT la_VA nl_NL; do

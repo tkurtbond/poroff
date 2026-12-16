@@ -34,11 +34,11 @@ BEGIN
   failures := 0;
   Report((D.libDir[0] = "/") & EndsWith(D.libDir^, "/build/lib/poroff"),
     "libDir, the build tree's");
-  Report(Under(D.macDir, "/doctools/tmac"), "macDir");
-  Report(Under(D.fontDir, "/doctools/font"), "fontDir");
-  Report(Under(D.pstDir, "/doctools/font/devpost/postscript"), "pstDir");
-  Report(Under(D.tabDir, "/doctools/nterm"), "tabDir");
-  Report(Under(D.hypDir, "/doctools/hyphen"), "hypDir");
+  Report(Under(D.macDir, "/tmac"), "macDir");
+  Report(Under(D.fontDir, "/font"), "fontDir");
+  Report(Under(D.pstDir, "/font/devpost/postscript"), "pstDir");
+  Report(Under(D.tabDir, "/nterm"), "tabDir");
+  Report(Under(D.hypDir, "/hyphen"), "hypDir");
   Report(Under(D.refDir, "/reftools"), "refDir");
   IF failures # 0 THEN Out.Int(failures, 0); Out.String(" failed"); Out.Ln END
 END RoffDataTest.
