@@ -7664,6 +7664,43 @@ on the six.
 - `make test` (1089 ok, 0 FAIL) and `make valgrind` for dpost (clean on
   183 runs) pass on atla.
 
+#### The collector's growth factor (2026-12-15, poc 0.20.0 at 2bc0caf8, atla)
+
+Peaseblossom's item 28 (#2b above) added
+`GarbageCollectedHeap.SetGrowthFactor(percent)`: after a collection the
+block area grows to that per cent of the live data, 200 by default. It
+was measured in a scratch copy, the factor read from the environment by
+`RoffHeap` (troff, nroff) and by a module added to dpost for the
+measurement.
+
+- `tools/memcorpus`, poroff's sums of each tool's peaks:
+
+  | Factor | troff (146 runs) | nroff (82) | dpost (73) | Corpus ratio |
+  |---|---|---|---|---|
+  | 200 | 922,472 KB | 416,784 | 327,612 | 1.33 |
+  | 150 | 913,204 (-1.0%) | 418,412 (0) | 323,004 (-1.4%) | 1.32 |
+  | 125 | 888,520 (-3.7%) | 417,316 (0) | 314,264 (-4.1%) | 1.30 |
+
+  Most runs never grow the heap past its first 2 MB chunk, so the factor
+  does not reach them. troff's largest run: 19,624 KB, 18,792 and 17,772.
+- Single documents, peak resident and user-mode instructions
+  (`taskset -c 2 perf stat -e instructions:u`):
+  - troff on `doc/troff`: 19,952 KB at 200, 15,980 at 150 (-20%) for
+    2.3% more instructions, 16,244 at 125 for 3.4% more.
+  - nroff on `doc/troff`: unchanged (7.8 MB; its heap never grows).
+  - dpost on `doc/troff`: 9,964 KB, 8,420 (+11% instructions), 7,852
+    (+24%).
+  - dpost on `doc/just` with its fonts supplied: 11,248 KB, 12,260
+    (+6.7%; more, not less), 10,544 (+26%).
+
+Choices (the user, 2026-12-15): #1a, troff and nroff keep the default,
+since the corpus's sums barely move; #2a, dpost keeps it too, since the
+extra collections cost 11 to 26% of its instructions for 1 to 2 MB; #3a,
+the figures recorded here and in Peaseblossom's item 28. poroff's excess
+over the reference is mostly not the heap's growth: most runs stay
+within the collector's first chunk, and dpost holds its output in
+memory.
+
 Phase 14.3 is done (2026-12-15, poc 0.20.0): at 065ad19 `make test`
 (1089 ok, 0 FAIL) passes on the six.
 
