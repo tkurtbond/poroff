@@ -1,0 +1,12 @@
+feature smcp substitution a a.sc
+feature smcp substitution o a
+feature smcp substitution f_l o.sc
+feature smcp substitution A A.sc
+feature smcp substitution o o.sc
+feature case substitution A A.sc
+feature case substitution A A.sc
+feature smcp substitution a a.sc
+feature smcp substitution o a
+feature smcp substitution f_l o.sc
+feature smcp substitution A A.sc
+feature smcp substitution o o.sc

@@ -1,0 +1,7 @@
+../../otf/laysubst.ttf: feature smcp substitution a a.sc
+../../otf/laysubst.ttf: feature smcp substitution o o.sc
+../../otf/laysubst.ttf: feature c2sc substitution A A.sc
+../../otf/laykern.ttf: kernpair A V width -80
+../../otf/laykern.ttf: kernpair T o width -20
+../../otf/laykern.ttf: kernpair a o width -3
+../../otf/laykern.ttf: kernpair A T width -9

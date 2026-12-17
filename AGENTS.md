@@ -534,6 +534,15 @@ the corpus's 26 dhtml runs compared without the size spans through
 (`make compare`: 599 of 612, 23 of them when set, the
 other thirteen agreed). valgrind is clean, and `make test` passes on atla.
 Phase 16.2 is done.
+Of Phase 16.3, chunk 1 is done (2026-12-16, poc 0.20.0, on atla):
+otf_info (`src/otf_info.Mod`, upstream's otfdump), printing what
+RoffOtf reads through its new `dumper` hook (#5a), with upstream's
+man page. Its 24 cases in `test/cases/otf_info` match the reference
+apart from the user's #6a and #7b and RoffOtf's agreed differences,
+and it gives what upstream's otfdump, built with RoffOtf's agreed
+differences (`tools/afmdump.patch`), gives on `test/otf` and 1031
+system fonts, apart from #7b and 64-bit widths. valgrind is clean,
+and the tests pass on the five x86 BSD hosts.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`

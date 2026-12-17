@@ -239,6 +239,7 @@ BEGIN
   Test("laykerngpos.ttf"); Test("laykerngpos1.ttf");
   Test("laykernmore.ttf"); Test("laykernv1.ttf"); Test("layliga.ttf");
   Test("layliga2.ttf"); Test("layliganeg.ttf"); Test("layscript0.ttf");
+  Test("laysubst.ttf");
   Test("laywrap.ttf"); Test("nocff.otf");
   Test("nohead.otf"); Test("nomaxp.ttf"); Test("nopost.ttf");
   Test("post4.ttf"); Test("postneg.ttf"); Test("short.ttf");

@@ -43,6 +43,7 @@ lists the differences an ordinary document is likely to show.
 - [picpack](#picpack)
 - [pm](#pm)
 - [dhtml](#dhtml)
+- [otf_info](#otf_info)
 
 ## The differences you are likely to notice
 
@@ -115,6 +116,9 @@ Each is described in full in its tool's section.
   their height in px, escapes the title and links' targets, keeps the
   size after a change back to the roman font, and closes its spans
   before `</body>` ([details](#dhtml)).
+- **otf_info** gives the system's reason when a font can't be opened
+  or read, and shows RoffOtf's differences from heirloom's font
+  reading ([details](#otf_info)).
 - **Not yet:** troff catches no signals
   ([details](#signals-planmd-phase-77-chunk-5-4a)).
 
@@ -3806,3 +3810,41 @@ text at the browser's size, not troff's. `make compare` checks dhtml's
 runs with `tools/dhtmlsizes`, which takes out the size spans of both.
 
 Test: `dhtml/sizes`.
+
+## otf_info
+
+`otf_info` prints what troff reads from an OpenType or TrueType font:
+its PostScript name, its characters and their widths, its kerning
+pairs and its single substitutions (PLAN.md, Phase 16.3, chunk 1). It
+reads the font through the code troff and dpost read it through, so
+every difference of [OpenType and TrueType fonts](#opentype-and-truetype-fonts-troff-dpost)
+shows in its output too: a glyph past `hhea`'s numberOfHMetrics has
+the last width
+([G2](#widths-of-glyphs-past-hheas-numberofhmetrics-planmd-phase-53-g2)),
+a language system's required feature is read, a substitution heirloom
+would print with `(null)` for a glyph past the font's is left out
+([decision 11](#gsub-and-gpos-data-that-heirloom-reads-outside-the-file-or-its-own-arrays-decision-11)),
+and widths and kerns are worked out in 64 bits, where heirloom's
+int overflows on a glyph wider than about 29826 font units (1000
+units to the em; on Crimson Text Bold Italic, `cedilla` is 30098
+where heirloom's prints -28155).
+
+Tests: `otf_info/ttfhmtx`, `otf_info/nullsubst`; every other
+`otf_info` case is the same as heirloom's on atla.
+
+### A font that can't be opened or read (#7b, 2026-12-16)
+
+`otf_info: FILE: cannot open: No such file or directory` gives the
+system's reason, as poroff's other tools do; heirloom's says only
+`cannot open`. A directory is `cannot read: Is a directory`, where
+heirloom's says only `cannot read`.
+
+Tests: `otf_info/nonexist`, `otf_info/directory`.
+
+### The name in a bad option's message (#6a, 2026-12-16)
+
+`otf_info: invalid option -- 'x'` names the command by its bare name,
+as poroff's other tools do; heirloom's gives the path it was run by.
+In the cases, run by bare name, the two are the same.
+
+Tests: `otf_info/badopt`, `otf_info/badopt2`.

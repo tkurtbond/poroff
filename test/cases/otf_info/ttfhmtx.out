@@ -1,0 +1,6 @@
+char .notdef width 500
+char .null width 510
+char nonmarkingreturn width 520
+char space width 520
+char exclam width 520
+char quotedbl width 520

@@ -1,0 +1,8 @@
+name ttf10.TTF
+char .notdef width 300
+char .null width 307
+char nonmarkingreturn width 314
+char space width 321
+char exclam width 328
+char quotedbl width 335
+char numbersign width 342

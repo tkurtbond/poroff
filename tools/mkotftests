@@ -506,6 +506,13 @@ def oracle_layout(d):
          (1, [single2(cov1([A]), [ASC2])]),
          (2, [single2(cov1([T]), [ASC2])]),
          (1, [single2(u16s([3, 0]), [ASC2])])])]))
+    # single substitutions that the C reads as poroff does, for
+    # otf_info's case (Phase 16.3): format 2 for smcp (a and o to
+    # their small capitals), format 1 for c2sc (A to A.sc, by a delta)
+    write(d + "/laysubst.ttf", layttf([gsub(
+        [(b"DFLT", script(0xFFFF, [0, 1]))], [(b"smcp", [0]), (b"c2sc", [1])],
+        [(1, [single2(cov1([AA, O]), [ASC, OSC])]),
+         (1, [single1(cov1([A]), ASC2 - A)])])]))
     # GSUB 1.1: read, as 1.0 (#3b)
     write(d + "/laygsub11.ttf", layttf([gsub(
         [(b"DFLT", script(0xFFFF, [0, 1]))], [(b"smcp", [0]), (b"liga", [1])],

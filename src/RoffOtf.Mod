@@ -56,6 +56,12 @@ MODULE RoffOtf;
    here each reader reports the error and returns FALSE, and the
    readers are called in a chain that stops at the first.
 
+   otfdump.c, upstream's otf_info, builds otf.c into itself with DUMP
+   defined, so that it prints names, widths, kerning pairs and
+   substitutions where they are read. Here those places tell
+   dumper, which is NIL but in otf_info (PLAN.md, Phase 16.3, #5a),
+   so troff and dpost read as before.
+
    What differs from the C, on purpose (PLAN.md, Phase 5.3;
    docs/user/differences.md):
 
@@ -242,8 +248,20 @@ TYPE
     loca*, locaLength*: LONGINT
   END;
 
+  (* What otf_info prints of a font as RoffOtf reads it, where otf.c,
+     built into otfdump.c with DUMP, prints it (print): the font's
+     name, each named glyph and its width, each kerning pair of named
+     glyphs and its kern, and each substitution of a named glyph by
+     another, with its feature's tag. Widths and kerns are in the
+     device's units (_unitconv). Its methods here print nothing. *)
+  Dumper* = POINTER TO DumperDesc;
+  DumperDesc* = RECORD END;
+
 VAR
   tags: ARRAY NTables OF ARRAY 5 OF CHAR;  (* by table *)
+  (* what is told of the fonts read, as they are read; NIL but in
+     otf_info *)
+  dumper*: Dumper;
   sfnts: ARRAY NTables OF INTEGER;  (* by table: tables[]'s in_sfnts *)
   (* CFF's standard strings, by SID: StandardStrings *)
   std: ARRAY NStd OF ARRAY 20 OF CHAR;
@@ -258,6 +276,19 @@ VAR
   wglU: ARRAY NWgl OF LONGINT;
   wglName: ARRAY NWgl OF ARRAY 24 OF CHAR;
   nmac, nwgl: INTEGER;  (* the module body's counts *)
+
+PROCEDURE (d: Dumper) Name*(name-: ARRAY OF CHAR);
+END Name;
+
+PROCEDURE (d: Dumper) Char*(name-: ARRAY OF CHAR; width: LONGINT);
+END Char;
+
+PROCEDURE (d: Dumper) KernPair*(first-, second-: ARRAY OF CHAR;
+    width: LONGINT);
+END KernPair;
+
+PROCEDURE (d: Dumper) Substitution*(feature-, first-, second-: ARRAY OF CHAR);
+END Substitution;
 
 (* n in decimal *)
 PROCEDURE IntStr(n: LONGINT; VAR s: ARRAY OF CHAR);
@@ -475,19 +506,24 @@ END GetName;
 (* The font's name: its PostScript name, if it has one with no space,
    else troff's name for it or the file's, and ".TTF": ttfname *)
 PROCEDURE TtfName(r: Reader);
-  VAR a: Afm.Font; i: LONGINT; base: S.String;
+  VAR a: Afm.Font; i: LONGINT; base: S.String; ps: BOOLEAN;
 BEGIN
   a := r.a;
   IF r.supply THEN RETURN END;
+  ps := FALSE;
   IF r.psName # NIL THEN
     i := 0;
     WHILE (r.psName[i] # 0X) & (r.psName[i] # " ") DO INC(i) END;
-    IF r.psName[i] = 0X THEN a.fontname := S.New(r.psName^); RETURN END
+    ps := r.psName[i] = 0X
   END;
-  IF (a.namefont # NIL) & (a.namefont[0] # 0X) THEN base := a.namefont
-  ELSE base := a.base
+  IF ps THEN a.fontname := S.New(r.psName^)
+  ELSE
+    IF (a.namefont # NIL) & (a.namefont[0] # 0X) THEN base := a.namefont
+    ELSE base := a.base
+    END;
+    a.fontname := S.Concat(base^, ".TTF")
   END;
-  a.fontname := S.Concat(base^, ".TTF")
+  IF dumper # NIL THEN dumper.Name(a.fontname^) END
 END TtfName;
 
 (* v as a C int holds it: the low 32 bits, signed *)
@@ -772,6 +808,9 @@ BEGIN
     N := SidName(r, sid);
     IF N # NIL THEN tp := Afm.MapName(a.dev, N^, a.spec) ELSE tp := 0 END;
     IF r.ttf # 0 THEN B := GetBB(r, gid) ELSE B := NIL END;
+    IF (dumper # NIL) & (N # NIL) THEN
+      dumper.Char(N^, Afm.Conv(a, SHORT(w)))
+    END;
     Afm.AddChar(a, SHORT(gid), SHORT(tp), 0, SHORT(w), B, N, a.spec,
       SHORT(gid))
   END;
@@ -905,6 +944,7 @@ BEGIN
   IF ~Bytes(r, r.nameIx.offset[0], r.nameIx.offset[1], a.fontname) THEN
     RETURN FALSE
   END;
+  IF dumper # NIL THEN dumper.Name(a.fontname^) END;
   IF r.charIx.count = 0 THEN RETURN Fail(r, "no characters in font") END;
   Alloc(r, r.charIx.count);
   IF ~(CidKeyed(r, r.cid) & Charset(r)) THEN RETURN FALSE END;
@@ -1400,9 +1440,16 @@ END XAdj;
 (* Kerns glyph first then glyph second by x, in the font's units, as
    each pair of their troff characters: kernpair *)
 PROCEDURE KernPair(r: Reader; first, second, x: LONGINT);
-  VAR n1, n2: Afm.Name; k, i, j: INTEGER;
+  VAR n1, n2: Afm.Name; k, i, j: INTEGER; s1, s2: S.String;
 BEGIN
   IF x = 0 THEN RETURN END;
+  IF dumper # NIL THEN
+    (* told before troff's check that the kern isn't 0 in its units *)
+    s1 := GidSid(r, first); s2 := GidSid(r, second);
+    IF (s1 # NIL) & (s2 # NIL) THEN
+      dumper.KernPair(s1^, s2^, Afm.Conv(r.a, SHORT(x)))
+    END
+  END;
   k := Afm.Conv(r.a, SHORT(x));
   IF (k = 0) OR (first < 0) OR (first >= r.nc) OR (second < 0)
     OR (second >= r.nc)
@@ -1579,9 +1626,14 @@ END Liga;
    A glyph past the font's has none, where the C reads past gid2tr
    (decision 11). *)
 PROCEDURE SubstPair(r: Reader; f: Afm.Feature; g1, g2: LONGINT);
-  VAR p, q: Afm.CharPair;
+  VAR p, q: Afm.CharPair; s1, s2: S.String;
 BEGIN
   IF (g1 = 0) OR (g2 = 0) OR (g1 >= r.nc) OR (g2 >= r.nc) THEN RETURN END;
+  IF dumper # NIL THEN
+    (* a glyph with no name is not told, where the C prints NULL *)
+    s1 := GidSid(r, g1); s2 := GidSid(r, g2);
+    IF (s1 # NIL) & (s2 # NIL) THEN dumper.Substitution(f.name^, s1^, s2^) END
+  END;
   p := r.a.gid2tr[g1]; q := r.a.gid2tr[g2];
   IF p.ch1 # 0 THEN
     IF q.ch1 # 0 THEN Afm.AddPair(f, p.ch1, q.ch1) END;

@@ -57,7 +57,8 @@ END AddOperand;
 PROCEDURE Message(what-: ARRAY OF CHAR; ch: CHAR);
   VAR name: S.String;
 BEGIN
-  name := RoffArgs.Get(0);
+  name := RoffDiag.name;
+  IF name[0] = 0X THEN name := RoffArgs.Get(0) END;
   RoffDiag.Start; RoffDiag.String(name^); RoffDiag.String(": ");
   RoffDiag.String(what); RoffDiag.String(" -- '"); RoffDiag.Char(ch);
   RoffDiag.String("'"); RoffDiag.Ln; RoffDiag.End

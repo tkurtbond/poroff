@@ -76,8 +76,8 @@ are under it too.
 
 CDDL 1.0 (LICENSE.d/OPENSOLARIS.LICENSE): col, dpost, DpostFont,
 DpostRequest, DpostSupply, EqnParse and EqnTables (from eqn's e.y),
-RoffAfm, RoffDev, RoffDitroff, RoffOtf, RoffUnimap, and every Troff
-module but TroffDev, TroffHnj, TroffPic and TroffTypeset:
+otf_info, RoffAfm, RoffDev, RoffDitroff, RoffOtf, RoffUnimap, and
+every Troff module but TroffDev, TroffHnj, TroffPic and TroffTypeset:
 TroffCharReqs, TroffChars, TroffCharTab, TroffCmd, TroffCond,
 TroffCopy, TroffDevice, TroffDitOut, TroffDraw, TroffEnv,
 TroffEscapes, TroffFileReqs, TroffFill, TroffFontReqs, TroffFonts,
@@ -218,7 +218,9 @@ copied from upstream at 2e9b0c6, each with its header:
   (groff's, from NetBSD's mdoc.samples.7).
 - Caldera International (LICENSE.d/CALDERA.LICENSE): eqn.1, nroff.1.in,
   ptx.1.in, tbl.1, troff.1.in, eqnchar.7.in.
-- CDDL 1.0 (LICENSE.d/OPENSOLARIS.LICENSE): dpost.1.in.
+- CDDL 1.0 (LICENSE.d/OPENSOLARIS.LICENSE): dpost.1.in, and
+  otf_info.1 (upstream's troff/troff.d/otfdump.1, which has no header
+  of its own; troff.d's code is under the CDDL).
 - Lucent Public License 1.02 (LICENSE.d/LUCENT.LICENSE): grap.1.in,
   pic.1, picpack.1, mcolor.7.in, mpictures.7.
 - BSD 2-Clause (Carsten Kunze's, its text in its header): dhtml.1.in.
@@ -230,8 +232,10 @@ with a comment beginning "poroff (2026-12-15)". poroff corrects two
 typos in picpack.1 (.Bp for .BP, and RunNmning), each marked with a
 comment beginning "poroff (2026-12-16)", and dhtml.1.in gains a
 paragraph on links and says where its charset is, and that links are
-made, each marked the same way. col.1 is poroff's own,
-under the BSD 3-Clause licence above, as are tools/installman and
-tools/checkman. pm.1.in is poroff's too (upstream has no page for pm),
-but under the Lucent Public License 1.02 (LICENSE.d/LUCENT.LICENSE),
-since its list of -mpm's macros is taken from upstream's mpm/README.
+made, each marked the same way, and otf_info.1 a paragraph on its
+units and lines and its exit status, marked so. col.1 is poroff's
+own, under the BSD 3-Clause licence above, as are tools/installman
+and tools/checkman. pm.1.in is poroff's too (upstream has no page for
+pm), but under the Lucent Public License 1.02
+(LICENSE.d/LUCENT.LICENSE), since its list of -mpm's macros is taken
+from upstream's mpm/README.

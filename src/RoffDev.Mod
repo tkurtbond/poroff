@@ -497,6 +497,22 @@ BEGIN
   RETURN ft
 END ReadFont;
 
+(* A device with no DESC file and no fonts, of resolution res and
+   unitwidth, hor and vert 1, whose fonts are AFM, OpenType or TrueType
+   fonts: otfdump.c's devinit, for otf_info *)
+PROCEDURE Plain*(res, unitwidth: INTEGER): Device;
+  VAR d: Device;
+BEGIN
+  NEW(d);
+  d.res := res; d.hor := 1; d.vert := 1; d.unitwidth := unitwidth;
+  d.sizescale := 0; d.paperwidth := 0; d.paperlength := 0;
+  d.biggestfont := 0; d.spare2 := 0; d.encoding := 0;
+  d.anysize := FALSE; d.allpunct := FALSE; d.afmfonts := TRUE;
+  d.lcCtype := FALSE; d.nsizes := 0; d.nnames := 0; d.nfonts := 0;
+  NEW(d.sizes, 1); d.sizes[0] := 0; NEW(d.names, 1); d.names[0] := NIL;
+  RETURN d
+END Plain;
+
 (* The device that the DESC file at path describes, with its fonts; NIL
    if it, or one of its fonts, can't be read, which is reported:
    readdesc *)

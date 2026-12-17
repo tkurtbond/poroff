@@ -1,0 +1,3 @@
+feature smcp substitution a a.sc
+feature smcp substitution o o.sc
+feature c2sc substitution A A.sc

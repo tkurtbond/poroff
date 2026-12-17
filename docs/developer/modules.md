@@ -102,13 +102,13 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `RoffSprintf` | C's `snprintf` of doubles, for pic's and grap's formats | new |
 | `RoffUnimap` | PostScript glyph names and Unicode codes | `unimap.c`, `t6.c` |
 | `RoffInput` | Input files a byte or a line at a time | new |
-| `RoffGetopt` | glibc's `getopt`, for dpost | new |
+| `RoffGetopt` | glibc's `getopt`, for dpost, dhtml, picpack and otf_info | new |
 | `RoffScan` | `getc`, `ungetc` and `fscanf` over ditroff | `dpost.d/misc.c` |
-| `RoffDev` | A device's `DESC` and text font files | `makedev.c`, `dev.h` |
+| `RoffDev` | A device's `DESC` and text font files, or a plain device of no `DESC` (otf_info's) | `makedev.c`, `dev.h` |
 | `RoffFontMap` | A device's `FONTMAP` | `fontmap.c` |
 | `RoffAfm` | AFM files, and the tables of a font | `afm.c` |
 | `RoffDitroff` | Reading ditroff a command at a time | `dpost.c` |
-| `RoffOtf` | OpenType and TrueType fonts' metrics, through pofonts | `otf.c` |
+| `RoffOtf` | OpenType and TrueType fonts' metrics, through pofonts, told to otf_info's printer as they are read | `otf.c` |
 
 ## col, checknr, soelim, checkeq
 
@@ -267,7 +267,7 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `addbib` | Adding records at prompts | `addbib.c` |
 | `roffbib` | A database set as a bibliography | `roffbib.sh` |
 
-## ptx, vgrind, picpack, pm, dhtml
+## ptx, vgrind, picpack, pm, dhtml, otf_info
 
 | Module | What it does | From |
 |---|---|---|
@@ -282,3 +282,4 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `PmPage` | pm's pages, filled from the queues and adjusted to their goal | `mpm/page.cc`, `page.h`, `queue.cc` |
 | `pm` | pm's command, `-mpm`'s page maker, run by its `.pi` | `mpm/page.cc` (`main`) |
 | `dhtml` | `troff -Thtml`'s ditroff as HTML5: characters through devhtml's `CHAR`, fonts and sizes as spans, motions, gaps and links | `troff/troff.d/dhtml/main.c`, `dhtml.l`, `tr_out.c`, `char.c`, `lib.c` |
+| `otf_info` | What troff reads of OpenType and TrueType fonts (names, widths, kerning pairs, substitutions), through RoffOtf's `dumper` | `troff/troff.d/otfdump.c` |

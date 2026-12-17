@@ -8425,6 +8425,92 @@ Done (2026-12-16, poc 0.20.0, on atla):
 
 ### Phase 16.3: ta, otfdump and otf_info
 
+ta (`troff/ta`, ta.c with draw.c; CDDL) previews ditroff on a
+terminal, and otfdump (`troff/troff.d/otfdump.c`; CDDL), installed by
+upstream as `otf_info`, prints what troff reads from an OpenType or
+TrueType font. The user's choices (2026-12-16):
+
+- **#1b**: ta reads its commands between pages from `/dev/tty`, as
+  `more` does, not from its standard error; `!cmd` runs through
+  `/bin/sh` (pounix).
+- **#2b**: an unknown ta option is an error, with a usage message and
+  exit status 2.
+- **#3b**: ta's "unknown input character" message ends with one
+  newline, and ta exits with 1 after it.
+- **#4a**: a man page for ta, poroff's own (upstream has none).
+- **#5a**: RoffOtf gets a hook, `dumper`, that otf_info sets, as
+  otfdump.c builds otf.c into itself with `DUMP` defined; troff and
+  dpost stay the same byte for byte.
+- **#6a**: a bad option's message names the command by its bare name,
+  through RoffGetopt, as poroff's other tools do (the reference gives
+  argv[0]'s path).
+- **#7b**: "cannot open" and "cannot read" give the system's reason.
+
+ta's further choices (2026-12-16, after its survey):
+
+- **#1b** (of these): ta waits between pages only when its standard
+  output is a terminal, as `more` does; otherwise every page goes out,
+  as with `-w`. With no `/dev/tty` to read it stops, as the reference
+  does when it can't read its standard error.
+- **#2b**: `!cmd`'s input is the terminal through pounix's new
+  `UnixProcesses.SetInputFile` (pounix's Phase 18), the shell run as
+  `sh` (the C's `-sh` makes some shells a login shell).
+- **#3a**: an `n`, `#` or `x` line at the end of the input, which the
+  reference loops on forever, ends there.
+- **#4b**: a `C` at the end of the input prints nothing (the C's
+  static `previ`, 0 at first, matched the empty name and printed `-`).
+- **#5b**: "unknown drawing function" ends with one newline.
+- **#6b**: `-o` and the `o` command take any number of ranges (the C
+  ignored those past ten, and wrote past its array at ten).
+- **#7b**: "can't open FILE" gives the system's reason.
+- **#8b**: `-` is standard input wherever it is, the first argument
+  too (the C took a first `-` as an option and ignored it).
+- **#9b**: `t` and `D` lines of any length (the C read 4095 bytes at a
+  time and took the rest of a longer line as commands).
+
+Decision 11's fixes for ta, made without asking: the five-deep state
+stack's push past its end, `pgnum` and `pgadr` (40 pages) written
+past their ends, and the digit and `H` cases' reads past the end of
+the input.
+
+#### Phase 16.3, chunk 1: otf_info (Done, 2026-12-16, poc 0.20.0)
+
+- `src/otf_info.Mod`, from otfdump.c 1.15, its options `-c`, `-k`,
+  `-n` and `-s` (all four by default), each line begun with the file's
+  name when there are several fonts; `RoffOtf.Dumper`, whose methods
+  RoffOtf calls where otf.c has `#ifdef DUMP` (the PostScript name,
+  each character's width, each kerning pair before troff drops those
+  that convert to 0, each single substitution); `RoffDev.Plain`,
+  otfdump.c's `devinit` (unitwidth 1, `res` 72000); RoffGetopt's
+  message named by `RoffDiag.name` when set (#6a).
+- `man/man1/otf_info.1`, upstream's otfdump.1 with a paragraph on its
+  units, its lines with several fonts and its exit status (marked
+  "poroff (2026-12-16)").
+- `tools/mkotftests` makes `test/otf/laysubst.ttf`, single
+  substitutions of formats 1 and 2 under two features, which the C
+  reads as poroff does; `test/RoffOtfDumpTest.expected` made again by
+  `tools/mkotfdump` with it.
+- 24 cases in `test/cases/otf_info`, 20 made by the reference with
+  `make case` and four `.differs`: `nonexist`, `directory` (#7b),
+  `nullsubst` (decision 11's and the required feature's fixes, Phase
+  5.3) and `ttfhmtx` (G2).
+- The oracle: otfdump.c built against `tools/afmdump.patch`'s otf.c
+  and afm.c (copied beside them, since its quoted `#include` finds
+  its own directory's otf.c first), so the agreed RoffOtf differences
+  are made in the C too. On atla poroff's otf_info gives the same as
+  that build on all 97 fonts of `test/otf` (but the two directories,
+  #7b) and on 1031 fonts under `/usr/share/fonts` and a user's
+  fonts, but one: Crimson Text Bold Italic's `cedilla` of 30098 font
+  units, which the C's int overflows to -28155 (Phase 5.2's #1, 64
+  bits). Against the unpatched reference 25 of the 97 differ, each by
+  an agreed RoffOtf difference or #7b; it crashes on three.
+- `tools/checkmodules` takes an underscore in a module's name.
+- Verified on atla: `make test` passes (troff's and dpost's cases
+  unchanged); `make valgrind VGTOOLS=otf_info` is clean on 24 of 24;
+  `make compare` gives 599 of 612 (23 of them when set), the other
+  thirteen agreed, as before. The tests pass on the five x86 BSD
+  hosts.
+
 ### Phase 16.4: A ditroff-to-PDF writer
 
 - On Phase 6.1's ditroff reader and Phase 5's fonts, retiring
