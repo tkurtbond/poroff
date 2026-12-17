@@ -855,3 +855,4 @@ by hand. Put their directory first on `PATH`.
 | 106 | TroffDev | a `Device` method the device doesn't define |
 | 107 | RoffLalr | a `Parser` method the parser doesn't define |
 | 108 | RoffFlex | a `Scanner` method the scanner doesn't define (`Read`) |
+| 109 | DpostCore | a `Writer` method the writer doesn't define |

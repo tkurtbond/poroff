@@ -54,7 +54,11 @@ MODULE dpost;
    devcntrl, fontinit, reset, t_init, t_page, t_trailer, redirect,
    header), misc.c (error, out_list, in_olist, str_convert, psgetline),
    glob.c, pictures.c and ps_include.c;
-   CDDL, as they are. RoffDitroff reads the commands; this acts on them.
+   CDDL, as they are. RoffDitroff reads the commands, and DpostCore
+   acts on them, with the state dpost shares with dpdf; this is the
+   writer of PostScript behind it (Phase 16.4, chunk 1, which moved
+   conv, devcntrl, arguments and the procedures that write nothing
+   there).
 
    The pages are written to one stream, and the global data, resources,
    supplied and needed resources and custom page setup to five others,
@@ -161,7 +165,8 @@ MODULE dpost;
 IMPORT UnixErrors, UnixFiles, RoffArgs, RoffData, RoffDev, RoffDiag,
   RoffFontMap, RoffInput, RoffOut, D := RoffDitroff, Getopt := RoffGetopt,
   Reals := RoffReals, Date := DpostDate, F := DpostFont, Out := DpostOut,
-  Request := DpostRequest, Supply := DpostSupply, S := RoffStrings, RoffAfm;
+  Request := DpostRequest, Supply := DpostSupply, S := RoffStrings, RoffAfm,
+  C := DpostCore;
 
 CONST
   DefaultColor = "black";  (* color.c's DEFAULTCOLOR *)
@@ -173,34 +178,19 @@ CONST
   FractSize = D.FractSize;
   MaxInternal = 1536;  (* the most internal font number seenfonts[] has *)
   MaxStack = 50;  (* the most strings to a "t" *)
-  DevSize = 20;  (* devname[], with its 0X *)
 
   (* -M's marks: Mflag *)
   Cut = 0; Star = 1; Reg = 2; Col = 3;
 
-  (* a Box's flags *)
-  Set = 0; Media = 1;
-
   MaxBookmarkLevel = 20;
 
 TYPE
-  Pairs = POINTER TO ARRAY OF INTEGER;
-
   (* a string of a line kept, in encodings 2 and 3: Line *)
   KeptLine = RECORD
     str: LONGINT;  (* where in strings it begins *)
     dx: INTEGER;  (* the width of a space in it *)
     spaces: INTEGER;  (* its spaces *)
     start, width: INTEGER  (* its place and width *)
-  END;
-
-  (* x X PaperSize's media, and TrimAt's, BleedAt's and CropAt's boxes:
-     struct box. val is the left, top, width and height, in the
-     input's units; flag has Set if a command set it, and Media if
-     PaperSize asked for the media to be set too. *)
-  Box = RECORD
-    flag: SET;
-    val: ARRAY 4 OF INTEGER
   END;
 
   (* x X PDFMark Bookmark's: Title as the pdfmark has it, title as it
@@ -227,6 +217,11 @@ TYPE
 
   (* an in-line picture, n bytes of data, called name: pictures.c's
      fp_pic *)
+  (* the writer of PostScript: DpostCore's commands, as dpost writes
+     them *)
+  PsWriter = POINTER TO PsWriterDesc;
+  PsWriterDesc = RECORD (C.WriterDesc) END;
+
   Picture = POINTER TO PictureDesc;
   PictureDesc = RECORD
     name, data: S.String;
@@ -241,13 +236,12 @@ VAR
   body, gf, rf, sf, nf, pf, tf, null: Out.Stream;
 
   prologue, colorfile, drawfile, cutmarksfile, formfile, baselinefile,
-    fontdir, hostfontdir, realdev, devname: S.String;
-  realIsDev: BOOLEAN;  (* realdev is devname, as the C's pointer to it *)
+    fontdir, hostfontdir: S.String;
 
   formsperpage, copies, encoding, realencoding, languageLevel, binary,
-    res, printed, lastpg, slop, rvslop: INTEGER;
+    lastpg, slop, rvslop: INTEGER;
   pointslop, widthfac: REAL;
-  eflag, sflag, ignore, picflag, initialized, seenpage: BOOLEAN;
+  eflag, sflag, picflag, initialized, seenpage: BOOLEAN;
   (* draw.c's and color.c's: the drawing, baseline and color procedures
      are in the resources; a path is being built *)
   gotdraw, gotbaseline, gotcolor, inpath: BOOLEAN;
@@ -256,24 +250,14 @@ VAR
   color: ARRAY 500 OF CHAR;
   wantcolor: BOOLEAN;
   marks: SET;
-  lineno: LONGINT;
   acct: LONGINT;  (* the accounting file, or -1 *)
 
-  (* -o's ranges, olist[0 .. nolist-1], first and last of each *)
-  olist: Pairs;
-  nolist: INTEGER;
-
-  (* the font and size set; DESC's sizes, pstab[0 .. nsizes-1] *)
-  font, subfont, size, nsizes, unitwidth: INTEGER;
-  fractsize, horscale: REAL;
-  pstab: RoffDev.Ints;
-
-  (* where the next text goes, and what the printer has: reset *)
-  hpos, vpos, lasty, savey, lastfont, lastsubfont, lastsize: INTEGER;
+  (* what the printer has: reset *)
+  lasty, savey, lastfont, lastsubfont, lastsize: INTEGER;
   lastx, lastw, lastfractsize, lasthorscale: REAL;
 
   (* the strings of text being written *)
-  textcount, charcount, stringstart, laststrstart, lastend, wordspace: INTEGER;
+  textcount, charcount, stringstart, laststrstart, lastend: INTEGER;
   lastAdded: CHAR;  (* addchar's lastc *)
   lastc: INTEGER;  (* the character put1 was given last, for Charlib *)
   downloaded: POINTER TO ARRAY OF BOOLEAN;  (* by character: charlib's *)
@@ -285,17 +269,10 @@ VAR
   spacecount: INTEGER;
   put1sIndex: INTEGER;  (* put1s's i *)
 
-  (* x X PaperSize's and the cut boxes *)
-  mediasize, trimat, bleedat, cropat: Box;
-
   (* x X PDFMark's, as the pdfmark has them, or NIL *)
   author, title, subject, keywords: S.String;
   bookmarks: Bookmarks;
   nbookmarks: INTEGER;
-  (* the links' looks: "%g %g %g", and the style, or NIL *)
-  linkcolor, linkborder, ulinkcolor, ulinkborder,
-    linkborderstyle, ulinkborderstyle: S.String;
-  floatLimit: LONGREAL;  (* FLT_MAX and half its last place *)
 
   (* x X Track's: tracked is 1 if the printer has it, -1 if it is to be
      written *)
@@ -315,165 +292,15 @@ VAR
   npic, ppos, nline: LONGINT;
   gotinclude: BOOLEAN;
 
-(* Ends a message begun with RoffDiag.Begin, as error() does: the line
-   and the page, if there are any; then stops, if fatal, unless -I *)
-PROCEDURE Fail(fatal: BOOLEAN);
-BEGIN
-  IF lineno > 0 THEN
-    RoffDiag.String(" (line "); RoffDiag.Int(lineno); RoffDiag.Char(")")
-  END;
-  IF printed > 0 THEN
-    RoffDiag.String(" (page "); RoffDiag.Int(printed); RoffDiag.Char(")")
-  END;
-  RoffDiag.Ln; RoffDiag.End;
-  IF fatal & ~ignore THEN RoffDiag.Exit(1) END
-END Fail;
-
-(* A fatal error, msg and then arg *)
-PROCEDURE Fatal(msg-, arg-: ARRAY OF CHAR);
-BEGIN
-  RoffDiag.Begin; RoffDiag.String(msg); RoffDiag.String(arg); Fail(TRUE)
-END Fatal;
-
-(* The int that a double x becomes in C, for the x dpost has *)
-PROCEDURE Trunc(x: LONGREAL): INTEGER;
-BEGIN
-  IF x >= MAX(INTEGER) THEN RETURN MAX(INTEGER)
-  ELSIF x <= MIN(INTEGER) THEN RETURN MIN(INTEGER)
-  ELSIF x >= 0 THEN RETURN SHORT(ENTIER(x))
-  ELSE RETURN -SHORT(ENTIER(-x))
-  END
-END Trunc;
-
-(* atof's value of s, for -S: blanks, a sign, digits with a point, and
-   an exponent; 0 if there is no number. The C library's hexadecimal
-   numbers, infinities and NaNs are not read. *)
-PROCEDURE Atof(s-: ARRAY OF CHAR): LONGREAL;
-  VAR i: LONGINT; x, scale: LONGREAL; neg, eneg, digits: BOOLEAN;
-    e, j: INTEGER;
-BEGIN
-  i := 0; x := 0; digits := FALSE;
-  WHILE S.IsSpace(s[i]) DO INC(i) END;
-  neg := s[i] = "-";
-  IF (s[i] = "-") OR (s[i] = "+") THEN INC(i) END;
-  WHILE (s[i] >= "0") & (s[i] <= "9") DO
-    x := x * 10 + (ORD(s[i]) - ORD("0")); INC(i); digits := TRUE
-  END;
-  IF s[i] = "." THEN
-    INC(i); scale := 1;
-    WHILE (s[i] >= "0") & (s[i] <= "9") DO
-      scale := scale / 10; x := x + (ORD(s[i]) - ORD("0")) * scale;
-      INC(i); digits := TRUE
-    END
-  END;
-  IF digits & ((s[i] = "e") OR (s[i] = "E")) THEN
-    j := 1; eneg := FALSE;
-    IF (s[i + 1] = "-") OR (s[i + 1] = "+") THEN
-      eneg := s[i + 1] = "-"; j := 2
-    END;
-    IF (s[i + j] >= "0") & (s[i + j] <= "9") THEN
-      i := i + j; e := 0;
-      WHILE (s[i] >= "0") & (s[i] <= "9") DO
-        IF e < 1000 THEN e := e * 10 + ORD(s[i]) - ORD("0") END;
-        INC(i)
-      END;
-      WHILE e > 0 DO
-        IF eneg THEN x := x / 10 ELSE x := x * 10 END;
-        DEC(e)
-      END
-    END
-  END;
-  IF neg THEN x := -x END;
-  RETURN x
-END Atof;
-
-(* Whether s begins with word: global.h's prefix(s, word) *)
-PROCEDURE Prefix(s-, word-: ARRAY OF CHAR): BOOLEAN;
-  VAR i: LONGINT;
-BEGIN
-  i := 0;
-  WHILE (word[i] # 0X) & (s[i] = word[i]) DO INC(i) END;
-  RETURN word[i] = 0X
-END Prefix;
-
-(* The device, which is the C's devname if realdev points to it *)
-PROCEDURE RealDev(): S.String;
-BEGIN
-  IF realIsDev THEN RETURN devname ELSE RETURN realdev END
-END RealDev;
-
-(* s, cut to fit devname[] *)
-PROCEDURE DevName(s-: ARRAY OF CHAR): S.String;
-BEGIN
-  IF S.Length(s) >= DevSize THEN RETURN S.Sub(s, 0, DevSize - 1)
-  ELSE RETURN S.New(s)
-  END
-END DevName;
+  writer: PsWriter;
 
 (* -o's ranges *)
-
-(* The number at s[i], read on past it, or err if s[i] isn't a digit:
-   str_convert. It wraps as the C's int does. *)
-PROCEDURE StrConvert(s-: ARRAY OF CHAR; VAR i: LONGINT; err: INTEGER): INTEGER;
-  VAR v: HUGEINT;
-BEGIN
-  IF (s[i] < "0") OR (s[i] > "9") THEN RETURN err END;
-  v := 0;
-  WHILE (s[i] >= "0") & (s[i] <= "9") DO
-    v := (v * 10 + ORD(s[i]) - ORD("0")) MOD 100000000H;
-    INC(i)
-  END;
-  IF v >= 80000000H THEN v := v - 100000000H END;
-  RETURN SHORT(v)
-END StrConvert;
-
-PROCEDURE AddRange(start, stop: INTEGER);
-  VAR b: Pairs; k: INTEGER;
-BEGIN
-  IF nolist + 2 > LEN(olist^) THEN
-    NEW(b, 2 * LEN(olist^));
-    FOR k := 0 TO nolist - 1 DO b[k] := olist[k] END;
-    olist := b
-  END;
-  olist[nolist] := start; olist[nolist + 1] := stop; INC(nolist, 2)
-END AddRange;
-
-(* -o's list of pages, "1,3-5,7-": out_list *)
-PROCEDURE OutList(s-: ARRAY OF CHAR);
-  VAR i: LONGINT; start, stop: INTEGER;
-BEGIN
-  i := 0;
-  WHILE s[i] # 0X DO
-    start := StrConvert(s, i, 0); stop := start;
-    IF s[i] = "-" THEN INC(i); stop := StrConvert(s, i, 9999) END;
-    IF start > stop THEN
-      RoffDiag.Begin; RoffDiag.String("illegal range ");
-      RoffDiag.Int(start); RoffDiag.Char("-"); RoffDiag.Int(stop);
-      Fail(TRUE)
-    END;
-    AddRange(start, stop);
-    IF s[i] # 0X THEN INC(i) END
-  END
-END OutList;
-
-(* Whether page n is to be written: in_olist; every page, with no -o *)
-PROCEDURE InOlist(n: INTEGER): BOOLEAN;
-  VAR i: INTEGER;
-BEGIN
-  IF nolist = 0 THEN RETURN TRUE END;
-  i := 0;
-  WHILE i < nolist DO
-    IF (n >= olist[i]) & (n <= olist[i + 1]) THEN RETURN TRUE END;
-    INC(i, 2)
-  END;
-  RETURN FALSE
-END InOlist;
 
 (* The page's output goes to the pages if page pg is written, else
    nowhere: redirect *)
 PROCEDURE Redirect(pg: INTEGER);
 BEGIN
-  IF (pg >= 0) & InOlist(pg) THEN tf := body ELSE tf := null END
+  IF (pg >= 0) & C.InOlist(pg) THEN tf := body ELSE tf := null END
 END Redirect;
 
 (* The printer's position, font and size are to be set again before the
@@ -612,14 +439,14 @@ BEGIN
     | 2, 3:
       strptr := 0; spacecount := 0;
       lines[1].str := strptr; lines[1].dx := 0; lines[1].spaces := 0;
-      lines[1].start := hpos; lines[1].width := 0;
+      lines[1].start := C.hpos; lines[1].width := 0;
       charcount := 0
     | MaxEncoding + 1:
-      IF lastend = -1 THEN lastend := hpos END;
+      IF lastend = -1 THEN lastend := C.hpos END;
       Out.Char(tf, "("); charcount := 1
     END;
     textcount := 1;
-    stringstart := hpos; lastx := hpos;
+    stringstart := C.hpos; lastx := C.hpos;
     laststrstart := MIN(INTEGER)
   END
 END StartText;
@@ -690,15 +517,15 @@ BEGIN
     | 2, 3:
       Store(0X);
       IF encoding = 2 THEN
-        lines[textcount].width := Trunc(lastx - lines[textcount].start)
+        lines[textcount].width := C.Trunc(lastx - lines[textcount].start)
       END;
       EndLineStrings
     | MaxEncoding + 1:
       Out.Char(tf, ")"); Out.Int(tf, stringstart); Out.Char(tf, " ");
       Out.Int(tf, lastend - rvslop); Out.Char(tf, " ");
-      Out.Int(tf, Trunc(lastx + 0.5D0) + rvslop); Out.String(tf, " drawrvbox t");
+      Out.Int(tf, C.Trunc(lastx + 0.5D0) + rvslop); Out.String(tf, " drawrvbox t");
       Out.Ln(tf);
-      lastend := Trunc(lastx + 0.5D0 + 2 * rvslop)
+      lastend := C.Trunc(lastx + 0.5D0 + 2 * rvslop)
     END;
     charcount := 0
   END;
@@ -724,7 +551,7 @@ BEGIN
     IF charcount >= 60 THEN Out.Ln(tf); charcount := 0 END;
     Out.Char(tf, "("); INC(charcount);
     INC(textcount);
-    stringstart := hpos; lastx := hpos
+    stringstart := C.hpos; lastx := C.hpos
   | 5:
     BinString(strptr); strptr := 0;
     INC(charcount);
@@ -733,19 +560,19 @@ BEGIN
     END;
     laststrstart := stringstart;
     INC(textcount);
-    stringstart := hpos; lastx := hpos
+    stringstart := C.hpos; lastx := C.hpos
   | 2, 3:
-    IF wordspace = 0 THEN EndText; StartText
+    IF C.wordspace = 0 THEN EndText; StartText
     ELSE
-      dx := Trunc(hpos - lastx);
+      dx := C.Trunc(C.hpos - lastx);
       IF spacecount = 0 THEN lines[textcount].dx := dx END;
       INC(spacecount);
       IF lines[textcount].dx # dx THEN
         Add(0X);
-        lines[textcount].width := Trunc(lastx - lines[textcount].start);
+        lines[textcount].width := C.Trunc(lastx - lines[textcount].start);
         INC(textcount); lines[textcount].str := strptr;
         Add(" ");
-        lines[textcount].dx := dx; lines[textcount].start := Trunc(lastx);
+        lines[textcount].dx := dx; lines[textcount].start := C.Trunc(lastx);
         lines[textcount].width := 0; lines[textcount].spaces := 1;
         charcount := 1
       ELSE
@@ -763,14 +590,14 @@ PROCEDURE EndLine;
 BEGIN
   EndText;
   IF (encoding = 0) OR (encoding = 4) OR (encoding = MaxEncoding + 1) THEN
-    Out.Int(tf, hpos); Out.Char(tf, " "); Out.Int(tf, vpos);
+    Out.Int(tf, C.hpos); Out.Char(tf, " "); Out.Int(tf, C.vpos);
     Out.String(tf, " m"); Out.Ln(tf);
-    savey := vpos
+    savey := C.vpos
   ELSIF encoding = 5 THEN
-    k := BinInt(hpos); k := BinInt(vpos); Out.Char(tf, "m"); Out.Ln(tf)
+    k := BinInt(C.hpos); k := BinInt(C.vpos); Out.Char(tf, "m"); Out.Ln(tf)
   END;
-  lastx := hpos; stringstart := hpos; lastend := hpos;
-  lasty := vpos
+  lastx := C.hpos; stringstart := C.hpos; lastend := C.hpos;
+  lasty := C.vpos
 END EndLine;
 
 (* Tracking *)
@@ -789,89 +616,8 @@ END TTrack;
 
 (* The paper and the boxes it is cut at *)
 
-(* The sum of two C ints, wrapped as the C's is in practice *)
-PROCEDURE Sum(a, b: INTEGER): INTEGER;
-  VAR v: LONGINT;
-BEGIN
-  v := (LONG(a) + b) MOD 100000000H;
-  IF v >= 80000000H THEN v := v - 100000000H END;
-  RETURN SHORT(v)
-END Sum;
-
-(* sscanf's "%d %d ...": the first n ints of text in v, and how many
-   there were before one that isn't *)
-PROCEDURE ScanInts(text-: ARRAY OF CHAR; VAR v: ARRAY OF INTEGER): INTEGER;
-  VAR i, j: LONGINT; k: INTEGER;
-BEGIN
-  i := 0; k := 0;
-  WHILE k < LEN(v) DO
-    j := i; v[k] := S.Strtol(text, i);
-    IF i = j THEN RETURN k END;
-    INC(k)
-  END;
-  RETURN k
-END ScanInts;
-
-(* A warning if box b, set before, is set to something else: boxcmp *)
-PROCEDURE BoxCmp(name-: ARRAY OF CHAR; VAR b: Box; v-: ARRAY OF INTEGER);
-BEGIN
-  IF (Set IN b.flag) & ((v[0] # b.val[0]) OR (v[1] # b.val[1])
-      OR (v[2] # b.val[2]) OR (v[3] # b.val[3])) THEN
-    RoffDiag.Begin; RoffDiag.String(name);
-    RoffDiag.String(" has changed, using new values"); Fail(FALSE)
-  END
-END BoxCmp;
-
-(* x X PaperSize: the width and height, and whether to set the media:
-   t_papersize *)
-PROCEDURE TPaperSize(text-: ARRAY OF CHAR);
-  VAR v: ARRAY 3 OF INTEGER; b: ARRAY 4 OF INTEGER;
-BEGIN
-  v[2] := 0;
-  IF ScanInts(text, v) < 2 THEN RETURN END;
-  b[0] := 0; b[1] := 0; b[2] := v[0]; b[3] := v[1];
-  BoxCmp("Media size", mediasize, b);
-  mediasize.val[2] := v[0]; mediasize.val[3] := v[1];
-  INCL(mediasize.flag, Set);
-  IF v[2] # 0 THEN INCL(mediasize.flag, Media) END
-END TPaperSize;
-
-(* The page's length in points: the paper's, or 792. The C works it
-   out at x X PaperSize, with the resolution then, which is 0 (and the
-   length inf) if no x res has come yet; poroff works it out when it is
-   needed (#1b). *)
-PROCEDURE PageLength(): LONGREAL;
-BEGIN
-  IF Set IN mediasize.flag THEN RETURN mediasize.val[3] * 72.0D0 / res
-  ELSE RETURN 792
-  END
-END PageLength;
-
-(* x X TrimAt, BleedAt or CropAt, the box called name: t_cutat *)
-PROCEDURE TCutAt(name-: ARRAY OF CHAR; VAR b: Box; text-: ARRAY OF CHAR);
-  VAR v: ARRAY 4 OF INTEGER; i: INTEGER;
-BEGIN
-  IF ScanInts(text, v) < 4 THEN RETURN END;
-  BoxCmp(name, b, v);
-  FOR i := 0 TO 3 DO b.val[i] := v[i] END;
-  INCL(b.flag, Set)
-END TCutAt;
-
 (* The PDF marks: the document's information, bookmarks, anchors and
    links *)
-
-(* s[len] := ch, then a 0X, s growing as it needs to *)
-PROCEDURE Put(VAR s: S.String; VAR len: LONGINT; ch: CHAR);
-  VAR t: S.String; i: LONGINT;
-BEGIN
-  IF s = NIL THEN NEW(s, 64)
-  ELSIF len + 2 > LEN(s^) THEN
-    NEW(t, 2 * LEN(s^));
-    FOR i := 0 TO len - 1 DO t[i] := s[i] END;
-    s := t
-  END;
-  s[len] := ch; INC(len); s[len] := 0X
-END Put;
 
 (* Neg(n): -n, wrapped as the C's is in practice *)
 PROCEDURE Neg(n: INTEGER): INTEGER;
@@ -921,40 +667,40 @@ BEGIN
   WHILE (s[j] >= " ") & (s[j] < 80X) DO INC(j) END;
   t := NIL; len := 0;
   IF s[j] = 0X THEN
-    Put(t, len, "("); c := 1;
+    C.Put(t, len, "("); c := 1;
     WHILE s[i] # 0X DO
       IF (s[i] = "(") OR (s[i] = ")") OR (s[i] = "\") THEN
-        Put(t, len, "\"); INC(c)
+        C.Put(t, len, "\"); INC(c)
       END;
-      Put(t, len, s[i]); INC(c); INC(i);
-      IF c >= 60 THEN Put(t, len, "\"); Put(t, len, 0AX); c := 0 END
+      C.Put(t, len, s[i]); INC(c); INC(i);
+      IF c >= 60 THEN C.Put(t, len, "\"); C.Put(t, len, 0AX); c := 0 END
     END;
-    Put(t, len, ")")
+    C.Put(t, len, ")")
   ELSE
-    Put(t, len, "<"); Put(t, len, "F"); Put(t, len, "E"); Put(t, len, "F");
-    Put(t, len, "F"); c := 5;
+    C.Put(t, len, "<"); C.Put(t, len, "F"); C.Put(t, len, "E"); C.Put(t, len, "F");
+    C.Put(t, len, "F"); c := 5;
     WHILE s[i] # 0X DO
       n := Mbtowc(s, i, wc);
       IF n = 0 THEN
         RoffDiag.Begin; RoffDiag.String("illegal byte sequence ");
         RoffDiag.Int(ORD(s[i])); RoffDiag.String(" in PDFMark operand");
-        Fail(FALSE);
+        C.Fail(FALSE);
         INC(i)
       ELSE
         INC(i, n);
         IF wc > 0FFFFH THEN
           RoffDiag.Begin;
-          RoffDiag.String("only BMP values allowed for PDFMark"); Fail(FALSE)
+          RoffDiag.String("only BMP values allowed for PDFMark"); C.Fail(FALSE)
         ELSE
           FOR k := 3 TO 0 BY -1 DO
-            Put(t, len, Hex[SHORT(wc DIV ASH(1, 4 * k) MOD 16)])
+            C.Put(t, len, Hex[SHORT(wc DIV ASH(1, 4 * k) MOD 16)])
           END;
           INC(c, 4);
-          IF c >= 60 THEN Put(t, len, 0AX); c := 0 END
+          IF c >= 60 THEN C.Put(t, len, 0AX); c := 0 END
         END
       END
     END;
-    Put(t, len, ">")
+    C.Put(t, len, ">")
   END;
   RETURN t
 END Mbs2Pdf;
@@ -963,7 +709,7 @@ END Mbs2Pdf;
 PROCEDURE Dest(y: LONGREAL);
 BEGIN
   Out.Ln(tf);
-  Out.String(tf, "  /View [/XYZ -4 "); G(tf, PageLength() - y);
+  Out.String(tf, "  /View [/XYZ -4 "); G(tf, C.PageLength() - y);
   Out.String(tf, " 0]"); Out.Ln(tf);
   Out.String(tf, "/DEST pdfmark"); Out.Ln(tf)
 END Dest;
@@ -998,7 +744,7 @@ BEGIN
     IF (n < 0) OR (n > MaxBookmarkLevel) THEN
       RoffDiag.Begin; RoffDiag.String("invalid PDFMark Bookmark level ");
       RoffDiag.Int(n); RoffDiag.String(", maximum is ");
-      RoffDiag.Int(MaxBookmarkLevel); Fail(FALSE);
+      RoffDiag.Int(MaxBookmarkLevel); C.Fail(FALSE);
       RETURN
     END;
     IF nbookmarks = LEN(bookmarks^) THEN
@@ -1014,10 +760,10 @@ BEGIN
     INC(nbookmarks);
     EndText;
     Out.String(tf, "[ /Dest /Bookmark$"); Out.Int(tf, nbookmarks - 1);
-    IF lasty >= 0 THEN Dest(vpos * 72.0D0 / res) ELSE Dest(-4) END
+    IF lasty >= 0 THEN Dest(C.vpos * 72.0D0 / C.res) ELSE Dest(-4) END
   ELSE
     RoffDiag.Begin; RoffDiag.String("unknown PDFMark attribute ");
-    RoffDiag.String(name^); Fail(FALSE)
+    RoffDiag.String(name^); C.Fail(FALSE)
   END
 END TPdfMark;
 
@@ -1047,7 +793,7 @@ BEGIN
       RoffDiag.String(bookmarks[i].title^); RoffDiag.String('" at level ');
       RoffDiag.Int(bookmarks[i].level);
       RoffDiag.String(" has no direct parent, using level ");
-      RoffDiag.Int(k); Fail(FALSE)
+      RoffDiag.Int(k); C.Fail(FALSE)
     END;
     INC(counts[k]); refs[k] := i; lvl := k
   END
@@ -1084,26 +830,9 @@ BEGIN
   IF text[i] = " " THEN
     EndText;
     Out.String(tf, "[ /Dest /Anchor$"); Pref(text, i + 1);
-    IF v >= 0 THEN Dest(v * 72.0D0 / res) ELSE Dest(-4) END
+    IF v >= 0 THEN Dest(v * 72.0D0 / C.res) ELSE Dest(-4) END
   END
 END TAnchor;
-
-(* A link's box, four numbers with commas, and the blank after them,
-   in v and text[i]: TRUE if they are there, as t_link and t_ulink
-   read them *)
-PROCEDURE LinkBox(text-: ARRAY OF CHAR; VAR v: ARRAY OF INTEGER;
-  VAR i: LONGINT): BOOLEAN;
-  VAR k: INTEGER;
-BEGIN
-  i := 0; v[0] := S.Strtol(text, i);
-  FOR k := 1 TO 3 DO
-    IF text[i] = 0X THEN RETURN FALSE END;
-    WHILE text[i] = "," DO INC(i) END;
-    v[k] := S.Strtol(text, i)
-  END;
-  WHILE (text[i] # 0X) & (text[i] # " ") DO INC(i) END;
-  RETURN text[i] = " "
-END LinkBox;
 
 (* A link's /Rect, /Color and /Border or /BS *)
 PROCEDURE LinkLook(v-: ARRAY OF INTEGER; color, border, style: S.String);
@@ -1125,10 +854,10 @@ END LinkLook;
 PROCEDURE TLink(text-: ARRAY OF CHAR);
   VAR v: ARRAY 4 OF INTEGER; i: LONGINT;
 BEGIN
-  IF LinkBox(text, v, i) THEN
+  IF C.LinkBox(text, v, i) THEN
     EndText;
     Out.String(tf, "[ /Dest /Anchor$"); Pref(text, i + 1); Out.Ln(tf);
-    LinkLook(v, linkcolor, linkborder, linkborderstyle);
+    LinkLook(v, C.linkcolor, C.linkborder, C.linkborderstyle);
     Out.String(tf, "/Subtype /Link"); Out.Ln(tf);
     Out.String(tf, "/ANN pdfmark"); Out.Ln(tf)
   END
@@ -1139,9 +868,9 @@ END TLink;
 PROCEDURE TULink(text-: ARRAY OF CHAR);
   VAR v: ARRAY 4 OF INTEGER; i: LONGINT;
 BEGIN
-  IF LinkBox(text, v, i) THEN
+  IF C.LinkBox(text, v, i) THEN
     EndText;
-    Out.String(tf, "[ "); LinkLook(v, ulinkcolor, ulinkborder, ulinkborderstyle);
+    Out.String(tf, "[ "); LinkLook(v, C.ulinkcolor, C.ulinkborder, C.ulinkborderstyle);
     Out.String(tf, "/Action << /Subtype /URI"); Out.Ln(tf);
     Out.String(tf, "/URI (");
     INC(i);
@@ -1156,43 +885,6 @@ BEGIN
     Out.String(tf, "/ANN pdfmark"); Out.Ln(tf)
   END
 END TULink;
-
-(* x, a double, as the float it is cut to in C: rounded to the nearest,
-   or inf beyond the largest float and half its last place *)
-PROCEDURE Float(x: LONGREAL): LONGREAL;
-  VAR r: REAL;
-BEGIN
-  IF (x # x) OR (ABS(x) < floatLimit) THEN r := SHORT(x); RETURN r
-  ELSIF x > 0 THEN RETURN MAX(LONGREAL) * 2
-  ELSE RETURN -MAX(LONGREAL) * 2
-  END
-END Float;
-
-(* x X SetLinkColor, SetULinkColor, SetLinkBorder or SetULinkBorder:
-   three numbers, read as floats and written with %g: t_linkcolor and
-   the rest *)
-PROCEDURE Three(text-: ARRAY OF CHAR): S.String;
-  VAR s: S.String; t: ARRAY 32 OF CHAR; i, len, m: LONGINT; k: INTEGER;
-BEGIN
-  s := NIL; len := 0; i := 0;
-  FOR k := 0 TO 2 DO
-    IF k > 0 THEN Put(s, len, " ") END;
-    Reals.G(Float(Reals.Strtod(text, i)), t);
-    m := 0;
-    WHILE t[m] # 0X DO Put(s, len, t[m]); INC(m) END
-  END;
-  RETURN s
-END Three;
-
-(* x X SetBorderStyle or SetUBorderStyle: text to a newline, written
-   in a link's /BS: t_linkborderstyle *)
-PROCEDURE BorderStyle(text-: ARRAY OF CHAR): S.String;
-  VAR k: LONGINT;
-BEGIN
-  k := 0;
-  WHILE (text[k] # 0X) & (text[k] # 0AX) DO INC(k) END;
-  RETURN S.Sub(text, 0, k)
-END BorderStyle;
 
 (* Writes the tracking: t_strack *)
 PROCEDURE TStrack;
@@ -1235,7 +927,7 @@ BEGIN
     INC(docfonts);
     Out.Char(df, " "); Out.String(df, name^);
     docpos := docpos + 1 + SHORT(S.Length(name^));
-    dir := S.Concat3(fontdir^, "/dev", devname^);
+    dir := S.Concat3(fontdir^, "/dev", C.devname^);
     IF ~Supply.Do(name^, dir^, encoding, languageLevel) THEN
       NeedResource("font ", name^)
     END
@@ -1247,12 +939,12 @@ END DocumentFont;
 PROCEDURE DocumentFonts;
   VAR path, word, rd: S.String;
 BEGIN
-  IF F.mounts[font].afm # NIL THEN
-    DocumentFont(F.mounts[font].afm.font.fontname); RETURN
+  IF F.mounts[C.font].afm # NIL THEN
+    DocumentFont(F.mounts[C.font].afm.font.fontname); RETURN
   END;
-  rd := RealDev();
+  rd := C.RealDev();
   path := S.Concat3(fontdir^, "/dev", rd^);
-  path := S.Concat3(path^, "/", F.mounts[font].name^);
+  path := S.Concat3(path^, "/", F.mounts[C.font].name^);
   path := S.Concat(path^, ".name");
   IF F.FirstWord(path^, word) THEN DocumentFont(word) END
 END DocumentFonts;
@@ -1414,7 +1106,7 @@ END DoGlobal;
 PROCEDURE TSf(forceflush: BOOLEAN);
   VAR fnum: INTEGER; cmd: CHAR; path: S.String; m: F.Mount;
 BEGIN
-  m := F.mounts[font];
+  m := F.mounts[C.font];
   IF m.name = NIL THEN RETURN END;
   EndText;
   fnum := m.number;
@@ -1425,43 +1117,43 @@ BEGIN
   END;
   cmd := "f";
   IF ~forceflush THEN
-    IF (font = lastfont) & (subfont = lastsubfont) THEN cmd := "s"
-    ELSIF (size = lastsize) & (fractsize = lastfractsize) THEN cmd := "F"
+    IF (C.font = lastfont) & (C.subfont = lastsubfont) THEN cmd := "s"
+    ELSIF (C.size = lastsize) & (C.fractsize = lastfractsize) THEN cmd := "F"
     END
   END;
-  IF horscale # 1 THEN cmd := "h" END;
+  IF C.horscale # 1 THEN cmd := "h" END;
   IF tf = body THEN
-    lastfont := font; lastsubfont := subfont; lastsize := size;
-    lastfractsize := fractsize; lasthorscale := horscale;
+    lastfont := C.font; lastsubfont := C.subfont; lastsize := C.size;
+    lastfractsize := C.fractsize; lasthorscale := C.horscale;
     IF ~seenfonts[fnum] THEN DocumentFonts END;
     IF (m.afm # NIL) & (m.afm.encmap = NIL) THEN PrintEncVector(m.afm) END;
     seenfonts[fnum] := TRUE
   END;
   IF (cmd = "f") OR (cmd = "s") OR (cmd = "h") THEN
-    IF size # FractSize THEN Out.Int(tf, pstab[size - 1]) ELSE G(tf, fractsize) END;
+    IF C.size # FractSize THEN Out.Int(tf, C.pstab[C.size - 1]) ELSE G(tf, C.fractsize) END;
     Out.Char(tf, " ")
   END;
   IF (m.afm # NIL) & (cmd = "F") THEN
     (* "&name", which sets the font, for an AFM font's "@name F" *)
     Out.Char(tf, "&"); Out.String(tf, m.afm.intname^);
-    IF subfont # 0 THEN Out.Char(tf, "@"); Out.Int(tf, subfont) END;
+    IF C.subfont # 0 THEN Out.Char(tf, "@"); Out.Int(tf, C.subfont) END;
     Out.Ln(tf);
     cmd := 0X
   ELSIF (cmd = "f") OR (cmd = "F") OR (cmd = "h") THEN
     IF m.afm # NIL THEN
       Out.Char(tf, "@"); Out.String(tf, m.afm.intname^);
-      IF subfont # 0 THEN Out.Char(tf, "@"); Out.Int(tf, subfont) END
+      IF C.subfont # 0 THEN Out.Char(tf, "@"); Out.Int(tf, C.subfont) END
     ELSE Out.String(tf, m.name^)
     END;
     Out.Char(tf, " ")
   END;
-  IF cmd = "h" THEN G(tf, horscale); Out.Char(tf, " ") END;
+  IF cmd = "h" THEN G(tf, C.horscale); Out.Char(tf, " ") END;
   IF cmd # 0X THEN Out.Char(tf, cmd); Out.Ln(tf) END;
   IF (m.height # 0) OR (m.slant # 0) THEN
     Out.Int(tf, m.slant); Out.Char(tf, " ");
     IF m.height # 0 THEN G(tf, m.height)
-    ELSIF size # FractSize THEN G(tf, pstab[size - 1])
-    ELSE G(tf, fractsize)
+    ELSIF C.size # FractSize THEN G(tf, C.pstab[C.size - 1])
+    ELSE G(tf, C.fractsize)
     END;
     Out.String(tf, " changefont"); Out.Ln(tf)
   END;
@@ -1475,7 +1167,7 @@ PROCEDURE SetFont(n: INTEGER);
 BEGIN
   IF (n < 0) OR (n > F.NFont) THEN
     RoffDiag.Begin; RoffDiag.String("illegal font "); RoffDiag.Int(n);
-    Fail(TRUE);
+    C.Fail(TRUE);
     RETURN  (* with -I: decision 11 *)
   END;
   IF (F.mounts[n].name = NIL) & (F.mounts[n].number = 0) THEN F.LoadDefault END;
@@ -1483,10 +1175,10 @@ BEGIN
     RoffDiag.Begin; RoffDiag.String("font "); RoffDiag.Int(n);
     RoffDiag.String(" not loaded: check 'dpost' input for 'x font ");
     RoffDiag.Int(n); RoffDiag.String(" XXX' before 'f"); RoffDiag.Int(n);
-    RoffDiag.Char("'"); Fail(TRUE)
+    RoffDiag.Char("'"); C.Fail(TRUE)
   END;
-  font := n; subfont := 0;
-  horscale := 1; lasthorscale := 1
+  C.font := n; C.subfont := 0;
+  C.horscale := 1; lasthorscale := 1
 END SetFont;
 
 (* f's position, with the special fonts loaded after the last, once a
@@ -1498,7 +1190,7 @@ BEGIN
   IF seenpage THEN
     IF (n < 0) OR (n > F.nfonts) THEN
       RoffDiag.Begin; RoffDiag.String("illegal font position "); RoffDiag.Int(n);
-      Fail(TRUE)
+      C.Fail(TRUE)
     END;
     IF ~F.gotspecial OR ~F.gotregular THEN F.LoadSpecial END
   END;
@@ -1507,35 +1199,22 @@ BEGIN
   RETURN n
 END TFont;
 
-(* The size of n points, as DESC's size it is, or the next larger, from
-   1: t_size *)
-PROCEDURE TSize(n: INTEGER): INTEGER;
-  VAR i: INTEGER;
-BEGIN
-  IF (pstab = NIL) OR (n <= pstab[0]) THEN RETURN 1  (* before x init: decision 11 *)
-  ELSIF n >= pstab[nsizes - 1] THEN RETURN nsizes
-  END;
-  i := 0;
-  WHILE n > pstab[i] DO INC(i) END;
-  RETURN i + 1
-END TSize;
-
 (* setsize *)
 PROCEDURE SetSize(n: INTEGER; f: REAL);
 BEGIN
-  size := n; fractsize := f;
-  horscale := 1; lasthorscale := 1
+  C.size := n; C.fractsize := f;
+  C.horscale := 1; lasthorscale := 1
 END SetSize;
 
 (* x Height: t_charht *)
 PROCEDURE TCharht(n: INTEGER; f: REAL);
 BEGIN
-  IF n = FractSize THEN F.mounts[font].height := f
-  ELSIF (size # FractSize) & (pstab # NIL) & (n = pstab[size - 1]) THEN
+  IF n = FractSize THEN F.mounts[C.font].height := f
+  ELSIF (C.size # FractSize) & (C.pstab # NIL) & (n = C.pstab[C.size - 1]) THEN
     (* the C compares n with pstab[-24] at a fractional size, and before
        x init through a null pointer: decision 11 *)
-    F.mounts[font].height := 0
-  ELSE F.mounts[font].height := n
+    F.mounts[C.font].height := 0
+  ELSE F.mounts[C.font].height := n
   END;
   lastfont := -1; lastsubfont := -1
 END TCharht;
@@ -1543,17 +1222,17 @@ END TCharht;
 (* x Slant: t_slant *)
 PROCEDURE TSlant(n: INTEGER);
 BEGIN
-  F.mounts[font].slant := n;
+  F.mounts[C.font].slant := n;
   lastfont := -1; lastsubfont := -1
 END TSlant;
 
 (* Moves to (x, y), on the page: xymove *)
 PROCEDURE XyMove(x, y: INTEGER);
 BEGIN
-  hpos := x; vpos := y;
-  Out.Int(tf, hpos); Out.Char(tf, " "); Out.Int(tf, vpos);
+  C.hpos := x; C.vpos := y;
+  Out.Int(tf, C.hpos); Out.Char(tf, " "); Out.Int(tf, C.vpos);
   Out.String(tf, " m"); Out.Ln(tf);
-  lastx := hpos; lasty := vpos; savey := vpos
+  lastx := C.hpos; lasty := C.vpos; savey := C.vpos
 END XyMove;
 
 (* Characters *)
@@ -1563,25 +1242,25 @@ END XyMove;
 PROCEDURE Oprep(stext: BOOLEAN);
 BEGIN
   IF textcount > MaxStack THEN EndText END;
-  IF (font # lastfont) OR (size # lastsize) OR (subfont # lastsubfont)
-      OR (size = FractSize) & (fractsize # lastfractsize)
-      OR (horscale # lasthorscale) THEN
+  IF (C.font # lastfont) OR (C.size # lastsize) OR (C.subfont # lastsubfont)
+      OR (C.size = FractSize) & (C.fractsize # lastfractsize)
+      OR (C.horscale # lasthorscale) THEN
     TSf(FALSE)
   END;
   IF tracked < 0 THEN TStrack END;
-  IF vpos # lasty THEN EndLine END;
+  IF C.vpos # lasty THEN EndLine END;
   IF stext THEN
     StartText;
-    IF ABS(hpos - lastx) > slop THEN EndString END
+    IF ABS(C.hpos - lastx) > slop THEN EndString END
   END;
-  wordspace := 0
+  C.wordspace := 0
 END Oprep;
 
 (* Adds ch to the string: addchar *)
 PROCEDURE AddChar(ch: CHAR);
   VAR old: INTEGER;
 BEGIN
-  subfont := 0;
+  C.subfont := 0;
   IF lastAdded # "\" THEN Oprep(TRUE) END;
   lastAdded := ch;
   old := charcount;
@@ -1603,11 +1282,11 @@ PROCEDURE AddOctal(c: INTEGER);
   VAR t: ARRAY 16 OF CHAR; n, i: INTEGER; e: F.Afm;
 BEGIN
   Oprep(FALSE);
-  e := F.mounts[font].afm;
+  e := F.mounts[C.font].afm;
   IF (c >= 128) & (e # NIL) & (e.encmap # NIL) THEN
     IF c - 128 < LEN(e.encmap^) THEN c := e.encmap[c - 128] ELSE c := 0 END;
-    subfont := c DIV 256; c := c MOD 256
-  ELSE subfont := 0
+    C.subfont := c DIV 256; c := c MOD 256
+  ELSE C.subfont := 0
   END;
   Oprep(TRUE);
   n := Octal(c, t);
@@ -1632,7 +1311,7 @@ PROCEDURE Charlib(code: INTEGER);
   VAR name, file, dir, path: S.String; d: RoffDev.Device; t: ARRAY 16 OF CHAR;
     k: INTEGER; ok: BOOLEAN;
 BEGIN
-  subfont := 0;
+  C.subfont := 0;
   Oprep(TRUE);
   EndText;
   d := F.dev;
@@ -1647,7 +1326,7 @@ BEGIN
   END;
   (* "only one file exists which needs a name mapping" *)
   IF S.Equal(name^, "LH") THEN file := S.New("LH_uc") ELSE file := name END;
-  dir := RealDev(); dir := S.Concat3(fontdir^, "/dev", dir^);
+  dir := C.RealDev(); dir := S.Concat3(fontdir^, "/dev", dir^);
   dir := S.Concat(dir^, "/charlib/");
   IF ~downloaded[lastc] THEN
     path := S.Concat(dir^, file^);
@@ -1656,17 +1335,17 @@ BEGIN
     END
   END;
   IF downloaded[lastc] THEN
-    XyMove(hpos, vpos);
-    Out.Int(tf, Trunc(lastw)); Out.String(tf, " build_"); Out.String(tf, name^);
+    XyMove(C.hpos, C.vpos);
+    Out.Int(tf, C.Trunc(lastw)); Out.String(tf, " build_"); Out.String(tf, name^);
     Out.Ln(tf);
     IF code # 1 THEN
       path := S.Concat3(dir^, name^, ".map");
       IF F.Readable(path^) & (tf = body) THEN ok := Out.CopyFile(path^, tf) END
     END;
-    stringstart := Trunc(hpos + lastw);
-    Out.Int(tf, stringstart); Out.Char(tf, " "); Out.Int(tf, vpos);
+    stringstart := C.Trunc(C.hpos + lastw);
+    Out.Int(tf, stringstart); Out.Char(tf, " "); Out.Int(tf, C.vpos);
     Out.String(tf, " m"); Out.Ln(tf);
-    savey := vpos
+    savey := C.vpos
   END
 END Charlib;
 
@@ -1704,7 +1383,7 @@ BEGIN
   lastc := c;  (* Charlib needs the character, not its code *)
   DEC(c, 32);
   IF c <= 0 THEN RETURN END;
-  k := font; ofont := font;
+  k := C.font; ofont := C.font;
   i := Fit(k, c);
   IF (i = 0) & (F.smnt > 0) THEN
     k := F.smnt; j := 0;
@@ -1722,21 +1401,21 @@ BEGIN
     m := F.mounts[k];
     IF (i < LEN(m.code^)) & (m.code[i] # 0) THEN
       code := m.code[i];
-      x := horscale * widthfac;
-      IF size # FractSize THEN
-        n := (m.width[i] * pstab[size - 1] + unitwidth DIV 2) DIV unitwidth
+      x := C.horscale * widthfac;
+      IF C.size # FractSize THEN
+        n := (m.width[i] * C.pstab[C.size - 1] + C.unitwidth DIV 2) DIV C.unitwidth
       ELSE
-        lastw := m.width[i] * fractsize; lastw := lastw + unitwidth DIV 2;
-        lastw := lastw / unitwidth; n := Trunc(lastw)
+        lastw := m.width[i] * C.fractsize; lastw := lastw + C.unitwidth DIV 2;
+        lastw := lastw / C.unitwidth; n := C.Trunc(lastw)
       END;
       lastw := x * n;
-      IF widthfac = 1 THEN lastw := Trunc(lastw) END;
+      IF widthfac = 1 THEN lastw := C.Trunc(lastw) END;
       IF (track # 0) & (encoding # MaxEncoding + 2) THEN lastw := lastw + track END;
       IF (code = RoffAfm.NoCode) & (m.afm # NIL) THEN code := c + 32 END;
       Oput(code)
     END
   END;
-  IF font # ofont THEN SetFont(ofont) END
+  IF C.font # ofont THEN SetFont(ofont) END
 END Put1;
 
 (* The character named s: put1s. "PS" and a PostScript name is the
@@ -1745,7 +1424,7 @@ PROCEDURE Put1s(s-: ARRAY OF CHAR);
   VAR d: RoffDev.Device; e: F.Afm; np: RoffAfm.Name; m: INTEGER; ps: S.String;
 BEGIN
   IF (s[0] = "P") & (s[1] = "S") & (s[2] # 0X) THEN
-    e := F.mounts[font].afm;
+    e := F.mounts[C.font].afm;
     IF e # NIL THEN
       ps := S.Sub(s, 2, S.Length(s) - 2); np := RoffAfm.Find(e.font, ps^);
       IF np # NIL THEN
@@ -1794,9 +1473,9 @@ END Num;
 PROCEDURE DrawEllip(a, b: INTEGER; c: CHAR);
 BEGIN
   IF (a # 0) OR (b # 0) THEN
-    Num(hpos); Num(vpos); Num(a); Num(b);
+    Num(C.hpos); Num(C.vpos); Num(a); Num(b);
     Out.Char(tf, "D"); Out.Char(tf, c); Out.Ln(tf);
-    hpos := Sum(hpos, a);
+    C.hpos := C.Sum(C.hpos, a);
     ResetPos
   END
 END DrawEllip;
@@ -1807,10 +1486,10 @@ PROCEDURE DrawLine(dx, dy: INTEGER);
 BEGIN
   IF (dx = 0) & (dy = 0) THEN DrawEllip(1, 1, "e")
   ELSE
-    Num(Sum(hpos, dx)); Num(Sum(vpos, dy)); Num(hpos); Out.Int(tf, vpos);
+    Num(C.Sum(C.hpos, dx)); Num(C.Sum(C.vpos, dy)); Num(C.hpos); Out.Int(tf, C.vpos);
     Out.String(tf, " Dl"); Out.Ln(tf)
   END;
-  hpos := Sum(hpos, dx); vpos := Sum(vpos, dy);
+  C.hpos := C.Sum(C.hpos, dx); C.vpos := C.Sum(C.vpos, dy);
   ResetPos
 END DrawLine;
 
@@ -1821,10 +1500,10 @@ END DrawLine;
 PROCEDURE DrawArc(dx1, dy1, dx2, dy2: INTEGER; c: CHAR);
 BEGIN
   IF ((dx1 # 0) OR (dy1 # 0)) & ((dx2 # 0) OR (dy2 # 0)) THEN
-    Num(hpos); Num(vpos); Num(dx1); Num(dy1); Num(dx2); Num(dy2);
+    Num(C.hpos); Num(C.vpos); Num(dx1); Num(dy1); Num(dx2); Num(dy2);
     Out.Char(tf, "D"); Out.Char(tf, c); Out.Ln(tf)
   END;
-  hpos := Sum(Sum(hpos, dx1), dx2); vpos := Sum(Sum(vpos, dy1), dy2);
+  C.hpos := C.Sum(C.Sum(C.hpos, dx1), dx2); C.vpos := C.Sum(C.Sum(C.vpos, dy1), dy2);
   ResetPos
 END DrawArc;
 
@@ -1844,9 +1523,9 @@ BEGIN
     WHILE (n < Max) & (j + 1 < nv) DO
       x[n] := v[j]; y[n] := v[j + 1]; INC(j, 2); INC(n)
     END;
-    x[0] := hpos; x[1] := hpos; y[0] := vpos; y[1] := vpos;
+    x[0] := C.hpos; x[1] := C.hpos; y[0] := C.vpos; y[1] := C.vpos;
     FOR i := 1 TO n - 2 DO
-      x[i + 1] := Sum(x[i + 1], x[i]); y[i + 1] := Sum(y[i + 1], y[i])
+      x[i + 1] := C.Sum(x[i + 1], x[i]); y[i + 1] := C.Sum(y[i + 1], y[i])
     END;
     x[n] := x[n - 1]; y[n] := y[n - 1];
     IF flag # 1 THEN lo := 0; hi := n - 1 ELSE lo := 1; hi := n - 2 END;
@@ -1854,7 +1533,7 @@ BEGIN
       Num(x[i]); Num(y[i]); Num(x[i + 1]); Num(y[i + 1]); Num(x[i + 2]);
       Out.Int(tf, y[i + 2]); Out.String(tf, " Ds"); Out.Ln(tf)
     END;
-    hpos := x[n]; vpos := y[n];
+    C.hpos := x[n]; C.vpos := y[n];
     IF n < Max THEN EXIT END
   END;
   ResetPos
@@ -1865,12 +1544,12 @@ END DrawSpline;
 PROCEDURE DrawPolygon(v-: ARRAY OF INTEGER; nv: LONGINT);
   VAR i: LONGINT;
 BEGIN
-  Out.String(tf, "newpath "); Num(hpos); Out.Int(tf, vpos);
+  Out.String(tf, "newpath "); Num(C.hpos); Out.Int(tf, C.vpos);
   Out.String(tf, " neg moveto"); Out.Ln(tf);
   i := 0;
   WHILE i + 1 < nv DO
-    hpos := Sum(hpos, v[i]); vpos := Sum(vpos, v[i + 1]);
-    Num(hpos); Out.Int(tf, vpos); Out.String(tf, " neg lineto"); Out.Ln(tf);
+    C.hpos := C.Sum(C.hpos, v[i]); C.vpos := C.Sum(C.vpos, v[i + 1]);
+    Num(C.hpos); Out.Int(tf, C.vpos); Out.String(tf, " neg lineto"); Out.Ln(tf);
     INC(i, 2)
   END;
   Out.String(tf, "closepath fill"); Out.Ln(tf)
@@ -1883,9 +1562,9 @@ PROCEDURE Draw(VAR c: D.Command);
 BEGIN
   EndText;
   GetGlobal(drawfile^, gotdraw);
-  IF (size # lastsize) OR (size = FractSize) & (fractsize # lastfractsize)
-      OR (horscale # lasthorscale) THEN
-    subfont := 0; TSf(FALSE)
+  IF (C.size # lastsize) OR (C.size = FractSize) & (C.fractsize # lastfractsize)
+      OR (C.horscale # lasthorscale) THEN
+    C.subfont := 0; TSf(FALSE)
   END;
   CASE c.fn OF
   | "p":
@@ -1899,7 +1578,7 @@ BEGIN
   | "a", "A": DrawArc(c.v[0], c.v[1], c.v[2], c.v[3], c.fn)
   | "q": DrawSpline(c.v^, c.nv, 1)
   | "~": DrawSpline(c.v^, c.nv, 2)
-  | "t": hpos := Sum(hpos, c.v[0])  (* the thickness is ignored *)
+  | "t": C.hpos := C.Sum(C.hpos, c.v[0])  (* the thickness is ignored *)
   | "F", "f":  (* colors, ignored *)
   END
 END Draw;
@@ -1913,7 +1592,7 @@ BEGIN
     GetGlobal(drawfile^, gotdraw); GetGlobal(colorfile^, gotcolor);
     Out.String(tf, "gsave"); Out.Ln(tf);
     Out.String(tf, "newpath"); Out.Ln(tf);
-    Num(hpos); Out.Int(tf, vpos); Out.String(tf, " m"); Out.Ln(tf);
+    Num(C.hpos); Out.Int(tf, C.vpos); Out.String(tf, " m"); Out.Ln(tf);
     Out.String(tf, "/inpath true def"); Out.Ln(tf);
     IF copy THEN Out.String(tf, text) END;
     inpath := TRUE
@@ -1980,7 +1659,7 @@ PROCEDURE ParseBuf(text-: ARRAY OF CHAR);
     ELSE
       RoffDiag.Begin; RoffDiag.String("missing value for DrawPath ");
       WHILE b[p] # 0X DO RoffDiag.Char(b[p]); INC(p) END;
-      Fail(FALSE)
+      C.Fail(FALSE)
     END
   END Arg;
 
@@ -2082,7 +1761,7 @@ BEGIN
   IF (text[i] # 0X) & (text[i] # 0AX) THEN
     EndText;
     GetGlobal(baselinefile^, gotbaseline);
-    XyMove(hpos, vpos);
+    XyMove(C.hpos, C.vpos);
     Out.String(tf, "mark "); ToLine(text, i);
     Out.String(tf, " drawfunnytext"); Out.Ln(tf);
     ResetPos
@@ -2143,7 +1822,7 @@ BEGIN
       IF color[k] = 0X THEN
         color[i] := 0X;
         RoffDiag.Begin;
-        RoffDiag.String("missing background color in SetColor"); Fail(FALSE)
+        RoffDiag.String("missing background color in SetColor"); C.Fail(FALSE)
       END
     END
   END;
@@ -2596,7 +2275,7 @@ BEGIN
   END;
   IF count < 6 THEN
     RoffDiag.Begin; RoffDiag.String("too few arguments to specify picture");
-    Fail(FALSE); RETURN
+    C.Fail(FALSE); RETURN
   END;
   (* the page, after a "(", where something is before it *)
   page := 1;
@@ -2608,7 +2287,7 @@ BEGIN
   END;
   IF ~PicOpen(name^) THEN
     RoffDiag.Begin; RoffDiag.String("can't open picture file ");
-    RoffDiag.String(name^); Fail(FALSE); RETURN
+    RoffDiag.String(name^); C.Fail(FALSE); RETURN
   END;
 
   frame[0] := -1; frame[1] := -1; frame[2] := 0; frame[3] := 0;
@@ -2618,7 +2297,7 @@ BEGIN
     i := p; x := Reals.Strtod(hwo^, i);
     IF i > p THEN
       frame[k] := x;
-      IF (hwo[i] = "i") OR (hwo[i] = ",") THEN frame[k] := x * res END
+      IF (hwo[i] = "i") OR (hwo[i] = ",") THEN frame[k] := x * C.res END
     END;
     INC(k);
     WHILE (hwo[p] # 0X) & (hwo[p] # ",") DO INC(p) END;
@@ -2652,11 +2331,11 @@ BEGIN
   Out.String(tf, "save mark"); Out.Ln(tf);
   Out.String(tf, "[ /NamespacePush pdfmark"); Out.Ln(tf);
   PsInclude(name^, page, whiteout, outline, scaleboth,
-    frame[3] + frame[1] / 2, -vpos - frame[2] - frame[0] / 2,
+    frame[3] + frame[1] / 2, -C.vpos - frame[2] - frame[0] / 2,
     frame[1], frame[0], adjx, adjy, -rot);
   Out.String(tf, "[ /NamespacePop pdfmark"); Out.Ln(tf);
   Out.String(tf, "cleartomark restore"); Out.Ln(tf);
-  XyMove(hpos, vpos);
+  XyMove(C.hpos, C.vpos);
   TSf(TRUE);
   pic := NIL; npic := 0
 END PictureInclusion;
@@ -2674,12 +2353,12 @@ BEGIN
   WHILE (name[i] = ":") OR (name[i] = " ") DO INC(i) END;
   IF name[i] = 0X THEN i := 0 END;  (* no "name:" *)
   path := S.Sub(name, i, S.Length(name) - i);
-  IF (i = 0) OR Prefix(name, "prologue") THEN prologue := path
-  ELSIF Prefix(name, "draw") THEN drawfile := path
-  ELSIF Prefix(name, "color") THEN colorfile := path
-  ELSIF Prefix(name, "form") THEN formfile := path
-  ELSIF Prefix(name, "baseline") THEN baselinefile := path
-  ELSIF Prefix(name, "cutmarks") THEN cutmarksfile := path
+  IF (i = 0) OR C.Prefix(name, "prologue") THEN prologue := path
+  ELSIF C.Prefix(name, "draw") THEN drawfile := path
+  ELSIF C.Prefix(name, "color") THEN colorfile := path
+  ELSIF C.Prefix(name, "form") THEN formfile := path
+  ELSIF C.Prefix(name, "baseline") THEN baselinefile := path
+  ELSIF C.Prefix(name, "cutmarks") THEN cutmarksfile := path
   END
 END SetPaths;
 
@@ -2693,12 +2372,12 @@ BEGIN
     j := i;
     WHILE (s[j] # 0X) & (s[j] # ":") DO INC(j) END;
     w := S.Sub(s, i, j - i);
-    IF Prefix(w^, "cutmarks") THEN INCL(marks, Cut)
-    ELSIF Prefix(w^, "registrationmarks") THEN INCL(marks, Reg)
-    ELSIF Prefix(w^, "startargets") THEN INCL(marks, Star)
-    ELSIF Prefix(w^, "colorbars") THEN INCL(marks, Col)
-    ELSIF Prefix(w^, "all") THEN marks := marks + {0 .. 5}
-    ELSE Fatal("unknown mark: -M ", w^)
+    IF C.Prefix(w^, "cutmarks") THEN INCL(marks, Cut)
+    ELSIF C.Prefix(w^, "registrationmarks") THEN INCL(marks, Reg)
+    ELSIF C.Prefix(w^, "startargets") THEN INCL(marks, Star)
+    ELSIF C.Prefix(w^, "colorbars") THEN INCL(marks, Col)
+    ELSIF C.Prefix(w^, "all") THEN marks := marks + {0 .. 5}
+    ELSE C.Fatal("unknown mark: -M ", w^)
     END;
     IF s[j] = 0X THEN EXIT END;
     i := j + 1
@@ -2714,7 +2393,7 @@ BEGIN
     IF acct >= 0 THEN UnixFiles.Close(acct) END;
     acct := fd
   ELSE
-    Fatal("can't open accounting file ", path^)
+    C.Fatal("can't open accounting file ", path^)
   END
 END OpenAccounting;
 
@@ -2747,7 +2426,7 @@ BEGIN
       Out.Ln(body);
       Out.String(body, "/formsperpage "); Out.String(body, arg^);
       Out.String(body, " def"); Out.Ln(body)
-    | "o": OutList(arg^)
+    | "o": C.OutList(arg^)
     | "p":
       IF arg[0] = "l" THEN Out.String(body, "/landscape true def")
       ELSE Out.String(body, "/landscape false def")
@@ -2765,7 +2444,7 @@ BEGIN
       Out.String(body, " def"); Out.Ln(body)
     | "A", "J": OpenAccounting(arg)
     | "C":
-      IF ~Out.CopyFile(arg^, body) THEN Fatal("can't read ", arg^) END
+      IF ~Out.CopyFile(arg^, body) THEN C.Fatal("can't read ", arg^) END
     | "F": fontdir := arg
     | "H": hostfontdir := arg
     | "L": SetPaths(arg^)
@@ -2775,18 +2454,18 @@ BEGIN
     | "R":
       IF ~Request.Save(arg^) THEN
         RoffDiag.Begin; RoffDiag.String("too many requests - ignoring ");
-        RoffDiag.String(arg^); Fail(FALSE)
+        RoffDiag.String(arg^); C.Fail(FALSE)
       END
     | "S":
-      pointslop := SHORT(Atof(arg^));
+      pointslop := SHORT(C.Atof(arg^));
       IF pointslop < 0 THEN pointslop := 0 END;
       sflag := TRUE
-    | "T": realdev := arg; realIsDev := FALSE
+    | "T": C.realdev := arg; C.realIsDev := FALSE
     | "D": tf := body
-    | "I": ignore := TRUE
+    | "I": C.ignore := TRUE
     | "?":
       (* getopt has said what; error(FATAL, "") says nothing more *)
-      IF ~ignore THEN RoffDiag.Exit(1) END
+      IF ~C.ignore THEN RoffDiag.Exit(1) END
     END
   END;
   IF marks # {} THEN
@@ -2801,12 +2480,12 @@ END Options;
 PROCEDURE Setup;
 BEGIN
   Request.Write(0, body);
-  Out.String(body, "/resolution "); Out.Int(body, res);
+  Out.String(body, "/resolution "); Out.Int(body, C.res);
   Out.String(body, " def"); Out.Ln(body);
   Out.String(body, "setup"); Out.Ln(body);
   Out.Int(body, encoding); Out.String(body, " setdecoding"); Out.Ln(body);
   IF formsperpage > 1 THEN
-    IF ~Out.CopyFile(formfile^, body) THEN Fatal("can't read ", formfile^)
+    IF ~Out.CopyFile(formfile^, body) THEN C.Fatal("can't read ", formfile^)
     END;
     Out.Int(body, formsperpage); Out.String(body, " setupforms");
     Out.Ln(body)
@@ -2818,17 +2497,17 @@ END Setup;
 PROCEDURE FontInit;
   VAR dir, path: S.String;
 BEGIN
-  dir := S.Concat3(fontdir^, "/dev", devname^);
+  dir := S.Concat3(fontdir^, "/dev", C.devname^);
   path := S.Concat(dir^, "/FONTMAP");
   IF ~RoffFontMap.Read(path^, F.fontmap) THEN RoffDiag.Exit(1) END;
   path := S.Concat(dir^, "/DESC");
   F.dev := RoffDev.ReadDesc(path^);
   IF F.dev = NIL THEN
-    Fatal("can't open tables for ", path^);
+    C.Fatal("can't open tables for ", path^);
     RoffDiag.Exit(1)  (* even with -I: there is no device to go on with *)
   END;
   F.nfonts := 0;  (* set by x font, in t_fp *)
-  nsizes := F.dev.nsizes; pstab := F.dev.sizes; unitwidth := F.dev.unitwidth
+  C.nsizes := F.dev.nsizes; C.pstab := F.dev.sizes; C.unitwidth := F.dev.unitwidth
 END FontInit;
 
 (* x init: t_init *)
@@ -2838,20 +2517,20 @@ BEGIN
   IF ~initialized THEN
     FontInit;
     F.gotspecial := FALSE; F.gotregular := FALSE;
-    widthfac := res / F.dev.res;
+    widthfac := C.res / F.dev.res;
     IF F.dev.afmfonts & ~sflag THEN pointslop := 0 END;
     IF ~eflag THEN encoding := F.dev.encoding; realencoding := encoding END;
     IF encoding = 5 THEN
       IF languageLevel < 2 THEN languageLevel := 2 END;
       INC(binary)
     END;
-    slop := Trunc(LONG(pointslop * res) / Points + 0.5);
-    rvslop := Trunc(res * 0.025D0);
+    slop := C.Trunc(LONG(pointslop * C.res) / Points + 0.5);
+    rvslop := C.Trunc(C.res * 0.025D0);
     Setup;
     initialized := TRUE
   END;
-  hpos := 0; vpos := 0;
-  SetSize(TSize(10), 0);
+  C.hpos := 0; C.vpos := 0;
+  SetSize(C.TSize(10), 0);
   Reset
 END TInit;
 
@@ -2859,24 +2538,24 @@ END TInit;
    t_page. The first ends a page that went nowhere. *)
 PROCEDURE TPage(pg: INTEGER);
 BEGIN
-  IF tf = body THEN INC(printed) END;
+  IF tf = body THEN INC(C.printed) END;
   EndText;
   Out.String(tf, "_marks"); Out.Ln(tf);
   Out.String(tf, "cleartomark"); Out.Ln(tf);
   Out.String(tf, "showpage"); Out.Ln(tf);
   Out.String(tf, "restore"); Out.Ln(tf);
   Out.String(tf, "%%EndPage: "); Out.Int(tf, lastpg); Out.Char(tf, " ");
-  Out.Int(tf, printed); Out.Ln(tf);
+  Out.Int(tf, C.printed); Out.Ln(tf);
   Redirect(pg);
   Out.String(tf, "%%Page: "); Out.Int(tf, pg); Out.Char(tf, " ");
-  Out.Int(tf, printed + 1); Out.Ln(tf);
+  Out.Int(tf, C.printed + 1); Out.Ln(tf);
   Out.String(tf, "save"); Out.Ln(tf);
   Out.String(tf, "mark"); Out.Ln(tf);
-  Request.Write(printed + 1, tf);
-  Out.Int(tf, printed + 1); Out.String(tf, " pagesetup"); Out.Ln(tf);
+  Request.Write(C.printed + 1, tf);
+  Out.Int(tf, C.printed + 1); Out.String(tf, " pagesetup"); Out.Ln(tf);
   SetColor;
   lastpg := pg;
-  hpos := 0; vpos := 0;
+  C.hpos := 0; C.vpos := 0;
   Reset;
   seenpage := TRUE
 END TPage;
@@ -2888,133 +2567,71 @@ BEGIN
   Out.String(body, "done"); Out.Ln(body)
 END Done;
 
-(* x: devcntrl *)
-PROCEDURE DevCntrl(VAR c: D.Command);
-BEGIN
-  CASE c.sub OF
-  | "i": TInit
-  | "T":
-    devname := c.arg; F.devname := devname;
-    F.ReadDevMap(RealDev());
-    IF (F.dev # NIL) & F.dev.afmfonts OR (devname[0] = "p") & (devname[1] = "s")
-    THEN
-      realIsDev := TRUE
-    ELSIF ~realIsDev THEN
-      devname := DevName(realdev^)
-    END;
-    F.devname := devname
-  | "t": EndText  (* t_trailer *)
-  | "r": res := c.n
-  | "f":
-    IF c.arg # NIL THEN F.Load(c.n, F.MapDevFont(c.arg), c.file, FALSE, c.flag) END
-  | "H":
-    IF c.n # FractSize THEN TCharht(c.n, 0) ELSE TCharht(FractSize, c.f) END
-  | "S": TSlant(c.n)
-  | "X":
-    IF S.Equal(c.arg^, "Track") THEN TTrack(c.text^)
-    ELSIF S.Equal(c.arg^, "HorScale") THEN horscale := SHORT(Atof(c.text^))
-    ELSIF S.Equal(c.arg^, "Sync") THEN
-      IF tracked # 0 THEN tracked := -1 END;
-      subfont := 0; TSf(TRUE); XyMove(hpos, vpos)
-    ELSIF S.Equal(c.arg^, "PSSetup") THEN Out.String(gf, c.text^)
-    ELSIF S.Equal(c.arg^, "SupplyFont") THEN Supply.Add(c.text^)
-    ELSIF S.Equal(c.arg^, "PaperSize") THEN TPaperSize(c.text^)
-    ELSIF S.Equal(c.arg^, "TrimAt") THEN TCutAt("Trim size", trimat, c.text^)
-    ELSIF S.Equal(c.arg^, "BleedAt") THEN TCutAt("Bleed size", bleedat, c.text^)
-    ELSIF S.Equal(c.arg^, "CropAt") THEN TCutAt("Crop size", cropat, c.text^)
-    ELSIF S.Equal(c.arg^, "BeginPath") THEN BeginPath(c.text^, FALSE)
-    ELSIF S.Equal(c.arg^, "DrawPath") THEN DrawPath(c.text^, FALSE)
-    ELSIF S.Equal(c.arg^, "BeginObject") THEN BeginPath(c.text^, TRUE)
-    ELSIF S.Equal(c.arg^, "EndObject") THEN DrawPath(c.text^, TRUE)
-    ELSIF S.Equal(c.arg^, "NewBaseline") THEN NewBaseline(c.text^)
-    ELSIF S.Equal(c.arg^, "DrawText") THEN DrawText(c.text^)
-    ELSIF S.Equal(c.arg^, "SetText") THEN SetText(c.text^)
-    ELSIF S.Equal(c.arg^, "SetColor") THEN NewColor(c.text^); SetColor
-    ELSIF S.Equal(c.arg^, "PDFMark") THEN TPdfMark(c.text^)
-    ELSIF S.Equal(c.arg^, "LC_CTYPE") THEN
-      (* UTF-8 whatever the locale (decision 3) *)
-    ELSIF S.Equal(c.arg^, "Anchor") THEN TAnchor(c.text^)
-    ELSIF S.Equal(c.arg^, "Link") THEN TLink(c.text^)
-    ELSIF S.Equal(c.arg^, "SetLinkColor") THEN linkcolor := Three(c.text^)
-    ELSIF S.Equal(c.arg^, "SetLinkBorder") THEN
-      linkborder := Three(c.text^); linkborderstyle := NIL
-    ELSIF S.Equal(c.arg^, "SetBorderStyle") THEN
-      linkborderstyle := BorderStyle(c.text^)
-    ELSIF S.Equal(c.arg^, "SetUBorderStyle") THEN
-      ulinkborderstyle := BorderStyle(c.text^)
-    ELSIF S.Equal(c.arg^, "ULink") THEN TULink(c.text^)
-    ELSIF S.Equal(c.arg^, "SetULinkColor") THEN ulinkcolor := Three(c.text^)
-    ELSIF S.Equal(c.arg^, "SetULinkBorder") THEN
-      ulinkborder := Three(c.text^); ulinkborderstyle := NIL
-    ELSIF S.Equal(c.arg^, "PI") OR S.Equal(c.arg^, "PictureInclusion") THEN
-      PictureInclusion(c.text^)
-    ELSIF S.Equal(c.arg^, "InlinePicture") THEN InlinePicture(c)
-    ELSIF S.Equal(c.arg^, "PS") OR S.Equal(c.arg^, "PostScript") THEN
-      EndText; Out.String(tf, c.text^)
-    END
-  ELSE
-    (* x pause and x stop do nothing *)
-  END
-END DevCntrl;
+(* The writer of PostScript, DpostCore's commands done as dpost does them *)
 
-(* The commands of one input: conv *)
-PROCEDURE Conv(r: RoffInput.Reader);
-  VAR d: D.Reader; c: D.Command;
-BEGIN
-  Redirect(-1);
-  d := D.New(r);
-  LOOP
-    D.Next(d, c);
-    lineno := c.line;
-    CASE c.op OF
-    | D.End: EXIT
-    | D.Error:
-      (* with -I, the message is a warning and the character is passed
-         over, as grops passes it over; the C writes the trailer there,
-         in the middle of the pages, and goes on (Phase 6.2, #2b) *)
-      RoffDiag.Begin; RoffDiag.String(c.msg^); Fail(TRUE)
-    | "c":
-      IF c.move THEN INC(hpos, c.n) END;
-      Put1(ORD(c.ch))
-    | "C": Put1s(c.name^)
-    | "N": EndText; Oput(c.n); EndText
-    | "D": Draw(c)
-    | "s":
-      IF c.n # FractSize THEN SetSize(TSize(c.n), 0)
-      ELSE SetSize(FractSize, c.f)
-      END
-    | "f": SetFont(TFont(c.name^))
-    | "H": hpos := c.n
-    | "h": INC(hpos, c.n)
-    | "V": vpos := c.n
-    | "v": INC(vpos, c.n)
-    | "w": INC(wordspace)
-    | "n": hpos := 0
-    | "p": TPage(c.n)
-    | "x": DevCntrl(c)
-    END
-  END;
-  lineno := D.Line(d);
-  TPage(-1);
-  EndText
-END Conv;
+PROCEDURE (w: PsWriter) Start*; BEGIN Redirect(-1) END Start;
+PROCEDURE (w: PsWriter) Char*(c: INTEGER); BEGIN Put1(c) END Char;
+PROCEDURE (w: PsWriter) CharName*(name-: ARRAY OF CHAR); BEGIN Put1s(name) END CharName;
 
-(* The input files, or standard input: arguments *)
-PROCEDURE Arguments(p: Getopt.Parser);
-  VAR i: INTEGER; a: S.String; r: RoffInput.Reader; err: UnixErrors.Error;
+PROCEDURE (w: PsWriter) Number*(n: INTEGER);
 BEGIN
-  IF p.count = 0 THEN
-    Conv(RoffInput.OpenStdin("-"))
-  ELSE
-    FOR i := 0 TO p.count - 1 DO
-      a := Getopt.Operand(p, i);
-      IF S.Equal(a^, "-") THEN Conv(RoffInput.OpenStdin("-"))
-      ELSIF RoffInput.Open(a^, r, err) THEN Conv(r); RoffInput.Close(r)
-      ELSE Fatal("can't open ", a^)
-      END
-    END
-  END
-END Arguments;
+  EndText; Oput(n); EndText
+END Number;
+
+PROCEDURE (w: PsWriter) Draw*(VAR c: D.Command); BEGIN Draw(c) END Draw;
+PROCEDURE (w: PsWriter) Size*(n: INTEGER; f: REAL); BEGIN SetSize(n, f) END Size;
+PROCEDURE (w: PsWriter) Font*(s-: ARRAY OF CHAR); BEGIN SetFont(TFont(s)) END Font;
+PROCEDURE (w: PsWriter) Page*(pg: INTEGER); BEGIN TPage(pg) END Page;
+PROCEDURE (w: PsWriter) Init*; BEGIN TInit END Init;
+PROCEDURE (w: PsWriter) Trailer*; BEGIN EndText END Trailer;
+PROCEDURE (w: PsWriter) Height*(n: INTEGER; f: REAL); BEGIN TCharht(n, f) END Height;
+PROCEDURE (w: PsWriter) Slant*(n: INTEGER); BEGIN TSlant(n) END Slant;
+PROCEDURE (w: PsWriter) Track*(text-: ARRAY OF CHAR); BEGIN TTrack(text) END Track;
+
+PROCEDURE (w: PsWriter) Sync*;
+BEGIN
+  IF tracked # 0 THEN tracked := -1 END;
+  C.subfont := 0; TSf(TRUE); XyMove(C.hpos, C.vpos)
+END Sync;
+
+PROCEDURE (w: PsWriter) PSSetup*(text-: ARRAY OF CHAR); BEGIN Out.String(gf, text) END PSSetup;
+
+PROCEDURE (w: PsWriter) PostScript*(text-: ARRAY OF CHAR);
+BEGIN
+  EndText; Out.String(tf, text)
+END PostScript;
+
+PROCEDURE (w: PsWriter) SupplyFont*(text-: ARRAY OF CHAR); BEGIN Supply.Add(text) END SupplyFont;
+
+PROCEDURE (w: PsWriter) BeginPath*(text-: ARRAY OF CHAR; object: BOOLEAN);
+BEGIN
+  BeginPath(text, object)
+END BeginPath;
+
+PROCEDURE (w: PsWriter) DrawPath*(text-: ARRAY OF CHAR; object: BOOLEAN);
+BEGIN
+  DrawPath(text, object)
+END DrawPath;
+
+PROCEDURE (w: PsWriter) NewBaseline*(text-: ARRAY OF CHAR); BEGIN NewBaseline(text) END NewBaseline;
+PROCEDURE (w: PsWriter) DrawText*(text-: ARRAY OF CHAR); BEGIN DrawText(text) END DrawText;
+PROCEDURE (w: PsWriter) SetText*(text-: ARRAY OF CHAR); BEGIN SetText(text) END SetText;
+
+PROCEDURE (w: PsWriter) SetColor*(text-: ARRAY OF CHAR);
+BEGIN
+  NewColor(text); SetColor
+END SetColor;
+
+PROCEDURE (w: PsWriter) PdfMark*(text-: ARRAY OF CHAR); BEGIN TPdfMark(text) END PdfMark;
+PROCEDURE (w: PsWriter) Anchor*(text-: ARRAY OF CHAR); BEGIN TAnchor(text) END Anchor;
+PROCEDURE (w: PsWriter) Link*(text-: ARRAY OF CHAR); BEGIN TLink(text) END Link;
+PROCEDURE (w: PsWriter) ULink*(text-: ARRAY OF CHAR); BEGIN TULink(text) END ULink;
+PROCEDURE (w: PsWriter) Picture*(text-: ARRAY OF CHAR); BEGIN PictureInclusion(text) END Picture;
+
+PROCEDURE (w: PsWriter) InlinePicture*(VAR c: D.Command);
+BEGIN
+  InlinePicture(c)
+END InlinePicture;
 
 (* Writes s to standard output *)
 PROCEDURE Line(s-: ARRAY OF CHAR);
@@ -3032,14 +2649,14 @@ END OutG;
 (* Box b, if set, called name, defined in the global data, and set for
    each page in the custom page setup, or for all at once there:
    pdfbox *)
-PROCEDURE PdfBox(name-: ARRAY OF CHAR; VAR b: Box; perpage: BOOLEAN);
+PROCEDURE PdfBox(name-: ARRAY OF CHAR; VAR b: C.Box; perpage: BOOLEAN);
 BEGIN
-  IF Set IN b.flag THEN
+  IF C.Set IN b.flag THEN
     Out.String(gf, "/_"); Out.String(gf, name); Out.String(gf, " [");
-    G(gf, b.val[0] * 72.0D0 / res); Out.Char(gf, " ");
-    G(gf, PageLength() - Sum(b.val[1], b.val[3]) * 72.0D0 / res); Out.Char(gf, " ");
-    G(gf, Sum(b.val[0], b.val[2]) * 72.0D0 / res); Out.Char(gf, " ");
-    G(gf, PageLength() - b.val[1] * 72.0D0 / res); Out.String(gf, "] def");
+    G(gf, b.val[0] * 72.0D0 / C.res); Out.Char(gf, " ");
+    G(gf, C.PageLength() - C.Sum(b.val[1], b.val[3]) * 72.0D0 / C.res); Out.Char(gf, " ");
+    G(gf, C.Sum(b.val[0], b.val[2]) * 72.0D0 / C.res); Out.Char(gf, " ");
+    G(gf, C.PageLength() - b.val[1] * 72.0D0 / C.res); Out.String(gf, "] def");
     Out.Ln(gf);
     IF perpage THEN
       RoffOut.String("[ {ThisPage} 1 dict dup /"); RoffOut.String(name);
@@ -3057,15 +2674,15 @@ PROCEDURE Header;
     x, y: LONGREAL; i: INTEGER;
 BEGIN
   x := 0; y := 0;
-  IF mediasize.flag # {} THEN
-    x := mediasize.val[2] * 72.0D0 / res; y := mediasize.val[3] * 72.0D0 / res
+  IF C.mediasize.flag # {} THEN
+    x := C.mediasize.val[2] * 72.0D0 / C.res; y := C.mediasize.val[3] * 72.0D0 / C.res
   END;
   Line("%!PS-Adobe-3.0");
   RoffOut.String("%%Creator: "); Line(Creator);
   RoffOut.String("%%CreationDate: ");
   IF ~Date.Get(d, msg) THEN
     (* as grops: after "%%CreationDate: " *)
-    Fatal("$SOURCE_DATE_EPOCH: ", msg^);
+    C.Fatal("$SOURCE_DATE_EPOCH: ", msg^);
     Date.Now(d)
   END;
   Date.Ctime(d, text); Line(text);
@@ -3075,8 +2692,8 @@ BEGIN
   END;
   IF binary > 0 THEN Line("%%DocumentData: Binary") END;
   IF docfonts > 0 THEN Out.Write(df); RoffOut.Ln END;
-  RoffOut.String("%%Pages: "); RoffOut.Int(printed); RoffOut.Ln;
-  IF Media IN mediasize.flag THEN
+  RoffOut.String("%%Pages: "); RoffOut.Int(C.printed); RoffOut.Ln;
+  IF C.Media IN C.mediasize.flag THEN
     RoffOut.String("%%DocumentMedia: x"); OutG(x); RoffOut.String("y"); OutG(y);
     RoffOut.Char(" "); OutG(x); RoffOut.Char(" "); OutG(y); Line(" 0 () ()")
   END;
@@ -3086,7 +2703,7 @@ BEGIN
   Line("%%BeginProlog");
   s := Out.New();
   IF Out.CopyFile(prologue^, s) THEN Out.Write(s)
-  ELSE Fatal("can't read ", prologue^)
+  ELSE C.Fatal("can't read ", prologue^)
   END;
   Out.Write(rf);
   Line("%%EndProlog");
@@ -3116,9 +2733,9 @@ BEGIN
     END
   END;
   Line("/_custompagesetup {");
-  PdfBox("TrimBox", trimat, TRUE);
-  PdfBox("BleedBox", bleedat, TRUE);
-  PdfBox("CropBox", cropat, FALSE);
+  PdfBox("TrimBox", C.trimat, TRUE);
+  PdfBox("BleedBox", C.bleedat, TRUE);
+  PdfBox("CropBox", C.cropat, FALSE);
   Out.Write(pf);
   Line("} def");
   Line("/_marks {");
@@ -3128,11 +2745,11 @@ BEGIN
   IF Col IN marks THEN Line("_colorbars") END;
   Line("} def");
   Out.Write(gf);
-  IF mediasize.flag # {} THEN
+  IF C.mediasize.flag # {} THEN
     RoffOut.String("/pagebbox [0 0 "); OutG(x); RoffOut.Char(" "); OutG(y);
     Line("] def");
     Line("userdict /gotpagebbox true put");
-    IF Media IN mediasize.flag THEN
+    IF C.Media IN C.mediasize.flag THEN
       RoffOut.String("/setpagedevice where {pop 1 dict dup /PageSize [");
       OutG(x); RoffOut.Char(" "); OutG(y); Line("] put setpagedevice} if")
     END
@@ -3168,7 +2785,7 @@ PROCEDURE Account;
 BEGIN
   IF acct >= 0 THEN
     i := 0;
-    PutString(s, i, " print "); PutInt(s, i, printed); s[i] := 0AX; INC(i);
+    PutString(s, i, " print "); PutInt(s, i, C.printed); s[i] := 0AX; INC(i);
     PutString(s, i, " copies "); PutInt(s, i, copies); s[i] := 0AX; INC(i);
     pos := 0;
     WHILE (pos < i) & UnixFiles.Write(acct, s, pos, i - pos, n, err)
@@ -3182,7 +2799,7 @@ END Account;
 (* DpostFont's fatal errors *)
 PROCEDURE FontFatal(msg-: ARRAY OF CHAR);
 BEGIN
-  Fatal(msg, "")
+  C.Fatal(msg, "")
 END FontFatal;
 
 (* Position n has a font put in it: t_fp's part *)
@@ -3206,31 +2823,19 @@ BEGIN
   formfile := S.Concat(dir^, "/forms.ps");
   baselinefile := S.Concat(dir^, "/baseline.ps");
   fontdir := RoffData.fontDir; hostfontdir := NIL;
-  realdev := S.New("post"); devname := S.New(""); realIsDev := FALSE;
   formsperpage := 1; copies := 1; encoding := 0; realencoding := 0;
-  languageLevel := 0; binary := 0; res := 0; printed := 0; lastpg := 0;
+  languageLevel := 0; binary := 0; lastpg := 0;
   slop := 0; rvslop := 0; pointslop := Slop; widthfac := 0;
-  eflag := FALSE; sflag := FALSE; ignore := FALSE; picflag := TRUE;
+  eflag := FALSE; sflag := FALSE; picflag := TRUE;
   initialized := FALSE; seenpage := FALSE;
   gotdraw := FALSE; gotbaseline := FALSE; gotcolor := FALSE; inpath := FALSE;
   color := DefaultColor; wantcolor := FALSE;
-  marks := {}; lineno := 0; acct := -1;
-  mediasize.flag := {}; mediasize.val[0] := 0; mediasize.val[1] := 0;
-  trimat.flag := {}; bleedat.flag := {};
-  cropat.flag := {};
+  marks := {}; acct := -1;
   author := NIL; title := NIL; subject := NIL; keywords := NIL;
   NEW(bookmarks, 16); nbookmarks := 0;
-  linkcolor := S.New("0 0 1"); linkborder := S.New("0 0 1");
-  ulinkcolor := S.New("0 0 1"); ulinkborder := S.New("0 0 1");
-  linkborderstyle := NIL; ulinkborderstyle := NIL;
-  floatLimit := 33554431;  (* (2^25 - 1) * 2^103 *)
-  FOR i := 1 TO 103 DO floatLimit := floatLimit * 2 END;
-  NEW(olist, 16); nolist := 0;
-  font := 0; subfont := 0; size := 1; nsizes := 1; unitwidth := 0;
-  fractsize := 0; horscale := 1; pstab := NIL;
   lastx := -1; lastw := 0; lastfractsize := -1; lasthorscale := 1;
   textcount := 0; charcount := 0; stringstart := 0;
-  laststrstart := MIN(INTEGER); lastend := 0; wordspace := 0;
+  laststrstart := MIN(INTEGER); lastend := 0;
   lastAdded := 0X; put1sIndex := 0; lastc := 0; downloaded := NIL;
   NEW(strings, 2000); strptr := 0; spacecount := 0;
   track := 0; lasttrack := 0; tracked := 0;
@@ -3239,7 +2844,7 @@ BEGIN
   F.fatal := FontFatal; F.mounted := Mounted;
   Supply.rf := rf; Supply.sf := sf; Supply.fatal := FontFatal;
   Supply.need := NeedResource;
-  hpos := 0; vpos := 0;
+  NEW(writer); C.writer := writer;
   Reset
 END Init;
 
@@ -3252,7 +2857,7 @@ BEGIN
   p := Getopt.New(OptNames);
   Options(p);
   F.fontdir := fontdir;
-  Arguments(p);
+  C.Arguments(p);
   Done;
   Header;
   Account;

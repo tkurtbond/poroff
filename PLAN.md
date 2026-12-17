@@ -8565,6 +8565,73 @@ until the user asks for it.
 
 - On Phase 6.1's ditroff reader and Phase 5's fonts, retiring
   `ps2pdf` from the pipeline.
+- Begun at the user's request (2026-12-17). Survey (2026-12-17):
+  - dpost's reading is apart from its writing in part already:
+    RoffDitroff and RoffScan read ditroff, DpostFont loads the fonts
+    (AFM, OpenType through RoffOtf), and DpostSupply reads the fonts
+    of `x X SupplyFont` (PFA, PFB, CFF, TrueType). The rest of what
+    a PDF writer needs to understand is in `src/dpost.Mod`: the
+    encodings and sub-fonts, `\D`'s shapes (draw.c), colors, paper
+    and boxes, the PDF marks and links, pictures.
+  - devps's fonts are all PDF's standard fourteen (Times, Helvetica,
+    Courier, Symbol, ZapfDingbats), so a document in them needs no
+    font embedded. A font mounted by its path (OpenType, TrueType)
+    or supplied must be embedded; pofonts' `OpenTypeSubset` and
+    `OpenTypePS` make subsets of it (Phase 17.2's work, for PDF).
+  - What PDF can't say: `x X PS`, `PSSetup`, the PostScript in
+    `BeginPath`'s and `DrawPath`'s text, and EPS pictures
+    (`x X PI`, `InlinePicture`).
+  - polout writes PDF, but its writer comes from Lout's z48.c (GPL
+    3); its own additions (images, the PostScript interpreter, the
+    painting device, gs for EPS) are GPL 3 too, as polout's new code.
+    polibz (`Zlib`, the system's zlib) compresses its streams.
+- The user's choices (2026-12-17, "#1a #2a #3a #4b #5a #6a #7a #8a
+  #9a #10a"):
+  - #1a: the tool is `dpdf`, beside `dpost` and `dhtml`.
+  - #2a: dpost's reading and its state that isn't PostScript move to
+    shared modules, PostScript and PDF two writers behind them, as
+    troff and nroff share TroffDev; dpost's output stays the same,
+    byte for byte.
+  - #3a: the PDF writer is new code in poroff, BSD 3-Clause, polout
+    read only as a guide; what comes from dpost stays CDDL.
+  - #4b: the standard fonts are embedded, from the URW base35 fonts
+    (as ps2pdf does), found through a setting or a variable (to
+    settle when chunk 3 reaches it, with where each host keeps them).
+  - #5a: OpenType and TrueType fonts embedded as subsets
+    (`OpenTypeSubset`), a supplied Type 1 font whole.
+  - #6a: an EPS picture made a PDF form by gs, as polout's
+    LoutPDFForm does; `x X PS` and `PSSetup` warned of and left out;
+    `DrawPath`'s usual operators understood.
+  - #7a: `x X PI` takes JPEG and PNG too, known by their first bytes.
+  - #8a: streams compressed with Flate through polibz, a new library
+    for poroff, to be installed on the six and sadric.
+  - #9a: case tests byte for byte (with an option leaving streams
+    uncompressed), and `make compare` on atla setting the corpus's
+    dpost documents both ways, `dpost | ps2pdf` against `dpdf`, by
+    `pdftotext` and by gs's pixels.
+  - #10a: when dpdf is done, podoc's `--pdf-engine=poroff` (on its
+    devel branch) uses it in place of `dpost | ps2pdf`.
+- Chunks: 1, the shared core, dpost unchanged; 2, text in the
+  standard fonts; 3, embedded fonts; 4, drawing, colors and paper;
+  5, marks and links; 6, pictures; 7, the corpus and the hosts.
+
+#### Phase 16.4, chunk 1: the shared core
+
+Done (2026-12-17, poc 0.21.0, on atla). `src/DpostCore.Mod` (CDDL,
+from dpost.c and misc.c) holds what dpost does that writes nothing:
+`conv`, `devcntrl` and `arguments`, the state they keep (the device,
+resolution, font, size, position, the paper's boxes, the links'
+looks), and the helpers that only read or reckon (`Atof`, `PageLength`,
+`LinkBox`, `OutList` and so on). It calls an abstract `Writer` for
+everything written; a method the writer doesn't define halts 109.
+`src/dpost.Mod` is now the PostScript writer behind it, each method
+calling the procedure that wrote the same before. Procedures that
+both reckon and write (PDF marks, bookmarks, colors, pictures) stay
+in dpost for now, and move to the core as dpdf needs them. dpost's
+output is the same, byte for byte: `make test` passes (dpost's cases
+unchanged), `make compare` gives 673 of 687 as before (the other
+fourteen agreed, dpost's three the manuals' G2), and `make valgrind`
+is clean over every tool's cases.
 
 ## Phase 17: Enhancements
 

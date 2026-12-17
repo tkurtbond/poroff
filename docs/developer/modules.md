@@ -143,8 +143,9 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `DpostOut` | The output streams, kept in memory | new, for `dpost.c`'s temporary files |
 | `DpostRequest` | `-R`'s requests | `dpost.d/request.c` |
 | `DpostFont` | Font positions and loading fonts into them | `dpost.c`, `misc.c` |
+| `DpostCore` | What dpost and dpdf share: reading ditroff, the place, fonts and sizes, pages, paper and links' looks, with the output behind an abstract `Writer` | `dpost.c` (`conv`, `devcntrl`, `arguments`, `t_size`, `t_papersize`, `t_cutat`), `misc.c` (`error`, `out_list`) |
 | `DpostSupply` | The fonts `x X SupplyFont` names: PFA, PFB, CFF, Type 42 | `dpost.c`, `otf.c` |
-| `dpost` | The command: ditroff to PostScript | `dpost.c`, `misc.c`, `glob.c`, `pictures.c`, `ps_include.c` |
+| `dpost` | The command, and the writer of PostScript behind `DpostCore` | `dpost.c`, `misc.c`, `glob.c`, `pictures.c`, `ps_include.c` |
 
 ## troff and nroff
 
