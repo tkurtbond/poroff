@@ -52,6 +52,31 @@ commands, run them by these names. Messages begin with the name the
 command was run by, `potroff: ...`; the man pages' text still says
 `troff`.
 
+### The URW fonts dpdf embeds
+
+dpdf embeds the 35 standard PostScript fonts as the URW base 35
+fonts, which it looks for in the directories of `URWFONTDIRS`,
+parted by colons. By default it lists where Fedora, Debian, FreeBSD,
+NetBSD and OpenBSD install them, so the usual package is all that is
+needed:
+
+| System | Package |
+|---|---|
+| Fedora | `urw-base35-fonts` |
+| Debian | `fonts-urw-base35` |
+| FreeBSD | `urw-base35-fonts` |
+| NetBSD | `urw-fonts` |
+| OpenBSD | `ghostscript-fonts` |
+
+Where they are elsewhere,
+
+    make install URWFONTDIRS=/opt/fonts/urw:/usr/share/fonts/urw-base35
+
+writes those directories into dpdf instead, and an environment variable
+`URWFONTDIRS` overrides them when dpdf runs. A font found nowhere is
+named in the PDF but not embedded, with a warning, and the PDF reader
+finds the font or stands in for it.
+
 ### What was installed
 
 `make install` writes the paths of the commands and man pages it

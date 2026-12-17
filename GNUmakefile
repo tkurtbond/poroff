@@ -57,6 +57,14 @@
 # tools/installdata makes when it copies data/ into the build tree and
 # $(DESTDIR)$(PREFIX).
 #
+# dpdf embeds the URW base 35 fonts, looked for in the directories of
+# URWFONTDIRS, parted by colons (as OpenType in each, then as Type 1),
+# which is written into RoffConfig and which an environment variable of
+# that name overrides when dpdf runs (PLAN.md, Phase 16.4, chunk 3,
+# #1a).
+# Its default lists where Fedora, Debian, FreeBSD, NetBSD and OpenBSD
+# install them.
+#
 # The libraries poroff uses (pounicode, pounix, pofonts, poDateTime)
 # are found in $(POCLIBDIR), ~/.local/lib/poc by default, where their
 # own makefiles install them. It does not follow PREFIX.
@@ -69,6 +77,10 @@ DATADIR ?= $(PREFIX)/share/poroff
 LIBEXECDIR ?= $(PREFIX)/libexec/poroff
 INDEXDIR ?= $(PREFIX)/lib/poroff
 PROGRAM_PREFIX ?=
+URWFONTDIRS ?= /usr/share/fonts/urw-base35:/usr/share/fonts/opentype/urw-base35:$\
+/usr/share/fonts/type1/urw-base35:/usr/local/share/fonts/urw-base35-fonts:$\
+/usr/share/X11/fonts/urw-fonts:/usr/pkg/share/fonts/urw-base35-lppl:$\
+/usr/pkg/share/fonts/urw:/usr/local/share/fonts/ghostscript
 # man-db and FreeBSD's man find it from $(BINDIR) on PATH (Phase 15.1, #1a)
 MANDIR ?= $(PREFIX)/share/man
 REFERENCE ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucb
@@ -176,13 +188,13 @@ INSTALL_CONFIG := $(BUILD)/install/gen/RoffConfig.Mod
 $(CONFIG): FORCE
 	@mkdir -p $(dir $@)
 	@tools/mkconfig $(CURDIR)/$(B_DATA) $(CURDIR)/$(B_LIBEXEC) \
-	  $(CURDIR)/$(B_INDEX) $(CURDIR)/$(BUILD)/bin '' > $@.new
+	  $(CURDIR)/$(B_INDEX) $(CURDIR)/$(BUILD)/bin '' '$(URWFONTDIRS)' > $@.new
 	@if cmp -s $@.new $@; then rm -f $@.new; else mv $@.new $@; fi
 
 $(INSTALL_CONFIG): FORCE
 	@mkdir -p $(dir $@)
 	@tools/mkconfig '$(DATADIR)' '$(LIBEXECDIR)' '$(INDEXDIR)' '$(BINDIR)' \
-	  '$(PROGRAM_PREFIX)' > $@.new
+	  '$(PROGRAM_PREFIX)' '$(URWFONTDIRS)' > $@.new
 	@if cmp -s $@.new $@; then rm -f $@.new; else mv $@.new $@; fi
 
 # what poc -version says, rewritten only when it changes, so that what is
@@ -227,7 +239,7 @@ $(BUILD)/man.passed: $(MANSRC) tools/installman tools/checkman \
 	touch $@
 
 $(BUILD)/test/%.passed: test/%.Mod test/%.expected $$(wildcard test/$$*.errors) \
-  $(SRCS) $(TESTLIBS) $(CONFIG) $(POC_STAMP) $(DATA_STAMP) $$(shell find test/dev test/afm test/otf test/fontmap test/ditroff test/supply test/nterm test/pic test/grap test/refer -type f)
+  $(SRCS) $(TESTLIBS) $(CONFIG) $(POC_STAMP) $(DATA_STAMP) $$(shell find test/dev test/afm test/otf test/fontmap test/ditroff test/supply test/urw test/nterm test/pic test/grap test/refer -type f)
 	mkdir -p $(BUILD)/test
 	$(POC) $(POCFLAGS) -library-path $(POCLIBDIR) -import-path src \
 	  -import-path $(BUILD)/gen -import-path test -output-dir $(BUILD)/test \

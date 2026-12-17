@@ -1,0 +1,53 @@
+x T ps
+x res 720 1 1
+x init
+x font 1 R
+x font 2 CW
+x font 3 CB
+x font 4 H
+x font 5 HB
+x font 6 S
+p1
+s24
+f1
+H720
+V1440
+cA
+h180
+cb
+f2
+H720
+V2160
+cA
+h180
+cb
+f3
+H720
+V2880
+cA
+h180
+cb
+f4
+H720
+V3600
+cA
+h180
+cb
+f5
+H720
+V4320
+cA
+h180
+cb
+f6
+H720
+V5040
+Cul
+h240
+Csr
+h240
+Cis
+h240
+Cif
+x trailer
+x stop

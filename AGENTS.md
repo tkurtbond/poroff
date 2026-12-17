@@ -555,6 +555,22 @@ valgrind is clean, and the tests pass on the five x86 BSD hosts and
 sadric. Phase 16.3 is done: at 844dcd7 the tests pass on the six
 (2026-12-17), and every upstream tool poroff ports is ported (Phase
 16.4, a PDF writer, waits until the user asks).
+Of Phase 16.4, dpdf, troff's output as PDF (the user's #1a to #10a
+but #4b, PLAN.md), chunk 1 is done (2026-12-17, poc 0.21.0, on
+atla): dpost's reading and the state that writes nothing are in
+`src/DpostCore.Mod`, behind an abstract `Writer` (halt 109), dpost's
+output the same byte for byte. Chunk 2 is done (2026-12-17, on atla):
+`src/dpdf.Mod` with `src/DpdfFonts.Mod` and the PDF modules sets text
+in the standard fonts, each with a ToUnicode map, its streams
+compressed through polibz; `make test` and `make valgrind` pass.
+Chunk 3 is done (2026-12-17, on atla): dpdf embeds the URW base 35
+fonts (`src/DpdfUrw.Mod`, `src/DpdfEmbed.Mod`), found in
+`URWFONTDIRS` (a make variable written into RoffConfig, which the
+environment overrides), an `.otf` as the subset used, a `.t1` or
+`.pfb` whole, Nimbus Roman standing in for Varitimes, warned of; its
+cases use small fonts `tools/mkurwtests` makes in `test/urw`. Its 10
+cases pass, valgrind is clean on them, and the tests pass on the five
+x86 BSD hosts.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`
@@ -790,8 +806,10 @@ work in a checkout on a host. From atla, all six at once:
 
 with T a session directory under `/usr/local/sw/tmp`. OpenBSD's
 `mktemp` needs at least six Xs. Each host needs
-pounicode, pounix, pofonts and poDateTime installed for `-OC`
-in `~/.local/lib/poc`; pofonts was there at its 9bc2a0b on 2026-12-07,
+pounicode, pounix, pofonts, poDateTime and polibz installed for `-OC`
+in `~/.local/lib/poc`; polibz (41f9ec9, from a `git archive`, its
+tests passing there) was installed on the five x86 hosts on
+2026-12-17, and is still to go to rackhir and sadric; pofonts was there at its 9bc2a0b on 2026-12-07,
 and poDateTime's `Calendar` and `TimeZones` were there for `-OC` on all
 six on 2026-12-07 (which version is still to be checked);
 pounix was installed on all six on 2026-11-23 (from a `git archive` of

@@ -1,0 +1,115 @@
+StartFontMetrics 4.1
+FontName NimbusSanL-Regu
+FullName NimbusSanL-Regu
+Weight Medium
+ItalicAngle 0
+IsFixedPitch false
+FontBBox -17 -225 1000 775
+CapHeight 700
+XHeight 450
+Ascender 750
+Descender -200
+StdVW 80
+StartCharMetrics 100
+C -1 ; WX 278 ; N space ; B 0 0 0 0 ;
+C -1 ; WX 278 ; N exclam ; B 90 0 187 718 ;
+C -1 ; WX 355 ; N quotedbl ; B 70 463 285 718 ;
+C -1 ; WX 556 ; N numbersign ; B 28 0 529 688 ;
+C -1 ; WX 556 ; N dollar ; B 32 -115 520 775 ;
+C -1 ; WX 889 ; N percent ; B 39 -19 850 703 ;
+C -1 ; WX 667 ; N ampersand ; B 44 -15 645 718 ;
+C -1 ; WX 222 ; N quoteright ; B 53 463 157 718 ;
+C -1 ; WX 333 ; N parenleft ; B 68 -207 299 733 ;
+C -1 ; WX 333 ; N parenright ; B 34 -207 265 733 ;
+C -1 ; WX 389 ; N asterisk ; B 39 431 349 718 ;
+C -1 ; WX 584 ; N plus ; B 39 0 545 505 ;
+C -1 ; WX 278 ; N comma ; B 87 -147 191 106 ;
+C -1 ; WX 333 ; N hyphen ; B 44 232 289 322 ;
+C -1 ; WX 278 ; N period ; B 87 0 191 106 ;
+C -1 ; WX 278 ; N slash ; B -17 -19 295 737 ;
+C -1 ; WX 556 ; N zero ; B 37 -19 519 703 ;
+C -1 ; WX 556 ; N one ; B 101 0 359 703 ;
+C -1 ; WX 556 ; N two ; B 26 0 507 703 ;
+C -1 ; WX 556 ; N three ; B 34 -19 522 703 ;
+C -1 ; WX 556 ; N four ; B 25 0 523 703 ;
+C -1 ; WX 556 ; N five ; B 32 -19 514 688 ;
+C -1 ; WX 556 ; N six ; B 38 -19 518 703 ;
+C -1 ; WX 556 ; N seven ; B 37 0 523 688 ;
+C -1 ; WX 556 ; N eight ; B 38 -19 517 703 ;
+C -1 ; WX 556 ; N nine ; B 42 -19 514 703 ;
+C -1 ; WX 278 ; N colon ; B 87 0 191 516 ;
+C -1 ; WX 278 ; N semicolon ; B 87 -147 191 516 ;
+C -1 ; WX 584 ; N less ; B 48 11 536 495 ;
+C -1 ; WX 584 ; N equal ; B 39 115 545 390 ;
+C -1 ; WX 584 ; N greater ; B 48 11 536 495 ;
+C -1 ; WX 556 ; N question ; B 56 0 492 727 ;
+C -1 ; WX 1015 ; N at ; B 147 -19 868 737 ;
+C -1 ; WX 667 ; N A ; B 14 0 654 718 ;
+C -1 ; WX 667 ; N B ; B 74 0 627 718 ;
+C -1 ; WX 722 ; N C ; B 44 -19 681 737 ;
+C -1 ; WX 722 ; N D ; B 81 0 674 718 ;
+C -1 ; WX 667 ; N E ; B 86 0 616 718 ;
+C -1 ; WX 611 ; N F ; B 86 0 583 718 ;
+C -1 ; WX 778 ; N G ; B 48 -19 704 737 ;
+C -1 ; WX 722 ; N H ; B 77 0 646 718 ;
+C -1 ; WX 278 ; N I ; B 91 0 188 718 ;
+C -1 ; WX 500 ; N J ; B 17 -19 428 718 ;
+C -1 ; WX 667 ; N K ; B 76 0 663 718 ;
+C -1 ; WX 556 ; N L ; B 76 0 537 718 ;
+C -1 ; WX 833 ; N M ; B 73 0 761 718 ;
+C -1 ; WX 722 ; N N ; B 76 0 646 718 ;
+C -1 ; WX 778 ; N O ; B 39 -19 739 737 ;
+C -1 ; WX 667 ; N P ; B 86 0 622 718 ;
+C -1 ; WX 778 ; N Q ; B 39 -56 739 737 ;
+C -1 ; WX 722 ; N R ; B 88 0 684 718 ;
+C -1 ; WX 667 ; N S ; B 49 -19 620 737 ;
+C -1 ; WX 611 ; N T ; B 14 0 597 718 ;
+C -1 ; WX 722 ; N U ; B 79 -19 644 718 ;
+C -1 ; WX 667 ; N V ; B 20 0 647 718 ;
+C -1 ; WX 944 ; N W ; B 16 0 928 718 ;
+C -1 ; WX 667 ; N X ; B 19 0 648 718 ;
+C -1 ; WX 667 ; N Y ; B 14 0 653 718 ;
+C -1 ; WX 611 ; N Z ; B 23 0 588 718 ;
+C -1 ; WX 278 ; N bracketleft ; B 63 -196 250 722 ;
+C -1 ; WX 278 ; N backslash ; B -17 -19 295 737 ;
+C -1 ; WX 278 ; N bracketright ; B 28 -196 215 722 ;
+C -1 ; WX 469 ; N asciicircum ; B -14 264 483 688 ;
+C -1 ; WX 556 ; N underscore ; B 0 -125 556 -75 ;
+C -1 ; WX 222 ; N quoteleft ; B 65 470 169 725 ;
+C -1 ; WX 556 ; N a ; B 36 -15 530 538 ;
+C -1 ; WX 556 ; N b ; B 58 -15 517 718 ;
+C -1 ; WX 500 ; N c ; B 30 -15 477 538 ;
+C -1 ; WX 556 ; N d ; B 35 -15 499 718 ;
+C -1 ; WX 556 ; N e ; B 40 -15 516 538 ;
+C -1 ; WX 278 ; N f ; B 14 0 262 728 ;
+C -1 ; WX 556 ; N g ; B 40 -220 499 538 ;
+C -1 ; WX 556 ; N h ; B 65 0 491 718 ;
+C -1 ; WX 222 ; N i ; B 67 0 155 718 ;
+C -1 ; WX 222 ; N j ; B -16 -210 155 718 ;
+C -1 ; WX 500 ; N k ; B 67 0 501 718 ;
+C -1 ; WX 222 ; N l ; B 67 0 155 718 ;
+C -1 ; WX 833 ; N m ; B 65 0 769 538 ;
+C -1 ; WX 556 ; N n ; B 65 0 491 538 ;
+C -1 ; WX 556 ; N o ; B 35 -14 521 538 ;
+C -1 ; WX 556 ; N p ; B 58 -207 517 538 ;
+C -1 ; WX 556 ; N q ; B 35 -207 494 538 ;
+C -1 ; WX 333 ; N r ; B 77 0 332 538 ;
+C -1 ; WX 500 ; N s ; B 32 -15 464 538 ;
+C -1 ; WX 278 ; N t ; B 14 -7 257 669 ;
+C -1 ; WX 556 ; N u ; B 68 -15 489 523 ;
+C -1 ; WX 500 ; N v ; B 8 0 492 523 ;
+C -1 ; WX 722 ; N w ; B 14 0 709 523 ;
+C -1 ; WX 500 ; N x ; B 11 0 490 523 ;
+C -1 ; WX 500 ; N y ; B 11 -214 489 523 ;
+C -1 ; WX 500 ; N z ; B 31 0 469 523 ;
+C -1 ; WX 334 ; N braceleft ; B 42 -196 292 722 ;
+C -1 ; WX 260 ; N bar ; B 94 -225 167 775 ;
+C -1 ; WX 334 ; N braceright ; B 42 -196 292 722 ;
+C -1 ; WX 584 ; N asciitilde ; B 61 180 523 326 ;
+C -1 ; WX 500 ; N fi ; B 14 0 434 728 ;
+C -1 ; WX 500 ; N fl ; B 14 0 432 728 ;
+C -1 ; WX 556 ; N endash ; B 0 240 556 313 ;
+C -1 ; WX 350 ; N bullet ; B 18 202 333 517 ;
+C -1 ; WX 1000 ; N emdash ; B 0 240 1000 313 ;
+EndCharMetrics
+EndFontMetrics

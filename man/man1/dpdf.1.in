@@ -61,6 +61,38 @@ so that text copied or searched for in a PDF reader
 is the text set,
 ligatures and the special fonts' characters included.
 .PP
+The 35 standard PostScript fonts are embedded
+as the URW base 35 fonts, which are made to match them,
+so that the PDF looks the same in every reader.
+A font's OpenType file
+.RI ( name .otf,
+URW's naming of 2020)
+is taken where there is one,
+and only the glyphs the document uses are embedded;
+otherwise its Type 1 file is embedded whole:
+.IR name .t1
+(2020), or
+.IR name .pfb
+(2003),
+each only with its
+.I .afm
+beside it.
+A font is looked for in each of
+.BR URWFONTDIRS 's
+directories in turn,
+as an OpenType font in all of them first.
+A font not found is named in the PDF but not embedded,
+for the reader to find or stand in for.
+.BR devpost 's
+Varitimes fonts
+.RB ( VR ,
+.BR VI ,
+.BR VB ,
+.BR VX )
+have no URW font:
+Nimbus Roman's four are embedded in their place,
+under Varitimes's widths, and warned of.
+.PP
 The options are:
 .TP 10
 .BI \-c " num"
@@ -161,6 +193,13 @@ since a PDF must have one.
 .B SOURCE_DATE_EPOCH
 If set, the time given as the PDF's creation date,
 in seconds since 1970, in place of now.
+.TP
+.B URWFONTDIRS
+The directories to look for the URW fonts in,
+parted by colons,
+in place of those
+.I dpdf
+was built with.
 .SH EXAMPLES
 .EX
 tbl paper.ms | troff \-ms | dpdf > paper.pdf
@@ -171,6 +210,25 @@ tbl paper.ms | troff \-ms | dpdf > paper.pdf
 .TQ
 .B /usr/ucblib/doctools/font/devpost/*
 The fonts' descriptions.
+.TP
+.B /usr/share/fonts/urw-base35
+The URW fonts on Fedora;
+.I dpdf
+is built to look in the directories other systems keep them in too:
+.B /usr/share/fonts/opentype/urw-base35
+and
+.B /usr/share/fonts/type1/urw-base35
+(Debian),
+.B /usr/local/share/fonts/urw-base35-fonts
+(FreeBSD),
+.B /usr/pkg/share/fonts/urw-base35-lppl
+(NetBSD),
+.B /usr/local/share/fonts/ghostscript
+(OpenBSD),
+and the older fonts'
+.B /usr/share/X11/fonts/urw-fonts
+and
+.BR /usr/pkg/share/fonts/urw .
 .TP
 .B /usr/lib/lp/postscript/dpost.ps
 .IR dpost 's
@@ -191,12 +249,17 @@ in
 output)
 that the font has no glyph for
 is warned of and left out.
+So is a font not found in
+.BR URWFONTDIRS ,
+a Varitimes font embedded as Nimbus Roman,
+and a glyph an embedded font hasn't
+(named with the PostScript font,
+the URW font in parentheses),
+each once.
 .SH BUGS
 .I Dpdf
 is being written.
-For now it sets only text,
-in the fonts a PDF reader has built in or can find,
-named but not embedded.
+For now it sets only text.
 Drawing, colors, marks, links, bookmarks, pictures,
 .BR "x X SupplyFont" 's
 fonts and

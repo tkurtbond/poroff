@@ -383,7 +383,7 @@ END Show;
 (* The glyph at index i of position k, at the place set *)
 PROCEDURE DrawGlyph(k, i: INTEGER);
   VAR m: F.Mount; af: RoffAfm.Font; name, base: S.String;
-    adjust, code, dx, dy: INTEGER; w, a, c, d: LONGREAL; t: Fonts.Font;
+    adjust, code: INTEGER; w, a, c, d, dx, dy: LONGREAL; t: Fonts.Font;
 BEGIN
   IF ~pageOn THEN RETURN END;
   m := F.mounts[k]; name := NIL;
@@ -411,7 +411,7 @@ BEGIN
   END;
   w := Round(m.width[i] * 72000.0D0 / (LONG(C.unitwidth) * F.dev.res), 3);
   Fonts.Glyph(pdf, base, adjust, name^, w, t, code);
-  Fonts.Adjust(adjust, name^, dx, dy);
+  Fonts.Adjust(t, name^, dx, dy);
   FontMatrix(k, a, c, d);
   a := Round(a, 4); c := Round(c, 4); d := Round(d, 4);
   IF a > 0 THEN

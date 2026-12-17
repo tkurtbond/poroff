@@ -11,17 +11,23 @@ MODULE DpdfFonts;
 
    Each PDF font is a Type 1 font named by its base font, with its
    Differences from the base font's encoding, its Widths and a ToUnicode
-   map (#4a), ligatures given as their letters. Chunk 2 embeds nothing:
-   the base fonts are the standard ones a reader has.
+   map (#4a), ligatures given as their letters. A standard font is
+   embedded, the URW font DpdfEmbed finds for it (chunk 3), and named as
+   that font is, with its FontDescriptor; its Differences then give
+   every code used, since an embedded font's own encoding is its own.
+   A font not found is named by its base font, for the reader's own.
 
    The special fonts that dpost.ps adjusts with Sdefs and S1defs
    (Symbol, and Times-Roman as S1) have glyphs moved: an adjustment
    gives the move, from the left side bearing and its height that the
-   Metrics entries set, less the AFM's.
+   Metrics entries set, less the font's own: the embedded glyph's box,
+   else the box of the glyph in Adobe's AFM, which a reader's own font
+   has.
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
-IMPORT S := RoffStrings, Out := DpostOut, P := PdfFile, PdfEnc, RoffUnimap;
+IMPORT S := RoffStrings, Out := DpostOut, P := PdfFile, PdfEnc, RoffUnimap,
+  Embed := DpdfEmbed;
 
 CONST
   (* The adjustments *)
@@ -40,6 +46,7 @@ TYPE
     id: INTEGER;  (* the resource's name is F and id *)
     names: ARRAY 256 OF S.String;  (* by code, NIL if free *)
     widths: ARRAY 256 OF LONGREAL;
+    embed: Embed.Embed;  (* the base font's embedding, or NIL *)
     overflow: Font;  (* the next font of the same base, or NIL *)
     next: Font  (* every font, in the order made *)
   END;
@@ -62,6 +69,7 @@ PROCEDURE NewFont(f: P.File; base: S.String; adjust: INTEGER): Font;
 BEGIN
   NEW(t); t.base := base; t.adjust := adjust; t.enc := Encoding(base^);
   t.obj := P.Reserve(f); INC(nfonts); t.id := nfonts;
+  t.embed := Embed.Get(f, base^);
   FOR i := 0 TO 255 DO t.names[i] := NIL; t.widths[i] := 0 END;
   t.overflow := NIL; t.next := NIL;
   IF last = NIL THEN first := t ELSE last.next := t END;
@@ -123,28 +131,39 @@ BEGIN
     END
   END;
   t.names[c] := S.New(name); t.widths[c] := w;
+  IF t.embed # NIL THEN Embed.Use(t.embed, name) END;
   font := t; code := c
 END Glyph;
 
-(* The move of glyph name in a font adjusted by adjust, in thousandths
-   of an em: Sdefs' and S1defs' sidebearings less the AFM's llx, and
-   their heights; _Sdefsadj puts the underscore's top at -252 *)
-PROCEDURE Adjust*(adjust: INTEGER; name-: ARRAY OF CHAR; VAR dx, dy: INTEGER);
+(* The move of glyph name in font t, in thousandths of an em: Sdefs'
+   and S1defs' sidebearings (sbx) less the glyph's own left (llx), and
+   their heights (sby); _Sdefsadj puts devps's underscore's bottom at
+   -252. llx and lly are the embedded glyph's, else Adobe's AFM's. *)
+PROCEDURE Adjust*(t: Font; name-: ARRAY OF CHAR; VAR dx, dy: LONGREAL);
+  VAR sbx, sby, llx, lly, ellx, elly: LONGREAL; adjusted: BOOLEAN;
 BEGIN
-  dx := 0; dy := 0;
-  IF (adjust = SymbolPs) OR (adjust = SymbolPost) THEN
-    IF S.Equal(name, "underscore") THEN
-      dx := 2;
-      IF adjust = SymbolPs THEN dy := -127 END
-    ELSIF S.Equal(name, "radical") THEN dx := -10
-    ELSIF S.Equal(name, "radicalex") THEN dx := -530
-    ELSIF S.Equal(name, "integral") THEN dx := 98; dy := -50
-    ELSIF S.Equal(name, "infinity") THEN dx := -16; dy := -75
+  dx := 0; dy := 0; adjusted := TRUE; sby := 0; lly := 0;
+  IF (t.adjust = SymbolPs) OR (t.adjust = SymbolPost) THEN
+    IF S.Equal(name, "underscore") THEN sbx := 0; llx := -2; lly := -125
+    ELSIF S.Equal(name, "radical") THEN sbx := 0; llx := 10
+    ELSIF S.Equal(name, "radicalex") THEN sbx := -50; llx := 480
+    ELSIF S.Equal(name, "integral") THEN sbx := 100; sby := -50; llx := 2
+    ELSIF S.Equal(name, "infinity") THEN sbx := 10; sby := -75; llx := 26
+    ELSE adjusted := FALSE
     END
-  ELSIF adjust = Times1 THEN
-    IF S.Equal(name, "underscore") THEN dy := 80
-    ELSIF S.Equal(name, "endash") THEN dx := 7; dy := 90
+  ELSIF t.adjust = Times1 THEN
+    IF S.Equal(name, "underscore") THEN sbx := 0; sby := 80; llx := 0
+    ELSIF S.Equal(name, "endash") THEN sbx := 7; sby := 90; llx := 0
+    ELSE adjusted := FALSE
     END
+  ELSE adjusted := FALSE
+  END;
+  IF adjusted THEN
+    IF (t.embed # NIL) & Embed.Box(t.embed, name, ellx, elly) THEN
+      llx := ellx; lly := elly
+    END;
+    dx := sbx - llx; dy := sby;
+    IF (t.adjust = SymbolPs) & S.Equal(name, "underscore") THEN dy := -(lly + 252) END
   END
 END Adjust;
 
@@ -306,26 +325,31 @@ BEGIN
   P.Stream(f, obj, "", s)
 END ToUnicode;
 
-(* Whether code c of t has a glyph that isn't the base font's own *)
+(* Whether code c of t has a glyph that isn't the base font's own; every
+   glyph, if the font is embedded *)
 PROCEDURE Differs(t: Font; c: INTEGER): BOOLEAN;
   VAR natural: S.String;
 BEGIN
+  IF t.embed # NIL THEN RETURN t.names[c] # NIL END;
   natural := PdfEnc.Name(t.enc, c);
   RETURN (t.names[c] # NIL) & ((natural = NIL) OR ~S.Equal(natural^, t.names[c]^))
 END Differs;
 
 (* Font t, and its ToUnicode map *)
 PROCEDURE WriteFont(f: P.File; t: Font);
-  VAR o: Out.Stream; c, lo, hi, tu, col: INTEGER;
+  VAR o: Out.Stream; c, lo, hi, tu, col: INTEGER; name: S.String;
 BEGIN
   lo := 1;
   WHILE (lo < 256) & (t.names[lo] = NIL) DO INC(lo) END;
   hi := 255;
   WHILE (hi > 0) & (t.names[hi] = NIL) DO DEC(hi) END;
+  IF t.embed # NIL THEN Embed.Write(f, t.embed) END;
   tu := P.Reserve(f);
   o := f.out;
   P.Begin(f, t.obj);
-  Out.String(o, "<< /Type /Font /Subtype /Type1 /BaseFont "); P.Name(o, t.base^);
+  Out.String(o, "<< /Type /Font /Subtype /Type1 /BaseFont ");
+  IF t.embed # NIL THEN name := Embed.Name(t.embed) ELSE name := t.base END;
+  P.Name(o, name^);
   Out.Ln(o);
   IF lo <= hi THEN
     Out.String(o, "/FirstChar "); Out.Int(o, lo);
@@ -349,6 +373,9 @@ BEGIN
       END
     END;
     Out.String(o, " ] >>"); Out.Ln(o)
+  END;
+  IF t.embed # NIL THEN
+    Out.String(o, "/FontDescriptor "); P.Ref(o, Embed.Desc(t.embed)); Out.Ln(o)
   END;
   Out.String(o, "/ToUnicode "); P.Ref(o, tu); Out.String(o, " >>"); Out.Ln(o);
   P.End(f);

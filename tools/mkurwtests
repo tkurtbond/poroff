@@ -1,0 +1,334 @@
+#!/usr/bin/env python3
+# mkurwtests: writes the small stand-ins for the URW base 35 fonts that
+# dpdf's cases embed (test/cases/dpdf, PLAN.md, Phase 16.4, chunk 3,
+# the user's #4a) into test/urw. Run from the top of the tree; its
+# output is committed, so it is run only to change the fonts.
+#
+# Every glyph is a rectangle, its box the one devps's AFM gives the
+# glyph (data/font/devps), or (50, 0, width - 50, 700) for a font with
+# no AFM there. The fonts are real enough for ghostscript to draw:
+#
+#   test/urw/otf/*.otf   2020's names, CFF outlines: dpdf embeds the
+#                        glyphs a document uses. Symbol's underscore
+#                        reaches lower than its AFM's, so its moves are
+#                        seen to come from the font's own box.
+#   test/urw/t1/*.t1     2020's Type 1, with .afm: Courier's four, three
+#                        with their encrypted part binary, as Fedora's
+#                        are, and Courier-Bold's as hex. Times-Roman's
+#                        is here too, and its .otf in a later directory
+#                        is still taken first.
+#   test/urw/pfb/*.pfb   2003's names, PFB segments, with .afm:
+#                        Helvetica's four. NimbusSans-Regular.t1 is
+#                        here with no .afm, so it is passed over.
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE).
+
+import sys
+sys.dont_write_bytecode = True  # no __pycache__ in tools
+import importlib.machinery
+import importlib.util
+import os
+import struct
+
+here = os.path.dirname(os.path.abspath(__file__))
+loader = importlib.machinery.SourceFileLoader(
+    "mkotftests", os.path.join(here, "mkotftests"))
+spec = importlib.util.spec_from_loader("mkotftests", loader)
+otf = importlib.util.module_from_spec(spec)
+loader.exec_module(otf)
+
+AFMDIR = "data/font/devps"
+
+# PostScript name, 2020 name, 2003 name, devps's AFM (or None)
+FONTS = [
+    ("Times-Roman", "NimbusRoman-Regular", "n021003l", "R"),
+    ("Times-Italic", "NimbusRoman-Italic", "n021023l", "I"),
+    ("Times-Bold", "NimbusRoman-Bold", "n021004l", "B"),
+    ("Times-BoldItalic", "NimbusRoman-BoldItalic", "n021024l", "BI"),
+    ("Helvetica", "NimbusSans-Regular", "n019003l", "H"),
+    ("Helvetica-Oblique", "NimbusSans-Italic", "n019023l", "HI"),
+    ("Helvetica-Bold", "NimbusSans-Bold", "n019004l", "HB"),
+    ("Helvetica-BoldOblique", "NimbusSans-BoldItalic", "n019024l", "HX"),
+    ("Helvetica-Narrow", "NimbusSansNarrow-Regular", "n019043l", None),
+    ("Helvetica-Narrow-Oblique", "NimbusSansNarrow-Oblique", "n019063l",
+     None),
+    ("Helvetica-Narrow-Bold", "NimbusSansNarrow-Bold", "n019044l", None),
+    ("Helvetica-Narrow-BoldOblique", "NimbusSansNarrow-BoldOblique",
+     "n019064l", None),
+    ("Courier", "NimbusMonoPS-Regular", "n022003l", "CW"),
+    ("Courier-Oblique", "NimbusMonoPS-Italic", "n022023l", "CI"),
+    ("Courier-Bold", "NimbusMonoPS-Bold", "n022004l", "CB"),
+    ("Courier-BoldOblique", "NimbusMonoPS-BoldItalic", "n022024l", "CX"),
+    ("AvantGarde-Book", "URWGothic-Book", "a010013l", None),
+    ("AvantGarde-BookOblique", "URWGothic-BookOblique", "a010033l", None),
+    ("AvantGarde-Demi", "URWGothic-Demi", "a010015l", None),
+    ("AvantGarde-DemiOblique", "URWGothic-DemiOblique", "a010035l", None),
+    ("Bookman-Light", "URWBookman-Light", "b018012l", None),
+    ("Bookman-LightItalic", "URWBookman-LightItalic", "b018032l", None),
+    ("Bookman-Demi", "URWBookman-Demi", "b018015l", None),
+    ("Bookman-DemiItalic", "URWBookman-DemiItalic", "b018035l", None),
+    ("NewCenturySchlbk-Roman", "C059-Roman", "c059013l", None),
+    ("NewCenturySchlbk-Italic", "C059-Italic", "c059033l", None),
+    ("NewCenturySchlbk-Bold", "C059-Bold", "c059016l", None),
+    ("NewCenturySchlbk-BoldItalic", "C059-BdIta", "c059036l", None),
+    ("Palatino-Roman", "P052-Roman", "p052003l", None),
+    ("Palatino-Italic", "P052-Italic", "p052023l", None),
+    ("Palatino-Bold", "P052-Bold", "p052004l", None),
+    ("Palatino-BoldItalic", "P052-BoldItalic", "p052024l", None),
+    ("ZapfChancery-MediumItalic", "Z003-MediumItalic", "z003034l", None),
+    ("Symbol", "StandardSymbolsPS", "s050000l", "S"),
+    ("ZapfDingbats", "D050000L", "d050000l", "ZD"),
+]
+
+T1 = {"Courier", "Courier-Oblique", "Courier-Bold", "Courier-BoldOblique"}
+HEX = {"Courier-Bold"}
+PFB = {"Helvetica", "Helvetica-Oblique", "Helvetica-Bold",
+       "Helvetica-BoldOblique"}
+# 2003's FontNames, as URW's were
+OLDNAMES = {"n019003l": "NimbusSanL-Regu", "n019023l": "NimbusSanL-ReguItal",
+            "n019004l": "NimbusSanL-Bold", "n019024l": "NimbusSanL-BoldItal"}
+
+# a font's glyphs where its AFM isn't devps's, and a Type 1 font's
+# (kept few, as a Type 1 font is embedded whole)
+SMALL = ("space exclam quotedbl numbersign dollar percent ampersand "
+         "quoteright parenleft parenright asterisk plus comma hyphen period "
+         "slash zero one two three four five six seven eight nine colon "
+         "semicolon less equal greater question at A B C D E F G H I J K L "
+         "M N O P Q R S T U V W X Y Z bracketleft backslash bracketright "
+         "asciicircum underscore quoteleft a b c d e f g h i j k l m n o p q "
+         "r s t u v w x y z braceleft bar braceright asciitilde endash "
+         "emdash fi fl bullet").split()
+
+
+def afm_glyphs(stem):
+    """[(name, width, box)] from devps's AFM stem"""
+    out = []
+    with open(os.path.join(AFMDIR, stem + ".afm"), encoding="latin-1") as f:
+        for line in f:
+            if not line.startswith("C "):
+                continue
+            name, w, box = None, 0, None
+            for part in line.split(";"):
+                p = part.split()
+                if not p:
+                    continue
+                if p[0] == "N":
+                    name = p[1]
+                elif p[0] == "WX":
+                    w = int(p[1])
+                elif p[0] == "B":
+                    box = tuple(int(v) for v in p[1:5])
+            if name is not None:
+                out.append((name, w, box))
+    return out
+
+
+def glyphs(ps, stem, small):
+    if stem is None:
+        return [(n, 600, None if n == "space" else (50, 0, 550, 700))
+                for n in SMALL]
+    g = afm_glyphs(stem)
+    if small:
+        g = [x for x in g if x[0] in SMALL]
+    if ps == "Symbol":
+        g = [(n, w, (b[0], -150, b[2], b[3]) if n == "underscore" else b)
+             for n, w, b in g]
+    return g
+
+
+def empty(box):
+    return box is None or box[0] >= box[2] or box[1] >= box[3]
+
+
+# CFF (Type 2) and Type 1 charstrings
+
+def t2num(v):
+    if -107 <= v <= 107:
+        return bytes([v + 139])
+    if 108 <= v <= 1131:
+        v -= 108
+        return bytes([(v >> 8) + 247, v & 255])
+    if -1131 <= v <= -108:
+        v = -v - 108
+        return bytes([(v >> 8) + 251, v & 255])
+    return b"\x1c" + struct.pack(">h", v)
+
+
+def t1num(v):
+    if -1131 <= v <= 1131:
+        return t2num(v)
+    return b"\xff" + struct.pack(">i", v)
+
+
+def t2rect(box):
+    """a Type 2 charstring of box, its width the default"""
+    if empty(box):
+        return b"\x0e"
+    x0, y0, x1, y1 = box
+    return (t2num(x0) + t2num(y0) + b"\x15"  # rmoveto
+            + t2num(x1 - x0) + t2num(0) + t2num(0) + t2num(y1 - y0)
+            + t2num(x0 - x1) + t2num(0) + b"\x05"  # rlineto
+            + b"\x0e")
+
+
+def t1rect(w, box):
+    """a Type 1 charstring of box, of width w"""
+    if empty(box):
+        return t1num(0) + t1num(w) + b"\x0d\x0e"  # hsbw endchar
+    x0, y0, x1, y1 = box
+    return (t1num(x0) + t1num(w) + b"\x0d"  # hsbw: the point at (x0, 0)
+            + t1num(0) + t1num(y0) + b"\x15"
+            + t1num(x1 - x0) + t1num(0) + b"\x05"
+            + t1num(0) + t1num(y1 - y0) + b"\x05"
+            + t1num(x0 - x1) + t1num(0) + b"\x05"
+            + b"\x09\x0e")  # closepath endchar
+
+
+def encrypt(data, r):
+    out = bytearray()
+    for p in data:
+        c = p ^ (r >> 8)
+        r = ((c + r) * 52845 + 22719) & 0xFFFF
+        out.append(c)
+    return bytes(out)
+
+
+def bbox(gs):
+    boxes = [b for _, _, b in gs if not empty(b)]
+    return (min(b[0] for b in boxes), min(b[1] for b in boxes),
+            max(b[2] for b in boxes), max(b[3] for b in boxes))
+
+
+# OpenType
+
+def cff(fontname, gs, box):
+    """A CFF of glyphs gs, .notdef first, every name a string of its own"""
+    names = [n for n, _, _ in gs]
+    strings = [n.encode() for n in names]
+    charset = bytes([0]) + b"".join(struct.pack(">H", 391 + k)
+                                    for k in range(len(names)))
+    chars = otf.index([b"\x0e"] + [t2rect(b) for _, _, b in gs], 2)
+    private = otf.num(0) + b"\x14" + otf.num(0) + b"\x15"
+
+    def top(cs, cstr, priv):
+        return (b"".join(otf.num(v) for v in box) + b"\x05"
+                + otf.num(cs) + b"\x0f" + otf.num(cstr) + b"\x11"
+                + otf.num(len(private)) + otf.num(priv) + b"\x12")
+    hdr = bytes([1, 0, 4, 2])
+    front = lambda t: (hdr + otf.index([fontname.encode()]) + otf.index([t])
+                       + otf.index(strings, 2) + otf.index([]))
+    n = len(front(top(0, 0, 0)))
+    cs = n
+    cstr = cs + len(charset)
+    priv = cstr + len(chars)
+    out = front(top(cs, cstr, priv)) + charset + chars + private
+    assert len(front(top(cs, cstr, priv))) == n
+    return out
+
+
+def opentype(fontname, gs):
+    box = bbox(gs)
+    n = len(gs) + 1
+    return otf.sfnt(b"OTTO", [
+        (b"head", otf.head(box=box)), (b"hhea", otf.hhea(n)),
+        (b"maxp", otf.maxp(n)), (b"OS/2", otf.os2()),
+        (b"post", otf.post()),
+        (b"hmtx", otf.hmtx([0] + [w for _, w, _ in gs])),
+        (b"CFF ", cff(fontname, gs, box))])
+
+
+# Type 1
+
+def type1(fontname, gs, form):
+    """A Type 1 font: (cleartext, encrypted part, trailer). form: "bin"
+    or "hex", the encrypted part's"""
+    box = bbox(gs)
+    clear = ("%%!PS-AdobeFont-1.0: %s 1.0\n"
+             "11 dict begin\n"
+             "/FontInfo 1 dict dup begin /FullName (%s) readonly def end "
+             "readonly def\n"
+             "/FontName /%s def\n"
+             "/Encoding StandardEncoding def\n"
+             "/PaintType 0 def\n/FontType 1 def\n"
+             "/FontMatrix [0.001 0 0 0.001 0 0] readonly def\n"
+             "/FontBBox {%d %d %d %d} readonly def\n"
+             "currentdict end\ncurrentfile eexec\n"
+             % (fontname, fontname, fontname, *box)).encode()
+    priv = (b"dup /Private 8 dict dup begin\n"
+            b"/RD{string currentfile exch readstring pop}executeonly def\n"
+            b"/ND{noaccess def}executeonly def\n"
+            b"/NP{noaccess put}executeonly def\n"
+            b"/BlueValues [] ND\n/MinFeature{16 16}ND\n"
+            b"/password 5839 def\n/Subrs 0 array ND\n"
+            + ("2 index /CharStrings %d dict dup begin\n"
+               % (len(gs) + 1)).encode())
+    for n, w, b in [(".notdef", 0, None)] + gs:
+        cs = encrypt(b"\0\0\0\0" + t1rect(w, b), 4330)
+        priv += ("/%s %d RD " % (n, len(cs))).encode() + cs + b" ND\n"
+    priv += (b"end\nend\nreadonly put\nnoaccess put\n"
+             b"dup /FontName get exch definefont pop\n"
+             b"mark currentfile closefile\n")
+    enc = encrypt(b"\0\0\0\0" + priv, 55665)
+    if form == "hex":
+        h = enc.hex()
+        enc = "".join(h[k:k + 64] + "\n"
+                      for k in range(0, len(h), 64)).encode()
+    trailer = b"\n" + (b"0" * 64 + b"\n") * 8 + b"cleartomark"
+    return clear, enc, trailer
+
+
+def afm(fontname, gs, fixed):
+    box = bbox(gs)
+    lines = ["StartFontMetrics 4.1", "FontName " + fontname,
+             "FullName " + fontname, "Weight Medium", "ItalicAngle 0",
+             "IsFixedPitch " + ("true" if fixed else "false"),
+             "FontBBox %d %d %d %d" % box, "CapHeight 700", "XHeight 450",
+             "Ascender 750", "Descender -200", "StdVW 80",
+             "StartCharMetrics %d" % len(gs)]
+    for n, w, b in gs:
+        b = b or (0, 0, 0, 0)
+        lines.append("C -1 ; WX %d ; N %s ; B %d %d %d %d ;" % (w, n, *b))
+    lines += ["EndCharMetrics", "EndFontMetrics"]
+    return ("\n".join(lines) + "\n").encode()
+
+
+def seg(t, data):
+    return b"\x80" + bytes([t]) + struct.pack("<I", len(data)) + data
+
+
+def write(path, data):
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+def main():
+    d = "test/urw"
+    for sub in ("otf", "t1", "pfb"):
+        os.makedirs(os.path.join(d, sub), exist_ok=True)
+    for ps, new, old, stem in FONTS:
+        if ps in T1:
+            gs = glyphs(ps, stem, True)
+            c, e, t = type1(new, gs, "hex" if ps in HEX else "bin")
+            write("%s/t1/%s.t1" % (d, new), c + e + t)
+            write("%s/t1/%s.afm" % (d, new), afm(new, gs, True))
+        elif ps in PFB:
+            gs = glyphs(ps, stem, True)
+            name = OLDNAMES[old]
+            c, e, t = type1(name, gs, "bin")
+            write("%s/pfb/%s.pfb" % (d, old),
+                  seg(1, c) + seg(2, e) + seg(1, t) + b"\x80\x03")
+            write("%s/pfb/%s.afm" % (d, old), afm(name, gs, False))
+        else:
+            write("%s/otf/%s.otf" % (d, new),
+                  opentype(new, glyphs(ps, stem, False)))
+    # a Type 1 Times-Roman before its .otf, which is taken first
+    gs = glyphs("Times-Roman", "R", True)
+    c, e, t = type1("NimbusRoman-Regular", gs, "bin")
+    write(d + "/t1/NimbusRoman-Regular.t1", c + e + t)
+    write(d + "/t1/NimbusRoman-Regular.afm",
+          afm("NimbusRoman-Regular", gs, False))
+    # a .t1 with no .afm, passed over for the .pfb
+    write(d + "/pfb/NimbusSans-Regular.t1", b"%!PS-AdobeFont-1.0: none\n")
+
+
+main()

@@ -8615,6 +8615,102 @@ until the user asks for it.
   standard fonts; 3, embedded fonts; 4, drawing, colors and paper;
   5, marks and links; 6, pictures; 7, the corpus and the hosts.
 
+#### Phase 16.4, chunk 3: embedded fonts
+
+Open. Where the URW base35 fonts are (2026-12-17, by looking on each
+host):
+
+| System | Package | Directory | Files |
+|---|---|---|---|
+| Fedora 44 | urw-base35-fonts (2020) | `/usr/share/fonts/urw-base35` | `NimbusRoman-Regular.t1`, `.afm`, `.otf` |
+| Fedora 44 | urw-base35-fonts-legacy (2003) | `/usr/share/X11/fonts/urw-fonts` | `n021003l.pfb`, `.afm` |
+| Debian (Raspberry Pi OS) | fonts-urw-base35 (2020) | `/usr/share/fonts/type1/urw-base35`, `/usr/share/fonts/opentype/urw-base35` | `.t1`, `.afm`; `.otf` |
+| FreeBSD 15.1 | urw-base35-fonts (2020) | `/usr/local/share/fonts/urw-base35-fonts` | `.t1`, `.afm`, `.otf`, `.ttf` |
+| NetBSD 11.0 | urw-fonts 2.0 (2003); urw-base35-type1 (2003, not installed) | `/usr/pkg/share/fonts/urw`; `/usr/pkg/share/fonts/urw-base35-lppl` | `n021003l.pfb`, `.afm` |
+| OpenBSD 7.9 | ghostscript-fonts 8.11 (2003) | `/usr/local/share/fonts/ghostscript` | `n021003l.pfb`, `.afm` |
+
+NetBSD and OpenBSD have only the 2003 fonts, named short
+(`n021003l`, FontName `NimbusRomNo9L-Regu`); the 2020 ones are named
+`NimbusRoman-Regular`. The 2020 `.t1` files are PFA, the 2003 ones
+PFB.
+
+The user's choices (2026-12-17, "#1a #2a #3b #4a"):
+- #1a: a make variable `URWFONTDIRS`, a list of directories separated
+  by colons, written into `RoffConfig`, by default every directory
+  above, the first with the font winning; an environment variable of
+  the same name overrides it when dpdf runs.
+- #2a: dpdf reads both namings, through a table of the 35 fonts (the
+  PostScript name, the 2020 file, the 2003 file), the 2020 fonts
+  preferred where both are there.
+- #3b: a font's `.otf` embedded as a subset where there is one
+  (Fedora, Debian, FreeBSD), its Type 1 file whole where there isn't
+  (NetBSD, OpenBSD); this narrows #5a's "Type 1 whole" for the
+  standard fonts.
+- #4a: dpdf's case tests set `URWFONTDIRS` to a directory of small
+  test fonts made by a tool, as `tools/mksupplytests` makes dpost's,
+  so their output is the same on every host; the system's fonts are
+  checked only by `make compare`.
+
+Progress (2026-12-17, poc 0.21.0, on atla):
+- `src/DpdfUrw.Mod` reads `URWFONTDIRS` (the environment's, else
+  `RoffConfig.UrwFontDirs`, written by `tools/mkconfig` from the make
+  variable) and finds a standard font's URW file: its 2020 `.otf` in
+  every directory first, then its `.t1`, then its 2003 `.pfb`, a Type 1
+  file only with its `.afm` beside it.
+- `src/DpdfEmbed.Mod` embeds it: an OpenType font's CFF as the subset
+  the document uses, through pofonts' `OpenTypeSubset` (`FontFile3`,
+  `/Type1C`, a tagged name), a Type 1 font whole (`FontFile` with
+  `Length1` to `Length3`, named by its AFM's FontName), with a
+  descriptor, and gives the glyphs' boxes. Fedora's `.t1` is not hex
+  PFA: its encrypted part is binary, so DpdfEmbed takes either, by
+  whether the first four bytes after `eexec` are hex digits, and
+  counts the trailer's 512 zeros.
+- DpdfFonts measures the special fonts' adjustments
+  (`Sdefs`, `S1defs`, the devps Symbol's underscore) on the embedded
+  glyph's box, as dpost.ps measures the font the interpreter has,
+  Adobe's AFM values standing in for a font not embedded.
+- With Fedora's fonts, dpdf's PDF of `afm-remount`,
+  `corpus-tbl-mid-sq` and `fonts-all`'s first page are the same, in gs
+  pixels at 100 dpi, as `dpost | gs`; `text-more` differs only by #3c's
+  comma and `fonts-all` only by Varitimes, below. The same with
+  `URWFONTDIRS` naming only the `.t1` files, and with only the 2003
+  `.pfb` files, whose glyphs differ a little from 2020's.
+- `tools/mkurwtests` makes `test/urw`: the 35 fonts as rectangles of
+  devps's AFM boxes (or of a width of 600 where devps has no AFM),
+  as `.otf` in `otf/`, Courier's four as 2020 `.t1` in `t1/` (one with
+  its encrypted part as hex), Helvetica's four as 2003 `.pfb` in `pfb/`,
+  a Times-Roman `.t1` before its `.otf` (the `.otf` taken), and a
+  `.t1` with no `.afm` (passed over). Symbol's underscore reaches
+  lower than its AFM's, so the cases show the moves come from the
+  embedded box: making `Box` fail makes four cases fail.
+- Every dpdf case sets `URWFONTDIRS` to them, with an empty entry; new
+  cases `urw-forms` (each kind of file), `urw-missing` (no font found)
+  and `urw-noglyph` (a glyph the embedded font hasn't). Every expected
+  PDF passes `qpdf --check` and goes through gs with no message.
+- `make test` and `make valgrind VGTOOLS=dpdf` pass on atla, and
+  valgrind is clean on `text`, `text-more` and `fonts-all` with
+  Fedora's fonts. polibz (41f9ec9, from a `git archive`, its tests
+  passing there) was installed on the five x86 BSD hosts, and then
+  poroff's tests passed there (dpdf's 10 of 10).
+
+The choices this raised, the user's answer "#1a but add a warning.
+#2a #3a" (2026-12-17):
+1. Varitimes (devpost's VR, VI, VB, VX) has no URW font. #1a, with a
+   warning: NimbusRoman's four, Varitimes being a Times, are embedded
+   for Varitimes's four under the widths troff set them by, each warned
+   of once ("font Varitimes#Roman has no URW font: NimbusRoman-Regular
+   embedded in its place"), so the PDF looks the same in every reader
+   (`fonts-all`).
+2. A standard font not found: #2a, warned of once for each font, as
+   now (`urw-missing`).
+3. A glyph an embedded font hasn't: #3a, warned of once, naming the
+   PostScript font and the URW font in parentheses ("font Courier
+   (NimbusMonoPS-Regular) has no glyph dagger", `urw-noglyph`).
+
+With them, dpdf's 10 cases pass, `fonts-all`'s PDF passing `qpdf
+--check` and gs, and valgrind is clean on `fonts-all` with Fedora's
+fonts (2026-12-17, on atla).
+
 #### Phase 16.4, chunk 2: text in the standard fonts
 
 The user's choices (2026-12-17, "#1b #2a #3a #4a #5a"):
@@ -8667,6 +8763,11 @@ The choices these raised, the user's answer "#1a #2a #3c"
    media flag (`pdfmark-before-res`, `pdfmark-edge`).
 3. An `N` code no glyph of the font has (`N300` in a devpost font).
    #3c: dpdf draws nothing and warns of it, each time.
+
+Done (2026-12-17, poc 0.21.0, on atla, 91aab30): dpdf's 7 cases in
+`test/cases/dpdf` (`-d`, `SOURCE_DATE_EPOCH=0`, each PDF passing
+`qpdf --check`) pass, `make test` passes, and `make valgrind` is
+clean over every tool's cases, dpdf's 7 runs among them.
 
 #### Phase 16.4, chunk 1: the shared core
 

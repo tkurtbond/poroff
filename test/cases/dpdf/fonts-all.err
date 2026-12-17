@@ -1,0 +1,4 @@
+dpdf: font Varitimes#Bold has no URW font: NimbusRoman-Bold embedded in its place (line 195)
+dpdf: font Varitimes#Italic has no URW font: NimbusRoman-Italic embedded in its place (line 199)
+dpdf: font Varitimes#Roman has no URW font: NimbusRoman-Regular embedded in its place (line 203)
+dpdf: font Varitimes#BoldItalic has no URW font: NimbusRoman-BoldItalic embedded in its place (line 207)

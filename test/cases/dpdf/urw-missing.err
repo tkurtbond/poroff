@@ -1,0 +1,6 @@
+dpdf: font Times-Roman not found in URWFONTDIRS: not embedded (line 15)
+dpdf: font Courier not found in URWFONTDIRS: not embedded (line 21)
+dpdf: font Courier-Bold not found in URWFONTDIRS: not embedded (line 27)
+dpdf: font Helvetica not found in URWFONTDIRS: not embedded (line 33)
+dpdf: font Helvetica-Bold not found in URWFONTDIRS: not embedded (line 39)
+dpdf: font Symbol not found in URWFONTDIRS: not embedded (line 45)
