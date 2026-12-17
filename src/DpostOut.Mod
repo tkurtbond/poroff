@@ -25,9 +25,13 @@ CONST
   maxSize = 65536;   (* blocks double up to this size *)
 
 TYPE
+  (* The bytes of a stream, a block at a time: dpdf compresses a page's
+     stream from its blocks, with no copy of the whole *)
+  Data* = POINTER TO ARRAY OF CHAR;
+
   Block = POINTER TO BlockDesc;
   BlockDesc = RECORD
-    data: POINTER TO ARRAY OF CHAR;
+    data: Data;
     len: LONGINT;  (* bytes used in data *)
     next: Block
   END;
@@ -35,7 +39,12 @@ TYPE
   Stream* = POINTER TO StreamDesc;
   StreamDesc* = RECORD
     first, last: Block;  (* written into last *)
+    total: HUGEINT;      (* bytes kept, for dpdf's offsets and lengths *)
     discard: BOOLEAN
+  END;
+
+  Cursor* = RECORD
+    b: Block
   END;
 
 PROCEDURE NewBlock(size: LONGINT): Block;
@@ -49,7 +58,7 @@ PROCEDURE New*(): Stream;
   VAR s: Stream;
 BEGIN
   NEW(s); s.first := NewBlock(firstSize); s.last := s.first;
-  s.discard := FALSE;
+  s.total := 0; s.discard := FALSE;
   RETURN s
 END New;
 
@@ -57,7 +66,7 @@ END New;
 PROCEDURE Discard*(): Stream;
   VAR s: Stream;
 BEGIN
-  NEW(s); s.first := NIL; s.last := NIL; s.discard := TRUE;
+  NEW(s); s.first := NIL; s.last := NIL; s.total := 0; s.discard := TRUE;
   RETURN s
 END Discard;
 
@@ -74,6 +83,7 @@ END Grow;
 PROCEDURE Put(s: Stream; adr: SYSTEM.ADDRESS; n: LONGINT);
   VAR b: Block; m: LONGINT;
 BEGIN
+  INC(s.total, n);
   WHILE n > 0 DO
     b := s.last;
     IF b.len = LEN(b.data^) THEN Grow(s); b := s.last END;
@@ -90,7 +100,7 @@ BEGIN
   IF ~s.discard THEN
     b := s.last;
     IF b.len = LEN(b.data^) THEN Grow(s); b := s.last END;
-    b.data[b.len] := ch; INC(b.len)
+    b.data[b.len] := ch; INC(b.len); INC(s.total)
   END
 END Char;
 
@@ -104,7 +114,7 @@ BEGIN
     k := s.last;
     IF k.len + 2 <= LEN(k.data^) THEN
       k.data[k.len] := digits[b DIV 16]; k.data[k.len + 1] := digits[b MOD 16];
-      INC(k.len, 2)
+      INC(k.len, 2); INC(s.total, 2)
     ELSE
       Char(s, digits[b DIV 16]); Char(s, digits[b MOD 16])
     END
@@ -179,6 +189,35 @@ BEGIN
     END
   END
 END Write;
+
+(* The number of bytes written to s and kept *)
+PROCEDURE Length*(s: Stream): HUGEINT;
+BEGIN
+  RETURN s.total
+END Length;
+
+(* Sets c at the first block of s *)
+PROCEDURE Open*(s: Stream; VAR c: Cursor);
+BEGIN
+  c.b := s.first
+END Open;
+
+(* The next block's bytes, data[0 .. n-1], n > 0, or FALSE at the end *)
+PROCEDURE Next*(VAR c: Cursor; VAR data: Data; VAR n: LONGINT): BOOLEAN;
+BEGIN
+  WHILE (c.b # NIL) & (c.b.len = 0) DO c.b := c.b.next END;
+  IF c.b = NIL THEN RETURN FALSE END;
+  data := c.b.data; n := c.b.len; c.b := c.b.next;
+  RETURN TRUE
+END Next;
+
+(* Appends the bytes of t to s *)
+PROCEDURE Append*(s, t: Stream);
+  VAR c: Cursor; d: Data; n: LONGINT;
+BEGIN
+  Open(t, c);
+  WHILE Next(c, d, n) DO Bytes(s, d^, n) END
+END Append;
 
 (* Whether s is a Stream made by Discard *)
 PROCEDURE Discards*(s: Stream): BOOLEAN;

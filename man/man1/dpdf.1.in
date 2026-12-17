@@ -1,0 +1,209 @@
+.\" dpdf.1: poroff's page for dpdf, troff's output as PDF, which
+.\" upstream doesn't have. Written for poroff (PLAN.md, Phase 16.4).
+.\" Part of poroff: BSD 3-Clause (LICENSE).
+.TH DPDF 1 "December 17, 2026" "poroff" "User Commands"
+.SH NAME
+dpdf \- troff postprocessor for PDF
+.SH SYNOPSIS
+.B dpdf
+[
+.BI \-c " num"
+] [
+.B \-d
+] [
+.BI \-m " num"
+] [
+.BI \-o " list"
+] [
+.BI \-p " mode"
+] [
+.BI \-x " num"
+] [
+.BI \-y " num"
+] [
+.BI \-a " num"
+] [
+.BI \-F " dir"
+] [
+.BI \-T " name"
+] [
+.B \-I
+] [
+.I file
+\&... ]
+.SH DESCRIPTION
+.I Dpdf
+reads the device-independent output of
+.IR troff (1)
+from each
+.I file
+in turn,
+or from the standard input if there is none
+or where a
+.I file
+is
+.BR \- ,
+and writes it as one PDF file on the standard output.
+It reads what
+.IR dpost (1)
+reads, and takes the same options,
+so that a
+.I dpost
+command line works with the name changed;
+its pages are laid out as
+.IR dpost 's
+are when its PostScript is made into PDF.
+Each glyph is put exactly where
+.I troff
+put it.
+Every font has a map back to Unicode,
+so that text copied or searched for in a PDF reader
+is the text set,
+ligatures and the special fonts' characters included.
+.PP
+The options are:
+.TP 10
+.BI \-c " num"
+Ask the reader to print
+.I num
+copies.
+.TP
+.B \-d
+Leave the PDF's streams uncompressed, to be read by eye.
+.TP
+.BI \-m " num"
+Magnify each page by the factor
+.IR num ,
+about the origin, near the page's upper left corner.
+The default is 1.0.
+.TP
+.BI \-o " list"
+Write only the pages in
+.IR list :
+numbers and ranges
+.IB n \- m
+separated by commas;
+.BI \- m
+is every page to
+.IR m ,
+and
+.IB n \-
+every page from
+.IR n .
+.TP
+.BI \-p " mode"
+Set the pages in
+.B portrait
+or
+.B landscape
+.IR mode ;
+only its first letter counts.
+The default is portrait.
+.TP
+.BI \-x " num"
+Move the origin
+.I num
+inches to the right.
+.TP
+.BI \-y " num"
+Move the origin
+.I num
+inches up the page.
+.TP
+.BI \-a " num"
+The aspect ratio: scale the page's height by
+.IR num .
+.TP
+.BI \-F " dir"
+Use
+.I dir
+as the font directory, in place of
+.BR /usr/ucblib/doctools/font .
+.TP
+.BI \-T " name"
+Use the fonts of device
+.I name
+in place of those
+.I troff
+named.
+.TP
+.B \-I
+Carry on after an error.
+.PP
+.IR dpost 's
+options that mean nothing in PDF,
+.BR \-e ,
+.BR \-n ,
+.BR \-t ,
+.BR \-A ,
+.BR \-C ,
+.BR \-D ,
+.BR \-H ,
+.BR \-J ,
+.BR \-L ,
+.BR \-P ,
+.B \-R
+and
+.BR \-S ,
+are warned of and passed over.
+.PP
+The page is the paper that
+.B .papersize
+or
+.B .mediasize
+in
+.I troff
+gives, or US letter.
+A document with no pages gives one blank page,
+since a PDF must have one.
+.SH ENVIRONMENT
+.TP 10
+.B SOURCE_DATE_EPOCH
+If set, the time given as the PDF's creation date,
+in seconds since 1970, in place of now.
+.SH EXAMPLES
+.EX
+tbl paper.ms | troff \-ms | dpdf > paper.pdf
+.EE
+.SH FILES
+.TP
+.B /usr/ucblib/doctools/font/devps/*
+.TQ
+.B /usr/ucblib/doctools/font/devpost/*
+The fonts' descriptions.
+.TP
+.B /usr/lib/lp/postscript/dpost.ps
+.IR dpost 's
+prologue, whose table gives the PostScript names of
+.BR devpost 's
+fonts.
+.SH DIAGNOSTICS
+.I Dpdf
+gives
+.IR dpost 's
+messages, and exits with status 1 after an error, as
+.I dpost
+does.
+A character asked for by its code
+.RB ( N
+in
+.IR troff 's
+output)
+that the font has no glyph for
+is warned of and left out.
+.SH BUGS
+.I Dpdf
+is being written.
+For now it sets only text,
+in the fonts a PDF reader has built in or can find,
+named but not embedded.
+Drawing, colors, marks, links, bookmarks, pictures,
+.BR "x X SupplyFont" 's
+fonts and
+.BR devpost 's
+characters drawn from
+.B charlib
+are warned of and passed over.
+.SH "SEE ALSO"
+.IR dpost (1),
+.IR troff (1)

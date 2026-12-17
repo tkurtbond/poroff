@@ -1,0 +1,17 @@
+x T ps
+x res 72000 1 1
+x init
+x font 1 R R.afm 4
+x font 10 S S.afm 1028
+p1
+f1
+s10
+H100
+V100
+ca
+x font 1 R R.afm 4
+x font 10 S S.afm 1028
+f10
+Cul
+x trailer
+x stop

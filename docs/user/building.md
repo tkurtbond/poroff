@@ -9,7 +9,7 @@ How to build poroff and run its tests. Installing it is in
   poroff is tested with
   ([peaseblossom](https://github.com/tkurtbond/peaseblossom)).
 - **GNU make**: `make` on Linux, `gmake` on the BSDs.
-- **Four poc libraries**, each installed for the `-OC` size model in
+- **Five poc libraries**, each installed for the `-OC` size model in
   `~/.local/lib/poc` by its own `make install` (`gmake install` on the
   BSDs):
 
@@ -18,7 +18,8 @@ How to build poroff and run its tests. Installing it is in
   | [pounicode](https://github.com/tkurtbond/pounicode) | UTF-8, and Unicode's character classes and widths |
   | [pounix](https://github.com/tkurtbond/pounix), at commit af60681 or later | files, processes (`.pi`, `.sy`, lookbib's hunt, roffbib, vgrind's pipeline, ta's `!`), the terminal, the processor's time (hunt's `-m`), an open file's time (vfontedpr) |
   | [pofonts](https://github.com/tkurtbond/pofonts) | OpenType, TrueType and CFF fonts |
-  | [poDateTime](https://github.com/tkurtbond/poDateTime) | the date in dpost's PostScript |
+  | [poDateTime](https://github.com/tkurtbond/poDateTime) | the date in dpost's PostScript and dpdf's PDF |
+  | [polibz](https://github.com/tkurtbond/polibz) | zlib's deflate, for dpdf's compressed streams |
 
   pounix must be at commit af60681 (2026-12-16) or later, which adds
   `UnixProcesses.SetInputFile`: an older one fails to compile ta
@@ -29,8 +30,11 @@ How to build poroff and run its tests. Installing it is in
   install each library again. If they are somewhere else, give the
   directory as `POCLIBDIR`.
 
-The tools need nothing at run time beyond the C and maths libraries
-and their own data directory. ghostscript (`ps2pdf`) turns dpost's
+polibz needs zlib's header and library (on Fedora
+`zlib-ng-compat-devel`; the BSDs' base systems have them).
+
+The tools need nothing at run time beyond the C and maths libraries,
+zlib, and their own data directory. ghostscript (`ps2pdf`) turns dpost's
 PostScript into PDF.
 
 poroff builds and passes its tests on:

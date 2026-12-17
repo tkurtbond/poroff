@@ -1,0 +1,368 @@
+MODULE DpdfFonts;
+(* DpdfFonts: dpdf's fonts, as PDF fonts of 256 codes each (PLAN.md,
+   Phase 16.4). troff's fonts have more characters than a simple font
+   has codes, and dpdf places every glyph where troff put it (#3a), so a
+   PDF font is made of the glyphs used: each one given its code in the
+   base font's own encoding if that code is free, else the first free
+   code, and a font whose codes are used up goes on in another PDF font
+   of the same base (an overflow font). A glyph is a name and a width,
+   in thousandths of an em: the same name with another width (devpost's
+   tables round widths to the device's units) is another code.
+
+   Each PDF font is a Type 1 font named by its base font, with its
+   Differences from the base font's encoding, its Widths and a ToUnicode
+   map (#4a), ligatures given as their letters. Chunk 2 embeds nothing:
+   the base fonts are the standard ones a reader has.
+
+   The special fonts that dpost.ps adjusts with Sdefs and S1defs
+   (Symbol, and Times-Roman as S1) have glyphs moved: an adjustment
+   gives the move, from the left side bearing and its height that the
+   Metrics entries set, less the AFM's.
+
+   New code, with no C original: BSD 3-Clause (LICENSE). *)
+
+IMPORT S := RoffStrings, Out := DpostOut, P := PdfFile, PdfEnc, RoffUnimap;
+
+CONST
+  (* The adjustments *)
+  Plain* = 0;
+  SymbolPs* = 1;  (* devps's S: Sdefs, with _Sdefsadj's underscore *)
+  SymbolPost* = 2;  (* devpost's S: Sdefs *)
+  Times1* = 3;  (* S1, either device's: S1defs *)
+
+TYPE
+  Font* = POINTER TO FontDesc;
+  FontDesc* = RECORD
+    base: S.String;  (* the base font's PostScript name *)
+    adjust: INTEGER;
+    enc: INTEGER;  (* PdfEnc's encoding of the base font *)
+    obj-: INTEGER;  (* the object number *)
+    id: INTEGER;  (* the resource's name is F and id *)
+    names: ARRAY 256 OF S.String;  (* by code, NIL if free *)
+    widths: ARRAY 256 OF LONGREAL;
+    overflow: Font;  (* the next font of the same base, or NIL *)
+    next: Font  (* every font, in the order made *)
+  END;
+
+VAR
+  first, last: Font;
+  nfonts: INTEGER;
+
+(* The encoding the base font has built in *)
+PROCEDURE Encoding*(base-: ARRAY OF CHAR): INTEGER;
+BEGIN
+  IF S.Equal(base, "Symbol") THEN RETURN PdfEnc.Symbol
+  ELSIF S.Equal(base, "ZapfDingbats") THEN RETURN PdfEnc.Dingbats
+  ELSE RETURN PdfEnc.Standard
+  END
+END Encoding;
+
+PROCEDURE NewFont(f: P.File; base: S.String; adjust: INTEGER): Font;
+  VAR t: Font; i: INTEGER;
+BEGIN
+  NEW(t); t.base := base; t.adjust := adjust; t.enc := Encoding(base^);
+  t.obj := P.Reserve(f); INC(nfonts); t.id := nfonts;
+  FOR i := 0 TO 255 DO t.names[i] := NIL; t.widths[i] := 0 END;
+  t.overflow := NIL; t.next := NIL;
+  IF last = NIL THEN first := t ELSE last.next := t END;
+  last := t;
+  RETURN t
+END NewFont;
+
+(* Whether code c of t can be given to name *)
+PROCEDURE Free(t: Font; c: INTEGER): BOOLEAN;
+BEGIN
+  RETURN (c > 0) & (c < 256) & (t.names[c] = NIL)
+END Free;
+
+(* The font and code of the glyph name, of width w (thousandths of an
+   em), in base with adjust, given one if it has none *)
+PROCEDURE Glyph*(f: P.File; base: S.String; adjust: INTEGER; name-: ARRAY OF CHAR;
+    w: LONGREAL; VAR font: Font; VAR code: INTEGER);
+  VAR t, head: Font; c, natural: INTEGER;
+BEGIN
+  head := first;
+  WHILE (head # NIL) & ((head.adjust # adjust) OR ~S.Equal(head.base^, base^)) DO
+    head := head.next
+  END;
+  IF head = NIL THEN head := NewFont(f, base, adjust) END;
+  t := head;
+  WHILE t # NIL DO
+    FOR c := 1 TO 255 DO
+      IF (t.names[c] # NIL) & (t.widths[c] = w) & S.Equal(t.names[c]^, name) THEN
+        font := t; code := c; RETURN
+      END
+    END;
+    t := t.overflow
+  END;
+  (* its own code, then a code no glyph of the base font has, then any *)
+  natural := PdfEnc.Code(head.enc, name);
+  t := head;
+  WHILE (t # NIL) & ~Free(t, natural) DO t := t.overflow END;
+  c := natural;
+  IF t = NIL THEN
+    t := head; c := 256;
+    WHILE (t # NIL) & (c = 256) DO
+      c := 1;
+      WHILE (c < 256) & ~(Free(t, c) & (PdfEnc.Name(t.enc, c) = NIL)) DO INC(c) END;
+      IF c = 256 THEN
+        c := 1;
+        WHILE (c < 256) & ~Free(t, c) DO INC(c) END
+      END;
+      IF c = 256 THEN t := t.overflow END
+    END;
+    IF t = NIL THEN
+      t := head;
+      WHILE t.overflow # NIL DO t := t.overflow END;
+      t.overflow := NewFont(f, base, adjust); t := t.overflow;
+      c := natural;
+      IF ~Free(t, c) THEN
+        c := 1;
+        WHILE PdfEnc.Name(t.enc, c) # NIL DO INC(c) END  (* none has all 255 *)
+      END
+    END
+  END;
+  t.names[c] := S.New(name); t.widths[c] := w;
+  font := t; code := c
+END Glyph;
+
+(* The move of glyph name in a font adjusted by adjust, in thousandths
+   of an em: Sdefs' and S1defs' sidebearings less the AFM's llx, and
+   their heights; _Sdefsadj puts the underscore's top at -252 *)
+PROCEDURE Adjust*(adjust: INTEGER; name-: ARRAY OF CHAR; VAR dx, dy: INTEGER);
+BEGIN
+  dx := 0; dy := 0;
+  IF (adjust = SymbolPs) OR (adjust = SymbolPost) THEN
+    IF S.Equal(name, "underscore") THEN
+      dx := 2;
+      IF adjust = SymbolPs THEN dy := -127 END
+    ELSIF S.Equal(name, "radical") THEN dx := -10
+    ELSIF S.Equal(name, "radicalex") THEN dx := -530
+    ELSIF S.Equal(name, "integral") THEN dx := 98; dy := -50
+    ELSIF S.Equal(name, "infinity") THEN dx := -16; dy := -75
+    END
+  ELSIF adjust = Times1 THEN
+    IF S.Equal(name, "underscore") THEN dy := 80
+    ELSIF S.Equal(name, "endash") THEN dx := 7; dy := 90
+    END
+  END
+END Adjust;
+
+(* The resource name of t, without its "/" *)
+PROCEDURE ResName*(t: Font; VAR s: ARRAY OF CHAR);
+  VAR d: ARRAY 12 OF CHAR; n, i, k: INTEGER;
+BEGIN
+  n := t.id; i := 0;
+  REPEAT d[i] := CHR(ORD("0") + n MOD 10); n := n DIV 10; INC(i) UNTIL n = 0;
+  s[0] := "F"; k := 1;
+  WHILE i > 0 DO DEC(i); s[k] := d[i]; INC(k) END;
+  s[k] := 0X
+END ResName;
+
+(* The fonts' entries, "/F1 5 0 R" and so on, for the Resources' Font *)
+PROCEDURE Entries*(s: Out.Stream);
+  VAR t: Font; r: ARRAY 16 OF CHAR;
+BEGIN
+  t := first;
+  WHILE t # NIL DO
+    ResName(t, r); Out.Char(s, " "); P.Name(s, r); Out.Char(s, " "); P.Ref(s, t.obj);
+    t := t.next
+  END
+END Entries;
+
+(* Unicode *)
+
+(* The value of the hex digits name[i..i+n-1], or -1 *)
+PROCEDURE HexValue(name-: ARRAY OF CHAR; i, n: INTEGER): LONGINT;
+  VAR v: LONGINT; ch: CHAR;
+BEGIN
+  v := 0;
+  WHILE n > 0 DO
+    ch := name[i];
+    IF (ch >= "0") & (ch <= "9") THEN v := v * 16 + ORD(ch) - ORD("0")
+    ELSIF (ch >= "A") & (ch <= "F") THEN v := v * 16 + ORD(ch) - ORD("A") + 10
+    ELSE RETURN -1  (* the names take upper case only *)
+    END;
+    INC(i); DEC(n)
+  END;
+  RETURN v
+END HexValue;
+
+(* Adds the Unicode text of glyph name (a component, with no "_" or
+   ".") to u, as the Adobe Glyph List's rules read it; FALSE if it has
+   none *)
+PROCEDURE Component(name-: ARRAY OF CHAR; VAR u: ARRAY OF LONGINT; VAR n: INTEGER): BOOLEAN;
+  VAR len, i: INTEGER; v: LONGINT;
+BEGIN
+  len := SHORT(S.Length(name));
+  IF (len >= 7) & (len MOD 4 = 3) & (name[0] = "u") & (name[1] = "n")
+      & (name[2] = "i") THEN
+    i := 3;
+    WHILE i < len DO
+      v := HexValue(name, i, 4);
+      IF (v < 0) OR (v >= 0D800H) & (v <= 0DFFFH) OR (n >= LEN(u)) THEN RETURN FALSE END;
+      u[n] := v; INC(n); INC(i, 4)
+    END;
+    RETURN TRUE
+  ELSIF (len >= 5) & (len <= 7) & (name[0] = "u") THEN
+    v := HexValue(name, 1, len - 1);
+    IF (v >= 0) & ((v < 0D800H) OR (v > 0DFFFH)) & (v <= 10FFFFH) & (n < LEN(u)) THEN
+      u[n] := v; INC(n); RETURN TRUE
+    END
+  END;
+  (* the f ligatures are not in RoffUnimap's table as letters *)
+  IF S.Equal(name, "ff") OR S.Equal(name, "fi") OR S.Equal(name, "fl")
+      OR S.Equal(name, "ffi") OR S.Equal(name, "ffl") THEN
+    i := 0;
+    WHILE (i < len) & (n < LEN(u)) DO u[n] := ORD(name[i]); INC(n); INC(i) END;
+    RETURN TRUE
+  END;
+  (* troff's table gives hyphen U+2011, the Adobe Glyph List U+002D,
+     which is what a reader searches for and copies *)
+  IF S.Equal(name, "hyphen") & (n < LEN(u)) THEN u[n] := 2DH; INC(n); RETURN TRUE END;
+  v := RoffUnimap.Code(name);
+  IF (v > 0) & (n < LEN(u)) THEN u[n] := v; INC(n); RETURN TRUE END;
+  RETURN FALSE
+END Component;
+
+(* The Unicode text of glyph name in u[0..n-1]: its components split at
+   "_", after a "." dropped; n is 0 if it has none *)
+PROCEDURE Unicode*(name-: ARRAY OF CHAR; VAR u: ARRAY OF LONGINT; VAR n: INTEGER);
+  VAR c: ARRAY 64 OF CHAR; i, k: INTEGER;
+BEGIN
+  n := 0; i := 0;
+  LOOP
+    k := 0;
+    WHILE (i < LEN(name)) & (name[i] # 0X) & (name[i] # "_") & (name[i] # ".") DO
+      IF k < LEN(c) - 1 THEN c[k] := name[i]; INC(k) END;
+      INC(i)
+    END;
+    c[k] := 0X;
+    IF (k > 0) & ~Component(c, u, n) THEN n := 0; EXIT END;
+    IF (i >= LEN(name)) OR (name[i] # "_") THEN EXIT END;
+    INC(i)
+  END
+END Unicode;
+
+(* Writing *)
+
+PROCEDURE Hex2(s: Out.Stream; c: LONGINT);
+BEGIN
+  Out.Hex(s, c, "0123456789ABCDEF")
+END Hex2;
+
+(* c as UTF-16, big-endian, in hex digits *)
+PROCEDURE Utf16(s: Out.Stream; c: LONGINT);
+BEGIN
+  IF c >= 10000H THEN
+    DEC(c, 10000H);
+    Utf16(s, 0D800H + c DIV 400H); c := 0DC00H + c MOD 400H
+  END;
+  Hex2(s, c DIV 100H); Hex2(s, c MOD 100H)
+END Utf16;
+
+(* t's ToUnicode map, as object obj *)
+PROCEDURE ToUnicode(f: P.File; t: Font; obj: INTEGER);
+  CONST Block = 100;  (* the most a beginbfchar may have *)
+  VAR s: Out.Stream; c, i, k, j, m, n, count: INTEGER; u: ARRAY 16 OF LONGINT;
+    codes: ARRAY 256 OF INTEGER;
+BEGIN
+  s := Out.New();
+  Out.String(s, "/CIDInit /ProcSet findresource begin"); Out.Ln(s);
+  Out.String(s, "12 dict begin"); Out.Ln(s);
+  Out.String(s, "begincmap"); Out.Ln(s);
+  Out.String(s, "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def");
+  Out.Ln(s);
+  Out.String(s, "/CMapName /Adobe-Identity-UCS def"); Out.Ln(s);
+  Out.String(s, "/CMapType 2 def"); Out.Ln(s);
+  Out.String(s, "1 begincodespacerange"); Out.Ln(s);
+  Out.String(s, "<00> <FF>"); Out.Ln(s);
+  Out.String(s, "endcodespacerange"); Out.Ln(s);
+  count := 0;
+  FOR c := 1 TO 255 DO
+    IF t.names[c] # NIL THEN
+      Unicode(t.names[c]^, u, n);
+      IF n > 0 THEN codes[count] := c; INC(count) END
+    END
+  END;
+  k := 0;
+  WHILE k < count DO
+    n := count - k;
+    IF n > Block THEN n := Block END;
+    Out.Int(s, n); Out.String(s, " beginbfchar"); Out.Ln(s);
+    FOR j := k TO k + n - 1 DO
+      c := codes[j]; Unicode(t.names[c]^, u, m);
+      Out.Char(s, "<"); Hex2(s, c); Out.String(s, "> <");
+      FOR i := 0 TO m - 1 DO Utf16(s, u[i]) END;
+      Out.Char(s, ">"); Out.Ln(s)
+    END;
+    Out.String(s, "endbfchar"); Out.Ln(s);
+    INC(k, n)
+  END;
+  Out.String(s, "endcmap"); Out.Ln(s);
+  Out.String(s, "CMapName currentdict /CMap defineresource pop"); Out.Ln(s);
+  Out.String(s, "end"); Out.Ln(s);
+  Out.String(s, "end"); Out.Ln(s);
+  P.Stream(f, obj, "", s)
+END ToUnicode;
+
+(* Whether code c of t has a glyph that isn't the base font's own *)
+PROCEDURE Differs(t: Font; c: INTEGER): BOOLEAN;
+  VAR natural: S.String;
+BEGIN
+  natural := PdfEnc.Name(t.enc, c);
+  RETURN (t.names[c] # NIL) & ((natural = NIL) OR ~S.Equal(natural^, t.names[c]^))
+END Differs;
+
+(* Font t, and its ToUnicode map *)
+PROCEDURE WriteFont(f: P.File; t: Font);
+  VAR o: Out.Stream; c, lo, hi, tu, col: INTEGER;
+BEGIN
+  lo := 1;
+  WHILE (lo < 256) & (t.names[lo] = NIL) DO INC(lo) END;
+  hi := 255;
+  WHILE (hi > 0) & (t.names[hi] = NIL) DO DEC(hi) END;
+  tu := P.Reserve(f);
+  o := f.out;
+  P.Begin(f, t.obj);
+  Out.String(o, "<< /Type /Font /Subtype /Type1 /BaseFont "); P.Name(o, t.base^);
+  Out.Ln(o);
+  IF lo <= hi THEN
+    Out.String(o, "/FirstChar "); Out.Int(o, lo);
+    Out.String(o, " /LastChar "); Out.Int(o, hi); Out.Ln(o);
+    Out.String(o, "/Widths ["); col := 0;
+    FOR c := lo TO hi DO
+      IF col = 16 THEN Out.Ln(o); col := 0 ELSE Out.Char(o, " ") END;
+      P.Real(o, t.widths[c], 3); INC(col)
+    END;
+    Out.String(o, " ]"); Out.Ln(o);
+    Out.String(o, "/Encoding << /Type /Encoding /Differences ["); col := 0;
+    c := lo;
+    WHILE c <= hi DO
+      IF Differs(t, c) THEN
+        Out.Char(o, " "); Out.Int(o, c);
+        WHILE (c <= hi) & Differs(t, c) DO
+          Out.Char(o, " "); P.Name(o, t.names[c]^); INC(c); INC(col);
+          IF col >= 8 THEN Out.Ln(o); col := 0 END
+        END
+      ELSE INC(c)
+      END
+    END;
+    Out.String(o, " ] >>"); Out.Ln(o)
+  END;
+  Out.String(o, "/ToUnicode "); P.Ref(o, tu); Out.String(o, " >>"); Out.Ln(o);
+  P.End(f);
+  ToUnicode(f, t, tu)
+END WriteFont;
+
+(* Every font made *)
+PROCEDURE Write*(f: P.File);
+  VAR t: Font;
+BEGIN
+  t := first;
+  WHILE t # NIL DO WriteFont(f, t); t := t.next END
+END Write;
+
+BEGIN
+  first := NIL; last := NIL; nfonts := 0
+END DpdfFonts.

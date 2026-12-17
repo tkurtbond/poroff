@@ -646,7 +646,8 @@ Phase 17.7). `POC` from `PATH`; output under `build/`; `.NOTPARALLEL`;
 (`~/.local/lib/poc`). Tools are built with `-lto`, and with `-opt 2`
 on 32-bit x86, where poc's default is 0 (PLAN.md, Phase 1.3). The size
 model is `-OC` only (decision 5), so
-pounicode, pounix, pofonts and poDateTime must be installed for OC, as `make install` in
+pounicode, pounix, pofonts, poDateTime and polibz (zlib, for dpdf,
+Phase 16.4) must be installed for OC, as `make install` in
 each does (their model is `-OC` too). pounix must be at af60681 or later
 (`UnixProcesses.SetInputFile`, its Phase 18, for ta's `!cmd`;
 9d4b4f7 added `SetInputFrom`, for vgrind's pipeline;

@@ -147,6 +147,15 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `DpostSupply` | The fonts `x X SupplyFont` names: PFA, PFB, CFF, Type 42 | `dpost.c`, `otf.c` |
 | `dpost` | The command, and the writer of PostScript behind `DpostCore` | `dpost.c`, `misc.c`, `glob.c`, `pictures.c`, `ps_include.c` |
 
+## dpdf
+
+| Module | What it does | From |
+|---|---|---|
+| `PdfFile` | A PDF file built in memory: objects numbered ahead, streams compressed through polibz's Zlib or not (`-d`), the cross-reference table | new |
+| `PdfEnc` | The standard fonts' built-in encodings, as glyph names by code, made by `tools/mkpdfenc` | new, from devps's `R.afm`, `S.afm`, `ZD.afm` |
+| `DpdfFonts` | dpdf's PDF fonts: the glyphs used, by code, with overflow fonts, the special fonts' adjustments and ToUnicode maps | new, the adjustments from `dpost.ps`'s `Sdefs` and `S1defs` |
+| `dpdf` | The command, and the writer of PDF behind `DpostCore` | `dpost.c` (options, `t_init`, `t_page`, `put1`, `oput`'s place) |
+
 ## troff and nroff
 
 | Module | What it does | From |

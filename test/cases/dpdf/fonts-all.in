@@ -1,0 +1,223 @@
+x T post
+x res 720 1 1
+x init
+x font 1 AB
+x font 2 AI
+x font 3 AR
+x font 4 AX
+x font 5 BI
+x font 6 B
+x font 7 CB
+x font 8 CI
+x font 9 CO
+x font 10 CW
+x font 11 CX
+x font 12 GR
+x font 13 HB
+x font 14 HI
+x font 15 H
+x font 16 HNBI
+x font 17 HNB
+x font 18 HNI
+x font 19 HNR
+x font 20 HX
+x font 21 I
+x font 22 KB
+x font 23 KI
+x font 24 KR
+x font 25 KX
+x font 26 NB
+x font 27 NI
+x font 28 NR
+x font 29 NX
+x font 30 PA
+x font 31 PB
+x font 32 PI
+x font 33 PX
+x font 34 R
+x font 35 S1
+x font 36 S
+x font 37 VB
+x font 38 VI
+x font 39 VR
+x font 40 VX
+x font 41 ZD
+x font 42 ZI
+p1
+s10
+f1
+H100
+V720
+cA
+f2
+H200
+V720
+cA
+f3
+H300
+V720
+cA
+f4
+H400
+V720
+cA
+f5
+H500
+V720
+cA
+f6
+H600
+V720
+cA
+f7
+H700
+V720
+cA
+f8
+H800
+V720
+cA
+f9
+H900
+V720
+cA
+f10
+H1000
+V720
+cA
+f11
+H1100
+V720
+cA
+f12
+H1200
+V720
+cA
+f13
+H1300
+V720
+cA
+f14
+H1400
+V720
+cA
+f15
+H1500
+V720
+cA
+f16
+H1600
+V720
+cA
+f17
+H1700
+V720
+cA
+f18
+H1800
+V720
+cA
+f19
+H1900
+V720
+cA
+f20
+H2000
+V720
+cA
+f21
+H2100
+V720
+cA
+f22
+H2200
+V720
+cA
+f23
+H2300
+V720
+cA
+f24
+H2400
+V720
+cA
+f25
+H2500
+V720
+cA
+f26
+H2600
+V720
+cA
+f27
+H2700
+V720
+cA
+f28
+H2800
+V720
+cA
+f29
+H2900
+V720
+cA
+f30
+H3000
+V720
+cA
+f31
+H3100
+V720
+cA
+f32
+H3200
+V720
+cA
+f33
+H3300
+V720
+cA
+f34
+H3400
+V720
+cA
+f35
+H3500
+V720
+cA
+f36
+H3600
+V720
+cA
+f37
+H3700
+V720
+cA
+f38
+H3800
+V720
+cA
+f39
+H3900
+V720
+cA
+f40
+H4000
+V720
+cA
+f41
+H4100
+V720
+cA
+f42
+H4200
+V720
+cA
+p2
+f1
+s10
+H100
+V100
+cB
+x trailer
+x stop

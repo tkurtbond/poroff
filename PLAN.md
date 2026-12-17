@@ -8615,6 +8615,59 @@ until the user asks for it.
   standard fonts; 3, embedded fonts; 4, drawing, colors and paper;
   5, marks and links; 6, pictures; 7, the corpus and the hosts.
 
+#### Phase 16.4, chunk 2: text in the standard fonts
+
+The user's choices (2026-12-17, "#1b #2a #3a #4a #5a"):
+- #1b: dpdf takes every option dpost takes, those that mean nothing in
+  PDF (`-e`, `-L`, `-C`, `-P`, `-R`, `-n`, `-H`, `-A`, `-J`, `-S`,
+  `-D`, `-t`) warned of and passed over, so a dpost command line works
+  with the name changed.
+- #2a: `-d` leaves the streams uncompressed, as gropdf's `-d` does.
+- #3a: every glyph is where troff put it, through `TJ`'s adjustments,
+  with no slop.
+- #4a: every font has a ToUnicode map, so copying and searching give
+  the text, ligatures and the special fonts' characters included.
+- #5a: devpost's charlib characters are drawn in PDF in chunk 4, the
+  logos' bitmaps as image masks.
+
+Findings so far (2026-12-17, on atla): dpdf against `dpost | ps2pdf
+-sPAPERSIZE=letter` over dpost's 150 cases with no `.status`, rendered
+by gs at 100 dpi with no antialiasing, a pixel counted only with none
+within one pixel in the other:
+- devpost's fonts are named by dpost.ps's `/KEY /Name def` table
+  (`/Hb /Helvetica-Narrow-Bold def`), which turns the internal name
+  dpost writes into PostScript's; the `.name` files serve only
+  `%%DocumentFonts`, and S and S1, which the table names as
+  themselves, since the prologue builds them.
+- `hyphen`'s ToUnicode is U+002D, the Adobe Glyph List's, not troff's
+  table's U+2011, so a reader finds and copies "-".
+- The Varitimes fonts (VR, VI, VB, VX) are on no system: both sides
+  substitute, differently. Chunk 3 must choose what to embed for them.
+- dpost.ps's `_Sdefsadj` measures the Symbol font the interpreter has
+  and moves its underscore so its bottom is 252 thousandths of an em
+  down: 0 for URW's (gs), -127 for Adobe's, which dpdf uses for now
+  (`\(ul` in S, tbl's rules). Chunk 3, embedding URW's, measures the
+  glyph embedded, as dpost.ps does.
+- `N300` in a devpost font: dpost writes `\454`, which PostScript keeps
+  the low eight bits of, a comma; dpdf finds no glyph coded 300, draws
+  nothing and warns "font R has no character of code 300: passed
+  over" (#3c, below).
+- A glyph dpost places within its slop is placed by PostScript's widths
+  (`text`: an `h` set close up after S1's backslash); dpdf's is where
+  troff put it (#3a).
+
+The choices these raised, the user's answer "#1a #2a #3c"
+(2026-12-17):
+1. A document with no pages: ps2pdf gives one blank page. #1a: dpdf
+   gives one blank page of the paper's size too, since a PDF must have
+   a page (`init-only`, `o-next-word`).
+2. `.papersize` without `.mediasize` (PaperSize's third word 0): dpost
+   writes no `setpagedevice`, so ps2pdf's page is its default. #2a:
+   dpdf's page is the paper the PaperSize gives, with or without the
+   media flag (`pdfmark-before-res`, `pdfmark-edge`).
+3. An `N` code no glyph of the font has (`N300` in a devpost font).
+   #3c: dpdf draws nothing and warns of it, each time.
+
 #### Phase 16.4, chunk 1: the shared core
 
 Done (2026-12-17, poc 0.21.0, on atla). `src/DpostCore.Mod` (CDDL,

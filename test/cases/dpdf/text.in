@@ -1,0 +1,85 @@
+x T post
+x res 720 1 1
+x init
+V0
+p1
+x font 1 R
+x font 2 I
+x font 3 B
+x font 4 BI
+x font 5 CW
+x font 6 H
+x font 7 HB
+x font 8 HX
+x font 9 S1
+x font 10 S
+s12
+f1
+x X LC_CTYPE C.UTF-8
+H720
+V120
+cH
+86e53l34l34o60,w75w86o60r40l34dwh105c(
+40w86i34t34hwh105cp
+60a53r40e53n60s47)w85a53n60dwh105ca
+w98b60a53c53k60s47l34a53s47hwf9
+h105c\
+wf1
+79h60e53r40e53.wf3
+h115cB
+80o60l34dwh112ct
+40e53x60twh85Cem
+wh165ca
+60n67dwh112Cbu
+w87b67u67l34l34e53t40s47.wf2
+h116cI
+40t34a60l34i34cw99t34e53x53tw80a60tn120 0
+H720
+V240
+cs
+47i34z47ews9
+93n45i25n45ew70p45o45i25n45t25s35,w53a45n45dws11
+75b55i31g55g55e48rws9
+73b45a45c40k40.n120 0
+H720
+f1
+V480
+cS
+50o45m70ewf10
+h70C*a
+h57C*b
+h50C*g
+wf1
+67G65r30e40e40k45.wh83x X Track 1
+n120 0
+H720
+V600
+cA
+65c40c40e40n45t25s35:w55c40a40fw90n45aw70v45e40.n120 0
+V7920
+p2
+x font 1 R
+x font 2 I
+x font 3 B
+x font 4 BI
+x font 5 CW
+x font 6 H
+x font 7 HB
+x font 8 HX
+x font 9 S1
+x font 10 S
+s9
+f1
+x X LC_CTYPE C.UTF-8
+H720
+V120
+cS
+50e40c40o45n45dw75p45a40g45ew70w65i25t25hwf5
+75c54o54n54s54t54a54n54twh108cw
+54i54d54t54hwf1
+84t25e40x45tw55a40n45dwf7
+75H65e50l25v50e50t30i25c50af1
+50.n120 0
+x trailer
+V7920
+x stop

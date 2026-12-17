@@ -1,0 +1,87 @@
+x T post
+x res 720 1 1
+x init
+V0
+p1
+x font 1 R
+x font 2 I
+x font 3 B
+x font 4 BI
+x font 5 CW
+x font 6 H
+x font 7 HB
+x font 8 HX
+x font 9 S1
+x font 10 S
+s-23 10.5
+f1
+x X LC_CTYPE C.UTF-8
+H720
+V120
+cF
+59r35a46c46t29i29o53n53a46lw74s41i29z46ew91t29e46x53t29,w71t29h53e46nws-23 7.2
+98s28m56a32l20l20e32r24.wx H 14
+s10
+85T61a44l28lw71t28e44x50tx H 10
+w71a44n50dwx S 15
+93s39l28a44n50t28e44dx S 0
+w93t28e44x50t28.wh101x X HorScale 0.8
+cS
+56q50u50e44e44z44e44dw93t28e44x50tw72h50e44r33e44.h25x X HorScale 1
+wh44x X Sync
+cS
+56y50n50c44e44d50.wh102N65
+h72N66
+h67N300
+w77a44n50dw94o50d50dw94c44h50a44r33s39:n120 0
+x font 5 ZD
+f6
+x font 11 PA
+f5
+x font 12 NR
+f11
+x font 13 KR
+f12
+x font 14 AR
+f13
+x font 15 VR
+f14
+x font 16 GR
+f15
+x font 17 CO
+f16
+H720
+f1
+V240
+cT
+61r33a44c44k50e44d50:wh66x X Track 2
+ct
+28r33a44c44k50e44dw88w72o50r33d50sw77h50e44r33eh44x X Track 0
+w38u50n50t28r33a44c44k50e44d50.wh96x X HorScale 1.5
+f6
+cw
+72i22d56ewh94Cbu
+w73s50p56e56c50i22a56lh22x X HorScale 1
+wf5
+h38N40
+h79N41
+wf11
+h107cP
+60a50l29a50t33i29n58o55.wf17
+96L60o60t60swh125co
+60fwh125cf
+60o60n60t60s60.wf1
+h158cA
+wh109cl
+28o50n50gw87l28i28n50ew81w72i28t28hn120 0
+H720
+V360
+cm
+78a44n50yw84c44h50a44r33a44c44t28e44r33sw73t28ow84f33o50r33c44ew78aw78b50r33e44a44kw84a44tw62s39e44v50e44n50t28yw84t28w72ow84c44h50a44r33a44c44t28e44r33sw73i28nw84t28h50ew78s39t28r33i28n50gw84o50u50t28p50u50tw62f33o50rw67s39u50r33e44,w59a44n50dw84m78o50r33ew78w72o50r33d50sw73t28ow85g50ow85o50nn120 0
+H720
+V480
+ca
+44n50dw83o50n50.n120 0
+x trailer
+V7920
+x stop

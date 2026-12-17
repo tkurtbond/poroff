@@ -1,0 +1,91 @@
+%PDF-1.7
+%‚„œ”
+6 0 obj
+<< /Length 58 >>
+stream
+BT
+10000 0 0 10000 72000 -12000 Tm
+/F1 1 Tf
+[<4142>]TJ
+ET
+
+endstream
+endobj
+7 0 obj
+<< /Length 0 >>
+stream
+
+endstream
+endobj
+3 0 obj
+<< /Length 25 >>
+stream
+0.001 0 0 0.001 0 842 cm
+
+endstream
+endobj
+4 0 obj
+<< /Font << /F1 5 0 R >> >>
+endobj
+8 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /CropBox [0.001 841.989 0.004 841.998]
+/Resources 4 0 R /Contents [3 0 R 6 0 R] >>
+endobj
+9 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /CropBox [0.001 841.989 0.004 841.998]
+/Resources 4 0 R /Contents [3 0 R 7 0 R] >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [ 8 0 R 9 0 R ] /Count 2 >>
+endobj
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+10 0 obj
+<< /Producer (poroff dpdf \(from Heirloom Documentation Tools dpost 8.77\)) /CreationDate (D:19700101000000+00'00') >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman
+/FirstChar 65 /LastChar 66
+/Widths [ 722 667 ]
+/Encoding << /Type /Encoding /Differences [ ] >>
+/ToUnicode 11 0 R >>
+endobj
+11 0 obj
+<< /Length 296 >>
+stream
+/CIDInit /ProcSet findresource begin
+12 dict begin
+begincmap
+/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def
+/CMapName /Adobe-Identity-UCS def
+/CMapType 2 def
+1 begincodespacerange
+<00> <FF>
+endcodespacerange
+endcmap
+CMapName currentdict /CMap defineresource pop
+end
+end
+
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000657 00000 n 
+0000000592 00000 n 
+0000000172 00000 n 
+0000000247 00000 n 
+0000000841 00000 n 
+0000000015 00000 n 
+0000000123 00000 n 
+0000000290 00000 n 
+0000000441 00000 n 
+0000000706 00000 n 
+0000001027 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R /Info 10 0 R >>
+startxref
+1375
+%%EOF

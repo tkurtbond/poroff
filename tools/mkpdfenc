@@ -1,0 +1,85 @@
+#!/bin/sh
+# mkpdfenc: prints src/PdfEnc.Mod, the built-in encodings of the
+# standard fonts (Adobe's StandardEncoding, Symbol's and ZapfDingbats'),
+# taken from the "C code ; WX width ; N name" lines of devps's R.afm,
+# S.afm and ZD.afm. dpdf names the glyphs of devpost's fonts, which are
+# given by their codes in these encodings, from them (PLAN.md, Phase
+# 16.4, chunk 2). Need be made again only if those AFM files change.
+#
+#   tools/mkpdfenc > src/PdfEnc.Mod
+#
+# Part of poroff's tools: BSD 3-Clause (LICENSE).
+if [ $# -ne 0 ]; then
+  echo "usage: mkpdfenc" >&2
+  exit 2
+fi
+dir=$(cd "$(dirname "$0")/.." && pwd) || exit 2
+afm=$dir/data/font/devps
+for f in R S ZD; do
+  [ -r "$afm/$f.afm" ] || { echo "mkpdfenc: no $afm/$f.afm" >&2; exit 1; }
+done
+cat <<'END'
+MODULE PdfEnc;
+(* PdfEnc: the built-in encodings of the standard fonts, Adobe's
+   StandardEncoding (Times-Roman's, and every text font's), Symbol's
+   and ZapfDingbats', as the names of the glyphs at codes 0 to 255.
+   dpdf names devpost's characters, which are given by their codes in
+   these, from them. Made by tools/mkpdfenc from devps's R.afm, S.afm
+   and ZD.afm; don't edit it.
+
+   New code, with no C original: BSD 3-Clause (LICENSE). *)
+
+IMPORT S := RoffStrings;
+
+CONST
+  Standard* = 0; Symbol* = 1; Dingbats* = 2;
+
+VAR
+  tab: ARRAY 3, 256 OF S.String;
+
+(* The glyph at code in encoding enc, or NIL if none *)
+PROCEDURE Name*(enc, code: INTEGER): S.String;
+BEGIN
+  IF (code < 0) OR (code > 255) THEN RETURN NIL END;
+  RETURN tab[enc, code]
+END Name;
+
+(* The code of the glyph name in encoding enc, or -1 if it has none *)
+PROCEDURE Code*(enc: INTEGER; name-: ARRAY OF CHAR): INTEGER;
+  VAR i: INTEGER;
+BEGIN
+  FOR i := 0 TO 255 DO
+    IF (tab[enc, i] # NIL) & (tab[enc, i]^ = name) THEN RETURN i END
+  END;
+  RETURN -1
+END Code;
+
+PROCEDURE Set(enc, code: INTEGER; name: ARRAY OF CHAR);
+BEGIN
+  tab[enc, code] := S.New(name)
+END Set;
+
+PROCEDURE Init;
+  VAR e, i: INTEGER;
+BEGIN
+  FOR e := 0 TO 2 DO
+    FOR i := 0 TO 255 DO tab[e, i] := NIL END
+  END;
+END
+n=0
+for f in R S ZD; do
+  awk -v e=$n '
+    $1 == "C" && $2 >= 0 && $2 <= 255 {
+      for (i = 3; i < NF; i++) if ($i == "N") {
+        printf "  Set(%d, %d, \"%s\");\n", e, $2, $(i + 1); break
+      }
+    }' "$afm/$f.afm"
+  n=$((n + 1))
+done | sed '$s/;$//'
+cat <<'END'
+END Init;
+
+BEGIN
+  Init
+END PdfEnc.
+END
