@@ -76,7 +76,7 @@ are under it too.
 
 CDDL 1.0 (LICENSE.d/OPENSOLARIS.LICENSE): col, dpost, DpostFont,
 DpostRequest, DpostSupply, EqnParse and EqnTables (from eqn's e.y),
-otf_info, RoffAfm, RoffDev, RoffDitroff, RoffOtf, RoffUnimap, and
+otf_info, RoffAfm, RoffDev, RoffDitroff, RoffOtf, RoffUnimap, ta, and
 every Troff module but TroffDev, TroffHnj, TroffPic and TroffTypeset:
 TroffCharReqs, TroffChars, TroffCharTab, TroffCmd, TroffCond,
 TroffCopy, TroffDevice, TroffDitOut, TroffDraw, TroffEnv,
@@ -233,9 +233,9 @@ typos in picpack.1 (.Bp for .BP, and RunNmning), each marked with a
 comment beginning "poroff (2026-12-16)", and dhtml.1.in gains a
 paragraph on links and says where its charset is, and that links are
 made, each marked the same way, and otf_info.1 a paragraph on its
-units and lines and its exit status, marked so. col.1 is poroff's
-own, under the BSD 3-Clause licence above, as are tools/installman
-and tools/checkman. pm.1.in is poroff's too (upstream has no page for
-pm), but under the Lucent Public License 1.02
-(LICENSE.d/LUCENT.LICENSE), since its list of -mpm's macros is taken
-from upstream's mpm/README.
+units and lines and its exit status, marked so. col.1 and ta.1 are
+poroff's own (upstream has no page for ta), under the BSD 3-Clause
+licence above, as are tools/installman and tools/checkman. pm.1.in is
+poroff's too (upstream has no page for pm), but under the Lucent
+Public License 1.02 (LICENSE.d/LUCENT.LICENSE), since its list of
+-mpm's macros is taken from upstream's mpm/README.

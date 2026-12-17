@@ -44,6 +44,7 @@ lists the differences an ordinary document is likely to show.
 - [pm](#pm)
 - [dhtml](#dhtml)
 - [otf_info](#otf_info)
+- [ta](#ta)
 
 ## The differences you are likely to notice
 
@@ -119,6 +120,11 @@ Each is described in full in its tool's section.
 - **otf_info** gives the system's reason when a font can't be opened
   or read, and shows RoffOtf's differences from heirloom's font
   reading ([details](#otf_info)).
+- **ta** waits between pages only when its output is a terminal,
+  reading the terminal, not standard error; `-o` shows only the pages
+  listed, with no blank lines for the others; and a bad option, an
+  unknown input character or drawing function exits with an error
+  ([details](#ta)).
 - **Not yet:** troff catches no signals
   ([details](#signals-planmd-phase-77-chunk-5-4a)).
 
@@ -3848,3 +3854,107 @@ as poroff's other tools do; heirloom's gives the path it was run by.
 In the cases, run by bare name, the two are the same.
 
 Tests: `otf_info/badopt`, `otf_info/badopt2`.
+
+## ta
+
+`ta` writes troff's output as plain text, for a quick look at it
+(PLAN.md, Phase 16.3, chunk 2). Its cases run it with `-w` where they
+compare with heirloom's, since heirloom's reads its commands between
+pages from standard error, which a test can't give it.
+
+### Waiting between pages (#1b, 2026-12-16)
+
+poroff's `ta` waits for a command after each page only when its
+standard output is a terminal, and reads the command from the
+terminal (`/dev/tty`). Otherwise it shows every page, as `-w` does.
+With no terminal to read, it stops, as heirloom's does when it can't
+read standard error. heirloom's reads its commands from standard
+error, a terminal or not: run with its output in a file or a pipe,
+and its standard error a file, it shows the first page and stops.
+
+Tests: `ta/nowait`; `ta -w`'s cases are the same as heirloom's.
+
+### `!cmd` (#2b, 2026-12-16)
+
+`!cmd` runs `/bin/sh -c cmd` with the terminal as its standard input;
+heirloom's runs it as `-sh` with standard error as its input. After
+`!cmd`, an interrupt kills `ta` as it does before one (#5b); in
+heirloom's it ends `ta` quietly, with status 0.
+
+Tested by hand on a terminal.
+
+### Errors (#2b, #3b, #5b, #7b, 2026-12-16)
+
+An unknown option is an error, `ta: invalid option -- 'x'` and a
+usage message, with status 2; heirloom's ignores it. An unknown input
+character, `ta: unknown input character 121 Q`, ends with one newline
+and status 1, where heirloom's adds a blank line and exits with 0; an
+unknown drawing function, `ta: unknown drawing function z 1 2`, ends
+with one newline, where heirloom's gives the line's own newline and
+two more. `can't open FILE` gives the system's reason.
+
+Tests: `ta/badopt`, `ta/unknown-char`, `ta/draw-unknown`,
+`ta/nofile`.
+
+### `-o` (#1b, #2b, #6b, 2026-12-16)
+
+On a page `-o` (or the command `o`) leaves out, nothing is written:
+heirloom's writes the newline of each output line and the space of
+each word space even there, so `-o2` begins with a blank line for page
+1 (#1b). Each page is checked against the list (#2b): under `-w`
+heirloom's never stops writing once a page is shown, so `-o2` shows
+every page from 2 on, and `-o1,3` every page. The list takes any
+number of ranges (#6b); heirloom's takes nine, writing past its array
+with more.
+
+Tests: `ta/opt-o2`, `ta/opt-o2-3`, `ta/opt-o1_3`, `ta/opt-o-2_4-`,
+`ta/opt-o3-`, `ta/opt-d`.
+
+### `-` (#8b, 2026-12-16)
+
+`-` is standard input wherever it is in the list of files;
+heirloom's takes a first `-` as an option and ignores it.
+
+Test: `ta/dash-first`.
+
+### The end of the input (#3a, #4b, 2026-12-16)
+
+An `n`, `#` or `x` line at the end of the input with no newline ends
+there; heirloom's loops for ever. A `C` with no name at the end
+writes nothing, where heirloom's writes `-` (its `C` with an empty
+name the first time).
+
+Tests: `ta/eof-n`, `ta/eof-hash`, `ta/eof-x`, `ta/eof-C`.
+
+### Going back across files (#4b, 2026-12-16)
+
+The pages `p`, `-n` and `n` go back to are those of the file being
+read: each file starts a new list. heirloom's keeps one list for all
+its files, and a page number from an earlier file sends it to that
+place in the current one.
+
+Tested by hand on a terminal.
+
+### Memory bugs fixed (decision 11)
+
+- A `t` or `D` line of any length is read whole (#9b); heirloom's
+  takes them in pieces of 4096 bytes, the rest read as commands.
+- A `t` line with no newline, or ending in `\` or a short `\(`, ends
+  there; heirloom's reads on past it, writing what was left in its
+  buffer.
+- The end of the input after a motion's digits, `c`, `t` or `D` reads
+  nothing; heirloom's writes byte 255, or uses the line before again
+  (`D` then an unknown drawing function with no name).
+- A wiggle (`D~`) takes any number of points (#3b); heirloom's writes
+  past its arrays after 48. One with an odd number of values takes the
+  last y as 0, where heirloom's crashes.
+- A number a `D` line leaves out is 0; heirloom's keeps the one before.
+- The page table grows as it needs to; heirloom's has room for 39
+  pages, and `p` with a negative count (going forward) to a page not
+  yet read is "you can't", where heirloom's reads past its table.
+- Blocks (`{`) nested too deep are found before the sixth is saved;
+  heirloom's writes it past its array first.
+
+Tests: `ta/text-eof`, `ta/text-backslash`, `ta/text-short`,
+`ta/eof-c`, `ta/eof-digit`, `ta/eof-digit2`, `ta/eof-t`, `ta/eof-D`,
+`ta/wiggle-many`, `ta/wiggle-odd`.

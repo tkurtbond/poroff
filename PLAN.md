@@ -8511,6 +8511,50 @@ the input.
   thirteen agreed, as before. The tests pass on the five x86 BSD
   hosts.
 
+#### Phase 16.3, chunk 2: ta (Done, 2026-12-16, poc 0.21.0)
+
+ta's last choices (2026-12-16, raised while it was written):
+
+- **#1b**: the `n` and `w` lines write only on pages that are shown
+  (the C's `-o` stops them as it stops the text).
+- **#2b**: each page is checked against the `-o` list when ta isn't
+  waiting, so `-o` shows only the pages listed, with no blank lines
+  for the others (the C's list is checked only after a page it waits
+  on, so with `-w` every page went out).
+- **#3b**: a wiggle (`D~`) takes all its points (the C's `x[50]`).
+- **#4b**: going back (`-N`, `p`) is within the file being read; the
+  page table starts again with each file, as the C's `np` does not.
+- **#5b**: an interrupt ends ta in the usual way, after `!cmd` too
+  (the C's `done()` after a shell command is gone).
+
+- `src/ta.Mod`, from ta.c and draw.c (CDDL): the input of any line's
+  length, the state stack, `-o`, `-d` and `-w`, the commands between
+  pages read from `/dev/tty` when standard output is a terminal, and
+  draw.c's lines, circles, ellipses, arcs and wiggles as dots, its
+  floats rounded as the C's are (`RoffReals.Single`).
+- Decision 11's fixes besides those above: `-o`'s and `o`'s list
+  (the C's `olist[20]`) and the page table grow as needed; a
+  wiggle of an odd count of numbers takes 0 for the last (the C
+  read past them); `sscanf`'s missing values are 0; a `t` line with
+  no newline, or ending in `\` or a short `\(`, stops at its end;
+  nothing is read past the end of the input after a digit, `c`, `t`
+  or `D`; `p` past the table says "you can't".
+- `man/man1/ta.1`, poroff's own (BSD 3-Clause).
+- 49 cases in `test/cases/ta`, 23 made by the reference with `make
+  case` (two of them the corpus's pic and tbl ditroff, with the font
+  paths made bare names), 26 `.differs`.
+- The corpus: a `ta -w` run for each of its 75 dpost runs, 74 the
+  same as the reference's, the other `tbl.doc` under `-mpm`, whose
+  "unknown input character" is the agreed #3b.
+- Verified on atla (poc 0.21.0, the libraries rebuilt with it):
+  `make test` passes; `make compare` gives 673 of 687 (23 of them
+  when set), the other fourteen agreed; `make valgrind` is clean
+  over every tool's cases (ta's 49 of 49).
+  The tests pass on the five x86 BSD hosts and sadric, which now
+  have poc 0.21.0, with pounicode, pounix (its Phase 18's working
+  tree), pofonts and poDateTime rebuilt with it there, their own tests
+  passing.
+
 ### Phase 16.4: A ditroff-to-PDF writer
 
 - On Phase 6.1's ditroff reader and Phase 5's fonts, retiring

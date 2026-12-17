@@ -267,7 +267,7 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `addbib` | Adding records at prompts | `addbib.c` |
 | `roffbib` | A database set as a bibliography | `roffbib.sh` |
 
-## ptx, vgrind, picpack, pm, dhtml, otf_info
+## ptx, vgrind, picpack, pm, dhtml, otf_info, ta
 
 | Module | What it does | From |
 |---|---|---|
@@ -283,3 +283,4 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `pm` | pm's command, `-mpm`'s page maker, run by its `.pi` | `mpm/page.cc` (`main`) |
 | `dhtml` | `troff -Thtml`'s ditroff as HTML5: characters through devhtml's `CHAR`, fonts and sizes as spans, motions, gaps and links | `troff/troff.d/dhtml/main.c`, `dhtml.l`, `tr_out.c`, `char.c`, `lib.c` |
 | `otf_info` | What troff reads of OpenType and TrueType fonts (names, widths, kerning pairs, substitutions), through RoffOtf's `dumper` | `troff/troff.d/otfdump.c` |
+| `ta` | troff's ditroff as plain text on a terminal, pictures drawn in dots, with commands between pages | `troff/troff.d/ta.c`, `draw.c` |

@@ -1,0 +1,2 @@
+ta: invalid option -- 'z'
+ta: usage: ta [-aN] [-dN] [-e] [-oLIST] [-w] [file ...]

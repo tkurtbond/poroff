@@ -1,0 +1,8 @@
+x T ps
+x res 720 1 1
+x init
+p1
+cA{
+cB}
+n
+x stop

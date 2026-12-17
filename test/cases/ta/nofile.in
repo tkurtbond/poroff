@@ -1,0 +1,35 @@
+x T ps
+x res 720 1 1
+x init
+p1
+cp
+c1
+w
+ca
+n
+p2
+cp
+c2
+w
+ca
+n
+p3
+cp
+c3
+w
+ca
+n
+p4
+cp
+c4
+w
+ca
+n
+p5
+cp
+c5
+w
+ca
+n
+x trailer
+x stop

@@ -1,0 +1,20 @@
+x T ps
+x res 720 1 1
+x init
+p1
+s10
+f1
+H 72
+h72
+35b
+V 30
+v-4
+s-23 4.5e2
+sx
+f 3 R
+# a comment
+x font 1 R
+x p
+x r 72 1 1
+n
+x stop

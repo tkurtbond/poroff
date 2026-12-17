@@ -543,6 +543,16 @@ and it gives what upstream's otfdump, built with RoffOtf's agreed
 differences (`tools/afmdump.patch`), gives on `test/otf` and 1031
 system fonts, apart from #7b and 64-bit widths. valgrind is clean,
 and the tests pass on the five x86 BSD hosts.
+Chunk 2 is done (2026-12-16, poc 0.21.0): ta (`src/ta.Mod`), troff's
+ditroff on a terminal, pictures drawn in dots, waiting between pages
+only when its output is a terminal and reading its commands from
+`/dev/tty` (`!cmd` through pounix's `SetInputFile`), with a man page
+of poroff's. Its 49 cases in `test/cases/ta` match the reference
+apart from the user's choices and decision 11's fixes (PLAN.md), and
+the corpus's 75 `ta -w` runs are the same as the reference's but one,
+by #3b (`make compare`: 673 of 687, the other fourteen agreed).
+valgrind is clean, and the tests pass on the five x86 BSD hosts and
+sadric.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`
@@ -598,7 +608,7 @@ they already settled:
 | Upstream home page | <https://n-t-roff.github.io/heirloom/doctools.html> |
 | The reference build (atla) | `/usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6`: commands in `ucb/`, data in `ucblib/doctools/`, man pages in `share/heirloom-doctools/man`. Not on `PATH` |
 | Upstream's manuals | `doc/troff`, `doc/fonts`, `doc/just`, `doc/quickstart` in the source, each with its `.ps` |
-| poc | `/usr/bin/poc` (0.20.0 on atla, the six BSD hosts and sadric, 2026-12-12, e7fd1f17 on atla and the six; the libraries poroff uses were built again with it that day on each); `~/Repos/Oberon/Peaseblossom/doc/users-guide.md`, `reference-guide.md` |
+| poc | `/usr/bin/poc` (0.21.0, f9db7f9c, on atla, the five x86 BSD hosts and sadric on 2026-12-16, the libraries poroff uses built again with it there that day; rackhir still 0.20.0, e7fd1f17); `~/Repos/Oberon/Peaseblossom/doc/users-guide.md`, `reference-guide.md` |
 | Oberon-2 report | `~/Reference/Computer/Languages/Oberon/Oberon2.pdf` |
 | groff, to compare by hand | `groff` on `PATH` on atla (1.25.0) |
 
@@ -635,8 +645,9 @@ Phase 17.7). `POC` from `PATH`; output under `build/`; `.NOTPARALLEL`;
 on 32-bit x86, where poc's default is 0 (PLAN.md, Phase 1.3). The size
 model is `-OC` only (decision 5), so
 pounicode, pounix, pofonts and poDateTime must be installed for OC, as `make install` in
-each does (their model is `-OC` too). pounix must be at 9d4b4f7 or later
-(`UnixProcesses.SetInputFrom`, its Phase 17, for vgrind's pipeline;
+each does (their model is `-OC` too). pounix must be at af60681 or later
+(`UnixProcesses.SetInputFile`, its Phase 18, for ta's `!cmd`;
+9d4b4f7 added `SetInputFrom`, for vgrind's pipeline;
 cf242cf added `UnixFiles.FileStatus`, for vfontedpr's `=M` of
 standard input, and 9611439 `UnixProcesses.Times`, for hunt's `-m`). `make install` puts the commands in
 `$(BINDIR)`, `$(PREFIX)/bin`, `PREFIX` defaulting to `~/.local/poroff`
@@ -795,7 +806,12 @@ tests passing there; rackhir and sadric have it through 9d4b4f7 (below). vgrind 
 installed the same way on the five x86 hosts on 2026-12-16, its
 tests passing there, and on rackhir on 2026-12-16 (from a `git
 archive` of 9d4b4f7, its 176 tests passing there), and on sadric on 2026-12-16 the
-same way, its tests passing there. On 2026-12-09 all six
+same way, its tests passing there. ta needs
+`UnixProcesses.SetInputFile` (pounix's Phase 18, af60681): on
+2026-12-16, after poc 0.21.0 came to the five x86 hosts and sadric,
+pounicode, pounix (its working tree, the same as af60681), pofonts
+and poDateTime were built again with it there, each from an archive,
+its tests passing there first. rackhir has neither yet. On 2026-12-09 all six
 had poc 0.19.0, which refuses libraries written by an older poc, and
 the five were built again there with it (in another session; their
 versions not recorded here). Exact comparisons are made on atla

@@ -1,0 +1,182 @@
+.\" ta.1: poroff's page for ta, which upstream ships without one.
+.\" Written for poroff (PLAN.md, Phase 16.3, chunk 2) from upstream's
+.\" troff/troff.d/ta.c and draw.c at 2e9b0c6.
+.TH TA 1 "December 16, 2026" "poroff" "User Commands"
+.SH NAME
+ta \- show troff's output on a terminal, roughly
+.SH SYNOPSIS
+.B ta
+[
+.BI \-o list
+] [
+.B \-w
+] [
+.BI \-d n
+] [
+.BI \-a n
+] [
+.B \-e
+] [
+.I file
+\&... ]
+.SH DESCRIPTION
+.I Ta
+reads the device-independent output of
+.IR troff (1)
+from each
+.I file
+in turn,
+or from the standard input if there is none
+or where a
+.I file
+is
+.BR \- ,
+and writes its text to the standard output,
+for a quick look at what
+.I troff
+has set.
+Each character is written in the order
+.I troff
+set it,
+each word space as a space,
+and the end of each output line as a newline.
+Where on the page a character goes is not kept:
+the text is neither placed nor spaced.
+.PP
+Special characters that have a plain equivalent are written as it:
+.B \e(em
+and
+.B \e(en
+and
+.B \e(hy
+as
+.BR \- ,
+.B \e(ru
+as
+.BR _ ,
+.B \e(l.\&
+as
+.BR . ,
+.BR \e(br ,
+.B \e(vr
+and
+.B \e(or
+as
+.BR | ,
+and
+.B \e(fm
+as
+.BR \(aq .
+Other special characters are left out.
+Lines, circles, ellipses, arcs and splines are drawn as runs of dots,
+one for every ten units along them.
+.PP
+When the standard output is a terminal,
+and
+.B \-w
+is not given,
+.I ta
+stops after each page it shows
+and reads a command from the terminal:
+.TP 8
+.I newline
+Go on to the next page.
+.TP
+.B p
+Show this page again.
+.TP
+.BI \- n
+Go back
+.I n
+pages, and show the page there.
+.TP
+.I n
+Show page
+.I n
+again; it must have been read already.
+.TP
+.BI o list
+Show from now on only the pages in
+.IR list ,
+as
+.B \-o
+gives it.
+.TP
+.BI ! cmd
+Run
+.I cmd
+with
+.BR /bin/sh ,
+its input the terminal, then print
+.BR ! .
+.TP
+.B ?
+List these commands.
+.PP
+The end of the terminal's input ends
+.IR ta .
+Going back to a page cannot be done in the standard input,
+which cannot be read again.
+When the standard output is not a terminal,
+.I ta
+shows every page in
+.BR \-o 's
+list without stopping.
+If there is no terminal to read,
+.I ta
+stops after the first page.
+.PP
+The options are:
+.TP 8
+.BI \-o list
+Show only the pages in
+.IR list :
+numbers and ranges
+.IB n \- m
+separated by commas;
+.BI \- m
+is every page to
+.IR m ,
+and
+.IB n \-
+every page from
+.IR n .
+.TP
+.B \-w
+Do not stop between pages.
+.TP
+.BI \-d n
+Debugging: print
+.BR \-o 's
+ranges as they are read.
+.TP
+.BI \-a n
+.TQ
+.B \-e
+The aspect ratio, and whether to erase the screen between pages,
+for graphics terminals;
+.I ta
+takes them and ignores them.
+.SH EXAMPLES
+.EX
+tbl paper.ms | troff \-ms | ta \-w | less
+.EE
+.SH DIAGNOSTICS
+An unreadable
+.IR file ,
+a character
+.I ta
+doesn't know where a command should be,
+an unknown drawing function,
+and blocks
+.RB ( { ,
+.BR } )
+nested more than five deep or closed when none is open,
+are errors:
+.I ta
+says so and exits with status 1.
+A bad option gives a usage message and status 2.
+.SH "SEE ALSO"
+.IR dpost (1),
+.IR nroff (1),
+.IR troff (1)

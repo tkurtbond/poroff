@@ -1,0 +1,13 @@
+x T ps
+x res 720 1 1
+x init
+p1
+V1000
+H1000
+D~ 100 0 100
+n
+H500
+c.
+n
+x trailer
+x stop

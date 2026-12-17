@@ -689,3 +689,82 @@ dhtml  @SRC@/troff/troff.d          tbl troff.1.in | eqn | troff -Thtml -mandoc 
 dhtml  @SRC@/vgrind                 tbl vgrind.1.in | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
 dhtml  @TEST@/podoc        tbl blocks.ms | eqn | troff -Thtml -ms | dhtml -t Blocks ==> @TEST@/../tools/dhtmlsizes
 dhtml  @TEST@/podoc        tbl default.ms | eqn | troff -Thtml -ms | dhtml ==> @TEST@/../tools/dhtmlsizes
+
+# ta over everything dpost sets above, its pages written without
+# waiting (-w), since heirloom's ta reads its commands from standard
+# error (docs/user/differences.md, ta)
+ta     @SRC@/doc/troff      tbl -g doc.tr | TROFFONTS=/usr/share/fonts/tex-gyre troff -mgchar | ta -w
+ta     @SRC@/doc/quickstart echo '.nr LinLibertine 1' > fonts.tmac; tbl doc.tr | TROFFONTS=/usr/share/fonts/linux-libertine-fonts:/usr/share/fonts/linux-libertine-mono-fonts troff | ta -w
+ta     @SRC@/doc/just       echo '.nr LinLibertine 1' > fonts.tmac; tbl doc.tr | eqn | TROFFONTS=/usr/share/fonts/linux-libertine-fonts:/usr/share/fonts/linux-libertine-mono-fonts troff | ta -w
+ta     @SRC@/doc/fonts      echo '.nr LinLibertine 1' > fonts.tmac; tbl doc.tr | eqn | TROFFONTS=/usr/share/fonts/linux-libertine-fonts:/usr/share/fonts/linux-libertine-mono-fonts troff | ta -w
+ta     @SRC@/test/tbl       tbl tbl.roff | troff | ta -w
+ta     @SRC@/test/tbl       tbl tbl.doc | troff -ms | ta -w
+ta     @SRC@/test/tbl       tbl 1cell-allbox.roff | troff | ta -w
+ta     @SRC@/test/tbl       tbl ab1.roff | troff | ta -w
+ta     @SRC@/test/tbl       tbl ab2.roff | troff | ta -w
+ta     @SRC@/test/tbl       tbl linienbsp.roff | troff | ta -w
+ta     @SRC@/test/tbl       tbl mid-sq.roff | troff | ta -w
+ta     @SRC@/test/tbl       tbl mm.roff | troff -mm | ta -w
+ta     @SRC@/test/tbl       tbl ND.roff | troff -ms | ta -w
+ta     @SRC@/test/tbl       tbl no-unicode.roff | troff | ta -w
+ta     @SRC@/test/tbl       tbl n.roff | troff | ta -w
+ta     @SRC@/test/tbl       tbl short-v.roff | troff | ta -w
+ta     @SRC@/test/tbl       tbl supermarket.roff | troff | ta -w
+ta     @SRC@/test/tbl       tbl tbl-backslash.roff | troff | ta -w
+ta     @SRC@/test/tbl       tbl tv.roff | troff | ta -w
+ta     @SRC@/test/tbl       tbl vi.roff | troff | ta -w
+ta     @SRC@/test/eqn       eqn eqn.roff | troff | ta -w
+ta     @SRC@/test/pic       grap pic.roff | pic | eqn | troff | ta -w
+ta     @SRC@/test/grap      grap grap.roff | pic | eqn | troff | ta -w
+ta     @TEST@/cases/grap  grap basic.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap coords.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap copy.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap draw.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap example.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-01.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-02.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-03.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-04.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-05.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-06.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-08.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-09.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-10.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-11.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-12.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-13.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-14.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-15.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-18.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-19.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-20.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-21.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-22.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-23.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-24.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-25.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-26.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-27.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-28.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-29.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-30.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-31.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-32.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-40.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-41.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-45.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-50.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-52.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap faber-53.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap frame.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap graphs.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap manpage.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap -l nolib.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap statements.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap < stdin.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap ticklen.in | pic | troff | ta -w
+ta     @TEST@/cases/grap  grap ticks.in | pic | troff | ta -w
+ta     @SRC@/test/refer/32  printf '.[\nopenbsd\n.]\n' | refer -p bib | troff -ms | ta -w
+ta     @SRC@/test/refer/ab  refer -p ab.bib ab.ms | troff -ms | ta -w
+ta     @SRC@/test/tbl       tbl tbl.doc | troff -mpm | ta -w
+ta     @TEST@/podoc        tbl filter-general-ms.ms | eqn | troff -mpm | ta -w

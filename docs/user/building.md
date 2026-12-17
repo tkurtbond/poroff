@@ -16,13 +16,14 @@ How to build poroff and run its tests. Installing it is in
   | Library | What poroff uses it for |
   |---|---|
   | [pounicode](https://github.com/tkurtbond/pounicode) | UTF-8, and Unicode's character classes and widths |
-  | [pounix](https://github.com/tkurtbond/pounix), at commit 9d4b4f7 or later | files, processes (`.pi`, `.sy`, lookbib's hunt, roffbib, vgrind's pipeline), the terminal, the processor's time (hunt's `-m`), an open file's time (vfontedpr) |
+  | [pounix](https://github.com/tkurtbond/pounix), at commit af60681 or later | files, processes (`.pi`, `.sy`, lookbib's hunt, roffbib, vgrind's pipeline, ta's `!`), the terminal, the processor's time (hunt's `-m`), an open file's time (vfontedpr) |
   | [pofonts](https://github.com/tkurtbond/pofonts) | OpenType, TrueType and CFF fonts |
   | [poDateTime](https://github.com/tkurtbond/poDateTime) | the date in dpost's PostScript |
 
-  pounix must be at commit 9d4b4f7 (2026-12-16) or later, which adds
-  `UnixProcesses.SetInputFrom`: an older one fails to compile vgrind
-  (one before cf242cf, vfontedpr; one before 9611439, `hunt`). They
+  pounix must be at commit af60681 (2026-12-16) or later, which adds
+  `UnixProcesses.SetInputFile`: an older one fails to compile ta
+  (one before 9d4b4f7, vgrind; one before cf242cf, vfontedpr; one
+  before 9611439, `hunt`). They
   don't depend on one another, so they can be installed in any
   order. poc refuses a library another poc built: after upgrading poc,
   install each library again. If they are somewhere else, give the
