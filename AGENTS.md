@@ -23,7 +23,7 @@ translated from the C keeps that C's licence and its header (decision
 
 ## Status
 
-As of 2026-12-16: the research, PLAN.md, this file and README.md
+As of 2026-12-17: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
 the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
@@ -552,7 +552,9 @@ apart from the user's choices and decision 11's fixes (PLAN.md), and
 the corpus's 75 `ta -w` runs are the same as the reference's but one,
 by #3b (`make compare`: 673 of 687, the other fourteen agreed).
 valgrind is clean, and the tests pass on the five x86 BSD hosts and
-sadric.
+sadric. Phase 16.3 is done: at 844dcd7 the tests pass on the six
+(2026-12-17), and every upstream tool poroff ports is ported (Phase
+16.4, a PDF writer, waits until the user asks).
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`
@@ -608,7 +610,7 @@ they already settled:
 | Upstream home page | <https://n-t-roff.github.io/heirloom/doctools.html> |
 | The reference build (atla) | `/usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6`: commands in `ucb/`, data in `ucblib/doctools/`, man pages in `share/heirloom-doctools/man`. Not on `PATH` |
 | Upstream's manuals | `doc/troff`, `doc/fonts`, `doc/just`, `doc/quickstart` in the source, each with its `.ps` |
-| poc | `/usr/bin/poc` (0.21.0, f9db7f9c, on atla, the five x86 BSD hosts and sadric on 2026-12-16, the libraries poroff uses built again with it there that day; rackhir still 0.20.0, e7fd1f17); `~/Repos/Oberon/Peaseblossom/doc/users-guide.md`, `reference-guide.md` |
+| poc | `/usr/bin/poc` (0.21.0, f9db7f9c, on atla, the six BSD hosts and sadric, 2026-12-16, the libraries poroff uses built again with it on each); `~/Repos/Oberon/Peaseblossom/doc/users-guide.md`, `reference-guide.md` |
 | Oberon-2 report | `~/Reference/Computer/Languages/Oberon/Oberon2.pdf` |
 | groff, to compare by hand | `groff` on `PATH` on atla (1.25.0) |
 
@@ -811,7 +813,8 @@ same way, its tests passing there. ta needs
 2026-12-16, after poc 0.21.0 came to the five x86 hosts and sadric,
 pounicode, pounix (its working tree, the same as af60681), pofonts
 and poDateTime were built again with it there, each from an archive,
-its tests passing there first. rackhir has neither yet. On 2026-12-09 all six
+its tests passing there first, and on rackhir the same way on
+2026-12-16, once its poc was 0.21.0. On 2026-12-09 all six
 had poc 0.19.0, which refuses libraries written by an older poc, and
 the five were built again there with it (in another session; their
 versions not recorded here). Exact comparisons are made on atla

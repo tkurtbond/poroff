@@ -8423,7 +8423,7 @@ Done (2026-12-16, poc 0.20.0, on atla):
   is clean on 16 of 16; `make compare` gives 599 of 612 (23 of them when set), the other
   thirteen agreed, as before.
 
-### Phase 16.3: ta, otfdump and otf_info
+### Phase 16.3: ta, otfdump and otf_info (Done, 2026-12-17)
 
 ta (`troff/ta`, ta.c with draw.c; CDDL) previews ditroff on a
 terminal, and otfdump (`troff/troff.d/otfdump.c`; CDDL), installed by
@@ -8554,6 +8554,12 @@ ta's last choices (2026-12-16, raised while it was written):
   have poc 0.21.0, with pounicode, pounix (its Phase 18's working
   tree), pofonts and poDateTime rebuilt with it there, their own tests
   passing.
+
+At 844dcd7 the tests pass on the six (2026-12-17, poc 0.21.0, rackhir
+with pounicode, pounix af60681, pofonts and poDateTime built again with
+it there, their own tests passing first): with Phases 16.1 to 16.3
+done, every upstream tool poroff ports is ported. Phase 16.4 waits
+until the user asks for it.
 
 ### Phase 16.4: A ditroff-to-PDF writer
 
