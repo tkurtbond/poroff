@@ -1,67 +1,7 @@
 x T ps
 x res 72000 1 1
 x init
-V0
-p1
-x font 1 R @LIB@/font/devps/R.afm 4
-x font 2 I @LIB@/font/devps/I.afm 4
-x font 3 B @LIB@/font/devps/B.afm 4
-x font 4 BI @LIB@/font/devps/BI.afm 4
-x font 5 CW @LIB@/font/devps/CW.afm 4
-x font 6 H @LIB@/font/devps/H.afm 4
-x font 7 HB @LIB@/font/devps/HB.afm 4
-x font 8 HX @LIB@/font/devps/HX.afm 4
-x font 9 S1 @LIB@/font/devps/S1.afm 516
-x font 10 S @LIB@/font/devps/S.afm 1028
-s10
-f1
-x X LC_CTYPE C.UTF-8
-x X SP 6000 EQ #3 pm-eq.in
-x X US EQ #3 pm-eq.in
-H72000
-V12000
-h427000cx
-n12000 0
-x X END US EQ #3 pm-eq.in
-x X SP 6000 EN #3 pm-eq.in
-V32767
-p2
-x font 1 R @LIB@/font/devps/R.afm 4
-x font 2 I @LIB@/font/devps/I.afm 4
-x font 3 B @LIB@/font/devps/B.afm 4
-x font 4 BI @LIB@/font/devps/BI.afm 4
-x font 5 CW @LIB@/font/devps/CW.afm 4
-x font 6 H @LIB@/font/devps/H.afm 4
-x font 7 HB @LIB@/font/devps/HB.afm 4
-x font 8 HX @LIB@/font/devps/HX.afm 4
-x font 9 S1 @LIB@/font/devps/S1.afm 516
-x font 10 S @LIB@/font/devps/S.afm 1028
-s10
-f1
-x X LC_CTYPE C.UTF-8
-x X SP 6000 EQ #7 pm-eq.in
-x X US EQ #7 pm-eq.in
-H72000
-V12000
-h427000cx
-n12000 0
-x X END US EQ #7 pm-eq.in
-x X SP 6000 EN #7 pm-eq.in
-V32767
-p3
-x font 1 R @LIB@/font/devps/R.afm 4
-x font 2 I @LIB@/font/devps/I.afm 4
-x font 3 B @LIB@/font/devps/B.afm 4
-x font 4 BI @LIB@/font/devps/BI.afm 4
-x font 5 CW @LIB@/font/devps/CW.afm 4
-x font 6 H @LIB@/font/devps/H.afm 4
-x font 7 HB @LIB@/font/devps/HB.afm 4
-x font 8 HX @LIB@/font/devps/HX.afm 4
-x font 9 S1 @LIB@/font/devps/S1.afm 516
-x font 10 S @LIB@/font/devps/S.afm 1028
-s10
-f1
-x X LC_CTYPE C.UTF-8
-x trailer
-V32767
-x stop
+# @N@ characters, 67 lines
+# 14 slugs
+
+#MESSAGE TO USER:  Page dimensions not declared

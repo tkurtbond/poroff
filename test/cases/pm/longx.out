@@ -1,0 +1,33 @@
+x T ps
+x init
+
+#MESSAGE TO USER:  weird x X NP in mid-VBOX
+# @N@ characters, 15 lines
+# 5 slugs
+# page top 0 bot 700000 size 700000 physbot 700000
+p1
+
+#MESSAGE TO USER:  ran out of page titles at 1
+V0
+V1000
+H720
+
+x X PARM NP 0
+x X PARM FO 700000
+
+
+ca
+n10 0
+V2000
+s0
+f0
+H720
+
+x X PS longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword longword
+n10 0
+
+#MESSAGE TO USER:  ran out of page bottoms at 1
+V700000
+x trailer
+
+x stop

@@ -33,9 +33,10 @@
 # out as the FHS and GNU lay out any prefix (Phase 17.7): the data
 # (macros, fonts, tables) in $(DATADIR), $(PREFIX)/share/poroff; the
 # programs only poroff's commands run (refer's helpers, vgrind's
-# filter) in $(LIBEXECDIR), $(PREFIX)/libexec/poroff; refer's default
-# index, in the machine's format, in $(INDEXDIR), $(PREFIX)/lib/poroff;
-# the man pages in $(MANDIR), $(PREFIX)/share/man, by tools/installman.
+# filter, -mpm's pm) in $(LIBEXECDIR), $(PREFIX)/libexec/poroff;
+# refer's default index, in the machine's format, in $(INDEXDIR),
+# $(PREFIX)/lib/poroff; the man pages in $(MANDIR), $(PREFIX)/share/man,
+# by tools/installman.
 # The commands and man pages it installed, in directories others may
 # share, are listed in $(DATADIR)/installed-files, which `make
 # uninstall` reads to remove them; the three directories of poroff's
@@ -111,7 +112,7 @@ TOOLS := $(patsubst src/%.Mod,%,$(wildcard src/[a-z]*.Mod))
 REFTOOLS := mkey inv hunt
 # vgrind's filter, installed in $(LIBEXECDIR) as upstream installs it in
 # its LIBDIR (PLAN.md, Phases 16.1 and 17.7)
-LIBTOOLS := vfontedpr
+LIBTOOLS := vfontedpr pm
 BINTOOLS := $(filter-out $(REFTOOLS) $(LIBTOOLS),$(TOOLS))
 # the man pages, as installed: name.in is installed as name
 MANPAGES := $(patsubst man/%.in,man/%,$(wildcard man/man1/* man/man7/*))
@@ -161,7 +162,8 @@ $(REFTOOLS_STAMP): $(REFTOOLS:%=$(BUILD)/bin/%) $(DATA_STAMP)
 	  mv Xind.ia Ind.ia && mv Xind.ib Ind.ib && mv Xind.ic Ind.ic
 	touch $@
 
-# vfontedpr in the build tree's libexec, as it is installed, for vgrind
+# vfontedpr and pm in the build tree's libexec, as they are installed,
+# for vgrind and for -mpm's .pi
 $(LIBTOOLS:%=$(B_LIBEXEC)/%): $(B_LIBEXEC)/%: $(BUILD)/bin/%
 	mkdir -p $(B_LIBEXEC)
 	cp $< $@
@@ -257,6 +259,10 @@ $(BUILD)/cases/roffbib.passed: $(BUILD)/bin/refer $(BUILD)/bin/nroff \
 # build/libexec/poroff
 $(BUILD)/cases/vgrind.passed: $(BUILD)/bin/troff $(BUILD)/bin/dpost \
   $(B_LIBEXEC)/vfontedpr
+
+# troff's -mpm case (pm-eq) pipes its output, by .pi, through pm in
+# build/libexec/poroff
+$(BUILD)/cases/troff.passed: $(B_LIBEXEC)/pm
 
 VGTOOLS ?= $(TOOLS)
 

@@ -1,0 +1,12 @@
+x T ps
+x init
+V0
+x X PARM NP 0
+x X PARM FO 700000
+V1000
+H720
+ca
+n10 0
+V2000
+H720
+cb

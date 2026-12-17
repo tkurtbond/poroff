@@ -42,6 +42,20 @@
 # row, they are kept once; four, as from two \f[ on a line, become
 # two.
 #
+# troff, standard error: -mpm's IZ mounts R as ".fp 1 R\t\"", the tab
+# read by the C as the font's second name, so it writes "Can't load
+# font .../devps/<c>; line N, file .../tmac/pm", <c> one byte (A0,
+# not the tab itself), and the macro line "IZ " after it; poroff's
+# tmac/pm has a space there (PLAN.md, Phase 16.2, chunk 2, #3b), so
+# the message and its macro lines are dropped.
+#
+# troff (standard output, written by -mpm's pm): the C's pm, growing
+# its input buffer or its array of slugs, says so on standard output,
+# "#MESSAGE TO USER:  grew input buffer to N characters" or "now slug
+# array can hold N slugs" after a blank line; poroff's grows them
+# silently (PLAN.md, Phase 16.2, chunk 2, #4b), so the two lines are
+# dropped.
+#
 # refer: the signals of adjacent citations, without -s or -l, are
 # joined in the C by the 007 it keeps for -s to sort them by (AFLAG),
 # which troff takes as its leader; poroff joins them with ",\|", as
@@ -71,6 +85,10 @@ case $err$1 in
     END {
       i = 1
       while (i <= NR) {
+        if (line[i] ~ /Can.t load font .*\/devps\/[^;]; line [0-9]+, file .*\/tmac\/pm$/) {
+          for (i++; i <= NR && line[i] ~ / $/; i++) ;
+          continue
+        }
         if (index(line[i], "Can'"'"'t load font ")) {
           b = block(i); n = split(b, parts, "\n")
           if (block(i + n) == b) {
@@ -124,6 +142,12 @@ tbl)
 dpost)
   LC_ALL=C exec sed -e 's|^\t\t\t/backcolor colordict /black get def$|\t\t\t/backcolor /black def|' \
     -e 's|^\t\t\t/textcolor colordict /white get def$|\t\t\t/textcolor /white def|' ;;
+troff)
+  LC_ALL=C exec awk '
+    $0 == "" { if (held) print ""; held = 1; next }
+    held && /^#MESSAGE TO USER:  (grew input buffer to [0-9]+ characters|now slug array can hold [0-9]+ slugs)$/ { held = 0; next }
+    { if (held) print ""; held = 0; print }
+    END { if (held) print "" }' ;;
 refer)
   LC_ALL=C exec perl -pe 's/\x07/,\\|/g' ;;
 *)

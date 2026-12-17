@@ -1,0 +1,2568 @@
+x T ps
+x res 72000 1 1
+x init
+# @N@ characters, 2427 lines
+# 193 slugs
+# page top 72000 bot 216000 size 144000 physbot 288000
+# 0 NEUT parm 1 dv 0 base 0 s0 f0 H0
+#		
+# 1 NEUT parm 0 dv 0 base 0 s0 f0 H0
+#		
+# 2 NEUT parm 1 dv 0 base 0 s10 f1 H0
+#		
+# 3 NEUT parm 2 dv 0 base 0 s10 f1 H0
+#		
+# 4 VBOX parm 0 dv 14000 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXPARMNP72000#2floats.msxXPARMFO216000#2floats.msxfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s12f3xXLC_CTYPEC.UTF-8h161820cFh7332clh3336coh6000cah6000cth3996cswh8664cah6000cnh6672cdwh10668cFh7032coh6000coh6000cth3996cnh6672coh6000cth3996ceh5328csn140000
+# 5 NEUT parm 3 dv 0 base 0 s12 f3 H337512
+#		
+# 6 PT   parm 1 dv 0 base 0 s12 f3 H337512
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXPT1#4floats.ms
+# 7 NEUT parm 4 dv 0 base 0 s10 f1 H337512
+#		
+# 8 VBOX parm 0 dv 0 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8n120000
+# 9 END  parm 0 dv 0 base 0 s10 f1 H72000
+#		xXENDPT1#4floats.ms
+# 10 NEUT parm 5 dv 0 base 0 s10 f1 H72000
+#		
+# 11 BT   parm 1 dv 0 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXBT1#4floats.ms
+# 12 NEUT parm 6 dv 0 base 0 s10 f1 H72000
+#		
+# 13 END  parm 0 dv 0 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXENDBT1#4floats.ms
+# 14 NEUT parm 7 dv 0 base 0 s10 f1 H72000
+#		
+# 15 SP   parm 0 dv 3600 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP3600PP#4floats.ms
+# 16 BS   parm 2 dv 0 base 0 s10 f1 H72000
+#		xXBS2PP#4floats.ms
+# 17 VBOX parm 1 dv 12000 base 0 s10 f1 H72000
+#		h25000cTh6110chh5000cewh8041cph5000cah4440cgh5000cewh8041cmh7780cah4440ckh4900ceh4440crwh6931Cfih5560clh2780clh2780cswh7491ceh4440cah4440cch4440chwh8601cph5000cah4440cgh5000ceh4440c,wh6101csh3890cth2780crh3330ceh4440cth2780cch4440chh5000cih2780cnh5000cgwh8601cth2780chh5000cewh8041csh3890cph5000cah4440cch4440cewh8041cbh5000ceh4440cth2780cwh7220ceh4440ceh4440cnwh8601cph5000cah4440crh3330cah4440cgh5000crh3330cah4440cph5000chh5000cswh7491csh3890cowh8601cth2780chh5000cewh8042cth2780ceh4290cxh5000ctwh6382clh2780cih2780cnh5000ceh4440cswh7492cuh5000cpwh8602cfh3330crh3330coh5000cmn120000
+# 18 BF   parm 144000 dv 0 base 0 s10 f1 H496220
+#		xXBF216000FS#6floats.ms
+# 19 SP   parm 0 dv 3000 base 0 s10 f1 H496220
+#		xXSP3000#6floats.ms
+# 20 VBOX parm 0 dv 10000 base 0 s10 f1 H72000
+#		s8cAwh8440cfh2664coh4000coh4000cth2224cnh4000coh4000cth2224ceh3552c,wh4664csh3112ceh3552ctwh4888cah3552ctwh4888cth2224chh4000cewh6216cbh4000coh4000cth2224cth2224coh4000cmwh8888coh4000cfwh5328cth2224chh4000cewh6216cph4000cah3552cgh4000cewh6216cih2224ctwh4888cih2224cswh5776crh2664ceh3552cfh2664ceh3552crh2664crh2664ceh3552cdwh6664cth2224cowh6664coh4000cnh4000c.n100000
+# 21 END  parm 0 dv 0 base 0 s8 f1 H269048
+#		xXENDBFFE#8floats.ms
+# 22 NEUT parm 8 dv 0 base 0 s8 f1 H269048
+#		
+# 23 NEUT parm 72000 dv 0 base 0 s8 f1 H269048
+#		
+# 24 UF   parm 143998 dv 0 base 0 s8 f1 H269048
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s8f1xXLC_CTYPEC.UTF-8xXUF72000KF#9floats.msxXUF215998KF#9floats.ms
+# 25 SP   parm 0 dv 6000 base 0 s8 f1 H269048
+#		xXSP6000#9floats.ms
+# 26 NEUT parm 9 dv 0 base 0 s8 f1 H269048
+#		
+# 27 US   parm 0 dv 0 base 0 s8 f1 H269048
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXUSKS0#10floats.ms
+# 28 SP   parm 0 dv 6000 base 0 s10 f1 H269048
+#		xXSP6000#10floats.ms
+# 29 SP   parm 0 dv 6000 base 0 s10 f1 H269048
+#		xXSP6000#10floats.ms
+# 30 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		h160925cFh5560cih2780cgh5000cuh5000crh3330cewh7770coh5000cnh5000ceh4440c,wh5830cawh7770Cflh5560coh5000cah4440cth2780cih2780cnh5000cgwh8330ckh4900ceh4440ceh4440cpn120000
+# 31 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		h187815coh5000cfwh6660cth2780chh5000crh3330ceh4440cewh7770clh2780cih2780cnh5000ceh4440csh3890c,n120000
+# 32 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		h165595cwh7220chh5000cih2780cch4440chwh8330cgh5000coh5000ceh4440cswh7220cwh7220chh5000ceh4440crh3330cewh7770cih2780ctwh6110Cfih5560cth2780csh3890c.n120000
+# 33 NEUT parm 10 dv 0 base 0 s10 f1 H335905
+#		
+# 34 SP   parm 0 dv 6000 base 0 s10 f1 H335905
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP6000#14floats.ms
+# 35 NEUT parm 11 dv 0 base 0 s10 f1 H335905
+#		
+# 36 SP   parm 0 dv 6000 base 0 s10 f1 H335905
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP6000#14floats.ms
+# 37 END  parm 0 dv 0 base 0 s10 f1 H335905
+#		xXENDUSKS#14floats.ms
+# 38 NEUT parm 12 dv 0 base 0 s10 f1 H335905
+#		
+# 39 SP   parm 0 dv 6000 base 0 s10 f1 H335905
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP6000#15floats.ms
+# 40 END  parm 0 dv 0 base 0 s10 f1 H335905
+#		xXENDUFKF#15floats.ms
+# 41 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		cph5000cah4440cgh5000cewh7770cth2780cowh8330cph5000cah4440cgh5000ceh4440c,wh5830cah4440cnh5000cdwh8330cph5000clh2780cah4440cch4440ceh4440cswh7220Cfih5560cgh5000cuh5000crh3330ceh4440cswh7220cwh7220chh5000ceh4440crh3330cewh7770cth2780chh5000ceh4290cywh8330Cfih5560cth2780c.n120000
+# 42 NEUT parm 13 dv 0 base 0 s10 f1 H263170
+#		
+# 43 PT   parm 2 dv 0 base 0 s10 f1 H263170
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXPT2#16floats.ms
+# 44 NEUT parm 14 dv 0 base 0 s10 f1 H263170
+#		
+# 45 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8h206840Chyh3330ch3330c2h5000ch3330Chyn120000
+# 46 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xXENDPT2#16floats.ms
+# 47 NEUT parm 15 dv 0 base 0 s10 f1 H293830
+#		
+# 48 BT   parm 2 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXBT2#16floats.ms
+# 49 NEUT parm 16 dv 0 base 0 s10 f1 H293830
+#		
+# 50 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXENDBT2#16floats.ms
+# 51 NEUT parm 17 dv 0 base 0 s10 f1 H293830
+#		
+# 52 SP   parm 0 dv 3600 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP3600PP#16floats.ms
+# 53 BS   parm 2 dv 0 base 0 s10 f1 H293830
+#		xXBS2PP#16floats.ms
+# 54 VBOX parm 1 dv 12000 base 0 s10 f1 H72000
+#		h25000c1wh9335cTh6110chh5000cewh8955cph5000cah4440cgh5000cewh8955cmh7780cah4440ckh4900ceh4440crwh7845Cfih5560clh2780clh2780cswh8405ceh4440cah4440cch4440chwh9515cph5000cah4440cgh5000ceh4440c,wh7015csh3890cth2780crh3330ceh4440cth2780cch4440chh5000cih2780cnh5000cgwh9515cth2780chh5000cewh8955csh3890cph5000cah4440cch4440cewh8955cbh5000ceh4440cth2780cwh7220ceh4440ceh4440cnwh9515cph5000cah4440crh3330cah4440cgh5000crh3330cah4440cph5000chh5000cswh8405csh3890cowh9515cth2780chh5000cewh8955cth2780ceh4290cxh5000ctwh7295clh2780cih2780cnh5000ceh4440cswh8405cuh5000cpn120000
+# 55 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		cfh3330crh3330coh5000cmwh11110cph5000cah4440cgh5000cewh7770cth2780cowh8330cph5000cah4440cgh5000ceh4440c,wh5830cah4440cnh5000cdwh8330cph5000clh2780cah4440cch4440ceh4440cswh7220Cfih5560cgh5000cuh5000crh3330ceh4440cswh7220cwh7220chh5000ceh4440crh3330cewh7770cth2780chh5000ceh4290cywh8330Cfih5560cth2780c.n120000
+# 56 NEUT parm 18 dv 0 base 0 s10 f1 H285940
+#		
+# 57 PT   parm 3 dv 0 base 0 s10 f1 H285940
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXPT3#18floats.ms
+# 58 NEUT parm 19 dv 0 base 0 s10 f1 H285940
+#		
+# 59 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8h206840Chyh3330ch3330c3h5000ch3330Chyn120000
+# 60 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xXENDPT3#18floats.ms
+# 61 NEUT parm 20 dv 0 base 0 s10 f1 H293830
+#		
+# 62 BT   parm 3 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXBT3#18floats.ms
+# 63 NEUT parm 21 dv 0 base 0 s10 f1 H293830
+#		
+# 64 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXENDBT3#18floats.ms
+# 65 NEUT parm 22 dv 0 base 0 s10 f1 H293830
+#		
+# 66 SP   parm 0 dv 3600 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP3600PP#18floats.ms
+# 67 BS   parm 2 dv 0 base 0 s10 f1 H293830
+#		xXBS2PP#18floats.ms
+# 68 VBOX parm 1 dv 12000 base 0 s10 f1 H72000
+#		h25000c2wh9335cTh6110chh5000cewh8955cph5000cah4440cgh5000cewh8955cmh7780cah4440ckh4900ceh4440crwh7845Cfih5560clh2780clh2780cswh8405ceh4440cah4440cch4440chwh9515cph5000cah4440cgh5000ceh4440c,wh7015csh3890cth2780crh3330ceh4440cth2780cch4440chh5000cih2780cnh5000cgwh9515cth2780chh5000cewh8955csh3890cph5000cah4440cch4440cewh8955cbh5000ceh4440cth2780cwh7220ceh4440ceh4440cnwh9515cph5000cah4440crh3330cah4440cgh5000crh3330cah4440cph5000chh5000cswh8405csh3890cowh9515cth2780chh5000cewh8955cth2780ceh4290cxh5000ctwh7295clh2780cih2780cnh5000ceh4440cswh8405cuh5000cpn120000
+# 69 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		cfh3330crh3330coh5000cmwh11110cph5000cah4440cgh5000cewh7770cth2780cowh8330cph5000cah4440cgh5000ceh4440c,wh5830cah4440cnh5000cdwh8330cph5000clh2780cah4440cch4440ceh4440cswh7220Cfih5560cgh5000cuh5000crh3330ceh4440cswh7220cwh7220chh5000ceh4440crh3330cewh7770cth2780chh5000ceh4290cywh8330Cfih5560cth2780c.n120000
+# 70 NEUT parm 23 dv 0 base 0 s10 f1 H285940
+#		
+# 71 PT   parm 4 dv 0 base 0 s10 f1 H285940
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXPT4#20floats.ms
+# 72 NEUT parm 24 dv 0 base 0 s10 f1 H285940
+#		
+# 73 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8h206840Chyh3330ch3330c4h5000ch3330Chyn120000
+# 74 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xXENDPT4#20floats.ms
+# 75 NEUT parm 25 dv 0 base 0 s10 f1 H293830
+#		
+# 76 BT   parm 4 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXBT4#20floats.ms
+# 77 NEUT parm 26 dv 0 base 0 s10 f1 H293830
+#		
+# 78 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXENDBT4#20floats.ms
+# 79 NEUT parm 27 dv 0 base 0 s10 f1 H293830
+#		
+# 80 SP   parm 0 dv 3600 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP3600PP#20floats.ms
+# 81 BS   parm 2 dv 0 base 0 s10 f1 H293830
+#		xXBS2PP#20floats.ms
+# 82 VBOX parm 1 dv 12000 base 0 s10 f1 H72000
+#		h25000c3wh9335cTh6110chh5000cewh8955cph5000cah4440cgh5000cewh8955cmh7780cah4440ckh4900ceh4440crwh7845Cfih5560clh2780clh2780cswh8405ceh4440cah4440cch4440chwh9515cph5000cah4440cgh5000ceh4440c,wh7015csh3890cth2780crh3330ceh4440cth2780cch4440chh5000cih2780cnh5000cgwh9515cth2780chh5000cewh8955csh3890cph5000cah4440cch4440cewh8955cbh5000ceh4440cth2780cwh7220ceh4440ceh4440cnwh9515cph5000cah4440crh3330cah4440cgh5000crh3330cah4440cph5000chh5000cswh8405csh3890cowh9515cth2780chh5000cewh8955cth2780ceh4290cxh5000ctwh7295clh2780cih2780cnh5000ceh4440cswh8405cuh5000cpn120000
+# 83 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		cfh3330crh3330coh5000cmwh11110cph5000cah4440cgh5000cewh7770cth2780cowh8330cph5000cah4440cgh5000ceh4440c,wh5830cah4440cnh5000cdwh8330cph5000clh2780cah4440cch4440ceh4440cswh7220Cfih5560cgh5000cuh5000crh3330ceh4440cswh7220cwh7220chh5000ceh4440crh3330cewh7770cth2780chh5000ceh4290cywh8330Cfih5560cth2780c.n120000
+# 84 NEUT parm 28 dv 0 base 0 s10 f1 H285940
+#		
+# 85 PT   parm 5 dv 0 base 0 s10 f1 H285940
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXPT5#22floats.ms
+# 86 NEUT parm 29 dv 0 base 0 s10 f1 H285940
+#		
+# 87 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8h206840Chyh3330ch3330c5h5000ch3330Chyn120000
+# 88 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xXENDPT5#22floats.ms
+# 89 NEUT parm 30 dv 0 base 0 s10 f1 H293830
+#		
+# 90 BT   parm 5 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXBT5#22floats.ms
+# 91 NEUT parm 31 dv 0 base 0 s10 f1 H293830
+#		
+# 92 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXENDBT5#22floats.ms
+# 93 NEUT parm 32 dv 0 base 0 s10 f1 H293830
+#		
+# 94 SP   parm 0 dv 3600 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP3600PP#22floats.ms
+# 95 BS   parm 2 dv 0 base 0 s10 f1 H293830
+#		xXBS2PP#22floats.ms
+# 96 VBOX parm 1 dv 12000 base 0 s10 f1 H72000
+#		h25000c4wh9335cTh6110chh5000cewh8955cph5000cah4440cgh5000cewh8955cmh7780cah4440ckh4900ceh4440crwh7845Cfih5560clh2780clh2780cswh8405ceh4440cah4440cch4440chwh9515cph5000cah4440cgh5000ceh4440c,wh7015csh3890cth2780crh3330ceh4440cth2780cch4440chh5000cih2780cnh5000cgwh9515cth2780chh5000cewh8955csh3890cph5000cah4440cch4440cewh8955cbh5000ceh4440cth2780cwh7220ceh4440ceh4440cnwh9515cph5000cah4440crh3330cah4440cgh5000crh3330cah4440cph5000chh5000cswh8405csh3890cowh9515cth2780chh5000cewh8955cth2780ceh4290cxh5000ctwh7295clh2780cih2780cnh5000ceh4440cswh8405cuh5000cpn120000
+# 97 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		cfh3330crh3330coh5000cmwh11110cph5000cah4440cgh5000cewh7770cth2780cowh8330cph5000cah4440cgh5000ceh4440c,wh5830cah4440cnh5000cdwh8330cph5000clh2780cah4440cch4440ceh4440cswh7220Cfih5560cgh5000cuh5000crh3330ceh4440cswh7220cwh7220chh5000ceh4440crh3330cewh7770cth2780chh5000ceh4290cywh8330Cfih5560cth2780c.n120000
+# 98 NEUT parm 33 dv 0 base 0 s10 f1 H285940
+#		
+# 99 PT   parm 6 dv 0 base 0 s10 f1 H285940
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXPT6#24floats.ms
+# 100 NEUT parm 34 dv 0 base 0 s10 f1 H285940
+#		
+# 101 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8h206840Chyh3330ch3330c6h5000ch3330Chyn120000
+# 102 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xXENDPT6#24floats.ms
+# 103 NEUT parm 35 dv 0 base 0 s10 f1 H293830
+#		
+# 104 BT   parm 6 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXBT6#24floats.ms
+# 105 NEUT parm 36 dv 0 base 0 s10 f1 H293830
+#		
+# 106 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXENDBT6#24floats.ms
+# 107 NEUT parm 37 dv 0 base 0 s10 f1 H293830
+#		
+# 108 US   parm 0 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXUSKS0#24floats.ms
+# 109 SP   parm 0 dv 6000 base 0 s10 f1 H293830
+#		xXSP6000#24floats.ms
+# 110 NEUT parm 38 dv 0 base 0 s10 f1 H293830
+#		
+# 111 PT   parm 7 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXPT7#25floats.ms
+# 112 NEUT parm 39 dv 0 base 0 s10 f1 H293830
+#		
+# 113 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8h206840Chyh3330ch3330c7h5000ch3330Chyn120000
+# 114 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xXENDPT7#25floats.ms
+# 115 NEUT parm 40 dv 0 base 0 s10 f1 H293830
+#		
+# 116 BT   parm 7 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXBT7#25floats.ms
+# 117 NEUT parm 41 dv 0 base 0 s10 f1 H293830
+#		
+# 118 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXENDBT7#25floats.ms
+# 119 NEUT parm 42 dv 0 base 0 s10 f1 H293830
+#		
+# 120 US   parm 0 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXUSKS0#25floats.ms
+# 121 SP   parm 0 dv 6000 base 0 s10 f1 H293830
+#		xXSP6000#25floats.ms
+# 122 SP   parm 0 dv 6000 base 0 s10 f1 H293830
+#		xXSP6000#25floats.ms
+# 123 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		h25000cAwh10550ckh4900ceh4440ceh4440cpwh8330cth2780chh5000cah4440ctwh6110cih2780csn120000
+# 124 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		h25000cnh5000coh5000ctwh6110csh3890cph5000clh2780cih2780cth2780c.n120000
+# 125 SP   parm 0 dv 6000 base 0 s10 f1 H130340
+#		xXSP6000#28floats.ms
+# 126 NEUT parm 43 dv 0 base 0 s10 f1 H130340
+#		
+# 127 SP   parm 0 dv 6000 base 0 s10 f1 H130340
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP6000#28floats.ms
+# 128 END  parm 0 dv 0 base 0 s10 f1 H130340
+#		xXENDUSKS#28floats.ms
+# 129 NEUT parm 44 dv 0 base 0 s10 f1 H130340
+#		
+# 130 SP   parm 0 dv 6000 base 0 s10 f1 H130340
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP6000#29floats.ms
+# 131 END  parm 0 dv 0 base 0 s10 f1 H130340
+#		xXENDUSKS#29floats.ms
+# 132 NEUT parm 45 dv 0 base 0 s10 f1 H130340
+#		
+# 133 PT   parm 8 dv 0 base 0 s10 f1 H130340
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXPT8#30floats.ms
+# 134 NEUT parm 46 dv 0 base 0 s10 f1 H130340
+#		
+# 135 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8h206840Chyh3330ch3330c8h5000ch3330Chyn120000
+# 136 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xXENDPT8#30floats.ms
+# 137 NEUT parm 47 dv 0 base 0 s10 f1 H293830
+#		
+# 138 BT   parm 8 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXBT8#30floats.ms
+# 139 NEUT parm 48 dv 0 base 0 s10 f1 H293830
+#		
+# 140 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXENDBT8#30floats.ms
+# 141 NEUT parm 49 dv 0 base 0 s10 f1 H293830
+#		
+# 142 SP   parm 0 dv 3600 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP3600PP#30floats.ms
+# 143 BS   parm 2 dv 0 base 0 s10 f1 H293830
+#		xXBS2PP#30floats.ms
+# 144 VBOX parm 1 dv 12000 base 0 s10 f1 H72000
+#		h25000cTh6110chh5000cewh8041cph5000cah4440cgh5000cewh8041cmh7780cah4440ckh4900ceh4440crwh6931Cfih5560clh2780clh2780cswh7491ceh4440cah4440cch4440chwh8601cph5000cah4440cgh5000ceh4440c,wh6101csh3890cth2780crh3330ceh4440cth2780cch4440chh5000cih2780cnh5000cgwh8601cth2780chh5000cewh8041csh3890cph5000cah4440cch4440cewh8041cbh5000ceh4440cth2780cwh7220ceh4440ceh4440cnwh8601cph5000cah4440crh3330cah4440cgh5000crh3330cah4440cph5000chh5000cswh7491csh3890cowh8601cth2780chh5000cewh8042cth2780ceh4290cxh5000ctwh6382clh2780cih2780cnh5000ceh4440cswh7492cuh5000cpwh8602cfh3330crh3330coh5000cmn120000
+# 145 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		cph5000cah4440cgh5000cewh7770cth2780cowh8330cph5000cah4440cgh5000ceh4440c,wh5830cah4440cnh5000cdwh8330cph5000clh2780cah4440cch4440ceh4440cswh7220Cfih5560cgh5000cuh5000crh3330ceh4440cswh7220cwh7220chh5000ceh4440crh3330cewh7770cth2780chh5000ceh4290cywh8330Cfih5560cth2780c.n120000
+# 146 CMD  parm 1 dv 0 base 0 s10 f1 H263170
+#		xXCMDFL#32floats.ms
+# 147 NEUT parm 50 dv 0 base 0 s10 f1 H263170
+#		
+# 148 PT   parm 9 dv 0 base 0 s10 f1 H263170
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXPT9#33floats.ms
+# 149 NEUT parm 51 dv 0 base 0 s10 f1 H263170
+#		
+# 150 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8h206840Chyh3330ch3330c9h5000ch3330Chyn120000
+# 151 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xXENDPT9#33floats.ms
+# 152 NEUT parm 52 dv 0 base 0 s10 f1 H293830
+#		
+# 153 BT   parm 9 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXBT9#33floats.ms
+# 154 NEUT parm 53 dv 0 base 0 s10 f1 H293830
+#		
+# 155 END  parm 0 dv 0 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXENDBT9#33floats.ms
+# 156 NEUT parm 54 dv 0 base 0 s10 f1 H293830
+#		
+# 157 SP   parm 0 dv 3600 base 0 s10 f1 H293830
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP3600PP#33floats.ms
+# 158 BS   parm 2 dv 0 base 0 s10 f1 H293830
+#		xXBS2PP#33floats.ms
+# 159 VBOX parm 1 dv 12000 base 0 s10 f1 H72000
+#		h25000cTh6110chh5000cewh8041cph5000cah4440cgh5000cewh8041cmh7780cah4440ckh4900ceh4440crwh6931Cfih5560clh2780clh2780cswh7491ceh4440cah4440cch4440chwh8601cph5000cah4440cgh5000ceh4440c,wh6101csh3890cth2780crh3330ceh4440cth2780cch4440chh5000cih2780cnh5000cgwh8601cth2780chh5000cewh8041csh3890cph5000cah4440cch4440cewh8041cbh5000ceh4440cth2780cwh7220ceh4440ceh4440cnwh8601cph5000cah4440crh3330cah4440cgh5000crh3330cah4440cph5000chh5000cswh7491csh3890cowh8601cth2780chh5000cewh8042cth2780ceh4290cxh5000ctwh6382clh2780cih2780cnh5000ceh4440cswh7492cuh5000cpwh8602cfh3330crh3330coh5000cmn120000
+# 160 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		cph5000cah4440cgh5000cewh7770cth2780cowh8330cph5000cah4440cgh5000ceh4440c,wh5830cah4440cnh5000cdwh8330cph5000clh2780cah4440cch4440ceh4440cswh7220Cfih5560cgh5000cuh5000crh3330ceh4440cswh7220cwh7220chh5000ceh4440crh3330cewh7770cth2780chh5000ceh4290cywh8330Cfih5560cth2780c.n120000
+# 161 CMD  parm 2 dv 0 base 0 s10 f1 H263170
+#		xXCMDBP#35floats.ms
+# 162 NEUT parm 55 dv 0 base 0 s10 f1 H263170
+#		
+# 163 PT   parm 10 dv 0 base 0 s10 f1 H263170
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXPT10#36floats.ms
+# 164 NEUT parm 56 dv 0 base 0 s10 f1 H263170
+#		
+# 165 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8h204340Chyh3330ch3330c1h5000c0h5000ch3330Chyn120000
+# 166 END  parm 0 dv 0 base 0 s10 f1 H296330
+#		xXENDPT10#36floats.ms
+# 167 NEUT parm 57 dv 0 base 0 s10 f1 H296330
+#		
+# 168 BT   parm 10 dv 0 base 0 s10 f1 H296330
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXBT10#36floats.ms
+# 169 NEUT parm 58 dv 0 base 0 s10 f1 H296330
+#		
+# 170 END  parm 0 dv 0 base 0 s10 f1 H296330
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXENDBT10#36floats.ms
+# 171 NEUT parm 59 dv 0 base 0 s10 f1 H296330
+#		
+# 172 SP   parm 0 dv 3600 base 0 s10 f1 H296330
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP3600PP#36floats.ms
+# 173 BS   parm 2 dv 0 base 0 s10 f1 H296330
+#		xXBS2PP#36floats.ms
+# 174 VBOX parm 1 dv 12000 base 0 s10 f1 H72000
+#		h25000cTh6110chh5000cewh8041cph5000cah4440cgh5000cewh8041cmh7780cah4440ckh4900ceh4440crwh6931Cfih5560clh2780clh2780cswh7491ceh4440cah4440cch4440chwh8601cph5000cah4440cgh5000ceh4440c,wh6101csh3890cth2780crh3330ceh4440cth2780cch4440chh5000cih2780cnh5000cgwh8601cth2780chh5000cewh8041csh3890cph5000cah4440cch4440cewh8041cbh5000ceh4440cth2780cwh7220ceh4440ceh4440cnwh8601cph5000cah4440crh3330cah4440cgh5000crh3330cah4440cph5000chh5000cswh7491csh3890cowh8601cth2780chh5000cewh8042cth2780ceh4290cxh5000ctwh6382clh2780cih2780cnh5000ceh4440cswh7492cuh5000cpwh8602cfh3330crh3330coh5000cmn120000
+# 175 TM   parm 0 dv 0 base 0 s10 f1 H496220
+#		xXTMamessage#38floats.ms
+# 176 NE   parm 0 dv 72000 base 0 s10 f1 H496220
+#		xXNE72000#39floats.ms
+# 177 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		cph5000cah4440cgh5000cewh7770cth2780cowh8330cph5000cah4440cgh5000ceh4440c,wh5830cah4440cnh5000cdwh8330cph5000clh2780cah4440cch4440ceh4440cswh7220Cfih5560cgh5000cuh5000crh3330ceh4440cswh7220cwh7220chh5000ceh4440crh3330cewh7770cth2780chh5000ceh4290cywh8330Cfih5560cth2780c.n120000
+# 178 NEUT parm 60 dv 0 base 0 s10 f1 H263170
+#		
+# 179 PT   parm 11 dv 0 base 0 s10 f1 H263170
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXPT11#40floats.ms
+# 180 NEUT parm 61 dv 0 base 0 s10 f1 H263170
+#		
+# 181 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8h204340Chyh3330ch3330c1h5000c1h5000ch3330Chyn120000
+# 182 END  parm 0 dv 0 base 0 s10 f1 H296330
+#		xXENDPT11#40floats.ms
+# 183 NEUT parm 62 dv 0 base 0 s10 f1 H296330
+#		
+# 184 BT   parm 11 dv 0 base 0 s10 f1 H296330
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXBT11#40floats.ms
+# 185 NEUT parm 63 dv 0 base 0 s10 f1 H296330
+#		
+# 186 END  parm 0 dv 0 base 0 s10 f1 H296330
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXENDBT11#40floats.ms
+# 187 NEUT parm 64 dv 0 base 0 s10 f1 H296330
+#		
+# 188 SP   parm 0 dv 3600 base 0 s10 f1 H296330
+#		xfont1RR.afm4xfont2II.afm4xfont3BB.afm4xfont4BIBI.afm4xfont5CWCW.afm4xfont6HH.afm4xfont7HBHB.afm4xfont8HXHX.afm4xfont9S1S1.afm516xfont10SS.afm1028s10f1xXLC_CTYPEC.UTF-8xXSP3600PP#40floats.ms
+# 189 BS   parm 2 dv 0 base 0 s10 f1 H296330
+#		xXBS2PP#40floats.ms
+# 190 VBOX parm 1 dv 12000 base 0 s10 f1 H72000
+#		h25000cTh6110chh5000cewh8041cph5000cah4440cgh5000cewh8041cmh7780cah4440ckh4900ceh4440crwh6931Cfih5560clh2780clh2780cswh7491ceh4440cah4440cch4440chwh8601cph5000cah4440cgh5000ceh4440c,wh6101csh3890cth2780crh3330ceh4440cth2780cch4440chh5000cih2780cnh5000cgwh8601cth2780chh5000cewh8041csh3890cph5000cah4440cch4440cewh8041cbh5000ceh4440cth2780cwh7220ceh4440ceh4440cnwh8601cph5000cah4440crh3330cah4440cgh5000crh3330cah4440cph5000chh5000cswh7491csh3890cowh8601cth2780chh5000cewh8042cth2780ceh4290cxh5000ctwh6382clh2780cih2780cnh5000ceh4440cswh7492cuh5000cpwh8602cfh3330crh3330coh5000cmn120000
+# 191 VBOX parm 0 dv 12000 base 0 s10 f1 H72000
+#		cph5000cah4440cgh5000cewh7770cth2780cowh8330cph5000cah4440cgh5000ceh4440c,wh5830cah4440cnh5000cdwh8330cph5000clh2780cah4440cch4440ceh4440cswh7220Cfih5560cgh5000cuh5000crh3330ceh4440cswh7220cwh7220chh5000ceh4440crh3330cewh7770cth2780chh5000ceh4290cywh8330Cfih5560cth2780c.n120000
+# 192 EOF  parm 0 dv 0 base 0 s10 f1 H263170
+#		xtrailerxstop
+#### VBOX brk? 0 dv 14000 ht 14000
+#### SP dv 3600 (originally 3600)
+# 16 BS   parm 2 dv 0 base 0 s10 f1 H72000
+#		xXBS2PP#4floats.ms
+#### VBOX brk? 1 dv 12000 ht 12000
+#### BF   dv 13000 goal 144000 goal2 144000
+#### UF   dv 72000 goal 143998 goal2 0
+#### VBOX brk? 0 dv 12000 ht 12000
+#### SP dv 3600 (originally 3600)
+# 53 BS   parm 2 dv 0 base 0 s10 f1 H293830
+#		xXBS2PP#16floats.ms
+#### VBOX brk? 1 dv 12000 ht 12000
+#### VBOX brk? 0 dv 12000 ht 12000
+#### SP dv 3600 (originally 3600)
+# 67 BS   parm 2 dv 0 base 0 s10 f1 H293830
+#		xXBS2PP#18floats.ms
+#### VBOX brk? 1 dv 12000 ht 12000
+#### VBOX brk? 0 dv 12000 ht 12000
+#### SP dv 3600 (originally 3600)
+# 81 BS   parm 2 dv 0 base 0 s10 f1 H293830
+#		xXBS2PP#20floats.ms
+#### VBOX brk? 1 dv 12000 ht 12000
+#### VBOX brk? 0 dv 12000 ht 12000
+#### SP dv 3600 (originally 3600)
+# 95 BS   parm 2 dv 0 base 0 s10 f1 H293830
+#		xXBS2PP#22floats.ms
+#### VBOX brk? 1 dv 12000 ht 12000
+#### VBOX brk? 0 dv 12000 ht 12000
+#### US	dv 60000
+#### SP dv 3600 (originally 3600)
+# 143 BS   parm 2 dv 0 base 0 s10 f1 H293830
+#		xXBS2PP#30floats.ms
+#### VBOX brk? 1 dv 12000 ht 12000
+#### VBOX brk? 0 dv 12000 ht 12000
+# 146 CMD  parm 1 dv 0 base 0 s10 f1 H263170
+#		xXCMDFL#32floats.ms
+#### SP dv 3600 (originally 3600)
+# 158 BS   parm 2 dv 0 base 0 s10 f1 H293830
+#		xXBS2PP#33floats.ms
+#### VBOX brk? 1 dv 12000 ht 12000
+#### VBOX brk? 0 dv 12000 ht 12000
+# 161 CMD  parm 2 dv 0 base 0 s10 f1 H263170
+#		xXCMDBP#35floats.ms
+#### SP dv 3600 (originally 3600)
+# 173 BS   parm 2 dv 0 base 0 s10 f1 H296330
+#		xXBS2PP#36floats.ms
+#### VBOX brk? 1 dv 12000 ht 12000
+# 175 TM   parm 0 dv 0 base 0 s10 f1 H496220
+#		xXTMamessage#38floats.ms
+# 176 NE   parm 0 dv 72000 base 0 s10 f1 H496220
+#		xXNE72000#39floats.ms
+#### VBOX brk? 0 dv 12000 ht 12000
+#### SP dv 3600 (originally 3600)
+# 189 BS   parm 2 dv 0 base 0 s10 f1 H296330
+#		xXBS2PP#40floats.ms
+#### VBOX brk? 1 dv 12000 ht 12000
+#### VBOX brk? 0 dv 12000 ht 12000
+p1
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X PT 1 #4 floats.ms
+V0
+H72000
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+
+n12000 0
+x X END PT 1 #4 floats.ms
+V72000
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s8
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X UF 72000 KF #9 floats.ms
+x X UF 215998 KF #9 floats.ms
+x X SP 6000  #9 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X US KS 0 #10 floats.ms
+x X SP 6000  #10 floats.ms
+x X SP 6000  #10 floats.ms
+V84000
+s10
+f1
+H72000
+
+
+h160925cF
+h5560ci
+h2780cg
+h5000cu
+h5000cr
+h3330ce
+wh7770co
+h5000cn
+h5000ce
+h4440c,
+wh5830ca
+wh7770Cfl
+h5560co
+h5000ca
+h4440ct
+h2780ci
+h2780cn
+h5000cg
+wh8330ck
+h4900ce
+h4440ce
+h4440cp
+n12000 0
+V96000
+s10
+f1
+H72000
+
+
+h187815co
+h5000cf
+wh6660ct
+h2780ch
+h5000cr
+h3330ce
+h4440ce
+wh7770cl
+h2780ci
+h2780cn
+h5000ce
+h4440cs
+h3890c,
+n12000 0
+V108000
+s10
+f1
+H72000
+
+
+h165595cw
+h7220ch
+h5000ci
+h2780cc
+h4440ch
+wh8330cg
+h5000co
+h5000ce
+h4440cs
+wh7220cw
+h7220ch
+h5000ce
+h4440cr
+h3330ce
+wh7770ci
+h2780ct
+wh6110Cfi
+h5560ct
+h2780cs
+h3890c.
+n12000 0
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 6000  #14 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 6000  #14 floats.ms
+x X END US KS #14 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 6000  #15 floats.ms
+x X END UF KF #15 floats.ms
+V134857
+s10
+f1
+H72000
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X PARM NP 72000 #2 floats.ms
+x X PARM FO 216000 #2 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s12
+
+f3
+
+x X LC_CTYPE C.UTF-8
+
+
+h161820cF
+h7332cl
+h3336co
+h6000ca
+h6000ct
+h3996cs
+wh8664ca
+h6000cn
+h6672cd
+wh10668cF
+h7032co
+h6000co
+h6000ct
+h3996cn
+h6672co
+h6000ct
+h3996ce
+h5328cs
+n14000 0
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #4 floats.ms
+x X BS 2 PP #4 floats.ms
+V154571
+s10
+f1
+H72000
+
+
+h25000cT
+h6110ch
+h5000ce
+wh8041cp
+h5000ca
+h4440cg
+h5000ce
+wh8041cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh6931Cfi
+h5560cl
+h2780cl
+h2780cs
+wh7491ce
+h4440ca
+h4440cc
+h4440ch
+wh8601cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh6101cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+wh8601ct
+h2780ch
+h5000ce
+wh8041cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh8041cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh8601cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+wh7491cs
+h3890co
+wh8601ct
+h2780ch
+h5000ce
+wh8042ct
+h2780ce
+h4290cx
+h5000ct
+wh6382cl
+h2780ci
+h2780cn
+h5000ce
+h4440cs
+wh7492cu
+h5000cp
+wh8602cf
+h3330cr
+h3330co
+h5000cm
+n12000 0
+V166571
+s10
+f1
+H72000
+
+
+cp
+h5000ca
+h4440cg
+h5000ce
+wh7770ct
+h2780co
+wh8330cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh5830ca
+h4440cn
+h5000cd
+wh8330cp
+h5000cl
+h2780ca
+h4440cc
+h4440ce
+h4440cs
+wh7220Cfi
+h5560cg
+h5000cu
+h5000cr
+h3330ce
+h4440cs
+wh7220cw
+h7220ch
+h5000ce
+h4440cr
+h3330ce
+wh7770ct
+h2780ch
+h5000ce
+h4290cy
+wh8330Cfi
+h5560ct
+h2780c.
+n12000 0
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #16 floats.ms
+x X BS 2 PP #16 floats.ms
+V186285
+s10
+f1
+H72000
+
+
+h25000c1
+wh9335cT
+h6110ch
+h5000ce
+wh8955cp
+h5000ca
+h4440cg
+h5000ce
+wh8955cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh7845Cfi
+h5560cl
+h2780cl
+h2780cs
+wh8405ce
+h4440ca
+h4440cc
+h4440ch
+wh9515cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh7015cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+wh9515ct
+h2780ch
+h5000ce
+wh8955cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh8955cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh9515cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+wh8405cs
+h3890co
+wh9515ct
+h2780ch
+h5000ce
+wh8955ct
+h2780ce
+h4290cx
+h5000ct
+wh7295cl
+h2780ci
+h2780cn
+h5000ce
+h4440cs
+wh8405cu
+h5000cp
+n12000 0
+V198285
+s10
+f1
+H72000
+
+
+cf
+h3330cr
+h3330co
+h5000cm
+wh11110cp
+h5000ca
+h4440cg
+h5000ce
+wh7770ct
+h2780co
+wh8330cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh5830ca
+h4440cn
+h5000cd
+wh8330cp
+h5000cl
+h2780ca
+h4440cc
+h4440ce
+h4440cs
+wh7220Cfi
+h5560cg
+h5000cu
+h5000cr
+h3330ce
+h4440cs
+wh7220cw
+h7220ch
+h5000ce
+h4440cr
+h3330ce
+wh7770ct
+h2780ch
+h5000ce
+h4290cy
+wh8330Cfi
+h5560ct
+h2780c.
+n12000 0
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #18 floats.ms
+x X BF 216000 FS #6 floats.ms
+x X SP 3000  #6 floats.ms
+V215999
+s10
+f1
+H72000
+
+s8
+
+
+cA
+wh8440cf
+h2664co
+h4000co
+h4000ct
+h2224cn
+h4000co
+h4000ct
+h2224ce
+h3552c,
+wh4664cs
+h3112ce
+h3552ct
+wh4888ca
+h3552ct
+wh4888ct
+h2224ch
+h4000ce
+wh6216cb
+h4000co
+h4000ct
+h2224ct
+h2224co
+h4000cm
+wh8888co
+h4000cf
+wh5328ct
+h2224ch
+h4000ce
+wh6216cp
+h4000ca
+h3552cg
+h4000ce
+wh6216ci
+h2224ct
+wh4888ci
+h2224cs
+wh5776cr
+h2664ce
+h3552cf
+h2664ce
+h3552cr
+h2664cr
+h2664ce
+h3552cd
+wh6664ct
+h2224co
+wh6664co
+h4000cn
+h4000c.
+n10000 0
+x X END BF FE #8 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X BT 1 #4 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X END BT 1 #4 floats.ms
+V288000
+p2
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X PT 2 #16 floats.ms
+V12000
+s10
+f1
+H72000
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+
+
+h206840Chy
+h3330c 
+h3330c2
+h5000c 
+h3330Chy
+n12000 0
+x X END PT 2 #16 floats.ms
+V72000
+x X BS 2 PP #18 floats.ms
+V84000
+s10
+f1
+H72000
+
+
+h25000c2
+wh9335cT
+h6110ch
+h5000ce
+wh8955cp
+h5000ca
+h4440cg
+h5000ce
+wh8955cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh7845Cfi
+h5560cl
+h2780cl
+h2780cs
+wh8405ce
+h4440ca
+h4440cc
+h4440ch
+wh9515cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh7015cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+wh9515ct
+h2780ch
+h5000ce
+wh8955cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh8955cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh9515cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+wh8405cs
+h3890co
+wh9515ct
+h2780ch
+h5000ce
+wh8955ct
+h2780ce
+h4290cx
+h5000ct
+wh7295cl
+h2780ci
+h2780cn
+h5000ce
+h4440cs
+wh8405cu
+h5000cp
+n12000 0
+V96000
+s10
+f1
+H72000
+
+
+cf
+h3330cr
+h3330co
+h5000cm
+wh11110cp
+h5000ca
+h4440cg
+h5000ce
+wh7770ct
+h2780co
+wh8330cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh5830ca
+h4440cn
+h5000cd
+wh8330cp
+h5000cl
+h2780ca
+h4440cc
+h4440ce
+h4440cs
+wh7220Cfi
+h5560cg
+h5000cu
+h5000cr
+h3330ce
+h4440cs
+wh7220cw
+h7220ch
+h5000ce
+h4440cr
+h3330ce
+wh7770ct
+h2780ch
+h5000ce
+h4290cy
+wh8330Cfi
+h5560ct
+h2780c.
+n12000 0
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #20 floats.ms
+x X BS 2 PP #20 floats.ms
+V112500
+s10
+f1
+H72000
+
+
+h25000c3
+wh9335cT
+h6110ch
+h5000ce
+wh8955cp
+h5000ca
+h4440cg
+h5000ce
+wh8955cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh7845Cfi
+h5560cl
+h2780cl
+h2780cs
+wh8405ce
+h4440ca
+h4440cc
+h4440ch
+wh9515cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh7015cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+wh9515ct
+h2780ch
+h5000ce
+wh8955cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh8955cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh9515cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+wh8405cs
+h3890co
+wh9515ct
+h2780ch
+h5000ce
+wh8955ct
+h2780ce
+h4290cx
+h5000ct
+wh7295cl
+h2780ci
+h2780cn
+h5000ce
+h4440cs
+wh8405cu
+h5000cp
+n12000 0
+V124500
+s10
+f1
+H72000
+
+
+cf
+h3330cr
+h3330co
+h5000cm
+wh11110cp
+h5000ca
+h4440cg
+h5000ce
+wh7770ct
+h2780co
+wh8330cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh5830ca
+h4440cn
+h5000cd
+wh8330cp
+h5000cl
+h2780ca
+h4440cc
+h4440ce
+h4440cs
+wh7220Cfi
+h5560cg
+h5000cu
+h5000cr
+h3330ce
+h4440cs
+wh7220cw
+h7220ch
+h5000ce
+h4440cr
+h3330ce
+wh7770ct
+h2780ch
+h5000ce
+h4290cy
+wh8330Cfi
+h5560ct
+h2780c.
+n12000 0
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #22 floats.ms
+x X BS 2 PP #22 floats.ms
+V141000
+s10
+f1
+H72000
+
+
+h25000c4
+wh9335cT
+h6110ch
+h5000ce
+wh8955cp
+h5000ca
+h4440cg
+h5000ce
+wh8955cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh7845Cfi
+h5560cl
+h2780cl
+h2780cs
+wh8405ce
+h4440ca
+h4440cc
+h4440ch
+wh9515cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh7015cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+wh9515ct
+h2780ch
+h5000ce
+wh8955cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh8955cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh9515cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+wh8405cs
+h3890co
+wh9515ct
+h2780ch
+h5000ce
+wh8955ct
+h2780ce
+h4290cx
+h5000ct
+wh7295cl
+h2780ci
+h2780cn
+h5000ce
+h4440cs
+wh8405cu
+h5000cp
+n12000 0
+V153000
+s10
+f1
+H72000
+
+
+cf
+h3330cr
+h3330co
+h5000cm
+wh11110cp
+h5000ca
+h4440cg
+h5000ce
+wh7770ct
+h2780co
+wh8330cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh5830ca
+h4440cn
+h5000cd
+wh8330cp
+h5000cl
+h2780ca
+h4440cc
+h4440ce
+h4440cs
+wh7220Cfi
+h5560cg
+h5000cu
+h5000cr
+h3330ce
+h4440cs
+wh7220cw
+h7220ch
+h5000ce
+h4440cr
+h3330ce
+wh7770ct
+h2780ch
+h5000ce
+h4290cy
+wh8330Cfi
+h5560ct
+h2780c.
+n12000 0
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X US KS 0 #24 floats.ms
+x X SP 6000  #24 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X US KS 0 #25 floats.ms
+x X SP 6000  #25 floats.ms
+x X SP 6000  #25 floats.ms
+V172500
+s10
+f1
+H72000
+
+
+h25000cA
+wh10550ck
+h4900ce
+h4440ce
+h4440cp
+wh8330ct
+h2780ch
+h5000ca
+h4440ct
+wh6110ci
+h2780cs
+n12000 0
+V184500
+s10
+f1
+H72000
+
+
+h25000cn
+h5000co
+h5000ct
+wh6110cs
+h3890cp
+h5000cl
+h2780ci
+h2780ct
+h2780c.
+n12000 0
+x X SP 6000  #28 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 6000  #28 floats.ms
+x X END US KS #28 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 6000  #29 floats.ms
+x X END US KS #29 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #30 floats.ms
+x X BS 2 PP #30 floats.ms
+V204000
+s10
+f1
+H72000
+
+
+h25000cT
+h6110ch
+h5000ce
+wh8041cp
+h5000ca
+h4440cg
+h5000ce
+wh8041cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh6931Cfi
+h5560cl
+h2780cl
+h2780cs
+wh7491ce
+h4440ca
+h4440cc
+h4440ch
+wh8601cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh6101cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+wh8601ct
+h2780ch
+h5000ce
+wh8041cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh8041cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh8601cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+wh7491cs
+h3890co
+wh8601ct
+h2780ch
+h5000ce
+wh8042ct
+h2780ce
+h4290cx
+h5000ct
+wh6382cl
+h2780ci
+h2780cn
+h5000ce
+h4440cs
+wh7492cu
+h5000cp
+wh8602cf
+h3330cr
+h3330co
+h5000cm
+n12000 0
+V216000
+s10
+f1
+H72000
+
+
+cp
+h5000ca
+h4440cg
+h5000ce
+wh7770ct
+h2780co
+wh8330cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh5830ca
+h4440cn
+h5000cd
+wh8330cp
+h5000cl
+h2780ca
+h4440cc
+h4440ce
+h4440cs
+wh7220Cfi
+h5560cg
+h5000cu
+h5000cr
+h3330ce
+h4440cs
+wh7220cw
+h7220ch
+h5000ce
+h4440cr
+h3330ce
+wh7770ct
+h2780ch
+h5000ce
+h4290cy
+wh8330Cfi
+h5560ct
+h2780c.
+n12000 0
+x X CMD FL #32 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #33 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X BT 2 #16 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X END BT 2 #16 floats.ms
+V288000
+
+#MESSAGE TO USER:  page 3 only 17% full; will not be adjusted
+p3
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X PT 3 #18 floats.ms
+V12000
+s10
+f1
+H72000
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+
+
+h206840Chy
+h3330c 
+h3330c3
+h5000c 
+h3330Chy
+n12000 0
+x X END PT 3 #18 floats.ms
+V72000
+x X BS 2 PP #33 floats.ms
+V84000
+s10
+f1
+H72000
+
+
+h25000cT
+h6110ch
+h5000ce
+wh8041cp
+h5000ca
+h4440cg
+h5000ce
+wh8041cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh6931Cfi
+h5560cl
+h2780cl
+h2780cs
+wh7491ce
+h4440ca
+h4440cc
+h4440ch
+wh8601cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh6101cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+wh8601ct
+h2780ch
+h5000ce
+wh8041cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh8041cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh8601cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+wh7491cs
+h3890co
+wh8601ct
+h2780ch
+h5000ce
+wh8042ct
+h2780ce
+h4290cx
+h5000ct
+wh6382cl
+h2780ci
+h2780cn
+h5000ce
+h4440cs
+wh7492cu
+h5000cp
+wh8602cf
+h3330cr
+h3330co
+h5000cm
+n12000 0
+V96000
+s10
+f1
+H72000
+
+
+cp
+h5000ca
+h4440cg
+h5000ce
+wh7770ct
+h2780co
+wh8330cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh5830ca
+h4440cn
+h5000cd
+wh8330cp
+h5000cl
+h2780ca
+h4440cc
+h4440ce
+h4440cs
+wh7220Cfi
+h5560cg
+h5000cu
+h5000cr
+h3330ce
+h4440cs
+wh7220cw
+h7220ch
+h5000ce
+h4440cr
+h3330ce
+wh7770ct
+h2780ch
+h5000ce
+h4290cy
+wh8330Cfi
+h5560ct
+h2780c.
+n12000 0
+x X CMD BP #35 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X BT 3 #18 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X END BT 3 #18 floats.ms
+V288000
+p4
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X PT 4 #20 floats.ms
+V12000
+s10
+f1
+H72000
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+
+
+h206840Chy
+h3330c 
+h3330c4
+h5000c 
+h3330Chy
+n12000 0
+x X END PT 4 #20 floats.ms
+V72000
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #36 floats.ms
+x X BS 2 PP #36 floats.ms
+V84000
+s10
+f1
+H72000
+
+
+h25000cT
+h6110ch
+h5000ce
+wh8041cp
+h5000ca
+h4440cg
+h5000ce
+wh8041cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh6931Cfi
+h5560cl
+h2780cl
+h2780cs
+wh7491ce
+h4440ca
+h4440cc
+h4440ch
+wh8601cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh6101cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+wh8601ct
+h2780ch
+h5000ce
+wh8041cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh8041cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh8601cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+wh7491cs
+h3890co
+wh8601ct
+h2780ch
+h5000ce
+wh8042ct
+h2780ce
+h4290cx
+h5000ct
+wh6382cl
+h2780ci
+h2780cn
+h5000ce
+h4440cs
+wh7492cu
+h5000cp
+wh8602cf
+h3330cr
+h3330co
+h5000cm
+n12000 0
+x X TM a message #38 floats.ms
+x X NE 72000  #39 floats.ms
+V96000
+s10
+f1
+H72000
+
+
+cp
+h5000ca
+h4440cg
+h5000ce
+wh7770ct
+h2780co
+wh8330cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh5830ca
+h4440cn
+h5000cd
+wh8330cp
+h5000cl
+h2780ca
+h4440cc
+h4440ce
+h4440cs
+wh7220Cfi
+h5560cg
+h5000cu
+h5000cr
+h3330ce
+h4440cs
+wh7220cw
+h7220ch
+h5000ce
+h4440cr
+h3330ce
+wh7770ct
+h2780ch
+h5000ce
+h4290cy
+wh8330Cfi
+h5560ct
+h2780c.
+n12000 0
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #40 floats.ms
+x X BS 2 PP #40 floats.ms
+V111600
+s10
+f1
+H72000
+
+
+h25000cT
+h6110ch
+h5000ce
+wh8041cp
+h5000ca
+h4440cg
+h5000ce
+wh8041cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh6931Cfi
+h5560cl
+h2780cl
+h2780cs
+wh7491ce
+h4440ca
+h4440cc
+h4440ch
+wh8601cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh6101cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+wh8601ct
+h2780ch
+h5000ce
+wh8041cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh8041cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh8601cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+wh7491cs
+h3890co
+wh8601ct
+h2780ch
+h5000ce
+wh8042ct
+h2780ce
+h4290cx
+h5000ct
+wh6382cl
+h2780ci
+h2780cn
+h5000ce
+h4440cs
+wh7492cu
+h5000cp
+wh8602cf
+h3330cr
+h3330co
+h5000cm
+n12000 0
+V123600
+s10
+f1
+H72000
+
+
+cp
+h5000ca
+h4440cg
+h5000ce
+wh7770ct
+h2780co
+wh8330cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh5830ca
+h4440cn
+h5000cd
+wh8330cp
+h5000cl
+h2780ca
+h4440cc
+h4440ce
+h4440cs
+wh7220Cfi
+h5560cg
+h5000cu
+h5000cr
+h3330ce
+h4440cs
+wh7220cw
+h7220ch
+h5000ce
+h4440cr
+h3330ce
+wh7770ct
+h2780ch
+h5000ce
+h4290cy
+wh8330Cfi
+h5560ct
+h2780c.
+n12000 0
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X BT 4 #20 floats.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X END BT 4 #20 floats.ms
+V288000
+x trailer
+
+x stop

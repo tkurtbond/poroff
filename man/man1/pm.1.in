@@ -1,0 +1,262 @@
+.\" pm.1: poroff's page for pm, mpm's page maker, which upstream ships
+.\" without one. Written for poroff (PLAN.md, Phase 16.2, chunk 2) from
+.\" upstream's mpm/README and mpm/*.cc at 2e9b0c6. The README, from which
+.\" the list of macros is taken, says:
+.\"
+.\" Derived from Plan 9 source code published at the 9fans list by Rob Pike,
+.\" <http://lists.cse.psu.edu/archives/9fans/2002-February/015773.html>
+.\"
+.\" Copyright (C) 2003, Lucent Technologies Inc. and others.
+.\" All Rights Reserved.
+.\"
+.\" Distributed under the terms of the Lucent Public License Version 1.02.
+.TH PM 1 "December 16, 2026" "poroff" "User Commands"
+.SH NAME
+pm \- page makeup for troff output, run by \-mpm
+.SH SYNOPSIS
+.B /usr/ucblib/pm
+[
+.BI \-d n
+] [
+.BI \-m n
+] [
+.BI \-c n
+] [
+.B \-w
+] [
+.I file
+\&... ]
+.PP
+.B troff \-mpm
+[
+.I options
+] [
+.I file
+\&... ]
+.SH DESCRIPTION
+.I Pm
+reads the output of
+.IR troff (1)
+set with the
+.B \-mpm
+macros, makes it into pages, and writes it to its standard output, for
+.IR dpost (1)
+or another setter.
+It is not run by hand:
+.B \-mpm
+pipes
+.IR troff 's
+output through it
+(the
+.B .pi
+request),
+so that
+.IP
+.B "troff \-mpm doc | dpost"
+.LP
+gives the pages
+.I pm
+made.
+Under
+.IR nroff (1),
+.B \-mpm
+pipes nothing, and the output is
+.IR nroff 's,
+not made into pages.
+.PP
+.B \-mpm
+is a version of
+.B \-ms
+whose macros put into
+.IR troff 's
+output where space may be added between paragraphs, displays and
+headings, and which text is a figure that may float, a footnote, a
+part in two columns or a keep.
+.I Pm
+cuts its input into lines and these marks,
+puts each figure where it fits,
+and fills each page,
+adding space where it may so that the text on every page ends at the
+same place.
+A page that is less full than the
+.B \-m
+option says is left as it is.
+.PP
+.I Pm
+writes comments as it goes, lines that begin with
+.BR # ,
+which the setters ignore:
+how many characters, lines and pieces it read,
+the size of the page,
+and its warnings, each begun
+.BR "#MESSAGE TO USER:" .
+.PP
+Each
+.I file
+is made into pages in turn,
+the page numbers and some settings going on from one to the next;
+with none,
+or for a
+.IR file
+of
+.BR \- ,
+.I pm
+reads its standard input.
+.SH OPTIONS
+.TP
+.BI \-d n
+Writes what it does as comments, for debugging, by the bits of
+.IR n :
+1, the pieces it reads;
+2, the ranges it groups them into;
+4, the functions it enters;
+8, the queue's progress;
+16, how each page is filled.
+.B \-d
+alone, or
+.BR \-d0 ,
+sets them all.
+.TP
+.BI \-m n
+A page is stretched only when it is at least
+.I n
+per cent full; the default is 90.
+.TP
+.BI \-c n
+How unevenly two columns may be divided, as a per cent of their
+height; the default is 50.
+.TP
+.B \-w
+Writes the warnings to standard error too, each after
+.IR pm 's
+name.
+.PP
+An option's number follows its letter with no space between.
+.SH "THE MACROS"
+.B \-mpm
+has the macros of
+.BR \-ms ;
+these give
+.I pm
+space it may add to:
+.BR .SH ,
+.BR .NH ,
+.BR .PP
+and
+.BR .LP
+(none if the register
+.B PD
+is 0; normally
+.BR ".nr PD 0.3v" ),
+.BR .IP ,
+.BR .QP ,
+.BR .EQ ,
+.BR .EN ,
+.BR .TS ,
+.B .TE
+(none if the register
+.B TS
+is 0; normally
+.BR ".nr TS 0.5v" ),
+.BR .PS ,
+.BR .PE ,
+.BR .P1 ,
+.BR .P2
+(programs in the constant-width font),
+.BR .DS ,
+.BR .DE ,
+.BR .QS
+and
+.BR .QE .
+.PP
+It adds:
+.TP
+.BI .SP " n"
+Space that may be added to, as
+.BI .sp " n"
+gives; use it in place of
+.BR .sp .
+.BI .SP " n " exactly
+gives just
+.IR n ,
+added to nothing.
+.TP
+.BI .Tm " words"
+Writes
+.I words
+and the output page's number on standard error.
+.TP
+.BI .NE " n"
+As
+.BR .ne ,
+but with no break.
+.TP
+.B .BP
+Begins a new page.
+.TP
+.B .FL
+Puts out every figure waiting before any more text.
+.TP
+.BR .1C ", " .2C
+One or two columns; the registers
+.B CW
+and
+.B GW
+set the width of a column and of the gutter.
+Unless
+.B .FC
+is given, the text in two columns all goes together on the page.
+.TP
+.B .FC
+Ends the text in two columns so far and starts afresh, so that one-
+and two-column text keep their order.
+.TP
+.BI ".nr FO " n
+The bottom of the text on the page; a title may go below.
+The default is 10i.
+.TP
+.BR %o ", " %e
+Strings of the titles of odd and even pages.
+.TP
+.B %#
+A string of the current page's number.
+.TP
+.BR .PT ", " .BT
+The macros run at the top and bottom of every page;
+.B .PT
+normally uses
+.BR %e ,
+.B %o
+and
+.BR %# .
+.SH "EXIT STATUS"
+0 if the pages were made; 1 after an error, such as a page whose size
+was never set, a piece too big for a page, a
+.I file
+that can't be opened, or an option
+.I pm
+doesn't know.
+.SH FILES
+.TP
+.B /usr/ucblib/pm
+.I pm
+itself.
+.TP
+.B /usr/ucblib/tmac/pm
+The
+.B \-mpm
+macros.
+.SH "SEE ALSO"
+.IR dpost (1),
+.IR nroff (1),
+.IR troff (1)
+.SH HISTORY
+.I Pm
+was written at Bell Labs by Brian W. Kernighan and Christopher J. Van
+Wyk, and described in their
+\(lqPage Makeup by Postprocessing Text Formatter Output\(rq
+(Computing Systems 2(2), 1989);
+it was published by Rob Pike on the 9fans list in 2002,
+and taken into the Heirloom Documentation Tools by Gunnar Ritter in
+2005.
+This page is poroff's: upstream has none.

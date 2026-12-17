@@ -8252,6 +8252,108 @@ in `test/cases/picpack` match the reference apart from the five
 sets the pictures where they are asked for. valgrind is clean, and
 the tests pass on the five x86 BSD hosts (2026-12-16).
 
+#### Phase 16.2, chunk 2: mpm (Done, 2026-12-16)
+
+mpm (`mpm/*.cc`, the Lucent Public License 1.02) is `pm`, the page
+maker `-mpm` runs its output through (`.pi`). The survey (2026-12-16,
+the reference on atla):
+
+- pm reads troff's ditroff, cuts it into slugs (a line's text, a
+  space, a page break, the `x X` commands `-mpm`'s macros put out),
+  groups them into ranges (floats, footnotes, two-column parts, keeps)
+  and fills each page to the goal the parameters set, adjusting the
+  space between lines; a page less than `-m`'s fraction full is not
+  adjusted. It writes `#` lines as it goes (counts, the page's size,
+  warnings, `-d`'s trace) that troff's setters ignore.
+- On poroff troff's `-mpm` output the reference pm gives the reference
+  pipeline's output, but for its `# N characters` line, which counts
+  the paths of the fonts' directories.
+- With nroff the reference pm crashes (SIGSEGV) on nroff's output and
+  nroff exits 1 with nothing.
+- `.fp 1 R` followed by tabs and `\"` (in `IZ`) is "Can't load font
+  .../devps/M- " and "IZ " in both troffs: the tabs are taken as a
+  third argument. groff says nothing.
+- pm takes `-d`, `-m`, `-c` and `-w` and ignores any other option;
+  several files go on from one to the next (page numbers, counts, and
+  the prefix again for each). It grows its buffers with messages
+  ("grew input buffer to %d characters", "now slug array can hold %d
+  slugs").
+- The C's own bugs: a ditroff that ends without a newline in the
+  prefix, or in `c`, `C`, `N`, `D` or `#`, loops forever; a long `x`
+  line is cut at 4096 bytes; a `D~` with many points overruns 50
+  bytes; the unknown character's message reads before its buffer;
+  movefloats holds at most 1000 ranges; justify's
+  `height()*excess` can overflow 32 bits.
+
+The user's choices (2026-12-16):
+
+- **#1a**: pm installed in `$(LIBEXECDIR)`, as vfontedpr is, and
+  `-mpm`'s `.pi` put back, naming it there.
+- **#2b**: `.if t .pi ...`, so `nroff -mpm` gives nroff's output
+  unpaged, where the reference gives nothing.
+- **#3b**: the tabs on `IZ`'s `.fp 1 R` line made spaces (marked
+  "poroff (2026-12-16)"), so there is no font message.
+- **#4b**: the two messages of a buffer grown dropped; every other `#`
+  line kept.
+- **#5a**: several input files keep the C's carried-over state.
+- **#6b**: an unknown option an error, as vfontedpr's are; `-` alone
+  is standard input.
+- **#7b**: justify's `height()*excess` in 64 bits; the rest of its
+  arithmetic as the C's (a float divided by `hsp` in single
+  precision, then `+0.5` in double, truncated).
+- **#8a**: pm's cases are ditroff `.in` files. The reference's
+  `# N characters` is made poroff's by `tools/normalize`, not
+  `tools/reffix` as first written here: the count is of pm's input,
+  which differs by the length of the fonts' paths in either
+  direction, so both sides' count becomes `@N@`.
+- pm has a man page of its own (none upstream), `man/man1/pm.1.in`.
+
+Done (2026-12-16, poc 0.20.0, on atla):
+
+- `src/PmSlug.Mod` (slug.cc, misc.cc: reading the ditroff into
+  slugs), `src/PmRange.Mod` (range.cc, queue.cc's queues: ranges and
+  streams), `src/PmPage.Mod` (page.cc, queue.cc's mergestream: the
+  page maker) and `src/pm.Mod` (page.cc's main), installed in
+  `$(LIBEXECDIR)` (`LIBTOOLS`), with `data/tmac/pm.in`'s `.if t .pi
+  @LIBDIR@/pm` and `IZ`'s spaces (#1a, #2b, #3b), and
+  `man/man1/pm.1.in` (its path mapped by `tools/installman`), under
+  the Lucent licence since its list of macros is mpm/README's.
+- The reference's bugs found and fixed (decision 11), each in its
+  module's header: the end of a file without a newline in the first
+  `x` lines, in a `C`, `N`, `D` or `#` line, or after a motion's
+  digits, loops for ever, adding bytes of 255 (checked: the reference
+  hangs on `pm/nonl-prefix`, and on `nonl-d`, `nonl-hash` and
+  `nonl-cc` dies of SIGSEGV as its buffer grows); an `x` line of
+  4096 bytes or more is read in pieces, the rest as ditroff
+  (`pm/longx`); a byte that begins no UTF-8 character after `c` sends
+  mblen past its buffer (`pm/utf8-bad`); a `D` line read past its
+  end; a TM slug's text searched past its buffer; the unknown
+  character's message reading before its buffer; movefloats' 1000
+  ranges; the end of the input inside a `US`, `BF`, `UF`, `PT` or
+  `BT` (a null pointer); an empty two-column chunk (a null pointer);
+  and fixslugs' warning giving four values to three `%d`s.
+- `tools/normalize`: pm's installed path in its messages is `@LIB@`,
+  and `# N characters` `# @N@ characters` (#8a). `tools/reffix`: the
+  reference troff's "Can't load font .../devps/<c>; line N, file
+  .../tmac/pm" and its `IZ ` line are dropped (#3b), and pm's two
+  growth messages with the blank line before each (#4b).
+- 32 cases in `test/cases/pm` (23 made by the reference with `make
+  case`, nine `.differs`: #6b's `badopt`, `badopt-after`,
+  `stdin-dash2`, and decision 11's six above); `test/cases/troff/pm-eq`
+  is paged now (still `.differs`, by its `EE` strings); seven `-mpm`
+  runs in `test/corpus.txt` (tbl's `tbl.doc` and four podoc ms files
+  through troff, two through dpost), all the same as the reference's.
+- Verified on atla: `make test` passes; `make valgrind VGTOOLS=pm`
+  is clean on 32 of 32; `make compare` gives 573 of 586, the other
+  thirteen agreed, as before.
+- The hosts (2026-12-16): the first run failed troff's `pm-eq` on all
+  six, since `make test` didn't build `build/libexec/poroff/pm` before
+  troff's cases (atla had it from earlier builds); the GNUmakefile now
+  makes troff's cases depend on it, as vgrind's do on vfontedpr. With
+  that, `make test` passes from a clean tree on atla, and on the five
+  x86 BSD hosts and sadric (pounix 9d4b4f7 installed there first, its
+  tests passing).
+
 ### Phase 16.3: ta, otfdump and otf_info
 
 ### Phase 16.4: A ditroff-to-PDF writer

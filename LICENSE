@@ -16,8 +16,8 @@ licence texts are in LICENSE.d/, as upstream has them:
                                  but the grammar, e.y, which is
                                  CDDL), refer, soelim, checknr,
                                  vgrind
-  LICENSE.d/LUCENT.LICENSE       Lucent Public License 1.02: pic, grap
-                                 (its exceptions concern Plan 9's
+  LICENSE.d/LUCENT.LICENSE       Lucent Public License 1.02: pic, grap,
+                                 pm (its exceptions concern Plan 9's
                                  fonts, none of which poroff uses)
   LICENSE.d/CALDERA.LICENSE      Caldera International: ptx
   LICENSE.d/COPYING.LGPL         GNU Lesser General Public License 2.1:
@@ -115,7 +115,8 @@ Lucent Public License 1.02 (LICENSE.d/LUCENT.LICENSE): pic, PicFor,
 PicGen, PicInput, PicLex, PicLexTables, PicMain, PicMath, PicObj,
 PicParse, PicPrint, PicSym, PicTables; grap, GrapAttr, GrapFor,
 GrapInput, GrapLex, GrapLexTables, GrapMain, GrapMath, GrapOut,
-GrapParse, GrapPlot, GrapPrint, GrapSym, GrapTables, GrapTicks.
+GrapParse, GrapPlot, GrapPrint, GrapSym, GrapTables, GrapTicks; pm,
+PmPage, PmRange, PmSlug.
 
 Data
 ----
@@ -225,4 +226,6 @@ with a comment beginning "poroff (2026-12-15)". poroff corrects two
 typos in picpack.1 (.Bp for .BP, and RunNmning), each marked with a
 comment beginning "poroff (2026-12-16)". col.1 is poroff's own,
 under the BSD 3-Clause licence above, as are tools/installman and
-tools/checkman.
+tools/checkman. pm.1.in is poroff's too (upstream has no page for pm),
+but under the Lucent Public License 1.02 (LICENSE.d/LUCENT.LICENSE),
+since its list of -mpm's macros is taken from upstream's mpm/README.

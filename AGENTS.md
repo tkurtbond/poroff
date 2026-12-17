@@ -514,6 +514,15 @@ Of Phase 16.2, chunk 1 is done (2026-12-16, poc 0.20.0):
 #3b, #4b and decision 11's fixes (PLAN.md); poroff's dpost sets its
 output, which the reference dpost can't read. valgrind is clean, and
 the tests pass on the five x86 BSD hosts.
+Chunk 2 is done (2026-12-16, poc 0.20.0, on atla): pm, mpm's page
+maker (`src/pm.Mod`, `PmSlug`, `PmRange`, `PmPage`), installed in
+`$(LIBEXECDIR)` and run by `-mpm`'s `.pi` under troff only, with a
+man page of poroff's. Its 32 cases in `test/cases/pm` match the
+reference apart from the user's #6b and decision 11's fixes, and the
+corpus's seven `-mpm` runs are the same as the reference's
+(`tools/reffix` making #3b and #4b; `make compare`: 573 of 586, the
+other thirteen agreed). valgrind is clean on pm's and troff's
+cases, and the tests pass on the five x86 BSD hosts and sadric.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`
@@ -762,12 +771,11 @@ tests passed there) was installed on the six and sadric on
 2026-12-15. vfontedpr needs `UnixFiles.FileStatus` (pounix's Phase
 16, cf242cf), so pounix's working tree with it, the same as cf242cf,
 was installed the same way on the five x86 hosts on 2026-12-16, its
-tests passing there; rackhir has it through 9d4b4f7 (below), and sadric is still
-to have it. vgrind needs `UnixProcesses.SetInputFrom` (pounix's Phase 17, 9d4b4f7),
+tests passing there; rackhir and sadric have it through 9d4b4f7 (below). vgrind needs `UnixProcesses.SetInputFrom` (pounix's Phase 17, 9d4b4f7),
 installed the same way on the five x86 hosts on 2026-12-16, its
 tests passing there, and on rackhir on 2026-12-16 (from a `git
-archive` of 9d4b4f7, its 176 tests passing there); sadric (not
-reachable from the network atla was on) is still to have it. On 2026-12-09 all six
+archive` of 9d4b4f7, its 176 tests passing there), and on sadric on 2026-12-16 the
+same way, its tests passing there. On 2026-12-09 all six
 had poc 0.19.0, which refuses libraries written by an older poc, and
 the five were built again there with it (in another session; their
 versions not recorded here). Exact comparisons are made on atla

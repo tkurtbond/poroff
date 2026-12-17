@@ -41,6 +41,7 @@ lists the differences an ordinary document is likely to show.
 - [vfontedpr](#vfontedpr)
 - [vgrind](#vgrind)
 - [picpack](#picpack)
+- [pm](#pm)
 
 ## The differences you are likely to notice
 
@@ -105,10 +106,12 @@ Each is described in full in its tool's section.
 - **`-mg`**: a line that begins with an escape, such as
   `\f[CR].SH`, is text, as groff reads it
   ([details](#a-line-that-begins-with-an-escape-under--mg-planmd-phase-153-3b)).
+- **`-mpm`**: `nroff -mpm` gives nroff's output unpaged, where
+  heirloom's gives nothing; troff's says nothing of `IZ`'s font
+  line; and `pm` doesn't tell of its buffers growing, and takes an
+  unknown option as an error ([details](#pm)).
 - **Not yet:** troff catches no signals
-  ([details](#signals-planmd-phase-77-chunk-5-4a)), and `-mpm` doesn't
-  pipe its output to `pm`, which comes with mpm
-  ([details](#-mpm-doesnt-pipe-its-output-to-pm-planmd-phase-84-chunk-2-3b)).
+  ([details](#signals-planmd-phase-77-chunk-5-4a)).
 
 ## All tools
 
@@ -2228,14 +2231,18 @@ poroff can't tell.
 
 Test: `test/cases/troff/lc_ctype-label`.
 
-### `-mpm` doesn't pipe its output to `pm` (PLAN.md, Phase 8.4, chunk 2, #3b)
+### `-mpm` and its `pm` (PLAN.md, Phase 16.2, chunk 2)
 
-`tmac/pm` begins `.pi @LIBDIR@/pm`, upstream's `pm` program, which
-poroff doesn't have until mpm is ported (Phase 16.2). poroff's `pm`
-leaves that line out until then, so `-mpm` writes its ditroff to
-standard output.
+`-mpm`'s `.pi` pipes troff's output through `pm`, as heirloom's
+does, and only under troff: under nroff, poroff's `tmac/pm` doesn't
+run it, so `nroff -mpm` gives nroff's output unpaged, where heirloom's
+`pm` crashes on nroff's output and nroff gives nothing. `IZ`'s `.fp 1
+R` line has spaces where heirloom's has tabs, which heirloom's troff
+reads as a font's name, so poroff's troff says nothing where
+heirloom's says "Can't load font". The [pm](#pm) section has the
+rest.
 
-Test: `test/cases/troff/pm-eq`.
+Tests: `test/cases/troff/pm-eq`, `test/cases/nroff/pm-eq`.
 
 ### A line that begins with an escape, under `-mg` (PLAN.md, Phase 15.3, #3b)
 
@@ -3669,3 +3676,56 @@ Tests: `picpack/longname`, `picpack/nofile-i`.
 heirloom's copies standard input to a temporary file in `/var/tmp`
 for its two passes; poroff's holds each input in memory, so it runs
 where `/var/tmp` can't be written.
+
+## pm
+
+`pm` is `-mpm`'s page maker, which `-mpm` runs (PLAN.md, Phase 16.2,
+chunk 2). It is installed with vfontedpr, as a program poroff's
+commands run (`installing.md`).
+
+### No messages of a buffer grown (#4b, 2026-12-16)
+
+heirloom's `pm` writes "grew input buffer to N characters" and "now
+slug array can hold N slugs" into its output as `#MESSAGE TO USER:`
+lines whenever it makes room for more, which a long document always
+does. poroff's makes room without a word. Every other `#` line is
+kept.
+
+Tested by `make compare`'s `-mpm` runs.
+
+### An unknown option is an error (#6b, 2026-12-16)
+
+An option `pm` doesn't know is "pm: bad option -z", status 1, with
+nothing put out; heirloom's skips it. A bare `-` names standard
+input, as a file name does, so `pm - file` reads standard input and
+then `file`; heirloom's skips the `-` and reads only `file`.
+
+Tests: `pm/badopt`, `pm/badopt-after`, `pm/stdin-dash2`.
+
+### Memory bugs fixed (decision 11)
+
+poroff's `pm` reads to the end of what it is given wherever the input
+ends. heirloom's, at the end of a file with no newline, hangs in
+the first `x` lines, and in a `C`, `N`, `D` or `#` line or after a
+motion's digits crashes; an `x` line of 4096 bytes or more it reads
+in pieces, the rest of it read again as ditroff, with an "unknown
+input character" for each piece; a byte that begins no UTF-8
+character after `c` sends it on past its buffer; and its "unknown
+input character" message shows bytes from before its buffer when
+fewer than 50 came before. `movefloats` takes any number of ranges
+(heirloom's 1000), and the end of the input inside a `US`, `BF`,
+`UF`, `PT` or `BT` ends every one open. The warning of a
+slug with a negative height first on its page ("... slug (type N) has
+dv = N, line N") begins with the slug's name; heirloom's gave its
+four values to three `%d`s, so it printed the name's address as the
+type and each number after in the wrong place.
+
+Tests: `pm/nonl-prefix`, `pm/nonl-d`, `pm/nonl-hash`, `pm/nonl-cc`,
+`pm/longx`, `pm/utf8-bad`.
+
+### Justifying a page in 64 bits (#7b, 2026-12-16)
+
+The product of a range's height and the page's excess, by which
+`pm` shares out the space, is reckoned in 64 bits, where heirloom's
+`int` could overflow on a very tall page. The rest of the reckoning
+is heirloom's.

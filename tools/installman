@@ -17,7 +17,8 @@
 #   three (Phase 17.7), so these substitutions, in this order, serve
 #   every page: /usr/ucblib/reftools/papers, the default database, for
 #   INDEXDIR/papers; /usr/ucblib/reftools, refer's helpers, for
-#   LIBEXECDIR/reftools; /usr/ucblib/vfontedpr for LIBEXECDIR/vfontedpr;
+#   LIBEXECDIR/reftools; /usr/ucblib/vfontedpr for LIBEXECDIR/vfontedpr,
+#   and /usr/ucblib/pm, pm.1's, for LIBEXECDIR/pm (not tmac/pm);
 #   then /usr/ucblib/doctools/ for DATADIR/ (poroff's has no doctools
 #   level, Phase 17.6), the rest of /usr/ucblib/ for DATADIR/ (with
 #   vgrind.1's /usr/ucblib/tmac/, its MACDIR), /usr/pub/ for
@@ -64,6 +65,8 @@ for sect in man1 man7; do
       sed -e "s:/usr/ucblib/reftools/papers:$index/papers:g" \
           -e "s:/usr/ucblib/reftools:$libexec/reftools:g" \
           -e "s:/usr/ucblib/vfontedpr:$libexec/vfontedpr:g" \
+          -e "s:/usr/ucblib/pm\$:$libexec/pm:" \
+          -e "s:/usr/ucblib/pm\\([^/]\\):$libexec/pm\\1:g" \
           -e "s:/usr/ucblib/doctools/:$data/:g" \
           -e "s:/usr/ucblib/:$data/:g" \
           -e "s:/usr/pub/:$data/pub/:g" \

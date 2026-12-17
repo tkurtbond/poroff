@@ -14,13 +14,17 @@
 .\"	Sccsid @(#)pm.in	1.5 (gritter) 10/30/05
 .\"
 .\" 10/22/92 activate next line before installing
-.\" poroff (2026-12-12): the .pi is left out until poroff has the pm
-.\" program (mpm, poroff's PLAN.md, Phase 16.2; Phase 8.4, chunk 2, #3b).
-.\" .pi @LIBDIR@/pm
+.\" poroff (2026-12-16): the .pi is in nroff too, where it would pipe the
+.\" terminal's output through pm, so it is made troff's alone (PLAN.md,
+.\" Phase 16.2, chunk 2, #2b).
+.if t .pi @LIBDIR@/pm
 .
 .		\" IZ - initialization
 .de IZ
-.fp 1 R			\" force a font out into prefix
+.\" poroff (2026-12-16): the tabs before the comment made spaces, so
+.\" that .fp reads no tab as a font file's name (PLAN.md, Phase 16.2,
+.\" chunk 2, #3b).
+.fp 1 R   \" force a font out into prefix
 .nr PS 10		\" point size
 .nr VS 12		\" line spacing
 .ps \\n(PS

@@ -267,7 +267,7 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `addbib` | Adding records at prompts | `addbib.c` |
 | `roffbib` | A database set as a bibliography | `roffbib.sh` |
 
-## ptx, vgrind, picpack
+## ptx, vgrind, picpack, pm
 
 | Module | What it does | From |
 |---|---|---|
@@ -277,3 +277,7 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `VgrindRegexp` | vgrindefs' regular expressions, converted and matched | `vgrind/regexp.c` |
 | `vgrind` | vgrind's command: vfontedpr, troff with the vgrind macros, dpost and the printer in a pipeline, with the index | `vgrind/vgrind.sh` |
 | `picpack` | PostScript pictures put into troff's input, for dpost to unpack | `picpack/picpack.c` |
+| `PmSlug` | pm's input, troff's ditroff cut into slugs (a line, a space, a mark of `-mpm`'s), and its messages | `mpm/slug.cc`, `slug.h`, `misc.cc` |
+| `PmRange` | pm's ranges (floats, footnotes, two-column parts, keeps), the streams and queues that hold them, and the passes that make them | `mpm/range.cc`, `range.h`, `queue.cc` |
+| `PmPage` | pm's pages, filled from the queues and adjusted to their goal | `mpm/page.cc`, `page.h`, `queue.cc` |
+| `pm` | pm's command, `-mpm`'s page maker, run by its `.pi` | `mpm/page.cc` (`main`) |

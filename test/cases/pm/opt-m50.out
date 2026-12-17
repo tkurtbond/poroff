@@ -1,0 +1,881 @@
+x T ps
+x res 72000 1 1
+x init
+# @N@ characters, 1215 lines
+# 127 slugs
+# page top 72000 bot 144000 size 72000 physbot 216000
+p1
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X PARM NP 72000 #2 short.ms
+x X PARM FO 144000 #2 short.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X PT 1 #2 short.ms
+V0
+H72000
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+
+n12000 0
+x X END PT 1 #2 short.ms
+V72000
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s8
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X UF 72000 KF #7 short.ms
+x X UF 143998 KF #7 short.ms
+x X SP 6000  #7 short.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X US KS 0 #8 short.ms
+x X SP 6000  #8 short.ms
+x X SP 6000  #8 short.ms
+V84000
+s10
+f1
+H72000
+
+
+h25000cA
+wh10550Cfl
+h5560co
+h5000ca
+h4440ct
+h2780c.
+n12000 0
+x X SP 6000  #10 short.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 6000  #10 short.ms
+x X END US KS #10 short.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 6000  #11 short.ms
+x X END UF KF #11 short.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #2 short.ms
+x X BS 2 PP #2 short.ms
+V108381
+s10
+f1
+H72000
+
+
+h25000cT
+h6110ch
+h5000ce
+wh7770cp
+h5000ca
+h4440cg
+h5000ce
+wh7770cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh6660Cfi
+h5560cl
+h2780cl
+h2780cs
+wh7220ce
+h4440ca
+h4440cc
+h4440ch
+wh8330cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh5830cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+wh8330ct
+h2780ch
+h5000ce
+wh7770cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh7770cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh8330cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+h3890c.
+n12000 0
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #12 short.ms
+x X BS 2 PP #12 short.ms
+V127810
+s10
+f1
+H72000
+
+
+h25000cT
+h6110ch
+h5000ce
+wh7770cp
+h5000ca
+h4440cg
+h5000ce
+wh7770cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh6660Cfi
+h5560cl
+h2780cl
+h2780cs
+wh7220ce
+h4440ca
+h4440cc
+h4440ch
+wh8330cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh5830cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+wh8330ct
+h2780ch
+h5000ce
+wh7770cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh7770cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh8330cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+h3890c.
+n12000 0
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X MC 2 230400 #14 short.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #15 short.ms
+x X BF 144000 FS #4 short.ms
+x X SP 3000  #4 short.ms
+V144000
+s10
+f1
+H72000
+
+s8
+
+
+cA
+wh8440cf
+h2664co
+h4000co
+h4000ct
+h2224cn
+h4000co
+h4000ct
+h2224ce
+h3552c.
+n10000 0
+x X END BF FE #6 short.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X BT 1 #2 short.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X END BT 1 #2 short.ms
+V216000
+p2
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X PT 2 #12 short.ms
+V12000
+s10
+f1
+H72000
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+
+
+h206840Chy
+h3330c 
+h3330c2
+h5000c 
+h3330Chy
+n12000 0
+x X END PT 2 #12 short.ms
+V72000
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X MC 1 0 #19 short.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #20 short.ms
+x X BS 2 PP #20 short.ms
+V84000
+s10
+f1
+H72000
+
+
+h25000cT
+h6110ch
+h5000ce
+wh7770cp
+h5000ca
+h4440cg
+h5000ce
+wh7770cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh6660Cfi
+h5560cl
+h2780cl
+h2780cs
+wh7220ce
+h4440ca
+h4440cc
+h4440ch
+wh8330cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh5830cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+wh8330ct
+h2780ch
+h5000ce
+wh7770cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh7770cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh8330cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+h3890c.
+n12000 0
+x X SP 12000  #22 short.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #23 short.ms
+x X BS 2 PP #23 short.ms
+V108000
+s10
+f1
+H72000
+
+
+h25000cT
+h6110ch
+h5000ce
+wh7770cp
+h5000ca
+h4440cg
+h5000ce
+wh7770cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh6660Cfi
+h5560cl
+h2780cl
+h2780cs
+wh7220ce
+h4440ca
+h4440cc
+h4440ch
+wh8330cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh5830cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+wh8330ct
+h2780ch
+h5000ce
+wh7770cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh7770cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh8330cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+h3890c.
+n12000 0
+x X BS 2 PP #15 short.ms
+V120000
+s10
+f1
+H72000
+
+
+h25000cT
+h6110ch
+h5000ce
+wh8295cp
+h5000ca
+h4440cg
+h5000ce
+wh8295cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh7185Cfi
+h5560cl
+h2780cl
+h2780cs
+wh7745ce
+h4440ca
+h4440cc
+h4440ch
+wh8855cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh6355cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+n12000 0
+V132000
+s10
+f1
+H72000
+
+
+ct
+h2780ch
+h5000ce
+wh7770cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh7770cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh8330cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+h3890c.
+n12000 0
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X SP 3600 PP #17 short.ms
+x X BS 2 PP #17 short.ms
+V120000
+s10
+f1
+H302400
+
+
+h25000cT
+h6110ch
+h5000ce
+wh8295cp
+h5000ca
+h4440cg
+h5000ce
+wh8295cm
+h7780ca
+h4440ck
+h4900ce
+h4440cr
+wh7185Cfi
+h5560cl
+h2780cl
+h2780cs
+wh7745ce
+h4440ca
+h4440cc
+h4440ch
+wh8855cp
+h5000ca
+h4440cg
+h5000ce
+h4440c,
+wh6355cs
+h3890ct
+h2780cr
+h3330ce
+h4440ct
+h2780cc
+h4440ch
+h5000ci
+h2780cn
+h5000cg
+n12000 0
+V132000
+s10
+f1
+H302400
+
+
+ct
+h2780ch
+h5000ce
+wh7770cs
+h3890cp
+h5000ca
+h4440cc
+h4440ce
+wh7770cb
+h5000ce
+h4440ct
+h2780cw
+h7220ce
+h4440ce
+h4440cn
+wh8330cp
+h5000ca
+h4440cr
+h3330ca
+h4440cg
+h5000cr
+h3330ca
+h4440cp
+h5000ch
+h5000cs
+h3890c.
+n12000 0
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X BT 2 #12 short.ms
+
+
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+
+f1
+
+x X LC_CTYPE C.UTF-8
+x X END BT 2 #12 short.ms
+V216000
+x trailer
+
+x stop

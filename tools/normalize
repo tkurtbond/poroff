@@ -20,7 +20,14 @@
 # - dpost's name for itself, "%%Creator:" and the pdfmark's "/Creator"
 #   (PLAN.md, Phase 6.2, choice 2);
 # - vfontedpr's ".ds =M", the time its file was last changed, which a
-#   checkout sets (PLAN.md, Phase 16.1, chunk 2).
+#   checkout sets (PLAN.md, Phase 16.1, chunk 2);
+# - where pm, mpm's page maker, was installed, as it names itself at
+#   the start of a message: an absolute path's directories before
+#   "/pm: " become @LIB@;
+# - the count of characters in the "# N characters, N lines" comment
+#   that pm writes into -mpm's output, which counts the bytes of the
+#   ditroff it read, whose fonts' paths differ in length (PLAN.md,
+#   Phase 16.2, chunk 2, #8a), as @N@; the count of lines is kept.
 #
 # Nothing else.
 
@@ -37,4 +44,6 @@ LC_ALL=C exec sed \
   -e 's|^\[ /CreationDate (D:[^)]*)|[ /CreationDate (D:@DATE@)|' \
   -e 's|^%%Creator: .*|%%Creator: @CREATOR@|' \
   -e 's|^  /Creator (.*)$|  /Creator (@CREATOR@)|' \
-  -e 's|^\.ds =M .*|.ds =M @DATE@|'
+  -e 's|^\.ds =M .*|.ds =M @DATE@|' \
+  -e 's|^/[^ ;:]*/pm: |@LIB@/pm: |' \
+  -e 's|^# [0-9][0-9]* characters, \([0-9][0-9]*\) lines$|# @N@ characters, \1 lines|'

@@ -648,3 +648,13 @@ roffbib @SRC@/refer/papers  roffbib -Q Rbstjissue
 vgrind @SRC@/vgrind              vgrind -t vfontedpr.c regexp.c
 vgrind @SRC@/vgrind              vgrind -t -lsh -n -x vgrind.sh
 vgrind @SRC@/vgrind              vgrind vgrindefs.c
+
+# -mpm, whose .pi pipes troff's output through pm (Phase 16.2, chunk 2):
+# troff and pm together, then dpost.
+troff  @SRC@/test/tbl       tbl tbl.doc | troff -mpm
+dpost  @SRC@/test/tbl       tbl tbl.doc | troff -mpm | dpost
+troff  @TEST@/podoc        tbl blocks.ms | eqn | troff -mpm
+troff  @TEST@/podoc        tbl default.ms | eqn | troff -mpm
+troff  @TEST@/podoc        tbl filter-general-ms.ms | eqn | troff -mpm
+dpost  @TEST@/podoc        tbl filter-general-ms.ms | eqn | troff -mpm | dpost
+troff  @TEST@/podoc        tbl grid-tables.ms | eqn | troff -mpm
