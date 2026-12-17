@@ -1,0 +1,6 @@
+\!x X InlinePicture nonl.ps 28
+\!%!PS
+\!% no newline at the end
+.BP nonl.ps
+.BP empty.ps
+text

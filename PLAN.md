@@ -8210,6 +8210,48 @@ tests passed there, and poroff's tests pass there.
 
 ### Phase 16.2: picpack, mpm and dhtml
 
+#### Phase 16.2, chunk 1: picpack (Done, 2026-12-16, poc 0.20.0)
+
+The survey of `picpack/picpack.c` (2026-12-16, the reference on
+atla):
+
+- Each input file is read twice: first for its picture requests, each
+  picture put out once across all the files, as `\!x X InlinePicture
+  name size` and its lines each begun `\!`, backslashes doubled, a
+  newline added to a last line with none; then the file is copied.
+  Standard input is copied to a temporary file in `/var/tmp` first.
+- A request is a line beginning with a key (`.BP`, `.PI`, or `-k`'s
+  list, at most ten); the name is the second word, cut by strtok at
+  `(`, but strtok skips the `(`s a word begins with and the C keeps
+  its cut and not its start, so `(p.ps` stays whole. A line beginning
+  with two keys is read once for each.
+- A picture that can't be opened is warned of unless `-q`; a
+  directory's fstat size is put out with no bytes. An input that
+  can't be opened ends picpack, status 1, unless `-I`, when the C
+  reads through a null `FILE` and crashes. A name over 99 bytes
+  overruns a buffer.
+- The reference dpost can't read picpack's output (the byte it drops
+  after `InlinePicture`, Phase 6.1, chunk 3); poroff's dpost sets it.
+- picpack.1 says the default keys are `.Bp .PI`, and has "RunNmning".
+
+The user's choices (2026-12-16):
+
+- **#1a**: the C's name-cutting rule kept exactly.
+- **#2b**: a line that begins with two keys is read once, by the
+  first.
+- **#3b**: a directory named as a picture is "can't read picture
+  file", unless `-q`.
+- **#4b**: any number of keys, with or without `-I`, with no message.
+
+What was done (2026-12-16, poc 0.20.0): `src/picpack.Mod`, each
+input held in memory in place of the temporary file, with
+`man/man1/picpack.1` (its two typos corrected, marked). Its 27 cases
+in `test/cases/picpack` match the reference apart from the five
+`.differs` ones (`twokeys`, `dir`, `manykeys`, and decision 11's
+`longname` and `nofile-i`). `picpack | troff -ms -mpictures | dpost`
+sets the pictures where they are asked for. valgrind is clean, and
+the tests pass on the five x86 BSD hosts (2026-12-16).
+
 ### Phase 16.3: ta, otfdump and otf_info
 
 ### Phase 16.4: A ditroff-to-PDF writer

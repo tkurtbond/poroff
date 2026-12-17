@@ -1,0 +1,9 @@
+\!x X InlinePicture second.ps 26
+\!%!PS
+\!% the second picture
+\!x X InlinePicture keyed.ps 35
+\!%!PS
+\!% a picture under its own key
+ .BP box.ps
+.BPX second.ps
+.PIC keyed.ps

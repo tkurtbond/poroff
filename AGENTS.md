@@ -508,6 +508,12 @@ entries dropped), and the corpus's vgrind runs are the same as the
 reference's (`make compare`: 566 of 579, the other thirteen agreed).
 valgrind is clean, and the tests pass on the five x86 BSD hosts.
 Phase 16.1 is done.
+Of Phase 16.2, chunk 1 is done (2026-12-16, poc 0.20.0):
+`src/picpack.Mod`, with its man page. Its 27 cases in
+`test/cases/picpack` match the reference apart from the user's #2b,
+#3b, #4b and decision 11's fixes (PLAN.md); poroff's dpost sets its
+output, which the reference dpost can't read. valgrind is clean, and
+the tests pass on the five x86 BSD hosts.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`

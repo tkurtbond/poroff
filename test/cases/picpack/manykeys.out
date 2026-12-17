@@ -1,0 +1,10 @@
+\!x X InlinePicture keyed.ps 35
+\!%!PS
+\!% a picture under its own key
+\!x X InlinePicture box.ps 81
+\!%!PS
+\!% a \\ backslash, and \\\\ two
+\!newpath 0 0 moveto 72 72 lineto stroke
+\!showpage
+.K11 keyed.ps
+.K1 box.ps

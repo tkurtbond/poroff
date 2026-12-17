@@ -216,11 +216,13 @@ copied from upstream at 2e9b0c6, each with its header:
   ptx.1.in, tbl.1, troff.1.in, eqnchar.7.in.
 - CDDL 1.0 (LICENSE.d/OPENSOLARIS.LICENSE): dpost.1.in.
 - Lucent Public License 1.02 (LICENSE.d/LUCENT.LICENSE): grap.1.in,
-  pic.1, mcolor.7.in, mpictures.7.
+  pic.1, picpack.1, mcolor.7.in, mpictures.7.
 - man.7: Copyright (C) 1999-2014 Free Software Foundation, Inc., under
   the permission notice in its header.
 
 poroff adds -A and -U to refer.1.in and sortbib.1, each change marked
-with a comment beginning "poroff (2026-12-15)". col.1 is poroff's own,
+with a comment beginning "poroff (2026-12-15)". poroff corrects two
+typos in picpack.1 (.Bp for .BP, and RunNmning), each marked with a
+comment beginning "poroff (2026-12-16)". col.1 is poroff's own,
 under the BSD 3-Clause licence above, as are tools/installman and
 tools/checkman.

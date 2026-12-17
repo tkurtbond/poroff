@@ -1,0 +1,7 @@
+.LP
+Before the picture.
+.BP box.ps 1i 1i
+Text beside it.
+.EP
+.PI second.ps
+After it.

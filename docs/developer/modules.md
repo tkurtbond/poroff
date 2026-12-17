@@ -12,7 +12,7 @@ fails it. A module is listed by its name in backquotes at the start
 of a table row.
 
 A module ported from the C keeps the C's licence (decision 1): CDDL
-for troff, nroff, dpost, col, the font readers and eqn's grammar
+for troff, nroff, dpost, col, picpack, the font readers and eqn's grammar
 (`e.y`: `EqnTables`, `EqnParse`); the Regents of the University of
 California's for the rest of eqn, tbl, refer and its companions,
 checknr, soelim, checkeq and vgrind; Caldera International's for ptx; the
@@ -267,7 +267,7 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `addbib` | Adding records at prompts | `addbib.c` |
 | `roffbib` | A database set as a bibliography | `roffbib.sh` |
 
-## ptx, vgrind
+## ptx, vgrind, picpack
 
 | Module | What it does | From |
 |---|---|---|
@@ -276,3 +276,4 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `VgrindDefs` | A language's entry in vgrindefs, its flags and strings | `vgrind/vgrindefs.c` |
 | `VgrindRegexp` | vgrindefs' regular expressions, converted and matched | `vgrind/regexp.c` |
 | `vgrind` | vgrind's command: vfontedpr, troff with the vgrind macros, dpost and the printer in a pipeline, with the index | `vgrind/vgrind.sh` |
+| `picpack` | PostScript pictures put into troff's input, for dpost to unpack | `picpack/picpack.c` |

@@ -40,6 +40,7 @@ lists the differences an ordinary document is likely to show.
 - [ptx](#ptx)
 - [vfontedpr](#vfontedpr)
 - [vgrind](#vgrind)
+- [picpack](#picpack)
 
 ## The differences you are likely to notice
 
@@ -3624,3 +3625,47 @@ deletes lines that match a file's name), but its pattern never
 matches, so they stay, and an entry kept there hides the new one.
 
 Test: `vgrind/index-old` (`vgrind/index-new` the same as heirloom's).
+
+## picpack
+
+### A line that matches two keys (#2b, 2026-12-16)
+
+A line is read once, by the first key it begins with, so a picture is
+put out once, and a missing one warned of once. heirloom's reads the
+line again for each key it begins with: with `-k .B,.BP`, a line
+`.BP missing.ps` warns twice.
+
+Test: `picpack/twokeys`.
+
+### A directory named as a picture (#3b, 2026-12-16)
+
+A directory named as a picture is "can't read picture file name",
+unless `-q`, and nothing is put out for it. heirloom's says nothing
+and puts out an `InlinePicture` line with the directory's size, which
+depends on the file system, and no bytes, so dpost takes that much of
+the document as the picture.
+
+Test: `picpack/dir`.
+
+### Any number of keys (#4b, 2026-12-16)
+
+`-k` takes any number of keys. heirloom's takes ten, and with more
+says "too many key strings" and stops, status 1 (with `-I`, it goes
+on with the first ten).
+
+Test: `picpack/manykeys`.
+
+### Memory bugs fixed (decision 11)
+
+A picture's name of any length is put out whole; heirloom's copies it
+into a buffer of 100 bytes, and a longer name comes out garbled. With
+`-I`, a file that can't be opened is skipped after its message;
+heirloom's goes on to read it and crashes.
+
+Tests: `picpack/longname`, `picpack/nofile-i`.
+
+### No temporary file
+
+heirloom's copies standard input to a temporary file in `/var/tmp`
+for its two passes; poroff's holds each input in memory, so it runs
+where `/var/tmp` can't be written.

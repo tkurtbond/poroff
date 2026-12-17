@@ -1,0 +1,13 @@
+\!x X InlinePicture box.ps 81
+\!%!PS
+\!% a \\ backslash, and \\\\ two
+\!newpath 0 0 moveto 72 72 lineto stroke
+\!showpage
+.BP box.ps
+.BP box.ps
+.PI box.ps 2i
+\!x X InlinePicture second.ps 26
+\!%!PS
+\!% the second picture
+.BP box.ps
+.BP second.ps
