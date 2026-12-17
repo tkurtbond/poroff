@@ -17,6 +17,8 @@ dpdf \- troff postprocessor for PDF
 ] [
 .BI \-p " mode"
 ] [
+.BI \-w " num"
+] [
 .BI \-x " num"
 ] [
 .BI \-y " num"
@@ -132,6 +134,15 @@ or
 only its first letter counts.
 The default is portrait.
 .TP
+.BI \-w " num"
+Draw
+.IR troff 's
+lines
+.I num
+points wide at 10 points,
+in proportion at other sizes.
+The default is 0.3.
+.TP
 .BI \-x " num"
 Move the origin
 .I num
@@ -178,6 +189,85 @@ options that mean nothing in PDF,
 and
 .BR \-S ,
 are warned of and passed over.
+.PP
+.IR troff 's
+drawing
+.RB ( \eD ),
+the paths of
+.B "x X BeginPath"
+and
+.BR DrawPath ,
+and the colors of
+.B "x X SetColor"
+are drawn as
+.I dpost
+draws them,
+reverse video
+.RI ( fg
+.B on
+.IR bg )
+included.
+PDF can't run PostScript,
+so where
+.I dpost
+copies PostScript into its output,
+.I dpdf
+reads what it can and warns of the rest, once:
+a raw color is read when it is numbers followed by
+.BR rgb ,
+.BR hsb ,
+.BR cmyk ,
+.BR setrgbcolor ,
+.BR sethsbcolor ,
+.BR setcmykcolor
+or
+.BR setgray ,
+and is black otherwise;
+a path's PostScript
+(its quoted text, and
+.B BeginObject
+and
+.BR EndObject 's)
+is read for
+.BR moveto ,
+.BR lineto ,
+.BR curveto ,
+their relative forms,
+.BR closepath ,
+.BR newpath ,
+.BR setlinewidth ,
+.BR stroke ,
+.BR fill ,
+.B eofill
+and the colors' operators;
+and text on a baseline
+.RB ( "x X NewBaseline" ,
+.BR DrawText ,
+.BR SetText )
+is set straight, from where it begins.
+.PP
+The characters
+.I dpost
+draws with the PostScript of its
+.B charlib
+(fractions, ligatures, boxes, circles, hands and the logos)
+.I dpdf
+draws as that PostScript does,
+reading the drawings of
+.BR Sl ,
+.BR lh ,
+.BR rh ,
+.B LH
+and
+.B L1
+from their files there.
+.BR Lb ,
+.BR lc ,
+.BR lf ,
+.B rc
+and
+.B rf
+are warned of and left out.
 .PP
 The page is the paper that
 .B .papersize
@@ -230,6 +320,13 @@ and the older fonts'
 and
 .BR /usr/pkg/share/fonts/urw .
 .TP
+.B /usr/ucblib/doctools/font/devpost/charlib/*
+the drawings of
+.BR devpost 's
+characters
+.RB ( devps 's
+are the same).
+.TP
 .B /usr/lib/lp/postscript/dpost.ps
 .IR dpost 's
 prologue, whose table gives the PostScript names of
@@ -259,14 +356,11 @@ each once.
 .SH BUGS
 .I Dpdf
 is being written.
-For now it sets only text.
-Drawing, colors, marks, links, bookmarks, pictures,
+For now it sets text, drawing, colors and the characters of
+.BR charlib .
+Marks, links, bookmarks, pictures and
 .BR "x X SupplyFont" 's
-fonts and
-.BR devpost 's
-characters drawn from
-.B charlib
-are warned of and passed over.
+fonts are warned of and passed over.
 .SH "SEE ALSO"
 .IR dpost (1),
 .IR troff (1)

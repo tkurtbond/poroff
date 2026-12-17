@@ -1,0 +1,1 @@
+dpdf: PostScript in a path other than moveto, lineto, curveto, closepath, their relative forms, newpath, setlinewidth, stroke, fill, eofill and the colors' operators is passed over (line 20)

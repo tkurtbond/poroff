@@ -340,6 +340,13 @@ BEGIN
   END
 END Use;
 
+(* The bottom and top of the font's box (FontBBox), in thousandths of
+   an em: dpdf's reverse video, as color.ps's drawrvbox measures it *)
+PROCEDURE FontBox*(e: Embed; VAR lly, ury: LONGREAL);
+BEGIN
+  lly := e.bbox[1]; ury := e.bbox[3]
+END FontBox;
+
 (* The lower left of glyph name's box, in thousandths of an em; FALSE
    if the font hasn't the glyph, or its box can't be had *)
 PROCEDURE Box*(e: Embed; name-: ARRAY OF CHAR; VAR llx, lly: LONGREAL): BOOLEAN;

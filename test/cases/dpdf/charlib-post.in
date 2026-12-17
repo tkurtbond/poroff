@@ -1,0 +1,120 @@
+x T post
+x res 720 1 1
+x init
+V0
+p1
+x font 1 R
+x font 2 I
+x font 3 B
+x font 4 BI
+x font 5 CW
+x font 6 H
+x font 7 HB
+x font 8 HX
+x font 9 S1
+x font 10 S
+s24
+f1
+x X LC_CTYPE en_US.UTF-8
+H720
+V400
+cR
+h161c:
+wh146ca
+h106C12
+h180cb
+h120C14
+h180cc
+h106C34
+h180cd
+wh199Cff
+h144ce
+h106CFi
+h202cf
+h79CFl
+h202cg
+wh199Csq
+h120ch
+n400 0
+H720
+f3
+V800
+cB
+h161c:
+wh158Csq
+wh199Cff
+h144CFi
+h202CFl
+wh281C12
+n400 0
+H720
+f2
+V1200
+cI
+79:wh158C12
+wh259Cff
+h120CFi
+wh252Csq
+n400 0
+H720
+f1
+V1600
+cS
+h134c:
+wf10
+h146Cbx
+f1
+h120cx
+f10
+h120Cci
+f1
+h180cx
+f10
+h120C~=
+f1
+h132cx
+f9
+h120Cob
+f1
+91xf9
+h120CSl
+f1
+h120cx
+n400 0
+H720
+f10
+V2000
+Clh
+f1
+h240cx
+f10
+h120Crh
+f1
+h240cx
+f10
+h120CLH
+f1
+h504cx
+f10
+h120CL1
+f1
+h264cx
+n400 0
+H720
+s12
+V2400
+cs
+47m94a53l34lwf10
+h74Cbx
+h60Cci
+h90C~=
+h66CL1
+h132CLH
+h252Clh
+f1
+h120C12
+h90Cff
+n400 0
+x trailer
+V7920
+x stop

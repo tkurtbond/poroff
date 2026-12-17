@@ -1,0 +1,46 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V72000
+x X BeginPath
+Dl 72000 0 .
+Dl 0 72000 .
+Dl -72000 0 .
+x X DrawPath gray .5 fill line 2 stroke
+H200000
+V72000
+x X BeginPath
+Dl 72000 72000 .
+Dl 72000 -72000 .
+x X DrawPath color red sfill line 4 openstroke
+H400000
+V72000
+x X BeginObject
+x X EndObject 36000 0 rlineto 0 -36000 rlineto 36000 0 36000 -36000 0 -36000 rcurveto closepath 0 0 1 setrgbcolor fill
+H72000
+V250000
+x X BeginObject 72000 -500000 moveto 50000 50000 rlineto .2 .8 .2 setrgbcolor 3 setlinewidth stroke
+x X EndObject stroke
+H300000
+V250000
+x X BeginPath
+Dc 50000
+x X DrawPath color blue wfill reverse gray .2 stroke
+H72000
+V400000
+ch
+h5000
+ce
+H72000
+V430000
+cs
+n12000 0
+x trailer
+V792000
+x stop

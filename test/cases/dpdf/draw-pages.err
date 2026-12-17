@@ -1,0 +1,2 @@
+dpdf: a baseline is PostScript, which PDF can't run: text on one is set straight (line 12)
+dpdf: PostScript in a path other than moveto, lineto, curveto, closepath, their relative forms, newpath, setlinewidth, stroke, fill, eofill and the colors' operators is passed over (line 21) (page 1)

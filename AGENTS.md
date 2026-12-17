@@ -571,6 +571,12 @@ environment overrides), an `.otf` as the subset used, a `.t1` or
 cases use small fonts `tools/mkurwtests` makes in `test/urw`. Its 10
 cases pass, valgrind is clean on them, and the tests pass on the five
 x86 BSD hosts.
+Chunk 4 is done (2026-12-17, on atla): dpdf draws `\D`'s drawing,
+`x X SetColor`'s colors (reverse video too), `BeginPath` and
+`DrawPath`, a path's PostScript read for what PDF can say, a
+baseline's text set straight, and charlib's characters as their
+`build_` procedures draw them (the user's #1a #2a #3b #4a #5a); its
+25 cases pass, `make test` passes and valgrind is clean on them.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`

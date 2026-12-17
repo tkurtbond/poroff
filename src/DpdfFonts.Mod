@@ -167,6 +167,16 @@ BEGIN
   END
 END Adjust;
 
+(* The bottom and top of t's box (FontBBox), in thousandths of an em:
+   the embedded font's; for one not embedded, which the viewer finds a
+   font for, about those of Adobe's Times, Helvetica and Courier *)
+PROCEDURE Box*(t: Font; VAR lly, ury: LONGREAL);
+BEGIN
+  IF t.embed # NIL THEN Embed.FontBox(t.embed, lly, ury)
+  ELSE lly := -250; ury := 900
+  END
+END Box;
+
 (* The resource name of t, without its "/" *)
 PROCEDURE ResName*(t: Font; VAR s: ARRAY OF CHAR);
   VAR d: ARRAY 12 OF CHAR; n, i, k: INTEGER;

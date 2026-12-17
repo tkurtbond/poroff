@@ -67,6 +67,17 @@ MODULE dpdf;
    drawing, colors, baselines, paths, marks, links, pictures, supplied
    fonts and charlib's characters.
 
+   Phase 16.4, chunk 4: draw.c's drawing, color.c's colors (reverse
+   video as a box behind the text, measured by the font's FontBBox),
+   BeginPath and DrawPath (dpost's parsebuf, its gsave levels as q and
+   Q), with the PostScript of a raw color and of a path read for what
+   PDF can say (#2a, #3b), and the text of a baseline set straight
+   (#1a). PDF's coordinates here are dpost.ps's: y grows up the page
+   from its top left corner, so ditroff's vpos is drawn at -vpos and a
+   path's PostScript is taken as it is. Charlib's characters (dpost.c's
+   charlib) are drawn as the build_ procedures of devpost's charlib
+   files (CDDL) draw them, those files' drawings read at run time (#4a).
+
    Differences from dpost, beyond PDF's own (docs/user/differences.md):
    - x X Track is passed over: every glyph is at troff's place already. *)
 
@@ -87,7 +98,19 @@ CONST
   WPicture = 6; WSupply = 7; WCharlib = 8; WPostScript = 9; WSetup = 10;
   WMarks = 11; WNoName = 12;
 
+  (* a color's kind *)
+  GrayColor = 0; RgbColor = 1; CmykColor = 2;
+  DefaultColor = "black";
+
 TYPE
+  (* A devps AFM file read for a devpost font of the same name *)
+  PsAfms = POINTER TO PsAfmDesc;
+  PsAfmDesc = RECORD
+    name: S.String;  (* the devpost font's *)
+    font: RoffAfm.Font;  (* NIL if there is none, or not of its font *)
+    next: PsAfms
+  END;
+
   (* the writer of PDF: DpostCore's commands, as dpdf does them *)
   Writer = POINTER TO WriterDesc;
   WriterDesc = RECORD (C.WriterDesc) END;
@@ -96,6 +119,19 @@ TYPE
 
   (* a PostScript matrix, [a b c d e f] *)
   Matrix = ARRAY 6 OF LONGREAL;
+
+  (* a color: a gray, RGB or CMYK, its components from 0 to 1 *)
+  Color = RECORD kind: INTEGER; v: ARRAY 4 OF LONGREAL END;
+
+  (* what a q saves of what dpdf keeps of the graphics state *)
+  State = RECORD
+    color: Color;
+    pdfWidth, psWidth, drawPt, rise: LONGREAL;
+    font: Fonts.Font
+  END;
+
+  Chars = POINTER TO ARRAY OF CHAR;
+  Reals = POINTER TO ARRAY OF LONGREAL;
 
 TYPE
   (* a line "/R /Times-Roman def" of dpost.ps: the PostScript name of a
@@ -129,6 +165,48 @@ VAR
   curFont: Fonts.Font;
   tmA, tmC, tmD, vx, rise: LONGREAL;
   tmY, col: INTEGER;
+
+  (* the path: its elements' operators, pathOp[0 .. nPath-1], with six
+     numbers each in pathPt; the current point, (cpx, cpy), if hasCP,
+     and the subpath's start; closed, if the subpath is closed *)
+  pathOp: Chars; pathPt: Reals; nPath: LONGINT;
+  cpx, cpy, spx, spy: LONGREAL;
+  hasCP, closed: BOOLEAN;
+  inPath: BOOLEAN;  (* between BeginPath and DrawPath *)
+  pathState, levelState: State;  (* saved by BeginPath, and by ParseBuf *)
+
+  (* the lines' width: -w's, in points at 10 points (dpost.ps's
+     linewidth), the width PostScript has (psWidth) and the width last
+     written (pdfWidth, -1 if none), in the page's units, and the size it
+     was set for (drawPt) *)
+  lineWidth, psWidth, pdfWidth, drawPt: LONGREAL;
+
+  (* the character last put, as troff numbers it (dpost's lastc): the
+     name of a charlib character *)
+  lastc: INTEGER;
+
+  (* devps's DESC, and the devps AFM files read for devpost's fonts'
+     own widths (PsAfm) *)
+  psDev: RoffDev.Device;
+  psAfms: PsAfms;
+
+  (* colors: the color wanted (color.c's color), whether one other than
+     black has been, the color set on the page, and for reverse video,
+     the color behind the text *)
+  color: ARRAY 500 OF CHAR;
+  wantcolor, reverse: BOOLEAN;
+  curColor, backColor: Color;
+
+  (* reverse video: where the next box begins (lastend, -1 if where the
+     text does); the line it is on (rvY, -1 if none); the text kept
+     (rvRun), in its own stream, the page's kept in rvPage, its box
+     begun at rvStart and ending at rvX; the box's bottom and top from
+     the baseline (dY1, dY2), measured once (dYSet) *)
+  lastend, rvY, rvStart: INTEGER;
+  rvX: LONGREAL;
+  rvRun, dYSet: BOOLEAN;
+  rvPage: Out.Stream;
+  dY1, dY2: LONGREAL;
 
   writer: Writer;
 
@@ -380,45 +458,294 @@ BEGIN
   vx := vx + w * a / 1000
 END Show;
 
-(* The glyph at index i of position k, at the place set *)
-PROCEDURE DrawGlyph(k, i: INTEGER);
-  VAR m: F.Mount; af: RoffAfm.Font; name, base: S.String;
-    adjust, code: INTEGER; w, a, c, d, dx, dy: LONGREAL; t: Fonts.Font;
+(* Colors: color.c and color.ps *)
+
+PROCEDURE Gray(VAR c: Color; v: LONGREAL);
 BEGIN
-  IF ~pageOn THEN RETURN END;
-  m := F.mounts[k]; name := NIL;
-  IF m.afm # NIL THEN
-    af := m.afm.font; base := af.fontname;
-    IF (af.names # NIL) & (i < LEN(af.names^)) THEN name := af.names[i] END;
-    IF name = NIL THEN NotYet(WCharlib, "charlib's characters are"); RETURN END;
-    IF ODD(af.spec DIV RoffAfm.S) THEN adjust := Fonts.SymbolPs
-    ELSIF ODD(af.spec DIV RoffAfm.S1) THEN adjust := Fonts.Times1
-    ELSE adjust := Fonts.Plain
-    END
-  ELSE
-    code := m.code[i];
-    IF code < 33 THEN NotYet(WCharlib, "charlib's characters are"); RETURN END;
-    base := Base(k);
-    name := PdfEnc.Name(Fonts.Encoding(base^), code);
-    IF name = NIL THEN
-      Warn(WNoName, "a character with a code its base font has no glyph for is passed over");
-      RETURN
-    END;
-    IF S.Equal(m.name^, "S") THEN adjust := Fonts.SymbolPost
-    ELSIF S.Equal(m.name^, "S1") THEN adjust := Fonts.Times1
-    ELSE adjust := Fonts.Plain
+  c.kind := GrayColor; c.v[0] := v
+END Gray;
+
+PROCEDURE Rgb(VAR c: Color; r, g, b: LONGREAL);
+BEGIN
+  c.kind := RgbColor; c.v[0] := r; c.v[1] := g; c.v[2] := b
+END Rgb;
+
+(* PostScript's sethsbcolor: hue, saturation and brightness as RGB *)
+PROCEDURE Hsb(VAR c: Color; h, s, b: LONGREAL);
+  VAR i: INTEGER; f, p, q, t: LONGREAL;
+BEGIN
+  h := h * 6; i := SHORT(ENTIER(h)); f := h - i;
+  IF i >= 6 THEN i := 0; f := 0 END;
+  p := b * (1 - s); q := b * (1 - s * f); t := b * (1 - s * (1 - f));
+  CASE i OF
+  | 0: Rgb(c, b, t, p)
+  | 1: Rgb(c, q, b, p)
+  | 2: Rgb(c, p, b, t)
+  | 3: Rgb(c, p, q, b)
+  | 4: Rgb(c, t, p, b)
+  | 5: Rgb(c, b, p, q)
+  END
+END Hsb;
+
+(* The color named name in color.ps's colordict; FALSE if there is none *)
+PROCEDURE Named(name-: ARRAY OF CHAR; VAR c: Color): BOOLEAN;
+BEGIN
+  IF S.Equal(name, "red") THEN Rgb(c, 1, 0, 0)
+  ELSIF S.Equal(name, "green") THEN Rgb(c, 0, 1, 0)
+  ELSIF S.Equal(name, "blue") THEN Rgb(c, 0, 0, 1)
+  ELSIF S.Equal(name, "cyan") THEN Rgb(c, 0, 1, 1)
+  ELSIF S.Equal(name, "magenta") THEN Rgb(c, 1, 0, 1)
+  ELSIF S.Equal(name, "yellow") THEN Rgb(c, 1, 1, 0)
+  ELSIF S.Equal(name, "white") THEN Rgb(c, 1, 1, 1)
+  ELSIF S.Equal(name, "black") THEN Rgb(c, 0, 0, 0)
+  ELSE RETURN FALSE
+  END;
+  RETURN TRUE
+END Named;
+
+(* The color that op makes of the numbers st[n-k .. n-1], with k the
+   numbers it takes: PostScript's setgray, setrgbcolor, sethsbcolor
+   and setcmykcolor, and color.ps's rgb, hsb and cmyk; k is -1 if op
+   is none of them, or if there are fewer than k numbers *)
+PROCEDURE ColorOp(op-: ARRAY OF CHAR; VAR st: ARRAY OF LONGREAL; n: INTEGER;
+    VAR c: Color): INTEGER;
+  VAR k, i: INTEGER;
+BEGIN
+  IF S.Equal(op, "setgray") THEN k := 1
+  ELSIF S.Equal(op, "setrgbcolor") OR S.Equal(op, "rgb")
+      OR S.Equal(op, "sethsbcolor") OR S.Equal(op, "hsb") THEN k := 3
+  ELSIF S.Equal(op, "setcmykcolor") OR S.Equal(op, "cmyk") THEN k := 4
+  ELSE RETURN -1
+  END;
+  IF n < k THEN RETURN -1 END;
+  (* PostScript takes a component outside 0 to 1 as its nearer end *)
+  FOR i := n - k TO n - 1 DO
+    IF st[i] < 0 THEN st[i] := 0 ELSIF st[i] > 1 THEN st[i] := 1 END
+  END;
+  IF k = 1 THEN Gray(c, st[n - 1])
+  ELSIF k = 4 THEN
+    c.kind := CmykColor;
+    FOR i := 0 TO 3 DO c.v[i] := st[n - 4 + i] END
+  ELSIF (op[0] = "h") OR (op[3] = "h") THEN Hsb(c, st[n - 3], st[n - 2], st[n - 1])
+  ELSE Rgb(c, st[n - 3], st[n - 2], st[n - 1])
+  END;
+  RETURN k
+END ColorOp;
+
+(* Whether s is a number as PostScript writes one: a sign, digits with a
+   point, an exponent *)
+PROCEDURE IsNumber(s-: ARRAY OF CHAR): BOOLEAN;
+  VAR i: LONGINT; digits: BOOLEAN;
+BEGIN
+  i := 0; digits := FALSE;
+  IF (s[0] = "-") OR (s[0] = "+") THEN INC(i) END;
+  WHILE (s[i] >= "0") & (s[i] <= "9") DO INC(i); digits := TRUE END;
+  IF s[i] = "." THEN
+    INC(i);
+    WHILE (s[i] >= "0") & (s[i] <= "9") DO INC(i); digits := TRUE END
+  END;
+  IF digits & ((s[i] = "e") OR (s[i] = "E")) THEN
+    INC(i);
+    IF (s[i] = "-") OR (s[i] = "+") THEN INC(i) END;
+    IF (s[i] < "0") OR (s[i] > "9") THEN RETURN FALSE END;
+    WHILE (s[i] >= "0") & (s[i] <= "9") DO INC(i) END
+  END;
+  RETURN digits & (s[i] = 0X)
+END IsNumber;
+
+(* The color of a PostScript one, numbers then one of ColorOp's
+   operators (#2a); FALSE if it is anything else *)
+PROCEDURE RawColor(text-: ARRAY OF CHAR; VAR c: Color): BOOLEAN;
+  VAR i, len: LONGINT; w: S.String; st: ARRAY 4 OF LONGREAL; n: INTEGER;
+BEGIN
+  i := 0; len := S.Length(text); n := 0;
+  w := NextWord(text, len, i);
+  WHILE (w # NIL) & IsNumber(w^) DO
+    IF n = LEN(st) THEN RETURN FALSE END;
+    st[n] := C.Atof(w^); INC(n);
+    w := NextWord(text, len, i)
+  END;
+  RETURN (w # NIL) & (ColorOp(w^, st, n, c) = n) & (NextWord(text, len, i) = NIL)
+END RawColor;
+
+PROCEDURE SameColor(VAR a, b: Color): BOOLEAN;
+  VAR i: INTEGER;
+BEGIN
+  IF a.kind # b.kind THEN RETURN FALSE END;
+  FOR i := 0 TO 3 DO
+    IF a.v[i] # b.v[i] THEN RETURN FALSE END
+  END;
+  RETURN TRUE
+END SameColor;
+
+(* c's operators, for filling and for stroking, as PostScript's one
+   color is both *)
+PROCEDURE PutColor(VAR c: Color);
+  VAR i, n: INTEGER; op: ARRAY 3 OF CHAR;
+BEGIN
+  CASE c.kind OF
+  | GrayColor: n := 1; op := "g"
+  | RgbColor: n := 3; op := "rg"
+  | CmykColor: n := 4; op := "k"
+  END;
+  FOR i := 0 TO n - 1 DO P.Real(page, c.v[i], 4); Out.Char(page, " ") END;
+  Out.String(page, op); Out.Char(page, " ");
+  FOR i := 0 TO n - 1 DO P.Real(page, c.v[i], 4); Out.Char(page, " ") END;
+  op[0] := CAP(op[0]); op[1] := CAP(op[1]);
+  Out.String(page, op); Out.Ln(page)
+END PutColor;
+
+(* The page's color is c from here *)
+PROCEDURE SetPageColor(VAR c: Color);
+BEGIN
+  IF ~SameColor(c, curColor) THEN PutColor(c); curColor := c END
+END SetPageColor;
+
+(* Reverse video. As dpost does, a box of the background color is put
+   behind the text of a line, from where it began, or where the last box
+   ended, to the end of its last character, rvslop beyond each end; it
+   is as tall as the font's box (FontBBox), measured on the first text
+   after the color was set. The text is kept apart until the box is
+   written before it. *)
+
+(* The box behind the text kept, then the text *)
+PROCEDURE RvFlush;
+  VAR text: Out.Stream; slop, x1, x2: INTEGER;
+BEGIN
+  IF rvRun THEN
+    EndText;
+    text := page; page := rvPage; rvRun := FALSE;
+    slop := C.Trunc(C.res * 0.025D0);
+    x1 := rvStart - slop; x2 := C.Trunc(rvX + 0.5D0) + slop;
+    Out.String(page, "q"); Out.Ln(page);
+    PutColor(backColor);
+    Out.Int(page, x1); Out.Char(page, " "); P.Real(page, -rvY + dY1, 2);
+    Out.Char(page, " "); Out.Int(page, x2 - x1); Out.Char(page, " ");
+    P.Real(page, dY2 - dY1, 2); Out.String(page, " re f"); Out.Ln(page);
+    Out.String(page, "Q"); Out.Ln(page);
+    Out.Append(page, text);
+    lastend := C.Trunc(rvX + 0.5D0 + 2 * slop)
+  END
+END RvFlush;
+
+(* What is not text is written next: the text ended *)
+PROCEDURE Graphic;
+BEGIN
+  RvFlush; EndText
+END Graphic;
+
+(* A character of t, adv wide, its font's matrix's height d, is set in
+   reverse video: where its box begins, and the text kept *)
+PROCEDURE RvChar(t: Fonts.Font; d, adv: LONGREAL);
+  VAR lly, ury: LONGREAL;
+BEGIN
+  IF C.vpos # rvY THEN RvFlush; lastend := C.hpos; rvY := C.vpos
+  ELSIF lastend = -1 THEN lastend := C.hpos
+  END;
+  IF ~rvRun THEN
+    EndText;
+    rvPage := page; page := Out.New(); rvRun := TRUE; rvStart := lastend;
+    IF ~dYSet THEN
+      Fonts.Box(t, lly, ury); dY1 := lly * d / 1000; dY2 := ury * d / 1000;
+      dYSet := TRUE
     END
   END;
-  w := Round(m.width[i] * 72000.0D0 / (LONG(C.unitwidth) * F.dev.res), 3);
-  Fonts.Glyph(pdf, base, adjust, name^, w, t, code);
-  Fonts.Adjust(t, name^, dx, dy);
-  FontMatrix(k, a, c, d);
-  a := Round(a, 4); c := Round(c, 4); d := Round(d, 4);
-  IF a > 0 THEN
-    Show(t, code, w, a, c, d, Round(C.hpos + dx * a / 1000, 3), C.vpos,
-      Round(dy / 1000.0D0, 3))
+  rvX := C.hpos + adv
+END RvChar;
+
+(* x X SetColor: the color wanted from here, in lower case, cut at a
+   newline and at 499 bytes as the C's color[500] is, black if it is
+   empty: newcolor, as dpost has it *)
+PROCEDURE NewColor(text-: ARRAY OF CHAR);
+  VAR i, j, k: LONGINT;
+BEGIN
+  i := 0;
+  WHILE (text[i] = " ") OR (text[i] = ":") DO INC(i) END;
+  j := 0;
+  WHILE (j < LEN(color) - 1) & (text[i] # 0X) & (text[i] # 0AX) DO
+    IF (text[i] >= "A") & (text[i] <= "Z") THEN
+      color[j] := CHR(ORD(text[i]) - ORD("A") + ORD("a"))
+    ELSE color[j] := text[i]
+    END;
+    INC(i); INC(j)
+  END;
+  IF j = 0 THEN COPY(DefaultColor, color) ELSE color[j] := 0X END;
+  IF (color[0] >= "a") & (color[0] <= "z") THEN
+    i := 0;
+    WHILE (color[i] # 0X) & (color[i] # " ") DO INC(i) END;
+    k := i;
+    WHILE color[k] = " " DO INC(k) END;
+    IF (k > i) & (color[k] = "o") & (color[k + 1] = "n") THEN
+      INC(k, 2);
+      WHILE color[k] = " " DO INC(k) END;
+      IF color[k] = 0X THEN
+        color[i] := 0X;
+        RoffDiag.Begin;
+        RoffDiag.String("missing background color in SetColor"); C.Fail(FALSE)
+      END
+    END
+  END;
+  IF color # DefaultColor THEN wantcolor := TRUE END
+END NewColor;
+
+(* Sets the color wanted, if one has been: setcolor. A color that
+   doesn't begin with a lower case letter is PostScript, read if it is
+   numbers and a color's operator, else drawn black, warned of (#2a);
+   otherwise it is a name, black if color.ps hasn't it, and a second
+   name after it, or after "on", is the color behind the text, which is
+   set in reverse video, white on black if either name is unknown. *)
+PROCEDURE SetColor;
+  VAR i, j: LONGINT; fg, bg: ARRAY LEN(color) OF CHAR; c: Color;
+BEGIN
+  IF wantcolor THEN
+    Graphic;
+    lastend := -1; rvY := -1; dYSet := FALSE; reverse := FALSE;
+    IF (color[0] < "a") OR (color[0] > "z") THEN
+      IF ~RawColor(color, c) THEN
+        Warn(WColor, "a color in PostScript that isn't numbers and setgray, setrgbcolor, sethsbcolor, setcmykcolor, rgb, hsb or cmyk is drawn black");
+        Gray(c, 0)
+      END
+    ELSE
+      i := 0;
+      WHILE (color[i] # 0X) & (color[i] # " ") DO fg[i] := color[i]; INC(i) END;
+      fg[i] := 0X;
+      WHILE color[i] = " " DO INC(i) END;
+      IF (color[i] = "o") & (color[i + 1] = "n") & (color[i + 2] = " ") THEN
+        INC(i, 3)
+      END;
+      j := 0;
+      WHILE color[i] # 0X DO bg[j] := color[i]; INC(i); INC(j) END;
+      bg[j] := 0X;
+      IF bg[0] = 0X THEN
+        IF ~Named(fg, c) THEN Rgb(c, 0, 0, 0) END  (* color.ps's /black *)
+      ELSE
+        reverse := TRUE;
+        IF ~Named(fg, c) OR ~Named(bg, backColor) THEN
+          Rgb(c, 1, 1, 1); Rgb(backColor, 0, 0, 0)
+        END
+      END
+    END;
+    SetPageColor(c)
   END
-END DrawGlyph;
+END SetColor;
+
+(* How far the character at index i of position k moves the point, as
+   dpost's put1 reckons it (lastw), without x X Track *)
+PROCEDURE Advance(k, i: INTEGER): REAL;
+  VAR m: F.Mount; n: INTEGER; w: REAL;
+BEGIN
+  m := F.mounts[k];
+  IF (m.width = NIL) OR (i >= LEN(m.width^)) OR (F.dev = NIL) THEN RETURN 0 END;
+  IF C.size # FractSize THEN
+    n := (m.width[i] * C.pstab[C.size - 1] + C.unitwidth DIV 2) DIV C.unitwidth
+  ELSE
+    w := m.width[i] * C.fractsize; w := w + C.unitwidth DIV 2;
+    w := w / C.unitwidth; n := C.Trunc(w)
+  END;
+  w := C.horscale * (C.res / F.dev.res) * n;
+  IF C.res = F.dev.res THEN w := C.Trunc(w) END;
+  RETURN w
+END Advance;
 
 (* The index of character c - 32 in font position k's tables, or 0 *)
 PROCEDURE Fit(k, c: INTEGER): INTEGER;
@@ -429,12 +756,608 @@ BEGIN
   RETURN t[c]
 END Fit;
 
+(* Drawing: draw.ps's procedures, and dpost's drawing functions, as PDF.
+   A path is built here, in the page's units, x right and y up (troff's
+   vpos negated), as PostScript builds it, and written when it is
+   painted; PostScript's current point is kept with it. *)
+
+(* An element of the path: op, "m", "l", "c" or "h", with its points *)
+PROCEDURE PathAdd(op: CHAR; x1, y1, x2, y2, x3, y3: LONGREAL);
+  VAR o: Chars; p: Reals; i: LONGINT;
+BEGIN
+  IF nPath = LEN(pathOp^) THEN
+    NEW(o, 2 * nPath); NEW(p, 2 * LEN(pathPt^));
+    FOR i := 0 TO nPath - 1 DO o[i] := pathOp[i] END;
+    FOR i := 0 TO 6 * nPath - 1 DO p[i] := pathPt[i] END;
+    pathOp := o; pathPt := p
+  END;
+  pathOp[nPath] := op;
+  i := 6 * nPath;
+  pathPt[i] := x1; pathPt[i + 1] := y1; pathPt[i + 2] := x2;
+  pathPt[i + 3] := y2; pathPt[i + 4] := x3; pathPt[i + 5] := y3;
+  INC(nPath)
+END PathAdd;
+
+PROCEDURE NewPath;
+BEGIN
+  nPath := 0; hasCP := FALSE; closed := FALSE
+END NewPath;
+
+PROCEDURE MoveTo(x, y: LONGREAL);
+BEGIN
+  (* a moveto after a moveto replaces it, as in PostScript *)
+  IF (nPath > 0) & (pathOp[nPath - 1] = "m") THEN DEC(nPath) END;
+  PathAdd("m", x, y, 0, 0, 0, 0);
+  cpx := x; cpy := y; spx := x; spy := y; hasCP := TRUE; closed := FALSE
+END MoveTo;
+
+(* After closepath the current point is the subpath's start, and a new
+   subpath begins there with the next segment *)
+PROCEDURE Open;
+BEGIN
+  IF closed THEN MoveTo(cpx, cpy) END
+END Open;
+
+PROCEDURE LineTo(x, y: LONGREAL);
+BEGIN
+  IF ~hasCP THEN MoveTo(x, y)
+  ELSE Open; PathAdd("l", x, y, 0, 0, 0, 0); cpx := x; cpy := y
+  END
+END LineTo;
+
+PROCEDURE CurveTo(x1, y1, x2, y2, x3, y3: LONGREAL);
+BEGIN
+  IF ~hasCP THEN MoveTo(x1, y1) END;
+  Open;
+  PathAdd("c", x1, y1, x2, y2, x3, y3); cpx := x3; cpy := y3
+END CurveTo;
+
+PROCEDURE ClosePath;
+BEGIN
+  IF hasCP & ~closed THEN
+    PathAdd("h", 0, 0, 0, 0, 0, 0); cpx := spx; cpy := spy; closed := TRUE
+  END
+END ClosePath;
+
+(* An arc of the ellipse at (cx, cy) with radii rx and ry, from angle a1
+   to a2 in degrees, counter-clockwise, or clockwise if cw, joined to
+   the current point by a line, as PostScript's arc and arcn do; in
+   Bézier curves of at most a quarter turn each *)
+PROCEDURE Arc(cx, cy, rx, ry, a1, a2: LONGREAL; cw: BOOLEAN);
+  VAR sweep, t0, t1, k, c0, s0, c1, s1, x, y: LONGREAL; n, i: INTEGER;
+BEGIN
+  IF cw THEN
+    WHILE a2 > a1 DO a2 := a2 - 360 END
+  ELSE
+    WHILE a2 < a1 DO a2 := a2 + 360 END
+  END;
+  t0 := a1 * MathL.pi / 180; sweep := (a2 - a1) * MathL.pi / 180;
+  x := cx + rx * MathL.cos(t0); y := cy + ry * MathL.sin(t0);
+  IF ~hasCP THEN MoveTo(x, y)
+  ELSIF (Round(x, 2) # Round(cpx, 2)) OR (Round(y, 2) # Round(cpy, 2)) OR closed THEN
+    LineTo(x, y)
+  END;
+  IF sweep # 0 THEN
+    n := SHORT(ENTIER(ABS(sweep) / (MathL.pi / 2) - 1.0D-9)) + 1;
+    sweep := sweep / n;
+    k := 4.0D0 / 3 * MathL.tan(sweep / 4);
+    FOR i := 1 TO n DO
+      t1 := t0 + sweep;
+      c0 := MathL.cos(t0); s0 := MathL.sin(t0);
+      c1 := MathL.cos(t1); s1 := MathL.sin(t1);
+      CurveTo(cx + rx * (c0 - k * s0), cy + ry * (s0 + k * c0),
+        cx + rx * (c1 + k * s1), cy + ry * (s1 - k * c1),
+        cx + rx * c1, cy + ry * s1);
+      t0 := t1
+    END
+  END
+END Arc;
+
+(* The path, reversed as PostScript's reversepath reverses it: each
+   subpath from its end, closed if it was *)
+PROCEDURE ReversePath;
+  VAR o: Chars; p: Reals; n, i, j, end, k: LONGINT; close: BOOLEAN;
+    x, y: LONGREAL;
+
+  PROCEDURE Put(op: CHAR; x1, y1, x2, y2, x3, y3: LONGREAL);
+  BEGIN
+    o[n] := op; k := 6 * n;
+    p[k] := x1; p[k + 1] := y1; p[k + 2] := x2; p[k + 3] := y2;
+    p[k + 4] := x3; p[k + 5] := y3;
+    INC(n)
+  END Put;
+
+BEGIN
+  IF nPath = 0 THEN RETURN END;
+  NEW(o, LEN(pathOp^)); NEW(p, LEN(pathPt^)); n := 0;
+  i := 0;
+  WHILE i < nPath DO
+    (* a subpath: its moveto at i, its segments to end - 1 *)
+    end := i + 1;
+    WHILE (end < nPath) & (pathOp[end] # "m") & (pathOp[end] # "h") DO INC(end) END;
+    close := (end < nPath) & (pathOp[end] = "h");
+    (* the end point of the last segment *)
+    j := end - 1;
+    IF pathOp[j] = "c" THEN x := pathPt[6 * j + 4]; y := pathPt[6 * j + 5]
+    ELSE x := pathPt[6 * j]; y := pathPt[6 * j + 1]
+    END;
+    Put("m", x, y, 0, 0, 0, 0);
+    WHILE j > i DO
+      (* the segment j, from the end of j - 1 to its own, drawn back *)
+      IF pathOp[j - 1] = "c" THEN x := pathPt[6 * (j - 1) + 4]; y := pathPt[6 * (j - 1) + 5]
+      ELSE x := pathPt[6 * (j - 1)]; y := pathPt[6 * (j - 1) + 1]
+      END;
+      IF pathOp[j] = "c" THEN
+        Put("c", pathPt[6 * j + 2], pathPt[6 * j + 3], pathPt[6 * j],
+          pathPt[6 * j + 1], x, y)
+      ELSE Put("l", x, y, 0, 0, 0, 0)
+      END;
+      DEC(j)
+    END;
+    IF close THEN Put("h", 0, 0, 0, 0, 0, 0); INC(end) END;
+    i := end
+  END;
+  pathOp := o; pathPt := p; nPath := n;
+  (* the current point is the last subpath's end, as reversed *)
+  IF o[n - 1] = "h" THEN
+    j := n - 2;
+    WHILE o[j] # "m" DO DEC(j) END;
+    cpx := p[6 * j]; cpy := p[6 * j + 1]; closed := TRUE
+  ELSE
+    j := n - 1;
+    IF o[j] = "c" THEN cpx := p[6 * j + 4]; cpy := p[6 * j + 5]
+    ELSE cpx := p[6 * j]; cpy := p[6 * j + 1]
+    END;
+    closed := FALSE;
+    WHILE o[j] # "m" DO DEC(j) END
+  END;
+  spx := p[6 * j]; spy := p[6 * j + 1]
+END ReversePath;
+
+PROCEDURE Coord(x: LONGREAL);
+BEGIN
+  P.Real(page, x, 2); Out.Char(page, " ")
+END Coord;
+
+(* The path, painted with op; with the line's width first if it is
+   stroked *)
+PROCEDURE Paint(op-: ARRAY OF CHAR; stroke: BOOLEAN);
+  VAR i, k: LONGINT;
+BEGIN
+  IF nPath = 0 THEN RETURN END;
+  IF stroke & (pdfWidth # psWidth) THEN
+    P.Real(page, psWidth, 3); Out.String(page, " w"); Out.Ln(page);
+    pdfWidth := psWidth
+  END;
+  FOR i := 0 TO nPath - 1 DO
+    k := 6 * i;
+    CASE pathOp[i] OF
+    | "m", "l": Coord(pathPt[k]); Coord(pathPt[k + 1])
+    | "c":
+      Coord(pathPt[k]); Coord(pathPt[k + 1]); Coord(pathPt[k + 2]);
+      Coord(pathPt[k + 3]); Coord(pathPt[k + 4]); Coord(pathPt[k + 5])
+    | "h":
+    END;
+    Out.Char(page, pathOp[i]); Out.Ln(page)
+  END;
+  Out.String(page, op); Out.Ln(page)
+END Paint;
+
+(* The font, code, width (thousandths of an em) and move (dx, dy) of the
+   glyph at index i of position k: 0; 1 if it is charlib's, code its
+   code; 2 if it has none, warned of *)
+PROCEDURE Resolve(k, i: INTEGER; VAR t: Fonts.Font; VAR code: INTEGER;
+    VAR w, dx, dy: LONGREAL): INTEGER;
+  VAR m: F.Mount; af: RoffAfm.Font; name, base: S.String; adjust: INTEGER;
+BEGIN
+  m := F.mounts[k]; name := NIL;
+  IF m.afm # NIL THEN
+    af := m.afm.font; base := af.fontname;
+    IF (af.names # NIL) & (i < LEN(af.names^)) THEN name := af.names[i] END;
+    IF name = NIL THEN code := m.code[i]; RETURN 1 END;
+    IF ODD(af.spec DIV RoffAfm.S) THEN adjust := Fonts.SymbolPs
+    ELSIF ODD(af.spec DIV RoffAfm.S1) THEN adjust := Fonts.Times1
+    ELSE adjust := Fonts.Plain
+    END
+  ELSE
+    code := m.code[i];
+    IF code < 32 THEN RETURN 1 END;
+    base := Base(k);
+    name := PdfEnc.Name(Fonts.Encoding(base^), code);
+    IF name = NIL THEN
+      Warn(WNoName, "a character with a code its base font has no glyph for is passed over");
+      RETURN 2
+    END;
+    IF S.Equal(m.name^, "S") THEN adjust := Fonts.SymbolPost
+    ELSIF S.Equal(m.name^, "S1") THEN adjust := Fonts.Times1
+    ELSE adjust := Fonts.Plain
+    END
+  END;
+  w := Round(m.width[i] * 72000.0D0 / (LONG(C.unitwidth) * F.dev.res), 3);
+  Fonts.Glyph(pdf, base, adjust, name^, w, t, code);
+  Fonts.Adjust(t, name^, dx, dy);
+  RETURN 0
+END Resolve;
+
+(* Charlib's characters, the user's #4a: each of the PostScript
+   procedures of the device's charlib, done here as PDF, at the place
+   set. The C writes "w build_name" to the PostScript, after the file
+   that defines it, and with code 2, the name's .map file. *)
+
+(* The size set, in the page's units: dpost.ps's size *)
+PROCEDURE PageSize(): LONGREAL;
+BEGIN
+  RETURN PointSize() * C.res / 72
+END PageSize;
+
+(* The glyph at index i of position k, its origin at x on the line set,
+   raised by up (the page's units), the matrix of the font set; how far
+   it moves the point (in the page's units), or 0 if it isn't shown *)
+PROCEDURE ShowAt(k, i: INTEGER; x, up: LONGREAL): LONGREAL;
+  VAR t: Fonts.Font; code: INTEGER; w, a, c, d, dx, dy, r: LONGREAL;
+BEGIN
+  IF Resolve(k, i, t, code, w, dx, dy) # 0 THEN RETURN 0 END;
+  FontMatrix(k, a, c, d);
+  a := Round(a, 4); c := Round(c, 4); d := Round(d, 4);
+  IF (a <= 0) OR (d = 0) THEN RETURN 0 END;
+  (* Ts raises along the matrix's y, which a slant tilts *)
+  r := up / d;
+  Show(t, code, w, a, c, d, Round(x + dx * a / 1000 - c * r, 3), C.vpos,
+    Round(r + dy / 1000.0D0, 3));
+  RETURN w * a / 1000
+END ShowAt;
+
+(* The index in position k of the glyph its PostScript font has at code,
+   as ashow finds it: ASCII through fitab, in an AFM font or devpost's;
+   else devpost's code; 0 if none *)
+PROCEDURE AtCode(k, code: INTEGER): INTEGER;
+  VAR m: F.Mount; i: INTEGER;
+BEGIN
+  m := F.mounts[k];
+  IF m.code = NIL THEN RETURN 0 END;
+  IF (code > 32) & (code < 127) THEN
+    i := Fit(k, code - 32);
+    IF (i # 0) & ((m.afm # NIL) OR (m.code[i] = code)) THEN RETURN i END
+  END;
+  IF m.afm = NIL THEN
+    i := 1;
+    WHILE i < LEN(m.code^) DO
+      IF m.code[i] = code THEN RETURN i END;
+      INC(i)
+    END
+  END;
+  RETURN 0
+END AtCode;
+
+(* 12, 14, 34: num over den, in Times-Roman (dpost.ps's R) at half the
+   size, the numerator raised two thirds of that size, a full-size
+   fraction slash between. The widths are Times-Roman's. *)
+PROCEDURE Fraction(num-, den-: ARRAY OF CHAR);
+  CONST Digit = 500.0D0; Slash = 167.0D0;
+  VAR t: Fonts.Font; code: INTEGER; size, half, x: LONGREAL; base: S.String;
+BEGIN
+  size := Round(PageSize(), 4); half := Round(size / 2, 4);
+  IF half <= 0 THEN RETURN END;
+  base := S.New("Times-Roman");
+  x := C.hpos;
+  Fonts.Glyph(pdf, base, Fonts.Plain, num, Digit, t, code);
+  Show(t, code, Digit, half, 0, half, x, C.vpos, Round(2.0D0 / 3, 3));
+  x := x + Digit * half / 1000;
+  Fonts.Glyph(pdf, base, Fonts.Plain, "fraction", Slash, t, code);
+  Show(t, code, Slash, size, 0, size, Round(x, 3), C.vpos, 0);
+  x := x + Slash * size / 1000;
+  Fonts.Glyph(pdf, base, Fonts.Plain, den, Digit, t, code);
+  Show(t, code, Digit, half, 0, half, Round(x, 3), C.vpos, 0)
+END Fraction;
+
+(* The devps AFM file of the PostScript font devpost's position k
+   sets, for the font's own widths (the user's #1b): the one of the
+   same name, if its FontName is that font; NIL if none is. devps's
+   resolution is the AFM's units, so its widths are the file's. *)
+PROCEDURE PsAfm(k: INTEGER): RoffAfm.Font;
+  VAR m: F.Mount; e: PsAfms; path, buf, base: S.String; size: LONGINT;
+    a: RoffAfm.Font;
+BEGIN
+  m := F.mounts[k];
+  IF (m.afm # NIL) OR (m.name = NIL) THEN RETURN NIL END;
+  e := psAfms;
+  WHILE (e # NIL) & ~S.Equal(e.name^, m.name^) DO e := e.next END;
+  IF e = NIL THEN
+    NEW(e); e.name := m.name; e.font := NIL; e.next := psAfms; psAfms := e;
+    IF psDev = NIL THEN
+      path := S.Concat(fontdir^, "/devps/DESC");
+      IF F.Readable(path^) THEN psDev := RoffDev.ReadDesc(path^) END
+    END;
+    path := S.Concat3(fontdir^, "/devps/", m.name^); path := S.Concat(path^, ".afm");
+    IF (psDev # NIL) & F.Slurp(path^, buf, size) THEN
+      a := RoffAfm.New(path^, m.name^, 0, psDev, NIL);
+      base := Base(k);
+      IF RoffAfm.Get(a, buf^, size) & (a.fontname # NIL) & (base # NIL)
+        & S.Equal(a.fontname^, base^) & (a.unitsPerEm = 1000)
+      THEN
+        e.font := a
+      END
+    END
+  END;
+  RETURN e.font
+END PsAfm;
+
+(* ff, Fi, Fl: the letters of s, in the font set, each moved left a
+   twentieth of the size: ashow, which moves by the font's own widths:
+   for a devpost font, its devps AFM's, where troff's are rounded *)
+PROCEDURE Ligature(k: INTEGER; s-: ARRAY OF CHAR);
+  VAR i, j: INTEGER; x, ax, adv, a, c, d: LONGREAL; ps: RoffAfm.Font;
+    np: RoffAfm.Name; name: ARRAY 2 OF CHAR;
+BEGIN
+  x := C.hpos; ax := -0.05D0 * PageSize(); j := 0;
+  ps := PsAfm(k);
+  WHILE s[j] # 0X DO
+    i := AtCode(k, ORD(s[j]));
+    IF i # 0 THEN
+      adv := ShowAt(k, i, x, 0);
+      IF (adv # 0) & (ps # NIL) THEN
+        name[0] := s[j]; name[1] := 0X;  (* f, i and l are named so *)
+        np := RoffAfm.Find(ps, name);
+        IF (np # NIL) & (np.afpos > 0) & (np.afpos < LEN(ps.width^)) THEN
+          FontMatrix(k, a, c, d);
+          adv := ps.width[np.afpos] * Round(a, 4) / 1000
+        END
+      END;
+      x := x + adv
+    END;
+    x := x + ax; INC(j)
+  END
+END Ligature;
+
+(* ~=: the font's \176 with its \055 under it, 0.15 of the size down *)
+PROCEDURE Congruent(k: INTEGER);
+  VAR i: INTEGER; adv: LONGREAL;
+BEGIN
+  i := AtCode(k, 126);
+  IF i # 0 THEN adv := ShowAt(k, i, C.hpos, 0) END;
+  i := AtCode(k, 45);
+  IF i # 0 THEN adv := ShowAt(k, i, C.hpos, -0.15D0 * PageSize()) END
+END Congruent;
+
+(* Whether position k's font is bold, as its FontInfo's Weight says
+   sq's ink: Ultra, Bold or Heavy, which the standard fonts' names say *)
+PROCEDURE Bold(k: INTEGER): BOOLEAN;
+  VAR m: F.Mount; name: S.String;
+
+  PROCEDURE Has(w-: ARRAY OF CHAR): BOOLEAN;
+    VAR i, j: LONGINT;
+  BEGIN
+    i := 0;
+    WHILE name[i] # 0X DO
+      j := 0;
+      WHILE (w[j] # 0X) & (name[i + j] = w[j]) DO INC(j) END;
+      IF w[j] = 0X THEN RETURN TRUE END;
+      INC(i)
+    END;
+    RETURN FALSE
+  END Has;
+
+BEGIN
+  m := F.mounts[k];
+  IF m.afm # NIL THEN name := m.afm.font.fontname ELSE name := Base(k) END;
+  RETURN (name # NIL) & (Has("Bold") OR Has("Ultra") OR Has("Heavy"))
+END Bold;
+
+(* q, the page's units moved to (x, y) and scaled by sx and sy *)
+PROCEDURE Begin(sx, sy, x, y: LONGREAL);
+BEGIN
+  Out.String(page, "q "); P.Real(page, sx, 6); Out.String(page, " 0 0 ");
+  P.Real(page, sy, 6); Out.Char(page, " "); P.Real(page, x, 3); Out.Char(page, " ");
+  P.Real(page, y, 3); Out.String(page, " cm"); Out.Ln(page)
+END Begin;
+
+(* The line's width, w in the space set *)
+PROCEDURE Width(w: LONGREAL);
+BEGIN
+  P.Real(page, w, 4); Out.String(page, " w"); Out.Ln(page)
+END Width;
+
+(* bx, sq: a square half the size, filled, or stroked if not fill *)
+PROCEDURE Square(fill: BOOLEAN);
+  VAR side: LONGREAL;
+BEGIN
+  side := PageSize() / 2;
+  Begin(side, side, C.hpos, -C.vpos);
+  IF ~fill THEN Width(lineWidth * PointSize() * C.res / 720 / side) END;
+  Out.String(page, "0 0 m 0 1 l 1 1 l 1 0 l h");
+  IF fill THEN Out.String(page, " f") ELSE Out.String(page, " S") END;
+  Out.Ln(page); Out.String(page, "Q"); Out.Ln(page)
+END Square;
+
+(* ci, ob: a circle of radius part of the size, its left side and
+   bottom here, stroked *)
+PROCEDURE Circle(part: LONGREAL);
+  VAR rad: LONGREAL;
+BEGIN
+  rad := PageSize() * part;
+  IF rad <= 0 THEN RETURN END;
+  Out.String(page, "q"); Out.Ln(page);
+  Width(lineWidth * PointSize() * C.res / 720);
+  NewPath;
+  Arc(C.hpos + rad, -C.vpos + rad, rad, rad, 0, 360, FALSE);
+  Paint("S", FALSE); NewPath;
+  Out.String(page, "Q"); Out.Ln(page)
+END Circle;
+
+(* Sl, lh, rh and LH.map: the lines of the file at path, read as
+   PostScript's moveto (M), lineto (L), closepath, stroke, fill and
+   eofill, its other words passed over, in the space begun by Begin *)
+PROCEDURE Lines(path-: ARRAY OF CHAR);
+  VAR buf: S.String; n, i, j: LONGINT; w: ARRAY 32 OF CHAR;
+    st: ARRAY 2 OF LONGREAL; ns: INTEGER;
+
+  PROCEDURE Is(a-, b-: ARRAY OF CHAR): BOOLEAN;
+  BEGIN
+    RETURN S.Equal(w, a) OR S.Equal(w, b)
+  END Is;
+
+  PROCEDURE Point(op: CHAR);
+  BEGIN
+    IF ns = 2 THEN
+      P.Real(page, st[0], 2); Out.Char(page, " "); P.Real(page, st[1], 2);
+      Out.Char(page, " "); Out.Char(page, op); Out.Ln(page)
+    END
+  END Point;
+
+BEGIN
+  IF ~F.Slurp(path, buf, n) THEN RETURN END;
+  i := 0; ns := 0;
+  WHILE i < n DO
+    WHILE (i < n) & S.IsSpace(buf[i]) DO INC(i) END;
+    IF (i < n) & (buf[i] = "%") THEN
+      WHILE (i < n) & (buf[i] # 0AX) DO INC(i) END
+    ELSIF i < n THEN
+      j := 0;
+      WHILE (i < n) & ~S.IsSpace(buf[i]) DO
+        IF j < LEN(w) - 1 THEN w[j] := buf[i]; INC(j) END;
+        INC(i)
+      END;
+      w[j] := 0X;
+      IF IsNumber(w) THEN
+        IF ns = 2 THEN st[0] := st[1]; ns := 1 END;
+        st[ns] := C.Atof(w); INC(ns)
+      ELSE
+        IF Is("moveto", "M") THEN Point("m")
+        ELSIF Is("lineto", "L") THEN Point("l")
+        ELSIF S.Equal(w, "closepath") THEN Out.Char(page, "h"); Out.Ln(page)
+        ELSIF S.Equal(w, "stroke") THEN Out.Char(page, "S"); Out.Ln(page)
+        ELSIF S.Equal(w, "fill") THEN Out.Char(page, "f"); Out.Ln(page)
+        ELSIF S.Equal(w, "eofill") THEN Out.String(page, "f*"); Out.Ln(page)
+        END;
+        ns := 0
+      END
+    END
+  END
+END Lines;
+
+(* Sl, lh, rh: the file's lines in units of 0.0022 of the size, from
+   here, the line lineWidth times the point size wide in them *)
+PROCEDURE Drawn(path-: ARRAY OF CHAR);
+  VAR s: LONGREAL;
+BEGIN
+  s := PageSize() * 0.0022D0;
+  Begin(s, s, C.hpos, -C.vpos);
+  Width(lineWidth * PointSize());
+  Lines(path);
+  Out.String(page, "Q"); Out.Ln(page)
+END Drawn;
+
+(* LH.map: its lines, 360 of the page's units up, at 2.4 times a
+   thirty-sixth of the point size, y down *)
+PROCEDURE DrawnMap(path-: ARRAY OF CHAR);
+  VAR s: LONGREAL;
+BEGIN
+  s := 2.4D0 * PointSize() / 36;
+  Begin(s, -s, C.hpos, -C.vpos + 360);
+  Lines(path);
+  Out.String(page, "Q"); Out.Ln(page)
+END DrawnMap;
+
+(* L1 and its .map: a picture of 160 by 150 dots, in hex, row by row
+   from the top, 1.066 by 1 times the size from here: as an image mask,
+   its black dots in the color set (#4a) *)
+PROCEDURE Picture(path-: ARRAY OF CHAR);
+  CONST W = 160; H = 150;
+  VAR buf: S.String; n, i, k: LONGINT; size: LONGREAL;
+BEGIN
+  IF ~F.Slurp(path, buf, n) THEN RETURN END;
+  size := PageSize();
+  Begin(0.533D0 * 72 * size / 36, 0.5D0 * 72 * size / 36, C.hpos, -C.vpos);
+  Out.String(page, "BI /IM true /W "); Out.Int(page, W); Out.String(page, " /H ");
+  Out.Int(page, H); Out.String(page, " /F /AHx ID"); Out.Ln(page);
+  i := 0; k := 0;
+  WHILE (i < n) & (k < W DIV 4 * H) DO
+    IF ((buf[i] >= "0") & (buf[i] <= "9")) OR ((CAP(buf[i]) >= "A") & (CAP(buf[i]) <= "F")) THEN
+      Out.Char(page, buf[i]); INC(k);
+      IF k MOD (W DIV 4) = 0 THEN Out.Ln(page) END
+    END;
+    INC(i)
+  END;
+  (* a short file: the rest white, where readhexstring would fail *)
+  WHILE k < W DIV 4 * H DO
+    Out.Char(page, "F"); INC(k);
+    IF k MOD (W DIV 4) = 0 THEN Out.Ln(page) END
+  END;
+  Out.String(page, "> EI"); Out.Ln(page);
+  Out.String(page, "Q"); Out.Ln(page)
+END Picture;
+
+(* The character lastc, of code (1, or 2 for one with a .map), in
+   position k: charlib. Its name is the device's (lastc - 128); a file
+   of that name (LH's is LH_uc) must be in the device's charlib, or
+   nothing is drawn, as the C draws nothing. A file dpdf can't draw is
+   warned of. *)
+PROCEDURE Charlib(k, code: INTEGER);
+  VAR d: RoffDev.Device; name, file, dir, path: S.String; o: ARRAY 4 OF CHAR;
+BEGIN
+  d := F.dev;
+  IF lastc < 128 THEN  (* ASCII's: its code in three octal digits *)
+    o[0] := CHR(ORD("0") + lastc DIV 64); o[1] := CHR(ORD("0") + lastc DIV 8 MOD 8);
+    o[2] := CHR(ORD("0") + lastc MOD 8); o[3] := 0X; name := S.New(o)
+  ELSIF lastc - 128 < d.nnames THEN name := d.names[lastc - 128]
+  ELSE RETURN  (* an AFM font's own character, as dpost does *)
+  END;
+  IF S.Equal(name^, "LH") THEN file := S.New("LH_uc") ELSE file := name END;
+  dir := C.RealDev(); dir := S.Concat3(fontdir^, "/dev", dir^);
+  dir := S.Concat(dir^, "/charlib/");
+  path := S.Concat(dir^, file^);
+  IF ~F.Readable(path^) THEN RETURN END;
+  Graphic;
+  path := S.Concat3(dir^, name^, ".map");
+  IF (code = 1) OR ~F.Readable(path^) THEN path := NIL END;
+  IF S.Equal(name^, "12") THEN Fraction("one", "two")
+  ELSIF S.Equal(name^, "14") THEN Fraction("one", "four")
+  ELSIF S.Equal(name^, "34") THEN Fraction("three", "four")
+  ELSIF S.Equal(name^, "ff") THEN Ligature(k, "ff")
+  ELSIF S.Equal(name^, "Fi") THEN Ligature(k, "ffi")
+  ELSIF S.Equal(name^, "Fl") THEN Ligature(k, "ffl")
+  ELSIF S.Equal(name^, "~=") THEN Congruent(k)
+  ELSIF S.Equal(name^, "bx") THEN Square(TRUE)
+  ELSIF S.Equal(name^, "sq") THEN Square(Bold(k))
+  ELSIF S.Equal(name^, "ci") THEN Circle(3 / 8.0D0)
+  ELSIF S.Equal(name^, "ob") THEN Circle(3 / 16.0D0)
+  ELSIF S.Equal(name^, "Sl") OR S.Equal(name^, "lh") OR S.Equal(name^, "rh") THEN
+    file := S.Concat(dir^, file^); Drawn(file^)
+  ELSIF S.Equal(name^, "LH") THEN
+    IF path # NIL THEN DrawnMap(path^) END
+  ELSIF S.Equal(name^, "L1") THEN
+    IF path # NIL THEN Picture(path^) END
+  ELSE
+    Warn(WCharlib, "a charlib character dpdf can't draw (Lb, lc, lf, rc or rf) is left out")
+  END
+END Charlib;
+
+(* The glyph at index i of position k, at the place set *)
+PROCEDURE DrawGlyph(k, i: INTEGER);
+  VAR code: INTEGER; w, a, c, d, dx, dy: LONGREAL; t: Fonts.Font;
+BEGIN
+  IF ~pageOn THEN RETURN END;
+  CASE Resolve(k, i, t, code, w, dx, dy) OF
+  | 0:
+    FontMatrix(k, a, c, d);
+    a := Round(a, 4); c := Round(c, 4); d := Round(d, 4);
+    IF reverse THEN RvChar(t, d, Advance(k, i)) END;
+    IF a > 0 THEN
+      Show(t, code, w, a, c, d, Round(C.hpos + dx * a / 1000, 3), C.vpos,
+        Round(dy / 1000.0D0, 3))
+    END
+  | 1: Charlib(k, code)
+  | 2:
+  END
+END DrawGlyph;
+
 (* Character c: in the font set, or else in the first special font that
    has it, from smnt on: put1. As dpost does, a character from a special
    font sets horscale back to 1. *)
 PROCEDURE Put1(c: INTEGER);
   VAR i, j, k, ofont: INTEGER; m: F.Mount;
 BEGIN
+  lastc := c;  (* Charlib needs the character, not its code *)
   DEC(c, 32);
   IF c <= 0 THEN RETURN END;
   k := C.font; ofont := C.font;
@@ -490,11 +1413,11 @@ END Put1s;
 (* The character of code n in the font, or, if the font has none, nothing,
    warned of (the user's #3c): dpost sends the code to the interpreter,
    which draws whatever its font has there, but a PDF names glyphs *)
-PROCEDURE Number(n: INTEGER);
+PROCEDURE Find(n: INTEGER): INTEGER;
   VAR m: F.Mount; i: INTEGER;
 BEGIN
   m := F.mounts[C.font];
-  IF m.code = NIL THEN RETURN END;
+  IF m.code = NIL THEN RETURN 0 END;
   i := 0;
   IF m.afm # NIL THEN
     IF (n > 32) & (n < 128) THEN i := Fit(C.font, n - 32) END
@@ -503,6 +1426,15 @@ BEGIN
     WHILE (i < LEN(m.code^)) & (m.code[i] # n) DO INC(i) END;
     IF i = LEN(m.code^) THEN i := 0 END
   END;
+  RETURN i
+END Find;
+
+PROCEDURE Number(n: INTEGER);
+  VAR m: F.Mount; i: INTEGER;
+BEGIN
+  m := F.mounts[C.font];
+  IF m.code = NIL THEN RETURN END;
+  i := Find(n);
   IF i # 0 THEN DrawGlyph(C.font, i)
   ELSE
     RoffDiag.Begin; RoffDiag.String("font ");
@@ -512,7 +1444,512 @@ BEGIN
   END
 END Number;
 
+
+(* Draws the path built outside a path (stroked, or filled if fill), and
+   empties it, as draw.ps's procedures do *)
+PROCEDURE Done(fill: BOOLEAN);
+BEGIN
+  IF ~inPath THEN
+    IF fill THEN Paint("f", FALSE) ELSE Paint("S", TRUE) END;
+    NewPath
+  END
+END Done;
+
+(* An ellipse, filled if c is "E", with axes a and b, its left side here;
+   then moves to its right side: drawellip, and draw.ps's De and DE *)
+PROCEDURE DrawEllip(a, b: INTEGER; c: CHAR);
+  VAR cx, cy, rx, ry: LONGREAL;
+BEGIN
+  IF (a # 0) OR (b # 0) THEN
+    rx := a / 2.0D0; ry := b / 2.0D0;
+    cx := C.hpos + rx; cy := -C.vpos;
+    IF inPath THEN MoveTo(cx + rx, cy) ELSE NewPath END;
+    Arc(cx, cy, rx, ry, 0, 360, FALSE);
+    Done(c = "E");
+    C.hpos := C.Sum(C.hpos, a)
+  END
+END DrawEllip;
+
+(* A line to (hpos+dx, vpos+dy), which it moves to; a line of no length
+   is a circle of diameter 1, which moves right 1: drawline, and draw.ps's
+   Dl, which in a path moves to the line's start only if the current
+   point, rounded, isn't there *)
+PROCEDURE DrawLine(dx, dy: INTEGER);
+  VAR x0, y0: INTEGER;
+BEGIN
+  IF (dx = 0) & (dy = 0) THEN DrawEllip(1, 1, "e")
+  ELSE
+    x0 := C.hpos; y0 := C.vpos;
+    IF ~inPath THEN NewPath; MoveTo(x0, -y0)
+    ELSIF ~hasCP OR (ENTIER(cpx + 0.5D0) # x0) OR (ENTIER(-cpy + 0.5D0) # y0) THEN
+      MoveTo(x0, -y0)
+    END;
+    LineTo(C.Sum(x0, dx), -C.Sum(y0, dy));
+    Done(FALSE)
+  END;
+  C.hpos := C.Sum(C.hpos, dx); C.vpos := C.Sum(C.vpos, dy)
+END DrawLine;
+
+(* An arc, counter-clockwise, or clockwise if c is "A", from here, with
+   its center at (dx1, dy1) from here and its end at (dx2, dy2) from
+   that, which it moves to: drawarc, and draw.ps's Da and DA. One with
+   either vector 0 is not drawn. *)
+PROCEDURE DrawArc(dx1, dy1, dx2, dy2: INTEGER; c: CHAR);
+  VAR cx, cy, r, a1, a2: LONGREAL;
+
+  (* PostScript's atan: the angle of (x, y) in degrees, 0 to 360 *)
+  PROCEDURE Atan(y, x: LONGREAL): LONGREAL;
+    VAR a: LONGREAL;
+  BEGIN
+    a := MathL.arctan2(y, x) * 180 / MathL.pi;
+    IF a < 0 THEN a := a + 360 END;
+    RETURN a
+  END Atan;
+
+BEGIN
+  IF ((dx1 # 0) OR (dy1 # 0)) & ((dx2 # 0) OR (dy2 # 0)) THEN
+    cx := C.Sum(C.hpos, dx1); cy := -C.Sum(C.vpos, dy1);
+    r := MathL.sqrt(LONG(dx1) * dx1 + LONG(dy1) * dy1);
+    a1 := Atan(dy1, -dx1); a2 := Atan(-dy2, dx2);
+    IF ~inPath THEN NewPath END;
+    Arc(cx, cy, r, r, a1, a2, c = "A");
+    Done(FALSE)
+  END;
+  C.hpos := C.Sum(C.Sum(C.hpos, dx1), dx2); C.vpos := C.Sum(C.Sum(C.vpos, dy1), dy2)
+END DrawArc;
+
+(* draw.ps's Ds: a quadratic B-spline's piece, from the middle of (x0,
+   y0) and (x1, y1) to that of (x1, y1) and (x2, y2) *)
+PROCEDURE Ds(x0, y0, x1, y1, x2, y2: INTEGER);
+BEGIN
+  IF ~inPath THEN NewPath; MoveTo((x0 + x1) / 2.0D0, -(y0 + y1) / 2.0D0) END;
+  CurveTo((x0 + 5.0D0 * x1) / 6, -(y0 + 5.0D0 * y1) / 6,
+    (x2 + 5.0D0 * x1) / 6, -(y2 + 5.0D0 * y1) / 6,
+    (x1 + x2) / 2.0D0, -(y1 + y2) / 2.0D0);
+  Done(FALSE)
+END Ds;
+
+(* A spline through the points v[0 .. nv-1], steps from here, as
+   drawspline draws it: see dpost's DrawSpline *)
+PROCEDURE DrawSpline(v-: ARRAY OF INTEGER; nv: LONGINT; flag: INTEGER);
+  CONST Max = 99;
+  VAR x, y: ARRAY Max + 1 OF INTEGER; n, i, lo, hi, j: LONGINT;
+BEGIN
+  j := 0;
+  LOOP
+    n := 2;
+    WHILE (n < Max) & (j + 1 < nv) DO
+      x[n] := v[j]; y[n] := v[j + 1]; INC(j, 2); INC(n)
+    END;
+    x[0] := C.hpos; x[1] := C.hpos; y[0] := C.vpos; y[1] := C.vpos;
+    FOR i := 1 TO n - 2 DO
+      x[i + 1] := C.Sum(x[i + 1], x[i]); y[i + 1] := C.Sum(y[i + 1], y[i])
+    END;
+    x[n] := x[n - 1]; y[n] := y[n - 1];
+    IF flag # 1 THEN lo := 0; hi := n - 1 ELSE lo := 1; hi := n - 2 END;
+    FOR i := lo TO hi - 1 DO Ds(x[i], y[i], x[i + 1], y[i + 1], x[i + 2], y[i + 2]) END;
+    C.hpos := x[n]; C.vpos := y[n];
+    IF n < Max THEN EXIT END
+  END
+END DrawSpline;
+
+(* A filled polygon, from here through the steps v[0 .. nv-1], which
+   leaves the position at its last point; "closepath fill", which
+   empties the path, in a path too: conv's DP *)
+PROCEDURE DrawPolygon(v-: ARRAY OF INTEGER; nv: LONGINT);
+  VAR i: LONGINT;
+BEGIN
+  NewPath; MoveTo(C.hpos, -C.vpos);
+  i := 0;
+  WHILE i + 1 < nv DO
+    C.hpos := C.Sum(C.hpos, v[i]); C.vpos := C.Sum(C.vpos, v[i + 1]);
+    LineTo(C.hpos, -C.vpos);
+    INC(i, 2)
+  END;
+  ClosePath; Paint("f", FALSE); NewPath
+END DrawPolygon;
+
+(* D: conv's drawing functions, with the line's width set from the size,
+   as dpost.ps's f sets it *)
+PROCEDURE Draw(VAR c: D.Command);
+  VAR i: LONGINT; pt: LONGREAL;
+BEGIN
+  Graphic;
+  pt := PointSize();
+  IF pt # drawPt THEN drawPt := pt; psWidth := lineWidth * pt * C.res / 720 END;
+  CASE c.fn OF
+  | "p":
+    i := 0;
+    WHILE i + 1 < c.nv DO DrawLine(c.v[i], c.v[i + 1]); INC(i, 2) END
+  | "P": DrawPolygon(c.v^, c.nv)
+  | "l": DrawLine(c.v[0], c.v[1])
+  | "c": DrawEllip(c.v[0], c.v[0], "e")
+  | "C": DrawEllip(c.v[0], c.v[0], "E")
+  | "e", "E": DrawEllip(c.v[0], c.v[1], c.fn)
+  | "a", "A": DrawArc(c.v[0], c.v[1], c.v[2], c.v[3], c.fn)
+  | "q": DrawSpline(c.v^, c.nv, 1)
+  | "~": DrawSpline(c.v^, c.nv, 2)
+  | "t": C.hpos := C.Sum(C.hpos, c.v[0])  (* the thickness is ignored *)
+  | "F", "f":  (* colors, ignored *)
+  END;
+  rvY := -1
+END Draw;
+
+(* Paths: x X BeginPath and DrawPath, BeginObject and EndObject *)
+
+(* The PostScript of text, read for what draws a path (#3b): moveto,
+   lineto, curveto, closepath and their relative forms, newpath,
+   setlinewidth, stroke, fill and eofill, and the colors' operators; the
+   rest warned of once and passed over *)
+PROCEDURE Interpret(text-: ARRAY OF CHAR);
+  CONST Depth = 8;
+  VAR i, len: LONGINT; w: S.String; st: ARRAY Depth OF LONGREAL; n, k: INTEGER;
+    c: Color; ok: BOOLEAN;
+
+  PROCEDURE Is(op-: ARRAY OF CHAR; k: INTEGER): BOOLEAN;
+  BEGIN
+    IF S.Equal(w^, op) THEN
+      ok := (n >= k) & ((k = 0) OR hasCP OR (op[0] # "r"));
+      RETURN TRUE
+    END;
+    RETURN FALSE
+  END Is;
+
+BEGIN
+  i := 0; len := S.Length(text); n := 0;
+  w := NextWord(text, len, i);
+  WHILE w # NIL DO
+    ok := TRUE;
+    IF IsNumber(w^) THEN
+      IF n = Depth THEN ok := FALSE ELSE st[n] := C.Atof(w^); INC(n) END
+    ELSIF Is("moveto", 2) THEN
+      IF ok THEN MoveTo(st[n - 2], st[n - 1]); DEC(n, 2) END
+    ELSIF Is("rmoveto", 2) THEN
+      IF ok THEN MoveTo(cpx + st[n - 2], cpy + st[n - 1]); DEC(n, 2) END
+    ELSIF Is("lineto", 2) THEN
+      IF ok THEN LineTo(st[n - 2], st[n - 1]); DEC(n, 2) END
+    ELSIF Is("rlineto", 2) THEN
+      IF ok THEN LineTo(cpx + st[n - 2], cpy + st[n - 1]); DEC(n, 2) END
+    ELSIF Is("curveto", 6) THEN
+      IF ok THEN
+        CurveTo(st[n - 6], st[n - 5], st[n - 4], st[n - 3], st[n - 2], st[n - 1]);
+        DEC(n, 6)
+      END
+    ELSIF Is("rcurveto", 6) THEN
+      IF ok THEN
+        CurveTo(cpx + st[n - 6], cpy + st[n - 5], cpx + st[n - 4], cpy + st[n - 3],
+          cpx + st[n - 2], cpy + st[n - 1]);
+        DEC(n, 6)
+      END
+    ELSIF Is("closepath", 0) THEN ClosePath
+    ELSIF Is("newpath", 0) THEN NewPath
+    ELSIF Is("setlinewidth", 1) THEN
+      IF ok THEN psWidth := st[n - 1]; DEC(n) END
+    ELSIF Is("stroke", 0) THEN Paint("S", TRUE); NewPath
+    ELSIF Is("fill", 0) THEN Paint("f", FALSE); NewPath
+    ELSIF Is("eofill", 0) THEN Paint("f*", FALSE); NewPath
+    ELSE
+      k := ColorOp(w^, st, n, c);
+      ok := k >= 0;
+      IF ok THEN SetPageColor(c); DEC(n, k) END
+    END;
+    IF ~ok THEN
+      Warn(WPath, "PostScript in a path other than moveto, lineto, curveto, closepath, their relative forms, newpath, setlinewidth, stroke, fill, eofill and the colors' operators is passed over");
+      n := 0
+    END;
+    w := NextWord(text, len, i)
+  END
+END Interpret;
+
+(* The state a q saves, restored at its Q: what dpdf knows of it *)
+PROCEDURE SaveState(VAR s: State);
+BEGIN
+  s.color := curColor; s.pdfWidth := pdfWidth; s.psWidth := psWidth;
+  s.drawPt := drawPt; s.font := curFont; s.rise := rise
+END SaveState;
+
+PROCEDURE RestoreState(VAR s: State);
+BEGIN
+  curColor := s.color; pdfWidth := s.pdfWidth; psWidth := s.psWidth;
+  drawPt := s.drawPt; curFont := s.font; rise := s.rise
+END RestoreState;
+
+PROCEDURE Line(s-: ARRAY OF CHAR);
+BEGIN
+  Out.String(page, s); Out.Ln(page)
+END Line;
+
+(* x X BeginPath, or BeginObject if object, whose PostScript is read: a
+   path to be built of the drawing that follows, begun here: beginpath *)
+PROCEDURE BeginPath(text-: ARRAY OF CHAR; object: BOOLEAN);
+BEGIN
+  IF ~inPath THEN
+    Graphic;
+    Line("q"); SaveState(pathState);
+    NewPath; MoveTo(C.hpos, -C.vpos);
+    inPath := TRUE;
+    IF object THEN Interpret(text) END
+  END
+END BeginPath;
+
+(* The path's end: its q's Q *)
+PROCEDURE EndPath;
+BEGIN
+  Graphic;
+  Line("Q"); RestoreState(pathState);
+  NewPath; inPath := FALSE; rvY := -1
+END EndPath;
+
+(* What follows x X DrawPath, done to the path: parsebuf, as dpost has
+   it. Its words, split at blanks and newlines: "stroke", "openstroke",
+   "fill", "wfill" and "sfill" draw the path, each within a q and Q of
+   its own, as dpost's gsave and grestore, which keep the path to be
+   drawn again; a word beginning "gray", "color" or "line" sets what the
+   next word gives; "reverse..." reverses the path; a word beginning
+   with a quote, and the text after it to the next quote or newline, is
+   PostScript, read by Interpret (#3b). Other words are passed over. *)
+PROCEDURE ParseBuf(text-: ARRAY OF CHAR);
+  VAR b, a: S.String; pend, save, p, q: LONGINT; level: BOOLEAN; c: Color;
+
+  PROCEDURE Delim(ch: CHAR; quote: BOOLEAN): BOOLEAN;
+  BEGIN
+    RETURN (ch = 0AX) OR quote & (ch = '"') OR ~quote & (ch = " ")
+  END Delim;
+
+  (* strtok, as in dpost's ParseBuf *)
+  PROCEDURE Tok(from: LONGINT; quote: BOOLEAN): LONGINT;
+    VAR i, start: LONGINT;
+  BEGIN
+    IF from < 0 THEN i := save ELSE i := from END;
+    WHILE (b[i] # 0X) & Delim(b[i], quote) DO INC(i) END;
+    IF b[i] = 0X THEN save := i; RETURN -1 END;
+    start := i;
+    WHILE (b[i] # 0X) & ~Delim(b[i], quote) DO INC(i) END;
+    IF b[i] # 0X THEN b[i] := 0X; save := i + 1 ELSE save := i END;
+    RETURN start
+  END Tok;
+
+  PROCEDURE Is(word-: ARRAY OF CHAR; prefix: BOOLEAN): BOOLEAN;
+    VAR i: LONGINT;
+  BEGIN
+    i := 0;
+    WHILE (word[i] # 0X) & (b[p + i] = word[i]) DO INC(i) END;
+    RETURN (word[i] = 0X) & (prefix OR (b[p + i] = 0X))
+  END Is;
+
+  (* the word at i, to its 0X; copied here, as S.Sub measures b from
+     its start, stopping at an earlier word's 0X *)
+  PROCEDURE From(i: LONGINT): S.String;
+    VAR j: LONGINT; r: S.String;
+  BEGIN
+    j := i;
+    WHILE b[j] # 0X DO INC(j) END;
+    NEW(r, j - i + 1);
+    j := 0;
+    WHILE b[i + j] # 0X DO r[j] := b[i + j]; INC(j) END;
+    r[j] := 0X;
+    RETURN r
+  END From;
+
+  (* the next word, the value of the word at p; a warning if there is
+     none *)
+  PROCEDURE Arg(): S.String;
+    VAR a: LONGINT;
+  BEGIN
+    a := Tok(-1, FALSE);
+    IF a >= 0 THEN RETURN From(a)
+    ELSE
+      RoffDiag.Begin; RoffDiag.String("missing value for DrawPath ");
+      WHILE b[p] # 0X DO RoffDiag.Char(b[p]); INC(p) END;
+      C.Fail(FALSE);
+      RETURN NIL
+    END
+  END Arg;
+
+  PROCEDURE Begin;
+  BEGIN
+    IF ~level THEN Line("q"); SaveState(levelState); level := TRUE END
+  END Begin;
+
+  PROCEDURE End;
+  BEGIN
+    IF level THEN Line("Q"); RestoreState(levelState); level := FALSE END
+  END End;
+
+  (* the word at p's value, read as a number *)
+  PROCEDURE Value(VAR x: LONGREAL): BOOLEAN;
+    VAR a: S.String;
+  BEGIN
+    a := Arg();
+    IF a # NIL THEN x := C.Atof(a^) END;
+    RETURN a # NIL
+  END Value;
+
+  PROCEDURE Do;
+    VAR x: LONGREAL; a: S.String;
+  BEGIN
+    IF Is("stroke", FALSE) THEN Paint("h S", TRUE); End
+    ELSIF Is("openstroke", FALSE) THEN Paint("S", TRUE); End
+    ELSIF Is("fill", FALSE) THEN Paint("f*", FALSE); End
+    ELSIF Is("wfill", FALSE) THEN Paint("f", FALSE); End
+    ELSIF Is("sfill", FALSE) THEN
+      Paint("f*", FALSE); End; Begin; Paint("S", TRUE); End
+    ELSIF Is("gray", TRUE) THEN
+      IF Value(x) THEN
+        IF x < 0 THEN x := 0 ELSIF x > 1 THEN x := 1 END;
+        Gray(c, x); SetPageColor(c)
+      END
+    ELSIF Is("color", TRUE) THEN
+      a := Arg();
+      IF a # NIL THEN
+        IF ~Named(a^, c) THEN Rgb(c, 0, 0, 0) END;
+        SetPageColor(c)
+      END
+    ELSIF Is("line", TRUE) THEN
+      IF Value(x) THEN psWidth := x * C.res / 2 END
+    ELSIF Is("reverse", TRUE) THEN ReversePath
+    END
+  END Do;
+
+BEGIN
+  pend := S.Length(text);
+  NEW(b, pend + 1);
+  FOR p := 0 TO pend DO b[p] := text[p] END;
+  save := 0; level := FALSE;
+  p := Tok(0, FALSE);
+  WHILE p >= 0 DO
+    Begin;
+    IF b[p] = '"' THEN
+      End;
+      q := p;
+      WHILE b[q] # 0X DO INC(q) END;
+      IF q < pend THEN b[q] := " " END;
+      p := Tok(p, TRUE);
+      IF p >= 0 THEN a := From(p); Interpret(a^) END
+    ELSE Do
+    END;
+    p := Tok(-1, FALSE)
+  END;
+  End
+END ParseBuf;
+
+(* x X DrawPath, or EndObject if object, whose PostScript is read: the
+   path begun by BeginPath is drawn as the text says: drawpath *)
+PROCEDURE DrawPath(text-: ARRAY OF CHAR; object: BOOLEAN);
+BEGIN
+  IF inPath THEN
+    Graphic;
+    IF object THEN Interpret(text) ELSE ParseBuf(text) END;
+    EndPath
+  END
+END DrawPath;
+
+(* Text on a baseline: x X NewBaseline, DrawText and SetText. A
+   baseline is PostScript procedures, which PDF can't run, so the text
+   is set straight, from the current point, as ordinary text (#1a). *)
+
+PROCEDURE BaselineWarn;
+BEGIN
+  Warn(WBaseline, "a baseline is PostScript, which PDF can't run: text on one is set straight")
+END BaselineWarn;
+
+(* Where the text of x X NewBaseline or DrawText begins, past blanks
+   and colons *)
+PROCEDURE BaselineText(text-: ARRAY OF CHAR): LONGINT;
+  VAR i: LONGINT;
+BEGIN
+  i := 0;
+  WHILE (text[i] = " ") OR (text[i] = ":") DO INC(i) END;
+  RETURN i
+END BaselineText;
+
+PROCEDURE NewBaseline(text-: ARRAY OF CHAR);
+  VAR i: LONGINT;
+BEGIN
+  i := BaselineText(text);
+  IF (text[i] # 0X) & (text[i] # 0AX) THEN BaselineWarn; rvY := -1 END
+END NewBaseline;
+
+PROCEDURE SetText(text-: ARRAY OF CHAR);
+  VAR i: LONGINT;
+BEGIN
+  i := 0;
+  WHILE text[i] = " " DO INC(i) END;
+  IF (text[i] # 0X) & (text[i] # 0AX) THEN BaselineWarn END;
+  rvY := -1
+END SetText;
+
+(* x X DrawText: a PostScript string, its justification and where on
+   the baseline it begins: the string's characters, by their codes in
+   the font set, from the current point, which is left where it was *)
+PROCEDURE DrawText(text-: ARRAY OF CHAR);
+  VAR i: LONGINT; depth, ch, k, j: INTEGER; h: INTEGER; x: REAL;
+
+  PROCEDURE Set(code: INTEGER);
+    VAR idx: INTEGER;
+  BEGIN
+    IF code = ORD(" ") THEN x := x + Advance(C.font, 0)
+    ELSE
+      idx := Find(code);
+      IF idx # 0 THEN
+        C.hpos := h + C.Trunc(x + 0.5);
+        DrawGlyph(C.font, idx); x := x + Advance(C.font, idx)
+      END
+    END
+  END Set;
+
+BEGIN
+  i := BaselineText(text);
+  IF (text[i] = 0X) OR (text[i] = 0AX) THEN RETURN END;
+  BaselineWarn;
+  Graphic;
+  h := C.hpos; x := 0;
+  WHILE (text[i] # 0X) & (text[i] # "(") DO INC(i) END;
+  IF text[i] = "(" THEN
+    INC(i); depth := 1;
+    WHILE (text[i] # 0X) & (depth > 0) DO
+      ch := ORD(text[i]); INC(i);
+      IF ch = ORD("\") THEN
+        ch := ORD(text[i]);
+        IF ch # 0 THEN INC(i) END;
+        CASE CHR(ch) OF
+        | "n": Set(10)
+        | "r": Set(13)
+        | "t": Set(9)
+        | "b": Set(8)
+        | "f": Set(12)
+        | 0AX:  (* a line continued *)
+        | "0" .. "7":
+          k := ch - ORD("0"); j := 1;
+          WHILE (j < 3) & (text[i] >= "0") & (text[i] <= "7") DO
+            k := k * 8 + ORD(text[i]) - ORD("0"); INC(i); INC(j)
+          END;
+          Set(k MOD 256)
+        | 0X:
+        ELSE Set(ch)
+        END
+      ELSIF ch = ORD("(") THEN INC(depth); Set(ch)
+      ELSIF ch = ORD(")") THEN
+        DEC(depth);
+        IF depth > 0 THEN Set(ch) END
+      ELSE Set(ch)
+      END
+    END
+  END;
+  Graphic;
+  C.hpos := h; rvY := -1
+END DrawText;
+
 (* Pages *)
+
+(* A new page's drawing state *)
+PROCEDURE ResetDrawing;
+BEGIN
+  NewPath; inPath := FALSE;
+  pdfWidth := -1; drawPt := -1; psWidth := lineWidth;
+  Gray(curColor, 0);
+  rvRun := FALSE; rvY := -1
+END ResetDrawing;
 
 (* The page's content, kept *)
 PROCEDURE EndPage;
@@ -532,13 +1969,17 @@ END EndPage;
    t_page *)
 PROCEDURE TPage(pg: INTEGER);
 BEGIN
-  EndText;
+  Graphic;
+  (* a path not drawn by the page's end is ended there, its q needing
+     its Q in the page's content *)
+  IF inPath THEN EndPath END;
   IF pageOn THEN INC(C.printed); EndPage END;
   pageOn := (pg >= 0) & C.InOlist(pg);
   IF pageOn THEN page := Out.New() ELSE page := Out.Discard() END;
-  ResetText;
+  ResetText; ResetDrawing;
   C.hpos := 0; C.vpos := 0;
-  seenpage := TRUE
+  seenpage := TRUE;
+  SetColor
 END TPage;
 
 (* The device's font map and its DESC: fontinit *)
@@ -575,18 +2016,18 @@ END TInit;
 
 PROCEDURE (w: Writer) Start*;
 BEGIN
-  pageOn := FALSE; page := Out.Discard(); ResetText
+  pageOn := FALSE; page := Out.Discard(); ResetText; ResetDrawing
 END Start;
 
 PROCEDURE (w: Writer) Char*(c: INTEGER); BEGIN Put1(c) END Char;
 PROCEDURE (w: Writer) CharName*(name-: ARRAY OF CHAR); BEGIN Put1s(name) END CharName;
 PROCEDURE (w: Writer) Number*(n: INTEGER); BEGIN Number(n) END Number;
-PROCEDURE (w: Writer) Draw*(VAR c: D.Command); BEGIN NotYet(WDraw, "drawing is") END Draw;
+PROCEDURE (w: Writer) Draw*(VAR c: D.Command); BEGIN Draw(c) END Draw;
 PROCEDURE (w: Writer) Size*(n: INTEGER; f: REAL); BEGIN SetSize(n, f) END Size;
 PROCEDURE (w: Writer) Font*(s-: ARRAY OF CHAR); BEGIN SetFont(TFont(s)) END Font;
 PROCEDURE (w: Writer) Page*(pg: INTEGER); BEGIN TPage(pg) END Page;
 PROCEDURE (w: Writer) Init*; BEGIN TInit END Init;
-PROCEDURE (w: Writer) Trailer*; BEGIN EndText END Trailer;
+PROCEDURE (w: Writer) Trailer*; BEGIN Graphic END Trailer;
 PROCEDURE (w: Writer) Height*(n: INTEGER; f: REAL); BEGIN TCharht(n, f) END Height;
 PROCEDURE (w: Writer) Slant*(n: INTEGER); BEGIN TSlant(n) END Slant;
 PROCEDURE (w: Writer) Track*(text-: ARRAY OF CHAR); BEGIN END Track;
@@ -607,27 +2048,27 @@ BEGIN NotYet(WSupply, "a font supplied is")
 END SupplyFont;
 
 PROCEDURE (w: Writer) BeginPath*(text-: ARRAY OF CHAR; object: BOOLEAN);
-BEGIN NotYet(WPath, "a path is")
+BEGIN BeginPath(text, object)
 END BeginPath;
 
 PROCEDURE (w: Writer) DrawPath*(text-: ARRAY OF CHAR; object: BOOLEAN);
-BEGIN NotYet(WPath, "a path is")
+BEGIN DrawPath(text, object)
 END DrawPath;
 
 PROCEDURE (w: Writer) NewBaseline*(text-: ARRAY OF CHAR);
-BEGIN NotYet(WBaseline, "text on a baseline is")
+BEGIN NewBaseline(text)
 END NewBaseline;
 
 PROCEDURE (w: Writer) DrawText*(text-: ARRAY OF CHAR);
-BEGIN NotYet(WBaseline, "text on a baseline is")
+BEGIN DrawText(text)
 END DrawText;
 
 PROCEDURE (w: Writer) SetText*(text-: ARRAY OF CHAR);
-BEGIN NotYet(WBaseline, "text on a baseline is")
+BEGIN SetText(text)
 END SetText;
 
 PROCEDURE (w: Writer) SetColor*(text-: ARRAY OF CHAR);
-BEGIN NotYet(WColor, "color is")
+BEGIN NewColor(text); SetColor
 END SetColor;
 
 PROCEDURE (w: Writer) PdfMark*(text-: ARRAY OF CHAR);
@@ -675,7 +2116,7 @@ BEGIN
     | "m": mag := C.Atof(arg^)
     | "o": C.OutList(arg^)
     | "p": landscape := arg[0] = "l"
-    | "w":  (* the lines' width: chunk 4's *)
+    | "w": lineWidth := C.Atof(arg^)
     | "x": xoff := C.Atof(arg^)
     | "y": yoff := C.Atof(arg^)
     | "F": fontdir := arg
@@ -761,6 +2202,7 @@ BEGIN
   PageMatrix(m); s := Out.New();
   FOR i := 0 TO 5 DO P.Real(s, m[i], 6); Out.Char(s, " ") END;
   Out.String(s, "cm"); Out.Ln(s);
+  Out.String(s, "1 J"); Out.Ln(s);  (* dpost.ps's 1 setlinecap *)
   P.Stream(pdf, prefix, "", s);
 
   P.Begin(pdf, resources);
@@ -840,7 +2282,11 @@ BEGIN
   psNames := NIL; psNamesRead := FALSE;
   NEW(contents, 16); npages := 0;
   pageOn := FALSE; page := Out.Discard();
-  ResetText;
+  NEW(pathOp, 16); NEW(pathPt, 6 * 16);
+  lineWidth := 0.3D0; lastc := 0; psDev := NIL; psAfms := NIL; color := DefaultColor; wantcolor := FALSE; reverse := FALSE;
+  lastend := 0; dYSet := FALSE; dY1 := 0; dY2 := 0;
+  Gray(backColor, 0);
+  ResetText; ResetDrawing;
   F.fatal := FontFatal; F.mounted := Mounted;
   NEW(writer); C.writer := writer
 END Init;

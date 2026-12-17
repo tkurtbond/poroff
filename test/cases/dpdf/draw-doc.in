@@ -1,0 +1,281 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s12
+f1
+x X LC_CTYPE en_US.UTF-8
+H72000
+V14000
+cL
+h7332ci
+h3336cn
+h6000ce
+h5328cs
+h4668c:
+wh7332Dl 72000 0 .
+Dl 0 36000 .
+Dl -36000 14400 .
+wh3996ce
+h5328cn
+h6000cd
+h6000c.
+n14000 0
+H72000
+V100000
+cC
+h8004ci
+h3336cr
+h3996cc
+h5328cl
+h3336ce
+wh9324Dc 36000
+wh3996ce
+h5328cl
+h3336cl
+h3336ci
+h3336cp
+h6000cs
+h4668ce
+wh9324De 72000 28800
+wh3996ca
+h5328cr
+h3996cc
+wh9324Da 21600 0 0 21600
+wh3996cd
+h6000co
+h6000cn
+h6000ce
+h5328c.
+n14000 0
+H72000
+V186000
+cS
+h6672cp
+h6000cl
+h3336ci
+h3336cn
+h6000ce
+wh9324D~ 36000 36000 36000 -36000 36000 36000
+wh3996cp
+h6000co
+h6000cl
+h3336cy
+h6000cg
+h6000co
+h6000cn
+wh9996Dp 36000 0 0 36000
+wh3996Cfi
+h6672cl
+h3336cl
+h3336ce
+h5328cd
+wh9996DP 36000 0 0 36000
+wh3996cd
+h6000co
+h6000cn
+h6000ce
+h5328c.
+n14000 0
+H72000
+V272000
+x X SetColor:red
+cR
+h8004ce
+h5328cd
+wh9996ct
+h3336ce
+h5148cx
+h6000ct
+h3336x X SetColor:
+wh3996ca
+h5328cn
+h6000cd
+wh9996x X SetColor:blue
+cb
+h6000cl
+h3336cu
+h6000ce
+h5328x X SetColor:
+wh3996ca
+h5328cn
+h6000cd
+wh9996Dl 72000 0 .
+wh3996x X SetColor:green
+Dc 21600
+x X SetColor:
+wh3996cb
+h6000cl
+h3336ca
+h5328cc
+h5328ck
+h6000c.
+n14000 0
+H72000
+V300000
+cT
+h7332ch
+h6000ci
+h3336cc
+h5328ck
+h6000c:
+wh7332Dt 5 0
+Dl 72000 0 .
+Dt 0 0
+Dl 72000 0 .
+wh3996ce
+h5328cn
+h6000cd
+h6000c.
+n14000 0
+H72000
+V328000
+DP 36000 0 0 21600 -36000 0
+wh3996Cfi
+h6672cl
+h3336cl
+h3336ce
+h5328cd
+wh9996cy
+h6000ce
+h5328cl
+h3336cl
+h3336co
+h5700cw
+h7884c.
+n14000 0
+H72000
+s20
+V356000
+cB
+h13340ci
+h5560cg
+wh16660Dl 72000 0 .
+wh6660cl
+h5560ci
+h5560cn
+h10000ce
+wh15540ca
+h8880ct
+wh12220c2
+h10000c0
+h10000c.
+n14000 0
+V792000
+p2
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s20
+f1
+x X LC_CTYPE en_US.UTF-8
+H72000
+s10
+V14000
+cP
+h5410ca
+h4440cg
+h5000ce
+wh7770ct
+h2780cw
+h7120co
+wh8330x X SetColor:magenta
+cm
+h7780ca
+h4440cg
+h5000ce
+h4440cn
+h5000ct
+h2780ca
+wh7770De 36000 21600
+x X SetColor:
+wh3330ce
+h4440cn
+h5000cd
+h5000c.
+n14000 0
+H72000
+V42000
+x X SetColor:white on blue
+cR
+h6670ce
+h4190cv
+h4850ce
+h4440cr
+h3330cs
+h3890ce
+wh7770cv
+h5000ci
+h2780cd
+h5000ce
+h4440co
+wh8330ct
+h2780ce
+h4290cx
+h5000ct
+h2780x X SetColor:black
+wh3330ca
+h4440cn
+h5000cd
+wh8330x X SetColor:yellow on red
+cm
+h7780co
+h5000cr
+h3330ce
+h4440x X SetColor:black
+wh3330cp
+h5000cl
+h2780ca
+h4440ci
+h2780cn
+h5000c.
+n14000 0
+H72000
+V70000
+x X SetColor:.5 .2 .8 rgb
+cr
+h3150cg
+h5000cb
+wh8330cp
+h5000cu
+h5000cr
+h3330cp
+h5000cl
+h2780ce
+h4440x X SetColor:0 1 1 0 cmyk
+wh3330cc
+h4440cm
+h7780cy
+h5000ck
+wh8330cr
+h3330ce
+h4440cd
+h5000x X SetColor:.5 setgray
+wh3330cg
+h5000cr
+h3330ca
+h4440cy
+h5000x X SetColor:black
+c.
+n14000 0
+x trailer
+V792000
+x stop

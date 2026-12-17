@@ -8615,9 +8615,125 @@ until the user asks for it.
   standard fonts; 3, embedded fonts; 4, drawing, colors and paper;
   5, marks and links; 6, pictures; 7, the corpus and the hosts.
 
+#### Phase 16.4, chunk 4: drawing, colors and charlib
+
+Done (2026-12-17, poc 0.21.0, on atla): `make test` passes, and `make
+valgrind VGTOOLS=dpdf` is clean on its 25 cases. The paper's boxes and `-p` were written in chunk 2, so this
+chunk is `\D`'s drawing, the colors, `BeginPath` and `DrawPath`, the
+baselines, and devpost's charlib characters (chunk 2's #5a). PDF
+can't run PostScript, so where dpost copies PostScript (user
+procedures, raw colors, a path's quoted text, charlib's `build_`
+procedures) dpdf must understand it or leave it out.
+
+The user's choices (2026-12-17, "#1a #2a #3b #4a #5a"):
+- #1a: `NewBaseline`'s procedures are PostScript; a `DrawText` or
+  `SetText` string is warned of once and set straight from the
+  current point as ordinary text, so its words aren't lost.
+- #2a: a raw PostScript color is read when it is numbers followed by
+  `rgb`, `hsb`, `cmyk`, `setrgbcolor`, `sethsbcolor`, `setcmykcolor`
+  or `setgray`; anything else is warned of and black. The named
+  colors and `fg on bg` (a box of the background color behind the
+  text, its height from the font's FontBBox) are drawn as dpost
+  draws them.
+- #3b: `DrawPath`'s words become PDF operators, and the PostScript
+  of its quoted text and of `BeginObject`/`EndObject` is read for
+  `moveto`, `lineto`, `curveto`, `closepath` and `setlinewidth`
+  (their relative forms too), anything else warned of once and left
+  out.
+- #4a: each charlib character the fonts use is written in Oberon,
+  drawing what its `build_` procedure draws: 12, 14 and 34 as text at
+  half size around the fraction slash; ff, Fi and Fl as tightened
+  text; ~= as two glyphs; bx, sq (filled when the font is bold), ci
+  and ob as paths; Sl, lh, rh and LH's `.map` as polylines read from
+  their files at run time; L1's bitmap as an image mask. A charlib
+  file with no writer of its own is warned of.
+- #5a: the chunk is done in two parts, drawing, colors and paths
+  first, then charlib; the fonts mounted by path and `x X
+  SupplyFont` (the choices' #5a, which chunk 3 didn't reach) then get
+  a chunk of their own before marks and links, with Type 1 fonts
+  embedded as subsets (part 2's #2b).
+
+Part 1, drawing, colors and paths (2026-12-17, poc 0.21.0, on atla):
+- `src/dpdf.Mod` draws `\D`'s lines, circles, ellipses, arcs (as
+  Bézier curves of at most a quarter turn each), splines and polygons,
+  with dpost.ps's line width (`-w`, 0.3 points at 10 points, at the
+  size the drawing is made in) and its round caps (`1 J` in every
+  page's first stream); the colors of `x X SetColor`, named, raw (#2a)
+  and reverse video, the box behind the text measured from the font's
+  FontBBox (`DpdfFonts.Box`, `DpdfEmbed.FontBox`; 900 and -250 for a
+  font not embedded); and `BeginPath`, `DrawPath`, `BeginObject` and
+  `EndObject`, parsebuf's gsave levels written as `q` and `Q`.
+- #3b is taken a little further than the choice says: besides the path
+  operators, a path's PostScript is read for `newpath`, `stroke`,
+  `fill`, `eofill` and the colors' operators of #2a, since an object's
+  text commonly paints what it builds, and a path left unpainted would
+  lose it. Anything else is warned of once and passed over.
+- PDF's space here is dpost.ps's (y up from the page's top left), so
+  a path's PostScript numbers are taken as they are, ditroff's vpos
+  drawn at -vpos.
+- A `DrawText` string is set from the current point with dpost's
+  widths, a space advancing by the font's space width (#1a).
+- Checked by eye and by gs's pixels against `dpost | gs` at 100 and 200
+  dpi on two documents of drawing, colors (named, raw, reverse video)
+  and paths (now `test/cases/dpdf/draw-doc` and `draw-objects`): the
+  same at 100 dpi; at 200 an ellipse's edge differs by less than a
+  pixel, the curves being dpdf's Béziers and not gs's arcs.
+- Cases: dpost's `draw-*` and `color*` inputs (but `-e`'s, which mean
+  nothing in PDF) and those two, 12 in all, each passing `qpdf
+  --check` and gs; every dpdf case's output changed by the `1 J` alone.
+
+Part 2, charlib (2026-12-17, poc 0.21.0, on atla):
+- `src/dpdf.Mod` draws a character of code below 32 (devpost's) or
+  with no name in its AFM font (devps's, from `RoffAfm.AddCharlib`)
+  as its `build_` procedure does, named as dpost names it (`lastc`,
+  set in `Put1`), and only if its file is in the device's `charlib`,
+  as dpost draws nothing without one: 12, 14 and 34 in Times-Roman
+  with its widths; ff, Fi and Fl as `ashow` sets them, each letter
+  0.05 of the size to the left; ~=; bx; sq, filled if the font's name
+  says Bold, Heavy or Ultra (the standard fonts' Weight); ci and ob;
+  Sl, lh and rh from their files, and LH and L1 from their `.map`s
+  when the code is 2, L1's bitmap as an inline image mask. Lb, lc,
+  lf, rc and rf are warned of once and left out (#4a).
+- Code 32 in a devpost font (S's `---`) is a space, as dpost's `oput`
+  has it, not charlib.
+- As in dpost, the text before a charlib character is ended there, so
+  in reverse video the character gets no box behind it.
+- ff, Fi and Fl advance by the font's own widths, as PostScript's
+  `ashow` does, not troff's (devpost's `R` gives f 330 and i 280
+  thousandths, Times-Roman's AFM 333 and 278; at 24 points a letter
+  of `ffi` landed up to 0.07 points from dpost's). The user's choices
+  (2026-12-17, "#1b #2b"):
+  - #1b: for a devpost font, the widths are the devps AFM's of the
+    same name, read with devps's `DESC` (whose units are the AFM's)
+    and used only if its FontName is the font set (`PsAfm`); exact
+    whether or not the font is embedded, since the URW fonts' widths
+    are the same (NimbusRoman-Regular's f 333, i and l 278). A devps
+    font's are its AFM's already.
+  - #2b: Type 1 fonts can be embedded as subsets (a tag such as
+    `ABCDEF+`, the CharStrings used, `.notdef` and `seac`'s parts
+    kept, the Subrs whole, encrypted again), about 100 KB less a font:
+    done in the chunk on fonts mounted by path and `x X SupplyFont`,
+    for the URW Type 1 files (NetBSD, OpenBSD) and supplied Type 1
+    fonts alike. This narrows the choices' #5a and chunk 3's #3b.
+- Found in dpost (not reproduced, since dpdf keeps no PostScript font
+  state): `build_12` ends with `font f`, which sets the font again
+  without the `x Slant` or `x Height` dpost had set, while dpost
+  thinks they are still set.
+- Checked by gs's pixels against `dpost | gs` at 100 and 200 dpi, for
+  devpost and devps, at 24 and 12 points, in R, B, I and S: the same
+  but for colons in the text (270 and 334 pixels from `dpost | ps2pdf`
+  at 100 and 200 dpi before #1b, 98 and 85 after), and line edges where gs strokes
+  PostScript and PDF differently (`dpost | ps2pdf` through gs gives
+  dpdf's pixels there; both write a width of 7.2 units). Reverse video
+  with a charlib character is the same; Lb is warned of.
+- Cases: `charlib-post`, `charlib-ps`, `charlib-rv`.
+- The chunk passes on atla alone (no floating point beyond dpdf's own,
+  nothing new of the system's): `make test` passes, and `make valgrind
+  VGTOOLS=dpdf` is clean on its 25 cases.
+
 #### Phase 16.4, chunk 3: embedded fonts
 
-Open. Where the URW base35 fonts are (2026-12-17, by looking on each
+Done (2026-12-17, 11e43bb). Where the URW base35 fonts are (2026-12-17, by looking on each
 host):
 
 | System | Package | Directory | Files |

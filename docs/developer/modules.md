@@ -156,7 +156,7 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `DpdfFonts` | dpdf's PDF fonts: the glyphs used, by code, with overflow fonts, the special fonts' adjustments and ToUnicode maps | new, the adjustments from `dpost.ps`'s `Sdefs` and `S1defs` |
 | `DpdfUrw` | Where the URW base 35 fonts are: `URWFONTDIRS`'s directories, from the environment or `RoffConfig`, and a table of the 35 standard fonts' URW files under 2020's and 2003's names | new |
 | `DpdfEmbed` | A standard font's URW font embedded: an OpenType font's CFF as the subset a document uses, a Type 1 font whole, with its descriptor and its glyphs' boxes | new |
-| `dpdf` | The command, and the writer of PDF behind `DpostCore` | `dpost.c` (options, `t_init`, `t_page`, `put1`, `oput`'s place) |
+| `dpdf` | The command, and the writer of PDF behind `DpostCore`: text, drawing, colors, paths and charlib's characters | `dpost.c` (options, `t_init`, `t_page`, `put1`, `oput`'s place, `charlib`, `beginpath`, `drawpath`, `parsebuf`), `draw.c`, `color.c`, devpost's `charlib` files |
 
 ## troff and nroff
 
