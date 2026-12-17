@@ -42,6 +42,7 @@ lists the differences an ordinary document is likely to show.
 - [vgrind](#vgrind)
 - [picpack](#picpack)
 - [pm](#pm)
+- [dhtml](#dhtml)
 
 ## The differences you are likely to notice
 
@@ -110,6 +111,10 @@ Each is described in full in its tool's section.
   heirloom's gives nothing; troff's says nothing of `IZ`'s font
   line; and `pm` doesn't tell of its buffers growing, and takes an
   unknown option as an error ([details](#pm)).
+- **dhtml** makes `\X'ULink'`'s links, sets gaps between lines at
+  their height in px, escapes the title and links' targets, keeps the
+  size after a change back to the roman font, and closes its spans
+  before `</body>` ([details](#dhtml)).
 - **Not yet:** troff catches no signals
   ([details](#signals-planmd-phase-77-chunk-5-4a)).
 
@@ -3729,3 +3734,75 @@ The product of a range's height and the page's excess, by which
 `pm` shares out the space, is reckoned in 64 bits, where heirloom's
 `int` could overflow on a very tall page. The rest of the reckoning
 is heirloom's.
+
+## dhtml
+
+`dhtml` sets `troff -Thtml`'s output as HTML5 (PLAN.md, Phase 16.2,
+chunk 3). Its character table, `CHAR`, is in the font directory's
+`devhtml`, as heirloom's is.
+
+### `\X'ULink'` (#1b, 2026-12-16)
+
+`\X'ULink url'` begins a link to the URL, `<a href="url">`, as
+the man page says. heirloom's reads the whole line by a rule meant
+for the commands it passes over, which matches more of it, so the
+URL is lost and only the link's end, `</a>`, is written.
+
+Test: `dhtml/links`.
+
+### Entities in the title and links (#2b, 2026-12-16)
+
+`&`, `<`, `>` and `"` in `-t`'s title, a link's target and an
+anchor's name are written as `&amp;`, `&lt;`, `&gt;` and `&quot;`, so
+that they are text in the HTML; heirloom's writes them as they are,
+so a title with `<` in it, or a target with `"`, breaks the page.
+
+Tests: `dhtml/title`, `dhtml/links`.
+
+### The height of a gap (#3b, 2026-12-16)
+
+A gap between lines is `<p style="height: Npx"></p>`, N the gap's
+height in px at 96 an inch, reckoned from the ditroff's `x res`
+(2160 if there is none) and rounded. heirloom's writes `heigh:`, which
+browsers pass over, so its gaps showed as nothing, and gives the
+height in troff's units. Since the gaps now show, the space troff
+leaves at the end of a page shows too, as a large gap.
+
+Tests: every `dhtml` case but `badopt` and `noarg`; `dhtml/res` with
+`x res 72`.
+
+### The end of the page (#4b, 2026-12-16)
+
+At the end of the input, a `` ` `` or `'` held to see whether it
+begins a pair is written, and the size's and font's `<span>`s left
+open are closed, before `</body>`. heirloom's drops the character and
+leaves the spans open.
+
+Tests: `dhtml/quote-end`, `dhtml/spans`.
+
+### The wrong device's message (#6b, 2026-12-16)
+
+`Invalid troff output device "ps". Please use troff with option
+"-Thtml".` has a space between its sentences; heirloom's has none.
+
+Test: `dhtml/device`.
+
+### The head's last lines (#5b, 2026-12-16)
+
+`</title>` and `</head>` are on lines of their own; heirloom's writes
+them on one line, its `printf` lacking a newline. `tools/reffix`
+makes the reference's line poroff's, for the comparisons.
+
+Tests: every `dhtml` case but `badopt` and `noarg`.
+
+### The size after R or S (#8b, 2026-12-16)
+
+Text is set in a `<span>` for its size, inside one for its font. When
+the font changes back to R or S, which have no span, the size's span
+is opened again, so the text keeps its size. heirloom's closed the
+size's span and opened no other, leaving the rest at 1em until the
+size changed again: a man page's heading at 9 points was followed by
+text at the browser's size, not troff's. `make compare` checks dhtml's
+runs with `tools/dhtmlsizes`, which takes out the size spans of both.
+
+Test: `dhtml/sizes`.

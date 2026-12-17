@@ -1,0 +1,78 @@
+x T html
+x res 2160 1 1
+x init
+V0
+p1
+x font 1 R
+x font 2 I
+x font 3 B
+x font 4 CW
+x font 5 CI
+x font 6 CB
+s10
+f1
+H2160
+V360
+cs
+h100ci
+h100cz
+h100ce
+wh200c1
+h100c0
+ws12
+h200ct
+h120cw
+h120ce
+h120cl
+h120cv
+h120ce
+ws10
+h220cb
+h100ca
+h100cc
+h100ck
+ws8
+h200ce
+80i80g80h80ts14
+80fh140co
+h140cu
+h140cr
+h140ct
+h140ce
+h140ce
+h140cn
+ws9
+h240cn
+90i90n90ewf2
+h180ci
+90t90a90l90i90cwh180cn
+90i90n90ewf1
+h180cr
+90o90m90a90nn360 0
+H2160
+s10
+V1800
+ca
+h100cf
+h100ct
+h100ce
+h100cr
+wh200ca
+wh200cg
+h100ca
+h100cp
+n360 0
+H2160
+V2160
+cn
+h100ce
+h100cx
+h100ct
+wh200cl
+h100ci
+h100cn
+h100ce
+n360 0
+x trailer
+V23760
+x stop

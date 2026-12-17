@@ -1,0 +1,24 @@
+#!/usr/bin/env perl
+# dhtmlsizes: dhtml's HTML, on standard input, without its size spans
+# (<span style="font-size: ...em"> and the </span> that closes each),
+# for make compare's " ==> " (tools/compare). poroff's dhtml opens the
+# size's span again after a change back to R or S, where heirloom's
+# left the rest at 1em (PLAN.md, Phase 16.2, chunk 3, #8b); with the
+# size spans gone the two are compared on all else.
+#
+# dhtml nests a size's span inside its font's, so a stack of the spans
+# open tells which </span> closes a size's. A </span> with none open
+# (none is written) is kept.
+use strict;
+use warnings;
+
+my @open;
+local $/;
+my $html = <STDIN>;
+$html =~ s{(<span style="font-size: [^"]*">)|(<span\b[^>]*>)|(</span>)}{
+  if (defined $1) { push @open, 1; '' }
+  elsif (defined $2) { push @open, 0; $2 }
+  elsif (@open) { pop(@open) ? '' : $3 }
+  else { $3 }
+}ge;
+print $html;

@@ -1,0 +1,8 @@
+x T html
+x res 2160 1 1
+x init
+V0
+x font 1 R
+x font 2 I
+f1 s10
+cAf2 s12 cBc`

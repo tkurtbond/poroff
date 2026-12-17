@@ -1,0 +1,123 @@
+x T html
+x res 2160 1 1
+x init
+V0
+p1
+x font 1 R
+x font 2 I
+x font 3 B
+x font 4 CW
+x font 5 CI
+x font 6 CB
+s10
+f1
+H2160
+V360
+cP
+h100cl
+h100ca
+h100ci
+h100cn
+wh200ct
+h100ce
+h100cx
+h100ct
+h100c,
+wh200cw
+h100ci
+h100ct
+h100ch
+wh200c<
+h100ca
+h100cn
+h100cg
+h100cl
+h100ce
+h100c>
+wh200c&
+wh200ca
+h100cm
+h100cp
+h100ce
+h100cr
+h100cs
+h100ca
+h100cn
+h100cd
+h100c.
+wh300c`
+h100c`
+h100cQ
+h100cu
+h100co
+h100ct
+h100ce
+h100cd
+h100c'
+h100c'
+wh200ca
+h100cn
+h100cd
+wh200c`
+h100cs
+h100ci
+h100cn
+h100cg
+h100cl
+h100ce
+h100c'
+wh200ca
+h100cn
+h100cd
+wh200c'
+h100co
+h100cd
+h100cd
+h100c`
+wh200ca
+h100cn
+h100cd
+wh200ci
+h100ct
+h100c'
+h100cs
+wh200c`
+h100c`
+h100cd
+h100co
+h100cn
+h100ce
+h100c.
+wh300Cem
+wh200Cen
+wh200C*a
+wh200C*b
+wh200Cbu
+wh200Cco
+wh200Crg
+wh400C14
+wh200C12
+wh200cc
+h100ca
+h100cf
+wh300cn
+h100ca
+wh200cv
+h100ce
+wh400N450
+wh200N282
+n360 0
+H2160
+V1080
+cx
+h100C\-
+h100cy
+wh200cx
+h100c-
+h100cy
+wh200c\
+wh200Crs
+n360 0
+x trailer
+V23760
+x stop

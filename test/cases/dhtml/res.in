@@ -1,0 +1,12 @@
+x T html
+x res 72 1 1
+x init
+V0
+x font 1 R
+f1 s10
+V12 cAn12 0
+V36 cBn12 0
+V48 cCn12 0
+x trailer
+V0
+x stop

@@ -56,6 +56,14 @@
 # silently (PLAN.md, Phase 16.2, chunk 2, #4b), so the two lines are
 # dropped.
 #
+# dhtml: the C writes a gap between lines as <p style="heigh: Npx">,
+# N in troff's units; poroff writes "height", and N in px at 96 an
+# inch (PLAN.md, Phase 16.2, chunk 3, #3b). The units are taken as
+# devhtml's, 2160 an inch, which troff -Thtml's "x res" gives always;
+# a case with another "x res" is a .differs one.
+# And it writes "</title>  </head>" on one line, where poroff puts a
+# newline between them (#5b).
+#
 # refer: the signals of adjacent citations, without -s or -l, are
 # joined in the C by the 007 it keeps for -s to sort them by (AFLAG),
 # which troff takes as its leader; poroff joins them with ",\|", as
@@ -150,6 +158,8 @@ troff)
     END { if (held) print "" }' ;;
 refer)
   LC_ALL=C exec perl -pe 's/\x07/,\\|/g' ;;
+dhtml)
+  LC_ALL=C exec perl -pe 's/<\/title>  <\/head>$/<\/title>\n  <\/head>/; s/<p style="heigh: (\d+)px"><\/p>/"<p style=\"height: " . int(($1 * 96 + 1080) \/ 2160) . "px\"><\/p>"/ge' ;;
 *)
   exec cat ;;
 esac

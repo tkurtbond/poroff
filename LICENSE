@@ -92,8 +92,9 @@ and devcntrl), tools/tchardump.c, tools/namedump.c, tools/regdump.c
 and tools/termdump.c (troff's).
 
 BSD 2-Clause (Copyright (c) 2015, Carsten Kunze, its text in the
-module's header): RoffFontMap, from upstream's fontmap.c, and
-TroffPic, from troff/nroff.d/draw.c.
+module's header): RoffFontMap, from upstream's fontmap.c,
+TroffPic, from troff/nroff.d/draw.c, and dhtml, from
+troff/troff.d/dhtml.
 
 GNU Library General Public License, version 2 or later (its successor,
 LGPL 2.1, in LICENSE.d/COPYING.LGPL), from libhnj, which is under it or
@@ -142,6 +143,8 @@ installed it at 2e9b0c6:
 - devhtml: upstream's devhtml/*.in and DESC, with what devhtml's
   makefont (Copyright (c) 2015, Carsten Kunze; BSD 2-Clause) appends
   to them. Upstream states no licence for the files themselves.
+  devhtml/CHAR, dhtml's table of characters, is upstream's as it is,
+  and states none either.
 
 data/tmac holds the macro packages upstream installs, from
 troff/troff.d/tmac.d at 2e9b0c6 (those kept as name.in have their
@@ -218,13 +221,16 @@ copied from upstream at 2e9b0c6, each with its header:
 - CDDL 1.0 (LICENSE.d/OPENSOLARIS.LICENSE): dpost.1.in.
 - Lucent Public License 1.02 (LICENSE.d/LUCENT.LICENSE): grap.1.in,
   pic.1, picpack.1, mcolor.7.in, mpictures.7.
+- BSD 2-Clause (Carsten Kunze's, its text in its header): dhtml.1.in.
 - man.7: Copyright (C) 1999-2014 Free Software Foundation, Inc., under
   the permission notice in its header.
 
 poroff adds -A and -U to refer.1.in and sortbib.1, each change marked
 with a comment beginning "poroff (2026-12-15)". poroff corrects two
 typos in picpack.1 (.Bp for .BP, and RunNmning), each marked with a
-comment beginning "poroff (2026-12-16)". col.1 is poroff's own,
+comment beginning "poroff (2026-12-16)", and dhtml.1.in gains a
+paragraph on links and says where its charset is, and that links are
+made, each marked the same way. col.1 is poroff's own,
 under the BSD 3-Clause licence above, as are tools/installman and
 tools/checkman. pm.1.in is poroff's too (upstream has no page for pm),
 but under the Lucent Public License 1.02 (LICENSE.d/LUCENT.LICENSE),

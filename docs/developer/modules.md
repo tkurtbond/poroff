@@ -17,7 +17,7 @@ for troff, nroff, dpost, col, picpack, the font readers and eqn's grammar
 California's for the rest of eqn, tbl, refer and its companions,
 checknr, soelim, checkeq and vgrind; Caldera International's for ptx; the
 Lucent Public License for pic and grap; BSD 2-Clause (Carsten
-Kunze's) for `RoffFontMap` and `TroffPic`; the LGPL for `TroffHnj`.
+Kunze's) for `RoffFontMap`, `TroffPic` and `dhtml`; the LGPL for `TroffHnj`.
 A module written for poroff ("new" below) is BSD 3-Clause. LICENSE
 has the details.
 
@@ -267,7 +267,7 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `addbib` | Adding records at prompts | `addbib.c` |
 | `roffbib` | A database set as a bibliography | `roffbib.sh` |
 
-## ptx, vgrind, picpack, pm
+## ptx, vgrind, picpack, pm, dhtml
 
 | Module | What it does | From |
 |---|---|---|
@@ -281,3 +281,4 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `PmRange` | pm's ranges (floats, footnotes, two-column parts, keeps), the streams and queues that hold them, and the passes that make them | `mpm/range.cc`, `range.h`, `queue.cc` |
 | `PmPage` | pm's pages, filled from the queues and adjusted to their goal | `mpm/page.cc`, `page.h`, `queue.cc` |
 | `pm` | pm's command, `-mpm`'s page maker, run by its `.pi` | `mpm/page.cc` (`main`) |
+| `dhtml` | `troff -Thtml`'s ditroff as HTML5: characters through devhtml's `CHAR`, fonts and sizes as spans, motions, gaps and links | `troff/troff.d/dhtml/main.c`, `dhtml.l`, `tr_out.c`, `char.c`, `lib.c` |

@@ -1,0 +1,39 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 CW CW.afm 4
+x font 6 H H.afm 4
+x font 7 HB HB.afm 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+f1
+x X LC_CTYPE en_US.UTF-8
+H72000
+V12000
+ce
+h4440cn
+h5000cd
+h5000cs
+wh7220cw
+h7220ci
+h2780ct
+h2780ch
+wh8330ca
+wh7770cq
+h5000cu
+h5000co
+h5000ct
+h2780ce
+h4440c`
+n12000 0
+x trailer
+V792000
+x stop

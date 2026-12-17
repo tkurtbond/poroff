@@ -1,0 +1,34 @@
+x T html
+x res 2160 1 1
+x init
+V0
+p1
+x font 1 R
+x font 2 I
+x font 3 B
+x font 4 CW
+x font 5 CI
+x font 6 CB
+s10
+f1
+H2160
+V360
+ce
+h100cn
+h100cd
+h100cs
+wh200cw
+h100ci
+h100ct
+h100ch
+wh200ca
+wh200cq
+h100cu
+h100co
+h100ct
+h100ce
+h100c`
+n360 0
+x trailer
+V23760
+x stop

@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>A&lt;b&gt;&amp;&quot;c&quot;</title>
+  </head>
+  <body>
+Plain text, with &lt;angle&gt; &amp; ampersand. <span style="display: inline-block; width: 5pt"></span>&ldquo;Quoted&rdquo; and &lsquo;single&rsquo; and &rsquo;odd&lsquo; and it&rsquo;s &ldquo;done. <span style="display: inline-block; width: 5pt"></span>&mdash; &ndash; &alpha; &beta; &bull; &copy; &reg; <span style="display: inline-block; width: 10pt"></span>&frac14; &frac12; caf <span style="display: inline-block; width: 5pt"></span>na ve <span style="display: inline-block; width: 10pt"></span>&#450; &#282;<p style="height: 32px"></p>
+x&#45;y x-y \ \<p style="height: 992px"></p>
+
+  </body>
+</html>

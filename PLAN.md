@@ -7744,7 +7744,8 @@ Phase 14.3 is done (2026-12-15, poc 0.20.0): at 065ad19 `make test`
   upstream makes (checkeq.1 and neqn.1 to eqn.1, indxbib.1 to
   lookbib.1), and five of section 7: eqnchar, man, mcolor, mdoc,
   mpictures. Those of dhtml, otf_info, picpack, ptx and vgrind wait
-  for Phase 16.
+  for Phase 16 (ptx's, vgrind's, picpack's and dhtml's came with Phase
+  16.1 and 16.2).
 - #3a: upstream has no page for col, so poroff writes a short one,
   `man/man1/col.1`, under the BSD 3-Clause licence, from col.c.
 - #4a: refer's and sortbib's `-A` and `-U` (Phase 13.2, chunk 2) are
@@ -8208,7 +8209,7 @@ bytes), and poroff's runs none. pounix's Phase 17 was installed on
 the five x86 BSD hosts from an archive of its working tree after its
 tests passed there, and poroff's tests pass there.
 
-### Phase 16.2: picpack, mpm and dhtml
+### Phase 16.2: picpack, mpm and dhtml (Done, 2026-12-16)
 
 #### Phase 16.2, chunk 1: picpack (Done, 2026-12-16, poc 0.20.0)
 
@@ -8353,6 +8354,74 @@ Done (2026-12-16, poc 0.20.0, on atla):
   that, `make test` passes from a clean tree on atla, and on the five
   x86 BSD hosts and sadric (pounix 9d4b4f7 installed there first, its
   tests passing).
+
+#### Phase 16.2, chunk 3: dhtml (Done, 2026-12-16)
+
+dhtml (`troff/troff.d/dhtml`: main.c, dhtml.l, tr_out.c, char.c,
+lib.c, bst.c; Carsten Kunze's BSD 2-Clause licence) sets `troff
+-Thtml`'s ditroff as HTML5. The survey (2026-12-16, the reference on
+atla):
+
+- poroff's troff already gives the reference's `-Thtml` ditroff;
+  upstream's `devhtml/CHAR`, the character names' HTML, was missing
+  from `data/font/devhtml`.
+- `\X'ULink URL'` makes no link: the catch-all rule matches the whole
+  line, more than `ULink`'s, so the URL is lost and only the `</a>`
+  written. `Link` and `Anchor` work.
+- The `-t` title, link targets and anchor names are written without
+  escaping; text is escaped through `CHAR`.
+- A gap is `<p style="heigh: Npx"></p>`, "heigh" a typo and N in
+  troff's units (2160 an inch), so browsers ignore the style.
+- The font and size spans are never closed at the end, and a held
+  `` ` `` or `'` is lost there.
+- `</title>` and `</head>` are on one line (a `printf` lacking its
+  newline).
+- The wrong-device message runs its sentences together
+  (`"ps".Please`).
+- Going back to R or S closes the size span and opens no other: the
+  rest is set at 1em until the size changes again (#8).
+
+The user's choices (2026-12-16):
+
+- **#1b**: `\X'ULink URL'` makes `<a href="URL">`.
+- **#2b**: `&`, `<`, `>` and `"` escaped in the title, link targets
+  and anchor names.
+- **#3b**: `height`, in px at 96 an inch from `x res` (2160 if none),
+  rounded; the large gaps at page ends accepted.
+- **#4b**: at the end, a held quote put out and the size and font
+  spans closed before `</body>`.
+- **#5b**: a newline between `</title>` and `</head>` (answered
+  after the rest, the same day).
+- **#6b**: a space after the full stop in the wrong-device message.
+- **#7a**: a hand-written scanner with flex's longest match and its
+  copying of unmatched bytes, not flex's tables.
+- **#8b**: after a change back to R or S, the size's span opened again
+  (raised after the first version was done).
+
+Done (2026-12-16, poc 0.20.0, on atla):
+
+- `src/dhtml.Mod`, its header saying what of the C it keeps and where
+  it differs; `data/font/devhtml/CHAR`, upstream's; and
+  `man/man1/dhtml.1.in`, upstream's page with its `$FNTDIR` mapped by
+  `tools/installman`, a paragraph on `Anchor`, `Link` and `ULink`, and
+  its BUGS without the links (marked "poroff (2026-12-16)").
+- `tools/reffix`: the reference's `heigh: Npx` becomes poroff's
+  `height:` with N at 96 an inch, from 2160, which every `troff
+  -Thtml` gives (#3b), and its `</title>  </head>` two lines
+  (#5b). `tools/dhtmlsizes` takes the size spans out of dhtml's HTML,
+  a setter (` ==> `) for the corpus's dhtml runs, since #8b's spans
+  can't be made from the reference's output: with them gone, the runs
+  are compared on all else (a font changed in poroff's output is
+  still caught, checked by hand).
+- 16 cases in `test/cases/dhtml` (nine made by the reference with
+  `make case`, seven `.differs`: `links`, `title` (#1b, #2b), `spans`,
+  `quote-end` (#4b), `device` (#6b), `sizes` (#8b) and `res`, with `x
+  res 72`); 26 dhtml runs in `test/corpus.txt` (the 24 man pages
+  through `troff -Thtml -mandoc`, and two podoc ms files, one with
+  `-t`), 12 the same as the reference's and 14 the same when set.
+- Verified on atla: `make test` passes; `make valgrind VGTOOLS=dhtml`
+  is clean on 16 of 16; `make compare` gives 599 of 612 (23 of them when set), the other
+  thirteen agreed, as before.
 
 ### Phase 16.3: ta, otfdump and otf_info
 

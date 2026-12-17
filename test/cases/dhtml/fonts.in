@@ -1,0 +1,79 @@
+x T html
+x res 2160 1 1
+x init
+V0
+p1
+x font 1 R
+x font 2 I
+x font 3 B
+x font 4 CW
+x font 5 C
+x font 6 CW
+x font 7 CR
+x font 8 CI
+x font 9 CB
+x font 10 H
+x font 11 HI
+x font 12 HB
+x font 13 BI
+s10
+f1
+x font 14 S
+f13
+H2160
+f1
+V360
+cR
+wf2
+h200ci
+h100ct
+h100ca
+h100cl
+h100ci
+h100cc
+wf3
+h200cb
+h100co
+h100cl
+h100cd
+wf13
+h200cb
+h100co
+h100ct
+h100ch
+wf5
+h200cC
+wf6
+h200cC
+h100cW
+wf7
+h200cC
+h100cR
+wf8
+h200cC
+h100cI
+wf9
+h200cC
+h100cB
+wf10
+h200cH
+wf11
+h200cH
+h100cI
+wf12
+h200cH
+h100cB
+wf13
+h200cB
+h100cI
+wf14
+h200cS
+wf1
+h200cb
+h100ca
+h100cc
+h100ck
+n360 0
+x trailer
+V23760
+x stop

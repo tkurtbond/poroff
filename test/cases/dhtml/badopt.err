@@ -1,0 +1,2 @@
+dhtml: invalid option -- 'x'
+Usage: dhtml [-t title] < ditroff_output > html_output

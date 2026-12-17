@@ -1,0 +1,2 @@
+dhtml: option requires an argument -- 't'
+Usage: dhtml [-t title] < ditroff_output > html_output

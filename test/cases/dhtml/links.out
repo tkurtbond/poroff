@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title></title>
+  </head>
+  <body>
+<span id="top"></span>Top. <span style="display: inline-block; width: 5pt"></span>See <a href="#top">the top</a> and <a href="http://example.com/a?b=1&amp;c=2">a site</a>. <span style="display: inline-block; width: 5pt"></span><span id="a&quot;b&lt;c&gt;"></span>odd<a href="#a&quot;b&lt;c&gt;">link</a><p style="height: 1040px"></p>
+
+  </body>
+</html>

@@ -658,3 +658,34 @@ troff  @TEST@/podoc        tbl default.ms | eqn | troff -mpm
 troff  @TEST@/podoc        tbl filter-general-ms.ms | eqn | troff -mpm
 dpost  @TEST@/podoc        tbl filter-general-ms.ms | eqn | troff -mpm | dpost
 troff  @TEST@/podoc        tbl grid-tables.ms | eqn | troff -mpm
+
+# dhtml (Phase 16.2, chunk 3): upstream's manual pages and two of
+# podoc's ms files through troff -Thtml, as dhtml.1 shows. tools/reffix
+# makes the reference's gaps and head poroff's (#3b, #5b), and
+# tools/dhtmlsizes takes out the size spans that #8b changes.
+dhtml  @SRC@/checknr                tbl checknr.1 | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/eqn/eqn.d              tbl eqn.1 | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/eqn/eqn.d              tbl eqnchar.7.in | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/grap                   tbl grap.1.in | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/pic                    tbl pic.1 | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/ptx                    tbl ptx.1.in | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/picpack                tbl picpack.1 | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/refer                  tbl addbib.1 | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/refer                  tbl lookbib.1.in | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/refer                  tbl refer.1.in | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/refer                  tbl roffbib.1.in | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/refer                  tbl sortbib.1 | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/soelim                 tbl soelim.1.in | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/tbl                    tbl tbl.1 | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/troff/nroff.d          tbl nroff.1.in | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/troff/troff.d/dhtml    tbl dhtml.1 | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/troff/troff.d/dpost.d  tbl dpost.1.in | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/troff/troff.d          tbl otfdump.1 | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/troff/troff.d/tmac.d   tbl man.7 | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/troff/troff.d/tmac.d   tbl mcolor.7.in | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/troff/troff.d/tmac.d   tbl mdoc.7 | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/troff/troff.d/tmac.d   tbl mpictures.7 | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/troff/troff.d          tbl troff.1.in | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @SRC@/vgrind                 tbl vgrind.1.in | eqn | troff -Thtml -mandoc | dhtml ==> @TEST@/../tools/dhtmlsizes
+dhtml  @TEST@/podoc        tbl blocks.ms | eqn | troff -Thtml -ms | dhtml -t Blocks ==> @TEST@/../tools/dhtmlsizes
+dhtml  @TEST@/podoc        tbl default.ms | eqn | troff -Thtml -ms | dhtml ==> @TEST@/../tools/dhtmlsizes

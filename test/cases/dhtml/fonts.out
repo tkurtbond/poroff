@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title></title>
+  </head>
+  <body>
+<span style="font-weight: bold; font-style: italic"></span>R <span style="font-style: italic">italic </span><span style="font-weight: bold">bold </span><span style="font-weight: bold; font-style: italic">both </span><span style="font-family: monospace">C </span><span style="font-family: monospace">CW </span><span style="font-family: monospace">CR </span><span style="font-family: monospace; font-style: italic">CI </span><span style="font-family: monospace; font-weight: bold">CB </span><span style="font-family: sans-serif">H </span><span style="font-family: sans-serif; font-style: italic">HI </span><span style="font-family: sans-serif; font-weight: bold">HB </span><span style="font-weight: bold; font-style: italic">BI </span>S back<p style="height: 1040px"></p>
+
+  </body>
+</html>

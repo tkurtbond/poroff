@@ -1,0 +1,56 @@
+x T html
+x res 2160 1 1
+x init
+V0
+p1
+x font 1 R
+x font 2 I
+x font 3 B
+x font 4 CW
+x font 5 CI
+x font 6 CB
+s10
+f1
+H2160
+V360
+x X Anchor top
+cT
+h100co
+h100cp
+h100c.
+wh300cS
+h100ce
+h100ce
+wh200x X Link top
+ct
+h100ch
+h100ce
+wh200ct
+h100co
+h100cp
+h100x X Link
+wh100ca
+h100cn
+h100cd
+wh200x X ULink http://example.com/a?b=1&c=2
+ca
+wh200cs
+h100ci
+h100ct
+h100ce
+h100x X ULink
+c.
+wh300x X Anchor a"b<c>
+co
+h100cd
+h100cd
+h100x X Link a"b<c>
+cl
+h100ci
+h100cn
+h100ck
+h100x X Link
+n360 0
+x trailer
+V23760
+x stop

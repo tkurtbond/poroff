@@ -523,6 +523,17 @@ corpus's seven `-mpm` runs are the same as the reference's
 (`tools/reffix` making #3b and #4b; `make compare`: 573 of 586, the
 other thirteen agreed). valgrind is clean on pm's and troff's
 cases, and the tests pass on the five x86 BSD hosts and sadric.
+Chunk 3 is done (2026-12-16, poc 0.20.0, on atla): dhtml
+(`src/dhtml.Mod`, its scanner written by hand, #7a), with upstream's
+`data/font/devhtml/CHAR` and its man page. Its 16 cases in
+`test/cases/dhtml` match the reference apart from the user's #1b,
+#2b, #3b (gaps as `height` in px, which `tools/reffix` makes of the
+reference's `heigh`), #4b, #5b, #6b and #8b (the size kept after R;
+the corpus's 26 dhtml runs compared without the size spans through
+`tools/dhtmlsizes`), and those runs are the same as the reference's
+(`make compare`: 599 of 612, 23 of them when set, the
+other thirteen agreed). valgrind is clean, and `make test` passes on atla.
+Phase 16.2 is done.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`
