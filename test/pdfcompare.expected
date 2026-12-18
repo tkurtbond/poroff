@@ -1,0 +1,7 @@
+# The corpus's dpost runs that tools/pdfcompare expects to differ when
+# set by dpdf: the run's number, then the line tools/pdfsame gives.
+#
+# 74: upstream's -mpm document, whose ditroff both dpost and dpdf
+# reject ("unknown input character"), as the reference's dpost does:
+# ps2pdf makes a page of dpost's PostScript up to there, dpdf nothing.
+74 pages 1/0 text 0 pixels 0 page -

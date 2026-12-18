@@ -24,6 +24,12 @@
 # reference is heirloom-doctools built from source: $(REFERENCE) holds its
 # commands, $(REFLIB) its data.
 #
+# `make pdfcompare` (atla) sets the corpus's dpost runs both ways,
+# poroff's dpost through ps2pdf and its dpdf, and compares the PDFs'
+# text and pixels (tools/pdfcompare, PLAN.md, Phase 16.4, #9a); runs
+# expected to differ are in test/pdfcompare.expected. $(UPSTREAM) is
+# upstream's source tree, whose documents the corpus sets.
+#
 # `make install` puts the tools in $(BINDIR), under $(PREFIX),
 # ~/.local/poroff by default (decision 4: the commands have upstream's
 # names, which groff and util-linux use too, so they live apart and are
@@ -89,6 +95,8 @@ REFLIB ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/doctool
 REFTOOLDIR ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/reftools
 # the reference's vfontedpr, for `make case`
 REFLIBTOOLDIR ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib
+# upstream's source tree, for `make pdfcompare`
+UPSTREAM ?= /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools
 BUILD := build
 # A NEW that finds no memory stops the tool with "heap exhausted" (trap
 # 11): always, since poc 0.16.0, which removed -trap-heap-exhausted.
@@ -147,7 +155,7 @@ DATA := $(shell find data -type f)
 DATA_STAMP := $(BUILD)/data.stamp
 REFTOOLS_STAMP := $(BUILD)/reftools.stamp
 
-.PHONY: all test valgrind compare case install uninstall clean FORCE
+.PHONY: all test valgrind compare pdfcompare case install uninstall clean FORCE
 .NOTPARALLEL:
 .SECONDEXPANSION:
 
@@ -285,6 +293,9 @@ valgrind: all
 
 compare: all
 	tools/compare $(REFERENCE) $(BUILD)/bin $(BUILD)/compare
+
+pdfcompare: all
+	UPSTREAM=$(UPSTREAM) tools/pdfcompare $(BUILD)/bin $(BUILD)/pdfcompare
 
 # make case TOOL=tbl NAME=spans: test/cases/tbl/spans.out and .err (and
 # .status, if not 0) from the reference, for test/cases/tbl/spans.in

@@ -1,0 +1,123 @@
+#!/usr/bin/python3 -I
+# pdfsame A.pdf B.pdf
+#
+# Compares two PDFs of one document, A set by dpost | ps2pdf and B by
+# dpdf (tools/pdfcompare), as the user's #9a of Phase 16.4 asks: by the
+# text pdftotext finds and by the pixels pdftoppm draws.
+#
+# The text is compared as the characters of each, spaces and order
+# aside, since the two place words a fraction of a point apart and
+# pdftotext's columns follow. Before comparing, ps2pdf's ligatures
+# (U+FB00 to U+FB04) are spelled out, as dpdf's ToUnicode spells them,
+# its U+2206 is taken as U+0394 and its Omega U+2126 as U+03A9, and the
+# private codes it gives Symbol's serif glyphs and radical extender are
+# taken as the Unicode codes dpdf gives them (PLAN.md, Phase 16.4,
+# chunk 7). A control character (C0 or C1) is ps2pdf's for a glyph it has no code
+# for, and is left out with dpdf's character at the same place.
+#
+# The pages are drawn in grey at 50 dots an inch, and a pixel differs
+# when its two greys are more than a quarter of the range apart and
+# neither is matched so by a pixel next to the other.
+#
+# Prints one line: "pages N/M text T pixels P page K", T the number of
+# characters in one and not the other, P the most pixels in ten
+# thousand that differ on a page, K that page (or -). Exits 0.
+
+import os, subprocess, sys, tempfile, unicodedata
+from collections import Counter
+
+SAME = {'ﬀ': 'ff', 'ﬁ': 'fi', 'ﬂ': 'fl', 'ﬃ': 'ffi',
+        'ﬄ': 'ffl', '∆': 'Δ', 'Ω': 'Ω',
+        '': '®', '': '©', '': '™',
+        '': '‾'}
+
+def text(pdf):
+    r = subprocess.run(['pdftotext', '-raw', '-enc', 'UTF-8', pdf, '-'],
+                       capture_output=True)
+    t = r.stdout.decode('utf-8', 'replace')
+    for a, b in SAME.items():
+        t = t.replace(a, b)
+    return [c for c in t if not c.isspace()]
+
+def nocode(c):
+    """whether c is what pdftotext gives a glyph with no code: a
+    control character, C0 or C1 (ps2pdf's code for Linux Libertine's
+    pilcrow is U+0090), or U+FFFD"""
+    return unicodedata.category(c) == 'Cc' or c == '\ufffd'
+
+def textdiff(a, b):
+    a, b = text(a), text(b)
+    # a control character in a stands for the character of b where it is
+    unknown = sum(1 for c in a if nocode(c))
+    ca = Counter(c for c in a if not nocode(c))
+    cb = Counter(b)
+    extra = cb - ca
+    missing = ca - cb
+    return max(0, sum(extra.values()) - unknown) + sum(missing.values())
+
+def pages(pdf, d, stem):
+    subprocess.run(['pdftoppm', '-r', '50', '-gray', pdf,
+                    os.path.join(d, stem)], capture_output=True)
+    return sorted(f for f in os.listdir(d) if f.startswith(stem + '-'))
+
+def pgm(path):
+    with open(path, 'rb') as f:
+        data = f.read()
+    fields, i = [], 0
+    while len(fields) < 4:
+        while data[i:i + 1].isspace():
+            i += 1
+        if data[i:i + 1] == b'#':
+            while data[i:i + 1] not in (b'\n', b''):
+                i += 1
+            continue
+        j = i
+        while not data[j:j + 1].isspace():
+            j += 1
+        fields.append(data[i:j])
+        i = j
+    return int(fields[1]), int(fields[2]), data[i + 1:]
+
+def near(w, h, g, i, v):
+    """whether a pixel of g within one of pixel i is within 64 of v"""
+    x, y = i % w, i // w
+    for yy in range(max(0, y - 1), min(h, y + 2)):
+        for xx in range(max(0, x - 1), min(w, x + 2)):
+            if abs(g[yy * w + xx] - v) <= 64:
+                return True
+    return False
+
+def differing(w, h, ga, gb):
+    """the pixels of ga and gb that differ, a pixel's grey matched by
+    one within a pixel of it in the other: a glyph placed a hundredth
+    of a point otherwise can cross a pixel's edge at 50 dots an inch
+    (dpost's ashow adds x X Track in PostScript's arithmetic, drifting
+    from troff's places by up to 0.07 points)"""
+    n = 0
+    for i, (p, q) in enumerate(zip(ga, gb)):
+        if abs(p - q) > 64 and not (near(w, h, gb, i, p) and near(w, h, ga, i, q)):
+            n += 1
+    return n
+
+def main():
+    if len(sys.argv) != 3:
+        print('usage: pdfsame A.pdf B.pdf', file=sys.stderr)
+        sys.exit(2)
+    a, b = sys.argv[1], sys.argv[2]
+    t = textdiff(a, b)
+    with tempfile.TemporaryDirectory() as d:
+        pa, pb = pages(a, d, 'a'), pages(b, d, 'b')
+        worst, where = 0, '-'
+        for k, (x, y) in enumerate(zip(pa, pb), 1):
+            wx, hx, gx = pgm(os.path.join(d, x))
+            wy, hy, gy = pgm(os.path.join(d, y))
+            if (wx, hx) != (wy, hy):
+                n = 10000
+            else:
+                n = differing(wx, hx, gx, gy) * 10000 // (wx * hx)
+            if n > worst:
+                worst, where = n, str(k)
+    print('pages %d/%d text %d pixels %d page %s'
+          % (len(pa), len(pb), t, worst, where))
+
+main()

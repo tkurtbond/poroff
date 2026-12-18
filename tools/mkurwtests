@@ -11,7 +11,9 @@
 #   test/urw/otf/*.otf   2020's names, CFF outlines: dpdf embeds the
 #                        glyphs a document uses. Symbol's underscore
 #                        reaches lower than its AFM's, so its moves are
-#                        seen to come from the font's own box.
+#                        seen to come from the font's own box. Its
+#                        (3,1) cmap maps each glyph by its code in the
+#                        Symbol encoding, not by Unicode, as URW's does.
 #   test/urw/t1/*.t1     2020's Type 1, with .afm: Courier's four, three
 #                        with their encrypted part binary, as Fedora's
 #                        are, and Courier-Bold's as hex. Times-Roman's
@@ -226,15 +228,34 @@ def cff(fontname, gs, box):
     return out
 
 
-def opentype(fontname, gs):
+def symbol_cmap(stem, gs):
+    """a (3,1) cmap of each glyph by its code in the Symbol encoding,
+    as URW's StandardSymbolsPS has: its "Unicode" not Unicode"""
+    codes = {}
+    with open(os.path.join(AFMDIR, stem + ".afm"), encoding="latin-1") as f:
+        for line in f:
+            p = line.split()
+            if len(p) > 1 and p[0] == "C" and int(p[1]) > 0:
+                for part in line.split(";"):
+                    q = part.split()
+                    if q and q[0] == "N":
+                        codes[q[1]] = int(p[1])
+    segs = sorted((codes[n], codes[n], k + 1 - codes[n])
+                  for k, (n, _, _) in enumerate(gs) if n in codes)
+    return otf.cmap([(3, 1, otf.cmap4(segs))])
+
+
+def opentype(fontname, gs, cm=None):
     box = bbox(gs)
     n = len(gs) + 1
-    return otf.sfnt(b"OTTO", [
-        (b"head", otf.head(box=box)), (b"hhea", otf.hhea(n)),
-        (b"maxp", otf.maxp(n)), (b"OS/2", otf.os2()),
-        (b"post", otf.post()),
-        (b"hmtx", otf.hmtx([0] + [w for _, w, _ in gs])),
-        (b"CFF ", cff(fontname, gs, box))])
+    t = [(b"head", otf.head(box=box)), (b"hhea", otf.hhea(n)),
+         (b"maxp", otf.maxp(n)), (b"OS/2", otf.os2()),
+         (b"post", otf.post()),
+         (b"hmtx", otf.hmtx([0] + [w for _, w, _ in gs])),
+         (b"CFF ", cff(fontname, gs, box))]
+    if cm is not None:
+        t.append((b"cmap", cm))
+    return otf.sfnt(b"OTTO", t)
 
 
 # Type 1
@@ -327,8 +348,10 @@ def main():
                   seg(1, c) + seg(2, e) + seg(1, t) + b"\x80\x03")
             write("%s/pfb/%s.afm" % (d, old), afm(name, gs, False))
         else:
+            gs = glyphs(ps, stem, False)
             write("%s/otf/%s.otf" % (d, new),
-                  opentype(new, glyphs(ps, stem, False)))
+                  opentype(new, gs, symbol_cmap(stem, gs)
+                           if ps == "Symbol" else None))
     # a Type 1 Times-Roman before its .otf, which is taken first
     gs = glyphs("Times-Roman", "R", True)
     c, e, t = type1("NimbusRoman-Regular", gs, "bin")

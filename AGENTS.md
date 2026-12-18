@@ -786,6 +786,11 @@ PLAN.md, "Testing", has the details. In short:
   A corpus line ending ` ==> <setter>` also counts a run as "same when
   set" if its text differs but the reference's setter (`troff -ms`
   and so on) makes the same of both sides.
+- `make pdfcompare` (atla) sets the corpus's dpost runs both ways,
+  `dpost | ps2pdf` and `dpdf`, and compares the PDFs' text and pixels
+  (`tools/pdfcompare`, `tools/pdfsame`), keeping them in
+  `build/pdfcompare`; `UPSTREAM` is upstream's source tree, and the
+  runs expected to differ are in `test/pdfcompare.expected`.
 - Everything runs under `LC_ALL=C.UTF-8`, by bare command name, and
   `tools/normalize` changes only the font and macro directories'
   paths and dpost's dates, in standard output and standard error.

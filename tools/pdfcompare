@@ -1,0 +1,84 @@
+#!/bin/sh
+# pdfcompare BINDIR OUTDIR [CORPUS]
+#
+# Sets each of the corpus's dpost runs (tools/compare's corpus, its
+# lines whose tool is dpost) both ways, dpost | ps2pdf and dpdf, and
+# compares the two PDFs by their text and their pixels (tools/pdfsame):
+# the user's #9a of Phase 16.4. Every stage is poroff's (BINDIR), the
+# ditroff made once and set by both, since what is compared is dpdf
+# against dpost, not poroff against the reference. @SRC@ is a copy of
+# upstream's source tree, $UPSTREAM, made afresh in OUTDIR/src, and
+# @TEST@ poroff's test directory, as in tools/compare.
+#
+# A run is "same" when no character is in one PDF and not the other and
+# no page has more than $PIXELS (default 20) pixels in ten thousand
+# that differ. A run expected to differ is listed in
+# test/pdfcompare.expected, its number and the line pdfsame gives, and
+# is "as expected" while it gives that line. Prints a line for each run,
+# keeps the PDFs and their messages in OUTDIR, and exits 1 if any run
+# differed otherwise.
+
+if [ $# -lt 2 ]; then
+  echo "usage: pdfcompare BINDIR OUTDIR [CORPUS]" >&2
+  exit 2
+fi
+here=$(cd "$(dirname "$0")" && pwd) || exit 2
+abs() { case $1 in /*) echo "$1" ;; *) echo "$(pwd)/$1" ;; esac; }
+bindir=$(abs "$1")
+outdir=$(abs "$2")
+corpus=$(abs "${3:-$here/../test/corpus.txt}")
+upstream=${UPSTREAM:?"set UPSTREAM to upstream's source tree"}
+pixels=${PIXELS:-20}
+expected=$here/../test/pdfcompare.expected
+testdir=$(cd "$here/../test" && pwd) || exit 2
+src=$outdir/src
+mkdir -p "$outdir" || exit 2
+rm -f "$outdir"/[0-9]*-dpost.*
+chmod -R u+w "$src" 2>/dev/null
+rm -rf "$src"
+mkdir "$src" || exit 2
+(cd "$upstream" && tar cf - --exclude=.git .) | (cd "$src" && tar xf -) || exit 2
+# ps2pdf's paper is otherwise the locale's, where dpost's and dpdf's
+# is letter unless the document says (above, -sPAPERSIZE)
+LC_ALL=C.UTF-8; export LC_ALL
+# pdfsame draws the pages here, not in a /tmp that may be memory
+TMPDIR=$outdir; export TMPDIR
+
+n=0 total=0 differed=0 expect=0
+while read -r tool dir command; do
+  case $tool in dpost) ;; *) continue ;; esac
+  n=$((n + 1)) total=$((total + 1))
+  dir=$(echo "$dir" | sed "s|@SRC@|$src|g; s|@TEST@|$testdir|g")
+  command=$(echo "$command" | sed "s|@SRC@|$src|g; s|@TEST@|$testdir|g")
+  command=${command%% ==> *}
+  pre=${command%|*} last=${command##*|}
+  dlast=$(echo "$last" | sed 's/dpost/dpdf/')
+  out=$outdir/$n-dpost
+  (cd "$dir" || exit 2
+   PATH=$bindir:$PATH; export PATH
+   eval "$pre" < /dev/null > "$out.dit" 2> "$out.dit.err"
+   eval "$last" < "$out.dit" 2> "$out.ps.err" |
+     ps2pdf -sPAPERSIZE=letter - "$out.ps.pdf" 2>> "$out.ps.err"
+   eval "$dlast" < "$out.dit" > "$out.pdf.pdf" 2> "$out.pdf.err")
+  got=$("$here/pdfsame" "$out.ps.pdf" "$out.pdf.pdf")
+  what="$n: dpost in ${dir#$outdir/}: $last: $got"
+  want=$(awk -v n="$n" '$1 == n { $1 = ""; sub(/^ /, ""); print }' "$expected" 2>/dev/null)
+  if [ -n "$want" ]; then
+    if [ "$got" = "$want" ]; then
+      echo "as expected - $what"; expect=$((expect + 1)); continue
+    fi
+    echo "DIFF - $what (expected $want)"
+    differed=$((differed + 1))
+    continue
+  fi
+  set -- $got  # pages N/M text T pixels P page K
+  a=${2%/*} b=${2#*/}
+  if [ "$a" = "$b" ] && [ "$a" -gt 0 ] && [ "$4" -eq 0 ] && [ "$6" -le "$pixels" ]; then
+    echo "same - $what"
+  else
+    echo "DIFF - $what"
+    differed=$((differed + 1))
+  fi
+done < "$corpus"
+echo "$((total - differed - expect)) of $total dpost runs the same set by dpdf, $expect as expected"
+[ $differed -eq 0 ]

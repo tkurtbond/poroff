@@ -342,12 +342,15 @@ BEGIN
 END Utf16;
 
 (* The text of code c of t: its glyph's name's, else, if t is
-   embedded, the code the font's cmap gives the glyph (a name no table
-   knows, as Linux Libertine's "pilcrow") *)
+   embedded with the standard encoding, the code the font's cmap gives
+   the glyph (a name no table knows, as Linux Libertine's "pilcrow").
+   Symbol's and ZapfDingbats' cmaps aren't asked: URW's
+   StandardSymbolsPS maps its glyphs by their codes in the Symbol
+   encoding, so parenleftex would copy as U+00E7 *)
 PROCEDURE CodeText(t: Font; c: INTEGER; VAR u: ARRAY OF LONGINT; VAR n: INTEGER);
 BEGIN
   Unicode(t.names[c]^, u, n);
-  IF (n = 0) & (t.embed # NIL) THEN
+  IF (n = 0) & (t.embed # NIL) & (t.enc = PdfEnc.Standard) THEN
     u[0] := Embed.GlyphUnicode(t.embed, Embed.Gid(t.embed, t.names[c]^));
     IF u[0] > 0 THEN n := 1 END
   END

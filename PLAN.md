@@ -8638,7 +8638,12 @@ over), and the two PDFs compared:
   U+F6D9, `trademarkserif` U+2122 for U+F6DB, `radicalex` U+203E for
   U+F8E5) or another (`Omega` U+03A9 for U+2126), and doc/just's two
   pilcrows, which neither gave a code. The 1.1% of the troff manual's
-  page 25 is still to be looked at.
+  page 25 is not dpdf's: its lines with `x X Track` are where they
+  differ, dpost's `ashow` adding the tracking in PostScript's
+  arithmetic, so its glyphs drift up to 0.07 points from troff's
+  places, where dpdf puts them, and at 50 dots an inch that moves a
+  glyph across a pixel's edge; drawn at 600 dots an inch the page is
+  the same.
 - The one run with no PDF from dpdf, `tbl tbl.doc | troff -mpm`,
   stops both, and the reference dpost, with "unknown input character
   51 )".
@@ -8673,6 +8678,47 @@ reference's in each, and listed in `docs/user/differences.md`. In
 (run 6, already agreed) now warns of `ps`, `-+` and `pp`, in no font
 there, which the reference's dpost drops silently too. `make test`
 passes and `make valgrind VGTOOLS="dpost dpdf"` is clean.
+
+Fixed (2026-12-18), a fault of the cmap fallback above, found by the
+first run of `tools/pdfcompare`: URW's StandardSymbolsPS maps its
+glyphs in its (3,1) "Unicode" cmap by their codes in the Symbol
+encoding, so Symbol's glyphs with no Unicode name took those codes as
+their text (`parenleftex`, `\(br`, copied as U+00E7, "ç", in many of
+the corpus's runs). The fallback now asks the cmap only of a font with
+the standard encoding, not Symbol or ZapfDingbats. `tools/mkurwtests`
+gives the test StandardSymbolsPS.otf such a cmap, and
+`test/cases/dpdf/corpus-tbl-mid-sq` fails without the fix.
+
+The comparison, the user's #9a, as a tool (2026-12-18, on atla, gs
+10.06.0, poppler 26.01.0): `make pdfcompare` (`tools/pdfcompare`,
+`UPSTREAM` upstream's source tree) sets the corpus's dpost runs with
+poroff's tools, through `dpost | ps2pdf -sPAPERSIZE=letter` (ps2pdf's
+paper is otherwise the locale's, where dpost's is letter) and `dpdf`,
+and `tools/pdfsame` compares the two PDFs: their characters, order and
+spaces aside, ps2pdf's ligatures and private codes taken as dpdf's
+codes and a control character (C0 or C1, ps2pdf's code for a glyph it
+has none for) as any; and their pages drawn in grey at 50 dots an
+inch, a pixel differing when its greys are more than a quarter apart
+and neither is matched so by a pixel next to the other. A run is the
+same when its pages are as many, no character differs and no page has
+more than 20 pixels in ten thousand differing; the runs expected to
+differ are in `test/pdfcompare.expected` (only the `-mpm` run). All
+75 runs pass: 74 the same (the most pixels any page differs by is 5
+in ten thousand, the troff manual's page 13), and the `-mpm` run as
+expected. Comparing two different tables of `test/tbl` gives 134
+characters and 31 pixels in ten thousand, so the measure bites.
+`make test` passes and `make valgrind VGTOOLS=dpdf` is clean (122
+cases, 123 runs).
+
+Tracking (the user's choices, 2026-12-18, "#1a #2a"): dpost shows a
+string with `ashow`, adding `x X Track` to each glyph's PostScript
+width, so its glyphs drift from troff's places (up to 0.07 points on
+the troff manual's page 25) until its next absolute move; the
+reference's dpost does the same. #1a: dpdf keeps placing every glyph
+where troff put it, passing over `x X Track` (#1b would have copied
+dpost's strings and drift with `Tc`). #2a: dpost keeps upstream's
+drift, an upstream quirk, not a memory bug (#2b would have fixed it,
+a difference from the reference).
 
 #### Phase 16.4, chunk 6: pictures (Done, 2026-12-18)
 
