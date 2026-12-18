@@ -4,8 +4,11 @@ MODULE DpdfEmbed;
    FontDescriptor. An OpenType font (CFF outlines) is embedded as the
    subset of the glyphs the document uses, a bare CFF table in
    FontFile3 (/Subtype /Type1C), named with a subset tag; a Type 1
-   font whole, in FontFile, its text, binary and trailer parts as
-   Length1, Length2 and Length3 give them (#3b). Every PDF font of a
+   font in FontFile, its text, binary and trailer parts as Length1,
+   Length2 and Length3 give them (#3b), since chunk 4a, part 2, the
+   subset of its CharStrings the document uses (chunk 4's #2b), named
+   with a subset tag too, or whole if its private part isn't laid out
+   as expected. Every PDF font of a
    base font, the overflow fonts and those adjusted as dpost.ps adjusts
    Symbol and S1, shares the one embedded font.
 
@@ -42,13 +45,17 @@ MODULE DpdfEmbed;
 
 IMPORT SYSTEM, S := RoffStrings, Out := DpostOut, P := PdfFile, RoffDiag,
   C := DpostCore, Urw := DpdfUrw, OT := OpenType, Cff := OpenTypeCff,
-  Subset := OpenTypeSubset, Afm := RoffAfm, DpostFont;
+  Subset := OpenTypeSubset, Afm := RoffAfm, DpostFont, PdfEnc;
 
 CONST
   NBuckets = 512;
 
   (* the descriptor's flags *)
   FixedPitch = 1; Serif = 2; Symbolic = 4; Nonsymbolic = 32; Italic = 64;
+
+  (* Type 1's encryption: eexec's key, the charstrings' key, and the
+     two constants of both (Type 1 Font Format, 7.1) *)
+  EexecKey = 55665; CharKey = 4330; C1 = 52845; C2 = 22719;
 
 TYPE
   (* a glyph of the font, by name: its id (OpenType), whether the font
@@ -58,6 +65,7 @@ TYPE
     name: S.String;
     gid: LONGINT;
     has, boxed: BOOLEAN;
+    used: BOOLEAN;  (* shown: kept in a Type 1 subset *)
     llx, lly: LONGREAL;
     next: Glyph
   END;
@@ -88,6 +96,16 @@ TYPE
     italicAngle, ascent, descent, capHeight, stemV: LONGREAL;
     flags: INTEGER;
     next: Embed
+  END;
+
+  (* an entry of a Type 1 font's CharStrings, "/name len RD <len bytes>
+     ND", from start up to the next entry's start; its bytes at cs *)
+  CharString = POINTER TO CharStringDesc;
+  CharStringDesc = RECORD
+    name: S.String;
+    start, end, cs, len: LONGINT;
+    kept, scanned: BOOLEAN;
+    next: CharString
   END;
 
   (* a standard font looked for and not found, so warned of once *)
@@ -133,7 +151,7 @@ PROCEDURE AddGlyph(e: Embed; name-: ARRAY OF CHAR; gid: LONGINT): Glyph;
   VAR g: Glyph; h: INTEGER;
 BEGIN
   NEW(g); g.name := S.New(name); g.gid := gid; g.has := TRUE;
-  g.boxed := FALSE; g.llx := 0; g.lly := 0;
+  g.boxed := FALSE; g.llx := 0; g.lly := 0; g.used := FALSE;
   h := Hash(name); g.next := e.glyphs[h]; e.glyphs[h] := g;
   RETURN g
 END AddGlyph;
@@ -792,13 +810,15 @@ PROCEDURE Use*(e: Embed; name-: ARRAY OF CHAR);
   VAR g: Glyph;
 BEGIN
   g := Lookup(e, name);
-  IF (g = NIL) & e.anyGlyph THEN g := AddGlyph(e, name, -1)
+  IF (g = NIL) & e.anyGlyph THEN g := AddGlyph(e, name, -1); g.used := TRUE
   ELSIF g = NIL THEN
     g := AddGlyph(e, name, -1); g.has := FALSE;
     RoffDiag.Begin; RoffDiag.String("font "); RoffDiag.String(e.base^);
     RoffDiag.String(" ("); RoffDiag.String(e.fontName^);
     RoffDiag.String(") has no glyph "); RoffDiag.String(name); C.Fail(FALSE)
-  ELSIF g.has & (e.used # NIL) THEN e.used[g.gid] := TRUE
+  ELSIF g.has THEN
+    g.used := TRUE;
+    IF e.used # NIL THEN e.used[g.gid] := TRUE END
   END
 END Use;
 
@@ -858,12 +878,319 @@ BEGIN
   d[k] := 0X
 END Dict;
 
+(* Type 1 subsets (chunk 4's #2b): the private part, after eexec, is
+   decrypted, its CharStrings cut to the glyphs used, .notdef and the
+   parts seac puts together, its Subrs and everything else kept, and
+   encrypted again with the same four bytes first; FontName in the
+   clear part is given the subset's tag. A font whose private part
+   isn't laid out as Type 1 Font Format's chapter 2 lays it out is
+   embedded whole, as before. *)
+
+PROCEDURE Xor(a, b: LONGINT): LONGINT;
+  VAR r, bit: LONGINT;
+BEGIN
+  r := 0; bit := 1;
+  WHILE (a > 0) OR (b > 0) DO
+    IF ODD(a) # ODD(b) THEN INC(r, bit) END;
+    a := a DIV 2; b := b DIV 2; bit := bit * 2
+  END;
+  RETURN r
+END Xor;
+
+(* d[from .. from+n-1], decrypted with key, in p[0 .. n-1] *)
+PROCEDURE Decrypt(d: S.String; from, n, key: LONGINT; VAR p: S.String);
+  VAR r: HUGEINT; i, c: LONGINT;
+BEGIN
+  NEW(p, n + 1); r := key;
+  FOR i := 0 TO n - 1 DO
+    c := ORD(d[from + i]);
+    p[i] := CHR(Xor(c, SHORT(r DIV 256)));
+    r := ((c + r) * C1 + C2) MOD 65536
+  END;
+  p[n] := 0X
+END Decrypt;
+
+(* p[0 .. n-1], encrypted with eexec's key, onto s *)
+PROCEDURE Encrypt(s: Out.Stream; p: S.String; n: LONGINT);
+  VAR r: HUGEINT; i, c: LONGINT;
+BEGIN
+  r := EexecKey;
+  FOR i := 0 TO n - 1 DO
+    c := Xor(ORD(p[i]), SHORT(r DIV 256));
+    Out.Char(s, CHR(c));
+    r := ((c + r) * C1 + C2) MOD 65536
+  END
+END Encrypt;
+
+PROCEDURE Blank(ch: CHAR): BOOLEAN;
+BEGIN
+  RETURN (ch = " ") OR (ch = 09X) OR (ch = 0AX) OR (ch = 0DX) OR (ch = 0CX)
+    OR (ch = 0X)
+END Blank;
+
+(* Whether ch ends a PostScript name *)
+PROCEDURE Delim(ch: CHAR): BOOLEAN;
+BEGIN
+  RETURN Blank(ch) OR (ch = "/") OR (ch = "[") OR (ch = "]") OR (ch = "{")
+    OR (ch = "}") OR (ch = "(") OR (ch = ")") OR (ch = "<") OR (ch = ">")
+    OR (ch = "%")
+END Delim;
+
+PROCEDURE SkipBlanks(p: S.String; n: LONGINT; VAR i: LONGINT);
+BEGIN
+  WHILE (i < n) & Blank(p[i]) DO INC(i) END
+END SkipBlanks;
+
+(* The token at p[i..], after blanks: from a to i *)
+PROCEDURE Token(p: S.String; n: LONGINT; VAR i, a: LONGINT);
+BEGIN
+  SkipBlanks(p, n, i); a := i;
+  IF (i < n) & (p[i] = "/") THEN INC(i) END;
+  WHILE (i < n) & ~Delim(p[i]) DO INC(i) END
+END Token;
+
+(* Whether the token p[a .. i-1] is s *)
+PROCEDURE Is(p: S.String; a, i: LONGINT; s-: ARRAY OF CHAR): BOOLEAN;
+  VAR j: LONGINT;
+BEGIN
+  j := 0;
+  WHILE (a + j < i) & (s[j] # 0X) & (p[a + j] = s[j]) DO INC(j) END;
+  RETURN (a + j = i) & (s[j] = 0X)
+END Is;
+
+(* The integer at p[i..], after blanks; FALSE if there is none *)
+PROCEDURE Int(p: S.String; n: LONGINT; VAR i, v: LONGINT): BOOLEAN;
+  VAR neg: BOOLEAN; a: LONGINT;
+BEGIN
+  SkipBlanks(p, n, i);
+  neg := (i < n) & (p[i] = "-");
+  IF neg THEN INC(i) END;
+  a := i; v := 0;
+  WHILE (i < n) & (p[i] >= "0") & (p[i] <= "9") & (i - a < 9) DO
+    v := v * 10 + ORD(p[i]) - ORD("0"); INC(i)
+  END;
+  IF neg THEN v := -v END;
+  RETURN (i > a) & ((i = n) OR Delim(p[i]))
+END Int;
+
+(* The first token s in p[i .. n-1], i moved past it; FALSE if none *)
+PROCEDURE Seek(p: S.String; n: LONGINT; VAR i: LONGINT; s-: ARRAY OF CHAR): BOOLEAN;
+  VAR a: LONGINT;
+BEGIN
+  LOOP
+    Token(p, n, i, a);
+    IF i = a THEN
+      IF i >= n THEN RETURN FALSE END;
+      INC(i)  (* a delimiter alone *)
+    ELSIF Is(p, a, i, s) THEN RETURN TRUE
+    END
+  END
+END Seek;
+
+(* "len RD " and the len bytes after it: cs where they begin *)
+PROCEDURE Binary(p: S.String; n: LONGINT; VAR i, cs, len: LONGINT): BOOLEAN;
+  VAR a: LONGINT;
+BEGIN
+  IF ~Int(p, n, i, len) OR (len < 0) THEN RETURN FALSE END;
+  Token(p, n, i, a);
+  IF (i = a) OR (i >= n) THEN RETURN FALSE END;
+  cs := i + 1;  (* one blank after RD *)
+  IF cs + len > n THEN RETURN FALSE END;
+  i := cs + len;
+  RETURN TRUE
+END Binary;
+
+(* The glyphs StandardEncoding gives seac's base and accent codes, in
+   glyph c's charstring, if it is built by seac; "" otherwise *)
+PROCEDURE Seac(p: S.String; c: CharString; lenIV: LONGINT; VAR base, accent: S.String);
+  VAR d: S.String; i, n, v, b, top: LONGINT; st: ARRAY 24 OF LONGINT;
+BEGIN
+  base := NIL; accent := NIL;
+  IF lenIV >= 0 THEN Decrypt(p, c.cs, c.len, CharKey, d); i := lenIV
+  ELSE d := p; i := c.cs; n := c.cs + c.len
+  END;
+  IF lenIV >= 0 THEN n := c.len END;
+  top := 0;
+  WHILE i < n DO
+    b := ORD(d[i]); INC(i);
+    IF b >= 32 THEN
+      IF b <= 246 THEN v := b - 139
+      ELSIF b <= 250 THEN
+        IF i >= n THEN RETURN END;
+        v := (b - 247) * 256 + ORD(d[i]) + 108; INC(i)
+      ELSIF b <= 254 THEN
+        IF i >= n THEN RETURN END;
+        v := -(b - 251) * 256 - ORD(d[i]) - 108; INC(i)
+      ELSE
+        IF i + 4 > n THEN RETURN END;
+        v := ORD(d[i]) * 1000000H + ORD(d[i + 1]) * 10000H + ORD(d[i + 2]) * 100H
+          + ORD(d[i + 3]);
+        INC(i, 4)
+      END;
+      IF top < LEN(st) THEN st[top] := v; INC(top) END
+    ELSIF b = 12 THEN
+      IF i >= n THEN RETURN END;
+      b := ORD(d[i]); INC(i);
+      IF b = 6 THEN
+        IF top >= 5 THEN
+          base := PdfEnc.Name(PdfEnc.Standard, SHORT(st[top - 2]));
+          accent := PdfEnc.Name(PdfEnc.Standard, SHORT(st[top - 1]))
+        END;
+        RETURN
+      ELSIF b = 16 THEN (* callothersubr: its results stay *)
+      ELSE top := 0
+      END
+    ELSE top := 0
+    END
+  END
+END Seac;
+
+PROCEDURE KeepName(list: CharString; name: S.String);
+BEGIN
+  IF name = NIL THEN RETURN END;
+  WHILE (list # NIL) & ~S.Equal(list.name^, name^) DO list := list.next END;
+  IF list # NIL THEN list.kept := TRUE END
+END KeepName;
+
+(* s's bytes, n of them, as a string *)
+PROCEDURE Flatten(s: Out.Stream; n: LONGINT): S.String;
+  VAR c: Out.Cursor; d: Out.Data; m, k, i: LONGINT; r: S.String;
+BEGIN
+  NEW(r, n + 1); k := 0; Out.Open(s, c);
+  WHILE Out.Next(c, d, m) DO
+    FOR i := 0 TO m - 1 DO r[k] := d[i]; INC(k) END
+  END;
+  r[n] := 0X;
+  RETURN r
+END Flatten;
+
+(* The subset of the Type 1 font, its parts in s and their lengths in
+   l1, l2, l3, named name: FALSE, with nothing in s, if its private
+   part isn't laid out as Type 1 Font Format's chapter 2 lays it out *)
+PROCEDURE Type1Subset(e: Embed; s: Out.Stream; VAR name: S.String;
+    VAR l1, l2: LONGINT): BOOLEAN;
+  VAR t, p: S.String; n, i, a, k, count, lenIV, cs, len, rest, start,
+      fn0, fn1: LONGINT;
+    first, last, c: CharString; g: Glyph; more: BOOLEAN;
+    base, accent: S.String; h: HUGEINT; tag: ARRAY 8 OF CHAR;
+    o: Out.Stream;
+
+  PROCEDURE Mix(v: LONGINT);
+  BEGIN h := ((h MOD 1000000H) * 1000193H + v) MOD 100000000H
+  END Mix;
+
+  PROCEDURE MixName(x-: ARRAY OF CHAR);
+    VAR j: LONGINT;
+  BEGIN
+    j := 0;
+    WHILE (j < LEN(x)) & (x[j] # 0X) DO Mix(ORD(x[j])); INC(j) END;
+    Mix(0)
+  END MixName;
+
+BEGIN
+  t := Flatten(e.t1, e.l1 + e.l2 + e.l3);
+  Decrypt(t, e.l1, e.l2, EexecKey, p); n := e.l2;
+  (* lenIV, 4 unless the Private dictionary says *)
+  i := 4; lenIV := 4;
+  IF Seek(p, n, i, "/lenIV") & ~Int(p, n, i, lenIV) THEN RETURN FALSE END;
+  (* the Subrs, passed over: their bytes may hold anything *)
+  i := 4;
+  IF Seek(p, n, i, "/Subrs") THEN
+    IF ~Int(p, n, i, count) THEN RETURN FALSE END;
+    FOR k := 1 TO count DO
+      IF ~Seek(p, n, i, "dup") OR ~Int(p, n, i, a) OR ~Binary(p, n, i, cs, len) THEN
+        RETURN FALSE
+      END
+    END
+  ELSE i := 4
+  END;
+  IF ~Seek(p, n, i, "/CharStrings") OR ~Seek(p, n, i, "begin") THEN RETURN FALSE END;
+  first := NIL; last := NIL;
+  LOOP
+    SkipBlanks(p, n, i); start := i;
+    Token(p, n, i, a);
+    IF i = a THEN RETURN FALSE
+    ELSIF p[a] = "/" THEN
+      (* not S.Sub, which stops at a 0X: eexec's four bytes may be *)
+      NEW(c); NEW(c.name, i - a); c.start := start;
+      FOR k := a + 1 TO i - 1 DO c.name[k - a - 1] := p[k] END;
+      c.name[i - a - 1] := 0X;
+      c.kept := FALSE; c.scanned := FALSE; c.next := NIL;
+      IF ~Binary(p, n, i, c.cs, c.len) THEN RETURN FALSE END;
+      IF last = NIL THEN first := c ELSE last.next := c; c.end := 0 END;
+      IF last # NIL THEN last.end := start END;
+      last := c
+    ELSIF Is(p, a, i, "end") THEN
+      rest := a; EXIT
+    END
+    (* else ND, |-, noaccess def: the entry's end *)
+  END;
+  IF first = NIL THEN RETURN FALSE END;
+  last.end := rest;
+  (* the glyphs kept: those used, .notdef, and seac's parts *)
+  c := first;
+  WHILE c # NIL DO
+    g := Lookup(e, c.name^);
+    c.kept := S.Equal(c.name^, ".notdef") OR (g # NIL) & g.used;
+    c := c.next
+  END;
+  REPEAT
+    more := FALSE; c := first;
+    WHILE c # NIL DO
+      IF c.kept & ~c.scanned THEN
+        c.scanned := TRUE; more := TRUE;
+        Seac(p, c, lenIV, base, accent);
+        KeepName(first, base); KeepName(first, accent)
+      END;
+      c := c.next
+    END
+  UNTIL ~more;
+  (* the tag, from the font's name and the glyphs kept *)
+  h := 811C9DC5H; MixName(e.fontName^);
+  c := first;
+  WHILE c # NIL DO
+    IF c.kept THEN MixName(c.name^) END;
+    c := c.next
+  END;
+  FOR k := 0 TO 5 DO tag[k] := CHR(ORD("A") + SHORT(h MOD 26)); h := h DIV 26 END;
+  tag[6] := 0X;
+  name := S.Concat3(tag, "+", e.fontName^);
+  (* the clear part, with FontName's tag *)
+  i := 0;
+  IF ~Seek(t, e.l1, i, "/FontName") THEN RETURN FALSE END;
+  Token(t, e.l1, i, fn0); fn1 := i;
+  IF (fn1 = fn0) OR (t[fn0] # "/") THEN RETURN FALSE END;
+  o := Out.New();
+  Out.Bytes(o, t^, fn0 + 1); Out.String(o, name^);
+  FOR k := fn1 TO e.l1 - 1 DO Out.Char(o, t[k]) END;
+  l1 := SHORT(Out.Length(o));
+  (* the private part, the kept entries alone *)
+  NEW(t, n + 1); k := 0;
+  FOR i := 0 TO first.start - 1 DO t[k] := p[i]; INC(k) END;
+  c := first;
+  WHILE c # NIL DO
+    IF c.kept THEN
+      FOR i := c.start TO c.end - 1 DO t[k] := p[i]; INC(k) END
+    END;
+    c := c.next
+  END;
+  FOR i := rest TO n - 1 DO t[k] := p[i]; INC(k) END;
+  Encrypt(o, t, k);
+  l2 := k;
+  (* the trailer *)
+  t := Flatten(e.t1, e.l1 + e.l2 + e.l3);
+  FOR i := e.l1 + e.l2 TO e.l1 + e.l2 + e.l3 - 1 DO Out.Char(o, t[i]) END;
+  Out.Append(s, o);
+  RETURN TRUE
+END Type1Subset;
+
 (* The embedded font and its descriptor, once: the name it is given is
    known after *)
 PROCEDURE Write*(f: P.File; e: Embed);
   VAR o, s: Out.Stream; file, k, dn: INTEGER; g: LONGINT; keep: Cff.Used;
     tag: ARRAY 8 OF CHAR; out: OT.Bytes; len: LONGINT;
     why: ARRAY 128 OF CHAR; dict: ARRAY 96 OF CHAR; ok: BOOLEAN;
+    sub: Out.Stream; l1, l2: LONGINT;
 BEGIN
   IF e.written THEN RETURN END;
   e.written := TRUE;
@@ -885,8 +1212,12 @@ BEGIN
       END
     END
   ELSE
-    e.name := e.fontName;
-    dn := 0; Dict(dict, dn, "/Length1", e.l1); Dict(dict, dn, "/Length2", e.l2);
+    (* a subset if its private part can be read, else whole *)
+    sub := Out.New();
+    IF Type1Subset(e, sub, e.name, l1, l2) THEN e.t1 := sub
+    ELSE e.name := e.fontName; l1 := e.l1; l2 := e.l2
+    END;
+    dn := 0; Dict(dict, dn, "/Length1", l1); Dict(dict, dn, "/Length2", l2);
     Dict(dict, dn, "/Length3", e.l3);
     file := P.Reserve(f); P.Stream(f, file, dict, e.t1); e.t1 := NIL;
     ok := TRUE

@@ -71,7 +71,7 @@ A font's OpenType file
 URW's naming of 2020)
 is taken where there is one,
 and only the glyphs the document uses are embedded;
-otherwise its Type 1 file is embedded whole:
+otherwise its Type 1 file is, cut to the same glyphs:
 .IR name .t1
 (2020), or
 .IR name .pfb
@@ -110,7 +110,7 @@ glyphs the document uses,
 a TrueType font,
 or a CID-keyed OpenType one,
 as a CID font set by glyph id;
-PFA and PFB fonts are embedded whole.
+PFA and PFB fonts are embedded as subsets too.
 A supplied file that is missing or damaged gives
 .IR dpost 's
 message and exit status.
@@ -386,7 +386,6 @@ For now it sets text, in every font troff mounts or supplies, drawing, colors an
 .BR charlib .
 Marks, links, bookmarks and pictures
 are warned of and passed over.
-Type 1 fonts are embedded whole.
 .SH "SEE ALSO"
 .IR dpost (1),
 .IR troff (1)

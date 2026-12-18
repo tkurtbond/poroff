@@ -15,7 +15,11 @@
 #                 CID 100 more than its index, so a reader that took
 #                 the one for the other would draw the wrong glyph
 #   tiny.pfa      Type 1, its encrypted part binary
-#   tiny.pfb      Type 1 in PFB segments
+#   tiny.pfb      Type 1 in PFB segments, lenIV 2
+#
+# The Type 1 fonts have, besides, acute, and Aacute and eacute built
+# from it by seac, and bullet drawn by a Subr, so that a subset keeps
+# seac's parts and the Subrs (Phase 16.4, chunk 4a, part 2).
 #
 # Part of poroff's tests: BSD 3-Clause (LICENSE).
 
@@ -159,6 +163,34 @@ def opentype(ps, gs, cid):
         (b"post", otf.post())])
 
 
+def t1extra(gs):
+    """(subrs, extra glyphs) for the Type 1 fonts: Subrs 0 to 3 the
+    hint replacement's and flex's, which return at once, Subr 4
+    bullet's rectangle; acute, and Aacute and eacute by seac"""
+    g = {n: (w, b) for n, w, b in urw.afm_glyphs("R")}
+    n = urw.t1num
+    w, (x0, y0, x1, y1) = g["bullet"]
+    ret = b"\x0b"
+    rect = (n(0) + n(y0) + b"\x15" + n(x1 - x0) + n(0) + b"\x05"
+            + n(0) + n(y1 - y0) + b"\x05" + n(x0 - x1) + n(0) + b"\x05"
+            + ret)
+    subrs = [ret, ret, ret, ret, rect]
+    bullet = (n(x0) + n(w) + b"\x0d" + n(4) + b"\x0a"  # callsubr
+              + b"\x09\x0e")
+    aw, ab = g["acute"]
+
+    def seac(base, ady):
+        bw, bb = g[base]
+        adx = (bw - aw) // 2
+        return (n(bb[0]) + n(bw) + b"\x0d"
+                + n(ab[0]) + n(adx) + n(ady) + n(ord(base[0]))
+                + n(0o302) + b"\x0c\x06")  # seac: acute is 0302
+    extra = [("acute", urw.t1rect(aw, ab)), ("Aacute", seac("A", 212)),
+             ("eacute", seac("e", 0))]
+    t1 = [(nm, w, b) for nm, w, b, _ in gs if nm != "bullet"]
+    return t1, subrs, extra + [("bullet", bullet)]
+
+
 def main():
     d = "test/embed"
     os.makedirs(d, exist_ok=True)
@@ -166,10 +198,10 @@ def main():
     urw.write(d + "/tiny.ttf", truetype("TinyTrue", gs))
     urw.write(d + "/tiny.otf", opentype("TinyCFF", gs, False))
     urw.write(d + "/tinycid.otf", opentype("TinyCID", gs, True))
-    t1 = [(nm, w, b) for nm, w, b, _ in gs]
-    c, e, t = urw.type1("TinyType1", t1, "bin")
+    t1, subrs, extra = t1extra(gs)
+    c, e, t = urw.type1("TinyType1", t1, "bin", subrs, extra)
     urw.write(d + "/tiny.pfa", c + e + t)
-    c, e, t = urw.type1("TinyPfb", t1, "bin")
+    c, e, t = urw.type1("TinyPfb", t1, "bin", subrs, extra, 2)
     urw.write(d + "/tiny.pfb", urw.seg(1, c) + urw.seg(2, e) + urw.seg(1, t)
               + b"\x80\x03")
 

@@ -239,9 +239,11 @@ def opentype(fontname, gs):
 
 # Type 1
 
-def type1(fontname, gs, form):
+def type1(fontname, gs, form, subrs=(), extra=(), lenIV=4):
     """A Type 1 font: (cleartext, encrypted part, trailer). form: "bin"
-    or "hex", the encrypted part's"""
+    or "hex", the encrypted part's; subrs, the Subrs' charstrings;
+    extra, (name, charstring) for glyphs drawn otherwise than as a
+    rectangle; lenIV, the random bytes before each charstring"""
     box = bbox(gs)
     clear = ("%%!PS-AdobeFont-1.0: %s 1.0\n"
              "11 dict begin\n"
@@ -259,11 +261,17 @@ def type1(fontname, gs, form):
             b"/ND{noaccess def}executeonly def\n"
             b"/NP{noaccess put}executeonly def\n"
             b"/BlueValues [] ND\n/MinFeature{16 16}ND\n"
-            b"/password 5839 def\n/Subrs 0 array ND\n"
-            + ("2 index /CharStrings %d dict dup begin\n"
-               % (len(gs) + 1)).encode())
-    for n, w, b in [(".notdef", 0, None)] + gs:
-        cs = encrypt(b"\0\0\0\0" + t1rect(w, b), 4330)
+            b"/password 5839 def\n"
+            + (b"/lenIV %d def\n" % lenIV if lenIV != 4 else b"")
+            + b"/Subrs %d array" % len(subrs) + (b"\n" if subrs else b" "))
+    for k, cs in enumerate(subrs):
+        cs = encrypt(b"\0" * lenIV + cs, 4330)
+        priv += b"dup %d %d RD " % (k, len(cs)) + cs + b" NP\n"
+    priv += (b"ND\n" + ("2 index /CharStrings %d dict dup begin\n"
+                        % (len(gs) + len(extra) + 1)).encode())
+    glyphs = [(n, t1rect(w, b)) for n, w, b in [(".notdef", 0, None)] + gs]
+    for n, cs in glyphs + list(extra):
+        cs = encrypt(b"\0" * lenIV + cs, 4330)
         priv += ("/%s %d RD " % (n, len(cs))).encode() + cs + b" ND\n"
     priv += (b"end\nend\nreadonly put\nnoaccess put\n"
              b"dup /FontName get exch definefont pop\n"

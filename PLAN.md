@@ -8598,7 +8598,8 @@ until the user asks for it.
     (as ps2pdf does), found through a setting or a variable (to
     settle when chunk 3 reaches it, with where each host keeps them).
   - #5a: OpenType and TrueType fonts embedded as subsets
-    (`OpenTypeSubset`), a supplied Type 1 font whole.
+    (`OpenTypeSubset`), a supplied Type 1 font whole (amended by
+    chunk 4's #2b: Type 1 fonts too as subsets, chunk 4a, part 2).
   - #6a: an EPS picture made a PDF form by gs, as polout's
     LoutPDFForm does; `x X PS` and `PSSetup` warned of and left out;
     `DrawPath`'s usual operators understood.
@@ -8733,7 +8734,7 @@ Part 2, charlib (2026-12-17, poc 0.21.0, on atla):
 
 #### Phase 16.4, chunk 4a: fonts mounted by path and supplied
 
-Open. Chunk 4's #5a gave these fonts a chunk of their own, before
+Done (2026-12-17, on atla, poc 0.21.0): parts 1 and 2 below. Chunk 4's #5a gave these fonts a chunk of their own, before
 marks and links. troff writes a font mounted by its path as `x font N
 name path`, the name its PostScript name (RoffOtf's), and `x X
 SupplyFont name path` only when `.fp` has its fourth argument. RoffOtf
@@ -8818,6 +8819,48 @@ CFF font.
   must be at 931ee94 or later. Built again from clean against it,
   `make test` passes and valgrind is clean on dpdf's 73 cases and
   dpost's 183, no case's output changed (atla, 2026-12-17).
+
+##### Phase 16.4, chunk 4a, part 2: Type 1 subsets
+
+Done (2026-12-17, on atla, poc 0.21.0). Chunk 4's #2b: DpdfEmbed's
+`Type1Subset` decrypts a Type 1 font's private part, keeps its
+CharStrings' `.notdef`, the glyphs the document shows and, until none
+is added, the base and accent of each kept glyph built by `seac`
+(their StandardEncoding codes named through PdfEnc), keeps the Subrs
+and the rest whole, and encrypts it again with its first four bytes;
+`/FontName` in the clear part, and the PDF font, get a subset tag
+made from the font's name and the glyphs kept. It reads `/lenIV`, and
+an entry's `RD` and `ND` by position, not by name (`-|`, `|-`). A
+private part not laid out as Type 1 Font Format's chapter 2 lays it
+out is embedded whole, as before. This is the URW `.t1` and `.pfb`
+and the supplied PFA and PFB alike.
+
+- A finding, fixed while writing it: a glyph's name can't be copied
+  with `RoffStrings.Sub`, which stops at a 0X, and the decrypted part
+  holds many; every name came out empty, nothing was kept, and
+  ghostscript called the font invalid.
+- `tools/mkurwtests`' `type1` takes Subrs, glyphs drawn otherwise than
+  as rectangles, and `lenIV` (its own fonts unchanged, byte for byte);
+  `tools/mkembedtests` gives `tiny.pfa` and `tiny.pfb` `acute`,
+  `Aacute` and `eacute` built by `seac`, and `bullet` drawn by Subr 4
+  (Subrs 0 to 3 returning at once), `tiny.pfb` with `lenIV` 2.
+- New case `embed-seac`: Aacute, eacute and bullet in both; in the
+  italic line (`tiny.pfb`) A and e are shown only through `seac`. The
+  subsets keep `acute`, A, e and all five Subrs; with `seac`'s parts
+  not kept (a mutation, seen to take in the source) the page draws
+  differently. The page draws the same in ghostscript and poppler as
+  the whole fonts embedded by f2855c5's dpdf (7031 bytes against
+  14662).
+- Six earlier cases' outputs changed in their Type 1 fonts alone
+  (`embed-supply`, `fonts-all`, `text`, `text-more`, `urw-forms`,
+  `urw-noglyph`), each drawing the same as before in ghostscript at
+  100 dpi, 25 to 45% smaller.
+- With Fedora's real URW `.t1` fonts (a directory of only the `.t1`
+  and `.afm` files), `fonts-all` gives 38 Type 1 subsets: 111 KB where
+  the whole fonts gave 5.0 MB, drawing the same in ghostscript and
+  poppler; `qpdf --check` finds no errors.
+- `make test` passes, and `make valgrind VGTOOLS=dpdf` is clean on its
+  74 cases (atla, 2026-12-17). Pure Oberon, so atla alone.
 
 #### Phase 16.4, chunk 3: embedded fonts
 

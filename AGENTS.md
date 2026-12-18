@@ -585,6 +585,11 @@ dpost's messages for a damaged supplied file; its cases use small
 fonts `tools/mkembedtests` makes in `test/embed`, and dpost's 48
 `supply-*` cases run through dpdf too. Its 73 cases pass, `make test`
 passes and valgrind is clean on dpdf's and dpost's cases.
+Part 2 is done (2026-12-17, on atla), and with it chunk 4a: Type 1
+fonts, URW's and supplied, are embedded as the subset of their
+CharStrings the document uses, with `seac`'s parts and the Subrs
+(chunk 4's #2b), drawing as the whole fonts did. Its 74 cases pass,
+`make test` passes and valgrind is clean on them.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`
