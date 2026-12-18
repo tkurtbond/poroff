@@ -79,7 +79,9 @@ Each is described in full in its tool's section.
   [the date](#the-date-planmd-phase-62-3c)); it places PDF and SVG
   pictures, made EPS by `pdftops` and `rsvg-convert`, and passes over
   JPEG and PNG ones with a warning
-  ([details](#pdf-svg-jpeg-and-png-pictures-planmd-phase-164-chunk-6-part-4-1a-2a-5b)).
+  ([details](#pdf-svg-jpeg-and-png-pictures-planmd-phase-164-chunk-6-part-4-1a-2a-5b)),
+  and warns of a character in no font, which heirloom's leaves out
+  silently ([details](#a-character-in-no-font-planmd-phase-164-chunk-7-1b)).
 - **pic and grap** give a picture or graph with an error up as gpic
   does, and exit with status 1 after one
   ([pic](#a-picture-given-up-after-an-error-the-users-1b-2026-12-13),
@@ -1366,6 +1368,20 @@ isn't looked at. GNU's grops places only EPS; gropdf places PDF too.
 
 Tests: `pic-pdf`, `pic-svg`, `pic-convert-errors`,
 `pic-convert-fail`, `pic-convert-noprog`, `pic-convert-off`.
+
+### A character in no font (PLAN.md, Phase 16.4, chunk 7, #1b)
+
+heirloom's dpost leaves out a character that neither the font set nor
+any special font has, a name (`C`) or a code (`c`), without a word.
+poroff's dpost, and dpdf, warn of it, "character NAME is in no font
+(font F): left out", F the font set's name, once for each name in
+each font, and go on; the exit status stays 0. troff nearly always writes only the characters its
+fonts have, but not always: the troff manual set in TeX Gyre fonts
+(`make compare`'s run 6) has `\(ps`, `\(-+` and `\(pp` in no font,
+which heirloom's dpost drops silently.
+
+Tests: `char-missing` (dpost's and dpdf's), and the warnings in
+`afm-e1` to `afm-e5`, `afm-text`, `afm-vectors` and `specials`.
 
 ## troff
 

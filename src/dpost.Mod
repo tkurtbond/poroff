@@ -1168,12 +1168,12 @@ END Fit;
    character from a special font sets horscale back to 1. An AFM font's
    character with no code is given its place in fitab, plus 32, which
    AddOctal finds in its encoding vectors. *)
-PROCEDURE Put1(c: INTEGER);
+PROCEDURE Put1(c: INTEGER): BOOLEAN;
   VAR i, j, k, ofont, code, n: INTEGER; m: F.Mount; x: REAL;
 BEGIN
   lastc := c;  (* Charlib needs the character, not its code *)
   DEC(c, 32);
-  IF c <= 0 THEN RETURN END;
+  IF c <= 0 THEN RETURN TRUE END;
   k := C.font; ofont := C.font;
   i := Fit(k, c);
   IF (i = 0) & (F.smnt > 0) THEN
@@ -1203,10 +1203,11 @@ BEGIN
       IF widthfac = 1 THEN lastw := C.Trunc(lastw) END;
       IF (track # 0) & (encoding # MaxEncoding + 2) THEN lastw := lastw + track END;
       IF (code = RoffAfm.NoCode) & (m.afm # NIL) THEN code := c + 32 END;
-      Oput(code)
+      Oput(code); i := -1
     END
   END;
-  IF C.font # ofont THEN SetFont(ofont) END
+  IF C.font # ofont THEN SetFont(ofont) END;
+  RETURN i = -1
 END Put1;
 
 (* The character named s: put1s. "PS" and a PostScript name is the
@@ -1221,7 +1222,10 @@ BEGIN
       IF np # NIL THEN
         m := np.fival[0];
         IF m = RoffAfm.NoCode THEN m := np.fival[1] END;
-        IF m # RoffAfm.NoCode THEN Put1(m + 32); RETURN END
+        IF m # RoffAfm.NoCode THEN
+          IF ~Put1(m + 32) THEN C.NoFont(s) END;
+          RETURN
+        END
       END
     END
   END;
@@ -1233,7 +1237,9 @@ BEGIN
       INC(put1sIndex)
     END
   END;
-  IF put1sIndex < d.nnames THEN Put1(put1sIndex + 128) ELSE put1sIndex := 0 END
+  IF put1sIndex >= d.nnames THEN put1sIndex := 0; C.NoFont(s)
+  ELSIF ~Put1(put1sIndex + 128) THEN C.NoFont(s)
+  END
 END Put1s;
 
 (* Drawing: draw.c *)
@@ -1981,7 +1987,10 @@ END Done;
 (* The writer of PostScript, DpostCore's commands done as dpost does them *)
 
 PROCEDURE (w: PsWriter) Start*; BEGIN Redirect(-1) END Start;
-PROCEDURE (w: PsWriter) Char*(c: INTEGER); BEGIN Put1(c) END Char;
+PROCEDURE (w: PsWriter) Char*(c: INTEGER);
+BEGIN
+  IF ~Put1(c) THEN C.NoFontCode(c) END
+END Char;
 PROCEDURE (w: PsWriter) CharName*(name-: ARRAY OF CHAR); BEGIN Put1s(name) END CharName;
 
 PROCEDURE (w: PsWriter) Number*(n: INTEGER);

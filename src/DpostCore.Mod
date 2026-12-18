@@ -106,6 +106,9 @@ TYPE
   Writer* = POINTER TO WriterDesc;
   WriterDesc* = RECORD END;
 
+  Missing = POINTER TO MissingDesc;
+  MissingDesc = RECORD key: S.String; next: Missing END;
+
 VAR
   writer*: Writer;
 
@@ -138,6 +141,8 @@ VAR
   bookmarks*: Bookmarks;
   nbookmarks*: INTEGER;
   floatLimit: LONGREAL;  (* FLT_MAX and half its last place *)
+  (* the characters warned of as in no font, as "font name" *)
+  missing: Missing;
 
 (* The writer's methods *)
 
@@ -223,6 +228,41 @@ PROCEDURE Fatal*(msg-, arg-: ARRAY OF CHAR);
 BEGIN
   RoffDiag.Begin; RoffDiag.String(msg); RoffDiag.String(arg); Fail(TRUE)
 END Fatal;
+
+(* The character name, in no font dpost or dpdf has: warned of, with
+   the font set, once for each name in each font (the user's #1b, 2026-12-18), where the
+   C leaves it out without a word *)
+PROCEDURE NoFont*(name-: ARRAY OF CHAR);
+  VAR key, fn: S.String; m: Missing;
+BEGIN
+  fn := NIL;
+  IF (font >= 0) & (font < LEN(F.mounts)) THEN fn := F.mounts[font].name END;
+  IF fn = NIL THEN fn := S.New("") END;
+  key := S.Concat3(fn^, " ", name);
+  m := missing;
+  WHILE (m # NIL) & ~S.Equal(m.key^, key^) DO m := m.next END;
+  IF m = NIL THEN
+    NEW(m); m.key := key; m.next := missing; missing := m;
+    RoffDiag.Begin; RoffDiag.String("character "); RoffDiag.String(name);
+    RoffDiag.String(" is in no font");
+    IF fn^ # "" THEN RoffDiag.String(" (font "); RoffDiag.String(fn^); RoffDiag.Char(")") END;
+    RoffDiag.String(": left out"); Fail(FALSE)
+  END
+END NoFont;
+
+(* The character of code c, as put1 has it, in no font: NoFont *)
+PROCEDURE NoFontCode*(c: INTEGER);
+  VAR d: RoffDev.Device; s: ARRAY 5 OF CHAR;
+BEGIN
+  d := F.dev;
+  IF (c >= 128) & (d # NIL) & (c - 128 < d.nnames) THEN NoFont(d.names[c - 128]^)
+  ELSIF (c > 32) & (c < 127) THEN s[0] := CHR(c); s[1] := 0X; NoFont(s)
+  ELSE
+    s[0] := "\"; s[1] := CHR(ORD("0") + c DIV 64 MOD 8);
+    s[2] := CHR(ORD("0") + c DIV 8 MOD 8); s[3] := CHR(ORD("0") + c MOD 8);
+    s[4] := 0X; NoFont(s)
+  END
+END NoFontCode;
 
 (* The int that a double x becomes in C, for the x dpost has *)
 PROCEDURE Trunc*(x: LONGREAL): INTEGER;
@@ -852,7 +892,7 @@ PROCEDURE Init;
 BEGIN
   writer := NIL;
   realdev := S.New("post"); devname := S.New(""); realIsDev := FALSE;
-  res := 0; printed := 0; ignore := FALSE; lineno := 0;
+  res := 0; printed := 0; ignore := FALSE; lineno := 0; missing := NIL;
   NEW(olist, 16); nolist := 0;
   font := 0; subfont := 0; size := 1; nsizes := 1; unitwidth := 0;
   fractsize := 0; horscale := 1; pstab := NIL;

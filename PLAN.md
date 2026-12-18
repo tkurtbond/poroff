@@ -8654,6 +8654,26 @@ sets it; turning the fallback off fails that case. The three cases
 embedding `tiny.otf` change only in its subset's tag, length and the
 offsets after it.
 
+A character in no font (the user's choice, 2026-12-18, "#1b"):
+heirloom's dpost leaves a character out without a word when neither
+the font set nor a special font has it (`put1s` finds no name, or
+`put1` no font), and poroff's dpost and dpdf did the same. The
+choices were #1a, keep the silence; #1b, warn once for each name in
+each font, "character NAME is in no font: left out", exit status 0;
+#1c, warn every time. The user then had the font set's name added:
+"character NAME is in no font (font F): left out". Done (2026-12-18,
+on atla): `DpostCore.NoFont` and `NoFontCode` warn, keyed by the font's name and the character's;
+both programs' `Put1` says whether it set the character. Tests:
+`test/cases/dpost/char-missing` (`.differs`) and
+`test/cases/dpdf/char-missing`; the warnings now in eight of dpost's
+cases (`afm-e1` to `afm-e5`, `afm-text`, `afm-vectors`, `specials`,
+each `.differs`) and dpdf's `charlib-ps`. The output is the
+reference's in each, and listed in `docs/user/differences.md`. In
+`make compare` (673 of 687, as before), the troff manual in TeX Gyre
+(run 6, already agreed) now warns of `ps`, `-+` and `pp`, in no font
+there, which the reference's dpost drops silently too. `make test`
+passes and `make valgrind VGTOOLS="dpost dpdf"` is clean.
+
 #### Phase 16.4, chunk 6: pictures (Done, 2026-12-18)
 
 Besides the overall #6a and #7a (EPS through gs as a PDF form, `x X

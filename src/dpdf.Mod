@@ -1459,12 +1459,12 @@ END DrawGlyph;
 (* Character c: in the font set, or else in the first special font that
    has it, from smnt on: put1. As dpost does, a character from a special
    font sets horscale back to 1. *)
-PROCEDURE Put1(c: INTEGER);
+PROCEDURE Put1(c: INTEGER): BOOLEAN;
   VAR i, j, k, ofont: INTEGER; m: F.Mount;
 BEGIN
   lastc := c;  (* Charlib needs the character, not its code *)
   DEC(c, 32);
-  IF c <= 0 THEN RETURN END;
+  IF c <= 0 THEN RETURN TRUE END;
   k := C.font; ofont := C.font;
   i := Fit(k, c);
   IF (i = 0) & (F.smnt > 0) THEN
@@ -1480,9 +1480,10 @@ BEGIN
   END;
   IF i # 0 THEN
     m := F.mounts[k];
-    IF (i < LEN(m.code^)) & (m.code[i] # 0) THEN DrawGlyph(k, i) END
+    IF (i < LEN(m.code^)) & (m.code[i] # 0) THEN DrawGlyph(k, i); i := -1 END
   END;
-  IF C.font # ofont THEN SetFont(ofont) END
+  IF C.font # ofont THEN SetFont(ofont) END;
+  RETURN i = -1
 END Put1;
 
 (* The character named s: put1s. "PS" and a PostScript name is the
@@ -1497,7 +1498,10 @@ BEGIN
       IF np # NIL THEN
         m := np.fival[0];
         IF m = RoffAfm.NoCode THEN m := np.fival[1] END;
-        IF m # RoffAfm.NoCode THEN Put1(m + 32); RETURN END
+        IF m # RoffAfm.NoCode THEN
+          IF ~Put1(m + 32) THEN C.NoFont(s) END;
+          RETURN
+        END
       END
     END
   END;
@@ -1509,7 +1513,9 @@ BEGIN
       INC(put1sIndex)
     END
   END;
-  IF put1sIndex < d.nnames THEN Put1(put1sIndex + 128) ELSE put1sIndex := 0 END
+  IF put1sIndex >= d.nnames THEN put1sIndex := 0; C.NoFont(s)
+  ELSIF ~Put1(put1sIndex + 128) THEN C.NoFont(s)
+  END
 END Put1s;
 
 (* N n: code n of the font set, as dpost's oput writes it: in an AFM
@@ -2207,7 +2213,10 @@ BEGIN
   placed := FALSE
 END Start;
 
-PROCEDURE (w: Writer) Char*(c: INTEGER); BEGIN Put1(c) END Char;
+PROCEDURE (w: Writer) Char*(c: INTEGER);
+BEGIN
+  IF ~Put1(c) THEN C.NoFontCode(c) END
+END Char;
 PROCEDURE (w: Writer) CharName*(name-: ARRAY OF CHAR); BEGIN Put1s(name) END CharName;
 PROCEDURE (w: Writer) Number*(n: INTEGER); BEGIN Number(n) END Number;
 PROCEDURE (w: Writer) Draw*(VAR c: D.Command); BEGIN Draw(c) END Draw;
