@@ -37,7 +37,13 @@ polibz needs zlib's header and library (on Fedora
 
 The tools need nothing at run time beyond the C and maths libraries,
 zlib, and their own data directory. ghostscript (`ps2pdf`) turns dpost's
-PostScript into PDF.
+PostScript into PDF. dpdf runs ghostscript (`gs`) to place EPS and
+PostScript pictures, and `rsvg-convert` (librsvg) to place SVG ones;
+the tests run both, found on `PATH`. `rsvg-convert` is in Fedora's
+`librsvg2-tools`, FreeBSD's `librsvg2-rust`, and NetBSD's and
+OpenBSD's `librsvg`. Before 2.50 (OpenBSD i386 has only 2.40)
+rsvg-convert makes pictures the wrong size and leaves out their
+stylesheets; the SVG cases are skipped there.
 
 poroff builds and passes its tests on:
 

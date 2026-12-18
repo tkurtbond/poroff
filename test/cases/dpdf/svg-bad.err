@@ -1,0 +1,1 @@
+dpdf: picture ../../pictures/bad.svg makes rsvg-convert fail: ...: passed over (line 13)

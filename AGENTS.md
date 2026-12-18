@@ -616,7 +616,14 @@ turned by its EXIF orientation, a PNG's decoded or, unless `-d`, its
 data as it is with PNG's predictors, alpha a soft mask, ICC profiles
 embedded (the user's #1a to #4a); test pictures from
 `tools/mkpictests`. Its 115 cases pass, `make test` passes and
-valgrind is clean on dpdf's cases.
+valgrind is clean on dpdf's cases. Part 3 is done (2026-12-17, on
+atla): dpdf places SVG pictures, known by their content or gzipped,
+made PDF by `rsvg-convert` (`RSVG_CONVERT` names another), a file's
+picture given by its path so its relative references resolve (the
+user's #1b #2a #3a #4b #5b). Its 120 cases pass, `make
+test` passes and valgrind is clean on dpdf's and dpost's cases, and
+the tests pass on the five x86 BSD hosts, cymoril skipping the SVG
+cases its rsvg-convert 2.40 is too old for (`name.needs`).
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`
@@ -742,7 +749,13 @@ PLAN.md, "Testing", has the details. In short:
   modification time, the tool run under `TZ=UTC0` (vgrind's header).
   dpdf's picture cases run gs, found on `PATH`; their output is the
   same under gs 10.06.0, 10.07.1 and 10.08.0 (2026-12-17), since dpdf
-  copies only what gs's page draws.
+  copies only what gs's page draws. Its SVG cases (`svg-*`) run
+  rsvg-convert, found on `PATH`; their expected output is
+  rsvg-convert 2.62.3's. A `name.needs`, a line `program version`
+  (`rsvg-convert 2.50`), skips a case where the program is missing or
+  older (OpenBSD i386's 2.40), and a `name.errsed`, a sed script, is
+  applied to its standard error, to leave out another program's own
+  wording.
   Expected `.err` and `.status`
   are left out when empty or 0. An empty `name.differs` marks a case
   that shows a difference listed in `docs/user/differences.md`: its
@@ -859,7 +872,12 @@ with T a session directory under `/usr/local/sw/tmp`. OpenBSD's
 pounicode, pounix, pofonts, poDateTime and polibz installed for `-OC`
 in `~/.local/lib/poc`; polibz (41f9ec9, from a `git archive`, its
 tests passing there) was installed on the five x86 hosts on
-2026-12-17, and is still to go to rackhir and sadric; pofonts was there at its 9bc2a0b on 2026-12-07,
+2026-12-17, and is still to go to rackhir and sadric. librsvg
+(rsvg-convert, for dpdf's SVG cases) was installed on the six on
+2026-12-17, as root: `librsvg2-rust` on FreeBSD (2.62.3, by the
+user), `librsvg` on NetBSD (2.62.3) and OpenBSD (2.62.1 on jherek,
+2.40.21, the C one, on cymoril, the only one for i386); sadric has
+none yet. pofonts was there at its 9bc2a0b on 2026-12-07,
 and poDateTime's `Calendar` and `TimeZones` were there for `-OC` on all
 six on 2026-12-07 (which version is still to be checked);
 pounix was installed on all six on 2026-11-23 (from a `git archive` of

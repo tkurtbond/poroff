@@ -52,6 +52,19 @@
 #   lossless.jpg, arith.jpg, twelve.jpg, cut.jpg  refused: lossless,
 #                arithmetic-coded, 12-bit, ending before its scan
 #
+# and the SVG ones (part 3), which dpdf makes PDF through rsvg-convert,
+# with no text or raster images in them, so that what rsvg-convert
+# makes has no stream but the page's content, which dpdf writes again
+# itself, and doesn't depend on zlib:
+#
+#   shapes.svg   3 by 2 inches, its viewBox scaled: fills, strokes, a
+#                path, a translucent circle; shapes.svgz, it gzipped
+#   viewbox.svg  a viewBox alone, its pixels CSS's 96 to the inch
+#   prolog.svg   a byte-order mark, an XML declaration, a comment and a
+#                DOCTYPE with an entity before its svg element
+#   styled.svg   coloured by svg.css, named by a relative path
+#   bad.svg      not well-formed
+#
 # Part of poroff's tests: BSD 3-Clause (LICENSE).
 
 import io
@@ -465,6 +478,51 @@ def jpegs():
         "cut.jpg": jpeg("RGB", [])[:200],
     }
 
+SHAPES = b"""<svg xmlns="http://www.w3.org/2000/svg" width="3in" height="2in"
+     viewBox="0 0 300 200">
+  <rect x="0" y="0" width="300" height="200" fill="#eee" stroke="#000"
+        stroke-width="2"/>
+  <rect x="20" y="20" width="120" height="70" fill="#c33"/>
+  <circle cx="200" cy="110" r="60" fill="#36c" fill-opacity="0.5"/>
+  <path d="M20 180 L80 110 Q120 60 160 180 Z" fill="none" stroke="#393"
+        stroke-width="6" stroke-linejoin="round"/>
+</svg>
+"""
+
+VIEWBOX = b"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 72">
+  <rect x="4" y="4" width="136" height="64" fill="#fc3" stroke="#000"/>
+</svg>
+"""
+
+PROLOG = (b"\xef\xbb\xbf<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+          b"<!-- a comment <svg> inside it -->\n"
+          b"<!DOCTYPE svg [\n  <!ENTITY c \"#36c\">\n]>\n"
+          b"<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1in\" "
+          b"height=\"1in\" viewBox=\"0 0 10 10\">\n"
+          b"  <rect width=\"10\" height=\"10\" fill=\"&c;\"/>\n</svg>\n")
+
+STYLED = b"""<?xml version="1.0"?>
+<?xml-stylesheet type="text/css" href="svg.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1in" height="1in"
+     viewBox="0 0 10 10">
+  <rect class="box" width="10" height="10"/>
+</svg>
+"""
+
+CSS = b".box { fill: #393; }\n"
+
+BADSVG = b"""<svg xmlns="http://www.w3.org/2000/svg" width="1in" height="1in">
+  <rect width="10" height="10"
+</svg>
+"""
+
+def svgs():
+    import gzip
+    return {"shapes.svg": SHAPES,
+            "shapes.svgz": gzip.compress(SHAPES, mtime=0),
+            "viewbox.svg": VIEWBOX, "prolog.svg": PROLOG,
+            "styled.svg": STYLED, "svg.css": CSS, "bad.svg": BADSVG}
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, make in (("plain.pdf", plain), ("xstm.pdf", xstm),
@@ -474,7 +532,8 @@ def main():
                        ("empty.eps", lambda: EMPTY), ("bad.ps", lambda: BAD)):
         with open(os.path.join(OUT, name), "wb") as f:
             f.write(make())
-    for name, data in list(pngs().items()) + list(jpegs().items()):
+    for name, data in (list(pngs().items()) + list(jpegs().items())
+                       + list(svgs().items())):
         with open(os.path.join(OUT, name), "wb") as f:
             f.write(data)
 

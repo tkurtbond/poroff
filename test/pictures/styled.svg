@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<?xml-stylesheet type="text/css" href="svg.css"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1in" height="1in"
+     viewBox="0 0 10 10">
+  <rect class="box" width="10" height="10"/>
+</svg>

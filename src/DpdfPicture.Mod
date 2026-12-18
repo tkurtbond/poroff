@@ -16,20 +16,32 @@ MODULE DpdfPicture;
    ps_include.ps, and quit too; the page is shown once, at the end.
    A JPEG or PNG picture is made an image by DpdfImage.
 
+   An SVG picture (XML whose first element is svg, or gzipped, as an
+   .svgz is) is made PDF by rsvg-convert, or the program RSVG_CONVERT
+   names, and its page copied in (the user's #2a, #1b, #4b, part 3). A
+   picture from a file is given by its name, so that the images and
+   stylesheets it names by a relative path are found beside it, as a
+   browser finds them; an in-line one goes on its standard input.
+
    A form made is kept, for the same picture again: by its page and its
    bytes, whatever its name, since an in-line picture may have a file's
-   name and other bytes, and two names may hold the same picture.
+   name and other bytes, and two names may hold the same picture. An
+   SVG file's name counts too, since what it names by a relative path
+   is found from it.
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
 IMPORT S := RoffStrings, Out := DpostOut, P := PdfFile,
-  Pic := DpostPicture, Image := DpdfImage, PdfRead, RoffPipe, UnixProcesses;
+  Pic := DpostPicture, Image := DpdfImage, PdfRead, RoffArgs, RoffPipe,
+  UnixProcesses;
 
 CONST
   (* what a picture is, by its first bytes *)
   KindPS = 0; KindPDF = 1; KindJPEG = 2; KindPNG = 3; KindSVG = 4;
   (* how far into a file "%PDF-" may be, as PDF readers allow *)
   PdfSearch = 1024;
+  (* how far into a file an SVG's svg element may begin *)
+  SvgSearch = 4096;
 
 TYPE
   (* a picture made a form: object num, drawing its picture's box
@@ -46,6 +58,7 @@ TYPE
     name, data: S.String;
     n: LONGINT;
     page: INTEGER;
+    file: BOOLEAN;
     form: Form;
     next: Made
   END;
@@ -83,6 +96,60 @@ BEGIN
   RETURN s[i] = 0X
 END At;
 
+(* Whether sp's picture is XML whose first element is svg, within
+   SvgSearch bytes: after a byte-order mark, white space, processing
+   instructions, comments and a document type declaration *)
+PROCEDURE IsSvg(VAR sp: Pic.Spec): BOOLEAN;
+  VAR i, end, depth: LONGINT; c: CHAR;
+
+  (* i moved past the first s after it, within end; FALSE if none *)
+  PROCEDURE Past(s-: ARRAY OF CHAR): BOOLEAN;
+    VAR k: LONGINT;
+  BEGIN
+    WHILE (i < end) & ~At(sp, i, s) DO INC(i) END;
+    IF i >= end THEN RETURN FALSE END;
+    k := 0;
+    WHILE s[k] # 0X DO INC(k) END;
+    INC(i, k);
+    RETURN TRUE
+  END Past;
+
+BEGIN
+  end := sp.n;
+  IF end > SvgSearch THEN end := SvgSearch END;
+  i := 0;
+  IF (sp.n >= 3) & (sp.data[0] = 0EFX) & (sp.data[1] = 0BBX) & (sp.data[2] = 0BFX) THEN
+    i := 3
+  END;
+  LOOP
+    WHILE (i < end) & ((sp.data[i] = " ") OR (sp.data[i] = 09X)
+        OR (sp.data[i] = 0AX) OR (sp.data[i] = 0DX)) DO
+      INC(i)
+    END;
+    IF (i >= end) OR (sp.data[i] # "<") THEN RETURN FALSE END;
+    IF At(sp, i, "<?") THEN
+      INC(i, 2); IF ~Past("?>") THEN RETURN FALSE END
+    ELSIF At(sp, i, "<!--") THEN
+      INC(i, 4); IF ~Past("-->") THEN RETURN FALSE END
+    ELSIF At(sp, i, "<!") THEN  (* a declaration, its subset in [] *)
+      INC(i, 2); depth := 0;
+      WHILE (i < end) & ((sp.data[i] # ">") OR (depth > 0)) DO
+        IF sp.data[i] = "[" THEN INC(depth)
+        ELSIF (sp.data[i] = "]") & (depth > 0) THEN DEC(depth)
+        END;
+        INC(i)
+      END;
+      IF i >= end THEN RETURN FALSE END;
+      INC(i)
+    ELSE
+      IF ~At(sp, i, "<svg") OR (i + 4 >= sp.n) THEN RETURN FALSE END;
+      c := sp.data[i + 4];
+      RETURN (c = " ") OR (c = 09X) OR (c = 0AX) OR (c = 0DX) OR (c = ">")
+        OR (c = "/")
+    END
+  END
+END IsSvg;
+
 (* What sp's picture is *)
 PROCEDURE Kind(VAR sp: Pic.Spec): INTEGER;
   VAR i: LONGINT; png: ARRAY 9 OF CHAR;
@@ -92,6 +159,9 @@ BEGIN
   IF (sp.n >= 3) & (sp.data[0] = 0FFX) & (sp.data[1] = 0D8X) & (sp.data[2] = 0FFX) THEN
     RETURN KindJPEG
   ELSIF At(sp, 0, png) THEN RETURN KindPNG
+  ELSIF (sp.n >= 2) & (sp.data[0] = 1FX) & (sp.data[1] = 8BX) OR IsSvg(sp) THEN
+    (* gzipped: an .svgz, since PostScript gzipped can't be drawn *)
+    RETURN KindSVG
   END;
   i := 0;
   WHILE (i < PdfSearch) & (i < sp.n) DO
@@ -149,20 +219,25 @@ BEGIN
   RETURN TRUE
 END FromPdf;
 
-(* The first line of gs's message, or what its ending says *)
-PROCEDURE GsFailed(VAR r: RoffPipe.Result; VAR why: ARRAY OF CHAR);
-  VAR i: LONGINT; t: S.String;
+(* The first line of program prog's message, or what its ending says *)
+PROCEDURE Failed(prog-: ARRAY OF CHAR; VAR r: RoffPipe.Result; VAR why: ARRAY OF CHAR);
+  VAR i, n: LONGINT; o: Out.Stream; t: S.String;
 BEGIN
-  IF ~r.exited THEN COPY("can't be made PDF: gs was ended by a signal", why)
-  ELSIF r.status = 127 THEN COPY("can't be made PDF: gs can't be run", why)
+  o := Out.New();
+  IF ~r.exited THEN
+    Out.String(o, "can't be made PDF: "); Out.String(o, prog);
+    Out.String(o, " was ended by a signal")
+  ELSIF r.status = 127 THEN
+    Out.String(o, "can't be made PDF: "); Out.String(o, prog);
+    Out.String(o, " can't be run")
   ELSE
+    Out.String(o, "makes "); Out.String(o, prog); Out.String(o, " fail");
     i := 0;
     WHILE (i < r.nerr) & (r.err[i] # 0AX) DO INC(i) END;
-    IF i = 0 THEN COPY("makes gs fail", why)
-    ELSE t := S.Sub(r.err^, 0, i); t := S.Concat("makes gs fail: ", t^); COPY(t^, why)
-    END
-  END
-END GsFailed;
+    IF i > 0 THEN Out.String(o, ": "); Out.Slice(o, r.err^, 0, i) END
+  END;
+  Flatten(o, t, n); COPY(t^, why)
+END Failed;
 
 (* The PostScript picture sp made a PDF by gs, and its page a form in
    f, moved back to where the picture's bounding box is *)
@@ -225,7 +300,7 @@ BEGIN
   IF ~RoffPipe.Run(cmd, data, n, r, why) THEN
     t := S.Concat("can't be made PDF: ", why); COPY(t^, why); RETURN FALSE
   END;
-  IF ~r.exited OR (r.status # 0) THEN GsFailed(r, why); RETURN FALSE END;
+  IF ~r.exited OR (r.status # 0) THEN Failed("gs", r, why); RETURN FALSE END;
   IF ~PdfRead.Open(r.out, r.nout, d, why) OR ~PdfRead.Form(d, 1, f, form.num, box, why) THEN
     t := S.Concat("can't be made PDF: gs's PDF ", why); COPY(t^, why); RETURN FALSE
   END;
@@ -233,6 +308,43 @@ BEGIN
   form.dx := lay.llx; form.dy := lay.lly;
   RETURN TRUE
 END FromPs;
+
+(* The SVG picture sp made a PDF by rsvg-convert, or RSVG_CONVERT's
+   program, and its page a form in f *)
+PROCEDURE FromSvg(VAR sp: Pic.Spec; f: P.File; VAR form: Form;
+    VAR why: ARRAY OF CHAR): BOOLEAN;
+  VAR
+    prog, t: S.String; cmd: UnixProcesses.Command; r: RoffPipe.Result;
+    d: PdfRead.Doc; box: ARRAY 4 OF LONGREAL; o: Out.Stream; n: LONGINT;
+BEGIN
+  IF sp.page # 1 THEN
+    o := Out.New(); Out.String(o, "has no page "); Out.Int(o, sp.page);
+    Out.String(o, " (it has 1)"); Flatten(o, t, n); COPY(t^, why);
+    RETURN FALSE
+  END;
+  prog := RoffArgs.Getenv("RSVG_CONVERT");
+  IF (prog = NIL) OR (prog[0] = 0X) THEN prog := S.New("rsvg-convert") END;
+  cmd := UnixProcesses.NewCommand(prog^);
+  UnixProcesses.Add(cmd, "-f"); UnixProcesses.Add(cmd, "pdf");
+  IF sp.file THEN
+    (* "--", so that a name begun with "-" is a file's *)
+    UnixProcesses.Add(cmd, "--"); UnixProcesses.Add(cmd, sp.name^);
+    t := S.New(""); n := 0
+  ELSE t := sp.data; n := sp.n
+  END;
+  IF ~RoffPipe.Run(cmd, t, n, r, why) THEN
+    t := S.Concat("can't be made PDF: ", why); COPY(t^, why); RETURN FALSE
+  END;
+  IF ~r.exited OR (r.status # 0) THEN Failed(prog^, r, why); RETURN FALSE END;
+  IF ~PdfRead.Open(r.out, r.nout, d, why) OR ~PdfRead.Form(d, 1, f, form.num, box, why) THEN
+    o := Out.New(); Out.String(o, "can't be made PDF: "); Out.String(o, prog^);
+    Out.String(o, "'s PDF "); Out.String(o, why); Flatten(o, t, n); COPY(t^, why);
+    RETURN FALSE
+  END;
+  form.llx := box[0]; form.lly := box[1]; form.urx := box[2]; form.ury := box[3];
+  form.dx := 0; form.dy := 0;
+  RETURN TRUE
+END FromSvg;
 
 (* The JPEG or PNG picture sp made an image in f, drawn by a form; it
    has one page *)
@@ -265,7 +377,9 @@ BEGIN
   kind := Kind(sp);
   m := made;
   (* the same bytes and page are the same picture, whatever its name *)
-  WHILE (m # NIL) & ~((m.page = sp.page) & Same(m.data, m.n, sp.data, sp.n)) DO
+  WHILE (m # NIL) & ~((m.page = sp.page) & Same(m.data, m.n, sp.data, sp.n)
+      & ((kind # KindSVG) OR (m.file = sp.file)
+        & (~sp.file OR S.Equal(m.name^, sp.name^)))) DO
     m := m.next
   END;
   IF m # NIL THEN form := m.form; RETURN TRUE END;
@@ -273,9 +387,11 @@ BEGIN
   | KindPDF: ok := FromPdf(sp, f, form, why)
   | KindPS: ok := FromPs(sp, f, compress, form, why)
   | KindJPEG, KindPNG: ok := FromImage(sp, f, compress, kind, form, why)
+  | KindSVG: ok := FromSvg(sp, f, form, why)
   END;
   IF ok THEN
     NEW(m); m.name := sp.name; m.data := sp.data; m.n := sp.n; m.page := sp.page;
+    m.file := sp.file;
     m.form := form; m.next := made; made := m
   END;
   RETURN ok

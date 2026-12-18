@@ -23,7 +23,10 @@
 # word, a time as touch -t takes it, is made CASE.in's modification
 # time before the run, and the tool runs with TZ=UTC0, for a tool that
 # prints its input's time (vgrind's header), so that a checkout's times
-# and a host's zone don't change the output. Writes its
+# and a host's zone don't change the output. If there is a file
+# CASE.errsed, a sed script, it is applied to the normalized standard
+# error, to leave out what another program says in its own words
+# (rsvg-convert's errors, which change with its version). Writes its
 # standard output to OUTBASE.out, its standard error to OUTBASE.err, both
 # normalized (tools/normalize), and its exit status to OUTBASE.status.
 # Used by mkcase, with the reference, and runcases, with poroff, so both
@@ -88,5 +91,10 @@ for f in $files; do
   fi
 done >> "$outbase.raw"
 "$here/normalize" < "$outbase.raw" > "$outbase.out" || exit 2
-"$here/normalize" < "$outbase.rawerr" > "$outbase.err" || exit 2
+if [ -f "$name.errsed" ]; then
+  "$here/normalize" < "$outbase.rawerr" | sed -f "$name.errsed" \
+    > "$outbase.err" || exit 2
+else
+  "$here/normalize" < "$outbase.rawerr" > "$outbase.err" || exit 2
+fi
 rm -f "$outbase.raw" "$outbase.rawerr"

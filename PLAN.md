@@ -273,7 +273,11 @@ are assigned.
   8.2). A `<name>.mtime` holds a time, as `touch -t` takes it, made
   `<name>.in`'s modification time before the run, the tool run under
   `TZ=UTC0`, for a tool that prints its input's time (vgrind's
-  header; Phase 16.1). An empty
+  header; Phase 16.1). A `<name>.needs`, a line `program version`,
+  skips the case ("skip - ") when the program isn't on `PATH` or its
+  `--version` is older, and a `<name>.errsed`, a sed script, is
+  applied to the standard error, to leave out another program's own
+  wording (dpdf's SVG cases; Phase 16.4, chunk 6, part 3). An empty
   `<name>.differs` marks a case showing a deliberate difference
   (decision 2): its expected files are poroff's, checked by hand, and
   `mkcase` refuses to remake them.
@@ -8745,6 +8749,69 @@ The user's choices (2026-12-17, "#1a #2a #3a #4a"):
   as device colour, as pdfTeX and img2pdf take them.
 - #4a: the picture's shape comes from its density (JFIF's, `pHYs`),
   so pixels that aren't square come out as the image means them.
+
+##### Phase 16.4, chunk 6, part 3: SVG (Done)
+
+Done (2026-12-17, poc 0.21.0, on atla): DpdfPicture makes an SVG
+picture PDF through `rsvg-convert -f pdf` (RoffPipe) and places it as
+part 1 places a PDF; rsvg-convert takes CSS's 96 px to the inch, so a
+`width="3in"` picture is 216 points. The user's choices (2026-12-17,
+"#1b #2a #3a #4b #5b"):
+
+- #1b: SVG is known by its content: XML whose first element is
+  `<svg` within the first 4 KB, after a byte-order mark, `<?…?>`,
+  comments and a DOCTYPE (with an internal subset); a gzipped file
+  (`.svgz`) is taken as SVG too, rsvg-convert reading it.
+- #2a: a picture read from a file is given to rsvg-convert by its
+  path (`-- name`), so its relative references (images, an
+  `<?xml-stylesheet?>`) resolve; an in-line picture goes on standard
+  input, where rsvg-convert leaves them out. DpostPicture's `Spec`
+  gained `file`; dpost's output is unchanged (its 183 cases). A file's
+  picture is one form by its name as well as its bytes, an in-line
+  one by its bytes.
+- #3a: a picture rsvg-convert can't make is warned of and passed
+  over, as gs's failures are: "makes rsvg-convert fail: <its first
+  line>", "can't be made PDF: rsvg-convert can't be run" (status
+  127), or, when the program can't be started, "can't be made PDF:
+  start <program>: <errno's text>", the wording part 1 gives gs; a
+  page but 1 has "no page 2 (it has 1)".
+- #4b: `RSVG_CONVERT` names the program, given rsvg-convert's
+  arguments; unset or empty, `rsvg-convert`.
+- #5b: librsvg is installed on the hosts and the cases run the real
+  program; their expected bytes are atla's (rsvg-convert 2.62.3).
+
+Tests: `tools/mkpictests` writes `shapes.svg` (3 by 2 inches, a
+viewBox, a half-transparent circle), `shapes.svgz`, `viewbox.svg` (a
+viewBox alone), `prolog.svg` (a BOM, a declaration, a comment holding
+`<svg>`, a DOCTYPE with an entity), `styled.svg` with `svg.css`, and
+`bad.svg` (XML cut short). The cases `svg-place` (scales, flags, an
+angle, the same file reused), `svg-styled` (the file's stylesheet
+found, the in-line copy's not), `svg-errors`, `svg-bad` and
+`svg-noprog` place them. Checked by hand: pdftoppm draws them where
+and as the flags say, the styled picture green from its file and
+black in-line; `qpdf --check` passes. dpdf's 120 cases and dpost's
+183 pass on atla.
+
+On the hosts (2026-12-17): rsvg-convert 2.62.1 (jherek) gives atla's
+bytes, but cymoril's 2.40.21, the old C librsvg and OpenBSD i386's
+only one, takes an inch as 90 px and writes the pixels as points (a
+3-inch picture 270 points), ignores `<?xml-stylesheet?>` and words its
+errors otherwise. The user's choices (2026-12-17, "#1a #2a #3b"):
+
+- #1a: a case's `<name>.needs` (`rsvg-convert 2.50`) skips it, with a
+  "skip - " line, where the program is missing or older; runcases
+  counts the skipped apart. `svg-noprog` needs none.
+- #2a: dpdf doesn't check the version; the man page and
+  `docs/user/building.md` say rsvg-convert before 2.50 sizes pictures
+  wrongly and ignores stylesheets.
+- #3b: `svg-bad`'s `<name>.errsed` puts `...` for rsvg-convert's own
+  message, so the case checks dpdf's part alone.
+
+`make test` passes on atla and valgrind is clean on dpdf's 121 runs
+and dpost's 183. Since the change touches running a program, the
+five x86 BSD hosts: `make test` passes on all five, dpdf's 120 cases
+on four and 116 on cymoril, its four SVG cases skipped there
+(2026-12-17).
 
 #### Phase 16.4, chunk 5: PDF marks and links
 

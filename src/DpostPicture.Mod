@@ -65,10 +65,11 @@ TYPE
      adjusted by ax and ay (0 to 1, 0.5 the middle), turned by rot
      degrees (counterclockwise); whited out first, if whiteout,
      outlined, if outline, and scaled the same both ways unless
-     scaleboth *)
+     scaleboth; file if it was read from the file name, not in-line *)
   Spec* = RECORD
     name*, data*: S.String;
     n*: LONGINT;
+    file*: BOOLEAN;
     page*: INTEGER;
     cx*, cy*, sx*, sy*, ax*, ay*, rot*: LONGREAL;
     whiteout*, outline*, scaleboth*: BOOLEAN
@@ -439,6 +440,7 @@ PROCEDURE Open(name-: ARRAY OF CHAR; VAR sp: Spec): BOOLEAN;
 BEGIN
   p := pictures;
   WHILE (p # NIL) & ~S.Equal(p.name^, name) DO p := p.next END;
+  sp.file := p = NIL;
   IF p # NIL THEN sp.data := p.data; sp.n := p.n; RETURN TRUE
   END;
   RETURN F.Slurp(name, sp.data, sp.n)

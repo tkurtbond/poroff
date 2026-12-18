@@ -343,12 +343,37 @@ its gamma and chromaticities
 .BR cHRM ,
 .BR sRGB )
 are not read.
+An SVG picture
+(XML whose first element is
+.BR svg ,
+or gzipped, as an
+.B .svgz
+is)
+is made PDF by
+.IR rsvg-convert (1),
+its pixels CSS's 96 to the inch,
+and placed as a PDF picture is.
+.I rsvg-convert
+before version 2.50 makes pictures the wrong size
+(an inch 90 pixels, and a pixel a point)
+and leaves out their stylesheets.
+A picture from a file is given to
+.I rsvg-convert
+by its name,
+so the images and stylesheets it names by a relative path
+are found beside it;
+an in-line picture is given on its standard input,
+and what it names by a relative path is left out.
 A picture that can't be placed
 (an encrypted PDF, a page it hasn't,
 PostScript that fails in
 .IR gs ,
 or no
 .IR gs ,
+an SVG
+.I rsvg-convert
+can't read, or no
+.IR rsvg-convert ,
 a damaged JPEG or PNG,
 or a JPEG PDF can't hold: lossless, hierarchical,
 arithmetic-coded, or of 12-bit samples)
@@ -388,6 +413,14 @@ A document with no pages gives one blank page,
 since a PDF must have one.
 .SH ENVIRONMENT
 .TP 10
+.B RSVG_CONVERT
+The program that makes SVG pictures PDF,
+in place of
+.IR rsvg-convert ;
+it is given
+.IR rsvg-convert 's
+arguments.
+.TP
 .B SOURCE_DATE_EPOCH
 If set, the time given as the PDF's creation date,
 in seconds since 1970, in place of now.
@@ -467,14 +500,13 @@ as is a font's own file that can't be embedded.
 is being written.
 For now it sets text, in every font troff mounts or supplies, drawing, colors, the characters of
 .BR charlib ,
-pictures in PDF, EPS, PostScript, JPEG and PNG,
+pictures in PDF, EPS, PostScript, JPEG, PNG and SVG,
 and the marks, links and bookmarks for PDF.
-Pictures in SVG,
-and
 .BR \-M 's
-printer's marks,
+printer's marks
 are warned of and passed over.
 .SH "SEE ALSO"
 .IR dpost (1),
 .IR gs (1),
+.IR rsvg-convert (1),
 .IR troff (1)

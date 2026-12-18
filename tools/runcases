@@ -7,7 +7,11 @@
 # error with <name>.err (nothing if there is none), and its exit status
 # with <name>.status (0 if there is none). Results go in OUTDIR. Prints
 # an "ok   - " or "FAIL - " line for each, with the differences, and exits
-# 1 if any failed.
+# 1 if any failed. A case with a file <name>.needs, a line "program
+# version" (rsvg-convert 2.50), is skipped, with a "skip - " line, when
+# the program isn't on PATH or the first version number its --version
+# prints is older: a host whose program is too old to give the
+# expected output (OpenBSD i386's rsvg-convert 2.40) passes the rest.
 
 if [ $# -lt 3 ]; then
   echo "usage: runcases BINDIR TOOL OUTDIR [CASEDIR]" >&2
@@ -20,7 +24,24 @@ outdir=$3
 casedir=${4:-test/cases/$tool}
 mkdir -p "$outdir" || exit 2
 
+# needs PROGRAM VERSION: succeeds if PROGRAM is on PATH, at VERSION or
+# later; else prints why not.
+needs() {
+  command -v "$1" > /dev/null 2>&1 || { echo "no $1"; return 1; }
+  have=$("$1" --version 2>&1 | head -1 |
+    sed -n 's/^[^0-9]*\([0-9][0-9.]*[0-9]\).*/\1/p')
+  [ -n "$have" ] || { echo "$1's version unknown"; return 1; }
+  awk -v h="$have" -v w="$2" 'BEGIN {
+    nh = split(h, a, "."); nw = split(w, b, ".")
+    for (i = 1; i <= nw; i++) {
+      x = (i <= nh) ? a[i] + 0 : 0
+      if (x != b[i] + 0) exit !(x > b[i] + 0)
+    }
+    exit 0 }' || { echo "$1 $have, older than $2"; return 1; }
+}
+
 failed=0
+skipped=0
 total=0
 for in in "$casedir"/*.in; do
   [ -f "$in" ] || continue
@@ -28,6 +49,14 @@ for in in "$casedir"/*.in; do
   case=$casedir/$name
   out=$outdir/$name
   total=$((total + 1))
+  if [ -f "$case.needs" ]; then
+    # shellcheck disable=SC2046
+    if ! why=$(needs $(cat "$case.needs")); then
+      echo "skip - $tool/$name ($why)"
+      skipped=$((skipped + 1))
+      continue
+    fi
+  fi
   "$here/runcase" "$bindir" "$tool" "$case" "$out" || exit 2
   err=/dev/null
   [ -f "$case.err" ] && err=$case.err
@@ -46,5 +75,10 @@ for in in "$casedir"/*.in; do
     failed=$((failed + 1))
   fi
 done
-echo "$tool: $((total - failed)) of $total case tests passed"
+if [ $skipped -eq 0 ]; then
+  echo "$tool: $((total - failed)) of $total case tests passed"
+else
+  echo "$tool: $((total - failed - skipped)) of $total case tests passed," \
+    "$skipped skipped"
+fi
 [ $failed -eq 0 ]
