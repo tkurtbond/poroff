@@ -8616,6 +8616,10 @@ until the user asks for it.
     `pdftotext` and by gs's pixels.
   - #10a: when dpdf is done, podoc's `--pdf-engine=poroff` (on its
     devel branch) uses it in place of `dpost | ps2pdf`.
+    Done (2026-12-18) in podoc's f36559a, on its devel branch (its
+    Phase 35, decisions 132 and 133): dpdf by default, `DPDF` naming
+    it, `-V poroff-pdf=ps2pdf` keeping `dpost | ps2pdf`, and PDF, PNG,
+    JPEG, SVG, EPS and PS images given to `.BP` as they are.
 - Chunks: 1, the shared core, dpost unchanged; 2, text in the
   standard fonts; 3, embedded fonts; 4, drawing, colors and paper;
   5, marks and links; 6, pictures; 7, the corpus and the hosts.
