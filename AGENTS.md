@@ -23,7 +23,7 @@ translated from the C keeps that C's licence and its header (decision
 
 ## Status
 
-As of 2026-12-17: the research, PLAN.md, this file and README.md
+As of 2026-12-18: the research, PLAN.md, this file and README.md
 exist, and so do the build and the test harness (Phases 1.1 and 1.2).
 The Phase 1.3 spikes are done (PLAN.md, "Design"), and so is Phase 2,
 the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
@@ -632,6 +632,13 @@ and warns of and passes over JPEG and PNG ones (the user's #1a #2a
 cases run stand-in converters from `test/files`. Its 189 cases
 pass, `make test` passes and valgrind is clean on dpost's and dpdf's
 cases, and the tests pass on the five x86 BSD hosts.
+Chunk 7 is done (2026-12-18, on atla): `make pdfcompare` sets the
+corpus's dpost runs through `dpost | ps2pdf` and dpdf and compares
+their text and pixels (`tools/pdfcompare`, `tools/pdfsame`), all 75
+passing, the `-mpm` run as expected; dpost and dpdf warn of a
+character in no font (#1b); dpdf keeps troff's places under
+`x X Track`, dpost upstream's drift (#1a #2a). Phase 16.4 is done: at
+35b1544 the tests pass on the six (2026-12-18).
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`
@@ -885,7 +892,9 @@ with T a session directory under `/usr/local/sw/tmp`. OpenBSD's
 pounicode, pounix, pofonts, poDateTime and polibz installed for `-OC`
 in `~/.local/lib/poc`; polibz (41f9ec9, from a `git archive`, its
 tests passing there) was installed on the five x86 hosts on
-2026-12-17, and is still to go to rackhir and sadric. librsvg
+2026-12-17, and on rackhir on 2026-12-18 with pofonts (966cb54,
+after 931ee94), each from a `git archive`, its tests passing there;
+both are still to go to sadric. librsvg
 (rsvg-convert, for dpdf's SVG cases) was installed on the six on
 2026-12-17, as root: `librsvg2-rust` on FreeBSD (2.62.3, by the
 user), `librsvg` on NetBSD (2.62.3) and OpenBSD (2.62.1 on jherek,

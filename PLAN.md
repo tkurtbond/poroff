@@ -8565,7 +8565,7 @@ it there, their own tests passing first): with Phases 16.1 to 16.3
 done, every upstream tool poroff ports is ported. Phase 16.4 waits
 until the user asks for it.
 
-### Phase 16.4: A ditroff-to-PDF writer
+### Phase 16.4: A ditroff-to-PDF writer (Done, 2026-12-18)
 
 - On Phase 6.1's ditroff reader and Phase 5's fonts, retiring
   `ps2pdf` from the pipeline.
@@ -8620,7 +8620,7 @@ until the user asks for it.
   standard fonts; 3, embedded fonts; 4, drawing, colors and paper;
   5, marks and links; 6, pictures; 7, the corpus and the hosts.
 
-#### Phase 16.4, chunk 7: the corpus and the hosts (Open)
+#### Phase 16.4, chunk 7: the corpus and the hosts (Done, 2026-12-18)
 
 A survey (2026-12-18, on atla, gs 10.06.0, poppler 26.01.0): each of
 the corpus's 75 dpost runs, its ditroff from poroff's own tools, set
@@ -8719,6 +8719,13 @@ where troff put it, passing over `x X Track` (#1b would have copied
 dpost's strings and drift with `Tc`). #2a: dpost keeps upstream's
 drift, an upstream quirk, not a memory bug (#2b would have fixed it,
 a difference from the reference).
+
+The hosts (2026-12-18, poc 0.21.0): at 35b1544 the tests pass on the
+six, rackhir with polibz 41f9ec9 and pofonts 966cb54 installed for it
+that day (each from a `git archive`, its tests passing there first);
+cymoril skips dpdf's four SVG cases, its rsvg-convert 2.40.21 older
+than they need. Chunk 7 is done, and with it Phase 16.4; #10a,
+podoc's `--pdf-engine=poroff` through dpdf, is podoc's work.
 
 #### Phase 16.4, chunk 6: pictures (Done, 2026-12-18)
 
