@@ -10032,7 +10032,11 @@ Checks on atla:
   `\*(Tm` string's name on the next line). nroff's man-page check
   (`test/man.expected`) gains five, real missing glyphs in upstream's
   pages: `\(bs` in `eqn.1`, `neqn.1` and `checkeq.1`, `\(tm` in
-  `man.7`, `\[ti` in `mdoc.7`. The C's "missing glyph \[yy" with no
+  `man.7`, `\[ti` in `mdoc.7`. These were then fixed (2026-12-18):
+  `eqn.1` shows `(\(bs)` and `man.7` `(\*(Tm)` only where a font
+  has the glyph (`.if c`, which the reference reads too), and
+  `mdoc.7` writes `\e~` for `\e\[ti]`, which nroff's default
+  device, 37, lacks; each change is marked "poroff (2026-12-18)". The C's "missing glyph \[yy" with no
   `]` for a two-character `\[yy]` under nroff is kept.
 - Cases: troff's and nroff's `glyph-warn`; `TroffGlyphsTest`,
   `TroffHyphTest` and `TroffNroffOutTest`'s messages, and the

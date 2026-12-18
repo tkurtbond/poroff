@@ -398,7 +398,8 @@ split the string into blank or newline separated pieces as one would expect.
 This method is useful for strings which are not expected to overlap a line
 boundary.
 An alternative is to use
-.Ql \e\[ti] ,
+.\" poroff (2026-12-18): \e~ for \e\[ti], which nroff's default device, 37, lacks.
+.Ql \e~ ,
 a paddable (i.e.\& stretchable), unbreakable space.
 The second method is to enclose the string with double quotes.
 .Pp
@@ -3993,7 +3994,7 @@ Don't use this macro.
 It allows a break right before the return value (usually a single digit)
 which is bad typographical behaviour.
 Use
-.Ql \e\[ti]
+.Ql \e~
 to tie the return value to the previous word.
 .
 .It Li .Hf
