@@ -602,6 +602,15 @@ pass, `make test` passes and valgrind is clean on dpdf's and dpost's
 cases. Since then `-u` warns of an anchor no link goes to, and a
 link to a name anchored only where no page is shown is told apart;
 dpdf's 82 cases pass and valgrind is clean on them.
+Of chunk 6, pictures, part 1 is done (2026-12-17, on atla): dpdf
+places `x X PI`'s PDF pictures (`src/PdfRead.Mod`, the user's #1a)
+and its EPS and PostScript ones, made PDF by gs through
+`src/RoffPipe.Mod` (#6a), as forms where dpost's `ps_include.ps`
+puts them, the reading of `x X PI` shared with dpost
+(`src/DpostPicture.Mod`); test pictures from `tools/mkpictests` in
+`test/pictures`. Its 106 cases pass, `make test` passes and valgrind
+is clean on dpdf's and dpost's cases; the tests pass on the five x86
+BSD hosts.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`
@@ -725,6 +734,9 @@ PLAN.md, "Testing", has the details. In short:
   `NAME=value` put in its environment (`TROFFONTS=../../otf/troff`);
   a `name.mtime`, a time as `touch -t` takes it, is made the `.in`'s
   modification time, the tool run under `TZ=UTC0` (vgrind's header).
+  dpdf's picture cases run gs, found on `PATH`; their output is the
+  same under gs 10.06.0, 10.07.1 and 10.08.0 (2026-12-17), since dpdf
+  copies only what gs's page draws.
   Expected `.err` and `.status`
   are left out when empty or 0. An empty `name.differs` marks a case
   that shows a difference listed in `docs/user/differences.md`: its

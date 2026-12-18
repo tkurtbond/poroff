@@ -48,7 +48,7 @@ TYPE
     base: S.String;  (* the base font's PostScript name *)
     adjust: INTEGER;
     enc: INTEGER;  (* PdfEnc's encoding of the base font *)
-    obj-: INTEGER;  (* the object number *)
+    obj-: LONGINT;  (* the object number *)
     id: INTEGER;  (* the resource's name is F and id *)
     names: ARRAY 256 OF S.String;  (* by code, NIL if free *)
     widths: ARRAY 256 OF LONGREAL;
@@ -342,7 +342,7 @@ BEGIN
 END Utf16;
 
 (* t's ToUnicode map, as object obj *)
-PROCEDURE ToUnicode(f: P.File; t: Font; obj: INTEGER);
+PROCEDURE ToUnicode(f: P.File; t: Font; obj: LONGINT);
   CONST Block = 100;  (* the most a beginbfchar may have *)
   VAR s: Out.Stream; c, i, k, j, m, n, count: INTEGER; u: ARRAY 16 OF LONGINT;
     codes: ARRAY 256 OF INTEGER;
@@ -408,7 +408,7 @@ BEGIN
   END
 END GlyphText;
 
-PROCEDURE WideToUnicode(f: P.File; t: Font; obj: INTEGER);
+PROCEDURE WideToUnicode(f: P.File; t: Font; obj: LONGINT);
   CONST Block = 100;
   VAR s: Out.Stream; g: LONGINT; i, m, n: INTEGER; u: ARRAY 16 OF LONGINT;
 BEGIN
@@ -459,7 +459,7 @@ END WideToUnicode;
 
 (* Type 0 font t, its CIDFont and its ToUnicode map *)
 PROCEDURE WriteWide(f: P.File; t: Font);
-  VAR o: Out.Stream; d, tu, col: INTEGER; g, k: LONGINT; name: S.String;
+  VAR o: Out.Stream; d, tu: LONGINT; col: INTEGER; g, k: LONGINT; name: S.String;
 BEGIN
   Embed.Write(f, t.embed);
   name := Embed.Name(t.embed);
@@ -504,7 +504,7 @@ END WriteWide;
 
 (* Font t, and its ToUnicode map *)
 PROCEDURE WriteFont(f: P.File; t: Font);
-  VAR o: Out.Stream; c, lo, hi, tu, col: INTEGER; name: S.String;
+  VAR o: Out.Stream; tu: LONGINT; c, lo, hi, col: INTEGER; name: S.String;
 BEGIN
   IF t.cid THEN WriteWide(f, t); RETURN END;
   lo := 1;

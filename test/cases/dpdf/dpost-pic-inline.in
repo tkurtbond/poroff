@@ -1,0 +1,22 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R
+s10
+f1
+H72000
+V72000
+cA
+x X InlinePicture inl.ps 27
+just postscript
+0 0 moveto
+x X PI:72000:0:432000:500000:inl.ps:2i:
+x X InlinePicture ../dpost/pictures/plain.ps 4
+abc
+x X PI:72000:0:432000:500000:../dpost/pictures/plain.ps:2i:
+cB
+x trailer
+V792000
+x stop

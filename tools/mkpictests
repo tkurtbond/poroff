@@ -1,0 +1,228 @@
+#!/usr/bin/env python3
+# mkpictests: writes the PDF files that dpdf's picture cases place
+# (test/cases/dpdf/pic-*, PLAN.md, Phase 16.4, chunk 6) into
+# test/pictures. Run from the top of the tree; its output is committed,
+# so it is run only to change the files.
+#
+# They are written by hand, not by ghostscript, so that each holds
+# exactly the structure its case is about, and the cases don't change
+# with gs's version:
+#
+#   plain.pdf    a classic xref table; two pages, the first inheriting
+#                its MediaBox and Resources from the page tree and
+#                having a CropBox, its content Flate-compressed; the
+#                second its own MediaBox, Rotate 90, an ExtGState, its
+#                content as it is
+#   xstm.pdf     the same, its objects in an object stream and its
+#                xref a stream with a PNG predictor (PDF 1.5)
+#   update.pdf   plain.pdf with an incremental update after it that
+#                gives the first page new content, found through /Prev
+#   encrypted.pdf  plain.pdf with an /Encrypt in its trailer
+#   damaged.pdf  plain.pdf with its startxref pointing at nothing, so
+#                its objects must be found by scanning
+#
+# and the PostScript ones, which dpdf makes PDF through gs (so their
+# cases hold the version of gs that made them, in a .gs file):
+#
+#   rich.eps     an EPS file with fills, colors, a line and text
+#   two.ps       PostScript of two pages, as %%Page comments mark them
+#   empty.eps    an EPS file whose bounding box is empty
+#   bad.ps       PostScript that ends in an error
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE).
+
+import os
+import sys
+import zlib
+
+sys.dont_write_bytecode = True
+
+OUT = "test/pictures"
+
+PAGE1 = b"""q
+0.8 0.2 0.2 rg 0 0 200 100 re f
+0 0 1 RG 4 w 0 0 m 200 100 l S
+BT /F1 24 Tf 0 g 30 40 Td (Page one) Tj ET
+0 1 0 rg 170 70 m 185 70 l 185 85 l 170 85 l h f
+Q
+"""
+
+PAGE2 = b"""q
+/G1 gs
+0.5 g 20 20 60 160 re f
+BT /F1 20 Tf 0 g 10 100 Td (Two) Tj ET
+Q
+"""
+
+PAGE1B = b"""q
+0 0 1 rg 0 0 200 100 re f
+BT /F1 24 Tf 1 g 30 40 Td (Updated) Tj ET
+Q
+"""
+
+HEAD = b"%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"
+
+def objects(content1):
+    c1 = zlib.compress(content1, 9)
+    return {
+        1: b"<< /Type /Catalog /Pages 2 0 R >>",
+        2: b"<< /Type /Pages /Kids [3 0 R 4 0 R] /Count 2"
+           b" /MediaBox [0 0 200 100] /Resources 5 0 R >>",
+        3: b"<< /Type /Page /Parent 2 0 R /CropBox [10 10 190 90]"
+           b" /Contents 6 0 R >>",
+        4: b"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 100 200]"
+           b" /Rotate 90 /Contents 7 0 R /Resources << /Font << /F1 8 0 R >>"
+           b" /ExtGState << /G1 << /Type /ExtGState /ca 0.5 >> >> >> >>",
+        5: b"<< /Font << /F1 8 0 R >> >>",
+        6: b"<< /Length %d /Filter /FlateDecode >>\nstream\n" % len(c1)
+           + c1 + b"\nendstream",
+        7: b"<< /Length %d >>\nstream\n" % len(PAGE2) + PAGE2 + b"\nendstream",
+        8: b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica"
+           b" /Encoding /WinAnsiEncoding >>",
+    }
+
+def body(objs, start, out):
+    offs = {}
+    for num in sorted(objs):
+        offs[num] = start + len(out)
+        out += b"%d 0 obj\n" % num + objs[num] + b"\nendobj\n"
+    return offs, out
+
+def xref_table(offs, size, at):
+    x = b"xref\n0 %d\n0000000000 65535 f \n" % size
+    for num in range(1, size):
+        x += b"%010d 00000 n \n" % offs[num]
+    return x
+
+def classic(extra=b""):
+    offs, out = body(objects(PAGE1), 0, bytearray(HEAD))
+    at = len(out)
+    out += xref_table(offs, 9, at)
+    out += b"trailer\n<< /Size 9 /Root 1 0 R" + extra + b" >>\nstartxref\n%d\n%%%%EOF\n" % at
+    return bytes(out), at
+
+def plain():
+    return classic()[0]
+
+def encrypted():
+    return classic(b" /Encrypt << /Filter /Standard /V 1 /R 2"
+                   b" /O (0123456789abcdef0123456789abcdef)"
+                   b" /U (0123456789abcdef0123456789abcdef) /P -4 >>"
+                   b" /ID [<00112233445566778899aabbccddeeff>"
+                   b" <00112233445566778899aabbccddeeff>]")[0]
+
+def damaged():
+    data, at = classic()
+    return data.replace(b"startxref\n%d\n" % at, b"startxref\n%d\n" % (at + 7))
+
+def update():
+    data, at = classic()
+    out = bytearray(data)
+    c = zlib.compress(PAGE1B, 9)
+    off = len(out)
+    out += (b"6 0 obj\n<< /Length %d /Filter /FlateDecode >>\nstream\n" % len(c)
+            + c + b"\nendstream\nendobj\n")
+    at2 = len(out)
+    out += b"xref\n0 1\n0000000000 65535 f \n6 1\n%010d 00000 n \n" % off
+    out += (b"trailer\n<< /Size 9 /Root 1 0 R /Prev %d >>\nstartxref\n%d\n%%%%EOF\n"
+            % (at, at2))
+    return bytes(out)
+
+def png_up(rows, width):
+    # PNG's Up predictor on each row, as /Predictor 12 says
+    out = bytearray()
+    prev = bytes(width)
+    for r in rows:
+        out.append(2)
+        out += bytes((r[i] - prev[i]) & 255 for i in range(width))
+        prev = r
+    return bytes(out)
+
+def xstm():
+    objs = objects(PAGE1)
+    inner = [1, 2, 3, 4, 5, 8]
+    head = b""
+    data = b""
+    for num in inner:
+        head += b"%d %d " % (num, len(data))
+        data += objs[num] + b"\n"
+    first = len(head)
+    stm = zlib.compress(head + data, 9)
+    out = bytearray(b"%PDF-1.5\n%\xe2\xe3\xcf\xd3\n")
+    offs = {}
+    for num in (6, 7):
+        offs[num] = len(out)
+        out += b"%d 0 obj\n" % num + objs[num] + b"\nendobj\n"
+    offs[9] = len(out)
+    out += (b"9 0 obj\n<< /Type /ObjStm /N %d /First %d /Length %d"
+            b" /Filter /FlateDecode >>\nstream\n" % (len(inner), first, len(stm))
+            + stm + b"\nendstream\nendobj\n")
+    at = len(out)
+    rows = [bytes([0, 0, 0, 255])]
+    for num in range(1, 11):
+        if num in inner:
+            rows.append(bytes([2, 0, 9, inner.index(num)]))
+        elif num == 10:
+            rows.append(bytes([1, at >> 8, at & 255, 0]))
+        else:
+            rows.append(bytes([1, offs[num] >> 8, offs[num] & 255, 0]))
+    x = zlib.compress(png_up(rows, 4), 9)
+    out += (b"10 0 obj\n<< /Type /XRef /Size 11 /Root 1 0 R /W [1 2 1]"
+            b" /Filter /FlateDecode /DecodeParms << /Predictor 12 /Columns 4 >>"
+            b" /Length %d >>\nstream\n" % len(x) + x + b"\nendstream\nendobj\n")
+    out += b"startxref\n%d\n%%%%EOF\n" % at
+    return bytes(out)
+
+RICH = b"""%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 20 30 220 130
+%%EndComments
+0.8 0.2 0.2 setrgbcolor 20 30 200 100 rectfill
+0 0 1 setrgbcolor 4 setlinewidth newpath 20 30 moveto 220 130 lineto stroke
+/Helvetica-Bold findfont 24 scalefont setfont 0 setgray 40 70 moveto (Pic Rich) show
+0 1 0 setrgbcolor newpath 200 110 15 0 360 arc fill
+showpage
+%%EOF
+"""
+
+TWO = b"""%!PS-Adobe-3.0
+%%BoundingBox: 0 0 200 200
+%%Pages: 2
+%%EndComments
+%%Page: 1 1
+/Times-Roman findfont 40 scalefont setfont 20 80 moveto (Page one) show
+newpath 0 0 moveto 200 200 lineto stroke
+showpage
+%%Page: 2 2
+/Times-Roman findfont 40 scalefont setfont 20 80 moveto (Page two) show
+0.5 setgray 50 50 100 100 rectfill
+showpage
+%%Trailer
+%%EOF
+"""
+
+EMPTY = b"""%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 10 10 10 50
+%%EndComments
+10 10 moveto 10 50 lineto stroke
+%%EOF
+"""
+
+BAD = b"""%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 100
+%%EndComments
+0 0 moveto 100 100 lineto stroke
+nosuchoperator
+%%EOF
+"""
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for name, make in (("plain.pdf", plain), ("xstm.pdf", xstm),
+                       ("update.pdf", update), ("encrypted.pdf", encrypted),
+                       ("damaged.pdf", damaged),
+                       ("rich.eps", lambda: RICH), ("two.ps", lambda: TWO),
+                       ("empty.eps", lambda: EMPTY), ("bad.ps", lambda: BAD)):
+        with open(os.path.join(OUT, name), "wb") as f:
+            f.write(make())
+
+main()

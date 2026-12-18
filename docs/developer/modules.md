@@ -93,6 +93,7 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `RoffReals` | `%g`, `%f` and `strtod` as glibc does them; reals rounded to doubles | new |
 | `RoffCtype` | glibc's C.UTF-8 character classes and widths | new, from glibc 2.43's answers |
 | `RoffHeap` | The collector's first chunk for troff and nroff | new |
+| `RoffPipe` | A program run over bytes in memory, its output and messages kept, with no temporary file and no deadlock (dpdf's gs) | new |
 | `RoffRandom` | glibc's `random()`, seeded with 1, for pic and grap | new |
 | `RoffLalr` | bison's LALR(1) parser, driving a grammar's tables | new, from bison's `yacc.c` |
 | `RoffFlex` | flex's table-driven scanner | new, from flex's `flex.skl` |
@@ -145,7 +146,8 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `DpostFont` | Font positions and loading fonts into them | `dpost.c`, `misc.c` |
 | `DpostCore` | What dpost and dpdf share: reading ditroff, the place, fonts and sizes, pages, paper, links' looks and the PDF marks (bookmarks, anchors' and links' names, the document's information), with the output behind an abstract `Writer` | `dpost.c` (`conv`, `devcntrl`, `arguments`, `t_size`, `t_papersize`, `t_cutat`, `mbs2pdf`, `orderbookmarks`, `pref`), `misc.c` (`error`, `out_list`) |
 | `DpostSupply` | The fonts `x X SupplyFont` names: PFA, PFB, CFF, Type 42 | `dpost.c`, `otf.c` |
-| `dpost` | The command, and the writer of PostScript behind `DpostCore` | `dpost.c`, `misc.c`, `glob.c`, `pictures.c`, `ps_include.c` |
+| `DpostPicture` | What dpost and dpdf share of pictures: `x X PI`'s fields, the frame, the flags and the page, the files and in-line pictures read, and a PostScript picture's comments scanned for its page, bounding box and prologue | `pictures.c`, `ps_include.c` |
+| `dpost` | The command, and the writer of PostScript behind `DpostCore`, pictures placed by `ps_include.ps` | `dpost.c`, `misc.c`, `glob.c`, `pictures.c`, `ps_include.c` |
 
 ## dpdf
 
@@ -156,7 +158,9 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `DpdfFonts` | dpdf's PDF fonts: the glyphs used, by code, with overflow fonts, the special fonts' adjustments and ToUnicode maps | new, the adjustments from `dpost.ps`'s `Sdefs` and `S1defs` |
 | `DpdfUrw` | Where the URW base 35 fonts are: `URWFONTDIRS`'s directories, from the environment or `RoffConfig`, and a table of the 35 standard fonts' URW files under 2020's and 2003's names | new |
 | `DpdfEmbed` | A standard font's URW font embedded: an OpenType font's CFF as the subset a document uses, a Type 1 font's CharStrings cut to the same, with its descriptor and its glyphs' boxes | new |
-| `dpdf` | The command, and the writer of PDF behind `DpostCore`: text, drawing, colors, paths, charlib's characters, and the PDF marks as an outline, named destinations and link annotations | `dpost.c` (options, `t_init`, `t_page`, `put1`, `oput`'s place, `charlib`, `beginpath`, `drawpath`, `parsebuf`), `draw.c`, `color.c`, devpost's `charlib` files |
+| `PdfRead` | A PDF file read: cross-reference tables and streams, `/Prev` updates, object streams, Flate with PNG's predictors, a damaged file's objects found by scanning; a page copied into another PDF as a form XObject | new |
+| `DpdfPicture` | A picture made a form: a PDF's page through `PdfRead`, an EPS or PostScript picture made PDF by gs (through `RoffPipe`), each made once | new, the cropping and translation from `ps_include.ps` |
+| `dpdf` | The command, and the writer of PDF behind `DpostCore`: text, drawing, colors, paths, charlib's characters, pictures placed as `ps_include.ps` places them, and the PDF marks as an outline, named destinations and link annotations | `dpost.c` (options, `t_init`, `t_page`, `put1`, `oput`'s place, `charlib`, `beginpath`, `drawpath`, `parsebuf`), `draw.c`, `color.c`, devpost's `charlib` files |
 
 ## troff and nroff
 

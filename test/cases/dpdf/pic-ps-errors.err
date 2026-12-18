@@ -1,0 +1,2 @@
+dpdf: picture ../../pictures/bad.ps makes gs fail: PostScript error /undefined in nosuchoperator: passed over (line 13)
+dpdf: picture ../../pictures/empty.eps has an empty bounding box: passed over (line 15)

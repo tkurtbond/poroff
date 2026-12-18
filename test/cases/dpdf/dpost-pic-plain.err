@@ -1,0 +1,1 @@
+dpdf: picture ../dpost/pictures/plain.ps makes gs fail: PostScript error /undefined in just: passed over (line 12)

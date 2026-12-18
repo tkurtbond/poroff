@@ -89,7 +89,7 @@ TYPE
     glyphs: ARRAY NBuckets OF Glyph;
     fontName: S.String;  (* the URW font's own name *)
     name: S.String;  (* the BaseFont's and FontName's: tagged, if a subset *)
-    desc: INTEGER;  (* the descriptor's object *)
+    desc: LONGINT;  (* the descriptor's object *)
     written: BOOLEAN;
     (* the descriptor's values, in thousandths of an em *)
     bbox: ARRAY 4 OF LONGREAL;
@@ -859,7 +859,7 @@ BEGIN
 END Name;
 
 (* The descriptor's object *)
-PROCEDURE Desc*(e: Embed): INTEGER;
+PROCEDURE Desc*(e: Embed): LONGINT;
 BEGIN
   RETURN e.desc
 END Desc;
@@ -1187,7 +1187,7 @@ END Type1Subset;
 (* The embedded font and its descriptor, once: the name it is given is
    known after *)
 PROCEDURE Write*(f: P.File; e: Embed);
-  VAR o, s: Out.Stream; file, k, dn: INTEGER; g: LONGINT; keep: Cff.Used;
+  VAR o, s: Out.Stream; file: LONGINT; k, dn: INTEGER; g: LONGINT; keep: Cff.Used;
     tag: ARRAY 8 OF CHAR; out: OT.Bytes; len: LONGINT;
     why: ARRAY 128 OF CHAR; dict: ARRAY 96 OF CHAR; ok: BOOLEAN;
     sub: Out.Stream; l1, l2: LONGINT;

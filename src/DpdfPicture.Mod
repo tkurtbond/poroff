@@ -1,0 +1,265 @@
+MODULE DpdfPicture;
+(* DpdfPicture: x X PI's pictures made form XObjects for dpdf (PLAN.md,
+   Phase 16.4, chunk 6). A PDF picture's page is copied into the PDF
+   through PdfRead (the user's #1a); a PostScript or EPS picture is made
+   PDF by gs and that copied in turn (#6a), as polout's LoutPDFForm
+   does, the picture as dpost would put it in (DpostPicture's Copy).
+
+   gs reads the picture on its standard input and writes the PDF on its
+   standard output (RoffPipe), so no file is made. It doesn't run the
+   picture as a file, so its -dEPSCrop is done here: the page is the
+   bounding box's size, the picture moved to it, as -dEPSCrop does; and
+   since gs stops reading at an error, which would get dpdf SIGPIPE,
+   the picture runs inside stopped, the rest of it read and passed
+   over, its error then told on gs's standard error and raised again,
+   so that gs fails. showpage and its kin do nothing, as in dpost's
+   ps_include.ps, and quit too; the page is shown once, at the end.
+
+   A form made is kept, for the same picture again: by its page and its
+   bytes, whatever its name, since an in-line picture may have a file's
+   name and other bytes, and two names may hold the same picture.
+
+   New code, with no C original: BSD 3-Clause (LICENSE). *)
+
+IMPORT S := RoffStrings, Out := DpostOut, P := PdfFile,
+  Pic := DpostPicture, PdfRead, RoffPipe, UnixProcesses;
+
+CONST
+  (* what a picture is, by its first bytes *)
+  KindPS = 0; KindPDF = 1; KindJPEG = 2; KindPNG = 3; KindSVG = 4;
+  (* how far into a file "%PDF-" may be, as PDF readers allow *)
+  PdfSearch = 1024;
+
+TYPE
+  (* a picture made a form: object num, drawing its picture's box
+     llx, lly, urx, ury moved by (dx, dy) *)
+  Form* = RECORD
+    num*: LONGINT;
+    llx*, lly*, urx*, ury*, dx*, dy*: LONGREAL
+  END;
+
+  (* a form made, or a PDF read, for a picture: its name, page and
+     bytes, data[0 .. n-1] *)
+  Made = POINTER TO MadeDesc;
+  MadeDesc = RECORD
+    name, data: S.String;
+    n: LONGINT;
+    page: INTEGER;
+    form: Form;
+    next: Made
+  END;
+
+  Read = POINTER TO ReadDesc;
+  ReadDesc = RECORD
+    name, data: S.String;
+    n: LONGINT;
+    doc: PdfRead.Doc;
+    next: Read
+  END;
+
+VAR
+  made: Made;
+  read: Read;
+  listener: Pic.Listener;
+
+(* Whether data[0 .. n-1] and b[0 .. m-1] are the same bytes *)
+PROCEDURE Same(a: S.String; n: LONGINT; b: S.String; m: LONGINT): BOOLEAN;
+  VAR i: LONGINT;
+BEGIN
+  IF (n # m) THEN RETURN FALSE END;
+  IF a = b THEN RETURN TRUE END;
+  i := 0;
+  WHILE (i < n) & (a[i] = b[i]) DO INC(i) END;
+  RETURN i = n
+END Same;
+
+(* Whether data[at ..] begins with s *)
+PROCEDURE At(VAR sp: Pic.Spec; at: LONGINT; s-: ARRAY OF CHAR): BOOLEAN;
+  VAR i: LONGINT;
+BEGIN
+  i := 0;
+  WHILE (s[i] # 0X) & (at + i < sp.n) & (sp.data[at + i] = s[i]) DO INC(i) END;
+  RETURN s[i] = 0X
+END At;
+
+(* What sp's picture is *)
+PROCEDURE Kind(VAR sp: Pic.Spec): INTEGER;
+  VAR i: LONGINT; png: ARRAY 9 OF CHAR;
+BEGIN
+  png[0] := 89X; png[1] := "P"; png[2] := "N"; png[3] := "G"; png[4] := 0DX;
+  png[5] := 0AX; png[6] := 1AX; png[7] := 0AX; png[8] := 0X;
+  IF (sp.n >= 3) & (sp.data[0] = 0FFX) & (sp.data[1] = 0D8X) & (sp.data[2] = 0FFX) THEN
+    RETURN KindJPEG
+  ELSIF At(sp, 0, png) THEN RETURN KindPNG
+  END;
+  i := 0;
+  WHILE (i < PdfSearch) & (i < sp.n) DO
+    IF (sp.data[i] = "%") & At(sp, i, "%PDF-") THEN RETURN KindPDF END;
+    INC(i)
+  END;
+  RETURN KindPS
+END Kind;
+
+(* s's bytes as a string, with a 0X after them *)
+PROCEDURE Flatten(s: Out.Stream; VAR t: S.String; VAR n: LONGINT);
+  VAR c: Out.Cursor; d: Out.Data; k, i: LONGINT;
+BEGIN
+  NEW(t, SHORT(Out.Length(s)) + 1); n := 0;
+  Out.Open(s, c);
+  WHILE Out.Next(c, d, k) DO
+    FOR i := 0 TO k - 1 DO t[n + i] := d[i] END;
+    INC(n, k)
+  END;
+  t[n] := 0X
+END Flatten;
+
+(* The PDF picture sp's document, read once *)
+PROCEDURE Doc(VAR sp: Pic.Spec; VAR d: PdfRead.Doc; VAR why: ARRAY OF CHAR): BOOLEAN;
+  VAR r: Read;
+BEGIN
+  r := read;
+  WHILE (r # NIL) & ~Same(r.data, r.n, sp.data, sp.n) DO
+    r := r.next
+  END;
+  IF r = NIL THEN
+    IF ~PdfRead.Open(sp.data, sp.n, d, why) THEN RETURN FALSE END;
+    NEW(r); r.name := sp.name; r.data := sp.data; r.n := sp.n; r.doc := d;
+    r.next := read; read := r
+  END;
+  d := r.doc;
+  RETURN TRUE
+END Doc;
+
+(* The PDF picture sp's page made a form in f *)
+PROCEDURE FromPdf(VAR sp: Pic.Spec; f: P.File; VAR form: Form;
+    VAR why: ARRAY OF CHAR): BOOLEAN;
+  VAR d: PdfRead.Doc; box: ARRAY 4 OF LONGREAL; o: Out.Stream; t: S.String; n: LONGINT;
+BEGIN
+  IF ~Doc(sp, d, why) THEN RETURN FALSE END;
+  IF (sp.page < 1) OR (sp.page > PdfRead.PageCount(d)) THEN
+    o := Out.New(); Out.String(o, "has no page "); Out.Int(o, sp.page);
+    Out.String(o, " (it has "); Out.Int(o, PdfRead.PageCount(d));
+    Out.String(o, ")"); Flatten(o, t, n); COPY(t^, why);
+    RETURN FALSE
+  END;
+  IF ~PdfRead.Form(d, sp.page, f, form.num, box, why) THEN RETURN FALSE END;
+  form.llx := box[0]; form.lly := box[1]; form.urx := box[2]; form.ury := box[3];
+  form.dx := 0; form.dy := 0;
+  RETURN TRUE
+END FromPdf;
+
+(* The first line of gs's message, or what its ending says *)
+PROCEDURE GsFailed(VAR r: RoffPipe.Result; VAR why: ARRAY OF CHAR);
+  VAR i: LONGINT; t: S.String;
+BEGIN
+  IF ~r.exited THEN COPY("can't be made PDF: gs was ended by a signal", why)
+  ELSIF r.status = 127 THEN COPY("can't be made PDF: gs can't be run", why)
+  ELSE
+    i := 0;
+    WHILE (i < r.nerr) & (r.err[i] # 0AX) DO INC(i) END;
+    IF i = 0 THEN COPY("makes gs fail", why)
+    ELSE t := S.Sub(r.err^, 0, i); t := S.Concat("makes gs fail: ", t^); COPY(t^, why)
+    END
+  END
+END GsFailed;
+
+(* The PostScript picture sp made a PDF by gs, and its page a form in
+   f, moved back to where the picture's bounding box is *)
+PROCEDURE FromPs(VAR sp: Pic.Spec; f: P.File; compress: BOOLEAN; VAR form: Form;
+    VAR why: ARRAY OF CHAR): BOOLEAN;
+  VAR
+    lay: Pic.Layout; ps, prog: Out.Stream; data, text, t: S.String; n, len: LONGINT;
+    w, h: LONGREAL; cmd: UnixProcesses.Command; r: RoffPipe.Result;
+    d: PdfRead.Doc; box: ARRAY 4 OF LONGREAL;
+
+  PROCEDURE Arg(name-: ARRAY OF CHAR; x: LONGREAL);
+    VAR o: Out.Stream; t: S.String; k: LONGINT;
+  BEGIN
+    o := Out.New(); Out.String(o, name); P.Real(o, x, 4);
+    Flatten(o, t, k); UnixProcesses.Add(cmd, t^)
+  END Arg;
+
+BEGIN
+  Pic.Scan(sp, listener, lay);
+  w := lay.urx - lay.llx; h := lay.ury - lay.lly;
+  IF (w <= 0) OR (h <= 0) THEN COPY("has an empty bounding box", why); RETURN FALSE END;
+  ps := Out.New(); Pic.Copy(ps, sp, lay); Flatten(ps, data, n);
+
+  prog := Out.New();
+  Out.String(prog, "/dpdf$in (%stdin) (r) file def save /dpdf$save exch def ");
+  Out.String(prog, "userdict begin /showpage {} def /copypage {} def ");
+  Out.String(prog, "/erasepage {} def /quit {} def end ");
+  P.Real(prog, -lay.llx, 4); Out.Char(prog, " ");
+  P.Real(prog, -lay.lly, 4); Out.String(prog, " translate ");
+  Out.String(prog, "dpdf$in cvx stopped { (%stderr) (w) file dup ");
+  Out.String(prog, "(PostScript error /) writestring dup $error /errorname get ");
+  Out.String(prog, "256 string cvs writestring dup ( in ) writestring dup ");
+  Out.String(prog, "$error /command get 256 string cvs writestring dup (\n) ");
+  Out.String(prog, "writestring flushfile true } { false } ifelse ");
+  (* the rest of the picture read; the failure kept, the stack cleared
+     and the save restored; then the page shown, or gs made to fail *)
+  Out.String(prog, "userdict /dpdf$bad 3 -1 roll put { userdict /dpdf$in get ");
+  Out.String(prog, "{ dup 65535 string readstring exch pop not { exit } if } loop ");
+  Out.String(prog, "pop } stopped pop cleardictstack clear userdict /dpdf$bad get ");
+  Out.String(prog, "userdict /dpdf$save get restore { dpdf$failed } { showpage } ifelse");
+  Flatten(prog, text, len);
+
+  cmd := UnixProcesses.NewCommand("gs");
+  UnixProcesses.Add(cmd, "-q"); UnixProcesses.Add(cmd, "-dSAFER");
+  UnixProcesses.Add(cmd, "-dBATCH"); UnixProcesses.Add(cmd, "-dNOPAUSE");
+  UnixProcesses.Add(cmd, "-sDEVICE=pdfwrite");
+  UnixProcesses.Add(cmd, "-dAutoRotatePages=/None");
+  IF ~compress THEN
+    UnixProcesses.Add(cmd, "-dCompressPages=false");
+    UnixProcesses.Add(cmd, "-dCompressStreams=false");
+    UnixProcesses.Add(cmd, "-dCompressFonts=false");
+    UnixProcesses.Add(cmd, "-dEncodeColorImages=false");
+    UnixProcesses.Add(cmd, "-dEncodeGrayImages=false");
+    UnixProcesses.Add(cmd, "-dEncodeMonoImages=false")
+  END;
+  Arg("-dDEVICEWIDTHPOINTS=", w); Arg("-dDEVICEHEIGHTPOINTS=", h);
+  UnixProcesses.Add(cmd, "-dFIXEDMEDIA");
+  UnixProcesses.Add(cmd, "-sOutputFile=-");
+  UnixProcesses.Add(cmd, "-c"); UnixProcesses.Add(cmd, text^);
+  IF ~RoffPipe.Run(cmd, data, n, r, why) THEN
+    t := S.Concat("can't be made PDF: ", why); COPY(t^, why); RETURN FALSE
+  END;
+  IF ~r.exited OR (r.status # 0) THEN GsFailed(r, why); RETURN FALSE END;
+  IF ~PdfRead.Open(r.out, r.nout, d, why) OR ~PdfRead.Form(d, 1, f, form.num, box, why) THEN
+    t := S.Concat("can't be made PDF: gs's PDF ", why); COPY(t^, why); RETURN FALSE
+  END;
+  form.llx := lay.llx; form.lly := lay.lly; form.urx := lay.urx; form.ury := lay.ury;
+  form.dx := lay.llx; form.dy := lay.lly;
+  RETURN TRUE
+END FromPs;
+
+(* sp's picture made a form in f, or the one made before for it;
+   FALSE, with why, if it can't be. compress FALSE asks gs not to
+   compress. *)
+PROCEDURE Make*(VAR sp: Pic.Spec; f: P.File; compress: BOOLEAN; VAR form: Form;
+    VAR why: ARRAY OF CHAR): BOOLEAN;
+  VAR m: Made; ok: BOOLEAN; kind: INTEGER;
+BEGIN
+  kind := Kind(sp);
+  m := made;
+  (* the same bytes and page are the same picture, whatever its name *)
+  WHILE (m # NIL) & ~((m.page = sp.page) & Same(m.data, m.n, sp.data, sp.n)) DO
+    m := m.next
+  END;
+  IF m # NIL THEN form := m.form; RETURN TRUE END;
+  CASE kind OF
+  | KindPDF: ok := FromPdf(sp, f, form, why)
+  | KindPS: ok := FromPs(sp, f, compress, form, why)
+  | KindJPEG: COPY("is JPEG, which dpdf can't place yet", why); ok := FALSE
+  | KindPNG: COPY("is PNG, which dpdf can't place yet", why); ok := FALSE
+  END;
+  IF ok THEN
+    NEW(m); m.name := sp.name; m.data := sp.data; m.n := sp.n; m.page := sp.page;
+    m.form := form; m.next := made; made := m
+  END;
+  RETURN ok
+END Make;
+
+BEGIN
+  NEW(listener)
+END DpdfPicture.

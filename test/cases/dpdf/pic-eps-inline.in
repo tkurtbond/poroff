@@ -1,0 +1,28 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V72000
+cA
+x X InlinePicture inl.eps 342
+%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 20 30 220 130
+%%EndComments
+0.8 0.2 0.2 setrgbcolor 20 30 200 100 rectfill
+0 0 1 setrgbcolor 4 setlinewidth newpath 20 30 moveto 220 130 lineto stroke
+/Helvetica-Bold findfont 24 scalefont setfont 0 setgray 40 70 moveto (Pic Rich) show
+0 1 0 setrgbcolor newpath 200 110 15 0 360 arc fill
+showpage
+%%EOF
+x X PI:72000:3600:432000:500000:inl.eps:2i:
+V300000
+x X PI:72000:3600:432000:500000:../../pictures/rich.eps:1i:r
+cB
+x trailer
+V792000
+x stop

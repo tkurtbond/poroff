@@ -1,0 +1,23 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V72000
+cA
+V72000
+x X PI:72000:3600:432000:500000:../../pictures/rich.eps:2i:
+V222000
+x X PI:72000:3600:432000:500000:../../pictures/rich.eps:2i,4i:l
+V372000
+x X PI:72000:3600:432000:500000:../../pictures/rich.eps:1.5i,4i:rtw
+V522000
+x X PI:72000:3600:432000:500000:../../pictures/rich.eps:2i,2i:a45o
+cB
+x trailer
+V792000
+x stop

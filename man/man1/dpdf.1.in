@@ -33,6 +33,8 @@ dpdf \- troff postprocessor for PDF
 ] [
 .B \-I
 ] [
+.B \-O
+] [
 .I file
 \&... ]
 .SH DESCRIPTION
@@ -205,6 +207,9 @@ named.
 .TP
 .B \-I
 Carry on after an error.
+.TP
+.B \-O
+Leave pictures out.
 .PP
 .IR dpost 's
 options that mean nothing in PDF,
@@ -301,6 +306,39 @@ from their files there.
 and
 .B rf
 are warned of and left out.
+.PP
+A picture
+.RB ( "x X PI" ,
+.BR PictureInclusion ,
+.BR InlinePicture ,
+as
+.B \-mpictures
+gives them)
+is placed in its frame as
+.I dpost
+places it,
+turned, scaled, aligned, whited out and outlined as its flags say,
+and drawn once in the file however often it is placed.
+A PDF picture is placed as its page
+(the first, or the one the picture's name gives in parentheses),
+as it shows: its crop box, turned by its
+.BR /Rotate .
+An EPS or PostScript picture
+(its page found by its
+.B %%Page
+comments, its box by its
+.BR %%BoundingBox )
+is made PDF by
+.IR gs (1),
+which must be on the
+.BR PATH .
+A picture that can't be placed
+(an encrypted PDF, a page it hasn't,
+PostScript that fails in
+.IR gs ,
+or no
+.IR gs )
+is warned of and passed over.
 .PP
 The marks troff's
 .B \eX
@@ -415,11 +453,14 @@ as is a font's own file that can't be embedded.
 is being written.
 For now it sets text, in every font troff mounts or supplies, drawing, colors, the characters of
 .BR charlib ,
+pictures in PDF, EPS and PostScript,
 and the marks, links and bookmarks for PDF.
-Pictures, and
+Pictures in JPEG, PNG and SVG,
+and
 .BR \-M 's
 printer's marks,
 are warned of and passed over.
 .SH "SEE ALSO"
 .IR dpost (1),
+.IR gs (1),
 .IR troff (1)

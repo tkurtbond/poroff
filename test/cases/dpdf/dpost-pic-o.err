@@ -1,0 +1,1 @@
+dpdf: picture ../dpost/pictures/multi.ps makes gs fail: PostScript error /nocurrentpoint in show: passed over (line 17)

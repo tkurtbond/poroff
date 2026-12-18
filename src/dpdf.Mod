@@ -101,7 +101,8 @@ IMPORT MathL, RoffArgs, RoffData, RoffDev, RoffDiag, RoffFontMap,
   D := RoffDitroff, Getopt := RoffGetopt, Date := DpostDate,
   F := DpostFont, Out := DpostOut, S := RoffStrings, RoffAfm,
   C := DpostCore, P := PdfFile, Fonts := DpdfFonts, PdfEnc,
-  Supply := DpostSupply, Embed := DpdfEmbed, Reals := RoffReals;
+  Supply := DpostSupply, Embed := DpdfEmbed, Reals := RoffReals,
+  Pic := DpostPicture, PicForm := DpdfPicture;
 
 CONST
   Producer = "poroff dpdf (from Heirloom Documentation Tools dpost 8.77)";
@@ -138,7 +139,7 @@ TYPE
   Writer = POINTER TO WriterDesc;
   WriterDesc = RECORD (C.WriterDesc) END;
 
-  Ints = POINTER TO ARRAY OF INTEGER;
+  Ints = POINTER TO ARRAY OF LONGINT;
 
   (* a PostScript matrix, [a b c d e f] *)
   Matrix = ARRAY 6 OF LONGREAL;
@@ -202,7 +203,7 @@ VAR
   pdf: P.File;
   (* the objects named before they are written: the catalog, the
      pages, the transformation put before every page, the resources *)
-  catalog, pagesObj, prefix, resources: INTEGER;
+  catalog, pagesObj, prefix, resources: LONGINT;
   contents: Ints;  (* the pages' content streams, contents[0 .. npages-1] *)
   npages: INTEGER;
   page: Out.Stream;  (* the page's content, or nowhere *)
@@ -210,6 +211,9 @@ VAR
 
   fontdir: S.String;
   initialized, seenpage, compress, landscape: BOOLEAN;
+  pictures: BOOLEAN;  (* x X PI's pictures are placed: not -O *)
+  forms: Ints;  (* the pictures' forms placed, forms[0 .. nforms-1] *)
+  nforms: INTEGER;
   copies, put1sIndex: INTEGER;
   mag, aspect, xoff, yoff: LONGREAL;
   warned: SET;
@@ -2062,7 +2066,7 @@ END ResetDrawing;
 
 (* The page's content, kept *)
 PROCEDURE EndPage;
-  VAR n, i: INTEGER; t: Ints;
+  VAR n: LONGINT; i: INTEGER; t: Ints;
 BEGIN
   n := P.Reserve(pdf);
   P.Stream(pdf, n, "", page);
@@ -2296,12 +2300,129 @@ BEGIN
   END
 END ULink;
 
+(* Pictures *)
+
+PROCEDURE ^ Concat(VAR m: Matrix; a, b, c, d, e, f: LONGREAL);
+PROCEDURE ^ PageMatrix(VAR m: Matrix);
+PROCEDURE ^ Apply(VAR m: Matrix; x, y: LONGREAL; VAR px, py: LONGREAL);
+
+(* m written for cm *)
+PROCEDURE Cm(VAR m: Matrix);
+  VAR i: INTEGER;
+BEGIN
+  FOR i := 0 TO 5 DO P.Real(page, m[i], 6); Out.Char(page, " ") END;
+  Out.String(page, "cm"); Out.Ln(page)
+END Cm;
+
+(* The box llx, lly to urx, ury as a path *)
+PROCEDURE Re(llx, lly, urx, ury: LONGREAL);
+BEGIN
+  P.Real(page, llx, 4); Out.Char(page, " "); P.Real(page, lly, 4); Out.Char(page, " ");
+  P.Real(page, urx - llx, 4); Out.Char(page, " "); P.Real(page, ury - lly, 4);
+  Out.String(page, " re")
+END Re;
+
+(* The form num, among those the resources name *)
+PROCEDURE AddForm(num: LONGINT);
+  VAR i: INTEGER; t: Ints;
+BEGIN
+  i := 0;
+  WHILE (i < nforms) & (forms[i] # num) DO INC(i) END;
+  IF i = nforms THEN
+    IF (forms = NIL) OR (nforms = LEN(forms^)) THEN
+      NEW(t, 2 * nforms + 8);
+      FOR i := 0 TO nforms - 1 DO t[i] := forms[i] END;
+      forms := t
+    END;
+    forms[nforms] := num; INC(nforms)
+  END
+END AddForm;
+
+(* sp's picture placed on the page, as dpost's ps_include.ps places
+   it: its box turned by sp.rot and scaled into sp's frame (the same
+   both ways unless scaleboth), moved in it by ax and ay, clipped to
+   its box, whited out first, if whiteout, and outlined after, if
+   outline, in the default space's units *)
+PROCEDURE PlacePicture(VAR sp: Pic.Spec);
+  VAR
+    form: PicForm.Form; why: ARRAY 256 OF CHAR;
+    pm, a, m: Matrix; det, bw, bh, dx, dy, sx, sy, cx, cy, sn, cs, h, w,
+    scalex, scaley, rot, ang, x0, y0, x1, y1, x, y: LONGREAL;
+BEGIN
+  Graphic;
+  IF ~PicForm.Make(sp, pdf, compress, form, why) THEN
+    RoffDiag.Begin; RoffDiag.String("picture "); RoffDiag.String(sp.name^);
+    RoffDiag.Char(" "); RoffDiag.String(why); RoffDiag.String(": passed over");
+    C.Fail(FALSE);
+    RETURN
+  END;
+  AddForm(form.num);
+  (* A, from the default space to the page's *)
+  PageMatrix(pm);
+  det := pm[0] * pm[3] - pm[1] * pm[2];
+  a[0] := pm[3] / det; a[1] := -pm[1] / det; a[2] := -pm[2] / det; a[3] := pm[0] / det;
+  a[4] := (pm[2] * pm[5] - pm[3] * pm[4]) / det;
+  a[5] := (pm[1] * pm[4] - pm[0] * pm[5]) / det;
+  (* the box's sides and middle in the page's space *)
+  bw := form.urx - form.llx; bh := form.ury - form.lly;
+  dx := a[0] * bw; dy := a[1] * bw; sx := MathL.sqrt(dx * dx + dy * dy);
+  ang := MathL.arctan2(dy, dx) * 180 / MathL.pi;
+  IF ang < 0 THEN ang := ang + 360 END;  (* atan's 0 to 360 *)
+  dx := a[2] * bh; dy := a[3] * bh; sy := MathL.sqrt(dx * dx + dy * dy);
+  Apply(a, (form.llx + form.urx) / 2, (form.lly + form.ury) / 2, cx, cy);
+  (* the turned box's height and width, and the scales *)
+  sn := ABS(MathL.sin(sp.rot * MathL.pi / 180));
+  cs := ABS(MathL.cos(sp.rot * MathL.pi / 180));
+  h := sx * sn + sy * cs; w := sx * cs + sy * sn;
+  scaley := sp.sy / h; scalex := sp.sx / w;
+  IF ~sp.scaleboth THEN
+    IF scalex > scaley THEN scalex := scaley ELSE scaley := scalex END
+  END;
+  x := sp.cx; y := sp.cy;
+  IF sp.sx - scalex * w > 0 THEN x := x + (sp.sx - scalex * w) * (sp.ax - 0.5D0) END;
+  IF sp.sy - scaley * h > 0 THEN y := y + (sp.sy - scaley * h) * (sp.ay - 0.5D0) END;
+  rot := (sp.rot - ang) * MathL.pi / 180;
+  m[0] := 1; m[1] := 0; m[2] := 0; m[3] := 1; m[4] := 0; m[5] := 0;
+  Concat(m, 1, 0, 0, 1, x, y);
+  Concat(m, scalex, 0, 0, scaley, 0, 0);
+  Concat(m, MathL.cos(rot), MathL.sin(rot), -MathL.sin(rot), MathL.cos(rot), 0, 0);
+  Concat(m, 1, 0, 0, 1, -cx, -cy);
+  Concat(m, a[0], a[1], a[2], a[3], a[4], a[5]);
+
+  Out.String(page, "q"); Out.Ln(page); Cm(m);
+  Re(form.llx, form.lly, form.urx, form.ury); Out.String(page, " W n"); Out.Ln(page);
+  IF sp.whiteout THEN
+    Out.String(page, "q 1 g "); Re(form.llx, form.lly, form.urx, form.ury);
+    Out.String(page, " f Q"); Out.Ln(page)
+  END;
+  (* the state a picture begins in *)
+  Out.String(page, "0 g 0 G 1 w 0 J 0 j 10 M [] 0 d"); Out.Ln(page);
+  IF (form.dx # 0) OR (form.dy # 0) THEN
+    Out.String(page, "1 0 0 1 "); P.Real(page, form.dx, 4); Out.Char(page, " ");
+    P.Real(page, form.dy, 4); Out.String(page, " cm"); Out.Ln(page)
+  END;
+  Out.String(page, "/Fm"); Out.Int(page, form.num); Out.String(page, " Do Q"); Out.Ln(page);
+
+  IF sp.outline THEN
+    (* the corners in the default space, and the box between them *)
+    Apply(m, form.llx, form.lly, x, y); Apply(pm, x, y, x0, y0);
+    Apply(m, form.urx, form.ury, x, y); Apply(pm, x, y, x1, y1);
+    Out.String(page, "q"); Out.Ln(page); Cm(a);
+    Out.String(page, "0 G 0.1 w 0 J 0 j 10 M [] 0 d "); Re(x0, y0, x1, y1);
+    Out.String(page, " S Q"); Out.Ln(page)
+  END
+END PlacePicture;
+
 PROCEDURE (w: Writer) Picture*(text-: ARRAY OF CHAR);
-BEGIN NotYet(WPicture, "a picture is")
+  VAR sp: Pic.Spec;
+BEGIN
+  (* parsed on a page -o leaves out too, for its messages, as dpost does *)
+  IF pictures & Pic.Parse(text, sp) & pageOn THEN PlacePicture(sp) END
 END Picture;
 
 PROCEDURE (w: Writer) InlinePicture*(VAR c: D.Command);
-BEGIN NotYet(WPicture, "a picture is")
+BEGIN
+  Pic.Inline(c)
 END InlinePicture;
 
 (* Options *)
@@ -2331,7 +2452,7 @@ BEGIN
     | "y": yoff := C.Atof(arg^)
     | "F": fontdir := arg
     | "M": NotYet(WMarks, "-M's marks are")
-    | "O":
+    | "O": pictures := FALSE
     | "T": C.realdev := arg; C.realIsDev := FALSE
     | "I": C.ignore := TRUE
     | "e", "n", "t", "A", "C", "H", "J", "L", "P", "R", "S", "D": Meaningless(ch)
@@ -2507,7 +2628,7 @@ END WriteAnnot;
 (* The links of each page, as annotations, in annotRefs[pg] the array
    of them (0 if none) *)
 PROCEDURE WriteAnnots(VAR m: Matrix; VAR annotRefs: Ints);
-  VAR a, b: Annot; o: Out.Stream; n, i, pg: INTEGER; refs: Ints;
+  VAR a, b: Annot; o: Out.Stream; n, i, pg: INTEGER; obj: LONGINT; refs: Ints;
 BEGIN
   NEW(annotRefs, npages);
   FOR pg := 0 TO npages - 1 DO annotRefs[pg] := 0 END;
@@ -2520,8 +2641,8 @@ BEGIN
     NEW(refs, n); n := 0;
     WHILE a # b DO
       IF Anchored(a) THEN
-        i := P.Reserve(pdf); P.Begin(pdf, i); WriteAnnot(a, m); P.End(pdf);
-        refs[n] := i; INC(n)
+        obj := P.Reserve(pdf); P.Begin(pdf, obj); WriteAnnot(a, m); P.End(pdf);
+        refs[n] := obj; INC(n)
       END;
       a := a.next
     END;
@@ -2540,8 +2661,8 @@ END WriteAnnots;
 
 (* The named destinations, as a dictionary, its object's number, or 0 if
    there are none (#2a) *)
-PROCEDURE WriteDests(VAR m: Matrix; kids: Ints): INTEGER;
-  VAR d: Dest; o: Out.Stream; n: INTEGER;
+PROCEDURE WriteDests(VAR m: Matrix; kids: Ints): LONGINT;
+  VAR d: Dest; o: Out.Stream; n: LONGINT;
 BEGIN
   d := dests;
   WHILE (d # NIL) & ~d.shown DO d := d.link END;
@@ -2565,8 +2686,8 @@ END WriteDests;
    if there are none: dpost's orderbookmarks makes the tree, and an
    item's /Count is the number of items under it that show, negative if
    it is closed *)
-PROCEDURE WriteOutline(): INTEGER;
-  VAR o: Out.Stream; root, i, p, n: INTEGER; b: C.Bookmarks;
+PROCEDURE WriteOutline(): LONGINT;
+  VAR o: Out.Stream; root: LONGINT; i, p, n: INTEGER; b: C.Bookmarks;
     refs, first, last, next, prev, shown: Ints;
     name: ARRAY 32 OF CHAR; d: Dest;
 BEGIN
@@ -2631,7 +2752,7 @@ END InfoEntry;
 
 (* The objects written at the end, and the file *)
 PROCEDURE Finish;
-  VAR m: Matrix; s, o: Out.Stream; i, info, destsObj, outline: INTEGER;
+  VAR m: Matrix; s, o: Out.Stream; i: INTEGER; info, destsObj, outline: LONGINT;
     kids, annotRefs: Ints;
     urx, ury: LONGREAL; d: Date.Date; msg: S.String; text: ARRAY 64 OF CHAR;
 BEGIN
@@ -2651,7 +2772,15 @@ BEGIN
   P.Stream(pdf, prefix, "", s);
 
   P.Begin(pdf, resources);
-  Out.String(o, "<< /Font <<"); Fonts.Entries(o); Out.String(o, " >> >>"); Out.Ln(o);
+  Out.String(o, "<< /Font <<"); Fonts.Entries(o); Out.String(o, " >>");
+  IF nforms > 0 THEN
+    Out.String(o, " /XObject <<");
+    FOR i := 0 TO nforms - 1 DO
+      Out.String(o, " /Fm"); Out.Int(o, forms[i]); Out.Char(o, " "); P.Ref(o, forms[i])
+    END;
+    Out.String(o, " >>")
+  END;
+  Out.String(o, " >>"); Out.Ln(o);
   P.End(pdf);
 
   PageBox(urx, ury);
@@ -2739,6 +2868,7 @@ PROCEDURE Init;
 BEGIN
   fontdir := RoffData.fontDir;
   initialized := FALSE; seenpage := FALSE; compress := TRUE; landscape := FALSE;
+  pictures := TRUE; forms := NIL; nforms := 0;
   copies := 1; put1sIndex := 0;
   mag := 1; aspect := 1; xoff := 0; yoff := 0;
   warned := {};

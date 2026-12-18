@@ -1,0 +1,26 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V72000
+cA
+V72000
+x X PI:72000:3600:432000:500000:../../pictures/plain.pdf:2i:
+V222000
+x X PI:72000:3600:432000:500000:../../pictures/plain.pdf(2:2i:
+p2
+V372000
+x X PI:72000:3600:432000:500000:../../pictures/plain.pdf:1i:
+V522000
+x X PI:72000:3600:432000:500000:../../pictures/../pictures/plain.pdf(1:1i:
+V672000
+x X PI:72000:3600:432000:500000:../../pictures/plain.pdf(2:1i:
+cB
+x trailer
+V792000
+x stop

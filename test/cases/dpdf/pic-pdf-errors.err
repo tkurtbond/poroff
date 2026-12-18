@@ -1,0 +1,4 @@
+dpdf: picture ../../pictures/encrypted.pdf is encrypted: passed over (line 13)
+dpdf: picture ../../pictures/plain.pdf has no page 3 (it has 2): passed over (line 15)
+dpdf: picture ../../pictures/plain.pdf has no page 0 (it has 2): passed over (line 17)
+dpdf: can't open picture file ../../pictures/nosuch.pdf (line 19)

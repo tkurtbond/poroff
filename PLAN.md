@@ -8616,6 +8616,93 @@ until the user asks for it.
   standard fonts; 3, embedded fonts; 4, drawing, colors and paper;
   5, marks and links; 6, pictures; 7, the corpus and the hosts.
 
+#### Phase 16.4, chunk 6: pictures (Open)
+
+Besides the overall #6a and #7a (EPS through gs as a PDF form, `x X
+PS` and `PSSetup` warned of, JPEG and PNG), the user's choices
+(2026-12-17, "#1a #2a #3b"), each format known by its first bytes
+(`%PDF-`; `<svg`, or `<?xml` with an `<svg` element):
+
+- #1a: a PDF picture is placed as a form made of one of its pages,
+  chosen by the field of `x X PI` that chooses a PostScript picture's
+  page. Full PDF is read: a cross-reference table or stream, object
+  streams (PDF 1.5) and their Flate data through polibz, since
+  pdfTeX's, cairo's and Office's PDFs use them (rsvg-convert's
+  output on atla does). EPS through gs takes the same reader.
+- #2a: an SVG picture is made a PDF by `rsvg-convert -f pdf`, found
+  on `PATH`, and placed as a PDF picture; without rsvg-convert it is
+  warned of and left out, as EPS is without gs.
+- #3b: dpost takes PDF and SVG pictures too, each made EPS by an
+  outside program (to settle when the chunk reaches it: gs's
+  `eps2write` or poppler's `pdftops -eps` for PDF, `rsvg-convert -f
+  eps` for SVG), warned of and left out without one. A difference
+  from the reference, to be listed in `docs/user/differences.md`
+  with its test.
+
+The chunk has four parts: (1) the shared reading of `x X PI`, a PDF
+reader, and PDF, EPS and PostScript pictures placed as forms; (2)
+JPEG and PNG; (3) SVG; (4) dpost's PDF and SVG (#3b).
+
+##### Phase 16.4, chunk 6, part 1: PDF, EPS and PostScript (Done)
+
+Done (2026-12-17, poc 0.21.0, on atla):
+
+- `src/DpostPicture.Mod` (CDDL, from dpost's `picture`): the parsing
+  of `x X PI` and `x X InlinePicture` that dpost and dpdf share, so
+  their messages are the same; dpost's output is unchanged (its 183
+  cases).
+- `src/PdfRead.Mod`: a PDF reader, cross-reference tables and
+  streams (with PNG predictors), `/Prev` updates, object streams,
+  Flate through polibz, and, when the cross-reference is damaged, the
+  file scanned for its objects, as gs and poppler do. An encrypted PDF
+  is warned of and left out. A page becomes a form: its resources and
+  contents copied with every object they reach, its box the CropBox
+  within the MediaBox, turned by `/Rotate`.
+- `src/RoffPipe.Mod`: a program run with its input and output on
+  pipes, read and written without blocking.
+- `src/DpdfPicture.Mod`: a picture known by its first bytes; EPS and
+  PostScript made PDF by `gs -sDEVICE=pdfwrite` (found on `PATH`),
+  given on its standard input the page dpost would copy in, the
+  page's size the bounding box's, as `-dEPSCrop` makes it, an error
+  in the picture caught so gs reads all of it and then fails; then
+  read as a PDF. The same bytes and page are one form, whatever the
+  file's name.
+- dpdf places the form as dpost's `ps_include.ps` places the
+  picture: the box's corners through the inverse of the page's
+  matrix, the frame filled at the larger or both scales, `l`, `r`,
+  `t`, `b`, `a`, `o`, `w`, `s` and the angle, and the outline drawn
+  in the page's space. `-O` leaves pictures out. A picture on a page
+  `-o` leaves out is still parsed, for its messages, as dpost does,
+  but not made.
+- Messages: a picture that can't be made is warned of, "picture
+  <name> <why>: passed over" (gs not found, ended by a signal, failing
+  with its first line of error, its PDF unreadable), and left out,
+  where dpost copies a bad PostScript file in for the printer to fail
+  on. dpost's own test pictures `multi.ps`, `pages2.ps` and
+  `plain.ps` are not valid PostScript, so gs fails on them.
+- Checked by hand: the EPS placements (flags `l`, `rtw`, `a45o`,
+  `s`, `a`, `a30bl`, a second page with `o`) are the same, pixel for
+  pixel at 72 dpi, as `dpost | ps2pdf`'s with the same fonts; a PDF
+  of the same drawing places the same as its EPS; Rotate, CropBox,
+  an incremental update, transparency and object streams look right;
+  `qpdf --check` passes on every output; the output is the same run
+  to run, gs's subset names included.
+- Tests: `tools/mkpictests` writes `test/pictures` (PDFs with a
+  table, with an object and cross-reference stream, updated,
+  encrypted and damaged; EPS and PostScript good and bad). dpdf's
+  `pic-pdf-*` (place, flags, rotate, xstm, update, damaged, errors,
+  reuse, `-O`), `pic-eps-place`, `pic-eps-inline`, `pic-ps-pages`,
+  `pic-ps-errors`, and dpost's eleven `pic-*` cases run through dpdf
+  (`dpost-pic-*`). The cases whose pictures go through gs give the
+  same bytes under gs 10.06.0 (atla), 10.07.1 (OpenBSD) and 10.08.0
+  (FreeBSD, NetBSD), since dpdf copies only what gs's page draws, not
+  its Producer or dates; a marker that skipped them under another gs
+  was tried and dropped (2026-12-17).
+- `make test` passes, and `make valgrind` is clean on dpdf's 106
+  cases and dpost's 183 (atla, 2026-12-17). gs runs, so the five x86
+  BSD hosts: there `make test` passes, and dpdf's 106 cases,
+  the gs ones among them (2026-12-17).
+
 #### Phase 16.4, chunk 5: PDF marks and links
 
 Done (2026-12-17, poc 0.21.0, on atla): `x X PDFMark`, `Anchor`,

@@ -24,7 +24,7 @@ TYPE
     out-: Out.Stream;  (* the file's bytes so far *)
     compress-: BOOLEAN;
     offsets: Offsets;  (* by object number; -1 until it is written *)
-    nobj: INTEGER  (* the last object number reserved *)
+    nobj: LONGINT  (* the last object number reserved *)
   END;
 
   (* Zlib's output, into a Stream *)
@@ -40,11 +40,11 @@ END Write;
 
 (* A new file, its header written *)
 PROCEDURE New*(compress: BOOLEAN): File;
-  VAR f: File; i: INTEGER;
+  VAR f: File; i: LONGINT;
 BEGIN
   NEW(f); f.out := Out.New(); f.compress := compress;
   NEW(f.offsets, 64); f.nobj := 0;
-  FOR i := 0 TO SHORT(LEN(f.offsets^)) - 1 DO f.offsets[i] := -1 END;
+  FOR i := 0 TO LEN(f.offsets^) - 1 DO f.offsets[i] := -1 END;
   Out.String(f.out, "%PDF-1.7"); Out.Ln(f.out);
   (* bytes above 127, so that the file is taken to be binary *)
   Out.Char(f.out, "%"); Out.Char(f.out, 0E2X); Out.Char(f.out, 0E3X);
@@ -53,13 +53,13 @@ BEGIN
 END New;
 
 (* The next object's number *)
-PROCEDURE Reserve*(f: File): INTEGER;
-  VAR t: Offsets; i: INTEGER;
+PROCEDURE Reserve*(f: File): LONGINT;
+  VAR t: Offsets; i: LONGINT;
 BEGIN
   INC(f.nobj);
   IF f.nobj >= LEN(f.offsets^) THEN
     NEW(t, 2 * LEN(f.offsets^));
-    FOR i := 0 TO SHORT(LEN(t^)) - 1 DO
+    FOR i := 0 TO LEN(t^) - 1 DO
       IF i < LEN(f.offsets^) THEN t[i] := f.offsets[i] ELSE t[i] := -1 END
     END;
     f.offsets := t
@@ -68,7 +68,7 @@ BEGIN
 END Reserve;
 
 (* Begins object n, reserved and not yet written *)
-PROCEDURE Begin*(f: File; n: INTEGER);
+PROCEDURE Begin*(f: File; n: LONGINT);
 BEGIN
   ASSERT((n > 0) & (n <= f.nobj) & (f.offsets[n] = -1));
   f.offsets[n] := Out.Length(f.out);
@@ -104,7 +104,7 @@ BEGIN
 END Real;
 
 (* "n 0 R" *)
-PROCEDURE Ref*(s: Out.Stream; n: INTEGER);
+PROCEDURE Ref*(s: Out.Stream; n: LONGINT);
 BEGIN
   Out.Int(s, n); Out.String(s, " 0 R")
 END Ref;
@@ -158,9 +158,9 @@ BEGIN
   RETURN z
 END Deflate;
 
-(* Object n, a stream of data, with the entries dict (none if empty)
-   in its dictionary after its length and filter *)
-PROCEDURE Stream*(f: File; n: INTEGER; dict-: ARRAY OF CHAR; data: Out.Stream);
+(* Object n, a stream of data, with the entries dict, or else those
+   of entries, in its dictionary after its length and filter *)
+PROCEDURE PutStream(f: File; n: LONGINT; dict-: ARRAY OF CHAR; entries, data: Out.Stream);
   VAR o: Out.Stream;
 BEGIN
   IF f.compress THEN data := Deflate(data) END;
@@ -168,18 +168,34 @@ BEGIN
   Begin(f, n);
   Out.String(o, "<< /Length "); Out.Int(o, Out.Length(data));
   IF f.compress THEN Out.String(o, " /Filter /FlateDecode") END;
-  IF dict[0] # 0X THEN Out.Char(o, " "); Out.String(o, dict) END;
+  IF entries # NIL THEN Out.Char(o, " "); Out.Append(o, entries)
+  ELSIF dict[0] # 0X THEN Out.Char(o, " "); Out.String(o, dict)
+  END;
   Out.String(o, " >>"); Out.Ln(o);
   Out.String(o, "stream"); Out.Ln(o);
   Out.Append(o, data);
   Out.Ln(o); Out.String(o, "endstream"); Out.Ln(o);
   End(f)
+END PutStream;
+
+(* Object n, a stream of data, with the entries dict (none if empty)
+   in its dictionary after its length and filter *)
+PROCEDURE Stream*(f: File; n: LONGINT; dict-: ARRAY OF CHAR; data: Out.Stream);
+BEGIN
+  PutStream(f, n, dict, NIL, data)
 END Stream;
+
+(* Stream, with the entries written in entries: a form's copied
+   resources, of any length *)
+PROCEDURE StreamWith*(f: File; n: LONGINT; entries, data: Out.Stream);
+BEGIN
+  PutStream(f, n, "", entries, data)
+END StreamWith;
 
 (* The cross-reference table and the trailer, the catalog root and the
    information info (none if 0) *)
-PROCEDURE Finish*(f: File; root, info: INTEGER);
-  VAR o: Out.Stream; x, start: HUGEINT; i, k: INTEGER; d: ARRAY 11 OF CHAR;
+PROCEDURE Finish*(f: File; root, info: LONGINT);
+  VAR o: Out.Stream; x, start: HUGEINT; i: LONGINT; k: INTEGER; d: ARRAY 11 OF CHAR;
 BEGIN
   o := f.out; start := Out.Length(o);
   Out.String(o, "xref"); Out.Ln(o);

@@ -130,6 +130,15 @@ BEGIN
   END
 END Bytes;
 
+(* t[start .. start+n-1] *)
+PROCEDURE Slice*(s: Stream; t-: ARRAY OF CHAR; start, n: LONGINT);
+BEGIN
+  ASSERT((start >= 0) & (n >= 0) & (start + n <= LEN(t)));
+  IF ~s.discard & (n > 0) THEN
+    Put(s, SYSTEM.ADR(t[start]), n)
+  END
+END Slice;
+
 (* t, up to its first 0X *)
 PROCEDURE String*(s: Stream; t-: ARRAY OF CHAR);
   VAR i: LONGINT;
