@@ -174,7 +174,9 @@ Valid types of \fImarks\fR are:
 and
 \fB\%all\fR.
 Mark names can be abbreviated and combined by colons,
-e.g. \fB\-Mcut:reg\fR will print cut marks and registration marks.
+e.g. \fB\-Mcut:reg\fR will print cut marks and registration marks;
+\fBc\fR, which begins two names, is an error.
+With no \fB\%trimat\fR, a warning is given and no marks are printed.
 .TP
 \fB\-O\fR
 Disables PostScript picture inclusion.

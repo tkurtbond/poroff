@@ -656,6 +656,15 @@ was installed, for `make uninstall`. `make test`, `make compare` and
 `make valgrind` pass on atla, a scratch check of four installs and
 uninstalls passes there, and the tests pass on the five x86 BSD
 hosts.
+Phases 17.10 and 17.11 are done (2026-12-18, poc 0.21.0, on atla,
+the user's #1a #2a #3a #4b): dpdf draws `-M`'s printer's marks about
+the TrimBox; a mark's name may be any beginning of it, in dpost and
+dpdf; `-M` with no TrimAt warns; and dpost moves its destinations'
+views by the page's matrix (`DpostCore.PageMatrix`, moved from
+dpdf), so under `-m`, `-a`, `-x`, `-y` and `-p landscape` they point
+where dpdf's do. `tools/runcases` now fails a case with no `.out`
+that writes output. `make test` passes and valgrind is clean on
+dpdf's and dpost's cases.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

@@ -81,7 +81,12 @@ Each is described in full in its tool's section.
   JPEG and PNG ones with a warning
   ([details](#pdf-svg-jpeg-and-png-pictures-planmd-phase-164-chunk-6-part-4-1a-2a-5b)),
   and warns of a character in no font, which heirloom's leaves out
-  silently ([details](#a-character-in-no-font-planmd-phase-164-chunk-7-1b)).
+  silently ([details](#a-character-in-no-font-planmd-phase-164-chunk-7-1b));
+  its PDF destinations stay right under `-m`, `-x`, `-y` and `-p
+  landscape`
+  ([details](#destinations-under--m--a--x--y-and--p-landscape-planmd-phase-1710-3a)),
+  and `-M`'s mark names can be shortened, as its manual says
+  ([details](#-ms-mark-names-planmd-phase-1711-2a)).
 - **pic and grap** give a picture or graph with an error up as gpic
   does, and exit with status 1 after one
   ([pic](#a-picture-given-up-after-an-error-the-users-1b-2026-12-13),
@@ -1382,6 +1387,40 @@ which heirloom's dpost drops silently.
 
 Tests: `char-missing` (dpost's and dpdf's), and the warnings in
 `afm-e1` to `afm-e5`, `afm-text`, `afm-vectors` and `specials`.
+
+### `-M`'s mark names (PLAN.md, Phase 17.11, #2a)
+
+heirloom's dpost takes a mark name in `-M` only if it begins with the
+whole name: `-Mcut` is an error, "unknown mark: -M cut", and
+`-Mcutmarksxyz` is cut marks, though its manual says names can be
+shortened, "e.g. `-Mcut:reg`". poroff's dpost, and dpdf, take any
+beginning of a name (`cu`, `reg`, `s`, `co`, `a`) and nothing longer;
+`c`, which begins both `cutmarks` and `colorbars`, is an error,
+"ambiguous mark: -M c".
+
+Tests: `M-abbrev`, `M-ambiguous`, `M-bad`.
+
+### `-M` with no TrimBox (PLAN.md, Phase 17.11, #4b)
+
+`-M`'s marks are drawn about the TrimBox `.trimat` sets (`x X
+TrimAt`); with none, heirloom's dpost draws nothing and says
+nothing. poroff's dpost, and dpdf, warn at the end, "-M given but no
+TrimAt, so no marks are drawn"; the exit status stays 0.
+
+Tests: `M-all`, `M-bad-I`, `M-two`, and dpdf's `marks-notrim`.
+
+### Destinations under `-m`, `-a`, `-x`, `-y` and `-p landscape` (PLAN.md, Phase 17.10, #3a)
+
+heirloom's dpost writes a bookmark's or anchor's view, the place a
+PDF viewer goes to, as `/View [/XYZ -4 y 0]`, y the place's points
+from the top of the paper, whatever the options; pdfmark takes it as
+it is, while it moves a link's box by the page's transformation. So
+under `-m`, `-a`, `-x`, `-y` or `-p landscape` the text and the links
+move and the views don't, and a link goes to the wrong place. poroff's
+dpost moves the view as the page is moved, as dpdf does; under the
+default options it writes heirloom's numbers.
+
+Tests: `view-moved`, `view-landscape`.
 
 ## troff
 

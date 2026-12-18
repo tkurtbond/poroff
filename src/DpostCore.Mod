@@ -48,9 +48,12 @@ MODULE DpostCore;
    nroff share TroffDev's Device (Phase 16.4, #2a). From heirloom-doctools'
    troff/troff.d/dpost.d: dpost.c (conv, devcntrl, arguments, t_size,
    t_papersize, t_cutat, boxcmp, t_linkcolor, t_linkborder,
-   t_linkborderstyle, and t_link's box), misc.c (error, out_list,
-   in_olist, str_convert); CDDL, as they are. Moved here from dpost.Mod,
-   unchanged, in Phase 16.4, chunk 1.
+   t_linkborderstyle, t_link's box, and setmarks), misc.c (error,
+   out_list, in_olist, str_convert); CDDL, as they are. Moved here from
+   dpost.Mod, unchanged, in Phase 16.4, chunk 1, and setmarks in Phase
+   17.11, for dpdf's -M. The page's matrix, dpost.ps's setup, written
+   for dpdf in Phase 16.4, moved here from dpdf in Phase 17.10, so
+   dpost moves its views by it too.
 
    Here are the place on the page, the font and size set, the
    resolution, the device, the pages -o asks for, the paper's and the
@@ -65,7 +68,7 @@ MODULE DpostCore;
    The differences from the C are dpost's (dpost.Mod's first comment,
    docs/user/differences.md). *)
 
-IMPORT RoffDev, RoffDiag, RoffInput, D := RoffDitroff, Getopt := RoffGetopt,
+IMPORT MathL, RoffDev, RoffDiag, RoffInput, D := RoffDitroff, Getopt := RoffGetopt,
   Reals := RoffReals, F := DpostFont, S := RoffStrings, UnixErrors;
 
 CONST
@@ -74,10 +77,16 @@ CONST
 
   MaxBookmarkLevel* = 20;
 
+  (* -M's marks: Mflag's M_CUT, M_STAR, M_REG, M_COL *)
+  MarkCut* = 0; MarkStar* = 1; MarkReg* = 2; MarkCol* = 3;
+
   (* a Box's flags *)
   Set* = 0; Media* = 1;
 
 TYPE
+  (* a PostScript matrix, [a b c d e f] *)
+  Matrix* = ARRAY 6 OF LONGREAL;
+
   Pairs = POINTER TO ARRAY OF INTEGER;
 
   (* x X PaperSize's media, and TrimAt's, BleedAt's and CropAt's boxes:
@@ -110,6 +119,9 @@ TYPE
   MissingDesc = RECORD key: S.String; next: Missing END;
 
 VAR
+  (* -p landscape, -m, -a, -x and -y: the page's transformation *)
+  landscape*: BOOLEAN;
+  mag*, aspect*, xoff*, yoff*: LONGREAL;
   writer*: Writer;
 
   realdev*, devname*: S.String;
@@ -132,6 +144,8 @@ VAR
 
   (* x X PaperSize's and the cut boxes *)
   mediasize*, trimat*, bleedat*, cropat*: Box;
+  (* -M's marks, of MarkCut .. MarkCol: Mflag *)
+  marks*: SET;
 
   (* the links' looks: "%g %g %g", and the style, or NIL *)
   linkcolor*, linkborder*, ulinkcolor*, ulinkborder*,
@@ -250,6 +264,18 @@ BEGIN
   END
 END NoFont;
 
+(* Warns, at the end, of -M's marks with no x X TrimAt to draw them
+   about, which the C passes over without a word (the user's #4b,
+   Phase 17.11) *)
+PROCEDURE MarksUnplaced*;
+BEGIN
+  IF (marks # {}) & ~(Set IN trimat.flag) THEN
+    RoffDiag.Begin;
+    RoffDiag.String("-M given but no TrimAt, so no marks are drawn");
+    RoffDiag.Ln; RoffDiag.End
+  END
+END MarksUnplaced;
+
 (* The character of code c, as put1 has it, in no font: NoFont *)
 PROCEDURE NoFontCode*(c: INTEGER);
   VAR d: RoffDev.Device; s: ARRAY 5 OF CHAR;
@@ -324,6 +350,44 @@ BEGIN
   WHILE (word[i] # 0X) & (s[i] = word[i]) DO INC(i) END;
   RETURN word[i] = 0X
 END Prefix;
+
+(* TRUE if w is a beginning of name, at least one letter long *)
+PROCEDURE Abbrev(w-, name-: ARRAY OF CHAR): BOOLEAN;
+  VAR i: LONGINT;
+BEGIN
+  i := 0;
+  WHILE (w[i] # 0X) & (w[i] = name[i]) DO INC(i) END;
+  RETURN (i > 0) & (w[i] = 0X)
+END Abbrev;
+
+(* -M's marks, separated by ":", each a mark's name or a beginning of
+   it, added to marks: setmarks. The C takes a word that begins with a
+   whole name ("cutmarksxyz") and refuses a shorter one ("cut"), where
+   its man page offers "-Mcut:reg"; poroff takes the beginnings, a
+   beginning two names share ("c") refused as ambiguous, and nothing
+   more (the user's #2a, Phase 17.11). *)
+PROCEDURE SetMarks*(s-: ARRAY OF CHAR);
+  VAR i, j, n: LONGINT; w: S.String; m: SET;
+BEGIN
+  i := 0;
+  LOOP
+    j := i;
+    WHILE (s[j] # 0X) & (s[j] # ":") DO INC(j) END;
+    w := S.Sub(s, i, j - i);
+    n := 0; m := {};
+    IF Abbrev(w^, "cutmarks") THEN INC(n); m := {MarkCut} END;
+    IF Abbrev(w^, "registrationmarks") THEN INC(n); m := {MarkReg} END;
+    IF Abbrev(w^, "startargets") THEN INC(n); m := {MarkStar} END;
+    IF Abbrev(w^, "colorbars") THEN INC(n); m := {MarkCol} END;
+    IF Abbrev(w^, "all") THEN INC(n); m := {MarkCut .. MarkCol} END;
+    IF n = 1 THEN marks := marks + m
+    ELSIF n > 1 THEN Fatal("ambiguous mark: -M ", w^)
+    ELSE Fatal("unknown mark: -M ", w^)
+    END;
+    IF s[j] = 0X THEN EXIT END;
+    i := j + 1
+  END
+END SetMarks;
 
 (* The device, which is the C's devname if realdev points to it *)
 PROCEDURE RealDev*(): S.String;
@@ -442,6 +506,51 @@ BEGIN
   INCL(mediasize.flag, Set);
   IF v[2] # 0 THEN INCL(mediasize.flag, Media) END
 END TPaperSize;
+
+(* m := op × m, as PostScript's concat does *)
+PROCEDURE Concat*(VAR m: Matrix; a, b, c, d, e, f: LONGREAL);
+  VAR t: Matrix;
+BEGIN
+  t[0] := a * m[0] + b * m[2]; t[1] := a * m[1] + b * m[3];
+  t[2] := c * m[0] + d * m[2]; t[3] := c * m[1] + d * m[3];
+  t[4] := e * m[0] + f * m[2] + m[4]; t[5] := e * m[1] + f * m[3] + m[5];
+  m := t
+END Concat;
+
+(* The page's box: dpost.ps's pagebbox *)
+PROCEDURE PageBox*(VAR urx, ury: LONGREAL);
+BEGIN
+  IF mediasize.flag # {} THEN
+    urx := mediasize.val[2] * 72.0D0 / res; ury := mediasize.val[3] * 72.0D0 / res
+  ELSE urx := 612; ury := 792
+  END
+END PageBox;
+
+(* The transformation dpost.ps's setup makes, from troff's units to the
+   page's: pagedimensions and setup, moved here from dpdf for dpost's
+   views (the user's #3a, Phase 17.10) *)
+PROCEDURE PageMatrix*(VAR m: Matrix);
+  VAR urx, ury, w, h, t, s, angle: LONGREAL; orient: INTEGER;
+BEGIN
+  PageBox(urx, ury);
+  w := urx; h := ury; orient := 0;
+  IF landscape THEN t := w; w := h; h := t; orient := 90 END;
+  m[0] := 1; m[1] := 0; m[2] := 0; m[3] := 1; m[4] := 0; m[5] := 0;
+  Concat(m, 1, 0, 0, 1, urx / 2, ury / 2);
+  angle := -orient * MathL.pi / 180;
+  Concat(m, MathL.cos(angle), MathL.sin(angle), -MathL.sin(angle), MathL.cos(angle), 0, 0);
+  Concat(m, 1, 0, 0, 1, -w / 2, h / 2);
+  Concat(m, 1, 0, 0, 1, xoff * 72, yoff * 72);
+  Concat(m, mag, 0, 0, mag * aspect, 0, 0);
+  IF res > 0 THEN s := 72.0D0 / res ELSE s := 1 END;
+  Concat(m, s, 0, 0, s, 0, 0)
+END PageMatrix;
+
+(* (x, y) moved by m *)
+PROCEDURE Apply*(VAR m: Matrix; x, y: LONGREAL; VAR px, py: LONGREAL);
+BEGIN
+  px := m[0] * x + m[2] * y + m[4]; py := m[1] * x + m[3] * y + m[5]
+END Apply;
 
 (* The page's length in points: the paper's, or 792. The C works it
    out at x X PaperSize, with the resolution then, which is 0 (and the
@@ -898,7 +1007,8 @@ BEGIN
   fractsize := 0; horscale := 1; pstab := NIL;
   hpos := 0; vpos := 0; wordspace := 0;
   mediasize.flag := {}; mediasize.val[0] := 0; mediasize.val[1] := 0;
-  trimat.flag := {}; bleedat.flag := {};
+  trimat.flag := {}; bleedat.flag := {}; marks := {};
+  landscape := FALSE; mag := 1; aspect := 1; xoff := 0; yoff := 0;
   cropat.flag := {};
   linkcolor := S.New("0 0 1"); linkborder := S.New("0 0 1");
   ulinkcolor := S.New("0 0 1"); ulinkborder := S.New("0 0 1");

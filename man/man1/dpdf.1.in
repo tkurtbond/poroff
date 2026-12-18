@@ -29,6 +29,8 @@ dpdf \- troff postprocessor for PDF
 ] [
 .BI \-F " dir"
 ] [
+.BI \-M " marks"
+] [
 .BI \-T " name"
 ] [
 .B \-I
@@ -197,6 +199,43 @@ Use
 .I dir
 as the font directory, in place of
 .BR /usr/ucblib/doctools/font .
+.TP
+.BI \-M " marks"
+Draw printer's marks about the TrimBox
+.IR troff 's
+.B .trimat
+request sets,
+on every page, as
+.IR dpost 's
+.B \-M
+does:
+.I marks
+is
+.BR cutmarks ,
+.BR registrationmarks ,
+.BR startargets ,
+.B colorbars
+or
+.BR all ,
+or several joined by colons,
+each name or a beginning of it
+.RB ( cut:reg ;
+.BR c ,
+which begins two names, is an error).
+The marks but the colour bars are in the registration colour,
+which prints on every plate.
+They are drawn about the TrimBox where it is on the paper,
+which under
+.BR \-m ,
+.BR \-x ,
+.B \-y
+or
+.B "\-p landscape"
+.IR dpost 's
+are not: its marks are moved with the page.
+With no
+.BR .trimat ,
+a warning is given and no marks are drawn.
 .TP
 .BI \-T " name"
 Use the fonts of device
@@ -495,10 +534,6 @@ and a glyph an embedded font hasn't
 the URW font in parentheses),
 each once,
 as is a font's own file that can't be embedded.
-.SH BUGS
-.BR \-M 's
-printer's marks
-are warned of and passed over.
 .SH "SEE ALSO"
 .IR dpost (1),
 .IR gs (1),

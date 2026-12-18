@@ -49,6 +49,20 @@ refer has companions for bibliographies:
 | addbib | adds references to a bibliography, asking for each field |
 | roffbib | sets a bibliography by itself, through refer and nroff or troff |
 
+And there are tools for other jobs:
+
+| Command | What it does |
+|---|---|
+| ptx | makes a permuted index of its input's lines, set with `-mptx` |
+| vgrind | sets program listings, keywords in bold and comments in italic, through troff (its filter, vfontedpr, alone with `-f`) |
+| picpack | copies the PostScript pictures `.BP` and `.PI` name into the document, in-line, so troff carries them to dpost |
+| dhtml | turns troff's ditroff into HTML |
+| ta | shows troff's ditroff on a terminal, roughly, with pictures drawn in dots |
+| otf_info | prints what troff reads in an OpenType or TrueType font |
+
+`-mpm`, mpm's page maker, sends troff's output through pm, run by
+troff, never by hand.
+
 Each has a man page (`man refer`; [installing.md](installing.md), "The
 man pages"). heirloom-doctools' manuals, which poroff follows,
 describe troff and nroff in full, and their extensions: Gunnar
@@ -101,7 +115,9 @@ PostScript, and dpdf the glyphs the document uses in the PDF:
 
 nroff sets for `-T37` by default (a Teletype Model 37). `-Tlp` is a
 line printer or terminal with no half-line motions, and `-Tutf8` the
-same writing UTF-8. The tables are in the data directory's
+same writing UTF-8. `-Tansi` (poroff's own) is `-Tutf8` with a
+terminal's own bold, italic and colour, as ANSI escape codes, in
+place of overstriking. The tables are in the data directory's
 `nterm`, as `tab.<name>`.
 
 ## The environment
@@ -143,8 +159,8 @@ as ps2pdf makes dpost's:
 PDF can't run PostScript, so what dpost copies into its output as
 PostScript dpdf reads for what PDF can say, warning once of the rest:
 `x X PS` and `PSSetup`, and a raw colour's or a path's PostScript
-beyond the usual operators. dpost's printer's marks (`-M`) are warned
-of and left out for now. Its man page (`man dpdf`) has the details, and
+beyond the usual operators. dpost's printer's marks (`-M`, about the
+TrimBox `.trimat` sets) are drawn as dpost draws them. Its man page (`man dpdf`) has the details, and
 [differences.md](differences.md) where it and dpost differ.
 
 ## Examples

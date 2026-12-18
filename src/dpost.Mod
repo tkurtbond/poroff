@@ -50,7 +50,7 @@ MODULE dpost;
 
 (* dpost: troff's device-independent output, ditroff, as PostScript.
    From heirloom-doctools' troff/troff.d/dpost.d: dpost.c (main,
-   options, setpaths, setmarks, setup, arguments, done, account, conv,
+   options, setpaths, setup, arguments, done, account, conv,
    devcntrl, fontinit, reset, t_init, t_page, t_trailer, redirect,
    header), misc.c (error, out_list, in_olist, str_convert, psgetline),
    glob.c, pictures.c and ps_include.c;
@@ -180,8 +180,6 @@ CONST
   MaxInternal = 1536;  (* the most internal font number seenfonts[] has *)
   MaxStack = 50;  (* the most strings to a "t" *)
 
-  (* -M's marks: Mflag *)
-  Cut = 0; Star = 1; Reg = 2; Col = 3;
 
 
 TYPE
@@ -230,7 +228,6 @@ VAR
      been *)
   color: ARRAY 500 OF CHAR;
   wantcolor: BOOLEAN;
-  marks: SET;
   acct: LONGINT;  (* the accounting file, or -1 *)
 
   (* what the printer has: reset *)
@@ -592,11 +589,23 @@ END TTrack;
 (* The PDF marks: the document's information, bookmarks, anchors and
    links, read by DpostCore *)
 
-(* Ends a DEST pdfmark, its name written, at y points down the page *)
+(* Ends a DEST pdfmark, its name written, at y points down the page.
+   The C writes the view as -4 and PageLength − y, which pdfmark takes
+   as it is, though the page's transformation moves the text under -m,
+   -a, -x, -y and -p landscape (and ps2pdf moves a link's /Rect with
+   it); poroff moves the view as dpdf does, the C's numbers under the
+   default options (the user's #3a, Phase 17.10). *)
 PROCEDURE Dest(y: LONGREAL);
+  VAR m: C.Matrix; px, py, s: LONGREAL;
 BEGIN
   Out.Ln(tf);
-  Out.String(tf, "  /View [/XYZ -4 "); G(tf, C.PageLength() - y);
+  IF (C.mag = 1) & (C.aspect = 1) & (C.xoff = 0) & (C.yoff = 0) & ~C.landscape
+  THEN px := -4; py := C.PageLength() - y
+  ELSE
+    IF C.res > 0 THEN s := C.res / 72.0D0 ELSE s := 1 END;
+    C.PageMatrix(m); C.Apply(m, -4 * s, -y * s, px, py)
+  END;
+  Out.String(tf, "  /View [/XYZ "); G(tf, px); Out.Char(tf, " "); G(tf, py);
   Out.String(tf, " 0]"); Out.Ln(tf);
   Out.String(tf, "/DEST pdfmark"); Out.Ln(tf)
 END Dest;
@@ -1779,28 +1788,6 @@ BEGIN
   END
 END SetPaths;
 
-(* -M's marks, separated by ":", each a word or a word with more after
-   it: setmarks *)
-PROCEDURE SetMarks(s-: ARRAY OF CHAR);
-  VAR i, j: LONGINT; w: S.String;
-BEGIN
-  i := 0;
-  LOOP
-    j := i;
-    WHILE (s[j] # 0X) & (s[j] # ":") DO INC(j) END;
-    w := S.Sub(s, i, j - i);
-    IF C.Prefix(w^, "cutmarks") THEN INCL(marks, Cut)
-    ELSIF C.Prefix(w^, "registrationmarks") THEN INCL(marks, Reg)
-    ELSIF C.Prefix(w^, "startargets") THEN INCL(marks, Star)
-    ELSIF C.Prefix(w^, "colorbars") THEN INCL(marks, Col)
-    ELSIF C.Prefix(w^, "all") THEN marks := marks + {0 .. 5}
-    ELSE C.Fatal("unknown mark: -M ", w^)
-    END;
-    IF s[j] = 0X THEN EXIT END;
-    i := j + 1
-  END
-END SetMarks;
-
 (* -A and -J: the accounting file, appended to *)
 PROCEDURE OpenAccounting(path: S.String);
   VAR fd: LONGINT; err: UnixErrors.Error;
@@ -1822,6 +1809,7 @@ BEGIN
   WHILE Getopt.Next(p, ch, arg) DO
     CASE ch OF
     | "a":
+      C.aspect := C.Atof(arg^);
       Out.String(body, "/aspectratio "); Out.String(body, arg^);
       Out.String(body, " def"); Out.Ln(body)
     | "c":
@@ -1835,6 +1823,7 @@ BEGIN
       END;
       realencoding := encoding
     | "m":
+      C.mag := C.Atof(arg^);
       Out.String(body, "/magnification "); Out.String(body, arg^);
       Out.String(body, " def"); Out.Ln(body)
     | "n":
@@ -1845,6 +1834,7 @@ BEGIN
       Out.String(body, " def"); Out.Ln(body)
     | "o": C.OutList(arg^)
     | "p":
+      C.landscape := arg[0] = "l";
       IF arg[0] = "l" THEN Out.String(body, "/landscape true def")
       ELSE Out.String(body, "/landscape false def")
       END;
@@ -1854,9 +1844,11 @@ BEGIN
       Out.String(body, "/linewidth "); Out.String(body, arg^);
       Out.String(body, " def"); Out.Ln(body)
     | "x":
+      C.xoff := C.Atof(arg^);
       Out.String(body, "/xoffset "); Out.String(body, arg^);
       Out.String(body, " def"); Out.Ln(body)
     | "y":
+      C.yoff := C.Atof(arg^);
       Out.String(body, "/yoffset "); Out.String(body, arg^);
       Out.String(body, " def"); Out.Ln(body)
     | "A", "J": OpenAccounting(arg)
@@ -1865,7 +1857,7 @@ BEGIN
     | "F": fontdir := arg
     | "H": hostfontdir := arg
     | "L": SetPaths(arg^)
-    | "M": SetMarks(arg^)
+    | "M": C.SetMarks(arg^)
     | "O": picflag := FALSE
     | "P": Out.String(body, arg^); Out.Ln(body)
     | "R":
@@ -1885,7 +1877,7 @@ BEGIN
       IF ~C.ignore THEN RoffDiag.Exit(1) END
     END
   END;
-  IF marks # {} THEN
+  IF C.marks # {} THEN
     (* doglobal: the cut marks' procedures, with the resources *)
     IF Out.CopyFile(cutmarksfile^, rf) THEN END;
     Reset
@@ -1980,6 +1972,7 @@ END TPage;
 (* The trailer, at the pages' end: done *)
 PROCEDURE Done;
 BEGIN
+  C.MarksUnplaced;
   Out.String(body, "%%Trailer"); Out.Ln(body);
   Out.String(body, "done"); Out.Ln(body)
 END Done;
@@ -2159,10 +2152,10 @@ BEGIN
   Out.Write(pf);
   Line("} def");
   Line("/_marks {");
-  IF Cut IN marks THEN Line("_cutmarks") END;
-  IF Reg IN marks THEN Line("_regmarks") END;
-  IF Star IN marks THEN Line("_startargets") END;
-  IF Col IN marks THEN Line("_colorbars") END;
+  IF C.MarkCut IN C.marks THEN Line("_cutmarks") END;
+  IF C.MarkReg IN C.marks THEN Line("_regmarks") END;
+  IF C.MarkStar IN C.marks THEN Line("_startargets") END;
+  IF C.MarkCol IN C.marks THEN Line("_colorbars") END;
   Line("} def");
   Out.Write(gf);
   IF C.mediasize.flag # {} THEN
@@ -2250,7 +2243,7 @@ BEGIN
   initialized := FALSE; seenpage := FALSE;
   gotdraw := FALSE; gotbaseline := FALSE; gotcolor := FALSE; inpath := FALSE;
   color := DefaultColor; wantcolor := FALSE;
-  marks := {}; acct := -1;
+  acct := -1;
   lastx := -1; lastw := 0; lastfractsize := -1; lasthorscale := 1;
   textcount := 0; charcount := 0; stringstart := 0;
   laststrstart := MIN(INTEGER); lastend := 0;

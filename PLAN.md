@@ -9503,9 +9503,10 @@ Recorded as they come up.
   (pofonts' and polout's plans to note it when it is taken up).
 
 
-### Phase 17.4: `-Tansi`, the terminal's own bold and italic
+### Phase 17.4: `-Tansi`, the terminal's own bold and italic (Done, 2026-12-16)
 
-- Open (recorded 2026-12-13). A terminal table `tab.ansi`, UTF-8 as
+- Done (recorded 2026-12-13; its three chunks done 2026-12-16).
+  A terminal table `tab.ansi`, UTF-8 as
   `tab.utf8` is (so `-Tansi` reads text as `-Tlocale` does), whose
   `bdon`, `bdoff`, `iton` and `itoff` are ANSI SGR codes
   (`\033[1m`, `\033[22m`, `\033[3m`, `\033[23m`) and `twrest`
@@ -9828,6 +9829,10 @@ Recorded as they come up.
   only warns "unimplemented". To be brought in for troff (dpost's
   `SetColor`) and nroff `-Tansi` (Phase 17.4's SGR codes) alike, so
   groff's documents that use them come out coloured.
+- Left for now (2026-12-18, the user's #3c). heirloom has no
+  counterpart: colour is only `x X SetColor` (`-mcolor`'s `.CL`), the
+  same colour for text, rules and filled shapes, with eight fixed
+  names in `color.ps` and no `.defcolor`.
 
 ### Phase 17.9: vgrind for Ada, Common Lisp, Oberon-2 and Scheme (Done, 2026-12-16)
 
@@ -9895,7 +9900,8 @@ Checks on atla:
 
 ### Phase 17.10: dpost's destinations under `-m`, `-x`, `-y` and `-p landscape`
 
-- Open (recorded 2026-12-17, the user's #3a in Phase 16.4, chunk 5).
+- Done (2026-12-18; recorded 2026-12-17, the user's #3a in Phase 16.4,
+  chunk 5).
   dpost writes a bookmark's or anchor's `/View [/XYZ -4 y 0]` with y
   as `PageLength − vpos` in points, which pdfmark takes as it is,
   while ps2pdf moves a link's `/Rect` by the page's matrix. Under
@@ -9905,3 +9911,60 @@ Checks on atla:
   then given in the page's units (or `PageLength` worked out from
   the matrix), a difference from the reference to list in
   `docs/user/differences.md` with a case.
+- The user's #3a (2026-12-18): dpost works the view out itself, by
+  the page's matrix dpdf used, now `DpostCore.PageMatrix` (with
+  `Matrix`, `Concat`, `PageBox`, `Apply` and the options `-m`, `-a`,
+  `-x`, `-y` and `-p landscape` as `mag`, `aspect`, `xoff`, `yoff` and
+  `landscape`), where #3b would have had PostScript work it out
+  (`transform` and `defaultmatrix itransform`), changing every view's
+  text. Under the default options dpost writes the C's numbers, so its
+  other cases are unchanged. Under `-m .5`, `-x 1 -y 1`,
+  `-p landscape` and `-a 2 -m .7 -y -1`, `dpost | ps2pdf` gives the
+  same `/XYZ` view and link `/Rect` as dpdf (2026-12-18, on atla).
+  dpost's `-n` (forms per page) moves the page too, and is left out
+  of the views, as dpdf has no `-n`. Cases: `test/cases/dpost/view-*`;
+  `docs/user/differences.md`, "Destinations under ...".
+
+### Phase 17.11: dpdf's printer's marks, `-M`
+
+- Done (2026-12-18, the user's #1a after Phase 16.4).
+  dpost's `-M` (upstream's `setmarks`, now `DpostCore.SetMarks`, shared)
+  draws `cutmarks.ps`'s cut marks, registration marks, star targets
+  and colour bars about the TrimBox `.trimat` sets, on every page,
+  the last `x X TrimAt` counting for all, as it does for the
+  TrimBox itself. dpdf draws the same in a content stream every page
+  shares after its own: the prefix saves the page's first state
+  (`q`), the marks' stream begins with `Q` and draws in points, in
+  the registration colour (`setseparationgray 0`, a Separation of
+  `/All` over DeviceCMYK, as ps2pdf makes it), the colour bars in
+  DeviceCMYK. Nothing is drawn without a TrimBox or with no page set.
+  At 200 dpi the marks are the same as `dpost -M all | ps2pdf`'s
+  but for two pixels' anti-aliasing (2026-12-18, on atla). Cases:
+  `test/cases/dpdf/marks-*`.
+- The user's choices (2026-12-18, "#1a #2a #3a #4b"; #3a is Phase
+  17.10's):
+  - #1a: dpdf draws the marks about the TrimBox where it is on the
+    paper whatever `-m`, `-x`, `-y` and `-p landscape` do, where
+    dpost's, drawn in the page's space, move with the page and no
+    longer frame the TrimBox (seen under `-m .8`). Case: `marks-mag`.
+  - #2a: a mark's name may be any beginning of it, in dpost and dpdf
+    (`DpostCore.SetMarks`); one two names share (`c`) is "ambiguous
+    mark", and one longer than the name ("cutmarksxyz") "unknown
+    mark". The C's `prefix` took a word that begins with the whole
+    name and refused a shorter one, though its man page offers
+    `-Mcut:reg` (seen with the reference on atla). Cases: dpost's
+    `M-abbrev` (the same as the reference's with the names whole, but
+    `%%Creator`), `M-ambiguous`, `M-bad` (now `-M cutx`, the
+    reference's message).
+  - #4b: `-M` with no `x X TrimAt` warns at the end, "-M given but no
+    TrimAt, so no marks are drawn" (`DpostCore.MarksUnplaced`), in
+    dpost and dpdf; the C says nothing. Cases: dpost's `M-all`,
+    `M-bad-I`, `M-two`, dpdf's `marks-notrim`.
+- `tools/runcases` passed a case with no `.out`, `diff` writing only
+  to its standard error; a missing `.out` is now an empty one, as a
+  missing `.err` is, so `marks-mag`, its `.out` not yet made, failed
+  (otf_info's `directory` and `nonexist`, with no output, still pass).
+- With 17.10: `make test` passes (2026-12-18, on atla, poc 0.21.0:
+  1527 `ok`, every case), and `make valgrind VGTOOLS="dpdf dpost"` is
+  clean on dpdf's 128 runs and dpost's 196. Pure Oberon, so atla
+  alone, though the views are arithmetic (left for the phase's end).

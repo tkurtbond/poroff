@@ -91,8 +91,10 @@ MODULE dpdf;
    last character or move, else just above the page (placed). A link
    to a name never anchored is warned of and left out, and so is what
    is made where no page is shown (#4a), told apart from one to a name
-   never anchored; -u warns of an anchor no link goes to. Left for later: -M's marks
-   (#7a) and pictures.
+   never anchored; -u warns of an anchor no link goes to.
+
+   -M's printer's marks (Phase 17.11) are upstream's cutmarks.ps's,
+   drawn about the TrimBox on every page.
 
    Differences from dpost, beyond PDF's own (docs/user/differences.md):
    - x X Track is passed over: every glyph is at troff's place already. *)
@@ -114,7 +116,9 @@ CONST
   (* what is warned of once *)
   WDraw = 0; WColor = 1; WBaseline = 2; WPath = 3;
   WPicture = 6; WCharlib = 8; WPostScript = 9; WSetup = 10;
-  WMarks = 11; WNoName = 12;
+  WNoName = 12;
+  (* -M's marks: cutmarks.ps's _cutmark_a, _cutmark_b, _cutmarklinewidth *)
+  MarkA = 10; MarkB = 30; MarkWidth = 0.3D0;
 
   (* a color's kind *)
   GrayColor = 0; RgbColor = 1; CmykColor = 2;
@@ -141,8 +145,7 @@ TYPE
 
   Ints = POINTER TO ARRAY OF LONGINT;
 
-  (* a PostScript matrix, [a b c d e f] *)
-  Matrix = ARRAY 6 OF LONGREAL;
+  Matrix = C.Matrix;
 
   (* a color: a gray, RGB or CMYK, its components from 0 to 1 *)
   Color = RECORD kind: INTEGER; v: ARRAY 4 OF LONGREAL END;
@@ -208,14 +211,15 @@ VAR
   npages: INTEGER;
   page: Out.Stream;  (* the page's content, or nowhere *)
   pageOn: BOOLEAN;  (* the page is written: -o *)
+  trim: ARRAY 4 OF LONGREAL;  (* -M's TrimBox, llx lly urx ury *)
+  marksObj: LONGINT;  (* -M's marks' content stream, or 0 *)
 
   fontdir: S.String;
-  initialized, seenpage, compress, landscape: BOOLEAN;
+  initialized, seenpage, compress: BOOLEAN;
   pictures: BOOLEAN;  (* x X PI's pictures are placed: not -O *)
   forms: Ints;  (* the pictures' forms placed, forms[0 .. nforms-1] *)
   nforms: INTEGER;
   copies, put1sIndex: INTEGER;
-  mag, aspect, xoff, yoff: LONGREAL;
   warned: SET;
   bases: ARRAY F.NFont + 1 OF S.String;  (* devpost's base fonts, by position *)
   (* whether a position's font has been given to DpdfEmbed as supplied
@@ -300,15 +304,6 @@ BEGIN
     RoffDiag.Begin; RoffDiag.String(msg); C.Fail(FALSE)
   END
 END Warn;
-
-PROCEDURE NotYet(w: INTEGER; what-: ARRAY OF CHAR);
-BEGIN
-  IF ~(w IN warned) THEN
-    INCL(warned, w);
-    RoffDiag.Begin; RoffDiag.String(what);
-    RoffDiag.String(" not yet written in PDF: passed over"); C.Fail(FALSE)
-  END
-END NotYet;
 
 (* x rounded to places decimals, as PdfFile.Real writes it *)
 PROCEDURE Round(x: LONGREAL; places: INTEGER): LONGREAL;
@@ -2311,9 +2306,6 @@ END ULink;
 
 (* Pictures *)
 
-PROCEDURE ^ Concat(VAR m: Matrix; a, b, c, d, e, f: LONGREAL);
-PROCEDURE ^ PageMatrix(VAR m: Matrix);
-PROCEDURE ^ Apply(VAR m: Matrix; x, y: LONGREAL; VAR px, py: LONGREAL);
 
 (* m written for cm *)
 PROCEDURE Cm(VAR m: Matrix);
@@ -2367,7 +2359,7 @@ BEGIN
   END;
   AddForm(form.num);
   (* A, from the default space to the page's *)
-  PageMatrix(pm);
+  C.PageMatrix(pm);
   det := pm[0] * pm[3] - pm[1] * pm[2];
   a[0] := pm[3] / det; a[1] := -pm[1] / det; a[2] := -pm[2] / det; a[3] := pm[0] / det;
   a[4] := (pm[2] * pm[5] - pm[3] * pm[4]) / det;
@@ -2378,7 +2370,7 @@ BEGIN
   ang := MathL.arctan2(dy, dx) * 180 / MathL.pi;
   IF ang < 0 THEN ang := ang + 360 END;  (* atan's 0 to 360 *)
   dx := a[2] * bh; dy := a[3] * bh; sy := MathL.sqrt(dx * dx + dy * dy);
-  Apply(a, (form.llx + form.urx) / 2, (form.lly + form.ury) / 2, cx, cy);
+  C.Apply(a, (form.llx + form.urx) / 2, (form.lly + form.ury) / 2, cx, cy);
   (* the turned box's height and width, and the scales *)
   sn := ABS(MathL.sin(sp.rot * MathL.pi / 180));
   cs := ABS(MathL.cos(sp.rot * MathL.pi / 180));
@@ -2392,11 +2384,11 @@ BEGIN
   IF sp.sy - scaley * h > 0 THEN y := y + (sp.sy - scaley * h) * (sp.ay - 0.5D0) END;
   rot := (sp.rot - ang) * MathL.pi / 180;
   m[0] := 1; m[1] := 0; m[2] := 0; m[3] := 1; m[4] := 0; m[5] := 0;
-  Concat(m, 1, 0, 0, 1, x, y);
-  Concat(m, scalex, 0, 0, scaley, 0, 0);
-  Concat(m, MathL.cos(rot), MathL.sin(rot), -MathL.sin(rot), MathL.cos(rot), 0, 0);
-  Concat(m, 1, 0, 0, 1, -cx, -cy);
-  Concat(m, a[0], a[1], a[2], a[3], a[4], a[5]);
+  C.Concat(m, 1, 0, 0, 1, x, y);
+  C.Concat(m, scalex, 0, 0, scaley, 0, 0);
+  C.Concat(m, MathL.cos(rot), MathL.sin(rot), -MathL.sin(rot), MathL.cos(rot), 0, 0);
+  C.Concat(m, 1, 0, 0, 1, -cx, -cy);
+  C.Concat(m, a[0], a[1], a[2], a[3], a[4], a[5]);
 
   Out.String(page, "q"); Out.Ln(page); Cm(m);
   Re(form.llx, form.lly, form.urx, form.ury); Out.String(page, " W n"); Out.Ln(page);
@@ -2414,8 +2406,8 @@ BEGIN
 
   IF sp.outline THEN
     (* the corners in the default space, and the box between them *)
-    Apply(m, form.llx, form.lly, x, y); Apply(pm, x, y, x0, y0);
-    Apply(m, form.urx, form.ury, x, y); Apply(pm, x, y, x1, y1);
+    C.Apply(m, form.llx, form.lly, x, y); C.Apply(pm, x, y, x0, y0);
+    C.Apply(m, form.urx, form.ury, x, y); C.Apply(pm, x, y, x1, y1);
     Out.String(page, "q"); Out.Ln(page); Cm(a);
     Out.String(page, "0 G 0.1 w 0 J 0 j 10 M [] 0 d "); Re(x0, y0, x1, y1);
     Out.String(page, " S Q"); Out.Ln(page)
@@ -2449,18 +2441,18 @@ PROCEDURE Options(p: Getopt.Parser);
 BEGIN
   WHILE Getopt.Next(p, ch, arg) DO
     CASE ch OF
-    | "a": aspect := C.Atof(arg^)
+    | "a": C.aspect := C.Atof(arg^)
     | "c": copies := S.Atoi(arg^, 0)
     | "d": compress := FALSE
     | "u": warnUnlinked := TRUE
-    | "m": mag := C.Atof(arg^)
+    | "m": C.mag := C.Atof(arg^)
     | "o": C.OutList(arg^)
-    | "p": landscape := arg[0] = "l"
+    | "p": C.landscape := arg[0] = "l"
     | "w": lineWidth := C.Atof(arg^)
-    | "x": xoff := C.Atof(arg^)
-    | "y": yoff := C.Atof(arg^)
+    | "x": C.xoff := C.Atof(arg^)
+    | "y": C.yoff := C.Atof(arg^)
     | "F": fontdir := arg
-    | "M": NotYet(WMarks, "-M's marks are")
+    | "M": C.SetMarks(arg^)
     | "O": pictures := FALSE
     | "T": C.realdev := arg; C.realIsDev := FALSE
     | "I": C.ignore := TRUE
@@ -2473,44 +2465,6 @@ BEGIN
 END Options;
 
 (* The end *)
-
-(* m := op × m, as PostScript's concat does *)
-PROCEDURE Concat(VAR m: Matrix; a, b, c, d, e, f: LONGREAL);
-  VAR t: Matrix;
-BEGIN
-  t[0] := a * m[0] + b * m[2]; t[1] := a * m[1] + b * m[3];
-  t[2] := c * m[0] + d * m[2]; t[3] := c * m[1] + d * m[3];
-  t[4] := e * m[0] + f * m[2] + m[4]; t[5] := e * m[1] + f * m[3] + m[5];
-  m := t
-END Concat;
-
-(* The page's box: dpost.ps's pagebbox *)
-PROCEDURE PageBox(VAR urx, ury: LONGREAL);
-BEGIN
-  IF C.mediasize.flag # {} THEN
-    urx := C.mediasize.val[2] * 72.0D0 / C.res; ury := C.mediasize.val[3] * 72.0D0 / C.res
-  ELSE urx := 612; ury := 792
-  END
-END PageBox;
-
-(* The transformation dpost.ps's setup makes, from troff's units to the
-   page's: pagedimensions and setup *)
-PROCEDURE PageMatrix(VAR m: Matrix);
-  VAR urx, ury, w, h, t, s, angle: LONGREAL; orient: INTEGER;
-BEGIN
-  PageBox(urx, ury);
-  w := urx; h := ury; orient := 0;
-  IF landscape THEN t := w; w := h; h := t; orient := 90 END;
-  m[0] := 1; m[1] := 0; m[2] := 0; m[3] := 1; m[4] := 0; m[5] := 0;
-  Concat(m, 1, 0, 0, 1, urx / 2, ury / 2);
-  angle := -orient * MathL.pi / 180;
-  Concat(m, MathL.cos(angle), MathL.sin(angle), -MathL.sin(angle), MathL.cos(angle), 0, 0);
-  Concat(m, 1, 0, 0, 1, -w / 2, h / 2);
-  Concat(m, 1, 0, 0, 1, xoff * 72, yoff * 72);
-  Concat(m, mag, 0, 0, mag * aspect, 0, 0);
-  IF C.res > 0 THEN s := 72.0D0 / C.res ELSE s := 1 END;
-  Concat(m, s, 0, 0, s, 0, 0)
-END PageMatrix;
 
 (* Box b, if set, called name, in a page's dictionary: pdfbox *)
 PROCEDURE PdfBox(o: Out.Stream; name-: ARRAY OF CHAR; VAR b: C.Box);
@@ -2525,11 +2479,168 @@ BEGIN
   END
 END PdfBox;
 
-(* (x, y) moved by m *)
-PROCEDURE Apply(VAR m: Matrix; x, y: LONGREAL; VAR px, py: LONGREAL);
+(* -M's printer's marks (Phase 17.11): upstream's cutmarks.ps, drawn
+   about the TrimBox in the page's points, in a content stream every
+   page shares, after its own; the registration color, setseparationgray
+   0, a Separation of /All, as ps2pdf makes it *)
+
+(* _cutmark: a line from (trim[w] - v, trim[u] - t) to
+   (trim[s] - r, trim[q] - p) *)
+PROCEDURE CutMark(p: LONGREAL; q: INTEGER; r: LONGREAL; s: INTEGER;
+  t: LONGREAL; u: INTEGER; v: LONGREAL; w: INTEGER);
 BEGIN
-  px := m[0] * x + m[2] * y + m[4]; py := m[1] * x + m[3] * y + m[5]
-END Apply;
+  MoveTo(trim[w] - v, trim[u] - t); LineTo(trim[s] - r, trim[q] - p)
+END CutMark;
+
+(* q, the registration color for strokes and fills, a line's width of
+   MarkWidth, and cap: _cutmark_setup *)
+PROCEDURE MarkSetup(cap: INTEGER);
+BEGIN
+  Out.String(page, "q /CSAll CS /CSAll cs 1 SCN 1 scn ");
+  P.Real(page, MarkWidth, 3); Out.String(page, " w ");
+  Out.Int(page, cap); Out.String(page, " J"); Out.Ln(page)
+END MarkSetup;
+
+PROCEDURE CutMarks;
+BEGIN
+  MarkSetup(1); NewPath;
+  CutMark(0, 1, MarkA, 0, 0, 1, MarkB, 0);
+  CutMark(MarkA, 1, 0, 0, MarkB, 1, 0, 0);
+  CutMark(0, 3, MarkA, 0, 0, 3, MarkB, 0);
+  CutMark(-MarkA, 3, 0, 0, -MarkB, 3, 0, 0);
+  CutMark(0, 3, -MarkA, 2, 0, 3, -MarkB, 2);
+  CutMark(-MarkA, 3, 0, 2, -MarkB, 3, 0, 2);
+  CutMark(0, 1, -MarkA, 2, 0, 1, -MarkB, 2);
+  CutMark(MarkA, 1, 0, 2, MarkB, 1, 0, 2);
+  Paint("S", FALSE); NewPath;
+  Out.String(page, "Q"); Out.Ln(page)
+END CutMarks;
+
+(* _regmark: a circle, crossed, its quarters filled at the centre *)
+PROCEDURE RegMark(x, y, d: LONGREAL);
+  VAR r, w: LONGREAL;
+
+  PROCEDURE Quarter(sx, sy, a: LONGREAL);
+  BEGIN
+    NewPath; MoveTo(x + sx * w, y + sy * w);
+    Arc(x + sx * w, y + sy * w, r / 2 - w, r / 2 - w, a, a + 90, FALSE);
+    Paint("f", FALSE)
+  END Quarter;
+
+BEGIN
+  r := d / 1.5D0; w := MarkWidth / 2;
+  NewPath;
+  MoveTo(x + r, y); Arc(x, y, r, r, 0, 360, FALSE);
+  MoveTo(x - d, y); LineTo(x - r / 2, y);
+  MoveTo(x + r / 2, y); LineTo(x + d, y);
+  MoveTo(x, y - d); LineTo(x, y - r / 2);
+  MoveTo(x, y + r / 2); LineTo(x, y + d);
+  Paint("S", FALSE);
+  Quarter(1, 1, 0); Quarter(-1, 1, 90); Quarter(-1, -1, 180); Quarter(1, -1, 270);
+  NewPath
+END RegMark;
+
+PROCEDURE RegMarks;
+  VAR d: LONGREAL;
+BEGIN
+  MarkSetup(0);
+  d := (MarkB - MarkA) / 2;
+  RegMark(trim[0] - d - MarkA, trim[1] + (trim[3] - trim[1]) / 2, d);
+  RegMark(trim[2] + d + MarkA, trim[1] + (trim[3] - trim[1]) / 2, d);
+  RegMark(trim[0] + (trim[2] - trim[0]) / 2, trim[1] - d - MarkA, d);
+  RegMark(trim[0] + (trim[2] - trim[0]) / 2, trim[3] + d + MarkA, d);
+  Out.String(page, "Q"); Out.Ln(page)
+END RegMarks;
+
+(* _startgt: a circle 18 points across, and 36 wedges filled *)
+PROCEDURE StarTarget(x, y: LONGREAL);
+  CONST R = 9; C = 1;
+  VAR a: INTEGER; t, wx, wy: LONGREAL;
+BEGIN
+  NewPath; MoveTo(x + R, y); Arc(x, y, R, R, 0, 360, FALSE);
+  Paint("S", FALSE);
+  FOR a := 0 TO 350 BY 10 DO
+    t := a * MathL.pi / 180;
+    wx := x + MathL.cos(t) * C; wy := y + MathL.sin(t) * C;
+    NewPath; MoveTo(wx, wy);
+    Arc(wx, wy, R - C, R - C, a - 2.5D0, a + 2.5D0, FALSE);
+    Paint("f", FALSE)
+  END;
+  NewPath
+END StarTarget;
+
+PROCEDURE StarTargets;
+  VAR d: LONGREAL;
+BEGIN
+  MarkSetup(1);
+  d := (MarkB - MarkA) / 2;
+  StarTarget(trim[0] - d - MarkA, trim[3] + d + MarkA);
+  StarTarget(trim[2] + d + MarkA, trim[1] - d - MarkA);
+  Out.String(page, "Q"); Out.Ln(page)
+END StarTargets;
+
+(* _block: a square d across at (x, y), in CMYK, less half a point all
+   round *)
+PROCEDURE Block(x, y, d, c, m, ye, k: LONGREAL);
+  CONST W = 0.5D0;
+BEGIN
+  P.Real(page, c, 2); Out.Char(page, " "); P.Real(page, m, 2); Out.Char(page, " ");
+  P.Real(page, ye, 2); Out.Char(page, " "); P.Real(page, k, 2);
+  Out.String(page, " k"); Out.Ln(page);
+  NewPath;
+  MoveTo(x + W, y + W); LineTo(x + d - W, y + W);
+  LineTo(x + d - W, y + d - W); LineTo(x + W, y + d - W);
+  Paint("f", FALSE); NewPath
+END Block;
+
+(* _colorbars: black, the six colors and white below the TrimBox's
+   right, and ten steps of gray below its left *)
+PROCEDURE ColorBars;
+  VAR d, y: LONGREAL; i: INTEGER;
+
+  PROCEDURE Bar(n: INTEGER; c, m, ye, k: LONGREAL);
+  BEGIN
+    Block(trim[2] - d * n + MarkA, y, d, c, m, ye, k)
+  END Bar;
+
+BEGIN
+  MarkSetup(0);
+  d := (MarkB - MarkA) / 2;
+  y := trim[1] - d * 1.5D0 - MarkA;
+  Bar(3, 0, 0, 0, 1); Bar(4, 1, 1, 1, 0); Bar(5, 1, 0, 1, 0);
+  Bar(6, 0, 1, 1, 0); Bar(7, 1, 1, 0, 0); Bar(8, 0, 0, 1, 0);
+  Bar(9, 0, 1, 0, 0); Bar(10, 1, 0, 0, 0);
+  FOR i := 1 TO 10 DO
+    Block(trim[0] + d * ((10 - i) + 2) - MarkA, y, d, 0, 0, 0, i / 10)
+  END;
+  Out.String(page, "Q"); Out.Ln(page)
+END ColorBars;
+
+(* Whether -M's marks are drawn: some asked for, a TrimBox to draw them
+   about, and a page set *)
+PROCEDURE MarksDrawn(): BOOLEAN;
+BEGIN
+  RETURN (C.marks # {}) & (C.Set IN C.trimat.flag) & (C.printed > 0)
+END MarksDrawn;
+
+(* The marks' content stream, in s: back to the page's first state,
+   which the prefix saved, and the marks in points: _marks *)
+PROCEDURE Marks(s: Out.Stream);
+  VAR b: C.Box; saved: Out.Stream;
+BEGIN
+  b := C.trimat;
+  trim[0] := b.val[0] * 72.0D0 / C.res;
+  trim[1] := C.PageLength() - C.Sum(b.val[1], b.val[3]) * 72.0D0 / C.res;
+  trim[2] := C.Sum(b.val[0], b.val[2]) * 72.0D0 / C.res;
+  trim[3] := C.PageLength() - b.val[1] * 72.0D0 / C.res;
+  saved := page; page := s;
+  Out.String(page, "Q"); Out.Ln(page);
+  IF C.MarkCut IN C.marks THEN CutMarks END;
+  IF C.MarkReg IN C.marks THEN RegMarks END;
+  IF C.MarkStar IN C.marks THEN StarTargets END;
+  IF C.MarkCol IN C.marks THEN ColorBars END;
+  page := saved
+END Marks;
 
 (* The three numbers of SetLinkColor's or SetLinkBorder's text, as
    PDF's: a NaN 0, and a color's clamped to 0 .. 1, a border's
@@ -2556,7 +2667,7 @@ END Three;
 PROCEDURE View(o: Out.Stream; d: Dest; VAR m: Matrix; kids: Ints);
   VAR x, y: LONGREAL;
 BEGIN
-  Apply(m, -4 * C.res / 72.0D0, -d.v, x, y);
+  C.Apply(m, -4 * C.res / 72.0D0, -d.v, x, y);
   Out.Char(o, "["); P.Ref(o, kids[d.pg]); Out.String(o, " /XYZ ");
   P.Real(o, x, 3); Out.Char(o, " "); P.Real(o, y, 3); Out.String(o, " 0]")
 END View;
@@ -2613,7 +2724,7 @@ PROCEDURE WriteAnnot(a: Annot; VAR m: Matrix);
   VAR o: Out.Stream; x0, y0, x1, y1, t: LONGREAL;
 BEGIN
   o := pdf.out;
-  Apply(m, a.v[0], -a.v[1], x0, y0); Apply(m, a.v[2], -a.v[3], x1, y1);
+  C.Apply(m, a.v[0], -a.v[1], x0, y0); C.Apply(m, a.v[2], -a.v[3], x1, y1);
   IF x0 > x1 THEN t := x0; x0 := x1; x1 := t END;
   IF y0 > y1 THEN t := y0; y0 := y1; y1 := t END;
   Out.String(o, "<< /Type /Annot /Subtype /Link /Rect [");
@@ -2765,6 +2876,7 @@ PROCEDURE Finish;
     kids, annotRefs: Ints;
     urx, ury: LONGREAL; d: Date.Date; msg: S.String; text: ARRAY 64 OF CHAR;
 BEGIN
+  C.MarksUnplaced;
   IF ~Date.Get(d, msg) THEN
     C.Fatal("$SOURCE_DATE_EPOCH: ", msg^);
     Date.Now(d)
@@ -2774,14 +2886,27 @@ BEGIN
      (the user's #1a) *)
   IF npages = 0 THEN page := Out.New(); EndPage END;
 
-  PageMatrix(m); s := Out.New();
+  C.PageMatrix(m); s := Out.New();
+  marksObj := 0;
+  IF MarksDrawn() THEN
+    (* the page's first state saved for the marks *)
+    Out.String(s, "q"); Out.Ln(s)
+  END;
   FOR i := 0 TO 5 DO P.Real(s, m[i], 6); Out.Char(s, " ") END;
   Out.String(s, "cm"); Out.Ln(s);
   Out.String(s, "1 J"); Out.Ln(s);  (* dpost.ps's 1 setlinecap *)
   P.Stream(pdf, prefix, "", s);
+  IF MarksDrawn() THEN
+    marksObj := P.Reserve(pdf); s := Out.New(); Marks(s);
+    P.Stream(pdf, marksObj, "", s)
+  END;
 
   P.Begin(pdf, resources);
   Out.String(o, "<< /Font <<"); Fonts.Entries(o); Out.String(o, " >>");
+  IF marksObj # 0 THEN
+    Out.String(o, " /ColorSpace << /CSAll [/Separation /All /DeviceCMYK");
+    Out.String(o, " << /FunctionType 2 /Domain [0 1] /C0 [0 0 0 0] /C1 [1 1 1 1] /N 1 >>] >>")
+  END;
   IF nforms > 0 THEN
     Out.String(o, " /XObject <<");
     FOR i := 0 TO nforms - 1 DO
@@ -2792,7 +2917,7 @@ BEGIN
   Out.String(o, " >>"); Out.Ln(o);
   P.End(pdf);
 
-  PageBox(urx, ury);
+  C.PageBox(urx, ury);
   NEW(kids, npages);
   FOR i := 0 TO npages - 1 DO kids[i] := P.Reserve(pdf) END;
   WriteAnnots(m, annotRefs);
@@ -2810,7 +2935,9 @@ BEGIN
     Out.Ln(o);
     Out.String(o, "/Resources "); P.Ref(o, resources);
     Out.String(o, " /Contents ["); P.Ref(o, prefix); Out.Char(o, " ");
-    P.Ref(o, contents[i]); Out.Char(o, "]");
+    P.Ref(o, contents[i]);
+    IF marksObj # 0 THEN Out.Char(o, " "); P.Ref(o, marksObj) END;
+    Out.Char(o, "]");
     IF annotRefs[i] # 0 THEN Out.String(o, " /Annots "); P.Ref(o, annotRefs[i]) END;
     Out.String(o, " >>"); Out.Ln(o);
     P.End(pdf)
@@ -2876,10 +3003,9 @@ PROCEDURE Init;
   VAR i: INTEGER;
 BEGIN
   fontdir := RoffData.fontDir;
-  initialized := FALSE; seenpage := FALSE; compress := TRUE; landscape := FALSE;
+  initialized := FALSE; seenpage := FALSE; compress := TRUE;
   pictures := TRUE; forms := NIL; nforms := 0;
   copies := 1; put1sIndex := 0;
-  mag := 1; aspect := 1; xoff := 0; yoff := 0;
   warned := {};
   FOR i := 0 TO F.NFont DO bases[i] := NIL; sourced[i] := FALSE END;
   psNames := NIL; psNamesRead := FALSE;

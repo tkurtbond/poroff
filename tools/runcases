@@ -4,7 +4,7 @@
 # Runs TOOL's case tests: each CASEDIR/<name>.in (test/cases/TOOL by
 # default) is run with BINDIR's TOOL as tools/runcase does, and its
 # normalized standard output is compared with <name>.out, its standard
-# error with <name>.err (nothing if there is none), and its exit status
+# error with <name>.err (each nothing if there is none), and its exit status
 # with <name>.status (0 if there is none). Results go in OUTDIR. Prints
 # an "ok   - " or "FAIL - " line for each, with the differences, and exits
 # 1 if any failed. A case with a file <name>.needs, a line "program
@@ -58,13 +58,17 @@ for in in "$casedir"/*.in; do
     fi
   fi
   "$here/runcase" "$bindir" "$tool" "$case" "$out" || exit 2
+  # A missing .out or .err is an empty one, so a case whose .out was
+  # never made fails rather than passing on diff's complaint alone.
+  want_out=/dev/null
+  [ -f "$case.out" ] && want_out=$case.out
   err=/dev/null
   [ -f "$case.err" ] && err=$case.err
   want=0
   [ -f "$case.status" ] && want=$(cat "$case.status")
   got=$(cat "$out.status")
   {
-    diff -u "$case.out" "$out.out"
+    diff -u "$want_out" "$out.out"
     diff -u "$err" "$out.err"
   } > "$out.diff"
   if [ "$got" = "$want" ] && [ ! -s "$out.diff" ]; then
