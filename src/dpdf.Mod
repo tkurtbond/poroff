@@ -90,7 +90,8 @@ MODULE dpdf;
    A bookmark is placed where dpost's lasty would place it: at the
    last character or move, else just above the page (placed). A link
    to a name never anchored is warned of and left out, and so is what
-   is made where no page is shown (#4a). Left for later: -M's marks
+   is made where no page is shown (#4a), told apart from one to a name
+   never anchored; -u warns of an anchor no link goes to. Left for later: -M's marks
    (#7a) and pictures.
 
    Differences from dpost, beyond PDF's own (docs/user/differences.md):
@@ -104,7 +105,7 @@ IMPORT MathL, RoffArgs, RoffData, RoffDev, RoffDiag, RoffFontMap,
 
 CONST
   Producer = "poroff dpdf (from Heirloom Documentation Tools dpost 8.77)";
-  OptNames = "a:c:de:m:n:o:p:tw:x:y:A:C:J:F:H:L:M:OP:R:S:T:DI";
+  OptNames = "a:c:de:m:n:o:p:tuw:x:y:A:C:J:F:H:L:M:OP:R:S:T:DI";
   FractSize = D.FractSize;
   Digits = "0123456789abcdef";
   LineLength = 72;  (* a TJ array's line is broken after about this *)
@@ -156,15 +157,25 @@ TYPE
   RealArray = POINTER TO ARRAY OF LONGREAL;
 
   (* a named destination: its name, the page it is on, by index, and
-     its place down the page, in troff's units; in the hash table's
-     chain (next) and in the order made (link) *)
+     its place down the page, in troff's units; whether it is on a page
+     shown, and if not, it is only a name made where no page is shown
+     (#4a); an anchor's name as written, where it was made, and whether
+     a link goes to it, for -u; in the hash table's chain (next) and in
+     the order made (link) *)
   Dest = POINTER TO DestDesc;
   DestDesc = RECORD
-    name: S.String;
+    name, raw: S.String;
     pg: INTEGER;
     v: LONGREAL;
+    shown, linked: BOOLEAN;
+    line: LONGINT; printed: INTEGER;
     next, link: Dest
   END;
+
+  (* the names of the links made where no page is shown, which link to
+     their anchors all the same, for -u *)
+  Name = POINTER TO NameDesc;
+  NameDesc = RECORD name: S.String; next: Name END;
 
   (* a link: the page it is on, by index, and its box in troff's units;
      the destination's name (Anchor$...), or the URI if uri, and the
@@ -264,6 +275,8 @@ VAR
   destTab: ARRAY NDestHash OF Dest;
   dests, lastDest: Dest;
   annots, lastAnnot: Annot;
+  offLinks: Name;  (* the links made where no page is shown *)
+  warnUnlinked: BOOLEAN;  (* -u: warn of an anchor no link goes to *)
   (* whether dpost would set a bookmark at the place down the page:
      whether a character has been set, or the point moved to, since the
      page began, or since drawing, a baseline or a change of encoding
@@ -2143,29 +2156,37 @@ BEGIN
   RETURN d
 END FindDest;
 
-(* The destination name, at v down the current page; one made where no
-   page is shown is left out, and one made again moved (#2a, #4a) *)
-PROCEDURE AddDest(name: S.String; v: LONGREAL);
+(* The destination name, raw as written (NIL for a bookmark), at v
+   down the current page; one made again moved (#2a). One made where no
+   page is shown is left out, kept only as a name, so that a link to it
+   can be told of as such, and it moves no destination shown (#4a). *)
+PROCEDURE AddDest(name, raw: S.String; v: LONGREAL);
   VAR d: Dest; h: INTEGER;
 BEGIN
-  IF ~pageOn THEN RETURN END;
   d := FindDest(name^);
   IF d = NIL THEN
     NEW(d); d.name := name; h := Hash(name^);
     d.next := destTab[h]; destTab[h] := d;
-    d.link := NIL;
+    d.link := NIL; d.shown := FALSE; d.linked := FALSE;
+    d.raw := raw; d.line := C.lineno; d.printed := C.printed;
     IF lastDest = NIL THEN dests := d ELSE lastDest.link := d END;
     lastDest := d
   END;
-  d.pg := npages; d.v := v
+  IF pageOn THEN
+    d.shown := TRUE; d.pg := npages; d.v := v;
+    d.raw := raw; d.line := C.lineno; d.printed := C.printed
+  END
 END AddDest;
 
 (* A link on the current page, if one is shown (#4a) *)
 PROCEDURE AddAnnot(VAR v: ARRAY OF INTEGER; target, raw: S.String; uri: BOOLEAN;
   color, border, style: S.String);
-  VAR a: Annot; k: INTEGER;
+  VAR a: Annot; k: INTEGER; n: Name;
 BEGIN
-  IF ~pageOn THEN RETURN END;
+  IF ~pageOn THEN
+    IF ~uri THEN NEW(n); n.name := target; n.next := offLinks; offLinks := n END;
+    RETURN
+  END;
   NEW(a); a.pg := npages; a.line := C.lineno; a.printed := C.printed;
   FOR k := 0 TO 3 DO a.v[k] := v[k] END;
   a.target := target; a.raw := raw; a.uri := uri;
@@ -2241,18 +2262,19 @@ BEGIN
     (* dpost's place: where it last moved to down the page, or just
        above the page's top *)
     name := "Bookmark$"; i := 9; Num(name, i, C.nbookmarks - 1); name[i] := 0X;
-    IF placed THEN AddDest(S.New(name), C.vpos)
-    ELSE AddDest(S.New(name), -4 * C.res / 72.0D0)
+    IF placed THEN AddDest(S.New(name), NIL, C.vpos)
+    ELSE AddDest(S.New(name), NIL, -4 * C.res / 72.0D0)
     END
   END
 END PdfMark;
 
 PROCEDURE (w: Writer) Anchor*(text-: ARRAY OF CHAR);
-  VAR v: INTEGER; i: LONGINT; name: S.String;
+  VAR v: INTEGER; i: LONGINT; name, raw: S.String;
 BEGIN
   IF C.AnchorPlace(text, v, i) THEN
     name := C.Pref(text, i); name := S.Concat("Anchor$", name^);
-    IF v >= 0 THEN AddDest(name, v) ELSE AddDest(name, -4 * C.res / 72.0D0) END
+    raw := Rest(text, i);
+    IF v >= 0 THEN AddDest(name, raw, v) ELSE AddDest(name, raw, -4 * C.res / 72.0D0) END
   END
 END Anchor;
 
@@ -2300,6 +2322,7 @@ BEGIN
     | "a": aspect := C.Atof(arg^)
     | "c": copies := S.Atoi(arg^, 0)
     | "d": compress := FALSE
+    | "u": warnUnlinked := TRUE
     | "m": mag := C.Atof(arg^)
     | "o": C.OutList(arg^)
     | "p": landscape := arg[0] = "l"
@@ -2408,22 +2431,52 @@ BEGIN
   P.Real(o, x, 3); Out.Char(o, " "); P.Real(o, y, 3); Out.String(o, " 0]")
 END View;
 
-(* Whether link a goes somewhere: if not, to an anchor never made on a
-   page shown, it is warned of, to be left out (#4a) *)
-PROCEDURE Anchored(a: Annot): BOOLEAN;
-  VAR line: LONGINT; printed: INTEGER;
+(* Ends a message told of at the end, but at the line and page given *)
+PROCEDURE FailAt(line: LONGINT; printed: INTEGER);
+  VAR l: LONGINT; p: INTEGER;
 BEGIN
-  IF ~a.uri & (FindDest(a.target^) = NIL) THEN
-    (* told of at the end, but at the line and page of the link *)
-    line := C.lineno; printed := C.printed;
-    C.lineno := a.line; C.printed := a.printed;
-    RoffDiag.Begin; RoffDiag.String('a link to "'); RoffDiag.String(a.raw^);
-    RoffDiag.String('", which is never anchored: left out'); C.Fail(FALSE);
-    C.lineno := line; C.printed := printed;
-    RETURN FALSE
+  l := C.lineno; p := C.printed;
+  C.lineno := line; C.printed := printed;
+  C.Fail(FALSE);
+  C.lineno := l; C.printed := p
+END FailAt;
+
+(* Whether link a goes somewhere: if not, to an anchor never made, or
+   made only where no page is shown, it is warned of, to be left out
+   (#4a) *)
+PROCEDURE Anchored(a: Annot): BOOLEAN;
+  VAR d: Dest;
+BEGIN
+  IF a.uri THEN RETURN TRUE END;
+  d := FindDest(a.target^);
+  IF (d # NIL) & d.shown THEN d.linked := TRUE; RETURN TRUE END;
+  RoffDiag.Begin; RoffDiag.String('a link to "'); RoffDiag.String(a.raw^);
+  IF d = NIL THEN RoffDiag.String('", which is never anchored: left out')
+  ELSE RoffDiag.String('", anchored only where no page is shown: left out')
   END;
-  RETURN TRUE
+  FailAt(a.line, a.printed);
+  RETURN FALSE
 END Anchored;
+
+(* -u: warns of each anchor on a page shown that no link goes to, at
+   the line where it was made, after the links have been checked *)
+PROCEDURE Unlinked;
+  VAR d: Dest; n: Name;
+BEGIN
+  n := offLinks;
+  WHILE n # NIL DO
+    d := FindDest(n.name^); IF d # NIL THEN d.linked := TRUE END;
+    n := n.next
+  END;
+  d := dests;
+  WHILE d # NIL DO
+    IF d.shown & ~d.linked & (d.raw # NIL) THEN
+      RoffDiag.Begin; RoffDiag.String('an anchor "'); RoffDiag.String(d.raw^);
+      RoffDiag.String('", which no link goes to'); FailAt(d.line, d.printed)
+    END;
+    d := d.link
+  END
+END Unlinked;
 
 (* Link a, as an annotation *)
 PROCEDURE WriteAnnot(a: Annot; VAR m: Matrix);
@@ -2490,13 +2543,17 @@ END WriteAnnots;
 PROCEDURE WriteDests(VAR m: Matrix; kids: Ints): INTEGER;
   VAR d: Dest; o: Out.Stream; n: INTEGER;
 BEGIN
-  IF dests = NIL THEN RETURN 0 END;
+  d := dests;
+  WHILE (d # NIL) & ~d.shown DO d := d.link END;
+  IF d = NIL THEN RETURN 0 END;
   o := pdf.out;
   n := P.Reserve(pdf); P.Begin(pdf, n);
   Out.String(o, "<<"); Out.Ln(o);
   d := dests;
   WHILE d # NIL DO
-    P.Name(o, d.name^); Out.Char(o, " "); View(o, d, m, kids); Out.Ln(o);
+    IF d.shown THEN
+      P.Name(o, d.name^); Out.Char(o, " "); View(o, d, m, kids); Out.Ln(o)
+    END;
     d := d.link
   END;
   Out.String(o, ">>"); Out.Ln(o);
@@ -2511,7 +2568,7 @@ END WriteDests;
 PROCEDURE WriteOutline(): INTEGER;
   VAR o: Out.Stream; root, i, p, n: INTEGER; b: C.Bookmarks;
     refs, first, last, next, prev, shown: Ints;
-    name: ARRAY 32 OF CHAR;
+    name: ARRAY 32 OF CHAR; d: Dest;
 BEGIN
   n := C.nbookmarks;
   IF n = 0 THEN RETURN 0 END;
@@ -2550,7 +2607,8 @@ BEGIN
     END;
     name := "Bookmark$"; p := 9; Num(name, p, i); name[p] := 0X;
     (* none if it was made where no page is shown (#4a) *)
-    IF FindDest(name) # NIL THEN Out.String(o, " /Dest "); P.Name(o, name) END;
+    d := FindDest(name);
+    IF (d # NIL) & d.shown THEN Out.String(o, " /Dest "); P.Name(o, name) END;
     Out.String(o, " >>"); Out.Ln(o);
     P.End(pdf)
   END;
@@ -2600,6 +2658,7 @@ BEGIN
   NEW(kids, npages);
   FOR i := 0 TO npages - 1 DO kids[i] := P.Reserve(pdf) END;
   WriteAnnots(m, annotRefs);
+  IF warnUnlinked THEN Unlinked END;
   destsObj := WriteDests(m, kids);
   outline := WriteOutline();
   FOR i := 0 TO npages - 1 DO
@@ -2693,6 +2752,7 @@ BEGIN
   Gray(backColor, 0);
   FOR i := 0 TO NDestHash - 1 DO destTab[i] := NIL END;
   dests := NIL; lastDest := NIL; annots := NIL; lastAnnot := NIL;
+  offLinks := NIL; warnUnlinked := FALSE;
   placed := FALSE; encoding := PlainEncoding;
   ResetText; ResetDrawing;
   F.fatal := FontFatal; F.mounted := Mounted;

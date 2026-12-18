@@ -1,0 +1,4 @@
+dpdf: a link to "hidden", anchored only where no page is shown: left out (line 19)
+dpdf: a link to "before", anchored only where no page is shown: left out (line 20)
+dpdf: a link to "nowhere", which is never anchored: left out (line 21)
+dpdf: an anchor "twice", which no link goes to (line 16)

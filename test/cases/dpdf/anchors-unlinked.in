@@ -1,0 +1,31 @@
+x T ps
+x res 72000 1 1
+x init
+x X Anchor 0 before
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V12000
+cA
+x X PDFMark Bookmark 0 Not an anchor
+x X Anchor 12000 linked
+x X Anchor 24000 lonely one
+x X Anchor 36000 twice
+x X Anchor 48000 from-hidden
+x X Link 72000,13000,144000,3000 linked
+x X Link 72000,26000,144000,16000 hidden
+x X Link 72000,39000,144000,29000 before
+x X Link 72000,52000,144000,42000 nowhere
+p2
+V12000
+cB
+x X Anchor 12000 hidden
+x X Anchor 60000 twice
+x X Link 72000,13000,144000,3000 from-hidden
+x X Link 72000,13000,144000,3000 lonely one
+x trailer
+V792000
+x stop

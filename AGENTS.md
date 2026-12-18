@@ -599,7 +599,9 @@ page's transformation, with dpost's mark code moved into DpostCore
 Phase 17.10). On the troff manual its outline, destinations and links
 are ps2pdf's, less the links to names never anchored. Its 81 cases
 pass, `make test` passes and valgrind is clean on dpdf's and dpost's
-cases.
+cases. Since then `-u` warns of an anchor no link goes to, and a
+link to a name anchored only where no page is shown is told apart;
+dpdf's 82 cases pass and valgrind is clean on them.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`

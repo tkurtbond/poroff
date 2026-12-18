@@ -8674,6 +8674,13 @@ gained `parent`, set by `OrderBookmarks`.
 - `make test` passes, and `make valgrind VGTOOLS=dpdf` is clean on its
   81 cases, and `VGTOOLS=dpost` on dpost's (atla, 2026-12-17). Pure
   Oberon, so atla alone.
+- Added after 877b2c4, at the user's request (2026-12-17): a link to a
+  name anchored only where no page is shown is warned of as that
+  ("anchored only where no page is shown: left out"), not as never
+  anchored; and `-u` warns of each anchor on a page shown that no link
+  goes to, at the line of the anchor shown, a link made where no page
+  is shown counting as one (bookmarks are not anchors). New case
+  `anchors-unlinked` (`-u -o1`). `make test` passes, and `make valgrind VGTOOLS=dpdf` is clean on its 82 cases (atla, 2026-12-17).
 
 #### Phase 16.4, chunk 4: drawing, colors and charlib
 
