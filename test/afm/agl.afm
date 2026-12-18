@@ -1,0 +1,29 @@
+StartFontMetrics 4.1
+Comment Glyph names, for troff's and dpdf's cases (PLAN.md, Phase 17.1):
+Comment adotbelow and Adotbelow are named by the Adobe Glyph List but not
+Comment by heirloom's table, uni1E9E and u1F600 by their codes alone, and
+Comment wcircumflex by both
+FontName AglTest-Roman
+FullName AglTest Roman
+FamilyName AglTest
+Weight Roman
+ItalicAngle 0
+IsFixedPitch false
+FontBBox -10 -200 1000 900
+CapHeight 662
+XHeight 450
+Ascender 683
+Descender -217
+StartCharMetrics 10
+C 32 ; WX 250 ; N space ; B 0 0 0 0 ;
+C 65 ; WX 722 ; N A ; B 15 0 706 674 ;
+C 97 ; WX 444 ; N a ; B 37 -10 442 460 ;
+C 98 ; WX 500 ; N b ; B 3 -10 468 683 ;
+C 120 ; WX 500 ; N x ; B 17 0 479 450 ;
+C -1 ; WX 444 ; N adotbelow ; B 37 -200 442 460 ;
+C -1 ; WX 722 ; N Adotbelow ; B 15 -200 706 674 ;
+C -1 ; WX 700 ; N uni1E9E ; B 20 0 680 676 ;
+C -1 ; WX 900 ; N u1F600 ; B 50 -10 850 700 ;
+C -1 ; WX 722 ; N wcircumflex ; B 21 -14 694 678 ;
+EndCharMetrics
+EndFontMetrics

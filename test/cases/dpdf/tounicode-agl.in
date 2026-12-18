@@ -1,0 +1,22 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+x font 5 GT ../../afm/agl.afm 4
+s10
+f5
+H72000
+V12000
+CPSadotbelow
+h4440CPSAdotbelow
+h7220CPSuni1E9E
+h7000CPSu1F600
+h9000CPSwcircumflex
+h7220ca
+h4440cx
+n12000 0
+x trailer
+V792000
+x stop

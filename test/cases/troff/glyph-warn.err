@@ -1,0 +1,5 @@
+troff: missing glyph \[nosuchglyph]
+troff: missing glyph \(zz; line 2, file glyph-warn.in; page 1
+troff: no glyph available for U+2603; line 2, file glyph-warn.in; page 1
+troff: missing glyph \[another]; line 7, file glyph-warn.in; page 1
+troff: no glyph available for U+263A; line 7, file glyph-warn.in; page 1

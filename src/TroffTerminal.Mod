@@ -217,9 +217,11 @@ BEGIN
   RETURN from = to
 END AllHex;
 
+(* a missing glyph, warned of once for each name (the user's #4a,
+   PLAN.md, Phase 17.12) *)
 PROCEDURE Missing(delim: INTEGER; name-: ARRAY OF CHAR; bracket: BOOLEAN);
 BEGIN
-  IF Msg.Warns(Msg.WarnChar) THEN
+  IF Msg.Warns(Msg.WarnChar) & Msg.Once(name) THEN
     Msg.Begin; RoffDiag.String("missing glyph \");
     IF delim # 0 THEN RoffDiag.Char(CHR(delim)) END;
     RoffDiag.String(name);

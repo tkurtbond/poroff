@@ -1,1 +1,2 @@
 troff: Can't load font @LIB@/font/devps/XX; line 5, file hang2.in
+troff: glyph , not in font R; line 7, file hang2.in

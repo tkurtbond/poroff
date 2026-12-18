@@ -1,2 +1,3 @@
 troff: Can't load font @LIB@/font/devps/V; line 4, file kern.in; page 1
 troff: Can't load font @LIB@/font/devps/b; line 6, file kern.in; page 1
+troff: glyph \(*a not in font ; line 8, file kern.in; page 1

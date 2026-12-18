@@ -665,6 +665,16 @@ dpdf), so under `-m`, `-a`, `-x`, `-y` and `-p landscape` they point
 where dpdf's do. `tools/runcases` now fails a case with no `.out`
 that writes output. `make test` passes and valgrind is clean on
 dpdf's and dpost's cases.
+Phases 17.1 and 17.12 are done (2026-12-18, poc 0.21.0, on atla, the
+user's #1a #2a #3a #4a): troff finds glyphs by the Adobe Glyph
+List's names (pofonts' `OpenTypeAgl`, its Phase 4) and by `uniXXXX`
+and `uXXXX`, after heirloom's table, in `Un2tr`, `Tr2un` and dpdf's
+ToUnicode (`RoffUnimap.More`, `Forms`, `CodeOf`); and troff and nroff
+warn once of each character no font has, by default (`warn` starts
+at 131073, `TroffMsg.Once`). `make test` passes, valgrind is clean on
+troff's, nroff's and dpdf's cases, and `make compare` gives 658 of
+687, the other 29 agreed (15 of them these warnings and the
+Libertine manuals' double-struck letters).
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -741,8 +751,10 @@ on 32-bit x86, where poc's default is 0 (PLAN.md, Phase 1.3). The size
 model is `-OC` only (decision 5), so
 pounicode, pounix, pofonts, poDateTime and polibz (zlib, for dpdf,
 Phase 16.4) must be installed for OC, as `make install` in
-each does (their model is `-OC` too). pofonts must be at 931ee94 or later
-(`OpenType.PostScriptName`, its Phase 2, for dpdf). pounix must be at af60681 or later
+each does (their model is `-OC` too). pofonts must be at 3904f65 or later
+(`OpenTypeAgl.Count` and `Entry`, its Phase 4, for troff's glyph
+names, Phase 17.1; 931ee94 added `OpenType.PostScriptName`, for
+dpdf). pounix must be at af60681 or later
 (`UnixProcesses.SetInputFile`, its Phase 18, for ta's `!cmd`;
 9d4b4f7 added `SetInputFrom`, for vgrind's pipeline;
 cf242cf added `UnixFiles.FileStatus`, for vfontedpr's `=M` of

@@ -1,16 +1,16 @@
+troff: missing glyph \(zz; line 3, file a.tr; page 1
+troff: missing glyph \[zzz]; line 3, file a.tr; page 1
+troff: no glyph available for U+263A; line 4, file a.tr; page 1
+troff: missing glyph \[uni263A]; line 4, file a.tr; page 1
+troff: missing glyph \[uni00E9]; line 9, file a.tr; page 1
 troff: no glyph available for U+263A; line 3, file b.tr
-troff: no glyph available for U+263A; line 3, file b.tr; page 1
-troff: no glyph available for U+263A; line 3, file b.tr; page 1
 troff: missing glyph \[uni263A]; line 3, file b.tr; page 1
 troff: missing glyph \(zz; line 3, file b.tr; page 1
 troff: missing glyph \[zzz]; line 3, file b.tr; page 1
-troff: missing glyph \Cxzzx; line 3, file b.tr; page 1
 troff: ] delimiter missing; line 3, file b.tr; page 1
-troff: no glyph available for U+263A; line 7, file b.tr; page 1
 troff: missing glyph \[uni00E9]; line 7, file b.tr; page 1
 troff: no glyph available for U+1F600; line 7, file b.tr; page 1
 troff: missing glyph \C'zz'; line 7, file n1.tr; page 1
-troff: missing glyph \(zz; line 7, file n1.tr; page 1
 troff: missing glyph \[zzz]; line 7, file n1.tr; page 1
 troff: ] delimiter missing; line 16, file n1.tr; page 1
 troff: ' delimiter missing; line 18, file n1.tr; page 1
@@ -26,7 +26,6 @@ troff: no glyph available for U+1F600; line 9, file u1.tr; page 1
 troff: no glyph available for U+4E00; line 9, file u1.tr; page 1
 troff: no glyph available for U+4E2D; line 10, file u1.tr; page 1
 troff: no glyph available for U+6587; line 10, file u1.tr; page 1
-troff: no glyph available for U+1F600; line 10, file u1.tr; page 1
 troff: no glyph available for U+01C5; line 10, file u1.tr; page 1
 troff: no glyph available for U+0400; line 10, file u1.tr; page 1
 é\U'E9'

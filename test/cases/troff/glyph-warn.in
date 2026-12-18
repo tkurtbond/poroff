@@ -1,0 +1,7 @@
+\[nosuchglyph] x \[nosuchglyph]
+\(zz \[zz] \C'zz' \[u2603] \[u2603] ☃
+.do xflag 3
+.warn -char
+\[another] \[u263A]
+.warn +char
+\[another] \[nosuchglyph] \[u263A]

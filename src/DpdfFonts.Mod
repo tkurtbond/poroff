@@ -300,7 +300,7 @@ BEGIN
   ELSIF (v = 27H) OR (v = 60H) THEN v := -1
   END;
   IF (v >= 20H) & (v <= 7EH) & (n < LEN(u)) THEN u[n] := v; INC(n); RETURN TRUE END;
-  v := RoffUnimap.Code(name);
+  v := RoffUnimap.CodeOf(name);
   IF (v > 0) & (n < LEN(u)) THEN u[n] := v; INC(n); RETURN TRUE END;
   RETURN FALSE
 END Component;

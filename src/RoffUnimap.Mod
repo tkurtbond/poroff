@@ -46,16 +46,28 @@ MODULE RoffUnimap;
    then asks for by that name) go on a code's list but not in the
    table, so Code never finds them, as tr2un never does.
 
+   Beyond the C (PLAN.md, Phase 17.1, the user's #1a #2a #3a): the
+   Adobe Glyph List's names, through pofonts' OpenTypeAgl, and its
+   names for any code, uniXXXX and uXXXX to uXXXXXX, are asked after
+   the table, so nothing the table answers changes. More gives the
+   list's names of a code the table hasn't given it, and Forms the
+   code's uni and u names; CodeOf a name's code by the table, else by
+   the list, else by its form. The list's names for a sequence of
+   characters (dalethatafpatah), for ASCII (troff's own) and for the
+   private use area (Asmall, bracelefttp: codes no reader can copy as
+   text) are left out.
+
    Halts (AGENTS.md, "Halt codes"): 104, a name added for a code
    outside 0..FFFF, past the end of the C's arrays (its one caller
    adds only codes in range). *)
 
-IMPORT RoffStrings;
+IMPORT RoffStrings, Agl := OpenTypeAgl;
 
 CONST
   Max* = 0FFFFH;  (* the largest code with names *)
   Count* = 845;  (* entries in the table *)
   Buckets = 1024;  (* of the table's index by name *)
+  AglBuckets = 4096;  (* of the Adobe Glyph List's index by name *)
   OutOfRange = 104;
 
 TYPE
@@ -72,6 +84,12 @@ TYPE
     next: Index;
     entry: INTEGER
   END;
+  AglIndex = POINTER TO AglIndexDesc;  (* the list's names, and codes *)
+  AglIndexDesc = RECORD
+    next: AglIndex;
+    name: RoffStrings.String;
+    code: LONGINT
+  END;
 
 VAR
   codes: ARRAY Count OF INTEGER;
@@ -79,6 +97,8 @@ VAR
   n: INTEGER;  (* entries filled, while the body fills them *)
   pages: ARRAY 256 OF Page;
   index: ARRAY Buckets OF Index;
+  more: ARRAY 256 OF Page;  (* the list's names the table hasn't *)
+  aglIndex: ARRAY AglBuckets OF AglIndex;
 
 (* The names of code c, in the order added, or NIL if it has none *)
 PROCEDURE Names*(c: LONGINT): Name;
@@ -87,15 +107,53 @@ BEGIN
   RETURN pages[c DIV 256][c MOD 256]
 END Names;
 
-(* Adds name as the last of c's names (unadd); c must be in 0..Max *)
-PROCEDURE Add*(c: LONGINT; name-: ARRAY OF CHAR);
+(* The Adobe Glyph List's names of code c that the table hasn't given
+   it, in byte order, or NIL if there are none *)
+PROCEDURE More*(c: LONGINT): Name;
+BEGIN
+  IF (c < 0) OR (c > Max) OR (more[c DIV 256] = NIL) THEN RETURN NIL END;
+  RETURN more[c DIV 256][c MOD 256]
+END More;
+
+(* Puts u, as an upper-case hex number of at least min digits, in s
+   from s[i] on, ended by 0X *)
+PROCEDURE Hex(u: LONGINT; min: INTEGER; VAR s: ARRAY OF CHAR; i: INTEGER);
+  VAR d: ARRAY 8 OF CHAR; k, m: INTEGER;
+BEGIN
+  k := 0;
+  REPEAT
+    m := SHORT(u MOD 16);
+    IF m < 10 THEN d[k] := CHR(ORD("0") + m) ELSE d[k] := CHR(ORD("A") + m - 10) END;
+    INC(k); u := u DIV 16
+  UNTIL u = 0;
+  WHILE k < min DO d[k] := "0"; INC(k) END;
+  WHILE k > 0 DO DEC(k); s[i] := d[k]; INC(i) END;
+  s[i] := 0X
+END Hex;
+
+(* The names the Adobe Glyph List gives any code c: uniXXXX and uXXXX
+   for one up to FFFF, uXXXXX or uXXXXXX for one above; NIL for a
+   surrogate or a code outside Unicode. A new list each time. *)
+PROCEDURE Forms*(c: LONGINT): Name;
+  VAR s: ARRAY 12 OF CHAR; u, v: Name;
+BEGIN
+  IF (c < 0) OR (c > 10FFFFH) OR (c >= 0D800H) & (c <= 0DFFFH) THEN RETURN NIL END;
+  s := "u"; Hex(c, 4, s, 1);
+  NEW(v); v.next := NIL; v.name := RoffStrings.New(s);
+  IF c > 0FFFFH THEN RETURN v END;
+  s := "uni"; Hex(c, 4, s, 3);
+  NEW(u); u.next := v; u.name := RoffStrings.New(s);
+  RETURN u
+END Forms;
+
+(* Adds name as the last of c's names in pg *)
+PROCEDURE AddTo(VAR pg: ARRAY OF Page; c: LONGINT; name-: ARRAY OF CHAR);
   VAR p: Page; u, v: Name; i: INTEGER;
 BEGIN
-  ASSERT((c >= 0) & (c <= Max), OutOfRange);
-  p := pages[c DIV 256];
+  p := pg[c DIV 256];
   IF p = NIL THEN
     NEW(p); FOR i := 0 TO 255 DO p[i] := NIL END;
-    pages[c DIV 256] := p
+    pg[c DIV 256] := p
   END;
   NEW(u); u.next := NIL; u.name := RoffStrings.New(name);
   v := p[c MOD 256];
@@ -104,33 +162,31 @@ BEGIN
     WHILE v.next # NIL DO v := v.next END;
     v.next := u
   END
+END AddTo;
+
+(* Adds name as the last of c's names (unadd); c must be in 0..Max *)
+PROCEDURE Add*(c: LONGINT; name-: ARRAY OF CHAR);
+BEGIN
+  ASSERT((c >= 0) & (c <= Max), OutOfRange);
+  AddTo(pages, c, name)
 END Add;
 
 (* Adds "uniXXXX", c in at least four upper-case hex digits, as the
    last of c's names (unadd with no name) *)
 PROCEDURE AddUni*(c: LONGINT);
-  VAR s: ARRAY 12 OF CHAR; d: ARRAY 8 OF CHAR; i, k: INTEGER; x: LONGINT;
+  VAR s: ARRAY 12 OF CHAR;
 BEGIN
   ASSERT((c >= 0) & (c <= Max), OutOfRange);
-  x := c; k := 0;
-  REPEAT
-    i := SHORT(x MOD 16);
-    IF i < 10 THEN d[k] := CHR(ORD("0") + i) ELSE d[k] := CHR(ORD("A") + i - 10) END;
-    INC(k); x := x DIV 16
-  UNTIL x = 0;
-  WHILE k < 4 DO d[k] := "0"; INC(k) END;
-  s := "uni"; i := 3;
-  WHILE k > 0 DO DEC(k); s[i] := d[k]; INC(i) END;
-  s[i] := 0X;
+  s := "uni"; Hex(c, 4, s, 3);
   Add(c, s)
 END AddUni;
 
-PROCEDURE Hash(s-: ARRAY OF CHAR): INTEGER;
+PROCEDURE Hash(s-: ARRAY OF CHAR; buckets: INTEGER): INTEGER;
   VAR h: LONGINT; i: LONGINT;
 BEGIN
   h := 0; i := 0;
   WHILE (i < LEN(s)) & (s[i] # 0X) DO
-    h := (h * 31 + ORD(s[i])) MOD Buckets; INC(i)
+    h := (h * 31 + ORD(s[i])) MOD buckets; INC(i)
   END;
   RETURN SHORT(h)
 END Hash;
@@ -140,13 +196,51 @@ END Hash;
 PROCEDURE Code*(name-: ARRAY OF CHAR): LONGINT;
   VAR x: Index;
 BEGIN
-  x := index[Hash(name)];
+  x := index[Hash(name, Buckets)];
   WHILE (x # NIL) & ~RoffStrings.Equal(names[x.entry]^, name) DO
     x := x.next
   END;
   IF x = NIL THEN RETURN -1 END;
   RETURN codes[x.entry]
 END Code;
+
+(* The value of the hex digits s[i..i+n-1], upper case only, as the
+   Adobe Glyph List takes them, or -1 *)
+PROCEDURE HexValue(s-: ARRAY OF CHAR; i, n: LONGINT): LONGINT;
+  VAR v: LONGINT;
+BEGIN
+  v := 0;
+  WHILE n > 0 DO
+    IF (s[i] >= "0") & (s[i] <= "9") THEN v := v * 16 + ORD(s[i]) - ORD("0")
+    ELSIF (s[i] >= "A") & (s[i] <= "F") THEN v := v * 16 + ORD(s[i]) - ORD("A") + 10
+    ELSE RETURN -1
+    END;
+    INC(i); DEC(n)
+  END;
+  RETURN v
+END HexValue;
+
+(* The code of glyph name name, or -1: the table's (Code), else the
+   Adobe Glyph List's, else the code a uniXXXX or uXXXX to uXXXXXX
+   name gives (none for a surrogate) *)
+PROCEDURE CodeOf*(name-: ARRAY OF CHAR): LONGINT;
+  VAR c, len: LONGINT; x: AglIndex;
+BEGIN
+  c := Code(name);
+  IF c >= 0 THEN RETURN c END;
+  x := aglIndex[Hash(name, AglBuckets)];
+  WHILE (x # NIL) & ~RoffStrings.Equal(x.name^, name) DO x := x.next END;
+  IF x # NIL THEN RETURN x.code END;
+  len := RoffStrings.Length(name); c := -1;
+  IF (len = 7) & (name[0] = "u") & (name[1] = "n") & (name[2] = "i") THEN
+    c := HexValue(name, 3, 4)
+  ELSIF (len >= 5) & (len <= 7) & (name[0] = "u") THEN
+    c := HexValue(name, 1, len - 1);
+    IF c > 10FFFFH THEN c := -1 END
+  END;
+  IF (c >= 0D800H) & (c <= 0DFFFH) THEN c := -1 END;
+  RETURN c
+END CodeOf;
 
 (* The table's entry i, 0 <= i < Count, for its tests *)
 PROCEDURE Entry*(i: INTEGER; VAR code: LONGINT; VAR name: RoffStrings.String);
@@ -160,7 +254,7 @@ PROCEDURE R(c: INTEGER; name: ARRAY OF CHAR);
 BEGIN
   codes[n] := c; names[n] := RoffStrings.New(name);
   (* appended, so a name's first entry is found first, as tr2un finds it *)
-  h := Hash(name);
+  h := Hash(name, Buckets);
   NEW(x); x.next := NIL; x.entry := n;
   IF index[h] = NIL THEN index[h] := x
   ELSE
@@ -1023,13 +1117,41 @@ BEGIN
   (* tools/mkunimap: to here *)
 END Fill;
 
+(* Whether name is one of the table's names of c *)
+PROCEDURE Has(c: LONGINT; name-: ARRAY OF CHAR): BOOLEAN;
+  VAR u: Name;
+BEGIN
+  u := Names(c);
+  WHILE (u # NIL) & ~RoffStrings.Equal(u.name^, name) DO u := u.next END;
+  RETURN u # NIL
+END Has;
+
+(* The Adobe Glyph List's names of one code each, above ASCII and
+   outside the private use area, in more (those the table hasn't given
+   the code) and in aglIndex *)
+PROCEDURE FillAgl;
+  VAR i: LONGINT; c: LONGINT; s: ARRAY 64 OF CHAR; x: AglIndex; h: INTEGER;
+BEGIN
+  FOR i := 0 TO AglBuckets - 1 DO aglIndex[i] := NIL END;
+  FOR i := 0 TO 255 DO more[i] := NIL END;
+  FOR i := 0 TO Agl.Count - 1 DO
+    IF Agl.Entry(i, s, c) & (c >= 80H) & (c <= Max) & ((c < 0E000H) OR (c > 0F8FFH)) THEN
+      h := Hash(s, AglBuckets);
+      NEW(x); x.next := aglIndex[h]; x.name := RoffStrings.New(s); x.code := c;
+      aglIndex[h] := x;
+      IF ~Has(c, s) THEN AddTo(more, c, s) END
+    END
+  END
+END FillAgl;
+
 PROCEDURE Init;
   VAR i: INTEGER;
 BEGIN
   FOR i := 0 TO 255 DO pages[i] := NIL END;
   FOR i := 0 TO Buckets - 1 DO index[i] := NIL END;
   n := 0;
-  Fill
+  Fill;
+  FillAgl
 END Init;
 
 BEGIN

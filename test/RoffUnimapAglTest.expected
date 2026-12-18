@@ -1,0 +1,24 @@
+ok   - CodeOf hyphen
+ok   - CodeOf Delta
+ok   - CodeOf a
+ok   - CodeOf adotbelow
+ok   - CodeOf Adotbelow
+ok   - Code, the table's, has no adotbelow
+ok   - CodeOf uni1E9E
+ok   - CodeOf u1E9E
+ok   - CodeOf u1F600
+ok   - CodeOf u10FFFF
+ok   - CodeOf u110000
+ok   - CodeOf uni1e9e
+ok   - CodeOf uniD800
+ok   - CodeOf u1E9
+ok   - CodeOf uni1E9E0
+ok   - CodeOf nosuchglyph
+ok   - More of U+1EA1 has adotbelow
+ok   - More of an ASCII code is NIL
+ok   - More of a private use code is NIL
+ok   - Forms of U+1E9E
+ok   - Forms of U+00A0
+ok   - Forms of U+1F600
+ok   - Forms of a surrogate is NIL
+ok   - Forms outside Unicode is NIL

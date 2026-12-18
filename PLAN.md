@@ -9479,6 +9479,48 @@ Recorded as they come up.
 - Character names that heirloom's table (`unimap.c`) lacks: the user
   has wanted names it doesn't have. Perhaps the Adobe Glyph List,
   which the font library has (decision 12).
+- Done (2026-12-18, on atla, poc 0.21.0). The user's choices
+  (2026-12-18, "#1a #2a #3a #4a"):
+  - #1a: the Adobe Glyph List is asked after heirloom's table, so
+    nothing the table answers changes (`hyphen` stays U+2011 in
+    troff, `Delta` U+0394). pofonts' `OpenTypeAgl` exports its
+    entries (`Count`, `Entry`, FALSE for a sequence: pofonts' Phase
+    4), and `RoffUnimap` builds the list's index and, for each code,
+    the list's names the table lacks (`More`). Its names for ASCII
+    (troff's own), for the private use area (Asmall, codes no
+    reader copies as text) and for sequences are left out.
+  - #2a: the names the list gives any code, `uniXXXX` and `uXXXX` to
+    `uXXXXXX` (`Forms`), are tried after a code's other names, and
+    a name of that form is read as its code (`CodeOf`: the table,
+    the list, then the form; upper-case hex only, no surrogates).
+    `\[uniXXXX]` is still read as a glyph's name, as before: it is
+    `\[uXXXX]` that names a code.
+  - #3a: all of troff's uses: TroffGlyphs' `Un2tr` (UTF-8 input,
+    `\[uXXXX]`) tries the table's names, then
+    `More`, then `Forms`; TroffFonts' `Tr2un` (hyphenation, kerning,
+    outmb) and dpdf's ToUnicode (`DpdfFonts.Component`) use
+    `CodeOf`. So a font's `adotbelow` is set for `ạ` and copied back
+    as U+1EA1, and a word with it hyphenates as one with letters.
+  - #4a: Phase 17.12.
+- `RoffUnimap.Code` and `Names` are still the C's table, so
+  `RoffUnimapDumpTest` is unchanged; `test/RoffUnimapAglTest` tests
+  `More`, `Forms` and `CodeOf`. Test font `test/afm/agl.afm`
+  (AglTest-Roman: `adotbelow`, `Adotbelow`, `uni1E9E`, `u1F600`,
+  `wcircumflex`). Cases: troff's `glyph-names` and `glyph-hyphen`,
+  dpdf's `tounicode-agl`; `docs/user/differences.md`, "Glyph names
+  from the Adobe Glyph List". The mutation check bites: `Un2tr`
+  without `More` fails `glyph-names`.
+- `make test` passes, valgrind is clean on troff's, nroff's and
+  dpdf's cases, and `make compare` gives 658 of 687 (2026-12-18, on
+  atla): the fourteen agreed before, and fifteen from this work and
+  17.12's. Two differ in output, by #3a: the Libertine manuals
+  (`doc/fonts` and `doc/just` through dpost), where troff now sets
+  U+1D544 to U+1D550, the double-struck letters heirloom's table
+  doesn't name (`u1D544` and so on in the font), and dpost's
+  encoding vector shows them. Thirteen differ only in messages,
+  17.12's warnings (emoji, CJK, Hangul, Arabic, U+2610, U+2612,
+  U+21A9, `\(ti`, `\(ha`, `\(bs`). polout's tests pass with pofonts'
+  Phase 4 (257 of 257 cases).
 
 ### Phase 17.2: Subsetting embedded fonts
 
@@ -9968,3 +10010,37 @@ Checks on atla:
   1527 `ok`, every case), and `make valgrind VGTOOLS="dpdf dpost"` is
   clean on dpdf's 128 runs and dpost's 196. Pure Oberon, so atla
   alone, though the views are arithmetic (left for the phase's end).
+
+### Phase 17.12: A character no font has, warned of once
+
+- Done (2026-12-18, the user's #4a in Phase 17.1; recorded here, as
+  this plan has phases, not a list of bugs). heirloom's troff and
+  nroff warn of a character no font has ("missing glyph \[name]",
+  "no glyph available for U+XXXX") only under `.warn` with the char
+  class (1), which is off by default (`warn` starts at the font
+  class, 131072), so `\[nosuchglyph]`, or `ạ` with no font that has
+  it, vanishes silently, where dpost and dpdf warn of a character in
+  no font (Phase 16.4, chunk 7's #1b) and groff warns by default.
+  poroff's `warn` starts at 131073 (`\n[.warn]`), and each name or
+  code is warned of once a run (`TroffMsg.Once`), as groff does,
+  however often it comes. `.warn -char` (under `.do xflag 3`) turns
+  it off. The char class also holds `.kernpair`'s and the hanging
+  punctuation's "glyph X not in font F", which now show by default
+  too (`hang2`, `kern`: the reference's own messages with the class
+  on).
+- The new messages are the C's own, with its macro trace (a
+  `\*(Tm` string's name on the next line). nroff's man-page check
+  (`test/man.expected`) gains five, real missing glyphs in upstream's
+  pages: `\(bs` in `eqn.1`, `neqn.1` and `checkeq.1`, `\(tm` in
+  `man.7`, `\[ti` in `mdoc.7`. The C's "missing glyph \[yy" with no
+  `]` for a two-character `\[yy]` under nroff is kept.
+- Cases: troff's and nroff's `glyph-warn`; `TroffGlyphsTest`,
+  `TroffHyphTest` and `TroffNroffOutTest`'s messages, and the
+  `.warn` register in `TroffRegsReqTest` and `TroffRegsRrTest`; the
+  troff and nroff cases whose messages gained a warning are now
+  `.differs` (`char-*`, `uname-char`, `hang2`, `hylang-nochar`,
+  `kern`); `docs/user/differences.md`, "A character no font has".
+  The mutation check bites: `Once` always TRUE fails `glyph-warn`.
+- `make test` passes, valgrind is clean on troff's, nroff's and
+  dpdf's cases, and `make compare`'s thirteen new differences in
+  messages are these warnings (2026-12-18, on atla; Phase 17.1).

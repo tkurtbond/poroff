@@ -62,6 +62,11 @@ Each is described in full in its tool's section.
 - **`\[uXXXX]` and `\[charNNN]`** are read always, as groff reads
   them, not only under groff's emulation
   ([details](#uxxxx-and-charnnn-planmd-phase-91-chunk-5-2b)).
+- **Glyph names**: troff finds a character's glyph by the Adobe
+  Glyph List's names and `uniXXXX` too, after heirloom's own table
+  ([details](#glyph-names-from-the-adobe-glyph-list-planmd-phase-171-1a-2a-3a)),
+  and troff and nroff warn once of each character no font has
+  ([details](#a-character-no-font-has-planmd-phase-1712-the-users-4a)).
 - **nroff's italic** underlines characters outside ASCII as it does
   letters, as groff does
   ([details](#underlining-characters-outside-ascii-planmd-phase-92-1c)).
@@ -1974,6 +1979,41 @@ Unicode table has but no glyph name gives (an OpenType font's) comes
 this far, so devps's fonts don't show it.
 
 Test: none; devps's fonts don't reach it.
+
+### Glyph names from the Adobe Glyph List (PLAN.md, Phase 17.1, #1a #2a #3a)
+
+heirloom's troff knows a Unicode character's glyph names only from
+its own table, 845 names, so a font's `adotbelow`, say, is
+never found for `ạ` or `\[u1EA1]`, and the character vanishes with a
+warning. poroff asks the Adobe Glyph List too (4281 names), after
+heirloom's table, so every name the table gives still means what it
+did (`hyphen` is U+2011, `Delta` U+0394). Then it tries the names the
+list gives any code, `uniXXXX` and `uXXXX` (`uXXXXX` past U+FFFF), so
+a font's `uni1E9E` or `u1F600` is found for `ẞ` or `😀`. The same
+names are read the other way, for a glyph's code: so a word holding
+`\[adotbelow]` is hyphenated as one of letters, and dpdf's ToUnicode
+map copies the glyph back as U+1EA1. The list's names for ASCII,
+the private use area and sequences of characters are left out.
+`\[uniXXXX]` is a glyph's name, as before; `\[uXXXX]` names a code.
+
+Tests: troff's `glyph-names` and `glyph-hyphen` (test font
+`test/afm/agl.afm`), dpdf's `tounicode-agl`, `RoffUnimapAglTest`.
+
+### A character no font has (PLAN.md, Phase 17.12, the user's #4a)
+
+heirloom's troff and nroff warn of a character no font has ("missing
+glyph \[name]", "no glyph available for U+XXXX") only when the char
+warnings are turned on, which they are not by default, so such a
+character vanishes silently. poroff warns of it by default, once for
+each name or code however often it comes, as groff does; `.warn`
+starts at 131073, not 131072, and `.do xflag 3` then `.warn -char`
+turns it off. The same class holds the warnings that a glyph named
+by `.kernpair`, `.lhang` or `.rhang` is not in the font, which now
+show by default too.
+
+Tests: troff's and nroff's `glyph-warn`; `TroffGlyphsTest`; the cases
+whose messages gained a warning (`char-*`, `uname-char`, `hang2`,
+`hylang-nochar`, `kern`).
 
 ### `.bd S F N` under the default `-x` (PLAN.md, Phase 7.7, chunk 2, #1b)
 

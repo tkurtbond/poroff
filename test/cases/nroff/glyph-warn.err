@@ -1,0 +1,3 @@
+nroff: missing glyph \[nosuchglyph]
+nroff: missing glyph \(zz; line 2, file glyph-warn.in; page 1
+nroff: missing glyph \[another]; line 7, file glyph-warn.in; page 1

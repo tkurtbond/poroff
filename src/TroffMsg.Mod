@@ -72,7 +72,12 @@ MODULE TroffMsg;
    message is the name, the text and a newline.
 
    A message is built as RoffDiag's are: Begin, then RoffDiag's String,
-   Int and the rest, then End. *)
+   Int and the rest, then End.
+
+   warn starts as WarnFont and WarnChar, where the C's starts as
+   WarnFont alone, so that a character no font has is warned of, as
+   groff warns of it, and Once lets each be warned of once: the user's
+   #4a (PLAN.md, Phases 17.1 and 17.12). *)
 
 IMPORT SYSTEM, RoffDiag;
 
@@ -86,19 +91,50 @@ CONST
   WarnAll* = 2147481855;  (* all but WarnDi, WarnMac and WarnReg *)
   WarnW* = 2147483647;
 
+  Buckets = 256;
+
 TYPE
   Hook* = PROCEDURE;
+  Seen = POINTER TO SeenDesc;
+  SeenDesc = RECORD
+    next: Seen;
+    name: POINTER TO ARRAY OF CHAR
+  END;
 
 VAR
   warn*: INTEGER;  (* the classes warned of, as .warn and -w set them *)
   where*: Hook;  (* adds the line, the file and the page to a message *)
   stack*: Hook;  (* writes the macros being read, after a message *)
+  seen: ARRAY Buckets OF Seen;  (* the names Once has been given *)
 
 (* TRUE if troff warns of any of the classes c *)
 PROCEDURE Warns*(c: INTEGER): BOOLEAN;
 BEGIN
   RETURN SYSTEM.VAL(SET, warn) * SYSTEM.VAL(SET, c) # {}
 END Warns;
+
+(* TRUE the first time it is given name, FALSE after *)
+PROCEDURE Once*(name-: ARRAY OF CHAR): BOOLEAN;
+VAR h, i, n: INTEGER; p: Seen;
+BEGIN
+  h := 0; n := 0;
+  WHILE (n < LEN(name)) & (name[n] # 0X) DO
+    h := (h * 31 + ORD(name[n])) MOD Buckets; INC(n)
+  END;
+  p := seen[h];
+  LOOP
+    IF p = NIL THEN EXIT END;
+    i := 0;
+    WHILE (i < n) & (p.name[i] = name[i]) DO INC(i) END;
+    IF (i = n) & (p.name[n] = 0X) THEN RETURN FALSE END;
+    p := p.next
+  END;
+  NEW(p); NEW(p.name, n + 1);
+  FOR i := 0 TO n - 1 DO p.name[i] := name[i] END;
+  p.name[n] := 0X;
+  p.next := seen[h]; seen[h] := p;
+  RETURN TRUE
+END Once;
 
 (* Begins a message: "troff: " *)
 PROCEDURE Begin*;
@@ -122,5 +158,5 @@ BEGIN
 END Error;
 
 BEGIN
-  warn := WarnFont; where := NIL; stack := NIL
+  warn := WarnFont + WarnChar; where := NIL; stack := NIL
 END TroffMsg.

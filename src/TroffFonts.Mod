@@ -271,7 +271,9 @@ END Fitab;
 (* tr2un: the Unicode character the troff character i is in font f, or
    -1. A code below 128 is itself (below 32, none); another is looked
    for in the font's AFM: its unitab, then its glyph's name in the
-   names Unicode knows. The C reads fontbase[f], fitab and nametab with
+   names Unicode knows (RoffUnimap.CodeOf: the C's table, then the
+   Adobe Glyph List and its uniXXXX names, PLAN.md, Phase 17.1, #3a).
+   The C reads fontbase[f], fitab and nametab with
    no check of f or i; here a position not mounted, or an entry past
    its table, has none (decision 11). *)
 PROCEDURE Tr2un*(i, f: INTEGER): INTEGER;
@@ -289,7 +291,7 @@ BEGIN
     n := RoffAfm.Fitab(a, i - 32);
     IF (n < a.nchars) & (a.names # NIL) & (n >= 0) & (n < LEN(a.names^))
         & (a.names[n] # NIL) THEN
-      c := RoffUnimap.Code(a.names[n]^);
+      c := RoffUnimap.CodeOf(a.names[n]^);
       IF c >= 0 THEN RETURN SHORT(c) END
     END
   END;

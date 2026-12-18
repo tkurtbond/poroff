@@ -153,7 +153,7 @@ PROCEDURE ^SetUc0(u: INTEGER): Tchar;
    0 for none, which is a space unless tryglf *)
 PROCEDURE SetCh(k: INTEGER): Tchar;
 VAR name: ARRAY NC + 1 OF CHAR; e: ARRAY 2 OF CHAR; c, j, f, l: INTEGER;
-  t: Tchar; n: LONGINT;
+  t: Tchar; n: LONGINT; coded: BOOLEAN;
 
   PROCEDURE IsDigit(ch: CHAR): BOOLEAN;
   BEGIN
@@ -191,7 +191,7 @@ BEGIN
   IF name = "lq" THEN name := "``" ELSIF name = "rq" THEN name := "''" END;
   IF (k = ORD("[")) & (c # ORD("]")) THEN I.NoDelim(ORD("]")); RETURN Space END;
   IF (k = ORD("C")) & (c # ORD(e[0])) THEN I.NoDelim(ORD(e[0])); RETURN Space END;
-  t := 0;
+  t := 0; coded := FALSE;
   IF (k = ORD("[")) OR (k = ORD("C")) THEN
     (* \[uXXXX] and \[charNNN]: the C reads them only under gemu, with
        four hex digits, and \[charNNN] only to 127 (in troff); any
@@ -214,7 +214,7 @@ BEGIN
           c := PostChar(name, f);
           IF c # 0 THEN t := OnFont(c, f) END
         END;
-        IF t = 0 THEN t := SetUc0(SHORT(n)) END
+        IF t = 0 THEN t := SetUc0(SHORT(n)); coded := TRUE END
       END
     ELSIF ((l = 6) OR (l = 7) & IsDigit(name[6])) & IsDigit(name[5])
         & IsDigit(name[4]) & (name[0] = "c") & (name[1] = "h")
@@ -222,7 +222,7 @@ BEGIN
       n := 0;
       FOR j := 4 TO l - 1 DO n := n * 10 + ORD(name[j]) - ORD("0") END;
       IF n <= 127 THEN t := SHORT(n) + FT.nchtab + 128
-      ELSIF n <= 255 THEN t := SetUc0(SHORT(n))
+      ELSIF n <= 255 THEN t := SetUc0(SHORT(n)); coded := TRUE
       END
     END;
     IF t = 0 THEN
@@ -246,7 +246,9 @@ BEGIN
       IF CT.Text(c) # NIL THEN t := c END
     END
   END;
-  IF (t = 0) & Msg.Warns(Msg.WarnChar) THEN
+  (* once for each name (the user's #4a, PLAN.md, Phase 17.12); a code
+     Un2tr has looked for has been warned of there *)
+  IF (t = 0) & ~coded & Msg.Warns(Msg.WarnChar) & Msg.Once(name) THEN
     Msg.Begin; RoffDiag.String("missing glyph \"); RoffDiag.Char(CHR(k));
     RoffDiag.String(e); RoffDiag.String(name); RoffDiag.String(e);
     IF k = ORD("[") THEN RoffDiag.Char("]") END;
@@ -304,8 +306,39 @@ END UfMap;
    fp; 0 if there is none, or a space without tryglf. A few codes are
    troff's own characters or motions. *)
 PROCEDURE Un2tr(u: INTEGER; VAR fp: INTEGER): Tchar;
-VAR i, j, k, c: INTEGER; um, up: RoffUnimap.Name; fb: F.Ints;
+VAR i, j, k, c: INTEGER; t: Tchar; fb: F.Ints;
   ignored: BOOLEAN; buf, hex: ARRAY 12 OF CHAR;
+
+  (* The character one of names is, as un2tr looks for it: each name
+     on the current font, then each where postchar looks, then each
+     that .char defines; 0 if none is *)
+  PROCEDURE ByNames(um: RoffUnimap.Name; VAR fp: INTEGER): Tchar;
+  VAR up: RoffUnimap.Name; j: INTEGER;
+  BEGIN
+    IF um = NIL THEN RETURN 0 END;
+    up := um;
+    REPEAT
+      j := PostChar1(up.name^, E.env.font);
+      IF j # 0 THEN fp := E.env.font; RETURN j END;
+      up := up.next
+    UNTIL up = NIL;
+    up := um;
+    REPEAT
+      j := PostChar(up.name^, fp);
+      IF j # 0 THEN RETURN j END;
+      up := up.next
+    UNTIL up = NIL;
+    up := um;
+    REPEAT
+      j := F.PsCode(up.name^, FALSE);
+      IF j # 0 THEN
+        j := j + FT.nchtab + 128 + 32 + 128 - 32 + FT.nchtab;
+        IF CT.Text(j) # NIL THEN RETURN j END
+      END;
+      up := up.next
+    UNTIL up = NIL;
+    RETURN 0
+  END ByNames;
 
   (* u in four or more upper-case hex digits *)
   PROCEDURE UniHex(VAR s: ARRAY OF CHAR);
@@ -352,30 +385,18 @@ BEGIN
     i := UfMap(u, E.env.font, fp);
     IF i # 0 THEN RETURN i END;
     (* by the names Unicode gives u, on the current font, then where
-       postchar looks *)
-    um := RoffUnimap.Names(u);
-    IF (u <= 0FFFFH) & (um # NIL) THEN
-      up := um;
-      REPEAT
-        j := PostChar1(up.name^, E.env.font);
-        IF j # 0 THEN fp := E.env.font; RETURN j END;
-        up := up.next
-      UNTIL up = NIL;
-      up := um;
-      REPEAT
-        j := PostChar(up.name^, fp);
-        IF j # 0 THEN RETURN j END;
-        up := up.next
-      UNTIL up = NIL;
-      up := um;
-      REPEAT
-        j := F.PsCode(up.name^, FALSE);
-        IF j # 0 THEN
-          j := j + FT.nchtab + 128 + 32 + 128 - 32 + FT.nchtab;
-          IF CT.Text(j) # NIL THEN RETURN j END
-        END;
-        up := up.next
-      UNTIL up = NIL
+       postchar looks; after the C's table's names, the Adobe Glyph
+       List's, and then uniXXXX and uXXXX, which the list gives any
+       code (the user's #1a and #2a, PLAN.md, Phase 17.1), so that a
+       glyph the table doesn't name is found (adotbelow, U+1EA1, in
+       TeX Gyre's AFMs). ASCII is troff's own, below. *)
+    t := ByNames(RoffUnimap.Names(u), fp);
+    IF t # 0 THEN RETURN t END;
+    IF u >= 80H THEN
+      t := ByNames(RoffUnimap.More(u), fp);
+      IF t # 0 THEN RETURN t END;
+      t := ByNames(RoffUnimap.Forms(u), fp);
+      IF t # 0 THEN RETURN t END
     END;
     fb := F.pos[E.env.font].fallback;
     IF fb # NIL THEN
@@ -419,11 +440,14 @@ BEGIN
       UniName(buf); I.CPushback(buf); RoffUnimap.AddUni(u);
       RETURN C.WordSp
     ELSE
-      IF Msg.Warns(Msg.WarnChar) THEN
-        (* the C prints "%U" as it is, no printf conversion (PLAN.md,
-           "Upstream bugs"); the code, as U+XXXX, is the user's choice
-           #1b (PLAN.md, Phase 7.7, chunk 1) *)
-        UniHex(hex);
+      (* the C prints "%U" as it is, no printf conversion (PLAN.md,
+         "Upstream bugs"); the code, as U+XXXX, is the user's choice #1b
+         (PLAN.md, Phase 7.7, chunk 1), once for each code (#4a, Phase
+         17.12) *)
+      UniHex(hex);
+      buf[0] := "U"; buf[1] := "+"; j := 0;
+      REPEAT buf[j + 2] := hex[j]; INC(j) UNTIL hex[j - 1] = 0X;
+      IF Msg.Warns(Msg.WarnChar) & Msg.Once(buf) THEN
         Msg.Begin; RoffDiag.String("no glyph available for U+");
         RoffDiag.String(hex); Msg.End
       END;

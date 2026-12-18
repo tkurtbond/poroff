@@ -1,15 +1,18 @@
 == addbib.1
 == checkeq.1
+build/bin/nroff: missing glyph \(bs; line 308, file build/man/man1/checkeq.1; page 1
 == checknr.1
 == col.1
 == dhtml.1
 == dpdf.1
 == dpost.1
 == eqn.1
+build/bin/nroff: missing glyph \(bs; line 308, file build/man/man1/eqn.1; page 1
 == grap.1
 == indxbib.1
 == lookbib.1
 == neqn.1
+build/bin/nroff: missing glyph \(bs; line 308, file build/man/man1/neqn.1; page 1
 == nroff.1
 == otf_info.1
 == pic.1
@@ -26,8 +29,12 @@
 == vgrind.1
 == eqnchar.7
 == man.7
+build/bin/nroff: missing glyph \(tm; line 1072, file build/man/man7/man.7; page 1
+Tm 
 == mcolor.7
 == mdoc.7
+build/bin/nroff: missing glyph \[ti; line 401, file build/man/man7/mdoc.7; page 2
+A1 fV Ql 
 Usage: .Bk [-lines | -words] (#1063)
 Usage: .Rv -std sections 2 and 3 only
 == mpictures.7
