@@ -86,6 +86,10 @@ TYPE
   SupplyDesc = RECORD
     font, file, type: S.String;  (* type NIL if none was given *)
     done: BOOLEAN;
+    (* for dpdf (Supplied): the file's path and type, as Supply1 found
+       them, and whether it was supplied with no error *)
+    path, kind: S.String;
+    ok: BOOLEAN;
     next: Supply
   END;
 
@@ -146,7 +150,8 @@ BEGIN
     p := p.next
   END;
   NEW(p); p.font := font; p.file := Afm.DecodePath(file^); p.type := type;
-  p.done := FALSE; p.next := list; list := p
+  p.done := FALSE; p.path := NIL; p.kind := NIL; p.ok := FALSE;
+  p.next := list; list := p
 END Add;
 
 (* n in decimal *)
@@ -251,7 +256,7 @@ END EndResource;
 
 (* A PFB font, unpacked: its text as it is, with CRs as newlines, and
    its binary data in hex: supplypfb *)
-PROCEDURE Pfb(font-: ARRAY OF CHAR; VAR f: File);
+PROCEDURE Pfb(font-: ARRAY OF CHAR; VAR f: File): BOOLEAN;
   VAR b: ARRAY 30 OF CHAR; i, n, length: LONGINT; c, type, lastch: INTEGER;
     m: S.String;
 
@@ -271,10 +276,10 @@ PROCEDURE Pfb(font-: ARRAY OF CHAR; VAR f: File);
 
 BEGIN
   c := Eof; type := 0; lastch := Eof;
-  IF Read(f, b, 6) # 6 THEN Fatal("no data in ", f.path^, ""); RETURN END;
+  IF Read(f, b, 6) # 6 THEN Fatal("no data in ", f.path^, ""); RETURN FALSE END;
   IF ORD(b[0]) = 80H THEN type := Type() END;
   IF (ORD(b[0]) # 80H) OR (type # 1) THEN
-    Fatal("invalid header in ", f.path^, ""); RETURN
+    Fatal("invalid header in ", f.path^, ""); RETURN FALSE
   END;
   length := Le32(b, 2);
   n := 0;
@@ -285,7 +290,7 @@ BEGIN
     c := Get(f);
     IF c = Eof THEN EXIT END;
     IF c # ORD(AdobeFont[n]) THEN
-      Fatal("file ", f.path^, ' does not start with "%!PS-AdobeFont-"'); RETURN
+      Fatal("file ", f.path^, ' does not start with "%!PS-AdobeFont-"'); RETURN FALSE
     END;
     INC(n)
   END;
@@ -316,12 +321,12 @@ BEGIN
           Out.Char(rf, CHR(c)); lastch := c
         END
       END;
-      IF c = Eof THEN Fatal("short text data in ", f.path^, ""); Abandon; RETURN END
+      IF c = Eof THEN Fatal("short text data in ", f.path^, ""); Abandon; RETURN FALSE END
     | 2:
       WHILE length # 0 DO
         IF length > LEN(b) THEN n := LEN(b) ELSE n := length END;
         IF Read(f, b, n) # n THEN
-          Fatal("short binary data in ", f.path^, ""); Abandon; RETURN
+          Fatal("short binary data in ", f.path^, ""); Abandon; RETURN FALSE
         END;
         FOR i := 0 TO n - 1 DO Hex(rf, ORD(b[i])) END;
         Out.Ln(rf); lastch := 0AH;
@@ -330,18 +335,18 @@ BEGIN
     | 3:
       IF lastch # 0AH THEN Out.Ln(rf) END;
       EndResource;
-      RETURN
+      RETURN TRUE
     ELSE
       m := Int(type); m := S.Concat3(m^, " in ", f.path^);
       Fatal("invalid header type ", m^, ""); Abandon;
-      RETURN
+      RETURN FALSE
     END;
     n := Read(f, b, 6);
     IF (n # 6) & ((n < 2) OR (Type() # 3)) THEN
-      Fatal("missing header in ", f.path^, ""); Abandon; RETURN
+      Fatal("missing header in ", f.path^, ""); Abandon; RETURN FALSE
     END;
     IF ORD(b[0]) # 80H THEN
-      Fatal("invalid header in ", f.path^, ""); Abandon; RETURN
+      Fatal("invalid header in ", f.path^, ""); Abandon; RETURN FALSE
     END;
     type := Type();
     IF type # 3 THEN length := Le32(b, 2) END
@@ -351,7 +356,7 @@ END Pfb;
 (* A PostScript font as it is, but for its first line, which must be
    that of a Type 1 or a Type 42 font: supply1's part. The C reads it in
    lines of up to LineMax - 1 bytes, each written up to its first 0X. *)
-PROCEDURE Pfa(font-: ARRAY OF CHAR; VAR f: File);
+PROCEDURE Pfa(font-: ARRAY OF CHAR; VAR f: File): BOOLEAN;
   VAR line: ARRAY LineMax OF CHAR; n, i: LONGINT;
 
   (* fgets: a line, or the first LineMax - 1 bytes of it *)
@@ -379,26 +384,27 @@ PROCEDURE Pfa(font-: ARRAY OF CHAR; VAR f: File);
   END Starts;
 
 BEGIN
-  IF ~Line() THEN Fatal("missing data in ", f.path^, ""); RETURN END;
+  IF ~Line() THEN Fatal("missing data in ", f.path^, ""); RETURN FALSE END;
   IF ~Starts(AdobeFont) & ~Starts(TrueTypeFont) THEN
     Fatal("file ", f.path^,
       ' does not start with "%!PS-AdobeFont-" or "%!PS-TrueTypeFont"');
-    RETURN
+    RETURN FALSE
   END;
   Begin(font);
   WHILE Line() DO Out.String(rf, line) END;
-  EndResource
+  EndResource;
+  RETURN TRUE
 END Pfa;
 
 (* An OpenType font's CFF table, as a FontSet: supplyotf *)
 PROCEDURE Cff(font-: ARRAY OF CHAR; VAR f: File; encoding: INTEGER;
-    VAR level: INTEGER);
+    VAR level: INTEGER): BOOLEAN;
   CONST StartData = " StartData "; Digits = "0123456789abcdef";
     PerLine = 34;  (* bytes on a line of hex *)
   VAR offset, length, i: LONGINT; m: S.String; c, k: INTEGER;
     line: ARRAY 2 * PerLine + 1 OF CHAR;
 BEGIN
-  IF ~Otf.CffTable(f.path^, f.buf^, f.size, offset, length) THEN RETURN END;
+  IF ~Otf.CffTable(f.path^, f.buf^, f.size, offset, length) THEN RETURN FALSE END;
   (* the C's comment: "Adobe Technical Note #5176, "The Compact Font
      Format Specification", Version 1.0, 12/4/2003, p. 53 proposes a
      weird syntax for CFF DSC comments ("ProcSet" etc.); Adobe Distiller
@@ -442,7 +448,8 @@ BEGIN
     Out.Char(rf, ">"); Out.Ln(rf)
   END;
   EndResource;
-  IF level < 3 THEN level := 3 END
+  IF level < 3 THEN level := 3 END;
+  RETURN TRUE
 END Cff;
 
 (* a / b, rounded toward 0 as C's int division is *)
@@ -588,9 +595,11 @@ BEGIN
 END Sfnts;
 
 (* A TrueType font as a Type 42 font: supplyttf, and otft42's writing *)
-PROCEDURE Ttf(font-: ARRAY OF CHAR; VAR f: File; VAR level: INTEGER);
+PROCEDURE Ttf(font-: ARRAY OF CHAR; VAR f: File; VAR level: INTEGER): BOOLEAN;
   VAR t: Otf.Type42Font; i: LONGINT; j: INTEGER; w: ARRAY 8 OF CHAR;
+    ok: BOOLEAN;
 BEGIN
+  ok := FALSE;
   Begin(font);
   IF Otf.Type42(f.path^, f.buf^, f.size, t) THEN
     IF (t.minMem >= 0) & (t.maxMem >= 0) & ((t.minMem # 0) OR (t.maxMem # 0)) THEN
@@ -650,19 +659,23 @@ BEGIN
     Out.String(rf, "/sfnts[");
     IF Sfnts(f, t) THEN
       Out.String(rf, "]def"); Out.Ln(rf);
-      Out.String(rf, "FontName currentdict end definefont pop"); Out.Ln(rf)
+      Out.String(rf, "FontName currentdict end definefont pop"); Out.Ln(rf);
+      ok := TRUE
     END
   END;
   EndResource;
-  IF level < 2 THEN level := 2 END
+  IF level < 2 THEN level := 2 END;
+  RETURN ok
 END Ttf;
 
 (* Supplies font from file, of type, the first byte deciding if type is
    NIL; a file with no "/" in dir: supply1 *)
-PROCEDURE Supply1(font, file, type: S.String; dir-: ARRAY OF CHAR;
+PROCEDURE Supply1(p: Supply; dir-: ARRAY OF CHAR;
     encoding: INTEGER; VAR level: INTEGER);
   VAR f: File; i: LONGINT; slash: BOOLEAN; c: INTEGER;
+    font, file, type: S.String;
 BEGIN
+  font := p.font; file := p.file; type := p.type;
   slash := FALSE; i := 0;
   WHILE file[i] # 0X DO IF file[i] = "/" THEN slash := TRUE END; INC(i) END;
   IF ~slash THEN
@@ -672,8 +685,10 @@ BEGIN
   END;
   IF ~F.Slurp(f.path^, f.buf, f.size) THEN
     (* With -I, the font is needed, as one not supplied (#4a) *)
+    p.path := f.path;
     Fatal("can't open ", f.path^, ""); need("font ", font^); RETURN
   END;
+  p.path := f.path;
   f.pos := 0;
   IF type = NIL THEN
     c := Byte(f, 0);
@@ -684,10 +699,11 @@ BEGIN
     ELSE type := S.New("anything")
     END
   END;
-  IF S.Equal(type^, "pfb") THEN Pfb(font^, f)
-  ELSIF S.Equal(type^, "otf") THEN Cff(font^, f, encoding, level)
-  ELSIF S.Equal(type^, "ttf") THEN Ttf(font^, f, level)
-  ELSE Pfa(font^, f)
+  p.kind := type;
+  IF S.Equal(type^, "pfb") THEN p.ok := Pfb(font^, f)
+  ELSIF S.Equal(type^, "otf") THEN p.ok := Cff(font^, f, encoding, level)
+  ELSIF S.Equal(type^, "ttf") THEN p.ok := Ttf(font^, f, level)
+  ELSE p.ok := Pfa(font^, f)
   END
 END Supply1;
 
@@ -704,10 +720,23 @@ BEGIN
   IF p = NIL THEN RETURN FALSE END;
   IF ~p.done THEN
     p.done := TRUE;
-    Supply1(p.font, p.file, p.type, dir, encoding, level)
+    Supply1(p, dir, encoding, level)
   END;
   RETURN TRUE
 END Do;
+
+(* Whether font was supplied (Do) with no error, and if it was, the
+   file's path and its type as Supply1 took it ("pfb", "otf", "ttf" or
+   any other for PostScript): for dpdf, which embeds the file *)
+PROCEDURE Supplied*(font-: ARRAY OF CHAR; VAR path, kind: S.String): BOOLEAN;
+  VAR p: Supply;
+BEGIN
+  p := list;
+  WHILE (p # NIL) & ~S.Equal(p.font^, font) DO p := p.next END;
+  IF (p = NIL) OR ~p.ok THEN RETURN FALSE END;
+  path := p.path; kind := p.kind;
+  RETURN TRUE
+END Supplied;
 
 BEGIN
   list := NIL; sfcount := 0; cffcount := 0;

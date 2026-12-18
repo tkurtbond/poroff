@@ -17,6 +17,12 @@ MODULE DpdfFonts;
    every code used, since an embedded font's own encoding is its own.
    A font not found is named by its base font, for the reader's own.
 
+   A TrueType font, or a CID-keyed CFF font, mounted by path or supplied
+   (chunk 4a), is a Type 0 font instead (#1a): Identity-H, its codes two
+   bytes, each a glyph's id, and a CIDFont below it with its widths (W)
+   by id. A glyph's id is its code, so a glyph of another width is in
+   an overflow font of the same embedded font.
+
    The special fonts that dpost.ps adjusts with Sdefs and S1defs
    (Symbol, and Times-Roman as S1) have glyphs moved: an adjustment
    gives the move, from the left side bearing and its height that the
@@ -47,6 +53,10 @@ TYPE
     names: ARRAY 256 OF S.String;  (* by code, NIL if free *)
     widths: ARRAY 256 OF LONGREAL;
     embed: Embed.Embed;  (* the base font's embedding, or NIL *)
+    (* a Type 0 font (Wide): its glyphs and widths by id, NIL if free *)
+    cid: BOOLEAN;
+    gnames: POINTER TO ARRAY OF S.String;
+    gwidths: POINTER TO ARRAY OF LONGREAL;
     overflow: Font;  (* the next font of the same base, or NIL *)
     next: Font  (* every font, in the order made *)
   END;
@@ -71,11 +81,42 @@ BEGIN
   t.obj := P.Reserve(f); INC(nfonts); t.id := nfonts;
   t.embed := Embed.Get(f, base^);
   FOR i := 0 TO 255 DO t.names[i] := NIL; t.widths[i] := 0 END;
+  t.cid := (t.embed # NIL) & t.embed.cid; t.gnames := NIL; t.gwidths := NIL;
+  IF t.cid THEN
+    NEW(t.gnames, Embed.NumGlyphs(t.embed)); NEW(t.gwidths, Embed.NumGlyphs(t.embed));
+    FOR i := 0 TO SHORT(LEN(t.gnames^)) - 1 DO t.gnames[i] := NIL; t.gwidths[i] := 0 END
+  END;
   t.overflow := NIL; t.next := NIL;
   IF last = NIL THEN first := t ELSE last.next := t END;
   last := t;
   RETURN t
 END NewFont;
+
+(* Whether t is a Type 0 font, its codes two bytes *)
+PROCEDURE Wide*(t: Font): BOOLEAN;
+BEGIN
+  RETURN t.cid
+END Wide;
+
+(* Glyph name of width w in Type 0 font head: its code its id, in the
+   first of head's fonts with the id free or of that width *)
+PROCEDURE WideGlyph(f: P.File; head: Font; name-: ARRAY OF CHAR; w: LONGREAL;
+    VAR font: Font; VAR code: INTEGER);
+  VAR t: Font; g: LONGINT;
+BEGIN
+  Embed.Use(head.embed, name);
+  g := Embed.Gid(head.embed, name);
+  t := head;
+  LOOP
+    IF t.gnames[g] = NIL THEN
+      t.gnames[g] := S.New(name); t.gwidths[g] := w; EXIT
+    ELSIF t.gwidths[g] = w THEN EXIT
+    END;
+    IF t.overflow = NIL THEN t.overflow := NewFont(f, head.base, head.adjust) END;
+    t := t.overflow
+  END;
+  font := t; code := SHORT(g)
+END WideGlyph;
 
 (* Whether code c of t can be given to name *)
 PROCEDURE Free(t: Font; c: INTEGER): BOOLEAN;
@@ -94,6 +135,7 @@ BEGIN
     head := head.next
   END;
   IF head = NIL THEN head := NewFont(f, base, adjust) END;
+  IF head.cid THEN WideGlyph(f, head, name, w, font, code); RETURN END;
   t := head;
   WHILE t # NIL DO
     FOR c := 1 TO 255 DO
@@ -249,6 +291,15 @@ BEGIN
   (* troff's table gives hyphen U+2011, the Adobe Glyph List U+002D,
      which is what a reader searches for and copies *)
   IF S.Equal(name, "hyphen") & (n < LEN(u)) THEN u[n] := 2DH; INC(n); RETURN TRUE END;
+  (* RoffUnimap's table begins above ASCII: ASCII's glyphs are
+     StandardEncoding's names there but quoteright and quoteleft (the
+     table's), and quotesingle and grave, the Adobe Glyph List's *)
+  v := PdfEnc.Code(PdfEnc.Standard, name);
+  IF S.Equal(name, "quotesingle") THEN v := 27H
+  ELSIF S.Equal(name, "grave") THEN v := 60H
+  ELSIF (v = 27H) OR (v = 60H) THEN v := -1
+  END;
+  IF (v >= 20H) & (v <= 7EH) & (n < LEN(u)) THEN u[n] := v; INC(n); RETURN TRUE END;
   v := RoffUnimap.Code(name);
   IF (v > 0) & (n < LEN(u)) THEN u[n] := v; INC(n); RETURN TRUE END;
   RETURN FALSE
@@ -345,10 +396,117 @@ BEGIN
   RETURN (t.names[c] # NIL) & ((natural = NIL) OR ~S.Equal(natural^, t.names[c]^))
 END Differs;
 
+(* Type 0 font t's ToUnicode map, as object obj: two-byte codes *)
+(* The text of glyph g of Type 0 font t: its name's, else its code in
+   the font's cmap *)
+PROCEDURE GlyphText(t: Font; g: LONGINT; VAR u: ARRAY OF LONGINT; VAR m: INTEGER);
+BEGIN
+  Unicode(t.gnames[g]^, u, m);
+  IF m = 0 THEN
+    u[0] := Embed.GlyphUnicode(t.embed, g);
+    IF u[0] > 0 THEN m := 1 END
+  END
+END GlyphText;
+
+PROCEDURE WideToUnicode(f: P.File; t: Font; obj: INTEGER);
+  CONST Block = 100;
+  VAR s: Out.Stream; g: LONGINT; i, m, n: INTEGER; u: ARRAY 16 OF LONGINT;
+BEGIN
+  s := Out.New();
+  Out.String(s, "/CIDInit /ProcSet findresource begin"); Out.Ln(s);
+  Out.String(s, "12 dict begin"); Out.Ln(s);
+  Out.String(s, "begincmap"); Out.Ln(s);
+  Out.String(s, "/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def");
+  Out.Ln(s);
+  Out.String(s, "/CMapName /Adobe-Identity-UCS def"); Out.Ln(s);
+  Out.String(s, "/CMapType 2 def"); Out.Ln(s);
+  Out.String(s, "1 begincodespacerange"); Out.Ln(s);
+  Out.String(s, "<0000> <FFFF>"); Out.Ln(s);
+  Out.String(s, "endcodespacerange"); Out.Ln(s);
+  n := 0; g := 0;
+  WHILE g < LEN(t.gnames^) DO
+    IF t.gnames[g] # NIL THEN
+      GlyphText(t, g, u, m);
+      IF m > 0 THEN
+        IF n = 0 THEN
+          (* a block: the count is that of the codes up to Block ahead *)
+          i := 0; n := 0;
+          WHILE (g + i < LEN(t.gnames^)) & (n < Block) DO
+            IF t.gnames[g + i] # NIL THEN
+              GlyphText(t, g + i, u, m);
+              IF m > 0 THEN INC(n) END
+            END;
+            INC(i)
+          END;
+          Out.Int(s, n); Out.String(s, " beginbfchar"); Out.Ln(s);
+          GlyphText(t, g, u, m)
+        END;
+        Out.Char(s, "<"); Hex2(s, g DIV 256); Hex2(s, g MOD 256); Out.String(s, "> <");
+        FOR i := 0 TO m - 1 DO Utf16(s, u[i]) END;
+        Out.Char(s, ">"); Out.Ln(s);
+        DEC(n);
+        IF n = 0 THEN Out.String(s, "endbfchar"); Out.Ln(s) END
+      END
+    END;
+    INC(g)
+  END;
+  Out.String(s, "endcmap"); Out.Ln(s);
+  Out.String(s, "CMapName currentdict /CMap defineresource pop"); Out.Ln(s);
+  Out.String(s, "end"); Out.Ln(s);
+  Out.String(s, "end"); Out.Ln(s);
+  P.Stream(f, obj, "", s)
+END WideToUnicode;
+
+(* Type 0 font t, its CIDFont and its ToUnicode map *)
+PROCEDURE WriteWide(f: P.File; t: Font);
+  VAR o: Out.Stream; d, tu, col: INTEGER; g, k: LONGINT; name: S.String;
+BEGIN
+  Embed.Write(f, t.embed);
+  name := Embed.Name(t.embed);
+  d := P.Reserve(f); tu := P.Reserve(f);
+  o := f.out;
+  P.Begin(f, t.obj);
+  Out.String(o, "<< /Type /Font /Subtype /Type0 /BaseFont "); P.Name(o, name^);
+  Out.String(o, " /Encoding /Identity-H"); Out.Ln(o);
+  Out.String(o, "/DescendantFonts [ "); P.Ref(o, d);
+  Out.String(o, " ] /ToUnicode "); P.Ref(o, tu); Out.String(o, " >>"); Out.Ln(o);
+  P.End(f);
+  P.Begin(f, d);
+  Out.String(o, "<< /Type /Font /Subtype ");
+  IF Embed.TrueType(t.embed) THEN Out.String(o, "/CIDFontType2")
+  ELSE Out.String(o, "/CIDFontType0")
+  END;
+  Out.String(o, " /BaseFont "); P.Name(o, name^); Out.Ln(o);
+  Out.String(o, "/CIDSystemInfo << /Registry (Adobe) /Ordering (Identity) /Supplement 0 >>");
+  Out.Ln(o);
+  Out.String(o, "/FontDescriptor "); P.Ref(o, Embed.Desc(t.embed)); Out.Ln(o);
+  Out.String(o, "/W ["); col := 0;
+  g := 0;
+  WHILE g < LEN(t.gnames^) DO
+    IF t.gnames[g] # NIL THEN
+      Out.Char(o, " "); Out.Int(o, g); Out.String(o, " [");
+      k := g;
+      WHILE (k < LEN(t.gnames^)) & (t.gnames[k] # NIL) DO
+        IF col >= 12 THEN Out.Ln(o); col := 0 END;
+        Out.Char(o, " "); P.Real(o, t.gwidths[k], 3); INC(col); INC(k)
+      END;
+      Out.String(o, " ]");
+      g := k
+    ELSE INC(g)
+    END
+  END;
+  Out.String(o, " ]");
+  IF Embed.TrueType(t.embed) THEN Out.String(o, " /CIDToGIDMap /Identity") END;
+  Out.String(o, " >>"); Out.Ln(o);
+  P.End(f);
+  WideToUnicode(f, t, tu)
+END WriteWide;
+
 (* Font t, and its ToUnicode map *)
 PROCEDURE WriteFont(f: P.File; t: Font);
   VAR o: Out.Stream; c, lo, hi, tu, col: INTEGER; name: S.String;
 BEGIN
+  IF t.cid THEN WriteWide(f, t); RETURN END;
   lo := 1;
   WHILE (lo < 256) & (t.names[lo] = NIL) DO INC(lo) END;
   hi := 255;

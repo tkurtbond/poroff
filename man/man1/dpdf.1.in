@@ -95,6 +95,31 @@ have no URW font:
 Nimbus Roman's four are embedded in their place,
 under Varitimes's widths, and warned of.
 .PP
+A font
+.I troff
+mounted by its path
+(an OpenType or TrueType file),
+and one
+.B "x X SupplyFont"
+names
+(an OpenType, TrueType, PFA or PFB file),
+is embedded from its own file,
+in place of URW's of the same name.
+OpenType and TrueType fonts are embedded as the subsets of the
+glyphs the document uses,
+a TrueType font,
+or a CID-keyed OpenType one,
+as a CID font set by glyph id;
+PFA and PFB fonts are embedded whole.
+A supplied file that is missing or damaged gives
+.IR dpost 's
+message and exit status.
+A font's own file that dpdf can't embed
+(a Type 42 font, say)
+is warned of,
+and URW's of the same name embedded in its place,
+if there is one.
+.PP
 The options are:
 .TP 10
 .BI \-c " num"
@@ -352,15 +377,16 @@ a Varitimes font embedded as Nimbus Roman,
 and a glyph an embedded font hasn't
 (named with the PostScript font,
 the URW font in parentheses),
-each once.
+each once,
+as is a font's own file that can't be embedded.
 .SH BUGS
 .I Dpdf
 is being written.
-For now it sets text, drawing, colors and the characters of
+For now it sets text, in every font troff mounts or supplies, drawing, colors and the characters of
 .BR charlib .
-Marks, links, bookmarks, pictures and
-.BR "x X SupplyFont" 's
-fonts are warned of and passed over.
+Marks, links, bookmarks and pictures
+are warned of and passed over.
+Type 1 fonts are embedded whole.
 .SH "SEE ALSO"
 .IR dpost (1),
 .IR troff (1)

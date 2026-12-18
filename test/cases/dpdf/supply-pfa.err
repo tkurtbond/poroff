@@ -1,0 +1,3 @@
+dpdf: font Times-Roman: ../../supply/tiny.pfa: not framed as a Type 1 font: URW's embedded in its place (line 18)
+dpdf: font Times-Italic: ../../supply/long.pfa: a Type 42 font, which PDF can't embed: URW's embedded in its place (line 20)
+dpdf: font Times-Bold: ../../supply/firstonly.pfa: no FontName: URW's embedded in its place (line 22)

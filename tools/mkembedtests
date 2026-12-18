@@ -1,0 +1,177 @@
+#!/usr/bin/env python3
+# mkembedtests: writes the small fonts that dpdf's cases mount by path
+# or supply (test/cases/dpdf, PLAN.md, Phase 16.4, chunk 4a) into
+# test/embed. Run from the top of the tree; its output is committed, so
+# it is run only to change the fonts.
+#
+# Unlike test/otf's fonts, which hold only what RoffOtf reads, these are
+# whole fonts that ghostscript and PDF readers draw: every glyph is a
+# rectangle, its box and width those devps's R.afm gives the glyph
+# (data/font/devps).
+#
+#   tiny.ttf      TrueType, glyf outlines, post 2.0 names, a cmap
+#   tiny.otf      CFF, name-keyed
+#   tinycid.otf   CFF, CID-keyed (ROS Adobe-Identity-0), each glyph's
+#                 CID 100 more than its index, so a reader that took
+#                 the one for the other would draw the wrong glyph
+#   tiny.pfa      Type 1, its encrypted part binary
+#   tiny.pfb      Type 1 in PFB segments
+#
+# Part of poroff's tests: BSD 3-Clause (LICENSE).
+
+import sys
+sys.dont_write_bytecode = True  # no __pycache__ in tools
+import importlib.machinery
+import importlib.util
+import os
+import struct
+
+here = os.path.dirname(os.path.abspath(__file__))
+
+
+def load(name):
+    loader = importlib.machinery.SourceFileLoader(
+        name, os.path.join(here, name))
+    spec = importlib.util.spec_from_loader(name, loader)
+    m = importlib.util.module_from_spec(spec)
+    loader.exec_module(m)
+    return m
+
+
+otf = load("mkotftests")
+urw = load("mkurwtests")
+
+# the glyphs after .notdef, in the order of the cmap's codes
+EXTRA = [("endash", 0x2013), ("emdash", 0x2014), ("bullet", 0x2022),
+         ("fi", 0xFB01), ("fl", 0xFB02)]
+
+
+def glyphs():
+    """[(name, width, box, code)]: ASCII's printable characters, by
+    StandardEncoding's names, and EXTRA"""
+    g = {n: (w, b) for n, w, b in urw.afm_glyphs("R")}
+    out = [(n, *g[n], 0x20 + k) for k, n in enumerate(urw.SMALL[:95])]
+    return out + [(n, *g[n], c) for n, c in EXTRA]
+
+
+def cmap(gs):
+    segs = [(0x20, 0x7E, 1 - 0x20)]
+    segs += [(c, c, k + 1 - c) for k, (_, _, _, c) in enumerate(gs)
+             if c > 0x7E]
+    return otf.cmap([(3, 1, otf.cmap4(segs))])
+
+
+def names(ps):
+    return otf.name([otf.mac(1, "Tiny"), otf.mac(4, ps), otf.mac(6, ps),
+                     otf.win(1, "Tiny"), otf.win(2, "Regular"),
+                     otf.win(4, ps), otf.win(6, ps)])
+
+
+def maxp1(n):
+    """maxp 1.0, for TrueType outlines"""
+    return struct.pack(">IH13H", 0x10000, n, 4, 1, 0, 0, 2,
+                       0, 0, 0, 0, 0, 0, 0, 0)
+
+
+def glyph(box):
+    """a simple glyph of box's rectangle, clockwise, its points on the
+    curve with two-byte deltas"""
+    if urw.empty(box):
+        return b""
+    x0, y0, x1, y1 = box
+    pts = [(x0, y0), (x0, y1), (x1, y1), (x1, y0)]
+    xs, ys, px, py = b"", b"", 0, 0
+    for x, y in pts:
+        xs += struct.pack(">h", x - px)
+        ys += struct.pack(">h", y - py)
+        px, py = x, y
+    return (struct.pack(">hhhhhHH", 1, x0, y0, x1, y1, 3, 0)
+            + b"\x01" * 4 + xs + ys)
+
+
+def truetype(ps, gs):
+    boxes = [None] + [b for _, _, b, _ in gs]
+    glyf, loca = b"", []
+    for b in boxes:
+        loca.append(len(glyf))
+        glyf += glyph(b)
+    loca.append(len(glyf))
+    n = len(boxes)
+    box = urw.bbox([(None, None, b) for b in boxes[1:]])
+    post = otf.post2([0] + [258 + k for k in range(n - 1)],
+                     [nm.encode() for nm, _, _, _ in gs])
+    return otf.sfnt(otf.TTF, [
+        (b"OS/2", otf.os2()), (b"cmap", cmap(gs)),
+        (b"glyf", glyf), (b"head", otf.head(box=box)),
+        (b"hhea", otf.hhea(n)),
+        (b"hmtx", otf.hmtx([0] + [w for _, w, _, _ in gs])),
+        (b"loca", b"".join(struct.pack(">H", o // 2) for o in loca)),
+        (b"maxp", maxp1(n)), (b"name", names(ps)), (b"post", post)])
+
+
+def cidcff(ps, gs, box):
+    """A CID-keyed CFF of glyphs gs, glyph k's CID k + 100"""
+    n = len(gs) + 1
+    num = otf.num
+    charset = bytes([0]) + b"".join(struct.pack(">H", k + 100)
+                                    for k in range(1, n))
+    fdselect = bytes([3]) + struct.pack(">HHBH", 1, 0, 0, n)
+    chars = otf.index([b"\x0e"] + [urw.t2rect(b) for _, _, b, _ in gs], 2)
+    private = num(0) + b"\x14" + num(0) + b"\x15"
+
+    def fdarray(priv):
+        return otf.index([num(392 + 1) + b"\x0c\x26"  # FontName "ps-0"
+                          + num(len(private)) + num(priv) + b"\x12"])
+
+    def top(cs, fs, cstr, fda):
+        return (num(391) + num(392) + num(0) + b"\x0c\x1e"  # ROS
+                + b"".join(num(v) for v in box) + b"\x05"
+                + num(n + 100) + b"\x0c\x22"  # CIDCount
+                + num(cs) + b"\x0f" + num(fs) + b"\x0c\x25"
+                + num(cstr) + b"\x11" + num(fda) + b"\x0c\x24")
+    hdr = bytes([1, 0, 4, 4])
+    strings = otf.index([b"Adobe", b"Identity", (ps + "-0").encode()])
+    front = lambda t: (hdr + otf.index([ps.encode()]) + otf.index([t])
+                       + strings + otf.index([]))
+    cs = len(front(top(0, 0, 0, 0)))
+    fs = cs + len(charset)
+    cstr = fs + len(fdselect)
+    fda = cstr + len(chars)
+    priv = fda + len(fdarray(0))
+    out = (front(top(cs, fs, cstr, fda)) + charset + fdselect + chars
+           + fdarray(priv) + private)
+    assert len(front(top(cs, fs, cstr, fda))) == cs
+    return out
+
+
+def opentype(ps, gs, cid):
+    n = len(gs) + 1
+    box = urw.bbox([(nm, w, b) for nm, w, b, _ in gs])
+    if cid:
+        c = cidcff(ps, gs, box)
+    else:
+        c = urw.cff(ps, [(nm, w, b) for nm, w, b, _ in gs], box)
+    return otf.sfnt(b"OTTO", [
+        (b"CFF ", c), (b"OS/2", otf.os2()), (b"cmap", cmap(gs)),
+        (b"head", otf.head(box=box)), (b"hhea", otf.hhea(n)),
+        (b"hmtx", otf.hmtx([0] + [w for _, w, _, _ in gs])),
+        (b"maxp", otf.maxp(n)), (b"name", names(ps)),
+        (b"post", otf.post())])
+
+
+def main():
+    d = "test/embed"
+    os.makedirs(d, exist_ok=True)
+    gs = glyphs()
+    urw.write(d + "/tiny.ttf", truetype("TinyTrue", gs))
+    urw.write(d + "/tiny.otf", opentype("TinyCFF", gs, False))
+    urw.write(d + "/tinycid.otf", opentype("TinyCID", gs, True))
+    t1 = [(nm, w, b) for nm, w, b, _ in gs]
+    c, e, t = urw.type1("TinyType1", t1, "bin")
+    urw.write(d + "/tiny.pfa", c + e + t)
+    c, e, t = urw.type1("TinyPfb", t1, "bin")
+    urw.write(d + "/tiny.pfb", urw.seg(1, c) + urw.seg(2, e) + urw.seg(1, t)
+              + b"\x80\x03")
+
+
+main()

@@ -8731,6 +8731,94 @@ Part 2, charlib (2026-12-17, poc 0.21.0, on atla):
   nothing new of the system's): `make test` passes, and `make valgrind
   VGTOOLS=dpdf` is clean on its 25 cases.
 
+#### Phase 16.4, chunk 4a: fonts mounted by path and supplied
+
+Open. Chunk 4's #5a gave these fonts a chunk of their own, before
+marks and links. troff writes a font mounted by its path as `x font N
+name path`, the name its PostScript name (RoffOtf's), and `x X
+SupplyFont name path` only when `.fp` has its fourth argument. RoffOtf
+keeps each character's glyph id (`gid`); `OpenTypeSubset` keeps glyph
+ids, a TrueType subset with no cmap, a CID-keyed CFF's CIDs its ids.
+The user's choices (2026-12-17, "#1a #2a #3a #4a #5a #6a"):
+- #1a: a TrueType font is a Type 0 font, Identity-H, its descendant a
+  CIDFontType2 (CIDToGIDMap Identity), its text two-byte glyph ids,
+  with `W` and a ToUnicode map; a CID-keyed CFF font the same, its
+  descendant a CIDFontType0.
+- #2a: a font mounted by its path is embedded from that path whether
+  or not it is supplied.
+- #3a: a font `SupplyFont` names is embedded from its file in place
+  of the URW font of that name, as dpost sends it in place of the
+  printer's.
+- #4a: a supplied file missing or damaged gives dpost's messages and
+  exit status, `-I` too.
+- #5a: a name-keyed CFF font stays a simple Type1C font, its subset's
+  glyphs named in `Differences`, as in chunk 3.
+- #6a: two parts: first the OpenType, TrueType, PFA and PFB fonts
+  mounted by path and supplied, Type 1 whole; then Type 1 subsets
+  (chunk 4's #2b), the URW `.t1` and `.pfb` and the supplied PFA and
+  PFB alike.
+
+##### Phase 16.4, chunk 4a, part 1: OpenType, TrueType, PFA and PFB
+
+Done (2026-12-17, on atla, poc 0.21.0). DpostSupply checks a supplied
+file as before (dpost's messages, exit status and `-I` unchanged) and
+now tells its caller the file's path and type (`Supplied`); dpdf
+gives DpdfEmbed each supplied font and each font mounted by path, and
+DpdfEmbed takes a font's own file before URW's. DpdfFonts writes a
+CIDFont (`WriteWide`, two-byte codes, `W`) for a TrueType or CID-keyed
+CFF font.
+
+- `tools/mkembedtests` (new, BSD) makes `test/embed`: whole fonts that
+  ghostscript and readers draw, every glyph a rectangle of R.afm's
+  width and box: `tiny.ttf` (TrueType), `tiny.otf` (name-keyed CFF),
+  `tinycid.otf` (CID-keyed CFF, ROS Adobe-Identity-0, CID = gid + 100,
+  so a subset's renumbering shows), `tiny.pfa`, `tiny.pfb`. It imports
+  `tools/mkotftests` and `tools/mkurwtests`, whose `main()` is now
+  called only when run as a program.
+- Cases: `supply-*` (48), dpost's own `supply-*` cases run through
+  dpdf, with dpost's messages and exit status in every one; and
+  `embed-mount`, `embed-mount-supply`, `embed-supply`, the fonts of
+  `test/embed` mounted by path and supplied (pdffonts: CID TrueType
+  and CID Type 0C under Identity-H, Type 1C, Type 1; pdftotext gives
+  the text set; ghostscript and poppler draw the same).
+- A finding, fixed: RoffUnimap's table begins above ASCII, so chunk
+  2's ToUnicode maps had no entries for ASCII glyph names (`a`,
+  `period`); readers coped through the encoding, but a CIDFont has
+  none. DpdfFonts now maps a StandardEncoding name in 20..7E to its
+  code (`quotesingle` and `grave` to 27 and 60, `quoteright` and
+  `quoteleft` to RoffUnimap's U+2019 and U+2018), and a glyph whose name
+  gives no code (`cidNNNNN`) to the lowest code the font's cmap gives
+  it (`DpdfEmbed.ReadUni`, formats 12 and 4). The 21 earlier cases'
+  outputs changed in their ToUnicode maps alone (checked by a diff
+  filtered to those lines, lengths and offsets).
+- The user's #1a (2026-12-17): a font's own file that
+  passes dpost's checks but that dpdf can't embed (a Type 42 PFA, a
+  PFA with no FontName or not framed as Type 1, an OpenType font with
+  no maxp or a bad hmtx) is warned of, and URW's font of the same
+  name embedded in its place, if there is one; else it is named and
+  not embedded. A Type 1 font is now framed when it is read, not when
+  written, so that this is known before its widths are used.
+- A finding, not reproduced: dpost's (and the reference's, the same
+  pixels) supplied name-keyed and CID-keyed CFF fonts draw wrongly in
+  ghostscript (`tiny.otf`'s line garbled, `tinycid.otf`'s missing);
+  supplied TrueType draws right. dpdf's draw right, so `dpost | ps2pdf`
+  is no pixel reference for supplied CFF fonts. A font mounted by path
+  and not supplied is not sent by dpost at all (ghostscript stands
+  Courier in for it); dpdf embeds it (#2a).
+- With the system's fonts (Source Code Pro's OTF, DejaVu Sans's TTF,
+  mounted by path and supplied, with accents, ligatures and dashes),
+  dpdf's page draws as `dpost | ps2pdf`'s does in poppler.
+- `make test` passes, and `make valgrind` is clean on dpdf's 73 cases
+  and dpost's 183 (atla, 2026-12-17). Pure Oberon, so atla alone.
+- The user's #2a (2026-12-17): DpdfEmbed reads an OpenType font's
+  PostScript name through pofonts' `OpenType.PostScriptName` (its
+  Phase 2, 931ee94), which checks name ID 6 against the
+  specification's rules (Macintosh Roman or UTF-16BE, 1 to 63
+  printable characters), so poroff and polout read it alike; pofonts
+  must be at 931ee94 or later. Built again from clean against it,
+  `make test` passes and valgrind is clean on dpdf's 73 cases and
+  dpost's 183, no case's output changed (atla, 2026-12-17).
+
 #### Phase 16.4, chunk 3: embedded fonts
 
 Done (2026-12-17, 11e43bb). Where the URW base35 fonts are (2026-12-17, by looking on each

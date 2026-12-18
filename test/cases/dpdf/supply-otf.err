@@ -1,0 +1,2 @@
+dpdf: font Times-Roman: ../../otf/cff.otf: no maxp table, or no glyphs: URW's embedded in its place (line 16)
+dpdf: font Times-Italic: ../../otf/cfftwo.otf: no maxp table, or no glyphs: URW's embedded in its place (line 18)

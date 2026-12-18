@@ -84,7 +84,8 @@ MODULE dpdf;
 IMPORT MathL, RoffArgs, RoffData, RoffDev, RoffDiag, RoffFontMap,
   D := RoffDitroff, Getopt := RoffGetopt, Date := DpostDate,
   F := DpostFont, Out := DpostOut, S := RoffStrings, RoffAfm,
-  C := DpostCore, P := PdfFile, Fonts := DpdfFonts, PdfEnc;
+  C := DpostCore, P := PdfFile, Fonts := DpdfFonts, PdfEnc,
+  Supply := DpostSupply, Embed := DpdfEmbed;
 
 CONST
   Producer = "poroff dpdf (from Heirloom Documentation Tools dpost 8.77)";
@@ -95,7 +96,7 @@ CONST
 
   (* what is warned of once *)
   WDraw = 0; WColor = 1; WBaseline = 2; WPath = 3; WMark = 4; WLink = 5;
-  WPicture = 6; WSupply = 7; WCharlib = 8; WPostScript = 9; WSetup = 10;
+  WPicture = 6; WCharlib = 8; WPostScript = 9; WSetup = 10;
   WMarks = 11; WNoName = 12;
 
   (* a color's kind *)
@@ -155,6 +156,9 @@ VAR
   mag, aspect, xoff, yoff: LONGREAL;
   warned: SET;
   bases: ARRAY F.NFont + 1 OF S.String;  (* devpost's base fonts, by position *)
+  (* whether a position's font has been given to DpdfEmbed as supplied
+     or mounted by path, since it was mounted *)
+  sourced: ARRAY F.NFont + 1 OF BOOLEAN;
   psNames: PsName;  (* dpost.ps's names of the fonts, if read *)
   psNamesRead: BOOLEAN;
 
@@ -454,7 +458,10 @@ BEGIN
   END;
   OpenArray;
   IF ~inHex THEN Out.Char(page, "<"); INC(col); inHex := TRUE END;
-  Out.Hex(page, code, Digits); INC(col, 2);
+  IF Fonts.Wide(t) THEN
+    Out.Hex(page, code DIV 256, Digits); Out.Hex(page, code MOD 256, Digits); INC(col, 4)
+  ELSE Out.Hex(page, code, Digits); INC(col, 2)
+  END;
   vx := vx + w * a / 1000
 END Show;
 
@@ -943,6 +950,24 @@ BEGIN
   Out.String(page, op); Out.Ln(page)
 END Paint;
 
+(* The font at position k, named base, its first use since it was
+   mounted: supplied as dpost supplies it (DpostSupply), its errors
+   dpost's (#4a), and if it was, or if it was mounted by path, given to
+   DpdfEmbed to embed from its own file (#2a, #3a) *)
+PROCEDURE Source(k: INTEGER; base: S.String);
+  VAR m: F.Mount; dir, path, kind: S.String; level: INTEGER;
+BEGIN
+  sourced[k] := TRUE; m := F.mounts[k];
+  dir := S.Concat3(fontdir^, "/dev", C.devname^);
+  level := 1;
+  IF Supply.Do(base^, dir^, 0, level) & Supply.Supplied(base^, path, kind) THEN
+    Embed.Supply(base^, path^, kind^)
+  END;
+  IF (m.afm # NIL) & ((m.afm.font.type = RoffAfm.Otf) OR (m.afm.font.type = RoffAfm.Ttf)) THEN
+    Embed.Mount(base^, m.afm.font)
+  END
+END Source;
+
 (* The font, code, width (thousandths of an em) and move (dx, dy) of the
    glyph at index i of position k: 0; 1 if it is charlib's, code its
    code; 2 if it has none, warned of *)
@@ -974,6 +999,7 @@ BEGIN
     END
   END;
   w := Round(m.width[i] * 72000.0D0 / (LONG(C.unitwidth) * F.dev.res), 3);
+  IF ~sourced[k] THEN Source(k, base) END;
   Fonts.Glyph(pdf, base, adjust, name^, w, t, code);
   Fonts.Adjust(t, name^, dx, dy);
   RETURN 0
@@ -2044,7 +2070,7 @@ BEGIN
 END PostScript;
 
 PROCEDURE (w: Writer) SupplyFont*(text-: ARRAY OF CHAR);
-BEGIN NotYet(WSupply, "a font supplied is")
+BEGIN Supply.Add(text)
 END SupplyFont;
 
 PROCEDURE (w: Writer) BeginPath*(text-: ARRAY OF CHAR; object: BOOLEAN);
@@ -2267,8 +2293,12 @@ END FontFatal;
 (* Position n has a font put in it *)
 PROCEDURE Mounted(n: INTEGER);
 BEGIN
-  IF (n >= 0) & (n <= F.NFont) THEN bases[n] := NIL END
+  IF (n >= 0) & (n <= F.NFont) THEN bases[n] := NIL; sourced[n] := FALSE END
 END Mounted;
+
+(* DpostSupply's %%DocumentNeededResources, which PDF hasn't *)
+PROCEDURE NoNeed(what-, name-: ARRAY OF CHAR);
+END NoNeed;
 
 PROCEDURE Init;
   VAR i: INTEGER;
@@ -2278,7 +2308,7 @@ BEGIN
   copies := 1; put1sIndex := 0;
   mag := 1; aspect := 1; xoff := 0; yoff := 0;
   warned := {};
-  FOR i := 0 TO F.NFont DO bases[i] := NIL END;
+  FOR i := 0 TO F.NFont DO bases[i] := NIL; sourced[i] := FALSE END;
   psNames := NIL; psNamesRead := FALSE;
   NEW(contents, 16); npages := 0;
   pageOn := FALSE; page := Out.Discard();
@@ -2288,6 +2318,10 @@ BEGIN
   Gray(backColor, 0);
   ResetText; ResetDrawing;
   F.fatal := FontFatal; F.mounted := Mounted;
+  (* what DpostSupply writes is dpost's PostScript: only its messages
+     and statuses are dpdf's *)
+  Supply.rf := Out.Discard(); Supply.sf := Out.Discard();
+  Supply.fatal := FontFatal; Supply.need := NoNeed;
   NEW(writer); C.writer := writer
 END Init;
 

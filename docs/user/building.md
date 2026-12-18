@@ -17,14 +17,16 @@ How to build poroff and run its tests. Installing it is in
   |---|---|
   | [pounicode](https://github.com/tkurtbond/pounicode) | UTF-8, and Unicode's character classes and widths |
   | [pounix](https://github.com/tkurtbond/pounix), at commit af60681 or later | files, processes (`.pi`, `.sy`, lookbib's hunt, roffbib, vgrind's pipeline, ta's `!`), the terminal, the processor's time (hunt's `-m`), an open file's time (vfontedpr) |
-  | [pofonts](https://github.com/tkurtbond/pofonts) | OpenType, TrueType and CFF fonts |
+  | [pofonts](https://github.com/tkurtbond/pofonts), at commit 931ee94 or later | OpenType, TrueType and CFF fonts |
   | [poDateTime](https://github.com/tkurtbond/poDateTime) | the date in dpost's PostScript and dpdf's PDF |
   | [polibz](https://github.com/tkurtbond/polibz) | zlib's deflate, for dpdf's compressed streams |
 
   pounix must be at commit af60681 (2026-12-16) or later, which adds
   `UnixProcesses.SetInputFile`: an older one fails to compile ta
   (one before 9d4b4f7, vgrind; one before cf242cf, vfontedpr; one
-  before 9611439, `hunt`). They
+  before 9611439, `hunt`). pofonts must be at commit 931ee94
+  (2026-12-17) or later, which adds `OpenType.PostScriptName`: an
+  older one fails to compile dpdf. They
   don't depend on one another, so they can be installed in any
   order. poc refuses a library another poc built: after upgrading poc,
   install each library again. If they are somewhere else, give the

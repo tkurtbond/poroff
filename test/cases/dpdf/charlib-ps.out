@@ -2786,7 +2786,7 @@ endobj
 /ToUnicode 17 0 R >>
 endobj
 17 0 obj
-<< /Length 356 >>
+<< /Length 537 >>
 stream
 /CIDInit /ProcSet findresource begin
 12 dict begin
@@ -2797,10 +2797,25 @@ begincmap
 1 begincodespacerange
 <00> <FF>
 endcodespacerange
-3 beginbfchar
+18 beginbfchar
 <01> <00BD>
 <02> <00BC>
 <03> <00BE>
+<3A> <003A>
+<52> <0052>
+<53> <0053>
+<61> <0061>
+<62> <0062>
+<63> <0063>
+<64> <0064>
+<65> <0065>
+<66> <0066>
+<67> <0067>
+<68> <0068>
+<6C> <006C>
+<6D> <006D>
+<73> <0073>
+<78> <0078>
 endbfchar
 endcmap
 CMapName currentdict /CMap defineresource pop
@@ -2839,7 +2854,7 @@ endobj
 /ToUnicode 19 0 R >>
 endobj
 19 0 obj
-<< /Length 332 >>
+<< /Length 356 >>
 stream
 /CIDInit /ProcSet findresource begin
 12 dict begin
@@ -2850,8 +2865,10 @@ begincmap
 1 begincodespacerange
 <00> <FF>
 endcodespacerange
-1 beginbfchar
+3 beginbfchar
 <01> <00BD>
+<3A> <003A>
+<42> <0042>
 endbfchar
 endcmap
 CMapName currentdict /CMap defineresource pop
@@ -2890,7 +2907,7 @@ endobj
 /ToUnicode 21 0 R >>
 endobj
 21 0 obj
-<< /Length 332 >>
+<< /Length 356 >>
 stream
 /CIDInit /ProcSet findresource begin
 12 dict begin
@@ -2901,8 +2918,10 @@ begincmap
 1 begincodespacerange
 <00> <FF>
 endcodespacerange
-1 beginbfchar
+3 beginbfchar
 <01> <00BD>
+<3A> <003A>
+<49> <0049>
 endbfchar
 endcmap
 CMapName currentdict /CMap defineresource pop
@@ -2972,25 +2991,25 @@ xref
 0000035041 00000 n 
 0000039066 00000 n 
 0000038858 00000 n 
-0000043466 00000 n 
-0000043261 00000 n 
-0000047622 00000 n 
-0000047414 00000 n 
-0000051404 00000 n 
-0000051197 00000 n 
+0000043647 00000 n 
+0000043442 00000 n 
+0000047827 00000 n 
+0000047619 00000 n 
+0000051633 00000 n 
+0000051426 00000 n 
 0000000015 00000 n 
 0000035115 00000 n 
 0000035338 00000 n 
 0000035473 00000 n 
 0000039667 00000 n 
-0000040075 00000 n 
-0000043842 00000 n 
-0000044226 00000 n 
-0000048015 00000 n 
-0000048399 00000 n 
-0000051811 00000 n 
+0000040256 00000 n 
+0000044023 00000 n 
+0000044431 00000 n 
+0000048220 00000 n 
+0000048628 00000 n 
+0000052040 00000 n 
 trailer
 << /Size 24 /Root 1 0 R /Info 15 0 R >>
 startxref
-52207
+52436
 %%EOF

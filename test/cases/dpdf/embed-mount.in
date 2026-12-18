@@ -1,0 +1,90 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 4 BI BI.afm 4
+x font 5 TT ../../embed/tiny.ttf 4
+x font 6 TC ../../embed/tiny.otf 4
+x font 7 TI ../../embed/tinycid.otf 4
+x font 8 HX HX.afm 4
+x font 9 S1 S1.afm 516
+x font 10 S S.afm 1028
+s10
+f5
+x X LC_CTYPE en_US.UTF-8
+H72000
+V12000
+cH
+h7220ce
+h4440cl
+h2780cl
+h2780co
+h5000c,
+wh5830cT
+h6110cr
+h3330cu
+h5000ce
+h4440cT
+h6110cy
+h5000cp
+h5000ce
+wh7770cw
+h7220co
+h5000cr
+h3330cl
+h2780cd
+h5000c:
+wh6110cf
+h3330ci
+wh6110Cem
+wh13330c4
+h5000c2
+h5000c.
+n12000 0
+H72000
+f6
+V24000
+cH
+h7220ce
+h4440cl
+h2780cl
+h2780co
+h5000c,
+wh5830cC
+h6670cF
+h5560cF
+wh8890cw
+h7220co
+h5000cr
+h3330cl
+h2780cd
+h5000c:
+wh6110cf
+h3330cl
+wh6110C\-
+wh8330c4
+h5000c2
+h5000c.
+n12000 0
+H72000
+f7
+V36000
+CPScid00141
+h7220CPScid00170
+h4440CPScid00177
+h2780CPScid00177
+h2780CPScid00180
+wf1
+h8330cT
+h5410ce
+h4290cx
+h5000ct
+h2780c.
+n12000 0
+x trailer
+V792000
+x stop

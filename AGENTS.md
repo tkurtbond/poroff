@@ -577,6 +577,14 @@ Chunk 4 is done (2026-12-17, on atla): dpdf draws `\D`'s drawing,
 baseline's text set straight, and charlib's characters as their
 `build_` procedures draw them (the user's #1a #2a #3b #4a #5a); its
 25 cases pass, `make test` passes and valgrind is clean on them.
+Of chunk 4a, part 1 is done (2026-12-17, on atla): dpdf embeds a
+font mounted by its path or supplied by `x X SupplyFont` from its own
+file (the user's #1a to #6a), OpenType and TrueType as subsets, a
+TrueType or CID-keyed CFF font as a CIDFont, PFA and PFB whole, with
+dpost's messages for a damaged supplied file; its cases use small
+fonts `tools/mkembedtests` makes in `test/embed`, and dpost's 48
+`supply-*` cases run through dpdf too. Its 73 cases pass, `make test`
+passes and valgrind is clean on dpdf's and dpost's cases.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`
@@ -670,7 +678,8 @@ on 32-bit x86, where poc's default is 0 (PLAN.md, Phase 1.3). The size
 model is `-OC` only (decision 5), so
 pounicode, pounix, pofonts, poDateTime and polibz (zlib, for dpdf,
 Phase 16.4) must be installed for OC, as `make install` in
-each does (their model is `-OC` too). pounix must be at af60681 or later
+each does (their model is `-OC` too). pofonts must be at 931ee94 or later
+(`OpenType.PostScriptName`, its Phase 2, for dpdf). pounix must be at af60681 or later
 (`UnixProcesses.SetInputFile`, its Phase 18, for ta's `!cmd`;
 9d4b4f7 added `SetInputFrom`, for vgrind's pipeline;
 cf242cf added `UnixFiles.FileStatus`, for vfontedpr's `=M` of

@@ -239,7 +239,7 @@ $(BUILD)/man.passed: $(MANSRC) tools/installman tools/checkman \
 	touch $@
 
 $(BUILD)/test/%.passed: test/%.Mod test/%.expected $$(wildcard test/$$*.errors) \
-  $(SRCS) $(TESTLIBS) $(CONFIG) $(POC_STAMP) $(DATA_STAMP) $$(shell find test/dev test/afm test/otf test/fontmap test/ditroff test/supply test/urw test/nterm test/pic test/grap test/refer -type f)
+  $(SRCS) $(TESTLIBS) $(CONFIG) $(POC_STAMP) $(DATA_STAMP) $$(shell find test/dev test/afm test/otf test/fontmap test/ditroff test/supply test/urw test/embed test/nterm test/pic test/grap test/refer -type f)
 	mkdir -p $(BUILD)/test
 	$(POC) $(POCFLAGS) -library-path $(POCLIBDIR) -import-path src \
 	  -import-path $(BUILD)/gen -import-path test -output-dir $(BUILD)/test \

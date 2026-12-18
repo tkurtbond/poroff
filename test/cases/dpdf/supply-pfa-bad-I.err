@@ -1,0 +1,2 @@
+dpdf: file ../../supply/bad.pfa does not start with "%!PS-AdobeFont-" or "%!PS-TrueTypeFont" (line 16)
+dpdf: font Times-Italic: ../../supply/tiny.pfa: not framed as a Type 1 font: URW's embedded in its place (line 18)

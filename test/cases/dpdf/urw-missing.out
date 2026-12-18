@@ -67,7 +67,7 @@ endobj
 /ToUnicode 14 0 R >>
 endobj
 14 0 obj
-<< /Length 296 >>
+<< /Length 344 >>
 stream
 /CIDInit /ProcSet findresource begin
 12 dict begin
@@ -78,6 +78,10 @@ begincmap
 1 begincodespacerange
 <00> <FF>
 endcodespacerange
+2 beginbfchar
+<41> <0041>
+<62> <0062>
+endbfchar
 endcmap
 CMapName currentdict /CMap defineresource pop
 end
@@ -95,7 +99,7 @@ endobj
 /ToUnicode 15 0 R >>
 endobj
 15 0 obj
-<< /Length 296 >>
+<< /Length 344 >>
 stream
 /CIDInit /ProcSet findresource begin
 12 dict begin
@@ -106,6 +110,10 @@ begincmap
 1 begincodespacerange
 <00> <FF>
 endcodespacerange
+2 beginbfchar
+<41> <0041>
+<62> <0062>
+endbfchar
 endcmap
 CMapName currentdict /CMap defineresource pop
 end
@@ -123,7 +131,7 @@ endobj
 /ToUnicode 16 0 R >>
 endobj
 16 0 obj
-<< /Length 296 >>
+<< /Length 344 >>
 stream
 /CIDInit /ProcSet findresource begin
 12 dict begin
@@ -134,6 +142,10 @@ begincmap
 1 begincodespacerange
 <00> <FF>
 endcodespacerange
+2 beginbfchar
+<41> <0041>
+<62> <0062>
+endbfchar
 endcmap
 CMapName currentdict /CMap defineresource pop
 end
@@ -151,7 +163,7 @@ endobj
 /ToUnicode 17 0 R >>
 endobj
 17 0 obj
-<< /Length 296 >>
+<< /Length 344 >>
 stream
 /CIDInit /ProcSet findresource begin
 12 dict begin
@@ -162,6 +174,10 @@ begincmap
 1 begincodespacerange
 <00> <FF>
 endcodespacerange
+2 beginbfchar
+<41> <0041>
+<62> <0062>
+endbfchar
 endcmap
 CMapName currentdict /CMap defineresource pop
 end
@@ -179,7 +195,7 @@ endobj
 /ToUnicode 18 0 R >>
 endobj
 18 0 obj
-<< /Length 296 >>
+<< /Length 344 >>
 stream
 /CIDInit /ProcSet findresource begin
 12 dict begin
@@ -190,6 +206,10 @@ begincmap
 1 begincodespacerange
 <00> <FF>
 endcodespacerange
+2 beginbfchar
+<41> <0041>
+<62> <0062>
+endbfchar
 endcmap
 CMapName currentdict /CMap defineresource pop
 end
@@ -214,7 +234,7 @@ endobj
 /ToUnicode 19 0 R >>
 endobj
 19 0 obj
-<< /Length 356 >>
+<< /Length 368 >>
 stream
 /CIDInit /ProcSet findresource begin
 12 dict begin
@@ -225,7 +245,8 @@ begincmap
 1 begincodespacerange
 <00> <FF>
 endcodespacerange
-3 beginbfchar
+4 beginbfchar
+<5F> <005F>
 <A5> <221E>
 <D6> <221A>
 <F2> <222B>
@@ -245,22 +266,22 @@ xref
 0000000444 00000 n 
 0000000519 00000 n 
 0000000971 00000 n 
-0000001569 00000 n 
-0000002163 00000 n 
-0000002762 00000 n 
-0000003358 00000 n 
-0000003959 00000 n 
+0000001617 00000 n 
+0000002259 00000 n 
+0000002906 00000 n 
+0000003550 00000 n 
+0000004199 00000 n 
 0000000015 00000 n 
 0000000613 00000 n 
 0000000836 00000 n 
 0000001221 00000 n 
-0000001815 00000 n 
-0000002414 00000 n 
-0000003010 00000 n 
-0000003611 00000 n 
-0000004438 00000 n 
+0000001863 00000 n 
+0000002510 00000 n 
+0000003154 00000 n 
+0000003803 00000 n 
+0000004678 00000 n 
 trailer
 << /Size 20 /Root 1 0 R /Info 13 0 R >>
 startxref
-4846
+5098
 %%EOF

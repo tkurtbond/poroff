@@ -1,0 +1,26 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+x font 2 I I.afm 4
+x font 3 B B.afm 4
+x font 6 H H.afm 4
+x X SupplyFont Times-Roman ../../supply/cuthdr.pfb pfb
+x X SupplyFont Times-Italic ../../supply/tiny.pfa
+s10
+f1
+H72000
+V12000
+cA
+f2
+h7220cB
+f3
+h7220cC
+f1
+h7220cD
+n12000 0
+x trailer
+V792000
+x stop
