@@ -43,7 +43,10 @@ the tests run both, found on `PATH`. `rsvg-convert` is in Fedora's
 `librsvg2-tools`, FreeBSD's `librsvg2-rust`, and NetBSD's and
 OpenBSD's `librsvg`. Before 2.50 (OpenBSD i386 has only 2.40)
 rsvg-convert makes pictures the wrong size and leaves out their
-stylesheets; the SVG cases are skipped there.
+stylesheets; the SVG cases are skipped there. dpost runs poppler's
+`pdftops` (in poppler-utils) to make PDF pictures EPS, and
+`rsvg-convert` and then `pdftops` for SVG ones; its tests run small
+stand-ins for both, in `test/files`.
 
 poroff builds and passes its tests on:
 

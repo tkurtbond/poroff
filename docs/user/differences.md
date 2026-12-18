@@ -76,7 +76,10 @@ Each is described in full in its tool's section.
   zone's offset correctly, and takes the date from
   `SOURCE_DATE_EPOCH` if it is set
   ([`%%Creator`](#creator-planmd-phase-62-2b),
-  [the date](#the-date-planmd-phase-62-3c)).
+  [the date](#the-date-planmd-phase-62-3c)); it places PDF and SVG
+  pictures, made EPS by `pdftops` and `rsvg-convert`, and passes over
+  JPEG and PNG ones with a warning
+  ([details](#pdf-svg-jpeg-and-png-pictures-planmd-phase-164-chunk-6-part-4-1a-2a-5b)).
 - **pic and grap** give a picture or graph with an error up as gpic
   does, and exit with status 1 after one
   ([pic](#a-picture-given-up-after-an-error-the-users-1b-2026-12-13),
@@ -1345,6 +1348,24 @@ Test: `pic-odd`.
 heirloom's dpost copies a picture's name, with its page, into 4096
 bytes, and writes past them for a longer one. poroff takes a name of
 any length.
+
+### PDF, SVG, JPEG and PNG pictures (PLAN.md, Phase 16.4, chunk 6, part 4, #1a, #2a, #5b)
+
+heirloom's dpost takes every picture `x X PI` names to be PostScript,
+and copies a PDF, SVG, JPEG or PNG file into its output as it is,
+which stops the printer or ghostscript at the page. poroff's dpost
+makes a PDF picture's page EPS with poppler's `pdftops -eps`, or the
+program `PDFTOPS` names, and an SVG picture PDF with `rsvg-convert`,
+or the program `RSVG_CONVERT` names, and that PDF EPS with
+`pdftops`; the EPS is placed as any other. A page the PDF hasn't, a
+PDF it can't read (an encrypted one), and a program that fails or
+can't be run are warned of, and the picture passed over. A JPEG or
+PNG picture is warned of and passed over: dpdf places those. Each
+picture is made EPS once, and a picture on a page `-o` doesn't print
+isn't looked at. GNU's grops places only EPS; gropdf places PDF too.
+
+Tests: `pic-pdf`, `pic-svg`, `pic-convert-errors`,
+`pic-convert-fail`, `pic-convert-noprog`, `pic-convert-off`.
 
 ## troff
 

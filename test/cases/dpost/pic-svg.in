@@ -1,0 +1,22 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R
+s10
+f1
+H72000
+V72000
+cA
+x X PI:72000:3600:432000:500000:../../pictures/shapes.svg:2i:
+V222000
+x X InlinePicture inl.svg 67
+<svg xmlns="http://www.w3.org/2000/svg" width="1in" height="1in"/>
+x X PI:72000:3600:432000:500000:inl.svg:1i:
+V372000
+x X PI:72000:3600:432000:500000:../../pictures/shapes.svg:1i:
+cB
+x trailer
+V792000
+x stop

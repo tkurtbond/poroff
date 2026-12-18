@@ -1,0 +1,2 @@
+dpost: picture ../../pictures/plain.pdf can't be made EPS: start no-such-pdf-converter: No such file or directory: passed over (line 12)
+dpost: picture ../../pictures/shapes.svg can't be made EPS: start no-such-svg-converter: No such file or directory: passed over (line 13)

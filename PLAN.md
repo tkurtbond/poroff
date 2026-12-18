@@ -8813,6 +8813,66 @@ five x86 BSD hosts: `make test` passes on all five, dpdf's 120 cases
 on four and 116 on cymoril, its four SVG cases skipped there
 (2026-12-17).
 
+##### Phase 16.4, chunk 6, part 4: dpost's PDF and SVG pictures
+
+Done (2026-12-18, poc 0.21.0, on atla):
+heirloom's dpost copies any picture into its output as PostScript, so
+a PDF or SVG picture breaks the page; poroff's dpost now makes them
+EPS through outside programs, in `src/DpostConvert.Mod`, and places
+the EPS as any other. The user's choices (2026-12-18, "#1a #2a #3a
+#4a #5b"):
+
+- #1a: a PDF picture's page is made EPS by poppler's `pdftops -eps -f
+  N -l N - -`, the PDF on its standard input. (gs's eps2write makes
+  166 KB and dates it; `rsvg-convert -f eps` dates its output even
+  under `SOURCE_DATE_EPOCH`; pdftops makes 14 KB for `plain.pdf`, with
+  no date.)
+- #2a: an SVG picture is made PDF by `rsvg-convert -f pdf`, given its
+  path if it came from a file and on standard input if in-line (part
+  3's #2a), and that PDF made EPS as a PDF picture's is.
+- #3a: the cases run stand-ins, `test/files/stand-pdftops` (a fixed
+  EPS saying how it was called and the first line it read),
+  `stand-rsvg` and `stand-fail`, named by the environment, so their
+  bytes don't change with poppler's version; the real programs are
+  checked by hand against dpdf.
+- #4a: `PDFTOPS` names the PDF converter, as `RSVG_CONVERT` names the
+  SVG one, in dpost; unset or empty, `pdftops` and `rsvg-convert`.
+- #5b: a JPEG or PNG picture is warned of ("is JPEG, which dpost
+  can't place") and passed over.
+
+And, as dpdf does: a page the PDF hasn't ("has no page 3 (it has
+2)", the pages counted by PdfRead), a PDF PdfRead can't read (an
+encrypted one), and a converter that fails ("makes PROG fail: <its
+first line>"), can't be run (status 127) or can't be started ("can't
+be made EPS: start PROG: <errno's text>") are warned of, and the
+picture passed over. Each picture's page is made EPS once, by its
+page and bytes (and an SVG file's name). On a page `-o` doesn't print
+no picture is looked at. `Kind` moved from DpdfPicture into
+DpostPicture, and the messages' code (`Failed`, `NoPage`, `Program`,
+`Flatten`, `Same`) into DpostConvert, which dpdf uses; dpdf's output
+is unchanged. dpost now links PdfRead, and so polibz.
+
+Tests: dpost's `pic-pdf` (pages 1 and 2, one reused), `pic-svg` (a
+file twice and an in-line picture), `pic-convert-errors`,
+`pic-convert-fail`, `pic-convert-noprog` and `pic-convert-off`
+(`-o2`), each `.differs`. A wrapper counting the stand-in's runs shows
+three pictures made with two runs, in both `pic-pdf` and `pic-svg`.
+Checked by hand with the real pdftops (poppler 26.01.0) and
+rsvg-convert 2.62.3: dpdf's `pic-pdf-place`, `pic-pdf-rotate`,
+`pic-pdf-flags`, `pic-pdf-reuse`, `svg-place` and `svg-styled` through
+`dpost | ps2pdf` and through dpdf, drawn by pdftoppm at 50 dpi, differ
+in under 0.1% of their pixels (the labels' fonts, dpdf's cases using
+small test fonts) but `svg-place`'s 0.4%, where at 300 dpi a border
+cut by the picture's box is a pixel wider in dpdf's; the messages are
+dpdf's, word for word.
+
+`make test` passes on atla, and `make valgrind VGTOOLS="dpost dpdf"`
+is clean on dpost's 191 runs and dpdf's 121 (2026-12-18). Dropping
+the check for a page printed fails `pic-convert-off`, as it should.
+Since the change runs programs, the five x86 BSD hosts: `make test`
+passes on all five, dpost's 189 cases on each, dpdf's 120 on four and
+116 on cymoril, its four SVG cases skipped (2026-12-18).
+
 #### Phase 16.4, chunk 5: PDF marks and links
 
 Done (2026-12-17, poc 0.21.0, on atla): `x X PDFMark`, `Anchor`,

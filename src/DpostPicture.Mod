@@ -54,6 +54,14 @@ MODULE DpostPicture;
 IMPORT RoffDiag, D := RoffDitroff, Reals := RoffReals, S := RoffStrings,
   F := DpostFont, Out := DpostOut, C := DpostCore;
 
+CONST
+  (* what a picture is, by its first bytes *)
+  KindPS* = 0; KindPDF* = 1; KindJPEG* = 2; KindPNG* = 3; KindSVG* = 4;
+  (* how far into a file "%PDF-" may be, as PDF readers allow *)
+  PdfSearch = 1024;
+  (* how far into a file an SVG's svg element may begin *)
+  SvgSearch = 4096;
+
 TYPE
   (* a part of a picture, from its byte start up to its byte end:
      ps_include.c's Section *)
@@ -445,6 +453,92 @@ BEGIN
   END;
   RETURN F.Slurp(name, sp.data, sp.n)
 END Open;
+
+(* Whether data[at ..] begins with s *)
+PROCEDURE Begins(VAR sp: Spec; at: LONGINT; s-: ARRAY OF CHAR): BOOLEAN;
+  VAR i: LONGINT;
+BEGIN
+  i := 0;
+  WHILE (s[i] # 0X) & (at + i < sp.n) & (sp.data[at + i] = s[i]) DO INC(i) END;
+  RETURN s[i] = 0X
+END Begins;
+
+(* Whether sp's picture is XML whose first element is svg, within
+   SvgSearch bytes: after a byte-order mark, white space, processing
+   instructions, comments and a document type declaration *)
+PROCEDURE IsSvg(VAR sp: Spec): BOOLEAN;
+  VAR i, end, depth: LONGINT; c: CHAR;
+
+  (* i moved past the first s after it, within end; FALSE if none *)
+  PROCEDURE Past(s-: ARRAY OF CHAR): BOOLEAN;
+    VAR k: LONGINT;
+  BEGIN
+    WHILE (i < end) & ~Begins(sp, i, s) DO INC(i) END;
+    IF i >= end THEN RETURN FALSE END;
+    k := 0;
+    WHILE s[k] # 0X DO INC(k) END;
+    INC(i, k);
+    RETURN TRUE
+  END Past;
+
+BEGIN
+  end := sp.n;
+  IF end > SvgSearch THEN end := SvgSearch END;
+  i := 0;
+  IF (sp.n >= 3) & (sp.data[0] = 0EFX) & (sp.data[1] = 0BBX) & (sp.data[2] = 0BFX) THEN
+    i := 3
+  END;
+  LOOP
+    WHILE (i < end) & ((sp.data[i] = " ") OR (sp.data[i] = 09X)
+        OR (sp.data[i] = 0AX) OR (sp.data[i] = 0DX)) DO
+      INC(i)
+    END;
+    IF (i >= end) OR (sp.data[i] # "<") THEN RETURN FALSE END;
+    IF Begins(sp, i, "<?") THEN
+      INC(i, 2); IF ~Past("?>") THEN RETURN FALSE END
+    ELSIF Begins(sp, i, "<!--") THEN
+      INC(i, 4); IF ~Past("-->") THEN RETURN FALSE END
+    ELSIF Begins(sp, i, "<!") THEN  (* a declaration, its subset in [] *)
+      INC(i, 2); depth := 0;
+      WHILE (i < end) & ((sp.data[i] # ">") OR (depth > 0)) DO
+        IF sp.data[i] = "[" THEN INC(depth)
+        ELSIF (sp.data[i] = "]") & (depth > 0) THEN DEC(depth)
+        END;
+        INC(i)
+      END;
+      IF i >= end THEN RETURN FALSE END;
+      INC(i)
+    ELSE
+      IF ~Begins(sp, i, "<svg") OR (i + 4 >= sp.n) THEN RETURN FALSE END;
+      c := sp.data[i + 4];
+      RETURN (c = " ") OR (c = 09X) OR (c = 0AX) OR (c = 0DX) OR (c = ">")
+        OR (c = "/")
+    END
+  END
+END IsSvg;
+
+(* What sp's picture is, by its first bytes: one of the Kind
+   constants. dpdf places them all; dpost makes PDF and SVG EPS
+   (DpostConvert) and passes over JPEG and PNG. *)
+PROCEDURE Kind*(VAR sp: Spec): INTEGER;
+  VAR i: LONGINT; png: ARRAY 9 OF CHAR;
+BEGIN
+  png[0] := 89X; png[1] := "P"; png[2] := "N"; png[3] := "G"; png[4] := 0DX;
+  png[5] := 0AX; png[6] := 1AX; png[7] := 0AX; png[8] := 0X;
+  IF (sp.n >= 3) & (sp.data[0] = 0FFX) & (sp.data[1] = 0D8X) & (sp.data[2] = 0FFX) THEN
+    RETURN KindJPEG
+  ELSIF Begins(sp, 0, png) THEN RETURN KindPNG
+  ELSIF (sp.n >= 2) & (sp.data[0] = 1FX) & (sp.data[1] = 8BX) OR IsSvg(sp) THEN
+    (* gzipped: an .svgz, since PostScript gzipped can't be drawn *)
+    RETURN KindSVG
+  END;
+  i := 0;
+  WHILE (i < PdfSearch) & (i < sp.n) DO
+    IF (sp.data[i] = "%") & Begins(sp, i, "%PDF-") THEN RETURN KindPDF END;
+    INC(i)
+  END;
+  RETURN KindPS
+END Kind;
 
 (* Reads x X PI's (or PictureInclusion's) text, poffset:indent:length:
    totrap:file[(page]:height[,width[,yoffset[,xoffset]]][:flags], the

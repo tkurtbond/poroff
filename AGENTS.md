@@ -624,6 +624,14 @@ user's #1b #2a #3a #4b #5b). Its 120 cases pass, `make
 test` passes and valgrind is clean on dpdf's and dpost's cases, and
 the tests pass on the five x86 BSD hosts, cymoril skipping the SVG
 cases its rsvg-convert 2.40 is too old for (`name.needs`).
+Part 4 is done (2026-12-18, on atla): dpost makes PDF pictures EPS
+through poppler's `pdftops` (`PDFTOPS` names another) and SVG ones
+through `rsvg-convert` and then `pdftops` (`src/DpostConvert.Mod`),
+and warns of and passes over JPEG and PNG ones (the user's #1a #2a
+#3a #4a #5b), where heirloom's copies them in as PostScript; its
+cases run stand-in converters from `test/files`. Its 189 cases
+pass, `make test` passes and valgrind is clean on dpost's and dpdf's
+cases, and the tests pass on the five x86 BSD hosts.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`

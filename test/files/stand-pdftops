@@ -1,0 +1,13 @@
+#!/bin/sh
+# A stand-in for poppler's pdftops -eps, for dpost's cases: an EPS
+# that says how it was called and the first line of what it read, so
+# a case's output doesn't change with poppler's version.
+first=$(sed -n 1p | tr -cd '[:print:]')
+cat <<END
+%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 50
+%%EndComments
+% stand-pdftops $*
+% read: $first
+newpath 0 0 moveto 100 0 rlineto 0 50 rlineto -100 0 rlineto closepath stroke
+END

@@ -167,7 +167,7 @@ IMPORT UnixErrors, UnixFiles, RoffArgs, RoffData, RoffDev, RoffDiag,
   RoffFontMap, RoffInput, RoffOut, D := RoffDitroff, Getopt := RoffGetopt,
   Reals := RoffReals, Date := DpostDate, F := DpostFont, Out := DpostOut,
   Request := DpostRequest, Supply := DpostSupply, S := RoffStrings, RoffAfm,
-  C := DpostCore, Pic := DpostPicture;
+  C := DpostCore, Pic := DpostPicture, Convert := DpostConvert;
 
 CONST
   DefaultColor = "black";  (* color.c's DEFAULTCOLOR *)
@@ -1661,7 +1661,7 @@ END SetColor;
 (* Pictures: pictures.c and ps_include.c, read by DpostPicture. A
    picture is a PostScript file, put on the page by x X PI (or
    PictureInclusion) between the procedures of ps_include.ps, in the
-   resources. *)
+   resources; a PDF or SVG one is made EPS first, by DpostConvert. *)
 
 (* 1 or 0 *)
 PROCEDURE Bool(b: BOOLEAN): LONGREAL;
@@ -1715,13 +1715,33 @@ BEGIN
   Out.String(tf, "_ps_include_tail"); Out.Ln(tf)
 END PsInclude;
 
-(* x X PI or PictureInclusion: picture *)
+(* Warns of picture sp, why, and that it is passed over *)
+PROCEDURE PassOver(VAR sp: Pic.Spec; why-: ARRAY OF CHAR);
+BEGIN
+  RoffDiag.Begin; RoffDiag.String("picture "); RoffDiag.String(sp.name^);
+  RoffDiag.Char(" "); RoffDiag.String(why); RoffDiag.String(": passed over");
+  C.Fail(FALSE)
+END PassOver;
+
+(* x X PI or PictureInclusion: picture. A PDF or SVG picture is made
+   EPS first (DpostConvert), and a JPEG or PNG one passed over, where
+   the C copies each in as it is, breaking the page (PLAN.md, Phase
+   16.4, chunk 6, part 4, #1a, #2a, #5b); on a page not printed none
+   is looked at, as the C reads none. *)
 PROCEDURE PictureInclusion(text-: ARRAY OF CHAR);
-  VAR sp: Pic.Spec;
+  VAR sp: Pic.Spec; kind: INTEGER; why: ARRAY 256 OF CHAR;
 BEGIN
   IF ~picflag THEN RETURN END;
   EndText;
   IF ~Pic.Parse(text, sp) THEN RETURN END;
+  IF tf = body THEN
+    kind := Pic.Kind(sp);
+    IF kind = Pic.KindJPEG THEN PassOver(sp, "is JPEG, which dpost can't place"); RETURN
+    ELSIF kind = Pic.KindPNG THEN PassOver(sp, "is PNG, which dpost can't place"); RETURN
+    ELSIF (kind = Pic.KindPDF) OR (kind = Pic.KindSVG) THEN
+      IF ~Convert.Make(sp, kind, why) THEN PassOver(sp, why); RETURN END
+    END
+  END;
   Out.String(tf, "save mark"); Out.Ln(tf);
   Out.String(tf, "[ /NamespacePush pdfmark"); Out.Ln(tf);
   PsInclude(sp);

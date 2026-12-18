@@ -226,8 +226,31 @@ user coordinate system.
 /usr/ucblib/doctools/tmac/pictures
 .br
 /usr/ucblib/doctools/tmac/color
+.SH ENVIRONMENT
+.TP 10
+.B PDFTOPS
+The program that makes a PDF picture's page EPS,
+in place of poppler's
+.IR pdftops ;
+it is given
+.IR pdftops 's
+arguments,
+\fB\-eps \-f\fR \fIn\fR \fB\-l\fR \fIn\fR \fB\- \-\fR,
+and the PDF on its standard input.
+.TP
+.B RSVG_CONVERT
+The program that makes an SVG picture PDF,
+in place of
+.IR rsvg-convert ;
+it is given
+.IR rsvg-convert 's
+arguments.
+.TP
+.B SOURCE_DATE_EPOCH
+If set, the time given as the document's creation date,
+in seconds since 1970, in place of now.
 .SH SEE ALSO
-troff(1)
+troff(1), dpdf(1), pdftops(1), rsvg-convert(1)
 .SH DIAGNOSTICS
 The following exit values are returned:
 .TP 10
@@ -250,6 +273,20 @@ of the Times fonts (that is, \fBR\fR, \fBI\fR, \fBB\fR, or \fBBI\fR).
 An \fBx res\fR command must precede the first \fBx init\fR command,
 and all the input \fIfiles\fR should have been prepared for the same
 output device.
+.PP
+A picture placed by \fBx X PI\fR (the \fBpictures\fR macros' \fB.BP\fR and \fB.PI\fR)
+is PostScript or EPS,
+or a PDF or SVG file, which \fIdpost\fR makes EPS first:
+a PDF picture's page through
+.IR pdftops ,
+an SVG picture through
+.I rsvg-convert
+and then
+.IR pdftops .
+A picture that can't be made EPS is warned of and passed over,
+and so is a JPEG or PNG picture, which
+.IR dpdf (1)
+places.
 .PP
 Use of the \fB\-T\fR option is not encouraged.
 Its only purpose is to

@@ -67,7 +67,7 @@ Every module in src/, by its licence (docs/developer/modules.md gives
 each one's C origin):
 
 BSD 3-Clause (no C original): DpdfEmbed, DpdfFonts, DpdfImage,
-DpdfPicture, DpdfUrw, DpostDate, DpostOut, eqn, neqn, nroff, PdfFile, PdfRead,
+DpdfPicture, DpdfUrw, DpostConvert, DpostDate, DpostOut, eqn, neqn, nroff, PdfFile, PdfRead,
 RefFold, RefText, RoffArgs, RoffCtype, RoffData, RoffDiag, RoffFlex,
 RoffGetopt, RoffHeap, RoffInput, RoffLalr, RoffOut, RoffPipe,
 RoffRandom, RoffReals, RoffScan,

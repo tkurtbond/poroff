@@ -1,0 +1,6 @@
+#!/bin/sh
+# A stand-in for rsvg-convert -f pdf, for dpost's cases: a line that
+# says how it was called and how many bytes it read, for
+# stand-pdftops to show.
+n=$(wc -c | tr -d ' ')
+printf '%%PDF-stand rsvg-convert %s, %s bytes in\n' "$*" "$n"

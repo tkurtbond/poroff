@@ -1,0 +1,7 @@
+dpost: picture ../../pictures/encrypted.pdf is encrypted: passed over (line 12)
+dpost: picture ../../pictures/plain.pdf has no page 3 (it has 2): passed over (line 13)
+dpost: picture ../../pictures/plain.pdf has no page 0 (it has 2): passed over (line 14)
+dpost: can't open picture file ../../pictures/nosuch.pdf (line 15)
+dpost: picture ../../pictures/shapes.svg has no page 2 (it has 1): passed over (line 16)
+dpost: picture ../../pictures/rgb.jpg is JPEG, which dpost can't place: passed over (line 17)
+dpost: picture ../../pictures/gray8.png is PNG, which dpost can't place: passed over (line 18)
