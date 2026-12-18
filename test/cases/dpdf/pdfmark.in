@@ -1,0 +1,28 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V12000
+cA
+x X PDFMark Author Joe (Q) \\ x
+x X PDFMark Title TÃ©st â‚¬
+x X PDFMark Subject 0123456789012345678901234567890123456789012345678901234567890123456789
+x X PDFMark Keywords a	b
+x X PDFMark Bookmark 0 One
+V24000
+x X PDFMark Bookmark 1 Two
+x X PDFMark BookmarkClosed 1 Three
+x X PDFMark Bookmark 3 Deep
+x X PDFMark Bookmark 21 Bad
+x X PDFMark Bookmark -1 Neg
+x X PDFMark Foo bar
+x X PDFMark Title ÿÃ(ðŸ˜€í €À€
+n12000 0
+x trailer
+V792000
+x stop

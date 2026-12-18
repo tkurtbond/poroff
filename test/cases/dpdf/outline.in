@@ -1,0 +1,36 @@
+x T ps
+x res 72000 1 1
+x init
+x X PDFMark Title Outline (test)
+x X PDFMark Author A. N. Author
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V12000
+cA
+x X PDFMark Bookmark 0 Part One
+x X Link 72000,13000,144000,3000 later
+x X Link 72000,26000,144000,3000 nowhere
+x X ULink 72000,39000,144000,3000 https://example.org/
+V24000
+x X PDFMark BookmarkClosed 1 Closed chapter
+x X PDFMark Bookmark 2 Inside closed
+x X PDFMark Bookmark 2 Also inside
+x X PDFMark Bookmark 1 Open chapter
+x X PDFMark Bookmark 3 Skipped a level
+Dl72000 0
+x X PDFMark Bookmark 0 After a line
+p2
+V100000
+H72000
+cB
+x X Anchor 100000 later
+x X Anchor 200000 later
+x X PDFMark Bookmark 0 Part Two
+x X Link 72000,113000,144000,3000 later
+x trailer
+V792000
+x stop

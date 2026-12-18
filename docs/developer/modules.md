@@ -143,7 +143,7 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `DpostOut` | The output streams, kept in memory | new, for `dpost.c`'s temporary files |
 | `DpostRequest` | `-R`'s requests | `dpost.d/request.c` |
 | `DpostFont` | Font positions and loading fonts into them | `dpost.c`, `misc.c` |
-| `DpostCore` | What dpost and dpdf share: reading ditroff, the place, fonts and sizes, pages, paper and links' looks, with the output behind an abstract `Writer` | `dpost.c` (`conv`, `devcntrl`, `arguments`, `t_size`, `t_papersize`, `t_cutat`), `misc.c` (`error`, `out_list`) |
+| `DpostCore` | What dpost and dpdf share: reading ditroff, the place, fonts and sizes, pages, paper, links' looks and the PDF marks (bookmarks, anchors' and links' names, the document's information), with the output behind an abstract `Writer` | `dpost.c` (`conv`, `devcntrl`, `arguments`, `t_size`, `t_papersize`, `t_cutat`, `mbs2pdf`, `orderbookmarks`, `pref`), `misc.c` (`error`, `out_list`) |
 | `DpostSupply` | The fonts `x X SupplyFont` names: PFA, PFB, CFF, Type 42 | `dpost.c`, `otf.c` |
 | `dpost` | The command, and the writer of PostScript behind `DpostCore` | `dpost.c`, `misc.c`, `glob.c`, `pictures.c`, `ps_include.c` |
 
@@ -156,7 +156,7 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `DpdfFonts` | dpdf's PDF fonts: the glyphs used, by code, with overflow fonts, the special fonts' adjustments and ToUnicode maps | new, the adjustments from `dpost.ps`'s `Sdefs` and `S1defs` |
 | `DpdfUrw` | Where the URW base 35 fonts are: `URWFONTDIRS`'s directories, from the environment or `RoffConfig`, and a table of the 35 standard fonts' URW files under 2020's and 2003's names | new |
 | `DpdfEmbed` | A standard font's URW font embedded: an OpenType font's CFF as the subset a document uses, a Type 1 font's CharStrings cut to the same, with its descriptor and its glyphs' boxes | new |
-| `dpdf` | The command, and the writer of PDF behind `DpostCore`: text, drawing, colors, paths and charlib's characters | `dpost.c` (options, `t_init`, `t_page`, `put1`, `oput`'s place, `charlib`, `beginpath`, `drawpath`, `parsebuf`), `draw.c`, `color.c`, devpost's `charlib` files |
+| `dpdf` | The command, and the writer of PDF behind `DpostCore`: text, drawing, colors, paths, charlib's characters, and the PDF marks as an outline, named destinations and link annotations | `dpost.c` (options, `t_init`, `t_page`, `put1`, `oput`'s place, `charlib`, `beginpath`, `drawpath`, `parsebuf`), `draw.c`, `color.c`, devpost's `charlib` files |
 
 ## troff and nroff
 

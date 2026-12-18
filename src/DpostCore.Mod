@@ -72,6 +72,8 @@ CONST
   FractSize* = D.FractSize;
   DevSize = 20;  (* devname[], with its 0X *)
 
+  MaxBookmarkLevel* = 20;
+
   (* a Box's flags *)
   Set* = 0; Media* = 1;
 
@@ -86,6 +88,18 @@ TYPE
     flag*: SET;
     val*: ARRAY 4 OF INTEGER
   END;
+
+  (* x X PDFMark Bookmark's: Title as the pdfmark has it, title as it
+     came; level, and count, of the bookmarks directly under it, worked
+     out at the end, and parent, the index of the bookmark it is under
+     (-1 if none), for dpdf's outline; closed for BookmarkClosed: struct
+     Bookmark *)
+  Bookmark* = RECORD
+    Title*, title*: S.String;
+    level*, count*, parent*: INTEGER;
+    closed*: BOOLEAN
+  END;
+  Bookmarks* = POINTER TO ARRAY OF Bookmark;
 
   (* What a writer does with the commands that write. Each method halts
      with 109 unless the writer defines it. *)
@@ -119,6 +133,10 @@ VAR
   (* the links' looks: "%g %g %g", and the style, or NIL *)
   linkcolor*, linkborder*, ulinkcolor*, ulinkborder*,
     linkborderstyle*, ulinkborderstyle*: S.String;
+  (* x X PDFMark's, as the pdfmark has them, or NIL *)
+  author*, title*, subject*, keywords*: S.String;
+  bookmarks*: Bookmarks;
+  nbookmarks*: INTEGER;
   floatLimit: LONGREAL;  (* FLT_MAX and half its last place *)
 
 (* The writer's methods *)
@@ -436,6 +454,220 @@ BEGIN
   RETURN text[i] = " "
 END LinkBox;
 
+(* The PDF marks: the document's information, bookmarks and the names
+   of anchors and links, which dpost and dpdf share (Phase 16.4,
+   chunk 5, #1a) *)
+
+(* Neg(n): -n, wrapped as the C's is in practice *)
+PROCEDURE Neg*(n: INTEGER): INTEGER;
+BEGIN
+  IF n = MIN(INTEGER) THEN RETURN n ELSE RETURN -n END
+END Neg;
+
+(* glibc's mbtowc in a UTF-8 locale for s[i ..], as mbs2pdf calls it,
+   with MB_CUR_MAX bytes: the character in wc, and its length; 0 if the
+   bytes there are not one. As glibc has it, a character is 1 to 6
+   bytes, up to 7FFFFFFFH, and an overlong form or a surrogate is not
+   one; a 0X, which ends s, is never part of one. *)
+PROCEDURE Mbtowc(s-: ARRAY OF CHAR; i: LONGINT; VAR wc: LONGINT): INTEGER;
+  VAR b, n, k: INTEGER; min: LONGINT;
+BEGIN
+  b := ORD(s[i]);
+  IF b < 80H THEN wc := b; RETURN 1
+  ELSIF b < 0C0H THEN RETURN 0
+  ELSIF b < 0E0H THEN n := 2; wc := b - 0C0H; min := 80H
+  ELSIF b < 0F0H THEN n := 3; wc := b - 0E0H; min := 800H
+  ELSIF b < 0F8H THEN n := 4; wc := b - 0F0H; min := 10000H
+  ELSIF b < 0FCH THEN n := 5; wc := b - 0F8H; min := 200000H
+  ELSIF b < 0FEH THEN n := 6; wc := b - 0FCH; min := 4000000H
+  ELSE RETURN 0
+  END;
+  FOR k := 1 TO n - 1 DO
+    b := ORD(s[i + k]);
+    IF (b < 80H) OR (b >= 0C0H) THEN RETURN 0 END;
+    wc := wc * 64 + b - 80H
+  END;
+  IF (wc < min) OR (wc >= 0D800H) & (wc <= 0DFFFH) THEN RETURN 0 END;
+  RETURN n
+END Mbtowc;
+
+(* s[i ..] as a pdfmark's string: if it is all printable ASCII, in
+   parentheses, with "(", ")" and "\" escaped, broken with "\" and a
+   newline after each 60 bytes or so; else in UTF-16, in hexadecimal
+   from a byte order mark, with a newline after each 60 digits or so,
+   its characters decoded from UTF-8 (decision 3). A byte that does not
+   begin a character is passed over after a message, and a character
+   beyond the BMP after another: mbs2pdf *)
+PROCEDURE Mbs2Pdf*(s-: ARRAY OF CHAR; i: LONGINT): S.String;
+  CONST Hex = "0123456789ABCDEF";
+  VAR t: S.String; j, len, wc: LONGINT; c, n, k: INTEGER;
+BEGIN
+  j := i;
+  WHILE (s[j] >= " ") & (s[j] < 80X) DO INC(j) END;
+  t := NIL; len := 0;
+  IF s[j] = 0X THEN
+    Put(t, len, "("); c := 1;
+    WHILE s[i] # 0X DO
+      IF (s[i] = "(") OR (s[i] = ")") OR (s[i] = "\") THEN
+        Put(t, len, "\"); INC(c)
+      END;
+      Put(t, len, s[i]); INC(c); INC(i);
+      IF c >= 60 THEN Put(t, len, "\"); Put(t, len, 0AX); c := 0 END
+    END;
+    Put(t, len, ")")
+  ELSE
+    Put(t, len, "<"); Put(t, len, "F"); Put(t, len, "E"); Put(t, len, "F");
+    Put(t, len, "F"); c := 5;
+    WHILE s[i] # 0X DO
+      n := Mbtowc(s, i, wc);
+      IF n = 0 THEN
+        RoffDiag.Begin; RoffDiag.String("illegal byte sequence ");
+        RoffDiag.Int(ORD(s[i])); RoffDiag.String(" in PDFMark operand");
+        Fail(FALSE);
+        INC(i)
+      ELSE
+        INC(i, n);
+        IF wc > 0FFFFH THEN
+          RoffDiag.Begin;
+          RoffDiag.String("only BMP values allowed for PDFMark"); Fail(FALSE)
+        ELSE
+          FOR k := 3 TO 0 BY -1 DO
+            Put(t, len, Hex[SHORT(wc DIV ASH(1, 4 * k) MOD 16)])
+          END;
+          INC(c, 4);
+          IF c >= 60 THEN Put(t, len, 0AX); c := 0 END
+        END
+      END
+    END;
+    Put(t, len, ">")
+  END;
+  RETURN t
+END Mbs2Pdf;
+
+(* x X PDFMark: the document's Author, Title, Subject or Keywords, or a
+   Bookmark or BookmarkClosed with its level and title, kept: t_pdfmark.
+   TRUE if a bookmark was added, its destination for the writer to make.
+   The C reads past the end of text if the attribute's name ends it,
+   with no newline (decision 11); poroff takes its value as "". *)
+PROCEDURE PdfMark*(text-: ARRAY OF CHAR): BOOLEAN;
+  VAR i, j, k: LONGINT; name, value: S.String; n: INTEGER;
+    b: Bookmarks;
+BEGIN
+  i := 0;
+  WHILE S.IsSpace(text[i]) DO INC(i) END;
+  j := i;
+  WHILE (text[j] # 0X) & ~S.IsSpace(text[j]) DO INC(j) END;
+  name := S.Sub(text, i, j - i);
+  IF text[j] # 0X THEN
+    INC(j);
+    WHILE S.IsSpace(text[j]) DO INC(j) END
+  END;
+  k := j;
+  WHILE (text[k] # 0X) & (text[k] # 0AX) DO INC(k) END;
+  value := S.Sub(text, j, k - j);
+  IF S.Equal(name^, "Author") THEN author := Mbs2Pdf(value^, 0)
+  ELSIF S.Equal(name^, "Title") THEN title := Mbs2Pdf(value^, 0)
+  ELSIF S.Equal(name^, "Subject") THEN subject := Mbs2Pdf(value^, 0)
+  ELSIF S.Equal(name^, "Keywords") THEN keywords := Mbs2Pdf(value^, 0)
+  ELSIF S.Equal(name^, "Bookmark") OR S.Equal(name^, "BookmarkClosed") THEN
+    i := 0; n := S.Strtol(value^, i);
+    WHILE S.IsSpace(value[i]) DO INC(i) END;
+    IF (n < 0) OR (n > MaxBookmarkLevel) THEN
+      RoffDiag.Begin; RoffDiag.String("invalid PDFMark Bookmark level ");
+      RoffDiag.Int(n); RoffDiag.String(", maximum is ");
+      RoffDiag.Int(MaxBookmarkLevel); Fail(FALSE);
+      RETURN FALSE
+    END;
+    IF nbookmarks = LEN(bookmarks^) THEN
+      NEW(b, 2 * nbookmarks);
+      FOR k := 0 TO nbookmarks - 1 DO b[k] := bookmarks[k] END;
+      bookmarks := b
+    END;
+    bookmarks[nbookmarks].level := n;
+    bookmarks[nbookmarks].Title := Mbs2Pdf(value^, i);
+    bookmarks[nbookmarks].title := S.Sub(value^, i, LEN(value^));
+    bookmarks[nbookmarks].count := 0; bookmarks[nbookmarks].parent := -1;
+    bookmarks[nbookmarks].closed := S.Equal(name^, "BookmarkClosed");
+    INC(nbookmarks);
+    RETURN TRUE
+  ELSE
+    RoffDiag.Begin; RoffDiag.String("unknown PDFMark attribute ");
+    RoffDiag.String(name^); Fail(FALSE)
+  END;
+  RETURN FALSE
+END PdfMark;
+
+(* Each bookmark's count, of the bookmarks directly under it, and its
+   parent, from the levels; a bookmark with no parent at the level above
+   is moved up to the first that has one: orderbookmarks *)
+PROCEDURE OrderBookmarks*;
+  VAR counts, refs: ARRAY MaxBookmarkLevel + 1 OF INTEGER;
+    i, j, k, t, lvl: INTEGER;
+BEGIN
+  FOR i := 0 TO MaxBookmarkLevel DO counts[i] := 0; refs[i] := -1 END;
+  lvl := 0;
+  FOR i := 0 TO nbookmarks DO
+    IF i < nbookmarks THEN k := bookmarks[i].level ELSE k := 0 END;
+    IF (i = nbookmarks) OR (k <= lvl) THEN
+      FOR j := k + 1 TO MaxBookmarkLevel DO
+        t := j - 1;
+        IF refs[t] >= 0 THEN
+          INC(bookmarks[refs[t]].count, counts[j]); refs[t] := -1
+        END;
+        counts[j] := 0
+      END
+    END;
+    IF (k > 0) & (refs[k - 1] < 0) THEN
+      WHILE (k > 0) & (refs[k - 1] < 0) DO DEC(k) END;
+      RoffDiag.Begin; RoffDiag.String('PDFMark Bookmark "');
+      RoffDiag.String(bookmarks[i].title^); RoffDiag.String('" at level ');
+      RoffDiag.Int(bookmarks[i].level);
+      RoffDiag.String(" has no direct parent, using level ");
+      RoffDiag.Int(k); Fail(FALSE)
+    END;
+    IF i < nbookmarks THEN
+      IF k > 0 THEN bookmarks[i].parent := refs[k - 1]
+      ELSE bookmarks[i].parent := -1
+      END
+    END;
+    INC(counts[k]); refs[k] := i; lvl := k
+  END
+END OrderBookmarks;
+
+(* An anchor's or link's name, text[i ..] to a newline, as part of a
+   PostScript name: a letter or digit as it is, and any other byte as
+   "$" and its code in two hexadecimal digits: pref, which pads a code
+   below 10H with a blank, so ending the name (#2b) *)
+PROCEDURE Pref*(text-: ARRAY OF CHAR; i: LONGINT): S.String;
+  CONST Hex = "0123456789abcdef";
+  VAR ch: CHAR; t: S.String; len: LONGINT;
+BEGIN
+  NEW(t, 64); t[0] := 0X; len := 0;
+  WHILE (text[i] # 0X) & (text[i] # 0AX) DO
+    ch := text[i];
+    IF (ch >= "0") & (ch <= "9") OR (ch >= "a") & (ch <= "z")
+        OR (ch >= "A") & (ch <= "Z") THEN
+      Put(t, len, ch)
+    ELSE
+      Put(t, len, "$");
+      Put(t, len, Hex[ORD(ch) DIV 16]); Put(t, len, Hex[ORD(ch) MOD 16])
+    END;
+    INC(i)
+  END;
+  RETURN t
+END Pref;
+
+(* x X Anchor: a destination's place down the page, in v, and its name
+   from text[i]: TRUE if the name is there, as t_anchor reads them.
+   troff writes "x X Anchor v,h name". *)
+PROCEDURE AnchorPlace*(text-: ARRAY OF CHAR; VAR v: INTEGER;
+  VAR i: LONGINT): BOOLEAN;
+BEGIN
+  i := 0; v := S.Strtol(text, i);
+  WHILE (text[i] # 0X) & (text[i] # " ") DO INC(i) END;
+  IF text[i] = " " THEN INC(i); RETURN TRUE ELSE RETURN FALSE END
+END AnchorPlace;
+
 (* x, a double, as the float it is cut to in C: rounded to the nearest,
    or inf beyond the largest float and half its last place *)
 PROCEDURE Float*(x: LONGREAL): LONGREAL;
@@ -631,6 +863,8 @@ BEGIN
   linkcolor := S.New("0 0 1"); linkborder := S.New("0 0 1");
   ulinkcolor := S.New("0 0 1"); ulinkborder := S.New("0 0 1");
   linkborderstyle := NIL; ulinkborderstyle := NIL;
+  author := NIL; title := NIL; subject := NIL; keywords := NIL;
+  NEW(bookmarks, 16); nbookmarks := 0;
   floatLimit := 33554431;  (* (2^25 - 1) * 2^103 *)
   FOR i := 1 TO 103 DO floatLimit := floatLimit * 2 END
 END Init;

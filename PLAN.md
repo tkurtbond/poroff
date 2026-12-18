@@ -8616,6 +8616,65 @@ until the user asks for it.
   standard fonts; 3, embedded fonts; 4, drawing, colors and paper;
   5, marks and links; 6, pictures; 7, the corpus and the hosts.
 
+#### Phase 16.4, chunk 5: PDF marks and links
+
+Done (2026-12-17, poc 0.21.0, on atla): `x X PDFMark`, `Anchor`,
+`Link`, `ULink` and the links' colors and borders, made what ps2pdf
+makes of dpost's pdfmarks. The user's choices (2026-12-17, "#1a #2a
+#3a. Add a todo to fix the problem with dpost. #4a #5a #6a #7a #8a"):
+
+- #1a: `Mbtowc`, `Mbs2Pdf`, `OrderBookmarks` and `Pref` (with the
+  document's information, the bookmarks, `PdfMark`, `AnchorPlace` and
+  `Neg`) moved from dpost into DpostCore, so dpdf gets dpost's
+  strings, names and messages; dpost's output is unchanged, byte for
+  byte (its 183 cases).
+- #2a: named destinations in the catalog's `/Dests` (`/Anchor$…`,
+  `/Bookmark$n`); a name made twice is the later one.
+- #3a: a destination's view (`/XYZ`, at -4 points and the place) and a
+  link's `/Rect` are the page's transformation of troff's place, so
+  they are right under `-m`, `-x`, `-y` and `-p landscape`; under the
+  default options they are dpost's numbers. dpost's own views ignore
+  those options: Phase 17.10.
+- #4a: a link to a name never anchored is warned of, at the link's
+  line, and left out; a destination or link made where no page is
+  shown (before the first page, on a page `-o` leaves out) is left
+  out, and a bookmark to such a destination has no `/Dest`.
+- #5a: a link's color and border written as PDF numbers (NaN 0, a
+  color clamped to 0..1, a border number not finite 0); `/BS`'s text
+  copied as written.
+- #6a: `/PageMode /UseOutlines` when there are bookmarks, and
+  `/ViewerPreferences << /DisplayDocTitle true >>` when there is a
+  Title, with NumCopies.
+- #7a: `-M`'s printer's marks are still warned of, for a later chunk.
+- #8a: the tests below.
+
+How it is done: a bookmark is placed where dpost's `lasty` places it,
+at the last character, number or move (`placed`), cleared where dpost
+clears it (a page's start, drawing but polygons, text on a baseline,
+`SetText`, a color that changes the encoding), else just above the
+page. Destinations are kept by name in a hash table and written at
+the end, with the outline (each item's `/Count` its visible
+descendants, negative when closed, as PDF counts them, where pdfmark's
+`/Count` counts only the children) and each page's `/Annots`. Bookmark
+gained `parent`, set by `OrderBookmarks`.
+
+- Tests: dpost's `pdfmark`, `pdfmark-edge`, `pdfmark-end`,
+  `pdfmark-before-res`, `link` and `link-numbers` run through dpdf
+  (`link-numbers` with its anchor `a` made, so the colors are written),
+  and a new `outline`: nested, closed and level-skipping bookmarks, a
+  forward link, a link to a missing anchor, a ULink, a bookmark after
+  drawing, an anchor made twice. Their views match dpost's numbers;
+  `qpdf --check` finds no errors in any.
+- The troff manual (`doc/troff`, through poroff's tbl and troff):
+  dpdf's PDF against `dpost | ps2pdf` has the same 128 outline items
+  with the same pages, the same 569 named destinations with the same
+  pages and views, and the same link boxes, less the 13 links to
+  names the manual never anchors (which ps2pdf keeps, pointing
+  nowhere).
+- `make test` passes, and `make valgrind VGTOOLS=dpdf` is clean on its
+  81 cases, and `VGTOOLS=dpost` on dpost's (atla, 2026-12-17). Pure
+  Oberon, so atla alone.
+
 #### Phase 16.4, chunk 4: drawing, colors and charlib
 
 Done (2026-12-17, poc 0.21.0, on atla): `make test` passes, and `make
@@ -9458,3 +9517,16 @@ Checks on atla:
   looked at.
 - `vgrind.1` lists the four under `-l` and gives each one's
   conventions in NOTES.
+
+### Phase 17.10: dpost's destinations under `-m`, `-x`, `-y` and `-p landscape`
+
+- Open (recorded 2026-12-17, the user's #3a in Phase 16.4, chunk 5).
+  dpost writes a bookmark's or anchor's `/View [/XYZ -4 y 0]` with y
+  as `PageLength − vpos` in points, which pdfmark takes as it is,
+  while ps2pdf moves a link's `/Rect` by the page's matrix. Under
+  `-m`, `-x`, `-y` or `-p landscape` the view then points to the
+  wrong place (upstream's dpost.c, `t_pdfmark` and `t_anchor`). dpdf
+  moves the view by the page's matrix; dpost should too, its view
+  then given in the page's units (or `PageLength` worked out from
+  the matrix), a difference from the reference to list in
+  `docs/user/differences.md` with a case.

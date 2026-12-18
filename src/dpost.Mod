@@ -182,7 +182,6 @@ CONST
   (* -M's marks: Mflag *)
   Cut = 0; Star = 1; Reg = 2; Col = 3;
 
-  MaxBookmarkLevel = 20;
 
 TYPE
   (* a string of a line kept, in encodings 2 and 3: Line *)
@@ -193,15 +192,6 @@ TYPE
     start, width: INTEGER  (* its place and width *)
   END;
 
-  (* x X PDFMark Bookmark's: Title as the pdfmark has it, title as it
-     came; level, and count, of the bookmarks directly under it, worked
-     out at the end; closed for BookmarkClosed: struct Bookmark *)
-  Bookmark = RECORD
-    Title, title: S.String;
-    level, count: INTEGER;
-    closed: BOOLEAN
-  END;
-  Bookmarks = POINTER TO ARRAY OF Bookmark;
 
   (* the fonts in %%DocumentFonts *)
   Names = POINTER TO NameDesc;
@@ -269,10 +259,6 @@ VAR
   spacecount: INTEGER;
   put1sIndex: INTEGER;  (* put1s's i *)
 
-  (* x X PDFMark's, as the pdfmark has them, or NIL *)
-  author, title, subject, keywords: S.String;
-  bookmarks: Bookmarks;
-  nbookmarks: INTEGER;
 
   (* x X Track's: tracked is 1 if the printer has it, -1 if it is to be
      written *)
@@ -617,93 +603,7 @@ END TTrack;
 (* The paper and the boxes it is cut at *)
 
 (* The PDF marks: the document's information, bookmarks, anchors and
-   links *)
-
-(* Neg(n): -n, wrapped as the C's is in practice *)
-PROCEDURE Neg(n: INTEGER): INTEGER;
-BEGIN
-  IF n = MIN(INTEGER) THEN RETURN n ELSE RETURN -n END
-END Neg;
-
-(* glibc's mbtowc in a UTF-8 locale for s[i ..], as mbs2pdf calls it,
-   with MB_CUR_MAX bytes: the character in wc, and its length; 0 if the
-   bytes there are not one. As glibc has it, a character is 1 to 6
-   bytes, up to 7FFFFFFFH, and an overlong form or a surrogate is not
-   one; a 0X, which ends s, is never part of one. *)
-PROCEDURE Mbtowc(s-: ARRAY OF CHAR; i: LONGINT; VAR wc: LONGINT): INTEGER;
-  VAR b, n, k: INTEGER; min: LONGINT;
-BEGIN
-  b := ORD(s[i]);
-  IF b < 80H THEN wc := b; RETURN 1
-  ELSIF b < 0C0H THEN RETURN 0
-  ELSIF b < 0E0H THEN n := 2; wc := b - 0C0H; min := 80H
-  ELSIF b < 0F0H THEN n := 3; wc := b - 0E0H; min := 800H
-  ELSIF b < 0F8H THEN n := 4; wc := b - 0F0H; min := 10000H
-  ELSIF b < 0FCH THEN n := 5; wc := b - 0F8H; min := 200000H
-  ELSIF b < 0FEH THEN n := 6; wc := b - 0FCH; min := 4000000H
-  ELSE RETURN 0
-  END;
-  FOR k := 1 TO n - 1 DO
-    b := ORD(s[i + k]);
-    IF (b < 80H) OR (b >= 0C0H) THEN RETURN 0 END;
-    wc := wc * 64 + b - 80H
-  END;
-  IF (wc < min) OR (wc >= 0D800H) & (wc <= 0DFFFH) THEN RETURN 0 END;
-  RETURN n
-END Mbtowc;
-
-(* s[i ..] as a pdfmark's string: if it is all printable ASCII, in
-   parentheses, with "(", ")" and "\" escaped, broken with "\" and a
-   newline after each 60 bytes or so; else in UTF-16, in hexadecimal
-   from a byte order mark, with a newline after each 60 digits or so,
-   its characters decoded from UTF-8 (decision 3). A byte that does not
-   begin a character is passed over after a message, and a character
-   beyond the BMP after another: mbs2pdf *)
-PROCEDURE Mbs2Pdf(s-: ARRAY OF CHAR; i: LONGINT): S.String;
-  CONST Hex = "0123456789ABCDEF";
-  VAR t: S.String; j, len, wc: LONGINT; c, n, k: INTEGER;
-BEGIN
-  j := i;
-  WHILE (s[j] >= " ") & (s[j] < 80X) DO INC(j) END;
-  t := NIL; len := 0;
-  IF s[j] = 0X THEN
-    C.Put(t, len, "("); c := 1;
-    WHILE s[i] # 0X DO
-      IF (s[i] = "(") OR (s[i] = ")") OR (s[i] = "\") THEN
-        C.Put(t, len, "\"); INC(c)
-      END;
-      C.Put(t, len, s[i]); INC(c); INC(i);
-      IF c >= 60 THEN C.Put(t, len, "\"); C.Put(t, len, 0AX); c := 0 END
-    END;
-    C.Put(t, len, ")")
-  ELSE
-    C.Put(t, len, "<"); C.Put(t, len, "F"); C.Put(t, len, "E"); C.Put(t, len, "F");
-    C.Put(t, len, "F"); c := 5;
-    WHILE s[i] # 0X DO
-      n := Mbtowc(s, i, wc);
-      IF n = 0 THEN
-        RoffDiag.Begin; RoffDiag.String("illegal byte sequence ");
-        RoffDiag.Int(ORD(s[i])); RoffDiag.String(" in PDFMark operand");
-        C.Fail(FALSE);
-        INC(i)
-      ELSE
-        INC(i, n);
-        IF wc > 0FFFFH THEN
-          RoffDiag.Begin;
-          RoffDiag.String("only BMP values allowed for PDFMark"); C.Fail(FALSE)
-        ELSE
-          FOR k := 3 TO 0 BY -1 DO
-            C.Put(t, len, Hex[SHORT(wc DIV ASH(1, 4 * k) MOD 16)])
-          END;
-          INC(c, 4);
-          IF c >= 60 THEN C.Put(t, len, 0AX); c := 0 END
-        END
-      END
-    END;
-    C.Put(t, len, ">")
-  END;
-  RETURN t
-END Mbs2Pdf;
+   links, read by DpostCore *)
 
 (* Ends a DEST pdfmark, its name written, at y points down the page *)
 PROCEDURE Dest(y: LONGREAL);
@@ -714,122 +614,25 @@ BEGIN
   Out.String(tf, "/DEST pdfmark"); Out.Ln(tf)
 END Dest;
 
-(* x X PDFMark: the document's Author, Title, Subject or Keywords, or a
-   Bookmark or BookmarkClosed with its level and title, here: t_pdfmark.
-   The C reads past the end of text if the attribute's name ends it,
-   with no newline (decision 11); poroff takes its value as "". *)
+(* x X PDFMark: DpostCore's, and a bookmark's destination here *)
 PROCEDURE TPdfMark(text-: ARRAY OF CHAR);
-  VAR i, j, k: LONGINT; name, value: S.String; n: INTEGER;
-    b: Bookmarks;
 BEGIN
-  i := 0;
-  WHILE S.IsSpace(text[i]) DO INC(i) END;
-  j := i;
-  WHILE (text[j] # 0X) & ~S.IsSpace(text[j]) DO INC(j) END;
-  name := S.Sub(text, i, j - i);
-  IF text[j] # 0X THEN
-    INC(j);
-    WHILE S.IsSpace(text[j]) DO INC(j) END
-  END;
-  k := j;
-  WHILE (text[k] # 0X) & (text[k] # 0AX) DO INC(k) END;
-  value := S.Sub(text, j, k - j);
-  IF S.Equal(name^, "Author") THEN author := Mbs2Pdf(value^, 0)
-  ELSIF S.Equal(name^, "Title") THEN title := Mbs2Pdf(value^, 0)
-  ELSIF S.Equal(name^, "Subject") THEN subject := Mbs2Pdf(value^, 0)
-  ELSIF S.Equal(name^, "Keywords") THEN keywords := Mbs2Pdf(value^, 0)
-  ELSIF S.Equal(name^, "Bookmark") OR S.Equal(name^, "BookmarkClosed") THEN
-    i := 0; n := S.Strtol(value^, i);
-    WHILE S.IsSpace(value[i]) DO INC(i) END;
-    IF (n < 0) OR (n > MaxBookmarkLevel) THEN
-      RoffDiag.Begin; RoffDiag.String("invalid PDFMark Bookmark level ");
-      RoffDiag.Int(n); RoffDiag.String(", maximum is ");
-      RoffDiag.Int(MaxBookmarkLevel); C.Fail(FALSE);
-      RETURN
-    END;
-    IF nbookmarks = LEN(bookmarks^) THEN
-      NEW(b, 2 * nbookmarks);
-      FOR k := 0 TO nbookmarks - 1 DO b[k] := bookmarks[k] END;
-      bookmarks := b
-    END;
-    bookmarks[nbookmarks].level := n;
-    bookmarks[nbookmarks].Title := Mbs2Pdf(value^, i);
-    bookmarks[nbookmarks].title := S.Sub(value^, i, LEN(value^));
-    bookmarks[nbookmarks].count := 0;
-    bookmarks[nbookmarks].closed := S.Equal(name^, "BookmarkClosed");
-    INC(nbookmarks);
+  IF C.PdfMark(text) THEN
     EndText;
-    Out.String(tf, "[ /Dest /Bookmark$"); Out.Int(tf, nbookmarks - 1);
+    Out.String(tf, "[ /Dest /Bookmark$"); Out.Int(tf, C.nbookmarks - 1);
     IF lasty >= 0 THEN Dest(C.vpos * 72.0D0 / C.res) ELSE Dest(-4) END
-  ELSE
-    RoffDiag.Begin; RoffDiag.String("unknown PDFMark attribute ");
-    RoffDiag.String(name^); C.Fail(FALSE)
   END
 END TPdfMark;
 
-(* Each bookmark's count, of the bookmarks directly under it, from the
-   levels; a bookmark with no parent at the level above is moved up to
-   the first that has one: orderbookmarks *)
-PROCEDURE OrderBookmarks;
-  VAR counts, refs: ARRAY MaxBookmarkLevel + 1 OF INTEGER;
-    i, j, k, t, lvl: INTEGER;
-BEGIN
-  FOR i := 0 TO MaxBookmarkLevel DO counts[i] := 0; refs[i] := -1 END;
-  lvl := 0;
-  FOR i := 0 TO nbookmarks DO
-    IF i < nbookmarks THEN k := bookmarks[i].level ELSE k := 0 END;
-    IF (i = nbookmarks) OR (k <= lvl) THEN
-      FOR j := k + 1 TO MaxBookmarkLevel DO
-        t := j - 1;
-        IF refs[t] >= 0 THEN
-          INC(bookmarks[refs[t]].count, counts[j]); refs[t] := -1
-        END;
-        counts[j] := 0
-      END
-    END;
-    IF (k > 0) & (refs[k - 1] < 0) THEN
-      WHILE (k > 0) & (refs[k - 1] < 0) DO DEC(k) END;
-      RoffDiag.Begin; RoffDiag.String('PDFMark Bookmark "');
-      RoffDiag.String(bookmarks[i].title^); RoffDiag.String('" at level ');
-      RoffDiag.Int(bookmarks[i].level);
-      RoffDiag.String(" has no direct parent, using level ");
-      RoffDiag.Int(k); C.Fail(FALSE)
-    END;
-    INC(counts[k]); refs[k] := i; lvl := k
-  END
-END OrderBookmarks;
-
-(* An anchor's or link's name, text[i ..] to a newline, as part of a
-   PostScript name: a letter or digit as it is, and any other byte as
-   "$" and its code in two hexadecimal digits: pref, which pads a code
-   below 10H with a blank, so ending the name (#2b) *)
-PROCEDURE Pref(text-: ARRAY OF CHAR; i: LONGINT);
-  CONST Hex = "0123456789abcdef";
-  VAR ch: CHAR;
-BEGIN
-  WHILE (text[i] # 0X) & (text[i] # 0AX) DO
-    ch := text[i];
-    IF (ch >= "0") & (ch <= "9") OR (ch >= "a") & (ch <= "z")
-        OR (ch >= "A") & (ch <= "Z") THEN
-      Out.Char(tf, ch)
-    ELSE
-      Out.Char(tf, "$");
-      Out.Char(tf, Hex[ORD(ch) DIV 16]); Out.Char(tf, Hex[ORD(ch) MOD 16])
-    END;
-    INC(i)
-  END
-END Pref;
-
 (* x X Anchor: a destination, its place down the page and then, after
-   a blank, its name: t_anchor. troff writes "x X Anchor v,h name". *)
+   a blank, its name: t_anchor *)
 PROCEDURE TAnchor(text-: ARRAY OF CHAR);
-  VAR i: LONGINT; v: INTEGER;
+  VAR i: LONGINT; v: INTEGER; name: S.String;
 BEGIN
-  i := 0; v := S.Strtol(text, i);
-  WHILE (text[i] # 0X) & (text[i] # " ") DO INC(i) END;
-  IF text[i] = " " THEN
+  IF C.AnchorPlace(text, v, i) THEN
     EndText;
-    Out.String(tf, "[ /Dest /Anchor$"); Pref(text, i + 1);
+    name := C.Pref(text, i);
+    Out.String(tf, "[ /Dest /Anchor$"); Out.String(tf, name^);
     IF v >= 0 THEN Dest(v * 72.0D0 / C.res) ELSE Dest(-4) END
   END
 END TAnchor;
@@ -838,8 +641,8 @@ END TAnchor;
 PROCEDURE LinkLook(v-: ARRAY OF INTEGER; color, border, style: S.String);
 BEGIN
   Out.String(tf, "/Rect ["); Out.Int(tf, v[0]); Out.Char(tf, " ");
-  Out.Int(tf, Neg(v[1])); Out.Char(tf, " "); Out.Int(tf, v[2]);
-  Out.Char(tf, " "); Out.Int(tf, Neg(v[3])); Out.Char(tf, "]"); Out.Ln(tf);
+  Out.Int(tf, C.Neg(v[1])); Out.Char(tf, " "); Out.Int(tf, v[2]);
+  Out.Char(tf, " "); Out.Int(tf, C.Neg(v[3])); Out.Char(tf, "]"); Out.Ln(tf);
   Out.String(tf, "/Color ["); Out.String(tf, color^); Out.Char(tf, "]");
   Out.Ln(tf);
   IF style # NIL THEN
@@ -852,11 +655,12 @@ END LinkLook;
 
 (* x X Link: a link to an anchor, its box and then its name: t_link *)
 PROCEDURE TLink(text-: ARRAY OF CHAR);
-  VAR v: ARRAY 4 OF INTEGER; i: LONGINT;
+  VAR v: ARRAY 4 OF INTEGER; i: LONGINT; name: S.String;
 BEGIN
   IF C.LinkBox(text, v, i) THEN
     EndText;
-    Out.String(tf, "[ /Dest /Anchor$"); Pref(text, i + 1); Out.Ln(tf);
+    name := C.Pref(text, i + 1);
+    Out.String(tf, "[ /Dest /Anchor$"); Out.String(tf, name^); Out.Ln(tf);
     LinkLook(v, C.linkcolor, C.linkborder, C.linkborderstyle);
     Out.String(tf, "/Subtype /Link"); Out.Ln(tf);
     Out.String(tf, "/ANN pdfmark"); Out.Ln(tf)
@@ -2712,19 +2516,19 @@ BEGIN
   Date.Pdf(d, text);
   RoffOut.String("[ /CreationDate "); Line(text);
   RoffOut.String("  /Creator ("); RoffOut.String(Creator); Line(")");
-  IF author # NIL THEN RoffOut.String("  /Author "); Line(author^) END;
-  IF title # NIL THEN RoffOut.String("  /Title "); Line(title^) END;
-  IF subject # NIL THEN RoffOut.String("  /Subject "); Line(subject^) END;
-  IF keywords # NIL THEN RoffOut.String("  /Keywords "); Line(keywords^) END;
+  IF C.author # NIL THEN RoffOut.String("  /Author "); Line(C.author^) END;
+  IF C.title # NIL THEN RoffOut.String("  /Title "); Line(C.title^) END;
+  IF C.subject # NIL THEN RoffOut.String("  /Subject "); Line(C.subject^) END;
+  IF C.keywords # NIL THEN RoffOut.String("  /Keywords "); Line(C.keywords^) END;
   Line("/DOCINFO pdfmark");
-  IF nbookmarks > 0 THEN
-    OrderBookmarks;
-    FOR i := 0 TO nbookmarks - 1 DO
-      RoffOut.String("[ /Title "); Line(bookmarks[i].Title^);
-      IF bookmarks[i].count # 0 THEN
+  IF C.nbookmarks > 0 THEN
+    C.OrderBookmarks;
+    FOR i := 0 TO C.nbookmarks - 1 DO
+      RoffOut.String("[ /Title "); Line(C.bookmarks[i].Title^);
+      IF C.bookmarks[i].count # 0 THEN
         RoffOut.String("  /Count ");
-        IF bookmarks[i].closed THEN RoffOut.Int(-bookmarks[i].count)
-        ELSE RoffOut.Int(bookmarks[i].count)
+        IF C.bookmarks[i].closed THEN RoffOut.Int(-C.bookmarks[i].count)
+        ELSE RoffOut.Int(C.bookmarks[i].count)
         END;
         RoffOut.Ln
       END;
@@ -2831,8 +2635,6 @@ BEGIN
   gotdraw := FALSE; gotbaseline := FALSE; gotcolor := FALSE; inpath := FALSE;
   color := DefaultColor; wantcolor := FALSE;
   marks := {}; acct := -1;
-  author := NIL; title := NIL; subject := NIL; keywords := NIL;
-  NEW(bookmarks, 16); nbookmarks := 0;
   lastx := -1; lastw := 0; lastfractsize := -1; lasthorscale := 1;
   textcount := 0; charcount := 0; stringstart := 0;
   laststrstart := MIN(INTEGER); lastend := 0;

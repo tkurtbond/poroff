@@ -590,6 +590,16 @@ fonts, URW's and supplied, are embedded as the subset of their
 CharStrings the document uses, with `seac`'s parts and the Subrs
 (chunk 4's #2b), drawing as the whole fonts did. Its 74 cases pass,
 `make test` passes and valgrind is clean on them.
+Chunk 5 is done (2026-12-17, on atla): dpdf makes `x X PDFMark`,
+`Anchor`, `Link` and `ULink` what ps2pdf makes of dpost's pdfmarks,
+the document's information, an outline, named destinations in
+`/Dests` and link annotations, the views and boxes moved by the
+page's transformation, with dpost's mark code moved into DpostCore
+(the user's #1a to #8a; dpost's own views under `-m` and the like are
+Phase 17.10). On the troff manual its outline, destinations and links
+are ps2pdf's, less the links to names never anchored. Its 81 cases
+pass, `make test` passes and valgrind is clean on dpdf's and dpost's
+cases.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`

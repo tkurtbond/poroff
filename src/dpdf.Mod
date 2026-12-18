@@ -78,6 +78,21 @@ MODULE dpdf;
    charlib) are drawn as the build_ procedures of devpost's charlib
    files (CDDL) draw them, those files' drawings read at run time (#4a).
 
+   Phase 16.4, chunk 5: x X PDFMark, Anchor, Link and ULink, and the
+   links' looks, read by DpostCore as for dpost (#1a), made what
+   ps2pdf makes of dpost's pdfmarks: the document's information, an
+   outline of the bookmarks (closed ones closed, the page shown with
+   it, #6a), a named destination in the catalog's /Dests for each
+   bookmark and anchor, the later of a name made twice (#2a), and a
+   link annotation on its page, to a destination or a URI. A
+   destination's view and a link's box are the page's transformation
+   of troff's place, as dpost's are under its default options (#3a).
+   A bookmark is placed where dpost's lasty would place it: at the
+   last character or move, else just above the page (placed). A link
+   to a name never anchored is warned of and left out, and so is what
+   is made where no page is shown (#4a). Left for later: -M's marks
+   (#7a) and pictures.
+
    Differences from dpost, beyond PDF's own (docs/user/differences.md):
    - x X Track is passed over: every glyph is at troff's place already. *)
 
@@ -85,7 +100,7 @@ IMPORT MathL, RoffArgs, RoffData, RoffDev, RoffDiag, RoffFontMap,
   D := RoffDitroff, Getopt := RoffGetopt, Date := DpostDate,
   F := DpostFont, Out := DpostOut, S := RoffStrings, RoffAfm,
   C := DpostCore, P := PdfFile, Fonts := DpdfFonts, PdfEnc,
-  Supply := DpostSupply, Embed := DpdfEmbed;
+  Supply := DpostSupply, Embed := DpdfEmbed, Reals := RoffReals;
 
 CONST
   Producer = "poroff dpdf (from Heirloom Documentation Tools dpost 8.77)";
@@ -95,13 +110,19 @@ CONST
   LineLength = 72;  (* a TJ array's line is broken after about this *)
 
   (* what is warned of once *)
-  WDraw = 0; WColor = 1; WBaseline = 2; WPath = 3; WMark = 4; WLink = 5;
+  WDraw = 0; WColor = 1; WBaseline = 2; WPath = 3;
   WPicture = 6; WCharlib = 8; WPostScript = 9; WSetup = 10;
   WMarks = 11; WNoName = 12;
 
   (* a color's kind *)
   GrayColor = 0; RgbColor = 1; CmykColor = 2;
   DefaultColor = "black";
+
+  NDestHash = 512;  (* the named destinations' hash table's size *)
+
+  (* the encodings dpost changes between, so far as they move its
+     place for a bookmark: its own, reverse video's, SetText's *)
+  PlainEncoding = 0; ReverseEncoding = 1; BaselineEncoding = 2;
 
 TYPE
   (* A devps AFM file read for a devpost font of the same name *)
@@ -132,7 +153,33 @@ TYPE
   END;
 
   Chars = POINTER TO ARRAY OF CHAR;
-  Reals = POINTER TO ARRAY OF LONGREAL;
+  RealArray = POINTER TO ARRAY OF LONGREAL;
+
+  (* a named destination: its name, the page it is on, by index, and
+     its place down the page, in troff's units; in the hash table's
+     chain (next) and in the order made (link) *)
+  Dest = POINTER TO DestDesc;
+  DestDesc = RECORD
+    name: S.String;
+    pg: INTEGER;
+    v: LONGREAL;
+    next, link: Dest
+  END;
+
+  (* a link: the page it is on, by index, and its box in troff's units;
+     the destination's name (Anchor$...), or the URI if uri, and the
+     name as troff gave it, for a message; its color, border and border
+     style as they were set when it was made *)
+  Annot = POINTER TO AnnotDesc;
+  AnnotDesc = RECORD
+    pg: INTEGER;
+    v: ARRAY 4 OF INTEGER;
+    line: LONGINT; printed: INTEGER;  (* where it was made, for a warning at the end *)
+    target, raw: S.String;
+    uri: BOOLEAN;
+    color, border, style: S.String;
+    next: Annot
+  END;
 
 TYPE
   (* a line "/R /Times-Roman def" of dpost.ps: the PostScript name of a
@@ -173,7 +220,7 @@ VAR
   (* the path: its elements' operators, pathOp[0 .. nPath-1], with six
      numbers each in pathPt; the current point, (cpx, cpy), if hasCP,
      and the subpath's start; closed, if the subpath is closed *)
-  pathOp: Chars; pathPt: Reals; nPath: LONGINT;
+  pathOp: Chars; pathPt: RealArray; nPath: LONGINT;
   cpx, cpy, spx, spy: LONGREAL;
   hasCP, closed: BOOLEAN;
   inPath: BOOLEAN;  (* between BeginPath and DrawPath *)
@@ -211,6 +258,18 @@ VAR
   rvRun, dYSet: BOOLEAN;
   rvPage: Out.Stream;
   dY1, dY2: LONGREAL;
+
+  (* the PDF marks: the named destinations, in a hash table and in the
+     order made (dests to lastDest), and the links, in order *)
+  destTab: ARRAY NDestHash OF Dest;
+  dests, lastDest: Dest;
+  annots, lastAnnot: Annot;
+  (* whether dpost would set a bookmark at the place down the page:
+     whether a character has been set, or the point moved to, since the
+     page began, or since drawing, a baseline or a change of encoding
+     (dpost's lasty >= 0); and the encoding dpost would have *)
+  placed: BOOLEAN;
+  encoding: INTEGER;
 
   writer: Writer;
 
@@ -702,7 +761,7 @@ END NewColor;
    name after it, or after "on", is the color behind the text, which is
    set in reverse video, white on black if either name is unknown. *)
 PROCEDURE SetColor;
-  VAR i, j: LONGINT; fg, bg: ARRAY LEN(color) OF CHAR; c: Color;
+  VAR i, j: LONGINT; fg, bg: ARRAY LEN(color) OF CHAR; c: Color; enc: INTEGER;
 BEGIN
   IF wantcolor THEN
     Graphic;
@@ -732,7 +791,9 @@ BEGIN
         END
       END
     END;
-    SetPageColor(c)
+    SetPageColor(c);
+    IF reverse THEN enc := ReverseEncoding ELSE enc := PlainEncoding END;
+    IF enc # encoding THEN encoding := enc; placed := FALSE END
   END
 END SetColor;
 
@@ -770,7 +831,7 @@ END Fit;
 
 (* An element of the path: op, "m", "l", "c" or "h", with its points *)
 PROCEDURE PathAdd(op: CHAR; x1, y1, x2, y2, x3, y3: LONGREAL);
-  VAR o: Chars; p: Reals; i: LONGINT;
+  VAR o: Chars; p: RealArray; i: LONGINT;
 BEGIN
   IF nPath = LEN(pathOp^) THEN
     NEW(o, 2 * nPath); NEW(p, 2 * LEN(pathPt^));
@@ -863,7 +924,7 @@ END Arc;
 (* The path, reversed as PostScript's reversepath reverses it: each
    subpath from its end, closed if it was *)
 PROCEDURE ReversePath;
-  VAR o: Chars; p: Reals; n, i, j, end, k: LONGINT; close: BOOLEAN;
+  VAR o: Chars; p: RealArray; n, i, j, end, k: LONGINT; close: BOOLEAN;
     x, y: LONGREAL;
 
   PROCEDURE Put(op: CHAR; x1, y1, x2, y2, x3, y3: LONGREAL);
@@ -1362,6 +1423,7 @@ END Charlib;
 PROCEDURE DrawGlyph(k, i: INTEGER);
   VAR code: INTEGER; w, a, c, d, dx, dy: LONGREAL; t: Fonts.Font;
 BEGIN
+  placed := TRUE;
   IF ~pageOn THEN RETURN END;
   CASE Resolve(k, i, t, code, w, dx, dy) OF
   | 0:
@@ -1458,6 +1520,7 @@ END Find;
 PROCEDURE Number(n: INTEGER);
   VAR m: F.Mount; i: INTEGER;
 BEGIN
+  placed := TRUE;  (* dpost's oput moves there, a character or not *)
   m := F.mounts[C.font];
   IF m.code = NIL THEN RETURN END;
   i := Find(n);
@@ -1492,7 +1555,8 @@ BEGIN
     IF inPath THEN MoveTo(cx + rx, cy) ELSE NewPath END;
     Arc(cx, cy, rx, ry, 0, 360, FALSE);
     Done(c = "E");
-    C.hpos := C.Sum(C.hpos, a)
+    C.hpos := C.Sum(C.hpos, a);
+    placed := FALSE
   END
 END DrawEllip;
 
@@ -1513,7 +1577,8 @@ BEGIN
     LineTo(C.Sum(x0, dx), -C.Sum(y0, dy));
     Done(FALSE)
   END;
-  C.hpos := C.Sum(C.hpos, dx); C.vpos := C.Sum(C.vpos, dy)
+  C.hpos := C.Sum(C.hpos, dx); C.vpos := C.Sum(C.vpos, dy);
+  placed := FALSE
 END DrawLine;
 
 (* An arc, counter-clockwise, or clockwise if c is "A", from here, with
@@ -1541,7 +1606,8 @@ BEGIN
     Arc(cx, cy, r, r, a1, a2, c = "A");
     Done(FALSE)
   END;
-  C.hpos := C.Sum(C.Sum(C.hpos, dx1), dx2); C.vpos := C.Sum(C.Sum(C.vpos, dy1), dy2)
+  C.hpos := C.Sum(C.Sum(C.hpos, dx1), dx2); C.vpos := C.Sum(C.Sum(C.vpos, dy1), dy2);
+  placed := FALSE
 END DrawArc;
 
 (* draw.ps's Ds: a quadratic B-spline's piece, from the middle of (x0,
@@ -1576,7 +1642,8 @@ BEGIN
     FOR i := lo TO hi - 1 DO Ds(x[i], y[i], x[i + 1], y[i + 1], x[i + 2], y[i + 2]) END;
     C.hpos := x[n]; C.vpos := y[n];
     IF n < Max THEN EXIT END
-  END
+  END;
+  placed := FALSE
 END DrawSpline;
 
 (* A filled polygon, from here through the steps v[0 .. nv-1], which
@@ -1893,7 +1960,7 @@ PROCEDURE NewBaseline(text-: ARRAY OF CHAR);
   VAR i: LONGINT;
 BEGIN
   i := BaselineText(text);
-  IF (text[i] # 0X) & (text[i] # 0AX) THEN BaselineWarn; rvY := -1 END
+  IF (text[i] # 0X) & (text[i] # 0AX) THEN BaselineWarn; rvY := -1; placed := FALSE END
 END NewBaseline;
 
 PROCEDURE SetText(text-: ARRAY OF CHAR);
@@ -1901,8 +1968,11 @@ PROCEDURE SetText(text-: ARRAY OF CHAR);
 BEGIN
   i := 0;
   WHILE text[i] = " " DO INC(i) END;
-  IF (text[i] # 0X) & (text[i] # 0AX) THEN BaselineWarn END;
-  rvY := -1
+  IF (text[i] # 0X) & (text[i] # 0AX) THEN
+    BaselineWarn; encoding := BaselineEncoding
+  ELSE encoding := PlainEncoding
+  END;
+  rvY := -1; placed := FALSE
 END SetText;
 
 (* x X DrawText: a PostScript string, its justification and where on
@@ -1963,7 +2033,7 @@ BEGIN
     END
   END;
   Graphic;
-  C.hpos := h; rvY := -1
+  C.hpos := h; rvY := -1; placed := FALSE
 END DrawText;
 
 (* Pages *)
@@ -2005,7 +2075,8 @@ BEGIN
   ResetText; ResetDrawing;
   C.hpos := 0; C.vpos := 0;
   seenpage := TRUE;
-  SetColor
+  SetColor;
+  placed := FALSE
 END TPage;
 
 (* The device's font map and its DESC: fontinit *)
@@ -2038,11 +2109,77 @@ BEGIN
   SetSize(C.TSize(10), 0)
 END TInit;
 
+(* The PDF marks: destinations and links (Phase 16.4, chunk 5) *)
+
+(* n's digits at name[i ..], i left after them *)
+PROCEDURE Num(VAR name: ARRAY OF CHAR; VAR i: INTEGER; n: INTEGER);
+BEGIN
+  IF n >= 10 THEN Num(name, i, n DIV 10) END;
+  name[i] := CHR(ORD("0") + n MOD 10); INC(i)
+END Num;
+
+(* text[i ..] to a newline *)
+PROCEDURE Rest(text-: ARRAY OF CHAR; i: LONGINT): S.String;
+  VAR k: LONGINT;
+BEGIN
+  k := i;
+  WHILE (text[k] # 0X) & (text[k] # 0AX) DO INC(k) END;
+  RETURN S.Sub(text, i, k - i)
+END Rest;
+
+PROCEDURE Hash(name-: ARRAY OF CHAR): INTEGER;
+  VAR h: LONGINT; i: LONGINT;
+BEGIN
+  h := 0; i := 0;
+  WHILE name[i] # 0X DO h := (h * 31 + ORD(name[i])) MOD NDestHash; INC(i) END;
+  RETURN SHORT(h)
+END Hash;
+
+PROCEDURE FindDest(name-: ARRAY OF CHAR): Dest;
+  VAR d: Dest;
+BEGIN
+  d := destTab[Hash(name)];
+  WHILE (d # NIL) & ~S.Equal(d.name^, name) DO d := d.next END;
+  RETURN d
+END FindDest;
+
+(* The destination name, at v down the current page; one made where no
+   page is shown is left out, and one made again moved (#2a, #4a) *)
+PROCEDURE AddDest(name: S.String; v: LONGREAL);
+  VAR d: Dest; h: INTEGER;
+BEGIN
+  IF ~pageOn THEN RETURN END;
+  d := FindDest(name^);
+  IF d = NIL THEN
+    NEW(d); d.name := name; h := Hash(name^);
+    d.next := destTab[h]; destTab[h] := d;
+    d.link := NIL;
+    IF lastDest = NIL THEN dests := d ELSE lastDest.link := d END;
+    lastDest := d
+  END;
+  d.pg := npages; d.v := v
+END AddDest;
+
+(* A link on the current page, if one is shown (#4a) *)
+PROCEDURE AddAnnot(VAR v: ARRAY OF INTEGER; target, raw: S.String; uri: BOOLEAN;
+  color, border, style: S.String);
+  VAR a: Annot; k: INTEGER;
+BEGIN
+  IF ~pageOn THEN RETURN END;
+  NEW(a); a.pg := npages; a.line := C.lineno; a.printed := C.printed;
+  FOR k := 0 TO 3 DO a.v[k] := v[k] END;
+  a.target := target; a.raw := raw; a.uri := uri;
+  a.color := color; a.border := border; a.style := style; a.next := NIL;
+  IF lastAnnot = NIL THEN annots := a ELSE lastAnnot.next := a END;
+  lastAnnot := a
+END AddAnnot;
+
 (* The writer of PDF *)
 
 PROCEDURE (w: Writer) Start*;
 BEGIN
-  pageOn := FALSE; page := Out.Discard(); ResetText; ResetDrawing
+  pageOn := FALSE; page := Out.Discard(); ResetText; ResetDrawing;
+  placed := FALSE
 END Start;
 
 PROCEDURE (w: Writer) Char*(c: INTEGER); BEGIN Put1(c) END Char;
@@ -2057,7 +2194,7 @@ PROCEDURE (w: Writer) Trailer*; BEGIN Graphic END Trailer;
 PROCEDURE (w: Writer) Height*(n: INTEGER; f: REAL); BEGIN TCharht(n, f) END Height;
 PROCEDURE (w: Writer) Slant*(n: INTEGER); BEGIN TSlant(n) END Slant;
 PROCEDURE (w: Writer) Track*(text-: ARRAY OF CHAR); BEGIN END Track;
-PROCEDURE (w: Writer) Sync*; BEGIN C.subfont := 0 END Sync;
+PROCEDURE (w: Writer) Sync*; BEGIN C.subfont := 0; placed := TRUE END Sync;
 
 PROCEDURE (w: Writer) PSSetup*(text-: ARRAY OF CHAR);
 BEGIN
@@ -2098,19 +2235,43 @@ BEGIN NewColor(text); SetColor
 END SetColor;
 
 PROCEDURE (w: Writer) PdfMark*(text-: ARRAY OF CHAR);
-BEGIN NotYet(WMark, "x X PDFMark is")
+  VAR name: ARRAY 32 OF CHAR; i: INTEGER;
+BEGIN
+  IF C.PdfMark(text) THEN
+    (* dpost's place: where it last moved to down the page, or just
+       above the page's top *)
+    name := "Bookmark$"; i := 9; Num(name, i, C.nbookmarks - 1); name[i] := 0X;
+    IF placed THEN AddDest(S.New(name), C.vpos)
+    ELSE AddDest(S.New(name), -4 * C.res / 72.0D0)
+    END
+  END
 END PdfMark;
 
 PROCEDURE (w: Writer) Anchor*(text-: ARRAY OF CHAR);
-BEGIN NotYet(WLink, "a link or anchor is")
+  VAR v: INTEGER; i: LONGINT; name: S.String;
+BEGIN
+  IF C.AnchorPlace(text, v, i) THEN
+    name := C.Pref(text, i); name := S.Concat("Anchor$", name^);
+    IF v >= 0 THEN AddDest(name, v) ELSE AddDest(name, -4 * C.res / 72.0D0) END
+  END
 END Anchor;
 
 PROCEDURE (w: Writer) Link*(text-: ARRAY OF CHAR);
-BEGIN NotYet(WLink, "a link or anchor is")
+  VAR v: ARRAY 4 OF INTEGER; i: LONGINT; name: S.String;
+BEGIN
+  IF C.LinkBox(text, v, i) THEN
+    name := C.Pref(text, i + 1); name := S.Concat("Anchor$", name^);
+    AddAnnot(v, name, Rest(text, i + 1), FALSE, C.linkcolor, C.linkborder, C.linkborderstyle)
+  END
 END Link;
 
 PROCEDURE (w: Writer) ULink*(text-: ARRAY OF CHAR);
-BEGIN NotYet(WLink, "a link or anchor is")
+  VAR v: ARRAY 4 OF INTEGER; i: LONGINT; uri: S.String;
+BEGIN
+  IF C.LinkBox(text, v, i) THEN
+    uri := Rest(text, i + 1);
+    AddAnnot(v, uri, uri, TRUE, C.ulinkcolor, C.ulinkborder, C.ulinkborderstyle)
+  END
 END ULink;
 
 PROCEDURE (w: Writer) Picture*(text-: ARRAY OF CHAR);
@@ -2211,9 +2372,209 @@ BEGIN
   END
 END PdfBox;
 
+(* (x, y) moved by m *)
+PROCEDURE Apply(VAR m: Matrix; x, y: LONGREAL; VAR px, py: LONGREAL);
+BEGIN
+  px := m[0] * x + m[2] * y + m[4]; py := m[1] * x + m[3] * y + m[5]
+END Apply;
+
+(* The three numbers of SetLinkColor's or SetLinkBorder's text, as
+   PDF's: a NaN 0, and a color's clamped to 0 .. 1, a border's
+   infinity 0 (#5a) *)
+PROCEDURE Three(o: Out.Stream; text: S.String; color: BOOLEAN);
+  VAR i: LONGINT; k: INTEGER; x: LONGREAL;
+BEGIN
+  i := 0;
+  FOR k := 0 TO 2 DO
+    x := Reals.Strtod(text^, i);
+    IF x # x THEN x := 0
+    ELSIF color THEN
+      IF x < 0 THEN x := 0 ELSIF x > 1 THEN x := 1 END
+    ELSIF ABS(x) > MAX(LONGREAL) THEN x := 0
+    END;
+    IF k > 0 THEN Out.Char(o, " ") END;
+    P.Real(o, x, 4)
+  END
+END Three;
+
+(* The view of destination d: its page, and the point at the window's
+   top left, 4 points left of troff's left edge and at d's place, moved
+   as the page's content is (#3a) *)
+PROCEDURE View(o: Out.Stream; d: Dest; VAR m: Matrix; kids: Ints);
+  VAR x, y: LONGREAL;
+BEGIN
+  Apply(m, -4 * C.res / 72.0D0, -d.v, x, y);
+  Out.Char(o, "["); P.Ref(o, kids[d.pg]); Out.String(o, " /XYZ ");
+  P.Real(o, x, 3); Out.Char(o, " "); P.Real(o, y, 3); Out.String(o, " 0]")
+END View;
+
+(* Whether link a goes somewhere: if not, to an anchor never made on a
+   page shown, it is warned of, to be left out (#4a) *)
+PROCEDURE Anchored(a: Annot): BOOLEAN;
+  VAR line: LONGINT; printed: INTEGER;
+BEGIN
+  IF ~a.uri & (FindDest(a.target^) = NIL) THEN
+    (* told of at the end, but at the line and page of the link *)
+    line := C.lineno; printed := C.printed;
+    C.lineno := a.line; C.printed := a.printed;
+    RoffDiag.Begin; RoffDiag.String('a link to "'); RoffDiag.String(a.raw^);
+    RoffDiag.String('", which is never anchored: left out'); C.Fail(FALSE);
+    C.lineno := line; C.printed := printed;
+    RETURN FALSE
+  END;
+  RETURN TRUE
+END Anchored;
+
+(* Link a, as an annotation *)
+PROCEDURE WriteAnnot(a: Annot; VAR m: Matrix);
+  VAR o: Out.Stream; x0, y0, x1, y1, t: LONGREAL;
+BEGIN
+  o := pdf.out;
+  Apply(m, a.v[0], -a.v[1], x0, y0); Apply(m, a.v[2], -a.v[3], x1, y1);
+  IF x0 > x1 THEN t := x0; x0 := x1; x1 := t END;
+  IF y0 > y1 THEN t := y0; y0 := y1; y1 := t END;
+  Out.String(o, "<< /Type /Annot /Subtype /Link /Rect [");
+  P.Real(o, x0, 3); Out.Char(o, " "); P.Real(o, y0, 3); Out.Char(o, " ");
+  P.Real(o, x1, 3); Out.Char(o, " "); P.Real(o, y1, 3); Out.Char(o, "]"); Out.Ln(o);
+  Out.String(o, "/C ["); Three(o, a.color, TRUE); Out.Char(o, "]");
+  IF a.style # NIL THEN
+    Out.String(o, " /BS << "); Out.String(o, a.style^); Out.String(o, " >>")
+  ELSE
+    Out.String(o, " /Border ["); Three(o, a.border, FALSE); Out.Char(o, "]")
+  END;
+  Out.Ln(o);
+  IF a.uri THEN
+    Out.String(o, "/A << /S /URI /URI "); P.String(o, a.target^); Out.String(o, " >>")
+  ELSE
+    Out.String(o, "/Dest "); P.Name(o, a.target^)
+  END;
+  Out.String(o, " >>"); Out.Ln(o)
+END WriteAnnot;
+
+(* The links of each page, as annotations, in annotRefs[pg] the array
+   of them (0 if none) *)
+PROCEDURE WriteAnnots(VAR m: Matrix; VAR annotRefs: Ints);
+  VAR a, b: Annot; o: Out.Stream; n, i, pg: INTEGER; refs: Ints;
+BEGIN
+  NEW(annotRefs, npages);
+  FOR pg := 0 TO npages - 1 DO annotRefs[pg] := 0 END;
+  o := pdf.out;
+  a := annots;
+  WHILE a # NIL DO
+    (* the links of a's page, a to b *)
+    pg := a.pg; n := 0; b := a;
+    WHILE (b # NIL) & (b.pg = pg) DO INC(n); b := b.next END;
+    NEW(refs, n); n := 0;
+    WHILE a # b DO
+      IF Anchored(a) THEN
+        i := P.Reserve(pdf); P.Begin(pdf, i); WriteAnnot(a, m); P.End(pdf);
+        refs[n] := i; INC(n)
+      END;
+      a := a.next
+    END;
+    IF n > 0 THEN
+      annotRefs[pg] := P.Reserve(pdf); P.Begin(pdf, annotRefs[pg]);
+      Out.Char(o, "[");
+      FOR i := 0 TO n - 1 DO
+        IF (i > 0) & (i MOD 10 = 0) THEN Out.Ln(o) ELSE Out.Char(o, " ") END;
+        P.Ref(o, refs[i])
+      END;
+      Out.String(o, " ]"); Out.Ln(o);
+      P.End(pdf)
+    END
+  END
+END WriteAnnots;
+
+(* The named destinations, as a dictionary, its object's number, or 0 if
+   there are none (#2a) *)
+PROCEDURE WriteDests(VAR m: Matrix; kids: Ints): INTEGER;
+  VAR d: Dest; o: Out.Stream; n: INTEGER;
+BEGIN
+  IF dests = NIL THEN RETURN 0 END;
+  o := pdf.out;
+  n := P.Reserve(pdf); P.Begin(pdf, n);
+  Out.String(o, "<<"); Out.Ln(o);
+  d := dests;
+  WHILE d # NIL DO
+    P.Name(o, d.name^); Out.Char(o, " "); View(o, d, m, kids); Out.Ln(o);
+    d := d.link
+  END;
+  Out.String(o, ">>"); Out.Ln(o);
+  P.End(pdf);
+  RETURN n
+END WriteDests;
+
+(* The bookmarks, as the document's outline, its object's number, or 0
+   if there are none: dpost's orderbookmarks makes the tree, and an
+   item's /Count is the number of items under it that show, negative if
+   it is closed *)
+PROCEDURE WriteOutline(): INTEGER;
+  VAR o: Out.Stream; root, i, p, n: INTEGER; b: C.Bookmarks;
+    refs, first, last, next, prev, shown: Ints;
+    name: ARRAY 32 OF CHAR;
+BEGIN
+  n := C.nbookmarks;
+  IF n = 0 THEN RETURN 0 END;
+  C.OrderBookmarks;
+  b := C.bookmarks; o := pdf.out;
+  NEW(refs, n); NEW(first, n + 1); NEW(last, n + 1); NEW(next, n);
+  NEW(prev, n); NEW(shown, n + 1);
+  root := P.Reserve(pdf);
+  (* the tree, the root at index n *)
+  FOR i := 0 TO n DO first[i] := -1; last[i] := -1; shown[i] := 0 END;
+  FOR i := 0 TO n - 1 DO
+    refs[i] := P.Reserve(pdf);
+    IF b[i].parent >= 0 THEN p := b[i].parent ELSE p := n END;
+    next[i] := -1; prev[i] := last[p];
+    IF last[p] >= 0 THEN next[last[p]] := i ELSE first[p] := i END;
+    last[p] := i
+  END;
+  (* how many show under each, children after their parents *)
+  FOR i := n - 1 TO 0 BY -1 DO
+    IF b[i].parent >= 0 THEN p := b[i].parent ELSE p := n END;
+    INC(shown[p]);
+    IF ~b[i].closed THEN INC(shown[p], shown[i]) END
+  END;
+  FOR i := 0 TO n - 1 DO
+    P.Begin(pdf, refs[i]);
+    Out.String(o, "<< /Title "); Out.String(o, b[i].Title^); Out.Ln(o);
+    Out.String(o, "/Parent ");
+    IF b[i].parent >= 0 THEN P.Ref(o, refs[b[i].parent]) ELSE P.Ref(o, root) END;
+    IF prev[i] >= 0 THEN Out.String(o, " /Prev "); P.Ref(o, refs[prev[i]]) END;
+    IF next[i] >= 0 THEN Out.String(o, " /Next "); P.Ref(o, refs[next[i]]) END;
+    IF first[i] >= 0 THEN
+      Out.String(o, " /First "); P.Ref(o, refs[first[i]]);
+      Out.String(o, " /Last "); P.Ref(o, refs[last[i]]);
+      Out.String(o, " /Count ");
+      IF b[i].closed THEN Out.Int(o, -shown[i]) ELSE Out.Int(o, shown[i]) END
+    END;
+    name := "Bookmark$"; p := 9; Num(name, p, i); name[p] := 0X;
+    (* none if it was made where no page is shown (#4a) *)
+    IF FindDest(name) # NIL THEN Out.String(o, " /Dest "); P.Name(o, name) END;
+    Out.String(o, " >>"); Out.Ln(o);
+    P.End(pdf)
+  END;
+  P.Begin(pdf, root);
+  Out.String(o, "<< /Type /Outlines /First "); P.Ref(o, refs[first[n]]);
+  Out.String(o, " /Last "); P.Ref(o, refs[last[n]]);
+  Out.String(o, " /Count "); Out.Int(o, shown[n]); Out.String(o, " >>"); Out.Ln(o);
+  P.End(pdf);
+  RETURN root
+END WriteOutline;
+
+(* An entry of the document's information, if it was given: its value
+   is the pdfmark's string, which is PDF's too *)
+PROCEDURE InfoEntry(o: Out.Stream; key-: ARRAY OF CHAR; value: S.String);
+BEGIN
+  IF value # NIL THEN
+    Out.Ln(o); Out.String(o, key); Out.Char(o, " "); Out.String(o, value^)
+  END
+END InfoEntry;
+
 (* The objects written at the end, and the file *)
 PROCEDURE Finish;
-  VAR m: Matrix; s, o: Out.Stream; i, info: INTEGER; kids: Ints;
+  VAR m: Matrix; s, o: Out.Stream; i, info, destsObj, outline: INTEGER;
+    kids, annotRefs: Ints;
     urx, ury: LONGREAL; d: Date.Date; msg: S.String; text: ARRAY 64 OF CHAR;
 BEGIN
   IF ~Date.Get(d, msg) THEN
@@ -2237,8 +2598,11 @@ BEGIN
 
   PageBox(urx, ury);
   NEW(kids, npages);
+  FOR i := 0 TO npages - 1 DO kids[i] := P.Reserve(pdf) END;
+  WriteAnnots(m, annotRefs);
+  destsObj := WriteDests(m, kids);
+  outline := WriteOutline();
   FOR i := 0 TO npages - 1 DO
-    kids[i] := P.Reserve(pdf);
     P.Begin(pdf, kids[i]);
     Out.String(o, "<< /Type /Page /Parent "); P.Ref(o, pagesObj);
     Out.String(o, " /MediaBox [0 0 "); P.Real(o, urx, 3); Out.Char(o, " ");
@@ -2249,7 +2613,9 @@ BEGIN
     Out.Ln(o);
     Out.String(o, "/Resources "); P.Ref(o, resources);
     Out.String(o, " /Contents ["); P.Ref(o, prefix); Out.Char(o, " ");
-    P.Ref(o, contents[i]); Out.String(o, "] >>"); Out.Ln(o);
+    P.Ref(o, contents[i]); Out.Char(o, "]");
+    IF annotRefs[i] # 0 THEN Out.String(o, " /Annots "); P.Ref(o, annotRefs[i]) END;
+    Out.String(o, " >>"); Out.Ln(o);
     P.End(pdf)
   END;
 
@@ -2264,8 +2630,15 @@ BEGIN
 
   P.Begin(pdf, catalog);
   Out.String(o, "<< /Type /Catalog /Pages "); P.Ref(o, pagesObj);
-  IF copies > 1 THEN
-    Out.String(o, " /ViewerPreferences << /NumCopies "); Out.Int(o, copies);
+  IF destsObj # 0 THEN Out.String(o, " /Dests "); P.Ref(o, destsObj) END;
+  IF outline # 0 THEN
+    Out.String(o, " /Outlines "); P.Ref(o, outline);
+    Out.String(o, " /PageMode /UseOutlines")  (* #6a *)
+  END;
+  IF (copies > 1) OR (C.title # NIL) THEN
+    Out.String(o, " /ViewerPreferences <<");
+    IF C.title # NIL THEN Out.String(o, " /DisplayDocTitle true") END;
+    IF copies > 1 THEN Out.String(o, " /NumCopies "); Out.Int(o, copies) END;
     Out.String(o, " >>")
   END;
   Out.String(o, " >>"); Out.Ln(o);
@@ -2275,8 +2648,10 @@ BEGIN
   P.Begin(pdf, info);
   Out.String(o, "<< /Producer "); P.String(o, Producer);
   Date.Pdf(d, text);
-  Out.String(o, " /CreationDate "); Out.String(o, text); Out.String(o, " >>");
-  Out.Ln(o);
+  Out.String(o, " /CreationDate "); Out.String(o, text);
+  InfoEntry(o, "/Title", C.title); InfoEntry(o, "/Author", C.author);
+  InfoEntry(o, "/Subject", C.subject); InfoEntry(o, "/Keywords", C.keywords);
+  Out.String(o, " >>"); Out.Ln(o);
   P.End(pdf);
 
   Fonts.Write(pdf);
@@ -2316,6 +2691,9 @@ BEGIN
   lineWidth := 0.3D0; lastc := 0; psDev := NIL; psAfms := NIL; color := DefaultColor; wantcolor := FALSE; reverse := FALSE;
   lastend := 0; dYSet := FALSE; dY1 := 0; dY2 := 0;
   Gray(backColor, 0);
+  FOR i := 0 TO NDestHash - 1 DO destTab[i] := NIL END;
+  dests := NIL; lastDest := NIL; annots := NIL; lastAnnot := NIL;
+  placed := FALSE; encoding := PlainEncoding;
   ResetText; ResetDrawing;
   F.fatal := FontFatal; F.mounted := Mounted;
   (* what DpostSupply writes is dpost's PostScript: only its messages

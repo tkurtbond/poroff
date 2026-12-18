@@ -1,0 +1,39 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V12000
+cA
+x X Anchor 12000,72000 sec1
+x X Anchor -5,0 a b	cé
+x X Anchor name
+x X Anchor 99999999999 big
+x X Link 72000,13000,144000,3000 sec1
+x X SetLinkColor 1 0.5 0.1234565
+x X SetLinkBorder 0 0 2
+x X Link 1,2,3 x
+x X Link 1,,,2,3,-2147483648 y
+x X SetBorderStyle /S /U /W 1
+x X Link 1,2,3,4 z
+x X SetLinkBorder 1e40 -0 nan
+x X Link 1,2,3,4 w
+x X ULink 1,2,3,4 http://x.org/a(b)\\c
+x X SetULinkColor inf -INFINITY 3.4028235e38
+x X SetUBorderStyle /S /D
+x X ULink 5,6,7,8 mailto:q
+x X SetULinkBorder .5 1e-50 0x10
+x X ULink 5,6,7,8 u
+x X Link
+x X Anchor
+x X Link 1 2 3 4 n
+x X SetLinkColor 3.40282356779733661637539395458142568448e38 3.4028235677973366e38 -3.40282357e38
+x X Link 1,2,3,4 c
+n12000 0
+x trailer
+V792000
+x stop

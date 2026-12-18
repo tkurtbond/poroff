@@ -294,6 +294,25 @@ and
 .B rf
 are warned of and left out.
 .PP
+The marks troff's
+.B \eX
+gives for PDF
+.RB ( "x X PDFMark" ,
+.BR Anchor ,
+.BR Link ,
+.BR ULink ,
+and the links' colors and borders)
+are made what
+.I ps2pdf
+makes of
+.IR dpost 's:
+the document's title, author, subject and keywords,
+an outline of the bookmarks, shown when the document is opened,
+a named destination for each bookmark and anchor,
+and links to them, or to a URI, on their pages.
+A link to a name that is never anchored
+is warned of and left out.
+.PP
 The page is the paper that
 .B .papersize
 or
@@ -382,9 +401,12 @@ as is a font's own file that can't be embedded.
 .SH BUGS
 .I Dpdf
 is being written.
-For now it sets text, in every font troff mounts or supplies, drawing, colors and the characters of
-.BR charlib .
-Marks, links, bookmarks and pictures
+For now it sets text, in every font troff mounts or supplies, drawing, colors, the characters of
+.BR charlib ,
+and the marks, links and bookmarks for PDF.
+Pictures, and
+.BR \-M 's
+printer's marks,
 are warned of and passed over.
 .SH "SEE ALSO"
 .IR dpost (1),

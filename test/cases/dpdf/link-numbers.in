@@ -1,0 +1,43 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V12000
+cA
+x X Anchor 12000 a
+
+x X SetLinkColor 0x10 0X1.8p3 0x.8
+x X Link 1,2,3,4 a
+x X SetLinkColor 0x1p-149 0x1p-150 0x1.000001p0
+x X Link 1,2,3,4 a
+x X SetLinkColor 0x1.0000010000000001p0 0x1.fffffefffffffffffp127 0x1.ffffffp127
+x X Link 1,2,3,4 a
+x X SetLinkColor 0x1p128 0xp3 0x
+x X Link 1,2,3,4 a
+x X SetLinkColor 0x.p1 0x1P+2 0x1p
+x X Link 1,2,3,4 a
+x X SetLinkColor 0x1pq nan(abc_1) nan(
+x X Link 1,2,3,4 a
+x X SetLinkColor nan(x NaNq infinit
+x X Link 1,2,3,4 a
+x X SetLinkColor Infinity -inf +0x8
+x X Link 1,2,3,4 a
+x X SetLinkColor 1e 1e+ .e1
+x X Link 1,2,3,4 a
+x X SetLinkColor . -.5e-3 123456789012
+x X Link 1,2,3,4 a
+x X SetLinkColor 1.5e-45 7e-46 0.000000000000000000000000000000000000000000000700649232162408535461864791644958065640130970938257885878534141944895541342930300743319094181060791015625
+x X Link 1,2,3,4 a
+x X SetLinkColor 3.4028235e38 3.40282356e38 1e-38
+x X Link 1,2,3,4 a
+x X SetLinkColor abc 7 2
+x X Link 1,2,3,4 a
+n12000 0
+x trailer
+V792000
+x stop
