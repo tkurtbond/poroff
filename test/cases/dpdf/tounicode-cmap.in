@@ -1,0 +1,18 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+x font 6 TC ../../embed/tiny.otf 4
+s10
+f6
+H72000
+V12000
+cA
+h5000
+CPSpilcrow
+n12000 0
+x trailer
+V792000
+x stop

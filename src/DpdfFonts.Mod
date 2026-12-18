@@ -341,6 +341,18 @@ BEGIN
   Hex2(s, c DIV 100H); Hex2(s, c MOD 100H)
 END Utf16;
 
+(* The text of code c of t: its glyph's name's, else, if t is
+   embedded, the code the font's cmap gives the glyph (a name no table
+   knows, as Linux Libertine's "pilcrow") *)
+PROCEDURE CodeText(t: Font; c: INTEGER; VAR u: ARRAY OF LONGINT; VAR n: INTEGER);
+BEGIN
+  Unicode(t.names[c]^, u, n);
+  IF (n = 0) & (t.embed # NIL) THEN
+    u[0] := Embed.GlyphUnicode(t.embed, Embed.Gid(t.embed, t.names[c]^));
+    IF u[0] > 0 THEN n := 1 END
+  END
+END CodeText;
+
 (* t's ToUnicode map, as object obj *)
 PROCEDURE ToUnicode(f: P.File; t: Font; obj: LONGINT);
   CONST Block = 100;  (* the most a beginbfchar may have *)
@@ -361,7 +373,7 @@ BEGIN
   count := 0;
   FOR c := 1 TO 255 DO
     IF t.names[c] # NIL THEN
-      Unicode(t.names[c]^, u, n);
+      CodeText(t, c, u, n);
       IF n > 0 THEN codes[count] := c; INC(count) END
     END
   END;
@@ -371,7 +383,7 @@ BEGIN
     IF n > Block THEN n := Block END;
     Out.Int(s, n); Out.String(s, " beginbfchar"); Out.Ln(s);
     FOR j := k TO k + n - 1 DO
-      c := codes[j]; Unicode(t.names[c]^, u, m);
+      c := codes[j]; CodeText(t, c, u, m);
       Out.Char(s, "<"); Hex2(s, c); Out.String(s, "> <");
       FOR i := 0 TO m - 1 DO Utf16(s, u[i]) END;
       Out.Char(s, ">"); Out.Ln(s)

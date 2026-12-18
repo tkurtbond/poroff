@@ -8620,7 +8620,41 @@ until the user asks for it.
   standard fonts; 3, embedded fonts; 4, drawing, colors and paper;
   5, marks and links; 6, pictures; 7, the corpus and the hosts.
 
-#### Phase 16.4, chunk 6: pictures (Open)
+#### Phase 16.4, chunk 7: the corpus and the hosts (Open)
+
+A survey (2026-12-18, on atla, gs 10.06.0, poppler 26.01.0): each of
+the corpus's 75 dpost runs, its ditroff from poroff's own tools, set
+by `dpost | ps2pdf` and by `dpdf` (dpost's `-e4` warned of and passed
+over), and the two PDFs compared:
+
+- Drawn by `pdftoppm -r 50 -gray`, every page of every run agrees
+  within 25% grey, but for 1.1% of one page of the troff manual
+  (`doc/troff`, its page 25) and 0.04% of one of `test/tbl`'s.
+- By `pdftotext -raw`, the characters (order and spaces aside) are
+  the same once ps2pdf's ligatures (U+FB00 to U+FB04) are spelled out
+  and its U+2206 taken as U+0394, but in four runs, where dpdf gives
+  Symbol's glyphs their Unicode codes and ps2pdf private ones
+  (`registerserif` U+00AE for U+F6DA, `copyrightserif` U+00A9 for
+  U+F6D9, `trademarkserif` U+2122 for U+F6DB, `radicalex` U+203E for
+  U+F8E5) or another (`Omega` U+03A9 for U+2126), and doc/just's two
+  pilcrows, which neither gave a code. The 1.1% of the troff manual's
+  page 25 is still to be looked at.
+- The one run with no PDF from dpdf, `tbl tbl.doc | troff -mpm`,
+  stops both, and the reference dpost, with "unknown input character
+  51 )".
+- `pdftotext -layout` differs in most runs, its columns placed by
+  positions a fraction of a point apart; it is no measure.
+
+Fixed (2026-12-18): a glyph of an embedded single-byte font whose
+name no table knows (Linux Libertine's `pilcrow`) had no ToUnicode
+entry; its text now comes from the font's cmap, as a CIDFont's did
+(`DpdfFonts.CodeText`). `tools/mkembedtests` gives `tiny.otf` a
+`pilcrow` glyph at U+00B6, and `test/cases/dpdf/tounicode-cmap`
+sets it; turning the fallback off fails that case. The three cases
+embedding `tiny.otf` change only in its subset's tag, length and the
+offsets after it.
+
+#### Phase 16.4, chunk 6: pictures (Done, 2026-12-18)
 
 Besides the overall #6a and #7a (EPS through gs as a PDF form, `x X
 PS` and `PSSetup` warned of, JPEG and PNG), the user's choices
@@ -8813,7 +8847,7 @@ five x86 BSD hosts: `make test` passes on all five, dpdf's 120 cases
 on four and 116 on cymoril, its four SVG cases skipped there
 (2026-12-17).
 
-##### Phase 16.4, chunk 6, part 4: dpost's PDF and SVG pictures
+##### Phase 16.4, chunk 6, part 4: dpost's PDF and SVG pictures (Done)
 
 Done (2026-12-18, poc 0.21.0, on atla):
 heirloom's dpost copies any picture into its output as PostScript, so

@@ -10,7 +10,9 @@
 # (data/font/devps).
 #
 #   tiny.ttf      TrueType, glyf outlines, post 2.0 names, a cmap
-#   tiny.otf      CFF, name-keyed
+#   tiny.otf      CFF, name-keyed, with one glyph more, "pilcrow" at
+#                 U+00B6, a name no table of poroff's knows, so its
+#                 text comes from the cmap alone
 #   tinycid.otf   CFF, CID-keyed (ROS Adobe-Identity-0), each glyph's
 #                 CID 100 more than its index, so a reader that took
 #                 the one for the other would draw the wrong glyph
@@ -56,6 +58,13 @@ def glyphs():
     g = {n: (w, b) for n, w, b in urw.afm_glyphs("R")}
     out = [(n, *g[n], 0x20 + k) for k, n in enumerate(urw.SMALL[:95])]
     return out + [(n, *g[n], c) for n, c in EXTRA]
+
+
+def pilcrow():
+    """the glyph only tiny.otf has: paragraph's metrics, a name no
+    table knows"""
+    g = {n: (w, b) for n, w, b in urw.afm_glyphs("R")}
+    return ("pilcrow", *g["paragraph"], 0xB6)
 
 
 def cmap(gs):
@@ -196,7 +205,7 @@ def main():
     os.makedirs(d, exist_ok=True)
     gs = glyphs()
     urw.write(d + "/tiny.ttf", truetype("TinyTrue", gs))
-    urw.write(d + "/tiny.otf", opentype("TinyCFF", gs, False))
+    urw.write(d + "/tiny.otf", opentype("TinyCFF", gs + [pilcrow()], False))
     urw.write(d + "/tinycid.otf", opentype("TinyCID", gs, True))
     t1, subrs, extra = t1extra(gs)
     c, e, t = urw.type1("TinyType1", t1, "bin", subrs, extra)
