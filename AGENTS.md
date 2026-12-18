@@ -610,7 +610,13 @@ puts them, the reading of `x X PI` shared with dpost
 (`src/DpostPicture.Mod`); test pictures from `tools/mkpictests` in
 `test/pictures`. Its 106 cases pass, `make test` passes and valgrind
 is clean on dpdf's and dpost's cases; the tests pass on the five x86
-BSD hosts.
+BSD hosts. Part 2 is done (2026-12-17, on atla): dpdf places JPEG and
+PNG pictures as images (`src/DpdfImage.Mod`), a JPEG's data as it is,
+turned by its EXIF orientation, a PNG's decoded or, unless `-d`, its
+data as it is with PNG's predictors, alpha a soft mask, ICC profiles
+embedded (the user's #1a to #4a); test pictures from
+`tools/mkpictests`. Its 115 cases pass, `make test` passes and
+valgrind is clean on dpdf's cases.
 Phase 17.6 is done (2026-12-16, the user's #1b #2c #3a): the data
 is in `data/tmac`, `font`, `nterm`, `hyphen` and `pub`, installed
 directly under `$(PREFIX)/lib/poroff`, without upstream's `doctools`

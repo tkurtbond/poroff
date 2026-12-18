@@ -8703,6 +8703,49 @@ Done (2026-12-17, poc 0.21.0, on atla):
   BSD hosts: there `make test` passes, and dpdf's 106 cases,
   the gs ones among them (2026-12-17).
 
+##### Phase 16.4, chunk 6, part 2: JPEG and PNG (Done)
+
+Done (2026-12-17, poc 0.21.0, on atla): `src/DpdfImage.Mod`. A JPEG's
+data is put in as it is (`/DCTDecode`); a PNG's IDAT data is put in as
+it is, with PNG's predictors (`/Predictor 15`), when it is grey, RGB
+or paletted with no `tRNS` and isn't interlaced, else it is decoded
+(Adam7 too), its alpha made an `/SMask` (a palette's alphas an 8-bit
+one) and a grey or RGB `tRNS` a `/Mask`. Under `-d` a PNG is always
+decoded, its samples written uncompressed (#9a). Each image is drawn
+by a form, so part 1's placing serves. Arithmetic-coded, lossless,
+hierarchical and 12-bit JPEGs and damaged PNGs (a critical chunk's CRC
+wrong, data cut short, a filter above 4, an unknown critical chunk)
+are warned of and passed over; a page but 1 has "no page". Adobe's
+CMYK JPEGs take the inverted `/Decode`, and an Adobe RGB JPEG with
+transform 0 `/ColorTransform 0`. A picture larger than 1 GiB decoded
+is warned of as too large. The test pictures are made by
+`tools/mkpictests` (Python with Pillow; the sRGB profile's date
+pinned, so they are the same every run), and nine cases
+(`test/cases/dpdf/img-*`) place them.
+
+Checked on atla: every image's samples, as pdfimages gives them back,
+are Pillow's decoding of the picture (the 16-bit ones compared raw),
+alpha and keys included; pdftoppm draws the EXIF orientations 3 and 6
+as Pillow's `exif_transpose` turns them, and the CMYK JPEG not
+inverted; qpdf finds no errors. The direct path (no `-d`) isn't in a
+case, since zlib and zlib-ng compress differently, so it was checked
+by hand: for the four PNG cases, pdfimages gives the same images as
+under `-d`, with `/Predictor 15` used for seven of them. Mutations of
+the EXIF 6 matrix and of Paeth's tie-break (`paeth.png`, nine ties
+where pb = pc < pa) are caught by the cases. dpdf's 115 cases pass,
+`make test` passes and valgrind is clean on dpdf's cases (115 runs).
+
+The user's choices (2026-12-17, "#1a #2a #3a #4a"):
+
+- #1a: a JPEG's EXIF orientation is applied, as viewers and img2pdf
+  apply it (pdfTeX doesn't).
+- #2a: an ICC profile (PNG's `iCCP`, JPEG's `APP2`) is embedded as an
+  `/ICCBased` colour space.
+- #3a: PNG's `gAMA`, `cHRM` and `sRGB` are ignored, the samples taken
+  as device colour, as pdfTeX and img2pdf take them.
+- #4a: the picture's shape comes from its density (JFIF's, `pHYs`),
+  so pixels that aren't square come out as the image means them.
+
 #### Phase 16.4, chunk 5: PDF marks and links
 
 Done (2026-12-17, poc 0.21.0, on atla): `x X PDFMark`, `Anchor`,

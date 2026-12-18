@@ -332,12 +332,26 @@ is made PDF by
 .IR gs (1),
 which must be on the
 .BR PATH .
+A JPEG or PNG picture is placed as an image,
+its shape set by its density (JFIF's, or a PNG's
+.BR pHYs ),
+a JPEG turned as its EXIF orientation says,
+either with its ICC profile,
+a PNG's transparency kept as a soft mask or a color key;
+its gamma and chromaticities
+.RB ( gAMA ,
+.BR cHRM ,
+.BR sRGB )
+are not read.
 A picture that can't be placed
 (an encrypted PDF, a page it hasn't,
 PostScript that fails in
 .IR gs ,
 or no
-.IR gs )
+.IR gs ,
+a damaged JPEG or PNG,
+or a JPEG PDF can't hold: lossless, hierarchical,
+arithmetic-coded, or of 12-bit samples)
 is warned of and passed over.
 .PP
 The marks troff's
@@ -453,9 +467,9 @@ as is a font's own file that can't be embedded.
 is being written.
 For now it sets text, in every font troff mounts or supplies, drawing, colors, the characters of
 .BR charlib ,
-pictures in PDF, EPS and PostScript,
+pictures in PDF, EPS, PostScript, JPEG and PNG,
 and the marks, links and bookmarks for PDF.
-Pictures in JPEG, PNG and SVG,
+Pictures in SVG,
 and
 .BR \-M 's
 printer's marks,

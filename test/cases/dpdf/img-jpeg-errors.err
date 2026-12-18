@@ -1,0 +1,5 @@
+dpdf: picture ../../pictures/lossless.jpg is a lossless JPEG, which PDF can't hold: passed over (line 13)
+dpdf: picture ../../pictures/arith.jpg is an arithmetic-coded JPEG, which PDF can't hold: passed over (line 15)
+dpdf: picture ../../pictures/twelve.jpg is a JPEG of 12-bit samples, which PDF can't hold: passed over (line 17)
+dpdf: picture ../../pictures/cut.jpg is a damaged JPEG: passed over (line 19)
+dpdf: picture ../../pictures/rgb.jpg has no page 2 (it has 1): passed over (line 21)

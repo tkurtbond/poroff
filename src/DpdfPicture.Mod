@@ -14,6 +14,7 @@ MODULE DpdfPicture;
    over, its error then told on gs's standard error and raised again,
    so that gs fails. showpage and its kin do nothing, as in dpost's
    ps_include.ps, and quit too; the page is shown once, at the end.
+   A JPEG or PNG picture is made an image by DpdfImage.
 
    A form made is kept, for the same picture again: by its page and its
    bytes, whatever its name, since an in-line picture may have a file's
@@ -22,7 +23,7 @@ MODULE DpdfPicture;
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 
 IMPORT S := RoffStrings, Out := DpostOut, P := PdfFile,
-  Pic := DpostPicture, PdfRead, RoffPipe, UnixProcesses;
+  Pic := DpostPicture, Image := DpdfImage, PdfRead, RoffPipe, UnixProcesses;
 
 CONST
   (* what a picture is, by its first bytes *)
@@ -233,6 +234,27 @@ BEGIN
   RETURN TRUE
 END FromPs;
 
+(* The JPEG or PNG picture sp made an image in f, drawn by a form; it
+   has one page *)
+PROCEDURE FromImage(VAR sp: Pic.Spec; f: P.File; compress: BOOLEAN; kind: INTEGER;
+    VAR form: Form; VAR why: ARRAY OF CHAR): BOOLEAN;
+  VAR box: ARRAY 4 OF LONGREAL; o: Out.Stream; t: S.String; n: LONGINT; ok: BOOLEAN;
+BEGIN
+  IF sp.page # 1 THEN
+    o := Out.New(); Out.String(o, "has no page "); Out.Int(o, sp.page);
+    Out.String(o, " (it has 1)"); Flatten(o, t, n); COPY(t^, why);
+    RETURN FALSE
+  END;
+  IF kind = KindJPEG THEN ok := Image.Jpeg(sp.data^, sp.n, f, form.num, box, why)
+  ELSE ok := Image.Png(sp.data^, sp.n, f, compress, form.num, box, why)
+  END;
+  IF ok THEN
+    form.llx := box[0]; form.lly := box[1]; form.urx := box[2]; form.ury := box[3];
+    form.dx := 0; form.dy := 0
+  END;
+  RETURN ok
+END FromImage;
+
 (* sp's picture made a form in f, or the one made before for it;
    FALSE, with why, if it can't be. compress FALSE asks gs not to
    compress. *)
@@ -250,8 +272,7 @@ BEGIN
   CASE kind OF
   | KindPDF: ok := FromPdf(sp, f, form, why)
   | KindPS: ok := FromPs(sp, f, compress, form, why)
-  | KindJPEG: COPY("is JPEG, which dpdf can't place yet", why); ok := FALSE
-  | KindPNG: COPY("is PNG, which dpdf can't place yet", why); ok := FALSE
+  | KindJPEG, KindPNG: ok := FromImage(sp, f, compress, kind, form, why)
   END;
   IF ok THEN
     NEW(m); m.name := sp.name; m.data := sp.data; m.n := sp.n; m.page := sp.page;

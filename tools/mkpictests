@@ -21,17 +21,42 @@
 #   damaged.pdf  plain.pdf with its startxref pointing at nothing, so
 #                its objects must be found by scanning
 #
-# and the PostScript ones, which dpdf makes PDF through gs (so their
-# cases hold the version of gs that made them, in a .gs file):
+# and the PostScript ones, which dpdf makes PDF through gs (their cases'
+# output the same under gs 10.06 to 10.08):
 #
 #   rich.eps     an EPS file with fills, colors, a line and text
 #   two.ps       PostScript of two pages, as %%Page comments mark them
 #   empty.eps    an EPS file whose bounding box is empty
 #   bad.ps       PostScript that ends in an error
 #
+# and the JPEG and PNG ones (Phase 16.4, chunk 6, part 2), the PNGs
+# written here byte by byte, every filter and interlacing among them,
+# the JPEGs' coded data made by PIL (so a newer libjpeg may change
+# them) with their markers put in here:
+#
+#   gray8.png, gray2.png   grey, 8 and 2 bits, every row filter in turn
+#   paeth.png    grey, every row by Paeth, its ties common
+#   rgb16.png    RGB, 16 bits, with a pHYs of 2:1
+#   pal4.png     a palette of 4 bits; paltrns.png with its alphas (tRNS)
+#   graykey.png, rgbkey.png  grey and RGB with a colour key (tRNS)
+#   rgba.png, ga16.png   RGB with alpha, 8 bits; grey with alpha, 16
+#   inter.png, inter2.png  Adam7-interlaced: RGB, 8 bits; palette, 2
+#   icc.png      RGB with an iCCP sRGB profile
+#   crc.png, short.png, filter.png, chunk.png  damaged: a bad CRC, too
+#                little data, a filter of 5, a critical chunk unknown
+#   rgb.jpg, gray.jpg  JFIF, density 1:2; grey
+#   cmyk.jpg     CMYK with Adobe's APP14 (stored inverted)
+#   exif6.jpg, exif3.jpg  EXIF orientations 6 (little-endian) and 3
+#   icc.jpg      an sRGB profile in two APP2 chunks
+#   iccgray.jpg  RGB with a grey profile, which doesn't fit
+#   lossless.jpg, arith.jpg, twelve.jpg, cut.jpg  refused: lossless,
+#                arithmetic-coded, 12-bit, ending before its scan
+#
 # Part of poroff's tests: BSD 3-Clause (LICENSE).
 
+import io
 import os
+import struct
 import sys
 import zlib
 
@@ -215,6 +240,231 @@ nosuchoperator
 %%EOF
 """
 
+
+# ---- PNG ----
+
+def chunk(kind, data):
+    return (struct.pack(">I", len(data)) + kind + data
+            + struct.pack(">I", zlib.crc32(kind + data) & 0xffffffff))
+
+def paeth(a, b, c):
+    p = a + b - c
+    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+    if pa <= pb and pa <= pc:
+        return a
+    return b if pb <= pc else c
+
+def filt(rows, bpp, first=0, only=None):
+    # each row filtered in turn by filters 0 to 4, from first; or all
+    # by filter only
+    out = bytearray()
+    prev = bytes(len(rows[0])) if rows else b""
+    for y, r in enumerate(rows):
+        ft = (first + y) % 5 if only is None else only
+        out.append(ft)
+        for i in range(len(r)):
+            a = r[i - bpp] if i >= bpp else 0
+            b = prev[i]
+            c = prev[i - bpp] if i >= bpp else 0
+            x = r[i] - (0, a, b, (a + b) // 2, paeth(a, b, c))[ft]
+            out.append(x & 255)
+        prev = r
+    return bytes(out)
+
+def pack(samples, bits):
+    # samples, each bits wide, packed into bytes, high bits first
+    out = bytearray()
+    acc = n = 0
+    for v in samples:
+        acc = (acc << bits) | v
+        n += bits
+        while n >= 8:
+            n -= 8
+            out.append((acc >> n) & 255)
+    if n:
+        out.append((acc << (8 - n)) & 255)
+    return bytes(out)
+
+def rowbytes(pix, w, ch, bd):
+    # pix(x) gives a pixel's samples
+    samples = [s for x in range(w) for s in pix(x)]
+    if bd < 8:
+        return pack(samples, bd)
+    if bd == 8:
+        return bytes(samples)
+    return b"".join(struct.pack(">H", s) for s in samples)
+
+ADAM7 = ((0, 0, 8, 8), (4, 0, 8, 8), (0, 4, 4, 8), (2, 0, 4, 4),
+         (0, 2, 2, 4), (1, 0, 2, 2), (0, 1, 1, 2))
+
+def png(w, h, ct, bd, pixel, extra=(), interlace=False, idat=None, post=(),
+        only=None):
+    ch = {0: 1, 2: 3, 3: 1, 4: 2, 6: 4}[ct]
+    bpp = max(1, ch * bd // 8)
+    if interlace:
+        raw = b""
+        for xs, ys, dx, dy in ADAM7:
+            pw = (w - xs + dx - 1) // dx if w > xs else 0
+            ph = (h - ys + dy - 1) // dy if h > ys else 0
+            if pw and ph:
+                rows = [rowbytes(lambda x, y=ys + j * dy: pixel(xs + x * dx, y),
+                                 pw, ch, bd) for j in range(ph)]
+                raw += filt(rows, bpp, first=1)
+    else:
+        raw = filt([rowbytes(lambda x, y=y: pixel(x, y), w, ch, bd)
+                    for y in range(h)], bpp, only=only)
+    data = zlib.compress(raw, 9) if idat is None else idat(raw)
+    out = b"\x89PNG\r\n\x1a\n"
+    out += chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, bd, ct, 0, 0,
+                                      1 if interlace else 0))
+    for k, v in extra:
+        out += chunk(k, v)
+    # the data in two IDATs, as an encoder may split it
+    half = len(data) // 2
+    out += chunk(b"IDAT", data[:half]) + chunk(b"IDAT", data[half:])
+    for k, v in post:
+        out += chunk(k, v)
+    return out + chunk(b"IEND", b"")
+
+W, H = 12, 9
+
+def rgb(x, y, top=255):
+    return (x * top // (W - 1), y * top // (H - 1), (x + y) * top // (W + H - 2))
+
+def noise(x, y):
+    # a few levels only, so that equal neighbours are common
+    return ((x * 7 + y * 13 + x * y * 5) % 11) * 25
+
+PAL = bytes(v for i in range(16) for v in (i * 17, 255 - i * 17, (i * 53) & 255))
+
+def srgb():
+    from PIL import ImageCms
+    b = bytearray(ImageCms.ImageCmsProfile(
+        ImageCms.createProfile("sRGB")).tobytes())
+    # littleCMS stamps the header with the time of making (bytes 24 to
+    # 35); a fixed date keeps the pictures the same from run to run.
+    b[24:36] = struct.pack(">6H", 2026, 1, 1, 0, 0, 0)
+    return bytes(b)
+
+def grayprofile():
+    # a profile header saying GRAY: enough for dpdf to judge it by
+    p = bytearray(132)
+    struct.pack_into(">I", p, 0, 132)
+    p[12:16] = b"mntr"; p[16:20] = b"GRAY"; p[20:24] = b"XYZ "
+    p[36:40] = b"acsp"
+    return bytes(p)
+
+def pngs():
+    # noisy, so that Paeth's every branch and tie is taken
+    gray8 = png(W, H, 0, 8, lambda x, y: (noise(x, y),))
+    # Paeth on every row, its samples of five levels, so that its ties
+    # (b and c equally near) come often
+    paeth = png(16, 16, 0, 8, lambda x, y: ((x * x + 3 * y + x * y) % 5 * 50,),
+                only=4)
+    gray2 = png(W, H, 0, 2, lambda x, y: ((x + y) % 4,))
+    rgb16 = png(W, H, 2, 16, lambda x, y: rgb(x, y, 65535),
+                extra=[(b"pHYs", struct.pack(">IIB", 2000, 1000, 1))])
+    pal4 = png(W, H, 3, 4, lambda x, y: ((x + 2 * y) % 16,),
+               extra=[(b"PLTE", PAL)])
+    paltrns = png(W, H, 3, 4, lambda x, y: ((x + 2 * y) % 16,),
+                  extra=[(b"PLTE", PAL), (b"tRNS", bytes(range(0, 240, 20)))])
+    graykey = png(W, H, 0, 8, lambda x, y: (x * 20,),
+                  extra=[(b"tRNS", struct.pack(">H", 40))])
+    rgbkey = png(W, H, 2, 8, lambda x, y: (255, 0, 0) if x == y else rgb(x, y),
+                 extra=[(b"tRNS", struct.pack(">HHH", 255, 0, 0))])
+    rgba = png(W, H, 6, 8, lambda x, y: (noise(x, y), noise(y, x), noise(x + 3, y))
+               + (x * 255 // (W - 1),))
+    ga16 = png(W, H, 4, 16, lambda x, y: (y * 7000, 65535 - x * 5000))
+    inter = png(W, H, 2, 8, rgb, interlace=True)
+    inter2 = png(W, H, 3, 2, lambda x, y: ((x * y) % 4,),
+                 extra=[(b"PLTE", PAL[:12])], interlace=True)
+    prof = srgb()
+    icc = png(W, H, 2, 8, rgb,
+              extra=[(b"iCCP", b"sRGB\0\0" + zlib.compress(prof, 9))])
+    crc = bytearray(gray8)
+    crc[33 + 20] ^= 1          # a byte of the first IDAT's data
+    short = png(W, H, 0, 8, lambda x, y: (x,),
+                idat=lambda raw: zlib.compress(raw[:-5], 9))
+    bad = png(W, H, 0, 8, lambda x, y: (x,),
+              idat=lambda raw: zlib.compress(bytes([5]) + raw[1:], 9))
+    unknown = png(W, H, 0, 8, lambda x, y: (x,), post=[(b"ZZZZ", b"x")])
+    return {"gray8.png": gray8, "gray2.png": gray2, "paeth.png": paeth, "rgb16.png": rgb16,
+            "pal4.png": pal4, "paltrns.png": paltrns, "graykey.png": graykey,
+            "rgbkey.png": rgbkey, "rgba.png": rgba, "ga16.png": ga16,
+            "inter.png": inter, "inter2.png": inter2, "icc.png": icc,
+            "crc.png": bytes(crc), "short.png": short, "filter.png": bad,
+            "chunk.png": unknown}
+
+# ---- JPEG ----
+
+def segment(marker, data):
+    return b"\xff" + bytes([marker]) + struct.pack(">H", len(data) + 2) + data
+
+def strip(jpeg):
+    # the JPEG's markers after SOI, less its APPn, as (marker, data);
+    # then the rest from its SOS on
+    i, segs = 2, []
+    while True:
+        m = jpeg[i + 1]
+        n = struct.unpack(">H", jpeg[i + 2:i + 4])[0]
+        if m == 0xDA:
+            return segs, jpeg[i:]
+        if not 0xE0 <= m <= 0xEF:
+            segs.append((m, jpeg[i + 4:i + 2 + n]))
+        i += 2 + n
+
+def jpeg(mode, apps, pixel=rgb, sof=None):
+    from PIL import Image
+    im = Image.new("RGB", (W, H))
+    im.putdata([pixel(x, y) for y in range(H) for x in range(W)])
+    if mode != "RGB":
+        im = im.convert(mode)
+    buf = io.BytesIO()
+    im.save(buf, "JPEG", quality=90)
+    segs, rest = strip(buf.getvalue())
+    out = b"\xff\xd8" + b"".join(segment(m, d) for m, d in apps)
+    for m, d in segs:
+        if m == 0xC0 and sof:
+            m, d = sof(d)
+        out += segment(m, d)
+    return out + rest
+
+def jfif(xd, yd):
+    return (0xE0, b"JFIF\0\x01\x02\x00" + struct.pack(">HH", xd, yd) + b"\0\0")
+
+def exif(orient, little):
+    e = "<" if little else ">"
+    tiff = (b"II" if little else b"MM") + struct.pack(e + "HI", 42, 8)
+    # IFD0: an unrelated entry, then the orientation
+    tiff += struct.pack(e + "H", 2)
+    tiff += struct.pack(e + "HHIHH", 0x011A, 3, 1, 72, 0)
+    tiff += struct.pack(e + "HHIHH", 0x0112, 3, 1, orient, 0)
+    tiff += struct.pack(e + "I", 0)
+    return (0xE1, b"Exif\0\0" + tiff)
+
+def iccs(prof, pieces):
+    n = (len(prof) + pieces - 1) // pieces
+    # written in the wrong order, as nothing forbids
+    out = [(0xE2, b"ICC_PROFILE\0" + bytes([k + 1, pieces]) + prof[k * n:(k + 1) * n])
+           for k in range(pieces)]
+    return out[::-1]
+
+def jpegs():
+    adobe = (0xEE, b"Adobe\0\x64\0\0\0\0\0")
+    return {
+        "rgb.jpg": jpeg("RGB", [jfif(1, 2)]),
+        "gray.jpg": jpeg("L", [jfif(72, 72)]),
+        "cmyk.jpg": jpeg("CMYK", [adobe]),
+        "exif6.jpg": jpeg("RGB", [jfif(1, 1), exif(6, True)]),
+        "exif3.jpg": jpeg("RGB", [exif(3, False)]),
+        "icc.jpg": jpeg("RGB", [jfif(1, 1)] + iccs(srgb(), 2)),
+        "iccgray.jpg": jpeg("RGB", iccs(grayprofile(), 1)),
+        "lossless.jpg": jpeg("RGB", [], sof=lambda d: (0xC3, d)),
+        "arith.jpg": jpeg("RGB", [], sof=lambda d: (0xC9, d)),
+        "twelve.jpg": jpeg("RGB", [], sof=lambda d: (0xC1, b"\x0c" + d[1:])),
+        "cut.jpg": jpeg("RGB", [])[:200],
+    }
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for name, make in (("plain.pdf", plain), ("xstm.pdf", xstm),
@@ -224,5 +474,8 @@ def main():
                        ("empty.eps", lambda: EMPTY), ("bad.ps", lambda: BAD)):
         with open(os.path.join(OUT, name), "wb") as f:
             f.write(make())
+    for name, data in list(pngs().items()) + list(jpegs().items()):
+        with open(os.path.join(OUT, name), "wb") as f:
+            f.write(data)
 
 main()

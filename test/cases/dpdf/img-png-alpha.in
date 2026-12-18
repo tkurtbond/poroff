@@ -1,0 +1,23 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V72000
+cA
+V72000
+x X PI:72000:3600:432000:500000:../../pictures/rgba.png:2i:
+V222000
+x X PI:72000:3600:432000:500000:../../pictures/ga16.png:2i:
+V372000
+x X PI:72000:3600:432000:500000:../../pictures/rgbkey.png:2i:
+V522000
+x X PI:72000:3600:432000:500000:../../pictures/inter.png:2i:a90
+cB
+x trailer
+V792000
+x stop

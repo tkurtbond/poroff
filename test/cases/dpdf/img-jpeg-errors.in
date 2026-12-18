@@ -1,0 +1,25 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V72000
+cA
+V72000
+x X PI:72000:3600:432000:500000:../../pictures/lossless.jpg:2i:
+V222000
+x X PI:72000:3600:432000:500000:../../pictures/arith.jpg:2i:
+V372000
+x X PI:72000:3600:432000:500000:../../pictures/twelve.jpg:2i:
+V522000
+x X PI:72000:3600:432000:500000:../../pictures/cut.jpg:2i:
+V672000
+x X PI:72000:3600:432000:500000:../../pictures/rgb.jpg(2:2i:
+cB
+x trailer
+V792000
+x stop

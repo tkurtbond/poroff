@@ -192,6 +192,21 @@ BEGIN
   PutStream(f, n, "", entries, data)
 END StreamWith;
 
+(* Object n, a stream of data written as it is, already encoded (a
+   JPEG's DCT data, a PNG's Flate data): entries name its filter *)
+PROCEDURE Encoded*(f: File; n: LONGINT; entries, data: Out.Stream);
+  VAR o: Out.Stream;
+BEGIN
+  o := f.out;
+  Begin(f, n);
+  Out.String(o, "<< /Length "); Out.Int(o, Out.Length(data)); Out.Char(o, " ");
+  Out.Append(o, entries); Out.String(o, " >>"); Out.Ln(o);
+  Out.String(o, "stream"); Out.Ln(o);
+  Out.Append(o, data);
+  Out.Ln(o); Out.String(o, "endstream"); Out.Ln(o);
+  End(f)
+END Encoded;
+
 (* The cross-reference table and the trailer, the catalog root and the
    information info (none if 0) *)
 PROCEDURE Finish*(f: File; root, info: LONGINT);

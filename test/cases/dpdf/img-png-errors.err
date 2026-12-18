@@ -1,0 +1,5 @@
+dpdf: picture ../../pictures/crc.png is a damaged PNG: passed over (line 13)
+dpdf: picture ../../pictures/short.png is a damaged PNG: passed over (line 15)
+dpdf: picture ../../pictures/filter.png is a damaged PNG: passed over (line 17)
+dpdf: picture ../../pictures/chunk.png is a damaged PNG: passed over (line 19)
+dpdf: picture ../../pictures/gray8.png has no page 2 (it has 1): passed over (line 21)
