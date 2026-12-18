@@ -14,10 +14,11 @@ The examples assume poroff's `bin` is first on `PATH`
 
 The tools are filters, joined by pipes. The preprocessors read a
 document, turn the parts they know into troff, and pass everything
-else through; troff or nroff sets the result; dpost or col finishes
-it:
+else through; troff or nroff sets the result; dpost, dpdf or col
+finishes it:
 
     soelim | refer | grap | pic | tbl | eqn | troff | dpost > out.ps
+                                                      dpdf  > out.pdf
                                        neqn | nroff | col   > out.txt
 
 A document needs only the stages it uses, in this order.
@@ -34,6 +35,7 @@ A document needs only the stages it uses, in this order.
 | troff | sets the document for a typesetter, writing device-independent troff ("ditroff") |
 | nroff | sets it for a terminal or line printer, writing text |
 | dpost | turns troff's ditroff into PostScript |
+| dpdf | turns troff's ditroff into PDF, with dpost's options, the fonts embedded (poroff's own: heirloom-doctools has none) |
 | col | turns nroff's reverse and half-line motions into text a terminal or pager can show |
 | checknr | checks a document's requests and font and size changes for mistakes |
 
@@ -69,8 +71,8 @@ heirloom-doctools':
 | `-mandoc` | man pages in either man or mdoc |
 | `-mg` | groff's extensions, for documents written for groff |
 | `-mpadj` | paragraph-at-once adjustment |
-| `-mpictures` | PostScript pictures in documents, with dpost |
-| `-mcolor` | colour, with dpost |
+| `-mpictures` | pictures in documents, with dpost or dpdf |
+| `-mcolor` | colour, with dpost or dpdf |
 | `-mv` | view graphs |
 | `-mvgrind` | program listings |
 | `-msafe` | removes the requests that run programs or write files |
@@ -87,12 +89,12 @@ troff sets for `-Tps` by default: PostScript, with Adobe's Core 14
 fonts described by their AFM files. `-Tpslow` and `-Tpsmed` are the
 same at lower resolutions, and `-Tpost` the same fonts described by
 the older font tables of the Documenter's Workbench. dpost writes the
-PostScript for any of them.
+PostScript for any of them, and dpdf the PDF.
 
 troff also sets in any OpenType font, CFF or TrueType, mounted by its
 file's name. It looks for the file in the directories
 of `TROFFONTS`, then in the device's; dpost embeds the font in the
-PostScript:
+PostScript, and dpdf the glyphs the document uses in the PDF:
 
     .fp 5 TG texgyrepagella-regular.otf
     .ft TG
@@ -110,23 +112,56 @@ same writing UTF-8. The tables are in the data directory's
 | `TROFFONTS` | directories, separated by `:`, where troff looks for fonts before the device's |
 | `TROFFMACS` | where `-m` looks for a package: `-mname` reads `$TROFFMACS` followed by `name` |
 | `REFER` | refer's default bibliography, in place of its own (`papers/Ind` in the data directory) |
-| `SOURCE_DATE_EPOCH` | the time, in seconds since 1970, dpost writes as the PostScript's date, in UTC, for reproducible output |
+| `SOURCE_DATE_EPOCH` | the time, in seconds since 1970, dpost writes as the PostScript's date, in UTC, and dpdf as the PDF's, for reproducible output |
+| `URWFONTDIRS` | directories, separated by `:`, where dpdf looks for the URW fonts, in place of those it was built with ([installing.md](installing.md)) |
+| `RSVG_CONVERT` | the program dpost and dpdf make SVG pictures PDF with, in place of `rsvg-convert` |
+| `PDFTOPS` | the program dpost makes PDF pictures EPS with, in place of poppler's `pdftops` |
 
 poroff reads its input and writes its output as UTF-8 whatever the
 locale.
 
+## PDF
+
+dpdf writes PDF straight from troff's ditroff, where dpost's
+PostScript would go through ghostscript's `ps2pdf`. A dpost command
+line works with dpost's name changed to dpdf, and the pages come out
+as ps2pdf makes dpost's:
+
+- the 35 standard PostScript fonts are embedded as the URW base 35
+  fonts, looked for in `URWFONTDIRS` ([installing.md](installing.md));
+  a font troff mounts by its path, or `x X SupplyFont` supplies, from
+  its own file; each as the subset of its glyphs the document uses;
+- every font maps back to Unicode, so a PDF reader copies and finds
+  the text set, ligatures and special characters included;
+- `-mpictures`' pictures are placed: PDF, JPEG and PNG by dpdf
+  itself, EPS and PostScript made PDF by ghostscript's `gs`, SVG by
+  `rsvg-convert` (2.50 or later), each found on `PATH`;
+- troff's marks for PDF (`\X'PDFMark ...'`, `Anchor`, `Link`,
+  `ULink`; `-man`'s and `-mdoc`'s headings make bookmarks) are the
+  document's information, an outline, destinations and links.
+
+PDF can't run PostScript, so what dpost copies into its output as
+PostScript dpdf reads for what PDF can say, warning once of the rest:
+`x X PS` and `PSSetup`, and a raw colour's or a path's PostScript
+beyond the usual operators. dpost's printer's marks (`-M`) are warned
+of and left out for now. Its man page (`man dpdf`) has the details, and
+[differences.md](differences.md) where it and dpost differ.
+
 ## Examples
 
-A paper with references, a table and an equation, to PDF (`ps2pdf` is
-ghostscript's):
+A paper with references, a table and an equation, to PDF:
 
     indxbib refs
-    refer -p refs paper.ms | tbl | eqn | troff -ms | dpost > paper.ps
-    ps2pdf paper.ps
+    refer -p refs paper.ms | tbl | eqn | troff -ms | dpdf > paper.pdf
 
 `indxbib refs` makes an index of the bibliography `refs`, which refer
 then searches. refer also searches a bibliography with no index, more
 slowly.
+
+The same paper as PostScript, and from it PDF by ghostscript:
+
+    refer -p refs paper.ms | tbl | eqn | troff -ms | dpost > paper.ps
+    ps2pdf paper.ps
 
 The same paper as text:
 
@@ -139,7 +174,7 @@ A man page, on a UTF-8 terminal:
 A document set in an OpenType font (above, "Devices") from the
 system's fonts:
 
-    TROFFONTS=/usr/share/fonts/tex-gyre troff -ms doc.ms | dpost > doc.ps
+    TROFFONTS=/usr/share/fonts/tex-gyre troff -ms doc.ms | dpdf > doc.pdf
 
 ## When something goes wrong
 

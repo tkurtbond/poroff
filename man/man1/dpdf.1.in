@@ -496,12 +496,6 @@ the URW font in parentheses),
 each once,
 as is a font's own file that can't be embedded.
 .SH BUGS
-.I Dpdf
-is being written.
-For now it sets text, in every font troff mounts or supplies, drawing, colors, the characters of
-.BR charlib ,
-pictures in PDF, EPS, PostScript, JPEG, PNG and SVG,
-and the marks, links and bookmarks for PDF.
 .BR \-M 's
 printer's marks
 are warned of and passed over.
