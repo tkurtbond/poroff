@@ -923,7 +923,8 @@ there. librsvg
 2026-12-17, as root: `librsvg2-rust` on FreeBSD (2.62.3, by the
 user), `librsvg` on NetBSD (2.62.3) and OpenBSD (2.62.1 on jherek,
 2.40.21, the C one, on cymoril, the only one for i386); sadric has
-none yet. pofonts was there at its 9bc2a0b on 2026-12-07,
+2.60.0 (by the user, 2026-12-18), with which poroff's tests pass
+there, the SVG cases among them (2026-12-18, at 869364d). pofonts was there at its 9bc2a0b on 2026-12-07,
 and poDateTime's `Calendar` and `TimeZones` were there for `-OC` on all
 six on 2026-12-07 (which version is still to be checked);
 pounix was installed on all six on 2026-11-23 (from a `git archive` of
