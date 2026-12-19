@@ -311,8 +311,11 @@ PROCEDURE Round(x: LONGREAL; places: INTEGER): LONGREAL;
 BEGIN
   p := 1;
   FOR i := 1 TO places DO p := p * 10 END;
-  IF x < 0 THEN RETURN -ENTIER(-x * p + 0.5D0) / p
-  ELSE RETURN ENTIER(x * p + 0.5D0) / p
+  (* stored as a double, so two values rounded alike compare equal on
+     the x87 too, where a quotient left in a register keeps 64 bits of
+     mantissa (Arc's test of the current point) *)
+  IF x < 0 THEN RETURN Reals.Double(-ENTIER(-x * p + 0.5D0) / p)
+  ELSE RETURN Reals.Double(ENTIER(x * p + 0.5D0) / p)
   END
 END Round;
 

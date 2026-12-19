@@ -10010,6 +10010,15 @@ Checks on atla:
   1527 `ok`, every case), and `make valgrind VGTOOLS="dpdf dpost"` is
   clean on dpdf's 128 runs and dpost's 196. Pure Oberon, so atla
   alone, though the views are arithmetic (left for the phase's end).
+- On the i386 hosts (yishana, cymoril, 2026-12-18) `marks-all`,
+  `marks-cut-reg` and `marks-mag` failed: each register mark's circle
+  began with a `LineTo` to its own start, as `Arc`'s test of the
+  current point, `Round(x, 2) # Round(cpx, 2)`, compared a quotient
+  left in the x87's register with one stored as a double. dpdf's
+  `Round` now returns its result through `RoffReals.Double`, so the
+  marks are the same there as on atla; the tests pass on the five
+  x86 BSD hosts (alerik, artos and jherek before the fix, which
+  changes nothing on SSE; yishana and cymoril after it) and on atla.
 
 ### Phase 17.12: A character no font has, warned of once
 
