@@ -915,7 +915,10 @@ in `~/.local/lib/poc`; polibz (41f9ec9, from a `git archive`, its
 tests passing there) was installed on the five x86 hosts on
 2026-12-17, and on rackhir on 2026-12-18 with pofonts (966cb54,
 after 931ee94), each from a `git archive`, its tests passing there;
-both are still to go to sadric. librsvg
+sadric had polibz by 2026-12-18. pofonts
+3904f65 (its Phase 4, for Phase 17.1) was installed on the six and
+sadric on 2026-12-18, each from a `git archive`, its tests passing
+there. librsvg
 (rsvg-convert, for dpdf's SVG cases) was installed on the six on
 2026-12-17, as root: `librsvg2-rust` on FreeBSD (2.62.3, by the
 user), `librsvg` on NetBSD (2.62.3) and OpenBSD (2.62.1 on jherek,
