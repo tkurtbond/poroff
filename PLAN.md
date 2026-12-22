@@ -10084,7 +10084,9 @@ Checks on atla:
   (Phase 17.5's note), so with a default install it needs them set, or
   a change in podoc; and its `tools/runporoff` skips its check of the
   real commands, with only a "skip" line, when `$(POROFF)/troff` isn't
-  there. Not yet taken up in podoc.
+  there. Taken up in podoc's Phase 36 (its decision 134, 2026-12-22):
+  it looks for the `po` names first, then the bare ones, and its check
+  takes either.
 - Verified on atla (2026-12-22), in a scratch directory: an install
   with `PROGRAM_PREFIX=`, then a default one over it, leaves only the
   `po` commands and pages, and another program's file in `bin`; a
