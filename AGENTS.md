@@ -691,6 +691,13 @@ and `-mpdf` (`data/tmac/pdf`, poroff's own) gives groff's `.pdfhref`,
 `.pdfinfo` and the like, so podoc's ms has bookmarks, links and its
 contents after the title page; `.output` writes UTF-8. Checked on
 atla (`make test`, valgrind, the corpus), not yet on the BSDs.
+Phase 17.16 is done (2026-12-22, the user's #3a): `-mm`'s table of
+contents no longer prints `\f3` and `\fP` around its dots, one line of
+`data/tmac/mmt`; podoc's mm writer (its Phase 38) uses it.
+Phase 17.17 is done (2026-12-22, the user's #1a #2a #3a): `.ne` before
+the first page no longer loses text, `\\` in a `\!` line of a diversion
+is an escape, as in groff, and `-mm`'s `.MT` under `-mg`, cover sheet,
+labelled `.EQ` in `.DS CB` and tables in footnotes are mended.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

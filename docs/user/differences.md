@@ -2396,6 +2396,65 @@ rest.
 
 Tests: `test/cases/troff/pm-eq`, `test/cases/nroff/pm-eq`.
 
+### `-mm`'s table of contents (PLAN.md, Phase 17.16, #3a)
+
+heirloom's `-mm` prints `\f3` before the row of dots in each entry of
+its `.TC`, and `\fP` after it, as text: its `mmt` has a backslash too
+many. poroff's makes them the font changes they were meant to be, so
+neither is printed. nroff's `-mm` has no such fault.
+
+Test: `test/cases/troff/tmac-mm`.
+
+### `.ne` before the first page (PLAN.md, Phase 17.17, #1a)
+
+If a document's first request that needs a page is `.ne`, and a trap is
+set at the top of the page, as every macro package sets one, heirloom's
+troff takes that trap for the foot of a page. The text up to the next
+page is then set on no page and lost: a short document prints nothing.
+poroff begins the first page there, as groff does.
+
+Test: `test/cases/troff/ne-first`.
+
+### `\\` in a `\!` line of a diversion (PLAN.md, Phase 17.17, #3a)
+
+In a diversion, heirloom's troff makes `\\` a printed backslash, as
+groff does, but it does so in a line begun by `\!` too, where groff
+gives the escape character. A request put in a diversion that way, to
+read a register when the diversion is output, never reads it. poroff
+follows groff. This mends, in the macro packages:
+
+- `-mm`'s labelled equations in `.DS CB`, printed with
+  `n(.lu` and the like in place of the space before the label;
+- `-mm`'s cover sheet (`.CS`), whose parts were set over each other;
+- the space `-mm` leaves between references when `Ls` is set;
+- `-me`'s floating keeps (`.(z`), which lost their first line when
+  they went to the top of a page.
+
+Tests: `test/cases/troff/transparent-escape`, `tmac-mm-eq`,
+`tmac-mm-memo`, `tmac-me-float`, `tmac-me`, `tmac-me-modules`; nroff's
+`tmac-mm-memo`, `tmac-me`, `tmac-me-modules`.
+
+### `-mm`'s `.MT` and its cases (PLAN.md, Phase 17.17, #3a)
+
+Under `-mg`, heirloom's `.MT 0` and `.MT 1` print requests of their own
+as text (`.ds >8 ++++++++`), and with or without it the cover sheet
+prints the charging and filing cases given to `.TL` with `+` for each
+comma and space (`1234+5678++++++++`). poroff's prints each case on a
+line of its own, as was meant, and nothing else.
+
+Tests: `test/cases/troff/tmac-mm-memo`, `tmac-mm-memo-mg`, and
+nroff's of the same names.
+
+### A table in a footnote of `-mm` (PLAN.md, Phase 17.17, #2a)
+
+tbl keeps each row of text blocks in one piece with `.ne`, which
+heirloom's `-mm` loses in the diversion it keeps a footnote in. A note
+that goes on to the next page could then break inside a row, and a row
+left over whose height was one line was lost. poroff's `-mm` keeps
+`.ne` with the note's text, so the note breaks between rows.
+
+Tests: `test/cases/troff/tmac-mm-notetable`, and nroff's.
+
 ### A line that begins with an escape, under `-mg` (PLAN.md, Phase 15.3, #3b)
 
 Under groff's ways (`-mg`, whose `.cp 0` sets them), a line that

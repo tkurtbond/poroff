@@ -169,10 +169,14 @@ each with its header:
 - g.in, padj, safe (Gunnar Ritter) and tmac.gchar (Carsten Kunze):
   upstream states no licence for these files.
 
-poroff changes six lines of them, each marked with a comment
-beginning "poroff (2026-12-11)": an .ie no .el follows becomes an .if,
-in doc.in, doc-common, mmn and mmt (PLAN.md, Phase 7.8, chunk 2, #2),
-and an .if an .el follows becomes an .ie, in pm.in.
+poroff changes a few lines of them, each marked with a comment
+beginning "poroff" and a date: an .ie no .el follows becomes an .if,
+in doc.in, doc-common, mmn and mmt (PLAN.md, Phase 7.8, chunk 2, #2);
+an .if an .el follows becomes an .ie, and .pi and .fp lines are
+changed, in pm.in (Phases 7.8 and 16.2); a font change that was
+printed as text is made one, in mmt (Phase 17.16); and in mmn and mmt
+the cover sheet's list of cases is made another way, and .ne is kept
+with a footnote's text (Phase 17.17).
 
 data/eign, ptx's default list of words to ignore, is upstream's
 ptx/eign at 2e9b0c6, unchanged, from Unix 7th Edition's, under

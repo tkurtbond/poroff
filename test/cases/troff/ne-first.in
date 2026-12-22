@@ -1,0 +1,9 @@
+.\" .ne before the first page begins, with a trap at its top (Phase 17.17, #1a)
+.de HD
+.sp 3
+..
+.wh 0 HD
+.ne 6v
+hello
+.br
+end

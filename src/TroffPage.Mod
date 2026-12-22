@@ -124,7 +124,11 @@ BEGIN
 END CaseBp;
 
 (* casene: .ne d, a new page if less than d is left before the next
-   trap *)
+   trap. Before the first page begins, a trap at its top (every macro
+   package's) is always too near: the C moves to it as if it were a
+   page's foot, and the text up to the next page is set on no page and
+   lost. The first page is begun instead, as groff does (PLAN.md,
+   Phase 17.17, #1a). *)
 PROCEDURE CaseNe;
 VAR i, j: INTEGER;
 BEGIN
@@ -132,7 +136,8 @@ BEGIN
   i := N.Vnumb0();
   IF N.nonumb THEN i := E.env.lss END;
   j := L.Findt1();
-  IF i > j THEN
+  IF (i > j) & (O.dip = O.d) & (L.NL() = -1) THEN L.Newline(TRUE)
+  ELSIF i > j THEN
     i := E.env.lss;
     E.env.lss := j;
     O.dip.nls := 0;

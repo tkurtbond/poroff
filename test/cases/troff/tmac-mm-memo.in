@@ -1,0 +1,22 @@
+.\" -mm: .MT, its cases, .CS and references (Phase 17.17, #3a)
+.ND "December 12, 2026"
+.nr Ls 1
+.TL "1234,5678 91," file1,,file2
+The title
+.AU "A Person" AP HO 1234 5678 room
+.AS 0
+Abstract here.
+.AE
+.MT 1
+.P
+Body text.
+Text\*(Rf.
+.RS
+First reference.
+.RF
+More\*(Rf.
+.RS
+Second reference.
+.RF
+.CS
+.RP

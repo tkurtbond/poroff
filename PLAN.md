@@ -10185,3 +10185,63 @@ Checks on atla:
   troff's, nroff's, dpost's and dpdf's cases; `make compare`'s runs give
   658 of 687, the other 29 the agreed ones; `make pdfcompare`'s 75 are as
   they were. Not yet run on the BSDs.
+
+### Phase 17.16: The dots of `-mm`'s table of contents (Done, 2026-12-22)
+
+- Found while finding out what podoc needs to write mm (podoc's
+  `docs/research/mm-writer.md`): each entry `-mm`'s `.TC` sets has a
+  visible `\f3` before its dots and `\fP` after them, in the reference
+  as in poroff, with or without `-mg`. One line of `mmt` has a backslash
+  too many; `mmn`, nroff's, has no font change there.
+- The user's choice (2026-12-22, #3a): fixed in `data/tmac/mmt`, marked,
+  and listed in `docs/user/differences.md`.
+- The dots stay in the text's font, the leader not following the
+  change; heirloom's troff, given the mended file, gives the same.
+- Test: troff's `tmac-mm`, now `.differs`; its output is what heirloom's
+  troff makes with the mended file.
+- Checked on atla, 2026-12-22: `make test` passes, `make compare`'s runs
+  give 658 of 687, as before, and valgrind is clean on the case. Not
+  run on the BSDs, where nothing but the macro file differs.
+
+### Phase 17.17: Faults of heirloom's that lose or garble text under `-mm` (Done, 2026-12-22)
+
+- Found while writing podoc's mm writer and answering the user's
+  question whether `-mm` had errors. All are heirloom's own, the same
+  in the reference. The user's choices (2026-12-22): #1a #2a #3a, all
+  fixed.
+- **#1a, `.ne` before the first page** (troff's, not mm's: `-ms` too).
+  `casene` measures to the trap at the top of page 1 and moves there as
+  to a page's foot, so `nl` leaves -1 with no page begun, and the text
+  up to the next page is lost. `TroffPage.CaseNe` begins the page
+  instead, when the C would have moved.
+- **#3a, `\\` in a `\!` line of a diversion.** Upstream's 3f47f6f
+  (2015, "Preserve \\ through diversions (like groff...)") gives a
+  printed backslash in every line, `\!`'s too; groff doesn't there.
+  `TroffCopy.transf` marks a `\!` line being read. It was the cause of
+  the garbled label of an `.EQ` in `.DS CB`, and mends the cover sheet,
+  the space between references, and `-me`'s floating keeps, which lost
+  their first line.
+- **#3a, `.MT` under `-mg`.** `.)X` made requests as a diversion's text,
+  turning commas to spaces with `.tr`. That works only under `-x0`:
+  with `-x`, `.tr` leaves diverted text alone, and under groff's ways a
+  diverted period begins no request. `.}7` splits the cases instead.
+- **#2a, a table's row lost in a footnote.** `.ne` in a diversion does
+  nothing, so tbl's are gone when the note is output. The page's trap
+  then springs inside a row; the text left went to `>x`, and mm takes
+  `>x` for empty if it is one line high. From `.FS` to `.FE`, `.ne` is
+  now `.}q`, which writes itself into the diversion until the text is
+  output.
+- Names new in `mmt` and `mmn`: `}7 }8 }9 }U }s }h }l }n }N }q`, none
+  used upstream.
+- Tests: troff's `ne-first`, `transparent-escape`, `tmac-mm-memo`,
+  `tmac-mm-memo-mg`, `tmac-mm-eq`, `tmac-mm-notetable`,
+  `tmac-me-float`; nroff's `tmac-mm-memo`, `tmac-mm-memo-mg`,
+  `tmac-mm-notetable`; and `tmac-me` and `tmac-me-modules` in both, now
+  `.differs`. All their outputs are poroff's, checked by hand.
+- `make compare`'s runs, 2026-12-22: 654 of 687, where it was 658. The
+  four more that differ are groff's `meintro.me` and `meintro_fr.me`,
+  in troff and nroff: a rule each floating keep began with is back.
+- Checked on atla, 2026-12-22: `make test` passes (1547), valgrind is
+  clean on the changed cases, a table in a footnote kept every row whole
+  at 17 places on the page with blocks of 1 to 4 lines, and podoc's mm
+  and poroff checks pass with this build. Not yet run on the BSDs.

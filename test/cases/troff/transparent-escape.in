@@ -1,0 +1,13 @@
+.\" \\ in a \! line of a diversion is an escape when it is read back (Phase 17.17, #3a)
+.nr q 1
+.nf
+.di Y
+\!.if \\nq a request that reads a register
+\!.nr z 5+\\nq
+a text line keeps \\nq
+.br
+.di
+.nr q 2
+.Y
+.br
+z is \nz

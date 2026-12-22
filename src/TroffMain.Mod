@@ -325,12 +325,12 @@ END Text;
 (* A line begun by \!: each character to transparent, in copy mode *)
 PROCEDURE Transparent(i: Tchar);
 BEGIN
-  INC(I.copyf);
+  INC(I.copyf); Cp.transf := TRUE;
   WHILE C.Cbits(i) # Nl DO
     i := I.Getch();
     IF transparent # NIL THEN transparent(i) END
   END;
-  DEC(I.copyf)
+  Cp.transf := FALSE; DEC(I.copyf)
 END Transparent;
 
 (* A control line, j its control character: the request or macro it

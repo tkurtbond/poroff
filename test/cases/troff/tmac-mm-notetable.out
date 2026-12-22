@@ -1,0 +1,659 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H69336
+V96000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V108000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V120000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V132000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V144000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V156000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V168000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V180000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V192000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V204000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V216000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V228000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V240000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V252000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V264000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V276000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V288000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V300000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V312000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V324000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V336000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V348000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V360000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V372000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V384000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V396000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V408000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V420000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V432000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V444000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V456000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V468000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V480000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V492000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V504000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V516000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V528000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V540000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V552000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V564000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V576000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V588000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V600000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V612000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V624000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V636000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V648000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V660000
+Cfi
+h5560cl
+h2780cl
+n12000 0
+H69336
+V678000
+cm
+h7780ca
+h4440cr
+h3330ck
+s7
+V674000
+h5000c1
+ws10
+V678000
+h6830ca
+h4440cf
+h3330ct
+h2780ce
+h4440cr
+n12000 0
+H69336
+f9
+s8
+V696000
+Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+n9000 0
+H69336
+f1
+V708000
+c1
+h4000c.
+wn9000 0
+H69336
+n9000 0
+H69336
+V717000
+h12664cx
+h4000cA
+n9000 0
+H69336
+h34440cx
+h4000cB
+n9000 0
+H69336
+n9000 0
+H69336
+V726000
+h12664cx
+h4000cC
+n9000 0
+H69336
+h34440cx
+h4000cD
+n9000 0
+V792000
+p2
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+s10
+f1
+x X LC_CTYPE C.UTF-8
+H69336
+V96000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V114000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V132000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V150000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V168000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V186000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V204000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V222000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V240000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V258000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V276000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V294000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V312000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V330000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V348000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V366000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V384000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V402000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V420000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+V438000
+cm
+h7780co
+h5000cr
+h3330ce
+n12000 0
+H69336
+n12000 0
+H69336
+f9
+s8
+V683900
+Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+h4000Cru
+n9000 0
+H69336
+n9000 0
+H69336
+f1
+V704900
+h12664cx
+h4000cE
+n9000 0
+H69336
+h34440cx
+h4000cF
+n9000 0
+x trailer
+V792000
+x stop

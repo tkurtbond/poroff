@@ -129,7 +129,10 @@ VAR
     are copied *)
   fmtchar*: INTEGER;  (* a .char's character is being set or output:
     \newline gives a newline, and .bd and .cs do nothing *)
-  dilev*: INTEGER;  (* the diversions being made: \\ is then \e *)
+  dilev*: INTEGER;  (* the diversions being made: \\ is then \e, but
+    in a \! line *)
+  transf*: BOOLEAN;  (* a line begun by \! is being read: \\ is the
+    escape character even in a diversion *)
   falsef*: INTEGER;  (* in a false branch: \n+ and \n- do not step *)
   prdblesc*: BOOLEAN;  (* \\ gives \e, as .ecs and groff's do *)
   ecs*: INTEGER;  (* the escape character .ecs saved *)
@@ -565,7 +568,11 @@ BEGIN
     ELSIF k = ORD("*") THEN SetStr; RETURN FALSE
     ELSIF k = ORD("$") THEN SetA; RETURN FALSE
     ELSIF k = TroffChars.Esc THEN  (* \\ *)
-      IF prdblesc OR (dilev # 0) THEN RETURN Gx(TroffChars.Presc) END;
+      (* The C gives \e in a \! line too, so a register or string kept
+         by \\ for when the diversion is read back is never read, and
+         mm's requests that do so fail. groff gives the escape
+         character (PLAN.md, Phase 17.17, #3a). *)
+      IF prdblesc OR (dilev # 0) & ~transf THEN RETURN Gx(TroffChars.Presc) END;
       RETURN Gx(TroffMacros.eschar)
     ELSIF k = ORD("g") THEN SetAF; RETURN FALSE
     ELSIF (k = ORD("P")) & (x # 0) & (olt # NIL) THEN i := olt(); RETURN TRUE
@@ -777,6 +784,7 @@ END CaseEscon;
 VAR k: INTEGER;
 BEGIN
   clonef := 0; tryglf := 0; defcf := 0; fmtchar := 0; dilev := 0;
+  transf := FALSE;
   falsef := 0; prdblesc := FALSE; ecs := ORD("\");
   FOR k := 0 TO LEN(escoff) - 1 DO escoff[k] := FALSE END;
   olt := NIL; other := NIL; number := NIL;
