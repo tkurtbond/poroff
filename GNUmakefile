@@ -31,11 +31,12 @@
 # upstream's source tree, whose documents the corpus sets.
 #
 # `make install` puts the tools in $(BINDIR), under $(PREFIX),
-# ~/.local/poroff by default (decision 4: the commands have upstream's
-# names, which groff and util-linux use too, so they live apart and are
-# chosen by PATH), or $(DESTDIR)$(PREFIX) for a package, each command's
-# name begun with $(PROGRAM_PREFIX), empty by default (PLAN.md, Phase
-# 17.5: PROGRAM_PREFIX=po installs potroff and so on). The rest is laid
+# ~/.local/poroff by default (decision 4), or $(DESTDIR)$(PREFIX) for a
+# package, each command's name begun with $(PROGRAM_PREFIX), po by
+# default (potroff, potbl, ...), since groff, heirloom-doctools and
+# util-linux use upstream's names too; PROGRAM_PREFIX= (empty) installs
+# them under upstream's names (PLAN.md, Phases 17.5 and 17.13). The
+# build tree's commands always have upstream's names. The rest is laid
 # out as the FHS and GNU lay out any prefix (Phase 17.7): the data
 # (macros, fonts, tables) in $(DATADIR), $(PREFIX)/share/poroff; the
 # programs only poroff's commands run (refer's helpers, vgrind's
@@ -82,7 +83,7 @@ BINDIR ?= $(PREFIX)/bin
 DATADIR ?= $(PREFIX)/share/poroff
 LIBEXECDIR ?= $(PREFIX)/libexec/poroff
 INDEXDIR ?= $(PREFIX)/lib/poroff
-PROGRAM_PREFIX ?=
+PROGRAM_PREFIX ?= po
 URWFONTDIRS ?= /usr/share/fonts/urw-base35:/usr/share/fonts/opentype/urw-base35:$\
 /usr/share/fonts/type1/urw-base35:/usr/local/share/fonts/urw-base35-fonts:$\
 /usr/share/X11/fonts/urw-fonts:/usr/pkg/share/fonts/urw-base35-lppl:$\
@@ -308,13 +309,19 @@ case:
 
 # The three directories of poroff's own are made afresh, which also takes
 # away an older install's lib/poroff (INDEXDIR, as it was LIBDIR's)
-# whole. refer's index is the build tree's, made at make (Phase 17.7's
+# whole. The commands and pages an earlier install listed go first, since
+# its list goes with its DATADIR: one made with another PROGRAM_PREFIX
+# would leave its commands behind, listed nowhere (Phase 17.13).
+# refer's index is the build tree's, made at make (Phase 17.7's
 # #2a). The list of what went in shared directories, by the paths `make
 # uninstall` sees, with no DESTDIR (Phase 17.5), sorted and undated, so
 # a package's build gives the same file every time.
 INSTALLED := $(DESTDIR)$(DATADIR)/installed-files
 
 install: $(TOOLS:%=$(BUILD)/install/bin/%) $(REFTOOLS_STAMP)
+	if [ -f $(INSTALLED) ]; then \
+	  while IFS= read -r f; do rm -f "$(DESTDIR)$$f"; done < $(INSTALLED); \
+	fi
 	install -d $(DESTDIR)$(BINDIR)
 	for t in $(BINTOOLS); do \
 	  install -m 755 $(BUILD)/install/bin/$$t \
@@ -342,7 +349,8 @@ install: $(TOOLS:%=$(BUILD)/install/bin/%) $(REFTOOLS_STAMP)
 
 # MANDIR may be shared (/usr/local/share/man), and BINDIR too, so only
 # the commands and pages installed are removed, as installed-files lists
-# them, or, from an install with no list, as PROGRAM_PREFIX names them;
+# them, or, from an install with no list (made before 2026-12-16, under
+# upstream's names: PROGRAM_PREFIX= ), as PROGRAM_PREFIX names them;
 # then poroff's own directories, and only directories left empty
 uninstall:
 	if [ -f $(INSTALLED) ]; then \

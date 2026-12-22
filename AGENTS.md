@@ -675,6 +675,11 @@ at 131073, `TroffMsg.Once`). `make test` passes, valgrind is clean on
 troff's, nroff's and dpdf's cases, and `make compare` gives 658 of
 687, the other 29 agreed (15 of them these warnings and the
 Libertine manuals' double-struck letters).
+Phase 17.13 is done (2026-12-22, the user's choice): `PROGRAM_PREFIX`
+is `po` by default, so `make install` installs `potroff`, `potbl` and
+so on, `PROGRAM_PREFIX=` giving upstream's names (decision 4,
+amended), and it first removes what an earlier install listed. The
+build tree and the tests keep upstream's names.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -760,7 +765,8 @@ dpdf). pounix must be at af60681 or later
 cf242cf added `UnixFiles.FileStatus`, for vfontedpr's `=M` of
 standard input, and 9611439 `UnixProcesses.Times`, for hunt's `-m`). `make install` puts the commands in
 `$(BINDIR)`, `$(PREFIX)/bin`, `PREFIX` defaulting to `~/.local/poroff`
-(decision 4), each name begun with `$(PROGRAM_PREFIX)` (Phase 17.5),
+(decision 4), each name begun with `$(PROGRAM_PREFIX)`, `po` by default (Phases
+17.5 and 17.13),
 the data in `$(DATADIR)`, `$(PREFIX)/share/poroff`, vfontedpr and
 refer's helpers (`reftools`) in `$(LIBEXECDIR)`,
 `$(PREFIX)/libexec/poroff`, refer's default database and its index

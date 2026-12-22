@@ -39,7 +39,9 @@ their layers in [docs/developer/modules.md](docs/developer/modules.md).
                                             nroff | col     > out.txt
 
 Each stage is ported and tested on its own, its output compared byte
-for byte with the C original's.
+for byte with the C original's. `make install` puts `po` before each
+name (`potroff`, `potbl`, `podpost`), so that poroff can sit beside
+groff and heirloom-doctools.
 
 ## Building, installing and using
 
@@ -47,7 +49,7 @@ for byte with the C original's.
   (poc, GNU make, and the poc libraries pounicode, pounix, pofonts and
   poDateTime), `make` and `make test`.
 - [docs/user/installing.md](docs/user/installing.md): `make install`,
-  `PREFIX`, `MANDIR`, and `make uninstall`.
+  `PREFIX`, `PROGRAM_PREFIX`, `MANDIR`, and `make uninstall`.
 - [docs/user/using.md](docs/user/using.md): the pipelines, devices,
   fonts, macro packages and environment variables, with examples.
 - [docs/user/differences.md](docs/user/differences.md): where poroff

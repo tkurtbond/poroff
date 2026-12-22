@@ -7,8 +7,12 @@ overview, with a few examples. Building and installing are in
 poroff differs from heirloom-doctools is in
 [differences.md](differences.md).
 
-The examples assume poroff's `bin` is first on `PATH`
-([installing.md](installing.md), "Why its own prefix").
+The commands are installed with `po` before their names, `potroff`,
+`potbl`, `podpost`, so that they don't get in the way of groff's or
+heirloom's ([installing.md](installing.md), "The commands' names").
+This guide, like the man pages, calls them by their plain names, troff,
+tbl, dpost, but its examples give what to type, with poroff's `bin` on
+`PATH`.
 
 ## The tools
 
@@ -63,7 +67,7 @@ And there are tools for other jobs:
 `-mpm`, mpm's page maker, sends troff's output through pm, run by
 troff, never by hand.
 
-Each has a man page (`man refer`; [installing.md](installing.md), "The
+Each has a man page (`man porefer`; [installing.md](installing.md), "The
 man pages"). heirloom-doctools' manuals, which poroff follows,
 describe troff and nroff in full, and their extensions: Gunnar
 Ritter's *Heirloom Documentation Tools Nroff/Troff User's Manual* and
@@ -160,37 +164,37 @@ PDF can't run PostScript, so what dpost copies into its output as
 PostScript dpdf reads for what PDF can say, warning once of the rest:
 `x X PS` and `PSSetup`, and a raw colour's or a path's PostScript
 beyond the usual operators. dpost's printer's marks (`-M`, about the
-TrimBox `.trimat` sets) are drawn as dpost draws them. Its man page (`man dpdf`) has the details, and
+TrimBox `.trimat` sets) are drawn as dpost draws them. Its man page (`man podpdf`) has the details, and
 [differences.md](differences.md) where it and dpost differ.
 
 ## Examples
 
 A paper with references, a table and an equation, to PDF:
 
-    indxbib refs
-    refer -p refs paper.ms | tbl | eqn | troff -ms | dpdf > paper.pdf
+    poindxbib refs
+    porefer -p refs paper.ms | potbl | poeqn | potroff -ms | podpdf > paper.pdf
 
-`indxbib refs` makes an index of the bibliography `refs`, which refer
+`poindxbib refs` makes an index of the bibliography `refs`, which refer
 then searches. refer also searches a bibliography with no index, more
 slowly.
 
 The same paper as PostScript, and from it PDF by ghostscript:
 
-    refer -p refs paper.ms | tbl | eqn | troff -ms | dpost > paper.ps
+    porefer -p refs paper.ms | potbl | poeqn | potroff -ms | podpost > paper.ps
     ps2pdf paper.ps
 
 The same paper as text:
 
-    refer -p refs paper.ms | tbl | neqn | nroff -ms -Tlp | col -b
+    porefer -p refs paper.ms | potbl | poneqn | ponroff -ms -Tlp | pocol -b
 
 A man page, on a UTF-8 terminal:
 
-    nroff -mandoc -Tutf8 page.1 | col -bx | less
+    ponroff -mandoc -Tutf8 page.1 | pocol -bx | less
 
 A document set in an OpenType font (above, "Devices") from the
 system's fonts:
 
-    TROFFONTS=/usr/share/fonts/tex-gyre troff -ms doc.ms | dpdf > doc.pdf
+    TROFFONTS=/usr/share/fonts/tex-gyre potroff -ms doc.ms | podpdf > doc.pdf
 
 ## When something goes wrong
 

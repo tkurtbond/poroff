@@ -14,7 +14,7 @@ Hierarchy Standard lay out any prefix:
 
 | Where | What |
 |---|---|
-| `$(PREFIX)/bin` (`BINDIR`) | the twenty commands, under heirloom-doctools' names |
+| `$(PREFIX)/bin` (`BINDIR`) | the commands, under heirloom-doctools' names with `po` before each (`potroff`, `potbl`; below) |
 | `$(PREFIX)/share/poroff` (`DATADIR`) | the data: `tmac` (macro packages), `font` (devices, fonts, PostScript prologues), `nterm` (terminal tables), `hyphen` (hyphenation patterns), `pub` (eqnchar's tables), `grap.defines`, ptx's `eign`, vgrind's `vgrindefs`, and `installed-files` (below) |
 | `$(PREFIX)/libexec/poroff` (`LIBEXECDIR`) | the programs only poroff's commands run: vgrind's filter `vfontedpr`, and refer's helpers mkey, inv and hunt in `reftools` |
 | `$(PREFIX)/lib/poroff` (`INDEXDIR`) | refer's default database, `papers`, with its index, which is written in the machine's own format |
@@ -39,18 +39,26 @@ can't be shared between machines of different kinds, in
 install` and `make uninstall` remove poroff's three directories whole
 first, so they take the old one away too.
 
-### A prefix to the commands' names
+### The commands' names
 
-    make install PROGRAM_PREFIX=po
-
-installs the commands as `potroff`, `potbl`, `podpost` and so on, and
-their man pages as `potroff.1` and so on (section 7's, which describe
-macros, keep their names), so that poroff can be on `PATH` beside
-groff or heirloom-doctools with no doubt which runs, as some systems
-install groff's as `gtroff`. roffbib and vgrind, which run other
-commands, run them by these names. Messages begin with the name the
-command was run by, `potroff: ...`; the man pages' text still says
+The commands are installed as `potroff`, `potbl`, `podpost` and so
+on, and their man pages as `potroff.1` and so on (section 7's, which
+describe macros, keep their names), so that poroff can be on `PATH`
+beside groff or heirloom-doctools with no doubt which runs, as some
+systems install groff's as `gtroff`. roffbib and vgrind, which run
+other commands, run them by these names. Messages begin with the name
+the command was run by, `potroff: ...`; the man pages' text still says
 `troff`.
+
+`PROGRAM_PREFIX`, `po` by default, is what each name begins with. Set
+it to nothing to install the commands under heirloom-doctools' own
+names, for scripts and makefiles that expect them:
+
+    make install PROGRAM_PREFIX=
+
+Until 2026-12-22 that was the default. Installing again with another
+`PROGRAM_PREFIX`, in the same place, removes the commands and man
+pages of the install before it, as its `installed-files` lists them.
 
 ### The URW fonts dpdf embeds
 
@@ -89,7 +97,7 @@ To install for a package, set `DESTDIR` as well. The files go under
 `$(DESTDIR)$(PREFIX)`, while the commands, the man pages and
 `installed-files` name the directories without `DESTDIR`:
 
-    make install PREFIX=/usr PROGRAM_PREFIX=po DESTDIR=$PWD/stage
+    make install PREFIX=/usr DESTDIR=$PWD/stage
 
 A package's tools record what lands in `DESTDIR` and remove it
 themselves, so `installed-files` is to them one more file of the
@@ -100,36 +108,38 @@ machine.
 
 On the BSDs, use `gmake` in place of `make`.
 
-## Why its own prefix
+## Why its own directory
 
-poroff's commands have the names heirloom-doctools gives them, which
-groff (troff, nroff, tbl, eqn, pic, refer, soelim, ...) and
-util-linux or the BSDs (col) use too. So poroff is installed by
-default in a prefix of its own, and which `troff` a shell runs is
-chosen by `PATH`:
+By default poroff is installed in a directory of its own, so put its
+`bin` on `PATH`; the commands' `po` names mean its place there doesn't
+matter:
 
-    PATH=$HOME/.local/poroff/bin:$PATH
+    PATH=$PATH:$HOME/.local/poroff/bin
 
-In a prefix shared with other programs (`/usr/local`, or `/usr` for a
-package), give the commands a `PROGRAM_PREFIX`, so that they don't
-take the place of groff's.
+The `po` names also make it safe in a directory shared with other
+programs (`/usr/local`, or `/usr` for a package). Don't install there
+with an empty `PROGRAM_PREFIX`: groff (troff, nroff, tbl, eqn, pic,
+refer, soelim, ...) and util-linux or the BSDs (col) have commands of
+the same names, which poroff's would overwrite. In a directory of its
+own, with an empty `PROGRAM_PREFIX`, the order of `PATH` chooses which
+`troff` a shell runs.
 
 ## The man pages
 
 With poroff's `bin` on `PATH`, man-db (Linux) and FreeBSD's `man` find
-its man pages in `share/man` beside it, ahead of groff's:
+its man pages in `share/man` beside it:
 
-    man refer
+    man porefer
 
 NetBSD's and OpenBSD's `man` don't look there. Name the directory
 with `-M` or `MANPATH`:
 
-    man -M $HOME/.local/poroff/share/man refer
+    man -M $HOME/.local/poroff/share/man porefer
 
 `man` formats a page with the system's own formatter (groff or
 mandoc), not with poroff's. To format one with poroff:
 
-    nroff -mandoc $HOME/.local/poroff/share/man/man1/refer.1 | less
+    ponroff -mandoc $HOME/.local/poroff/share/man/man1/porefer.1 | less
 
 The pages are heirloom-doctools', with the installed paths put in.
 Where poroff differs from what a page says, the difference is in
@@ -146,6 +156,7 @@ with the same `PREFIX` (and `DATADIR`, `LIBEXECDIR`, `INDEXDIR`,
 `installed-files` lists, poroff's three directories whole, then the
 directories that are left empty. Since `BINDIR` and `MANDIR` may be
 shared with other programs, anything else there, and their
-directories, are kept. An install made before `installed-files` is
-uninstalled by the names `PROGRAM_PREFIX` gives, with `BINDIR` and
-`MANDIR` as `make install` had them.
+directories, are kept. An install made before `installed-files`
+(2026-12-16) is uninstalled by the names `PROGRAM_PREFIX` gives, with
+`BINDIR` and `MANDIR` as `make install` had them; it has
+heirloom-doctools' names, so give `PROGRAM_PREFIX=`, empty.

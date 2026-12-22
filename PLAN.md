@@ -64,6 +64,11 @@ open one silently: ask the user, then record the answer here, dated.
    `Grap`, `Refer`, `Dpost`, `Col`, `Soelim`, `Checknr`), and modules
    shared between tools by `Roff` (`RoffAfm`, `RoffHyphen`, ...),
    renamed only if one is later made a library.
+   Amended 2026-12-22 (the user, Phase 17.13): installed, each command's
+   name begins with `po` by default (`potroff`), since groff and
+   heirloom's troff already contend for the names; `PROGRAM_PREFIX=`
+   gives upstream's. The modules, `build/bin` and the tests keep
+   upstream's names, and `PREFIX` its default.
 5. **Size model** (2026-11-23). `-OC` only: `INTEGER` is 32 bits, as
    C's `int`, and `LONGINT` 64. The libraries used must be installed
    for `-OC`.
@@ -10057,3 +10062,34 @@ Checks on atla:
 - `make test` passes, valgrind is clean on troff's, nroff's and
   dpdf's cases, and `make compare`'s thirteen new differences in
   messages are these warnings (2026-12-18, on atla; Phase 17.1).
+
+### Phase 17.13: `po` by default (Done, 2026-12-22)
+
+- The user's choice (2026-12-22): groff and heirloom's troff already
+  contend for the commands' names, and a third contender would be a
+  bad idea, so `PROGRAM_PREFIX` (Phase 17.5) is `po` by default.
+  `make install PROGRAM_PREFIX=` installs under upstream's names, as
+  the default did before (decision 4, amended).
+- `make install` first removes the commands and pages the earlier
+  install's `installed-files` lists. It removed `DATADIR`, and the
+  list with it, without reading it, so an install over one made with
+  another prefix left the old commands in `$(BINDIR)`, where `make
+  uninstall` could no longer find them; the new default would have
+  done that to every install with bare names.
+- An install with no list was made before 2026-12-16, under upstream's
+  names, so uninstalling it now takes `PROGRAM_PREFIX=`.
+- `docs/user/using.md`'s examples give the `po` names.
+- podoc's `--pdf-engine=poroff` runs the bare names from `PATH` unless
+  `TBL`, `PIC`, `EQN`, `TROFF`, `DPDF` or `DPOST` names another
+  (Phase 17.5's note), so with a default install it needs them set, or
+  a change in podoc; and its `tools/runporoff` skips its check of the
+  real commands, with only a "skip" line, when `$(POROFF)/troff` isn't
+  there. Not yet taken up in podoc.
+- Verified on atla (2026-12-22), in a scratch directory: an install
+  with `PROGRAM_PREFIX=`, then a default one over it, leaves only the
+  `po` commands and pages, and another program's file in `bin`; a
+  document through `potbl`, `poeqn`, `potroff` and `podpdf`, and
+  `poroffbib` and `povgrind`, run with only `/usr/bin:/bin` on `PATH`;
+  a `DESTDIR` install lists the `po` names; and `make uninstall`
+  leaves nothing of poroff's. The unit tests, every case suite and the
+  man-page and module checks pass. Not run on the BSD hosts.
