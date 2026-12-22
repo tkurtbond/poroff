@@ -19,10 +19,11 @@ Hierarchy Standard lay out any prefix:
 | `$(PREFIX)/libexec/poroff` (`LIBEXECDIR`) | the programs only poroff's commands run: vgrind's filter `vfontedpr`, and refer's helpers mkey, inv and hunt in `reftools` |
 | `$(PREFIX)/lib/poroff` (`INDEXDIR`) | refer's default database, `papers`, with its index, which is written in the machine's own format |
 | `$(PREFIX)/share/man` (`MANDIR`) | the man pages: section 1 for the commands, section 7 for eqnchar and the macro packages man, mdoc, mcolor and mpictures |
+| `$(PREFIX)/share/doc/poroff` (`DOCDIR`) | heirloom-doctools' manuals as PDF: `troff.pdf`, `fonts.pdf`, `just.pdf` and `quickstart.pdf`, with a `README` and their licences |
 
-`BINDIR`, `DATADIR`, `LIBEXECDIR`, `INDEXDIR` and `MANDIR` can each
-be set on their own. The paths of the last four directories but
-`MANDIR` are written into the commands when they are built, so the
+`BINDIR`, `DATADIR`, `LIBEXECDIR`, `INDEXDIR`, `MANDIR` and `DOCDIR`
+can each be set on their own. The paths of all but `MANDIR` and
+`DOCDIR` are written into the commands when they are built, so the
 commands find them wherever they are run from, and they must not be
 moved once installed: to move them, install again.
 
@@ -87,8 +88,8 @@ finds the font or stands in for it.
 
 ### What was installed
 
-`make install` writes the paths of the commands and man pages it
-installed, in directories other programs may share, to
+`make install` writes the paths of the commands, man pages and manuals
+it installed, in directories other programs may share, to
 `$(DATADIR)/installed-files`, sorted, for `make uninstall`.
 
 ### Packages
@@ -152,7 +153,8 @@ col has no page in heirloom-doctools; poroff has written one.
     make uninstall
 
 with the same `PREFIX` (and `DATADIR`, `LIBEXECDIR`, `INDEXDIR`,
-`DESTDIR`) as `make install` removes the commands and man pages that
+`DOCDIR`, `DESTDIR`) as `make install` removes the commands, man pages
+and manuals that
 `installed-files` lists, poroff's three directories whole, then the
 directories that are left empty. Since `BINDIR` and `MANDIR` may be
 shared with other programs, anything else there, and their

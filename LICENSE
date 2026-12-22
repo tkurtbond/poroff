@@ -241,3 +241,22 @@ licence above, as are tools/installman and tools/checkman. pm.1.in is
 poroff's too (upstream has no page for pm), but under the Lucent
 Public License 1.02 (LICENSE.d/LUCENT.LICENSE), since its list of
 -mpm's macros is taken from upstream's mpm/README.
+
+Manuals
+-------
+
+docs/manuals/*.tr are upstream's manuals, doc/*/doc.tr at 2e9b0c6,
+unchanged; the PDFs beside them are made from them by poroff
+(tools/mkmanuals), and `make install` installs them with the README and
+the two licences named here:
+
+- troff.tr: Caldera International (LICENSE.d/CALDERA.LICENSE), from
+  Unix 7th Edition's manual, and the Lucent Public License 1.02
+  (LICENSE.d/LUCENT.LICENSE), from Plan 9's, with changes by Gunnar
+  Ritter; its header has both notices.
+- fonts.tr, just.tr and quickstart.tr (Gunnar Ritter): upstream states
+  no licence for these files.
+
+docs/manuals/README and tools/mkmanuals are poroff's own, under the BSD
+3-Clause licence above. The PDFs embed subsets of TeX Gyre Termes, Linux
+Libertine and the URW base 35 fonts, each under its own licence.

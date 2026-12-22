@@ -30,6 +30,10 @@
 # expected to differ are in test/pdfcompare.expected. $(UPSTREAM) is
 # upstream's source tree, whose documents the corpus sets.
 #
+# `make manuals` (atla) makes docs/manuals/*.pdf, upstream's manuals set
+# by the built tools, which are committed (tools/mkmanuals, PLAN.md,
+# Phase 17.14).
+#
 # `make install` puts the tools in $(BINDIR), under $(PREFIX),
 # ~/.local/poroff by default (decision 4), or $(DESTDIR)$(PREFIX) for a
 # package, each command's name begun with $(PROGRAM_PREFIX), po by
@@ -43,8 +47,9 @@
 # filter, -mpm's pm) in $(LIBEXECDIR), $(PREFIX)/libexec/poroff;
 # refer's default index, in the machine's format, in $(INDEXDIR),
 # $(PREFIX)/lib/poroff; the man pages in $(MANDIR), $(PREFIX)/share/man,
-# by tools/installman.
-# The commands and man pages it installed, in directories others may
+# by tools/installman; upstream's manuals, as PDF, with a note and their
+# licences, in $(DOCDIR), $(PREFIX)/share/doc/poroff.
+# The commands, man pages and manuals it installed, in directories others may
 # share, are listed in $(DATADIR)/installed-files, which `make
 # uninstall` reads to remove them; the three directories of poroff's
 # own it removes whole. `make clean` removes build/.
@@ -90,6 +95,7 @@ URWFONTDIRS ?= /usr/share/fonts/urw-base35:/usr/share/fonts/opentype/urw-base35:
 /usr/pkg/share/fonts/urw:/usr/local/share/fonts/ghostscript
 # man-db and FreeBSD's man find it from $(BINDIR) on PATH (Phase 15.1, #1a)
 MANDIR ?= $(PREFIX)/share/man
+DOCDIR ?= $(PREFIX)/share/doc/poroff
 REFERENCE ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucb
 REFLIB ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/doctools
 # the reference's mkey, inv and hunt, for `make case`
@@ -142,6 +148,8 @@ MANLINKS := man/man1/checkeq.1 man/man1/neqn.1 man/man1/indxbib.1
 MANINSTALLED := $(patsubst man/man1/%,man1/$(PROGRAM_PREFIX)%,$(filter \
   man/man1/%,$(MANPAGES) $(MANLINKS))) $(patsubst man/%,%,$(filter \
   man/man7/%,$(MANPAGES)))
+MANUALS := $(wildcard docs/manuals/*.pdf) docs/manuals/README \
+  LICENSE.d/CALDERA.LICENSE LICENSE.d/LUCENT.LICENSE
 MANSRC := $(wildcard man/man1/* man/man7/*)
 TESTS := $(patsubst test/%.Mod,%,$(wildcard test/*Test.Mod))
 # the modules the tests share (PicDump)
@@ -156,7 +164,7 @@ DATA := $(shell find data -type f)
 DATA_STAMP := $(BUILD)/data.stamp
 REFTOOLS_STAMP := $(BUILD)/reftools.stamp
 
-.PHONY: all test valgrind compare pdfcompare case install uninstall clean FORCE
+.PHONY: all test valgrind compare pdfcompare manuals case install uninstall clean FORCE
 .NOTPARALLEL:
 .SECONDEXPANSION:
 
@@ -298,6 +306,9 @@ compare: all
 pdfcompare: all
 	UPSTREAM=$(UPSTREAM) tools/pdfcompare $(BUILD)/bin $(BUILD)/pdfcompare
 
+manuals: all
+	tools/mkmanuals $(BUILD)/bin docs/manuals
+
 # make case TOOL=tbl NAME=spans: test/cases/tbl/spans.out and .err (and
 # .status, if not 0) from the reference, for test/cases/tbl/spans.in
 case:
@@ -343,7 +354,12 @@ install: $(TOOLS:%=$(BUILD)/install/bin/%) $(REFTOOLS_STAMP)
 	done
 	tools/installman man $(DESTDIR)$(MANDIR) $(DATADIR) $(LIBEXECDIR) \
 	  $(INDEXDIR) '$(PROGRAM_PREFIX)' > $(INSTALLED).man
+	install -d $(DESTDIR)$(DOCDIR)
+	for f in $(MANUALS); do \
+	  install -m 644 $$f $(DESTDIR)$(DOCDIR) || exit 1; \
+	done
 	{ for t in $(BINTOOLS); do echo '$(BINDIR)'/'$(PROGRAM_PREFIX)'$$t; done; \
+	  for f in $(notdir $(MANUALS)); do echo '$(DOCDIR)'/$$f; done; \
 	  sed 's:^:$(MANDIR)/:' $(INSTALLED).man; } | LC_ALL=C sort > $(INSTALLED)
 	rm -f $(INSTALLED).man
 
@@ -358,9 +374,11 @@ uninstall:
 	else \
 	  for t in $(BINTOOLS); do rm -f $(DESTDIR)$(BINDIR)/$(PROGRAM_PREFIX)$$t; done; \
 	  for p in $(MANINSTALLED); do rm -f $(DESTDIR)$(MANDIR)/$$p; done; \
+	  for f in $(notdir $(MANUALS)); do rm -f $(DESTDIR)$(DOCDIR)/$$f; done; \
 	fi
 	rm -rf $(DESTDIR)$(DATADIR) $(DESTDIR)$(LIBEXECDIR) $(DESTDIR)$(INDEXDIR)
-	-rmdir $(DESTDIR)$(MANDIR)/man1 $(DESTDIR)$(MANDIR)/man7 \
+	-rmdir $(DESTDIR)$(DOCDIR) $(DESTDIR)$(dir $(DOCDIR)) \
+	  $(DESTDIR)$(MANDIR)/man1 $(DESTDIR)$(MANDIR)/man7 \
 	  $(DESTDIR)$(MANDIR) $(DESTDIR)$(dir $(DATADIR)) \
 	  $(DESTDIR)$(dir $(LIBEXECDIR)) $(DESTDIR)$(dir $(INDEXDIR)) \
 	  $(DESTDIR)$(BINDIR) $(DESTDIR)$(PREFIX)

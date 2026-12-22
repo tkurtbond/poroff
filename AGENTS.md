@@ -680,6 +680,11 @@ is `po` by default, so `make install` installs `potroff`, `potbl` and
 so on, `PROGRAM_PREFIX=` giving upstream's names (decision 4,
 amended), and it first removes what an earlier install listed. The
 build tree and the tests keep upstream's names.
+Phase 17.14 is done (2026-12-22, the user's #1b #2a #3a): upstream's
+four manuals are in `docs/manuals`, unchanged, with PDFs made by `make
+manuals` (atla, for its fonts) and committed, which `make install`
+puts in `$(DOCDIR)`, `$(PREFIX)/share/doc/poroff`. Run `make manuals`
+again when a change to troff or dpdf should show in them.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

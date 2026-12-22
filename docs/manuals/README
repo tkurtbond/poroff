@@ -1,0 +1,42 @@
+The Heirloom Documentation Tools' manuals, as poroff sets them
+==============================================================
+
+  troff.pdf       Nroff/Troff User's Manual: requests, escapes, registers
+  fonts.pdf       Font Handling in Troff With PostScript Devices
+  just.pdf        Justification in Heirloom Troff
+  quickstart.pdf  Heirloom Documentation Tools: Quickstart Guide
+
+They are the manuals of the Heirloom Documentation Tools
+(https://n-t-roff.github.io/heirloom/doctools.html), which poroff is a
+port of, with their text unchanged, set by poroff's own tbl, eqn, troff
+and dpdf. So they describe heirloom's troff, not poroff's:
+
+- They call the commands troff, tbl, dpost and so on. poroff installs
+  them as potroff, potbl, podpost and so on, unless told otherwise.
+- poroff differs from heirloom's tools in places, most of them input
+  heirloom's mishandle. docs/user/differences.md in poroff's source
+  lists them all.
+- poroff also has dpdf, which writes PDF from troff's output with no
+  PostScript between; see its man page.
+
+Their sources are docs/manuals/*.tr in poroff's source
+(https://github.com/tkurtbond/poroff), where `make manuals` makes the
+PDFs.
+
+Licences
+--------
+
+troff.pdf is derived from Unix 7th Edition's manual, Copyright(C)
+Caldera International Inc. 2001-2002, all rights reserved, under the
+terms and disclaimer in CALDERA.LICENSE beside this file, and from
+Plan 9's, Copyright (C) 2003, Lucent Technologies Inc. and others, all
+rights reserved, distributed under the terms of the Lucent Public
+License Version 1.02, in LUCENT.LICENSE beside this file; with changes
+by Gunnar Ritter, Freiburg i. Br., Germany, and others.
+
+fonts.pdf, just.pdf and quickstart.pdf are by Gunnar Ritter, with later
+changes by others. The Heirloom Documentation Tools state no licence
+for them.
+
+The PDFs embed the parts they use of the TeX Gyre Termes, Linux
+Libertine and URW base 35 fonts, each under its own licence.

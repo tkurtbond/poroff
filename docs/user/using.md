@@ -71,7 +71,10 @@ Each has a man page (`man porefer`; [installing.md](installing.md), "The
 man pages"). heirloom-doctools' manuals, which poroff follows,
 describe troff and nroff in full, and their extensions: Gunnar
 Ritter's *Heirloom Documentation Tools Nroff/Troff User's Manual* and
-*Using Fonts with Heirloom Troff*, from the
+*Font Handling in Troff With PostScript Devices*. They are installed as
+`troff.pdf` and `fonts.pdf` in `share/doc/poroff`, with `just.pdf`, on
+justification, and `quickstart.pdf`; they are in poroff's source too,
+in [docs/manuals](../manuals/README), and come from the
 [heirloom-doctools home page](https://n-t-roff.github.io/heirloom/doctools.html).
 
 ## Macro packages

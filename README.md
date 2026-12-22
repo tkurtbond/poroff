@@ -52,6 +52,8 @@ groff and heirloom-doctools.
   `PREFIX`, `PROGRAM_PREFIX`, `MANDIR`, and `make uninstall`.
 - [docs/user/using.md](docs/user/using.md): the pipelines, devices,
   fonts, macro packages and environment variables, with examples.
+- [docs/manuals](docs/manuals/README): heirloom's own manuals, as
+  PDF, set by poroff.
 - [docs/user/differences.md](docs/user/differences.md): where poroff
   and heirloom-doctools differ, and why.
 

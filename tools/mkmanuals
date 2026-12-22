@@ -1,0 +1,64 @@
+#!/bin/sh
+# mkmanuals BINDIR DIR
+#
+# Makes DIR/troff.pdf, fonts.pdf, just.pdf and quickstart.pdf, upstream's
+# manuals, from DIR/*.tr with the commands in BINDIR (PLAN.md, Phase
+# 17.14), as upstream's doc/*/makefile sets them but with dpdf in place
+# of dpost and gs. The PDFs are committed and `make install` installs
+# them, since the fonts they need aren't on every host: TeX Gyre Termes
+# for troff.tr, in $TEXGYRE, and Linux Libertine for the others, in the
+# directories of $LIBERTINE, parted by colons (Fedora's by default).
+#
+# The date is that of upstream's last change to the manuals, so that the
+# PDFs are the same whenever they are made. A PDF is replaced only when
+# every stage of its pipeline worked. The commands' messages are passed
+# on: links to names troff.tr never anchors, and pdfmarks only PostScript
+# can say, passed over.
+#
+# Part of poroff's build: BSD 3-Clause (LICENSE).
+
+if [ $# -ne 2 ]; then
+  echo "usage: mkmanuals BINDIR DIR" >&2
+  exit 2
+fi
+bin=$(cd "$1" && pwd) || exit 2
+dir=$(cd "$2" && pwd) || exit 2
+texgyre=${TEXGYRE:-/usr/share/fonts/tex-gyre}
+libertine=${LIBERTINE:-/usr/share/fonts/linux-libertine-fonts:/usr/share/fonts/linux-libertine-mono-fonts}
+LC_ALL=C.UTF-8 SOURCE_DATE_EPOCH=1617936728
+export LC_ALL SOURCE_DATE_EPOCH
+unset TROFFMACS TYPESETTER
+
+# need FILE PATH: whether FILE is in a directory of PATH; troff would
+# only warn, and set the manual in another font
+need() {
+  oldifs=$IFS; IFS=:
+  for p in $2; do [ -f "$p/$1" ] && { IFS=$oldifs; return 0; }; done
+  IFS=$oldifs
+  echo "mkmanuals: no $1 in $2" >&2
+  exit 1
+}
+need texgyretermes-regular.otf "$texgyre"
+for f in R RI M DR; do need LinLibertine_$f.otf "$libertine"; done
+
+tmp=$(mktemp -d "$dir/tmp.XXXXXX") || exit 1
+trap 'rm -rf "$tmp"' 0
+trap 'exit 1' 1 2 15
+# what upstream's makefiles write, for the three that .so it
+echo '.nr LinLibertine 1' > "$tmp/fonts.tmac"
+
+cd "$tmp" || exit 1
+for m in troff fonts just quickstart; do
+  case $m in
+  troff) tblopt=-g; troffopt=-mgchar; TROFFONTS=$texgyre ;;
+  *) tblopt=; troffopt=; TROFFONTS=$libertine ;;
+  esac
+  export TROFFONTS
+  # quickstart has no equations, but eqn passes it through
+  "$bin/tbl" $tblopt "../$m.tr" > tbl.out &&
+    if [ $m = troff ]; then cp tbl.out eqn.out
+    else "$bin/eqn" tbl.out > eqn.out; fi &&
+    "$bin/troff" $troffopt eqn.out > troff.out &&
+    "$bin/dpdf" troff.out > "$m.pdf" && mv "$m.pdf" "../$m.pdf" ||
+    { echo "mkmanuals: $m.pdf not made" >&2; exit 1; }
+done

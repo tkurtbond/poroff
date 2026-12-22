@@ -10095,3 +10095,50 @@ Checks on atla:
   a `DESTDIR` install lists the `po` names; and `make uninstall`
   leaves nothing of poroff's. The unit tests, every case suite and the
   man-page and module checks pass. Not run on the BSD hosts.
+
+### Phase 17.14: heirloom's manuals, installed (Done, 2026-12-22)
+
+- Recorded 2026-12-22, raised by the user. `make install`
+  installs man pages but none of upstream's four manuals, which
+  `docs/user/using.md` only links to: `doc/troff` (Nroff/Troff User's
+  Manual), `doc/fonts` (font handling), `doc/just` (justification) and
+  `doc/quickstart`. To install them as PDFs made by poroff's own dpdf,
+  in `$(DOCDIR)`, `$(PREFIX)/share/doc/poroff`, listed in
+  `installed-files`.
+- The licences, read on 2026-12-22 (upstream at 2e9b0c6):
+  - `doc/troff/doc.tr`: may be shipped. Its header gives two licences,
+    for what it derives from: Caldera International's (Unix 7th
+    Edition's manual) and the Lucent Public License 1.02 (Plan 9's),
+    then "Changes by Gunnar Ritter", with no terms for them. Caldera's
+    wants its notice kept in the source, and reproduced in the
+    documentation that goes with a binary form, which a PDF is; so the
+    notice must be installed beside the PDF. Both licences are in
+    `LICENSE.d` already.
+  - `doc/fonts`, `doc/just` and `doc/quickstart`: no licence stated.
+    None has a copyright or licence line in its source or README; each
+    names Gunnar Ritter as author. Upstream's top-level `LICENSE` is
+    the CDDL 1.1, but nothing in its README or package files says it
+    covers files with no header. `LICENSE` here already lists some
+    shipped macro files the same way ("upstream states no licence").
+  - The fonts a PDF would embed: TeX Gyre (`doc/troff`; LPPL 1.3c,
+    by Fedora's tag) and Linux Libertine (the other three; the OFL
+    1.1, which says it doesn't apply to documents made with the font,
+    or the GPL with the font exception). dpdf also embeds URW fonts
+    for the standard ones (`CW`), as in every PDF it makes. The other
+    three's first choice, Adobe's fonts, is not to be used.
+- The user's choices (2026-12-22, #1b #2a #3a): all four, `LICENSE`
+  saying that upstream states no licence for three of them; the PDFs
+  made on atla by `make manuals` and committed; the text left as
+  upstream has it, with a note installed beside the PDFs.
+- Done (2026-12-22, on atla): the sources, upstream's unchanged, and
+  the PDFs are in `docs/manuals`, 1.1 MB of PDF; `make manuals`
+  (`tools/mkmanuals`) makes them with the built tools, the date that of
+  upstream's last change to them, the same bytes each time, and stops
+  if a font is missing. `make install` puts them in `$(DOCDIR)` with
+  `README`, `CALDERA.LICENSE` and `LUCENT.LICENSE`. dpdf leaves out 11
+  links in `troff.pdf` to names never anchored, and passes over the
+  pdfmarks for viewer preferences and page labels.
+- Verified with `DESTDIR`: the files listed in `installed-files` are
+  all there; an install with another `DOCDIR` removes the first one's
+  files (its empty directory stays); `make uninstall` leaves nothing,
+  with the list and without. Not run on the BSD hosts.
