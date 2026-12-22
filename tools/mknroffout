@@ -1,7 +1,6 @@
 #!/bin/sh
 # mknroffout NROFF: makes test/TroffNroffOutTest.expected with the
-# reference nroff (on atla,
-# /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucb/nroff),
+# reference nroff,
 # run as the test runs, in build/test, over the documents in test/nroff
 # on the same terminals, in the same order. Each run's standard output
 # follows a line naming it, and "status N" its exit status. Its

@@ -1,6 +1,6 @@
 MODULE RoffStringsTest;
 (* Tests of RoffStrings. The results expected of Atoi and Basename are
-   glibc's atoi and POSIX basename's on atla (Fedora 44, x86-64),
+   glibc's atoi and POSIX basename's on Fedora 44 (x86-64),
    2026-11-23. *)
 
 IMPORT Out, S := RoffStrings;

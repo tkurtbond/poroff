@@ -21,7 +21,7 @@
  */
 /*
  * devdump: the oracle for RoffDev (PLAN.md, Phase 5.1). It is built, on
- * atla only, from upstream's troff/troff.d/makedev.c, #included whole,
+ * Fedora only, from upstream's troff/troff.d/makedev.c, #included whole,
  * and prints what readdesc and readfont make of a device's tables, in
  * the form test/RoffDevDumpTest.Mod prints RoffDev's, so the two can be
  * compared:

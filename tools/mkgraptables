@@ -1,7 +1,6 @@
 #!/bin/sh
 # mkgraptables SRC: prints src/GrapTables.Mod, grap's parser tables and
-# token codes, made by bison from upstream's grap/grap.y in SRC (on atla,
-# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools). The reference
+# token codes, made by bison from upstream's grap/grap.y in SRC. The reference
 # grap is built with `bison -y` (AGENTS.md, "Rebuilding the reference"),
 # so these are its tables, and RoffLalr drives them as bison's yyparse
 # does (PLAN.md, Phase 12, as pic's are, Phase 11's #1b of 2026-12-13). It was made
@@ -23,7 +22,7 @@ if [ $# -ne 1 ]; then
   exit 2
 fi
 src=$1
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkgraptables.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkgraptables.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 cp "$src/grap/grap.y" "$tmp/e.y" || exit 2

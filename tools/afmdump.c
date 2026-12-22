@@ -21,7 +21,7 @@
  */
 /*
  * afmdump: the oracle for RoffAfm (PLAN.md, Phase 5.2). It is built, on
- * atla only, from upstream's troff/troff.d/afm.c, #included whole, once
+ * Fedora only, from upstream's troff/troff.d/afm.c, #included whole, once
  * as troff builds it and once with -DDPOST as dpost does, and linked
  * with upstream's makedev.c for readdesc. It prints what afmget makes of
  * AFM files, in the form test/RoffAfmDumpTest.Mod prints RoffAfm's:

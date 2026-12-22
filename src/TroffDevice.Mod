@@ -340,7 +340,8 @@ END Init;
 BEGIN
   dotT := 0; npapersizes := 0;
   Size("executive", 518, 756); Size("letter", 612, 792);
-  Size("legal", 612, 992); Size("ledger", 1224, 792);
+  (* the C has 992, 13.8 inches (PLAN.md, Phase 17.18) *)
+  Size("legal", 612, 1008); Size("ledger", 1224, 792);
   Size("tabloid", 792, 1224);
   Size("a0", 2384, 3370); Size("a1", 1684, 2384); Size("a2", 1191, 1684);
   Size("a3", 842, 1191); Size("a4", 595, 842); Size("a5", 420, 595);

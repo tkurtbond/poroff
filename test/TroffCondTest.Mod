@@ -14,7 +14,7 @@ MODULE TroffCondTest;
    child's exit status. A child reads its file as troff -z does,
    through TroffMain.Run, with its own .tm (TroffMainTest's). Its
    expected messages, and the statuses, are the reference troff's
-   (191015-2e9b0c6, on atla, 2026-12-09), troff -z with each
+   (191015-2e9b0c6, on Fedora, 2026-12-09), troff -z with each
    scenario's file in C.UTF-8. The text lines, on standard output, are
    checked by hand against the C: c1.tr's bare .if 1 gives a blank
    one, and c2.tr's .if !f 0.5 reads " 0.5 .tm not !f" as text, and

@@ -10,7 +10,7 @@ MODULE TroffInputTest;
    loop and the few requests they use done here, much simplified:
    .tm, .so, .lf, .de, .rn, .rm, .warn and .xflag (.do is the main
    loop's). Its expected messages are the reference troff's
-   (191015-2e9b0c6, on atla, 2026-12-07), troff -z r.tr a.tr in
+   (191015-2e9b0c6, on Fedora, 2026-12-07), troff -z r.tr a.tr in
    C.UTF-8, which ends with status 2, but for the .tm of line 30 of
    a.tr: after the sequence F8 88 80 80 80 (200000H, which getch0
    refuses), the reference refuses every sequence too, being misled by

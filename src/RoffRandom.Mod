@@ -1,7 +1,7 @@
 MODULE RoffRandom;
 (* RoffRandom: glibc's random(), seeded with 1, which pic's rand() and
    grap's read (neither C seeds it), so their numbers are the same on
-   every host, as glibc's on atla.
+   every host, as glibc's on Fedora.
 
    Written for poroff from glibc's description of random_r.c's TYPE_3
    generator; moved here from PicMath in Phase 12.1, chunk 2. *)

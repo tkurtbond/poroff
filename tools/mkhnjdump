@@ -1,8 +1,7 @@
 #!/bin/sh
 # mkhnjdump [-o DIR] SRC: builds the C oracle for TroffHnj (PLAN.md,
 # Phase 8.1), tools/hnjdump.c, which #includes upstream's
-# troff/libhnj/hyphen.c from SRC (on atla,
-# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools), copied and
+# troff/libhnj/hyphen.c from SRC, copied and
 # patched with tools/hnjdump.patch (the differences the user agreed
 # to).
 #
@@ -27,7 +26,7 @@ if [ $# -ne 1 ]; then
 fi
 src=$1
 top=$(pwd)
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkhnjdump.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkhnjdump.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 h=$src/troff/libhnj

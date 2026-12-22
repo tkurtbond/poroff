@@ -14,7 +14,7 @@ MODULE TroffTerminalTest;
    As in TroffWidthTest, each scenario is run as a child, which reads
    the file as nroff -z does, through TroffMain.Run. Its expected
    messages and statuses are the reference nroff's (191015-2e9b0c6, on
-   atla, 2026-12-12), nroff -z -T37, -Tlocale and -Tlp with the file in
+   Fedora, 2026-12-12), nroff -z -T37, -Tlocale and -Tlp with the file in
    C.UTF-8, the program's name in its messages "nroff".
 
    b.tr, read on 37, has the user's choices (docs/user/differences.md;

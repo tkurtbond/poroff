@@ -2,7 +2,7 @@ MODULE RoffAfmDumpTest;
 (* Tests of RoffAfm against the C: it prints AFM fonts as tools/afmdump,
    the C oracle, prints them, and names itself "afmdump" for the
    messages. Its expected output and messages, RoffAfmDumpTest.expected
-   and .errors, are afmdump's, made on atla by tools/mkafmdump, which
+   and .errors, are afmdump's, made on Fedora by tools/mkafmdump, which
    runs afmdump (troff's way) and afmdump-dpost (dpost's) as this runs
    them, in the same order. RoffAfmTest checks what RoffAfm does
    differently from the C.

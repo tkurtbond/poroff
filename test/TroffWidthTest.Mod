@@ -13,7 +13,7 @@ MODULE TroffWidthTest;
    As in TroffStringsTest, each scenario is run as a child, which reads
    its file as troff -z does, through TroffMain.Run, with devps's fonts
    from the build tree. Its expected messages and statuses are the
-   reference troff's (191015-2e9b0c6, on atla, 2026-12-09), troff -z
+   reference troff's (191015-2e9b0c6, on Fedora, 2026-12-09), troff -z
    with each scenario's file in C.UTF-8, the font directory in its
    messages the one the test reads, apart from three differences the
    user chose (docs/user/differences.md; PLAN.md, Phase 7.5, chunk 1),

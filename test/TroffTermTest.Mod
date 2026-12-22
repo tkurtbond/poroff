@@ -54,7 +54,7 @@ BEGIN
      empty *)
   One("nowidth", -48, "");
   (* the header stops at "charset": the C's skipstr and getint read
-     past the buffer, and with what was there on atla took it for a
+     past the buffer, and with what was there on Fedora took it for a
      table with no entries; poroff finds no "charset" after the header *)
   Fails(Tests, "short", 1);
   (* a directory reads as empty, as the reference's read fails on

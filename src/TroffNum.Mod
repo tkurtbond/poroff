@@ -86,7 +86,7 @@ MODULE TroffNum;
    device's and the environment's, given here by the layers above
    (inch, hor, vert, em). Where the C converts a double that doesn't
    fit to an integer, which C leaves undefined, the value is what x86
-   gives, as on atla, the reference's host. *)
+   gives, as on x86-64, the reference's host. *)
 
 IMPORT SYSTEM, RoffDiag, TroffChars, TroffMsg, TroffNames, TroffRegs, TroffEnv,
   TroffInput, TroffCopy;

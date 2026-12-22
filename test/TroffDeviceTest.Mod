@@ -18,7 +18,9 @@ MODULE TroffDeviceTest;
    chunk 4, #2b): anchor.tr's, ulink.tr's and ulink2.tr's expected
    outputs are poroff's. The C warns of a name ended by an escape
    whatever .warn says, poroff only under .warn's input class (#3b):
-   anchor.tr's expected messages are poroff's, none.
+   anchor.tr's expected messages are poroff's, none. The C's legal is
+   992 points long, poroff's 1008 (Phase 17.18): paper.tr's expected
+   output is poroff's.
 
      anchor.tr:
      .do xflag 3

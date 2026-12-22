@@ -23,7 +23,7 @@ MODULE Utf8Pub;
    Unicode. Here the same two functions are made from pounicode's
    general category and East Asian width, by the rules glibc's
    localedata/unicode-gen/utf8_gen.py uses to make its tables: with
-   the Unicode of glibc 2.43 put in, they give the C's table on atla
+   the Unicode of glibc 2.43 put in, they give the C's table on Fedora
    byte for byte (2026-12-13), and with pounicode's they give its
    later Unicode. *)
 

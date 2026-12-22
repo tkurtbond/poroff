@@ -3,7 +3,7 @@ MODULE RoffOtfDumpTest;
    fonts as tools/afmdump built with otf.c, the C oracle, prints them,
    and names itself "afmdump" for the messages. Its expected output and
    messages, RoffOtfDumpTest.expected and .errors, are the oracle's,
-   made on atla by tools/mkotfdump, which runs afmdump-otf (troff's
+   made on Fedora by tools/mkotfdump, which runs afmdump-otf (troff's
    way) and afmdump-otf-dpost (dpost's) over every font in test/otf, in
    full, in the order of their names, as this runs them. RoffOtfTest
    checks what RoffOtf does differently from the C, and what the oracle

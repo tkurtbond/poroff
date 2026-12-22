@@ -1,8 +1,7 @@
 #!/bin/sh
 # mkafmdump SRC: makes test/RoffAfmDumpTest.expected and .errors with
 # tools/afmdump, the C oracle for RoffAfm, built from upstream's source
-# in SRC (on atla, /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools)
-# twice: afmdump as troff reads AFM files, afmdump-dpost as dpost does.
+# in SRC twice: afmdump as troff reads AFM files, afmdump-dpost as dpost does.
 # They are run as RoffAfmDumpTest runs, in build/test, on what it reads,
 # in the same order. Run it from the top of the tree, after `make test`
 # has made build/share/poroff; check what it wrote before committing it.
@@ -15,7 +14,7 @@ if [ $# -ne 1 ]; then
 fi
 src=$1
 top=$(pwd)
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkafmdump.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkafmdump.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 inc="-I$src/include -I$src/troff/troff.d"

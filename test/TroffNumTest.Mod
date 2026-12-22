@@ -11,7 +11,7 @@ MODULE TroffNumTest;
    .xflag as the C's, and the main loop's .do. A unit's size is devps's
    (an em 10000 basic units at 10 points, an inch 72000).
    Its expected messages are the reference troff's (191015-2e9b0c6, on
-   atla, 2026-12-08), troff -z n2.tr n3.tr n1.tr in C.UTF-8, which ends
+   Fedora, 2026-12-08), troff -z n2.tr n3.tr n1.tr in C.UTF-8, which ends
    with status 0, but where poroff does as groff 1.25 does, as the user
    agreed (PLAN.md, Phase 7.1; docs/user/differences.md): the rr line,
    where the alias c goes on naming the register a renamed d, and the

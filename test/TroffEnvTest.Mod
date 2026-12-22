@@ -5,7 +5,7 @@ MODULE TroffEnvTest;
    stop troff with "cannot do ev." (or did, in the reference), each run
    on its own; the .tm lines
    (in TroffEnvTest.expected) and messages (in .errors) are the
-   reference troff's (191015-2e9b0c6, on atla, 2026-12-07), run as
+   reference troff's (191015-2e9b0c6, on Fedora, 2026-12-07), run as
    troff -z ev.tr. The .ll lines set env.ll, and \n(.l reads it, as
    troff's do, from 6.5i, 468000 units, as troff's start sets it. Then
    what the document can't show is checked by hand: .evc's own .hcode,
@@ -97,7 +97,7 @@ MODULE TroffEnvTest;
 
    Where poroff does as groff does and the reference doesn't (PLAN.md,
    Phase 7.2, chunk 3; docs/user/differences.md), the expected files
-   are poroff's, checked against groff 1.25.0 on atla, 2026-12-07:
+   are poroff's, checked against groff 1.25.0 on Fedora, 2026-12-07:
    .evc 0 in environment 0 (line 53) leaves it as it is, so 21 to 23
    show its .ll 4i, 288000, where the reference copies its saved copy
    (360000), as groff does (#1a); the reference says nothing at an .ev

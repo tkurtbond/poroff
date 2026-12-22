@@ -18,19 +18,24 @@
 # block lost, or any descriptor left open; VGTOOLS=<tool> limits it to one
 # tool. Its logs go in $(BUILD)/valgrind/<tool>/vg.
 #
-# `make compare` (atla) runs poroff and the reference side by side over
+# `make compare` runs poroff and the reference side by side over
 # the corpus (tools/compare). `make case TOOL=<tool> NAME=<name>` makes a
 # case's expected output with the reference (tools/mkcase). The
 # reference is heirloom-doctools built from source: $(REFERENCE) holds its
-# commands, $(REFLIB) its data.
+# commands. There is no default: give it, and
+# UPSTREAM below, on the command line or in local.mk, which is read if it
+# is there and is not in the repository:
 #
-# `make pdfcompare` (atla) sets the corpus's dpost runs both ways,
+#     REFERENCE = <where it was installed>/ucb
+#     UPSTREAM = <upstream's source tree>
+#
+# `make pdfcompare` sets the corpus's dpost runs both ways,
 # poroff's dpost through ps2pdf and its dpdf, and compares the PDFs'
 # text and pixels (tools/pdfcompare, PLAN.md, Phase 16.4, #9a); runs
 # expected to differ are in test/pdfcompare.expected. $(UPSTREAM) is
 # upstream's source tree, whose documents the corpus sets.
 #
-# `make manuals` (atla) makes docs/manuals/*.pdf, upstream's manuals set
+# `make manuals` makes docs/manuals/*.pdf, upstream's manuals set
 # by the built tools, which are committed (tools/mkmanuals, PLAN.md,
 # Phase 17.14).
 #
@@ -96,14 +101,13 @@ URWFONTDIRS ?= /usr/share/fonts/urw-base35:/usr/share/fonts/opentype/urw-base35:
 # man-db and FreeBSD's man find it from $(BINDIR) on PATH (Phase 15.1, #1a)
 MANDIR ?= $(PREFIX)/share/man
 DOCDIR ?= $(PREFIX)/share/doc/poroff
-REFERENCE ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucb
-REFLIB ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/doctools
+# where the reference is, on this machine only (see `make compare` above)
+-include local.mk
 # the reference's mkey, inv and hunt, for `make case`
-REFTOOLDIR ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/reftools
+REFTOOLDIR ?= $(REFERENCE)/../ucblib/reftools
 # the reference's vfontedpr, for `make case`
-REFLIBTOOLDIR ?= /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib
-# upstream's source tree, for `make pdfcompare`
-UPSTREAM ?= /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools
+REFLIBTOOLDIR ?= $(REFERENCE)/../ucblib
+need = $(if $($(1)),,$(error $(1) is not set: see the top of GNUmakefile))
 BUILD := build
 # A NEW that finds no memory stops the tool with "heap exhausted" (trap
 # 11): always, since poc 0.16.0, which removed -trap-heap-exhausted.
@@ -301,9 +305,11 @@ valgrind: all
 	done; exit $$st
 
 compare: all
-	tools/compare $(REFERENCE) $(BUILD)/bin $(BUILD)/compare
+	$(call need,REFERENCE)$(call need,UPSTREAM)
+	UPSTREAM=$(UPSTREAM) tools/compare $(REFERENCE) $(BUILD)/bin $(BUILD)/compare
 
 pdfcompare: all
+	$(call need,UPSTREAM)
 	UPSTREAM=$(UPSTREAM) tools/pdfcompare $(BUILD)/bin $(BUILD)/pdfcompare
 
 manuals: all
@@ -314,6 +320,7 @@ manuals: all
 case:
 	@test -n "$(TOOL)" -a -n "$(NAME)" || \
 	  { echo "usage: make case TOOL=<tool> NAME=<name>" >&2; exit 2; }
+	$(call need,REFERENCE)
 	tools/mkcase $(if $(filter $(TOOL),$(REFTOOLS)),$(REFTOOLDIR),$(if \
 	  $(filter $(TOOL),$(LIBTOOLS)),$(REFLIBTOOLDIR),$(REFERENCE))) \
 	  $(TOOL) test/cases/$(TOOL)/$(NAME)

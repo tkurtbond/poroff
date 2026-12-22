@@ -3,7 +3,7 @@
 # hyphenates, test/hnj/<lang>.words, one for each dictionary of
 # upstream's troff/libhnj/hyphen.d in SRC: for en_US, 1500 words drawn
 # from /usr/share/dict/words; for the others, which have no word list
-# on atla, 600 made of the letters of two or three of the dictionary's
+# on Fedora, 600 made of the letters of two or three of the dictionary's
 # own patterns each, so that the patterns are met. The draw is seeded,
 # so the lists are the same each time from the same inputs. Run it from
 # the top of the tree; check what it wrote before committing it.

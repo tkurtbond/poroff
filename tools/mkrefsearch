@@ -1,7 +1,6 @@
 #!/bin/sh
 # mkrefsearch REFTOOLS: makes test/RefSearchTest.expected with the
-# reference's mkey, inv and hunt (on atla,
-# /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/reftools)
+# reference's mkey, inv and hunt, in REFTOOLS, its ucblib/reftools,
 # over test/refer/searches, as the test runs them in build/test: the
 # index refer/Ind of refer/Rv7man and refer/Rbstjissue made by "mkey
 # Rv7man Rbstjissue | inv -h997 -n Ind" in refer, RefSearch.bib a copy
@@ -20,7 +19,7 @@ if [ $# -ne 1 ]; then
 fi
 ref=$1
 top=$(pwd)
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkrefsearch.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkrefsearch.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 mkdir "$tmp/refer" || exit 2

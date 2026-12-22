@@ -1,7 +1,6 @@
 #!/bin/sh
 # mkeqntables SRC: prints src/EqnTables.Mod, eqn's parser tables, made
-# by bison from upstream's eqn/e.y in SRC (on atla,
-# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools). The reference
+# by bison from upstream's eqn/e.y in SRC. The reference
 # eqn is built with `bison -y` (AGENTS.md, "Rebuilding the reference"),
 # so these are its tables, and RoffLalr drives them as bison's yyparse
 # does (PLAN.md, "Design", the user's #1b of 2026-12-13). It was made
@@ -23,7 +22,7 @@ if [ $# -ne 1 ]; then
   exit 2
 fi
 src=$1
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkeqntables.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkeqntables.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 cp "$src/eqn/e.y" "$tmp/e.y" || exit 2

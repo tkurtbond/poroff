@@ -1,8 +1,7 @@
 #!/bin/sh
 # mkditdump [-o DIR] SRC: makes test/RoffDitroffDumpTest.expected and .errors
 # with tools/ditdump, the C oracle for RoffDitroff, built from
-# upstream's source in SRC (on atla,
-# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools): conv and
+# upstream's source in SRC: conv and
 # devcntrl are taken from dpost.c and sget from misc.c, as they are, but
 # for conv's "wordspace++", made a call to t_wordspace so it can be
 # printed, a call to t_res after devcntrl reads "x res", and one to t_X
@@ -27,7 +26,7 @@ if [ $# -ne 1 ]; then
 fi
 src=$1
 top=$(pwd)
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkditdump.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkditdump.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 d=$src/troff/troff.d/dpost.d

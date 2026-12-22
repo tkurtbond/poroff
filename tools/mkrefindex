@@ -1,7 +1,6 @@
 #!/bin/sh
 # mkrefindex REFTOOLS: makes test/RefIndexTest.expected and .errors
-# with the reference's mkey and inv (on atla,
-# /usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6/ucblib/reftools)
+# with the reference's mkey and inv, in REFTOOLS, its ucblib/reftools,
 # over test/refer/keys, as the test runs them in build/test/refer:
 # each run "== line", then mkey's keys, or inv's .ic and (with -d) .id
 # after "-- ic" and "-- id", after inv -v's counts. .ia and
@@ -17,7 +16,7 @@ if [ $# -ne 1 ]; then
 fi
 ref=$1
 top=$(pwd)
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkrefindex.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkrefindex.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 cp test/refer/Rv7man test/refer/Rbstjissue test/refer/common "$tmp" || exit 2

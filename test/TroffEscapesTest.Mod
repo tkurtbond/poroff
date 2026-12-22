@@ -13,7 +13,7 @@ MODULE TroffEscapesTest;
    its width isn't put. \(xx is a character of its own (setch's hook).
    A unit's size is devps's (an em 10000 basic units at 10 points).
    Its expected messages are the reference troff's (191015-2e9b0c6, on
-   atla, 2026-12-08), troff -z e1.tr e0.tr in C.UTF-8, which ends with
+   Fedora, 2026-12-08), troff -z e1.tr e0.tr in C.UTF-8, which ends with
    status 0. After it, checks of what \j, \J, \@, \X, \Y and \U give,
    which are poroff's.
 

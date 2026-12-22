@@ -1,7 +1,6 @@
 #!/bin/sh
 # mkotfdump [-o DIR] SRC: builds the C oracle for RoffOtf (PLAN.md,
-# Phase 5.3) from upstream's source in SRC (on atla,
-# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools): tools/afmdump.c
+# Phase 5.3) from upstream's source in SRC: tools/afmdump.c
 # with -DOTF, which #includes otf.c and afm.c, from copies patched with
 # tools/afmdump.patch (the differences the user agreed to), twice:
 # afmdump-otf as troff reads fonts, afmdump-otf-dpost as dpost does.
@@ -27,7 +26,7 @@ if [ $# -ne 1 ]; then
 fi
 src=$1
 top=$(pwd)
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkotfdump.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkotfdump.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 mkdir "$tmp/inc" &&

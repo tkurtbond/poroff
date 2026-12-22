@@ -587,7 +587,7 @@ BEGIN
   WHILE n > 0 DO DEC(n); Unget(t[n]) END
 END Pushback;
 
-(* cpushback: s, up to its 0X. The C's char is signed, as on atla, so a
+(* cpushback: s, up to its 0X. The C's char is signed, as on x86, so a
    byte from 80H is pushed back as a negative tchar. *)
 PROCEDURE CPushback*(s-: ARRAY OF CHAR);
 VAR n, c: INTEGER;

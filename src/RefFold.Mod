@@ -7,7 +7,7 @@ MODULE RefFold;
    C.UTF-8, maps each character to its upper case (towupper, Unicode's
    simple mapping) and compares the results in UTF-8, so by code
    point: "élan" comes before "Émile", "ı" sorts with "I" and "ſ" with
-   "S" (checked on atla, coreutils 9, 2026-12-14). A byte that is not
+   "S" (checked on Fedora, coreutils 9, 2026-12-14). A byte that is not
    part of a valid UTF-8 character is left as it is. With unicode
    FALSE only the ASCII letters are folded, as sort -f does under the
    C locale, and as upstream's sort does in any locale.

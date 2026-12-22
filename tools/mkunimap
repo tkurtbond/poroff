@@ -1,7 +1,7 @@
 #!/bin/sh
 # mkunimap SRC: prints the statements that fill RoffUnimap's table, one
 # R(code, "name") for each entry of rawunimap in upstream's unimap.c, in
-# SRC (on atla, /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools),
+# SRC,
 # in its order. They go between the markers in src/RoffUnimap.Mod; it was
 # made so at 2e9b0c6, and need be made again only if upstream's table
 # changes. Entries commented out in the C are left out, as the C leaves

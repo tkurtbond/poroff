@@ -2,7 +2,7 @@
 # mkmapdump SRC: makes test/RoffUnimapDumpTest.expected, and
 # test/RoffFontMapDumpTest.expected and .errors, with tools/mapdump, the
 # C oracle for RoffUnimap and RoffFontMap, built from upstream's source
-# in SRC (on atla, /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools)
+# in SRC
 # and run as the tests run, in build/test, on what they read, in the same
 # order. After each map, "status N" gives mapdump's exit status, which
 # the test gives as Read's result. Run it from the top of the tree, after
@@ -17,7 +17,7 @@ if [ $# -ne 1 ]; then
 fi
 src=$1
 top=$(pwd)
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkmapdump.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkmapdump.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 t=$src/troff/troff.d

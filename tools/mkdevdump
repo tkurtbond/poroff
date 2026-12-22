@@ -1,8 +1,7 @@
 #!/bin/sh
 # mkdevdump SRC: makes test/RoffDevDumpTest.expected and .errors with
 # tools/devdump, the C oracle for RoffDev, built from upstream's source
-# in SRC (on atla, /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools)
-# and run as RoffDevDumpTest runs, in build/test, on what it reads, in
+# in SRC and run as RoffDevDumpTest runs, in build/test, on what it reads, in
 # the same order. Run it from the top of the tree, after `make test` has
 # made build/share/poroff; check what it wrote before committing it.
 #
@@ -14,7 +13,7 @@ if [ $# -ne 1 ]; then
 fi
 src=$1
 top=$(pwd)
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkdevdump.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkdevdump.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 cc -O2 -w -I"$src/include" -I"$src/troff/troff.d" -o "$tmp/devdump" \

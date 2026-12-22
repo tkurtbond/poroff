@@ -187,7 +187,7 @@ PROCEDURE Open(path-: ARRAY OF CHAR; VAR f: File): BOOLEAN;
 BEGIN
   IF ~RoffInput.Open(path, r, err) THEN RETURN FALSE END;
   (* The C reads a directory's bytes where the system gives them
-     (NetBSD) and fails where it doesn't (Linux, as on atla): poroff
+     (NetBSD) and fails where it doesn't (Linux): poroff
      fails on every system, as the reference does. *)
   IF RoffInput.IsDirectory(r) THEN RoffInput.Close(r); RETURN FALSE END;
   NEW(f.buf, 4096); n := 0;

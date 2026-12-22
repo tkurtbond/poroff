@@ -2180,7 +2180,7 @@ slots empty and reads no file for them, so it sets the document with
 `m.tmac`, status 0. When only the last `-m` is not found, both say
 "cannot open file" with its path and exit 2.
 
-Test: none, as it depends on `TROFFMACS`; checked by hand on atla,
+Test: none, as it depends on `TROFFMACS`; checked by hand on Fedora,
 2026-12-11.
 
 ### Long lines in a hyphenation dictionary (PLAN.md, Phase 8.1, #1b)
@@ -2319,7 +2319,7 @@ Test: `test/cases/troff/wsmc`.
 `.overrunpenalty p t m` sets, as its third argument, the least
 overrun a line is penalized for. heirloom's troff reads it relative to
 a variable it never set, so `+1` or `-2.5` give a number left over on
-the stack (4273994 and 4238994 on atla). poroff reads it relative to
+the stack (4273994 and 4238994 on Fedora). poroff reads it relative to
 the value before, as troff's other requests do, and keeps it at 0 or
 more.
 
@@ -2404,6 +2404,14 @@ many. poroff's makes them the font changes they were meant to be, so
 neither is printed. nroff's `-mm` has no such fault.
 
 Test: `test/cases/troff/tmac-mm`.
+
+### The length of `legal` paper (PLAN.md, Phase 17.18)
+
+`.papersize legal` and `.mediasize legal` give US legal paper, 8.5 by
+14 inches. heirloom makes it 992 points long, 13.8 inches, where it is
+1008.
+
+Test: `test/cases/troff/papersize-legal`.
 
 ### `.ne` before the first page (PLAN.md, Phase 17.17, #1a)
 
@@ -2513,7 +2521,7 @@ Tests: `nroff/ansi-fonts`, `ansi-cu`, `ansi-color`.
 
 heirloom's nroff reads past its buffer when a `tab.*` file ends
 inside its last entry, or before the 25 fields of its header: a
-table of `x`, a newline and `charset` was read on atla as an empty
+table of `x`, a newline and `charset` was read on Fedora as an empty
 table, status 0, from what lay past the buffer. poroff calls such a
 table curdled, "device table apparently curdled", status 1.
 
@@ -2775,7 +2783,7 @@ eqn's, run through neqn; those marked `.differs` in
 
 heirloom makes `pub/utf-8`, a table of the characters U+0000 to
 U+FFFF, by running `genutf8` in the C library's UTF-8 locale, so the
-table is that library's Unicode: on atla, glibc 2.43's. poroff makes
+table is that library's Unicode: on Fedora, glibc 2.43's. poroff makes
 it with `tools/mkutf8pub` from pounicode's Unicode 18.0.0, taking
 what is printable and how wide each character is by the rules glibc
 makes its own tables by. The two tables are the same but for the 29
@@ -3576,7 +3584,7 @@ heirloom's matches it against the end of the key string, so with
 fewer than four key letters it is one more key.
 
 Tests: `sortbib/fold`, `sortbib/utf-fold`, `refer/bib-fold-s`,
-`refer/bib-fold-sT` (the same as heirloom's on atla), `sortbib/fold-A`
+`refer/bib-fold-sT` (the same as heirloom's on Fedora), `sortbib/fold-A`
 and `refer/bib-fold-sA` (the same as heirloom's without `-A` under
 `LC_ALL=C`), `sortbib/fold-U`, `sortbib/usage`, `sortbib/words`,
 `sortbib/percent`.
@@ -3672,7 +3680,7 @@ blanks counted (`-d`), every letter made upper case with `-f`, and the
 characters compared by code point. Its order is the same everywhere.
 
 Tests: every case in `ptx` not marked `.differs`, the same as
-heirloom's on atla, among them `ptx/fold`, `ptx/unicode`,
+heirloom's on Fedora, among them `ptx/fold`, `ptx/unicode`,
 `ptx/unicodef` and `ptx/dashd`.
 
 ### An option with no argument (#4a, 2026-12-16)
@@ -4032,7 +4040,7 @@ units to the em; on Crimson Text Bold Italic, `cedilla` is 30098
 where heirloom's prints -28155).
 
 Tests: `otf_info/ttfhmtx`, `otf_info/nullsubst`; every other
-`otf_info` case is the same as heirloom's on atla.
+`otf_info` case is the same as heirloom's on Fedora.
 
 ### A font that can't be opened or read (#7b, 2026-12-16)
 

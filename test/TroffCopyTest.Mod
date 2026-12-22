@@ -13,7 +13,7 @@ MODULE TroffCopyTest;
    text line is dropped, but the page it would begin is given in the
    messages after it.
    Its expected messages are the reference troff's (191015-2e9b0c6, on
-   atla, 2026-12-07), troff -z c1.tr c2.tr c3.tr c4.tr in C.UTF-8,
+   Fedora, 2026-12-07), troff -z c1.tr c2.tr c3.tr c4.tr in C.UTF-8,
    which ends with status 0, but where poroff does as groff 1.25 does,
    checked by hand (PLAN.md, Phase 7.3, chunk 2): the .de y in c4.tr,
    which the C's .lds with no name makes local, and refuses (decision

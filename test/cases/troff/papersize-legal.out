@@ -1,0 +1,83 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+s10
+f1
+x X PaperSize 612000 1008000 0
+x X LC_CTYPE C.UTF-8
+H72000
+V12000
+cL
+h6110ce
+h4290cg
+h4950ca
+h4440cl
+wh6110cp
+h5000ca
+h4440cp
+h5000ce
+h4440cr
+h2780c.
+n12000 0
+V1008000
+p2
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+s10
+f1
+x X PaperSize 612000 1008000 0
+x X LC_CTYPE C.UTF-8
+x X PaperSize 612000 792000 0
+x X PaperSize 612000 1008000 1
+x X TrimAt 0 0 612000 1008000
+H72000
+V12000
+cL
+h6110ce
+h4440ct
+h2780ct
+h2780ce
+h4440cr
+wh6660cp
+h5000ca
+h4440cp
+h5000ce
+h4440cr
+wh6660co
+h5000cn
+wh8330ca
+wh7770cl
+h2780ce
+h4290cg
+h4950ca
+h4440cl
+wh6110cs
+h3890ch
+h5000ce
+h4440ce
+h4440ct
+h2780c.
+n12000 0
+x trailer
+V1008000
+x stop

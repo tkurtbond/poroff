@@ -21,7 +21,7 @@
  */
 /*
  * mapdump: the oracle for RoffUnimap and RoffFontMap (PLAN.md, Phase
- * 5.4). It is built, on atla only, by tools/mkmapdump, with upstream's
+ * 5.4). It is built, on Fedora only, by tools/mkmapdump, with upstream's
  * troff/troff.d/unimap.c, troff/troff.d/fontmap.c and stuff/bst/bst.c,
  * and prints what they make, in the form test/RoffUnimapDumpTest.Mod and
  * test/RoffFontMapDumpTest.Mod print the modules', so the two can be

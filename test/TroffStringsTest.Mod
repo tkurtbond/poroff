@@ -15,7 +15,7 @@ MODULE TroffStringsTest;
    on standard output the scenario's file and the child's exit status.
    A child reads its file as troff -z does, through TroffMain.Run, and
    then writes the character .pc set. Its expected messages and
-   statuses are the reference troff's (191015-2e9b0c6, on atla,
+   statuses are the reference troff's (191015-2e9b0c6, on Fedora,
    2026-12-09), troff -z with each scenario's file in C.UTF-8, apart
    from .index's overlapping strings: aab in aaab is at 1 and abc in
    ababc at 2, where the C's table finds neither (PLAN.md, Phase 7.2,

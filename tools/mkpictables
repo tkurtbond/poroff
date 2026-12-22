@@ -1,7 +1,6 @@
 #!/bin/sh
 # mkpictables SRC: prints src/PicTables.Mod, pic's parser tables and
-# token codes, made by bison from upstream's pic/picy.y in SRC (on atla,
-# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools). The reference
+# token codes, made by bison from upstream's pic/picy.y in SRC. The reference
 # pic is built with `bison -y` (AGENTS.md, "Rebuilding the reference"),
 # so these are its tables, and RoffLalr drives them as bison's yyparse
 # does (PLAN.md, Phase 11, the user's #1b of 2026-12-13). It was made
@@ -23,7 +22,7 @@ if [ $# -ne 1 ]; then
   exit 2
 fi
 src=$1
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkpictables.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkpictables.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 cp "$src/pic/picy.y" "$tmp/e.y" || exit 2

@@ -8,8 +8,7 @@
 #     <tool> <dir> <command>
 #
 # where <command> is a shell pipeline run in <dir> whose last stage runs
-# <tool>, and @SRC@ stands for a copy of upstream's source tree, $UPSTREAM
-# (/usr/local/sw/src/doctools/n-t-roff/heirloom-doctools by default),
+# <tool>, and @SRC@ stands for a copy of upstream's source tree, $UPSTREAM,
 # made afresh in OUTDIR/src for each comparison, since some runs write
 # beside their input (refer's .ig files).
 # @TEST@ stands for poroff's own test directory (test/podoc's ms
@@ -41,7 +40,7 @@ refdir=$(abs "$1")
 bindir=$(abs "$2")
 outdir=$(abs "$3")
 corpus=$(abs "${4:-test/corpus.txt}")
-upstream=${UPSTREAM:-/usr/local/sw/src/doctools/n-t-roff/heirloom-doctools}
+upstream=${UPSTREAM:?is not set: give the source tree of heirloom-doctools}
 src=$outdir/src
 testdir=$(cd "$here/../test" && pwd) || exit 2
 mkdir -p "$outdir" || exit 2

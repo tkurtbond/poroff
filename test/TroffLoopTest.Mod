@@ -15,7 +15,7 @@ MODULE TroffLoopTest;
    on standard output the scenario's file and the child's exit status.
    A child reads its file as troff -z does, through TroffMain.Run,
    with its own .tm (TroffCondTest's). Its expected messages, and the
-   statuses, are the reference troff's (191015-2e9b0c6, on atla,
+   statuses, are the reference troff's (191015-2e9b0c6, on Fedora,
    2026-12-09), troff -z with each scenario's file in C.UTF-8. The
    text lines, on standard output, were checked against the C's calls
    of text() in a debug build of the reference: a line of \} alone is

@@ -5,7 +5,7 @@
  */
 /*
  * hnjdump: the oracle for TroffHnj (PLAN.md, Phase 8.1). It is built,
- * on atla only, by tools/mkhnjdump, with a copy of upstream's
+ * on Fedora only, by tools/mkhnjdump, with a copy of upstream's
  * troff/libhnj/hyphen.c patched with tools/hnjdump.patch (the
  * differences the user agreed to), and prints what it makes, in the
  * form test/TroffHnjDumpTest.Mod prints the module's, so the two can

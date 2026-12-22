@@ -3,7 +3,7 @@ MODULE RoffUnimapDumpTest;
    the table, the code Code finds for each entry's name and for names
    not in it, and names added later, as tools/mapdump -u, the C oracle,
    prints them from unimap.c. Its expected output,
-   RoffUnimapDumpTest.expected, is mapdump's, made on atla by
+   RoffUnimapDumpTest.expected, is mapdump's, made on Fedora by
    tools/mkmapdump.
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)

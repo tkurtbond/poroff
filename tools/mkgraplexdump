@@ -1,8 +1,7 @@
 #!/bin/sh
 # mkgraplexdump SRC: makes test/GrapLexDumpTest.expected and .errors
 # with tools/graplexdump, the C oracle for GrapLex, GrapInput, GrapFor
-# and GrapMain's getdata: upstream's grap in SRC (on atla,
-# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools) with its
+# and GrapMain's getdata: upstream's grap in SRC with its
 # parser replaced by tools/graplexdump.c, its lexer made from grapl.l
 # by flex and its tokens' numbers from grap.y by bison, as upstream's
 # makefile makes them. It is run as the test runs each scenario, in
@@ -25,7 +24,7 @@ if [ $# -ne 1 ]; then
 fi
 src=$1
 top=$(pwd)
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkgraplexdump.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkgraplexdump.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 mkdir "$tmp/src" "$tmp/bin" "$tmp/asan" "$tmp/run" || exit 2

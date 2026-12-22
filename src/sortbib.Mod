@@ -50,7 +50,7 @@ MODULE sortbib;
    What poroff does differently (PLAN.md, Phase 13.2):
    - The records are sorted in the process, as sort -f sorts in
      C.UTF-8 (#6b of Phase 13.1), every letter's case folded (RefFold,
-     chunk 2's #2b), so they come out sorted on atla, where GNU sort
+     chunk 2's #2b), so they come out sorted on Fedora, where GNU sort
      refuses the C's +4f and the C writes them as they are.
    - Every word of a % line counts (chunk 2's #3b); the C's sscanf
      takes the first eight, so the surname of a %A line of nine words

@@ -4,7 +4,7 @@ MODULE TroffCharsTest;
    (xorshift64, shaped so that the codes and flags the predicates test
    come up often), prints the first 300 with what each accessor gives,
    and then a checksum over a million. Its expected output,
-   TroffCharsTest.expected, is tchardump's, made on atla by
+   TroffCharsTest.expected, is tchardump's, made on Fedora by
    tools/mktchardump.
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)

@@ -3,7 +3,7 @@ MODULE TroffRegsRrTest;
    .rr, .rnn and .aln, at the top and in a macro, with its local
    registers (.lnr), as TroffRegsReqTest does. The first part does what
    troff does for the document rr.tr, below; its expected .tm lines
-   and messages are the reference troff's (191015-2e9b0c6, on atla,
+   and messages are the reference troff's (191015-2e9b0c6, on Fedora,
    2026-12-07). The second part does what the reference gets wrong,
    as the user chose (PLAN.md, Phase 7.1, #1a, #2a, #3a, and .rr of an
    alias): its expected lines, after "--", are groff 1.25.0's where

@@ -30,7 +30,7 @@ outdir=$(abs "$3")
 corpus=$(abs "${4:-test/corpus.txt}")
 repeat=${5:-3}
 loop=${6:-10}
-upstream=${UPSTREAM:-/usr/local/sw/src/doctools/n-t-roff/heirloom-doctools}
+upstream=${UPSTREAM:?is not set: give the source tree of heirloom-doctools}
 src=$outdir/src
 testdir=$(cd "$here/../test" && pwd) || exit 2
 mkdir -p "$outdir" || exit 2

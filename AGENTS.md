@@ -30,7 +30,7 @@ the modules the tools share (`src/Roff*.Mod`). Of Phase 3, soelim, col
 and checknr are ported, and their tests pass on all six BSD hosts
 (3.4): Phase 3 is done. Phase 4, tbl (`src/tbl.Mod`,
 `src/Tbl*.Mod`), is done: it matches the reference on its cases and
-corpus on atla, apart from the differences the user agreed to
+corpus on Fedora, apart from the differences the user agreed to
 (PLAN.md, Phase 4.3), and its tests pass on the six BSD hosts.
 Of Phase 5, the fonts, 5.1 is done (2026-12-07): `src/RoffDev.Mod`
 reads `DESC` and the text font files, matching upstream's `makedev.c`
@@ -42,7 +42,7 @@ dpost's, matching upstream's `afm.c` through `tools/afmdump.c`
 and its tests pass on the six BSD hosts. 5.3, OpenType, is done
 (2026-12-07): `src/RoffOtf.Mod` reads OpenType, TrueType and CFF
 fonts through pofonts' `OpenType`, matching upstream's `otf.c`
-through `tools/mkotfdump` on every font on atla apart from the
+through `tools/mkotfdump` on every font on Fedora apart from the
 differences the user agreed to, and its tests pass on the six BSD
 hosts. Its test fonts are made by `tools/mkotftests`. 5.4 is done
 (2026-12-07): `src/RoffUnimap.Mod`, glyph names and Unicode codes,
@@ -55,39 +55,39 @@ and `src/RoffScan.Mod` read ditroff, matching upstream's `conv` and
 `devcntrl` through `tools/ditdump.c` (`tools/mkditdump`) on its tests
 and the corpus's ditroff, apart from the differences the user agreed
 to, and its tests pass on the six BSD hosts. Of 6.2, chunk 1 is done
-(2026-12-07, on atla): `src/dpost.Mod` writes the header, setup,
+(2026-12-07, on Fedora): `src/dpost.Mod` writes the header, setup,
 pages and trailer of ditroff with no text, with its options and
 errors, matching the reference on its cases apart from the
 differences the user agreed to. Chunk 2 is done (2026-12-07, on
-atla): `src/DpostFont.Mod` and dpost's text set the fonts of `DESC`
+Fedora): `src/DpostFont.Mod` and dpost's text set the fonts of `DESC`
 in encoding 0, with the device map, sizes, motions, `x Height`,
 `x Slant`, `Track`, `HorScale` and `%%DocumentFonts`, matching the
 reference on its cases apart from the differences decision 11 makes;
-`%g` is `src/RoffReals.Mod`'s. Chunk 3 is done (2026-12-07, on atla):
+`%g` is `src/RoffReals.Mod`'s. Chunk 3 is done (2026-12-07, on Fedora):
 devps's AFM fonts (and OpenType ones, through RoffOtf) with their
 encoding vectors, the special fonts, `-e`'s encodings 1 to 5 and
 charlib match the reference on their cases, apart from the
 differences decision 11 makes (`long-e2`, `long-e3`).
-Chunk 4 is done (2026-12-07, on atla): `src/DpostSupply.Mod` supplies
+Chunk 4 is done (2026-12-07, on Fedora): `src/DpostSupply.Mod` supplies
 the fonts of `x X SupplyFont` (PostScript, PFB, OpenType's CFF and
 TrueType as Type 42), matching the reference on its cases (test fonts
 in `test/supply`, from `tools/mksupplytests`) apart from the
 differences in `docs/user/differences.md`, among them the user's
 choices #1a, #2a, #3b and #4a (PLAN.md).
-Chunk 5 is done (2026-12-07): dpost is clean under valgrind on atla
+Chunk 5 is done (2026-12-07): dpost is clean under valgrind on Fedora
 over its cases and the corpus's dpost runs, and its tests pass on the
 six BSD hosts. Phase 6.2 is done.
 Phase 6.3 is done (2026-12-07): dpost's paper sizes and boxes, PDF
 marks, drawing, colors and pictures match the reference on their
 cases apart from the differences the user agreed to, dpost is clean
-under valgrind on atla over its cases and the corpus's dpost runs,
+under valgrind on Fedora over its cases and the corpus's dpost runs,
 and its tests pass on the six BSD hosts.
 Phase 6.4 is done (2026-12-07), and with it Phase 6: every corpus
 document the reference troff sets for devps goes through both dpost
 programs in `make compare` (47 of 50 runs the same, the other three
 the manuals' agreed G2), and 21 of them are case tests
 (`test/cases/dpost/corpus-*`, the ditroff's AFM paths made bare
-names), passing on atla and the six BSD hosts.
+names), passing on Fedora and the six BSD hosts.
 Phase 7.1 is done (2026-12-07): `src/TroffChars.Mod` (`tchar`),
 `src/TroffMsg.Mod` (messages, warning classes), `src/TroffNames.Mod`
 (the name table) and `src/TroffRegs.Mod` (number registers, their
@@ -208,7 +208,7 @@ changed, marked "poroff (2026-12-11)"; `pm`'s `.pi` commented out on
 upstream's tbl tests and man pages and podoc's ms files
 (`test/podoc`), every one the same as the reference's but the
 manuals' (Phase 8.5), and `make valgrind`, clean over every tool's
-cases on atla. The tests pass on the six BSD hosts.
+cases on Fedora. The tests pass on the six BSD hosts.
 Phase 8.1, hyphenation with patterns, is done (2026-12-11, poc
 0.19.0): `src/TroffHnj.Mod` (libhnj, LGPL) matches upstream's
 `hyphen.c` through `tools/hnjdump.c` (`tools/mkhnjdump`) on its
@@ -239,7 +239,7 @@ adjacent penalties and letter adjustment. Its cases in
 from the differences the user agreed to (#1b). `RoffReals.Double`
 rounds the letter adjustment's steps to doubles, so the x87 on i386
 gives what SSE does. valgrind is clean, and the tests pass on the
-six BSD hosts and sadric.
+six BSD hosts and Debian arm64.
 Of Phase 8.4, chunk 1 is done (2026-12-12, poc 0.20.0):
 `src/TroffCharTab.Mod` and `src/TroffCharReqs.Mod`, `.char`,
 `.fchar`, `.rchar` and `\Z`, with the CHAR extended function's width,
@@ -255,7 +255,7 @@ UTF-8, #2b); `tmac/pm`'s `.pi` is commented out until mpm (#3b). Its
 cases in `test/cases/troff` (`cf*`, `psbb*`, `lc_ctype*`, `pi*`,
 files in `test/files`) match the reference's ditroff, apart from the
 `.differs` ones. valgrind is clean, and the tests pass on the five
-x86 BSD hosts and sadric.
+x86 BSD hosts and Debian arm64.
 Chunk 3 is done (2026-12-12, poc 0.20.0): the corpus's `man.7`,
 `picpack.1`, `addbib.1` and `mdoc.7`, which waited for `.char`, are
 the same as the reference's in `make compare` (139 of 144, the other
@@ -266,9 +266,9 @@ and penalties reckoned in doubles, as the C's are (poc reads `72.0`
 as a REAL, so LONGREAL literals take `D0`), with `doc/fonts` now the
 same as the reference's in `make compare` (140 of 144, the other four
 agreed) and `test/cases/troff/kern-precision`. valgrind is clean, and
-the tests pass on the five x86 BSD hosts and sadric.
+the tests pass on the five x86 BSD hosts and Debian arm64.
 Chunk 2 is done (2026-12-12): groff's `meintro.me`, `meintro_fr.me`
-and `letter.mm`, read from `/usr/share/doc/groff` on atla, are the
+and `letter.mm`, read from `/usr/share/doc/groff` on Fedora, are the
 corpus's me and mm documents, the same as the reference's (143 of 147
 in `make compare`, the other four agreed).
 Chunk 3 is done (2026-12-12): case tests `test/cases/troff/tmac-*`
@@ -290,7 +290,7 @@ character state both devices share is in `src/TroffFontTab.Mod`
 (#1b), and `src/TroffTerminal.Mod`, the terminal device's widths,
 fonts, sizes, characters and `.char`'s names (the device's
 `CharCode`), matches the reference nroff in `test/TroffTerminalTest`
-on atla, apart from the user's choices #1b to #5b.
+on Fedora, apart from the user's choices #1b to #5b.
 Chunk 4 (n10) is done (2026-12-12, poc 0.20.0): the terminal's
 output in `src/TroffTerminal.Mod` (`ptout`, `move`, `plot`, bold,
 underlining, `-h`, `twinit`, `twrest`, `.utf8conv`), with the pieces
@@ -309,8 +309,8 @@ reference nroff apart from the agreed differences (#1b, a `.char`
 name after `.rchar` written as nothing; #2b, `\[uXXXX]` and
 `\[charNNN]` read always, in troff too, as groff reads them), and
 the corpus's nroff runs are in `make compare`. valgrind is clean,
-and the tests pass on the five x86 BSD hosts and sadric (before #2b,
-which is pure Oberon, checked on atla). Phase 9.1 is done: at
+and the tests pass on the five x86 BSD hosts and Debian arm64 (before #2b,
+which is pure Oberon, checked on Fedora). Phase 9.1 is done: at
 4e638ef its tests pass on the six (2026-12-13).
 Of Phase 9.2, the nroff corpus (2026-12-13, poc 0.20.0): 98 nroff
 runs in `test/corpus.txt` (the man pages through `nroff -mandoc` and
@@ -330,7 +330,7 @@ loop (`src/eqn.Mod`); the rest of the layout stops with "not yet
 ported". Its 35 cases in `test/cases/eqn` match the reference apart
 from decision 11's fixes and the user's #1b, #2a, #3b and #4b (a last
 line with no newline read as if it had one). valgrind is clean, and
-the tests pass on the five x86 BSD hosts and sadric.
+the tests pass on the five x86 BSD hosts and Debian arm64.
 Chunk 2 is done (2026-12-13, poc 0.20.0): the rest of the layout in
 `src/EqnLayout.Mod` (`over`, `sqrt`, `sub` and `sup`, integrals,
 `from` and `to`, `left` and `right`, piles, matrices, diacriticals,
@@ -339,9 +339,9 @@ from decision 11's fixes (a matrix with columns of unequal lengths
 walked column by column) and the user's #1b and #2b (a delimiter
 outside ASCII, or a troff escape, stacked whole); upstream's
 `test/eqn` and the manuals' eqn runs are the same as the reference's
-in `make compare`. valgrind is clean, and the tests pass on the five x86 BSD hosts and sadric.
-Chunk 3 is done (2026-12-13, poc 0.20.0): neqn, one core with eqn
-(`src/EqnMain.Mod` under thin `src/eqn.Mod` and `src/neqn.Mod`,
+in `make compare`. valgrind is clean, and the tests pass on the five x86 BSD
+hosts and Debian arm64. Chunk 3 is done (2026-12-13, poc 0.20.0): neqn, one
+core with eqn (`src/EqnMain.Mod` under thin `src/eqn.Mod` and `src/neqn.Mod`,
 nroff's units chosen at run time, #3a), checkeq (`src/checkeq.Mod`),
 in-line delimiters and checkeq's delimiter taken as whole UTF-8
 characters (#1b, #2b), and eqnchar's tables in `data/pub`,
@@ -367,7 +367,7 @@ as upstream's own lexer and input through `tools/piclexdump.c`
 memory bugs fixed (`test/PicLexFixTest`) and the user's #1b to #7b
 made in both (warnings that let the picture through, a byte above
 127 a token of its own, `upper right` with `upper` a macro, `-d`'s
-trace); `make test` passes on atla (2026-12-13).
+trace); `make test` passes on Fedora (2026-12-13).
 Chunk 2 is done (2026-12-13, poc 0.20.0): the rest of pic, the
 parser's actions (`src/PicParse.Mod`, `picy.y`'s tables through
 RoffLalr), objects and places (`src/PicObj.Mod`), the generators
@@ -379,10 +379,10 @@ user's #1b (a picture with a syntax error given up to its `.PE`, the
 input going on), #2c, #3b, #4b, #5b, #6b, #7a and #8b (exit status 1
 after an error); valgrind is clean, and `make compare` gives 397 of
 408, the other eleven agreed. The tests pass on the five x86 BSD
-hosts and sadric.
+hosts and Debian arm64.
 Phase 11 is done (2026-12-14): Phases 11.2 and 11.3's work was done
 in 11.1's chunks, and at the phase's end the tests pass on the six,
-rackhir with pounix a4002a6 installed for it. Two nroff cases of
+FreeBSD arm64 with pounix a4002a6 installed for it. Two nroff cases of
 Phase 9.2 that printed the day's date now pin it.
 Of Phase 12.1, grap, chunk 1 is done (2026-12-14, poc 0.20.0): flex's
 tables for grap's lexer (`src/GrapLexTables.Mod`, `tools/mkgraplex`)
@@ -400,7 +400,7 @@ the reference apart from decision 11's fixes and the user's choices
 (PLAN.md: ticks or grid with a list and no side a syntax error, the
 frame's size set back at `graph`, ticks that never reach their limit
 warned of); valgrind is clean, and the tests pass on the five x86 BSD
-hosts and rackhir (standing in for sadric).
+hosts and FreeBSD arm64 (standing in for Debian arm64).
 Phase 12.2 is done (2026-12-14), and with it Phase 12: grap's 46
 cases made by the reference go through pic, troff and dpost in `make
 compare` (542 of 554, the other twelve agreed, one of them
@@ -450,9 +450,9 @@ decision 11's fixes; valgrind is clean, `make compare` gives 563 of
 Phase 13.2 is done.
 Phase 14.1, the BSD hosts, was done as the phases went (2026-12-15).
 Phase 14.2, speed, is done (2026-12-15, poc 0.20.0): `tools/timecorpus`
-times the corpus against the reference; on atla the whole corpus takes
+times the corpus against the reference; on Fedora the whole corpus takes
 1.25 times the reference's time, nroff the most behind (1.9 times its
-instructions on doc.tr). On i386 (cymoril, 1.96 times) most of the
+instructions on doc.tr). On i386 (OpenBSD, 1.96 times) most of the
 rest is poc-rtl built at `-opt 0` there, for IEEE reals on the x87:
 Peaseblossom's PLAN.md, "Ongoing implementation enhancements", item
 27 (#3b). `src/RoffHeap.Mod` sets the collector's first chunk to 2 MB
@@ -460,7 +460,7 @@ for troff and nroff (#2a). The tests pass on the six.
 Phase 14.3, memory, is done (2026-12-15, poc 0.20.0): `make
 valgrind` is clean over every tool's cases, and `tools/memcorpus`
 measures each corpus run's peak memory against the reference's (1.33
-times on atla, most of it the collector's heap at twice the live data,
+times on Fedora, most of it the collector's heap at twice the live data,
 Peaseblossom's PLAN.md item 28, #2b). dpost's output streams are
 chains of blocks (#1b): 11.2 MB where it took 16.3 on a document
 supplying OpenType fonts. The tests pass on the six.
@@ -470,7 +470,7 @@ links checkeq.1, neqn.1, indxbib.1), five of section 7, and a new
 `col.1` (#1a, #2a, #3a), with refer's and sortbib's `-A` and `-U`
 (#4a); a document through refer, grap, pic, tbl, eqn, troff and
 dpost, and nroff, from an installed copy outside the repository is
-the reference's on atla and right on alerik, and `make uninstall`
+the reference's on Fedora and right on FreeBSD amd64, and `make uninstall`
 leaves nothing. The tests pass on the five x86 BSD hosts.
 Phase 15.2, the documentation, is done (2026-12-15): the user
 guide in `docs/user/` (`building.md`, `installing.md`, `using.md`,
@@ -514,7 +514,7 @@ Of Phase 16.2, chunk 1 is done (2026-12-16, poc 0.20.0):
 #3b, #4b and decision 11's fixes (PLAN.md); poroff's dpost sets its
 output, which the reference dpost can't read. valgrind is clean, and
 the tests pass on the five x86 BSD hosts.
-Chunk 2 is done (2026-12-16, poc 0.20.0, on atla): pm, mpm's page
+Chunk 2 is done (2026-12-16, poc 0.20.0, on Fedora): pm, mpm's page
 maker (`src/pm.Mod`, `PmSlug`, `PmRange`, `PmPage`), installed in
 `$(LIBEXECDIR)` and run by `-mpm`'s `.pi` under troff only, with a
 man page of poroff's. Its 32 cases in `test/cases/pm` match the
@@ -522,8 +522,8 @@ reference apart from the user's #6b and decision 11's fixes, and the
 corpus's seven `-mpm` runs are the same as the reference's
 (`tools/reffix` making #3b and #4b; `make compare`: 573 of 586, the
 other thirteen agreed). valgrind is clean on pm's and troff's
-cases, and the tests pass on the five x86 BSD hosts and sadric.
-Chunk 3 is done (2026-12-16, poc 0.20.0, on atla): dhtml
+cases, and the tests pass on the five x86 BSD hosts and Debian arm64.
+Chunk 3 is done (2026-12-16, poc 0.20.0, on Fedora): dhtml
 (`src/dhtml.Mod`, its scanner written by hand, #7a), with upstream's
 `data/font/devhtml/CHAR` and its man page. Its 16 cases in
 `test/cases/dhtml` match the reference apart from the user's #1b,
@@ -532,9 +532,9 @@ reference's `heigh`), #4b, #5b, #6b and #8b (the size kept after R;
 the corpus's 26 dhtml runs compared without the size spans through
 `tools/dhtmlsizes`), and those runs are the same as the reference's
 (`make compare`: 599 of 612, 23 of them when set, the
-other thirteen agreed). valgrind is clean, and `make test` passes on atla.
+other thirteen agreed). valgrind is clean, and `make test` passes on Fedora.
 Phase 16.2 is done.
-Of Phase 16.3, chunk 1 is done (2026-12-16, poc 0.20.0, on atla):
+Of Phase 16.3, chunk 1 is done (2026-12-16, poc 0.20.0, on Fedora):
 otf_info (`src/otf_info.Mod`, upstream's otfdump), printing what
 RoffOtf reads through its new `dumper` hook (#5a), with upstream's
 man page. Its 24 cases in `test/cases/otf_info` match the reference
@@ -552,18 +552,18 @@ apart from the user's choices and decision 11's fixes (PLAN.md), and
 the corpus's 75 `ta -w` runs are the same as the reference's but one,
 by #3b (`make compare`: 673 of 687, the other fourteen agreed).
 valgrind is clean, and the tests pass on the five x86 BSD hosts and
-sadric. Phase 16.3 is done: at 844dcd7 the tests pass on the six
+Debian arm64. Phase 16.3 is done: at 844dcd7 the tests pass on the six
 (2026-12-17), and every upstream tool poroff ports is ported (Phase
 16.4, a PDF writer, waits until the user asks).
 Of Phase 16.4, dpdf, troff's output as PDF (the user's #1a to #10a
 but #4b, PLAN.md), chunk 1 is done (2026-12-17, poc 0.21.0, on
-atla): dpost's reading and the state that writes nothing are in
+Fedora): dpost's reading and the state that writes nothing are in
 `src/DpostCore.Mod`, behind an abstract `Writer` (halt 109), dpost's
-output the same byte for byte. Chunk 2 is done (2026-12-17, on atla):
+output the same byte for byte. Chunk 2 is done (2026-12-17, on Fedora):
 `src/dpdf.Mod` with `src/DpdfFonts.Mod` and the PDF modules sets text
 in the standard fonts, each with a ToUnicode map, its streams
 compressed through polibz; `make test` and `make valgrind` pass.
-Chunk 3 is done (2026-12-17, on atla): dpdf embeds the URW base 35
+Chunk 3 is done (2026-12-17, on Fedora): dpdf embeds the URW base 35
 fonts (`src/DpdfUrw.Mod`, `src/DpdfEmbed.Mod`), found in
 `URWFONTDIRS` (a make variable written into RoffConfig, which the
 environment overrides), an `.otf` as the subset used, a `.t1` or
@@ -571,13 +571,13 @@ environment overrides), an `.otf` as the subset used, a `.t1` or
 cases use small fonts `tools/mkurwtests` makes in `test/urw`. Its 10
 cases pass, valgrind is clean on them, and the tests pass on the five
 x86 BSD hosts.
-Chunk 4 is done (2026-12-17, on atla): dpdf draws `\D`'s drawing,
+Chunk 4 is done (2026-12-17, on Fedora): dpdf draws `\D`'s drawing,
 `x X SetColor`'s colors (reverse video too), `BeginPath` and
 `DrawPath`, a path's PostScript read for what PDF can say, a
 baseline's text set straight, and charlib's characters as their
 `build_` procedures draw them (the user's #1a #2a #3b #4a #5a); its
 25 cases pass, `make test` passes and valgrind is clean on them.
-Of chunk 4a, part 1 is done (2026-12-17, on atla): dpdf embeds a
+Of chunk 4a, part 1 is done (2026-12-17, on Fedora): dpdf embeds a
 font mounted by its path or supplied by `x X SupplyFont` from its own
 file (the user's #1a to #6a), OpenType and TrueType as subsets, a
 TrueType or CID-keyed CFF font as a CIDFont, PFA and PFB whole, with
@@ -585,12 +585,12 @@ dpost's messages for a damaged supplied file; its cases use small
 fonts `tools/mkembedtests` makes in `test/embed`, and dpost's 48
 `supply-*` cases run through dpdf too. Its 73 cases pass, `make test`
 passes and valgrind is clean on dpdf's and dpost's cases.
-Part 2 is done (2026-12-17, on atla), and with it chunk 4a: Type 1
+Part 2 is done (2026-12-17, on Fedora), and with it chunk 4a: Type 1
 fonts, URW's and supplied, are embedded as the subset of their
 CharStrings the document uses, with `seac`'s parts and the Subrs
 (chunk 4's #2b), drawing as the whole fonts did. Its 74 cases pass,
 `make test` passes and valgrind is clean on them.
-Chunk 5 is done (2026-12-17, on atla): dpdf makes `x X PDFMark`,
+Chunk 5 is done (2026-12-17, on Fedora): dpdf makes `x X PDFMark`,
 `Anchor`, `Link` and `ULink` what ps2pdf makes of dpost's pdfmarks,
 the document's information, an outline, named destinations in
 `/Dests` and link annotations, the views and boxes moved by the
@@ -602,7 +602,7 @@ pass, `make test` passes and valgrind is clean on dpdf's and dpost's
 cases. Since then `-u` warns of an anchor no link goes to, and a
 link to a name anchored only where no page is shown is told apart;
 dpdf's 82 cases pass and valgrind is clean on them.
-Of chunk 6, pictures, part 1 is done (2026-12-17, on atla): dpdf
+Of chunk 6, pictures, part 1 is done (2026-12-17, on Fedora): dpdf
 places `x X PI`'s PDF pictures (`src/PdfRead.Mod`, the user's #1a)
 and its EPS and PostScript ones, made PDF by gs through
 `src/RoffPipe.Mod` (#6a), as forms where dpost's `ps_include.ps`
@@ -610,21 +610,21 @@ puts them, the reading of `x X PI` shared with dpost
 (`src/DpostPicture.Mod`); test pictures from `tools/mkpictests` in
 `test/pictures`. Its 106 cases pass, `make test` passes and valgrind
 is clean on dpdf's and dpost's cases; the tests pass on the five x86
-BSD hosts. Part 2 is done (2026-12-17, on atla): dpdf places JPEG and
+BSD hosts. Part 2 is done (2026-12-17, on Fedora): dpdf places JPEG and
 PNG pictures as images (`src/DpdfImage.Mod`), a JPEG's data as it is,
 turned by its EXIF orientation, a PNG's decoded or, unless `-d`, its
 data as it is with PNG's predictors, alpha a soft mask, ICC profiles
 embedded (the user's #1a to #4a); test pictures from
 `tools/mkpictests`. Its 115 cases pass, `make test` passes and
 valgrind is clean on dpdf's cases. Part 3 is done (2026-12-17, on
-atla): dpdf places SVG pictures, known by their content or gzipped,
+Fedora): dpdf places SVG pictures, known by their content or gzipped,
 made PDF by `rsvg-convert` (`RSVG_CONVERT` names another), a file's
 picture given by its path so its relative references resolve (the
 user's #1b #2a #3a #4b #5b). Its 120 cases pass, `make
 test` passes and valgrind is clean on dpdf's and dpost's cases, and
-the tests pass on the five x86 BSD hosts, cymoril skipping the SVG
+the tests pass on the five x86 BSD hosts, OpenBSD i386 skipping the SVG
 cases its rsvg-convert 2.40 is too old for (`name.needs`).
-Part 4 is done (2026-12-18, on atla): dpost makes PDF pictures EPS
+Part 4 is done (2026-12-18, on Fedora): dpost makes PDF pictures EPS
 through poppler's `pdftops` (`PDFTOPS` names another) and SVG ones
 through `rsvg-convert` and then `pdftops` (`src/DpostConvert.Mod`),
 and warns of and passes over JPEG and PNG ones (the user's #1a #2a
@@ -632,7 +632,7 @@ and warns of and passes over JPEG and PNG ones (the user's #1a #2a
 cases run stand-in converters from `test/files`. Its 189 cases
 pass, `make test` passes and valgrind is clean on dpost's and dpdf's
 cases, and the tests pass on the five x86 BSD hosts.
-Chunk 7 is done (2026-12-18, on atla): `make pdfcompare` sets the
+Chunk 7 is done (2026-12-18, on Fedora): `make pdfcompare` sets the
 corpus's dpost runs through `dpost | ps2pdf` and dpdf and compares
 their text and pixels (`tools/pdfcompare`, `tools/pdfsame`), all 75
 passing, the `-mpm` run as expected; dpost and dpdf warn of a
@@ -653,10 +653,10 @@ Phases 17.5 and 17.7 are done (2026-12-16, poc 0.20.0, the user's
 `PROGRAM_PREFIX=po` installs the commands and their section-1 pages
 as `potroff` and so on; and `$(DATADIR)/installed-files` lists what
 was installed, for `make uninstall`. `make test`, `make compare` and
-`make valgrind` pass on atla, a scratch check of four installs and
+`make valgrind` pass on Fedora, a scratch check of four installs and
 uninstalls passes there, and the tests pass on the five x86 BSD
 hosts.
-Phases 17.10 and 17.11 are done (2026-12-18, poc 0.21.0, on atla,
+Phases 17.10 and 17.11 are done (2026-12-18, poc 0.21.0, on Fedora,
 the user's #1a #2a #3a #4b): dpdf draws `-M`'s printer's marks about
 the TrimBox; a mark's name may be any beginning of it, in dpost and
 dpdf; `-M` with no TrimAt warns; and dpost moves its destinations'
@@ -665,7 +665,7 @@ dpdf), so under `-m`, `-a`, `-x`, `-y` and `-p landscape` they point
 where dpdf's do. `tools/runcases` now fails a case with no `.out`
 that writes output. `make test` passes and valgrind is clean on
 dpdf's and dpost's cases.
-Phases 17.1 and 17.12 are done (2026-12-18, poc 0.21.0, on atla, the
+Phases 17.1 and 17.12 are done (2026-12-18, poc 0.21.0, on Fedora, the
 user's #1a #2a #3a #4a): troff finds glyphs by the Adobe Glyph
 List's names (pofonts' `OpenTypeAgl`, its Phase 4) and by `uniXXXX`
 and `uXXXX`, after heirloom's table, in `Un2tr`, `Tr2un` and dpdf's
@@ -682,7 +682,7 @@ amended), and it first removes what an earlier install listed. The
 build tree and the tests keep upstream's names.
 Phase 17.14 is done (2026-12-22, the user's #1b #2a #3a): upstream's
 four manuals are in `docs/manuals`, unchanged, with PDFs made by `make
-manuals` (atla, for its fonts) and committed, which `make install`
+manuals` (Fedora, for its fonts) and committed, which `make install`
 puts in `$(DOCDIR)`, `$(PREFIX)/share/doc/poroff`. Run `make manuals`
 again when a change to troff or dpdf should show in them.
 Phase 17.15 is done (2026-12-22, the user's #1a #2b #3b #4a): dpdf
@@ -690,7 +690,7 @@ moves pages as gropdf does (`x X pdf: pagename` and `switchtopage`),
 and `-mpdf` (`data/tmac/pdf`, poroff's own) gives groff's `.pdfhref`,
 `.pdfinfo` and the like, so podoc's ms has bookmarks, links and its
 contents after the title page; `.output` writes UTF-8. Checked on
-atla (`make test`, valgrind, the corpus), not yet on the BSDs.
+Fedora (`make test`, valgrind, the corpus), not yet on the BSDs.
 Phase 17.16 is done (2026-12-22, the user's #3a): `-mm`'s table of
 contents no longer prints `\f3` and `\fP` around its dots, one line of
 `data/tmac/mmt`; podoc's mm writer (its Phase 38) uses it.
@@ -698,7 +698,11 @@ Phase 17.17 is done (2026-12-22, the user's #1a #2a #3a): `.ne` before
 the first page no longer loses text, `\\` in a `\!` line of a diversion
 is an escape, as in groff, and `-mm`'s `.MT` under `-mg`, cover sheet,
 labelled `.EQ` in `.DS CB` and tables in footnotes are mended.
-The reference is built on atla, and the BSD hosts have the packages
+Phases 17.18 and 17.19 are done (2026-12-22, the user's #1a #2a):
+`legal` paper is 14 inches long, and no tracked file names a person's
+machine, its paths or its hosts (`local.mk` and `AGENTS.local.md`,
+both untracked, do).
+The reference is built on Fedora, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
 with polout, BSD 3-Clause, when Phase 5.3 is reached.
@@ -708,9 +712,9 @@ are fixed, not kept, without asking first.
 
 ## Sibling projects
 
-Most conventions here come from the sibling Oberon projects in
-`~/Repos/Oberon`. Read their `AGENTS.md` before redesigning anything
-they already settled:
+Most conventions here come from the sibling Oberon projects, checked
+out beside this one (`../podoc` and so on). Read their `AGENTS.md`
+before redesigning anything they already settled:
 
 - **podoc**: the closest model, a program rather than a library: its
   case tests, `GNUmakefile`, halt codes from 100, and its PLAN.md's
@@ -732,21 +736,20 @@ they already settled:
 
 | What | Where |
 |---|---|
-| Upstream source (the C being ported) | `/usr/local/sw/src/doctools/n-t-roff/heirloom-doctools`, at 2e9b0c6; <https://github.com/n-t-roff/heirloom-doctools> |
+| Upstream source (the C being ported) | <https://github.com/n-t-roff/heirloom-doctools>, at 2e9b0c6; `UPSTREAM` in `local.mk` names a checkout |
 | Upstream home page | <https://n-t-roff.github.io/heirloom/doctools.html> |
-| The reference build (atla) | `/usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6`: commands in `ucb/`, data in `ucblib/doctools/`, man pages in `share/heirloom-doctools/man`. Not on `PATH` |
+| The reference build | `REFERENCE` in `local.mk`: heirloom-doctools 2e9b0c6, built as below, commands in `ucb/`, data in `ucblib/doctools/`, man pages in `share/heirloom-doctools/man`. Not on `PATH` |
 | Upstream's manuals | `doc/troff`, `doc/fonts`, `doc/just`, `doc/quickstart` in the source, each with its `.ps` |
-| poc | `/usr/bin/poc` (0.21.0, f9db7f9c, on atla, the six BSD hosts and sadric, 2026-12-16, the libraries poroff uses built again with it on each); `~/Repos/Oberon/Peaseblossom/doc/users-guide.md`, `reference-guide.md` |
-| Oberon-2 report | `~/Reference/Computer/Languages/Oberon/Oberon2.pdf` |
-| groff, to compare by hand | `groff` on `PATH` on atla (1.25.0) |
+| poc | 0.21.0 (f9db7f9c), with the libraries poroff uses built with it; Peaseblossom's `doc/users-guide.md`, `reference-guide.md` |
+| Oberon-2 report | H. Moessenboeck and N. Wirth, "The Programming Language Oberon-2" |
+| groff, to compare by hand | 1.25.0, on `PATH` |
 
 ### Rebuilding the reference
 
 Only if it is lost or upstream changes. Build from a `git archive` of
-the clone in a directory under `/usr/local/sw/tmp`, never in the clone,
-with `PREFIX` in `mk.config` set to the install directory, `PATH`
-limited to `/usr/bin:/bin` (Plan 9's `yacc` at
-`/usr/local/plan9/bin/yacc` won't link), `make YACC='bison -y'
+the clone in a scratch directory, never in the clone,
+with `PREFIX` in `mk.config` set to the install directory, no other
+`yacc` first on `PATH` (Plan 9's won't link), `make YACC='bison -y'
 CFLAGS='-O2 -std=gnu17'`. The `-std=gnu17` is needed because GCC 15's
 C23 makes `true` a keyword and `n5.c` assigns to it. eqn and neqn
 then fail to link because bison makes `yyval` local. After the first
@@ -760,9 +763,9 @@ then `make` and `make install` again. Remove the build directory after.
 `GNUmakefile`, on podoc's and pounix's model (its header comment
 documents it): `make` builds each tool, one per lowercase main module
 `src/<tool>.Mod`, into `build/bin` (poc finds the other modules from
-the imports); `make test`, `make compare` (atla only), `make case`,
+the imports); `make test`, `make compare` (Fedora only), `make case`,
 `make clean`, `make install`, `make uninstall`, and `make valgrind`
-(atla). The directories are written into the tools by a generated
+(Fedora). The directories are written into the tools by a generated
 module, `RoffConfig` (`tools/mkconfig`): the build tree's
 (`build/share/poroff`, `build/libexec/poroff`, `build/lib/poroff`,
 `build/bin`) in `build/bin` and the tests, the installed ones in what
@@ -838,7 +841,7 @@ PLAN.md, "Testing", has the details. In short:
   A corpus line ending ` ==> <setter>` also counts a run as "same when
   set" if its text differs but the reference's setter (`troff -ms`
   and so on) makes the same of both sides.
-- `make pdfcompare` (atla) sets the corpus's dpost runs both ways,
+- `make pdfcompare` (Fedora) sets the corpus's dpost runs both ways,
   `dpost | ps2pdf` and `dpdf`, and compares the PDFs' text and pixels
   (`tools/pdfcompare`, `tools/pdfsame`), keeping them in
   `build/pdfcompare`; `UPSTREAM` is upstream's source tree, and the
@@ -859,134 +862,85 @@ its test.
 
 ## The machines
 
-**atla** (this machine, Fedora 44, x86-64) is the main development and
-test machine: poc, valgrind, the reference build, groff, ghostscript
-(`gs`, `ps2pdf`) and poppler-utils (`pdftotext`).
+The main development and test machine is **Fedora** 44 on x86-64, with
+poc, valgrind, the reference build, groff, ghostscript (`gs`,
+`ps2pdf`) and poppler-utils (`pdftotext`). `AGENTS.local.md`, if it is
+there, says where things are on it and how to reach the other hosts:
+read it. It is not in git, and what it names stays out of the tracked
+files, which call each machine by its system.
 
-### Testing on the BSD hosts
+### Testing on the other hosts
 
-| Host | System | heirloom-doctools package | Its commands |
-|---|---|---|---|
-| alerik | FreeBSD 15.1 amd64 | 191015 | `/usr/local/heirloom/bin` |
-| rackhir | FreeBSD 15.1 arm64 | 191015 | `/usr/local/heirloom/bin` |
-| artos | NetBSD 11.0 amd64 | 160308 | `/usr/pkg/heirloom-doctools/bin` |
-| yishana | NetBSD 11.0 i386 | 160308 | `/usr/pkg/heirloom-doctools/bin` |
-| jherek | OpenBSD 7.9 amd64 | 191015p1 | `/usr/local/heirloom-doctools/bin` |
-| cymoril | OpenBSD 7.9 i386 | 191015p1 | `/usr/local/heirloom-doctools/bin` |
+| Host | heirloom-doctools package | Its commands |
+|---|---|---|
+| FreeBSD 15.1 amd64 | 191015 | `/usr/local/heirloom/bin` |
+| FreeBSD 15.1 arm64 | 191015 | `/usr/local/heirloom/bin` |
+| NetBSD 11.0 amd64 | 160308 | `/usr/pkg/heirloom-doctools/bin` |
+| NetBSD 11.0 i386 | 160308 | `/usr/pkg/heirloom-doctools/bin` |
+| OpenBSD 7.9 amd64 | 191015p1 | `/usr/local/heirloom-doctools/bin` |
+| OpenBSD 7.9 i386 | 191015p1 | `/usr/local/heirloom-doctools/bin` |
+| Debian arm64 (a Raspberry Pi 400) | none | |
 
-Each has poc, gmake and git. On 2026-11-23 heirloom-doctools, groff,
-ghostscript and poppler-utils were installed on each, as binary
-packages, as root (`pkg install` on FreeBSD, `pkgin install` on
-NetBSD, `pkg_add` on OpenBSD). `tbl | troff | dpost | ps2pdf |
-pdftotext` was checked on each. OpenBSD's `grep` takes no `\|` in a
-basic expression, so GNU grep 3.11 was installed on jherek and cymoril
-on 2026-12-12 (`pkg_add ggrep`, as root), as `ggrep`; use `grep -E`
-with `|`, which every host's takes, or `ggrep` there. rackhir is arm64, the only non-x86
-host. In other projects it is used only after asking, since it builds
-packages. The user named it for poroff's testing on 2026-11-23, but
-don't run anything heavy there while it may be building.
+"The six" are the BSD hosts, "the five x86 hosts" those less FreeBSD
+arm64. Each has poc, gmake and git, and heirloom-doctools, groff,
+ghostscript, poppler-utils and librsvg as binary packages. OpenBSD's
+`grep` takes no `\|` in a basic expression: use `grep -E` with `|`,
+which every host's takes. Debian arm64 is Linux, so its `make` is GNU
+make; it has no heirloom-doctools and no valgrind.
 
-Since 2026-12-12 (the user's rule, replacing that of 2026-12-10,
-which ran every chunk on the five x86 hosts), the hosts run:
+Since 2026-12-12 (the user's rule), the hosts run:
 - at the end of each phase, on all six;
 - on a chunk that changes floating-point code (RoffReals, dpost's
   arithmetic, eqn's sizes, pic, grap), on the five x86 hosts and
-  sadric (arm64, where fused multiply-adds, NaN signs and
-  out-of-range conversions can differ);
+  Debian arm64 (where fused multiply-adds, NaN signs and out-of-range
+  conversions can differ);
 - on a chunk that changes how poroff talks to the system (files,
   processes, the terminal, the locale), on the five x86 hosts.
-Any other chunk is checked on atla alone (`make test`, `make
-compare`, `make valgrind`): pure Oberon gives the same everywhere.
-rackhir is slow, so it is kept for the end of each phase, for
-FreeBSD on arm64, and a chunk's arm64 run is on **sadric**. Say which
-hosts a run used: "the five x86 BSD hosts", "the five and sadric",
-or "the six".
+Any other chunk is checked on Fedora alone (`make test`, `make
+compare`, `make valgrind`): pure Oberon gives the same everywhere. Say
+which hosts a run used.
 
-**sadric** is a Raspberry Pi 400 (arm64, 4 cores, 4 GB) running
-Raspberry Pi OS (Debian), reachable only from home, as
-`ssh sadricstar`. It is Linux, so `make` is GNU make and no `PATH`
-change is needed; it has no heirloom-doctools and no valgrind. Its
-poc was 0.19.0 (8db37914) on 2026-12-12, when pounicode (027c296),
-ArgParser (7a5b7d8, which Ropes's poc build needs), Ropes (f285362),
-pounix (6ac3b87), pofonts (201ca69) and poDateTime (a842772) were
-installed there, each from a `git archive` of its HEAD after its own
-tests passed there. Run poroff's tests there as on the BSD hosts:
+On a BSD host, put `/usr/pkg/bin:/usr/local/bin` on `PATH` and use
+`gmake`. Copy the working tree there (`tar` less `build/` and `.git`)
+into a new directory, run `gmake test`, judge by make's exit status
+and count `FAIL` and `assertion failed` lines, and remove it all when
+done. Never work in a checkout on a host. OpenBSD's `mktemp` needs at
+least six Xs. For a host `$h`:
 
-    ssh sadricstar 'd=$(mktemp -d ~/tmp/poroff-t.XXXXXX) || exit 1
-      cd $d || exit 1; tar -xf - && make test; echo "gmake-exit: $?"
-      cd && rm -rf "$d"' < T/tree.tar > T/sadric.log 2>&1
+    tar -cf T/tree.tar --exclude=./build --exclude=./.git \
+      --exclude=./local.mk --exclude=./AGENTS.local.md .
+    ssh $h 'd=$(mktemp -d ~/poroff-t.XXXXXX) || exit 1
+      cd $d || exit 1; tar -xf - &&
+      PATH=/usr/pkg/bin:/usr/local/bin:$PATH gmake test
+      echo "gmake-exit: $?"; cd && rm -rf "$d"' \
+      < T/tree.tar > T/$h.log 2>&1
 
-Log in by `ssh <host>`, or `ssh root@<host>` for root. Put
-`/usr/pkg/bin:/usr/local/bin` on `PATH` and use `gmake`. Copy the
-working tree there (`tar` less `build/` and `.git`) into a directory
-under `~/tmp`, run `gmake test`, judge by make's exit status and count
-`FAIL` and `assertion failed` lines, and remove it all when done. Never
-work in a checkout on a host. From atla, all six at once:
+Each host needs pounicode, pounix, pofonts, poDateTime and polibz
+installed for `-OC` in `~/.local/lib/poc`, at the commits "Build"
+gives or later, each installed from a `git archive` after its own
+tests pass there. A new poc refuses libraries an older one wrote, so
+they are built again with it.
 
-    tar -cf T/tree.tar --exclude=./build --exclude=./.git .
-    for h in alerik rackhir artos yishana jherek cymoril; do
-      ssh $h 'd=$(mktemp -d ~/tmp/poroff-t.XXXXXX) || exit 1
-        cd $d || exit 1; tar -xf - &&
-        PATH=/usr/pkg/bin:/usr/local/bin:$PATH gmake test
-        echo "gmake-exit: $?"; cd && rm -rf "$d"' \
-        < T/tree.tar > T/$h.log 2>&1 &
-    done; wait
+The cases that differ by host: OpenBSD i386's rsvg-convert is 2.40.21,
+the C one, too old for dpdf's SVG cases, which it skips
+(`name.needs`).
 
-with T a session directory under `/usr/local/sw/tmp`. OpenBSD's
-`mktemp` needs at least six Xs. Each host needs
-pounicode, pounix, pofonts, poDateTime and polibz installed for `-OC`
-in `~/.local/lib/poc`; polibz (41f9ec9, from a `git archive`, its
-tests passing there) was installed on the five x86 hosts on
-2026-12-17, and on rackhir on 2026-12-18 with pofonts (966cb54,
-after 931ee94), each from a `git archive`, its tests passing there;
-sadric had polibz by 2026-12-18. pofonts
-3904f65 (its Phase 4, for Phase 17.1) was installed on the six and
-sadric on 2026-12-18, each from a `git archive`, its tests passing
-there. librsvg
-(rsvg-convert, for dpdf's SVG cases) was installed on the six on
-2026-12-17, as root: `librsvg2-rust` on FreeBSD (2.62.3, by the
-user), `librsvg` on NetBSD (2.62.3) and OpenBSD (2.62.1 on jherek,
-2.40.21, the C one, on cymoril, the only one for i386); sadric has
-2.60.0 (by the user, 2026-12-18), with which poroff's tests pass
-there, the SVG cases among them (2026-12-18, at 869364d). pofonts was there at its 9bc2a0b on 2026-12-07,
-and poDateTime's `Calendar` and `TimeZones` were there for `-OC` on all
-six on 2026-12-07 (which version is still to be checked);
-pounix was installed on all six on 2026-11-23 (from a `git archive` of
-its HEAD, fd77666, after its `gmake test` passed there), and must be
-reinstalled there when poroff needs a newer one. pic needs
-`UnixErrors.ERANGE`, so pounix a4002a6 was installed, the same way,
-on the five x86 hosts and sadric on 2026-12-13, and on rackhir on
-2026-12-14. hunt's `-m` needs `UnixProcesses.Times` (pounix's Phase 15), so
-that pounix (9611439, from an archive of its working tree after its
-tests passed there) was installed on the six and sadric on
-2026-12-15. vfontedpr needs `UnixFiles.FileStatus` (pounix's Phase
-16, cf242cf), so pounix's working tree with it, the same as cf242cf,
-was installed the same way on the five x86 hosts on 2026-12-16, its
-tests passing there; rackhir and sadric have it through 9d4b4f7 (below). vgrind needs `UnixProcesses.SetInputFrom` (pounix's Phase 17, 9d4b4f7),
-installed the same way on the five x86 hosts on 2026-12-16, its
-tests passing there, and on rackhir on 2026-12-16 (from a `git
-archive` of 9d4b4f7, its 176 tests passing there), and on sadric on 2026-12-16 the
-same way, its tests passing there. ta needs
-`UnixProcesses.SetInputFile` (pounix's Phase 18, af60681): on
-2026-12-16, after poc 0.21.0 came to the five x86 hosts and sadric,
-pounicode, pounix (its working tree, the same as af60681), pofonts
-and poDateTime were built again with it there, each from an archive,
-its tests passing there first, and on rackhir the same way on
-2026-12-16, once its poc was 0.21.0. On 2026-12-09 all six
-had poc 0.19.0, which refuses libraries written by an older poc, and
-the five were built again there with it (in another session; their
-versions not recorded here). Exact comparisons are made on atla
-against the reference build: the BSD packages are older (NetBSD's by
-three years), so on the BSDs poroff runs only its own committed
-expected outputs. The packaged tools are there to look at a difference
-by hand. Put their directory first on `PATH`.
+Exact comparisons are made on Fedora against the reference build: the
+BSD packages are older (NetBSD's by three years), so on the BSDs
+poroff runs only its own committed expected outputs. The packaged tools
+are there to look at a difference by hand. Put their directory first on
+`PATH`.
 
 ## Conventions
 
 - **Claim only what has been verified**, here and in PLAN.md, with the
   date and the version that showed it.
-- **Throwaway work goes under `/usr/local/sw/tmp`** in a directory for
-  the session, removed when done. `/tmp` is a RAM disk on atla.
+- **Throwaway work goes in a directory for the session**, outside the
+  repository, removed when done.
+- **Nothing tracked names a person's machine**: no home directories or
+  other local paths, no host names. `git grep` for them before a commit.
+  A machine is called by its system; a tool takes other trees from its
+  arguments, the environment or `local.mk`.
 - **Port by meaning, not by line.** Each module says, in its first
   comment, which C files and functions it comes from and under which
   licence. Follow the research's mappings (`tchar`, macro storage,

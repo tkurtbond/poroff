@@ -1,8 +1,7 @@
 #!/bin/sh
 # mkpiclexdump SRC: makes test/PicLexDumpTest.expected and .errors with
 # tools/piclexdump, the C oracle for PicLex, PicInput, PicFor and
-# PicMain's getdata: upstream's pic in SRC (on atla,
-# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools) with its
+# PicMain's getdata: upstream's pic in SRC with its
 # parser replaced by tools/piclexdump.c, its lexer made from picl.l by
 # flex and its tokens' numbers from picy.y by bison, as upstream's
 # makefile makes them. It is run as the test runs each scenario, in
@@ -23,7 +22,7 @@ if [ $# -ne 1 ]; then
 fi
 src=$1
 top=$(pwd)
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkpiclexdump.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkpiclexdump.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 mkdir "$tmp/src" "$tmp/bin" "$tmp/asan" || exit 2

@@ -3,7 +3,7 @@ MODULE TroffMacrosTest;
    aliasing and watching macros and strings, at the top and in a macro
    with its local ones, and .pm. The first part does what troff does
    for the document m.tr, below; its expected .tm lines and messages
-   are the reference troff's (191015-2e9b0c6, on atla, 2026-12-07),
+   are the reference troff's (191015-2e9b0c6, on Fedora, 2026-12-07),
    run as troff -z m.tr. The second part, after "--", does what the
    reference gets wrong, worked out by hand; and, as the user chose
    (PLAN.md, Phase 7.2, #2a), the messages of .as at lines 11 and 65

@@ -1,8 +1,7 @@
 #!/bin/sh
 # mkregdump SRC: makes test/TroffRegsTest.expected with tools/regdump,
 # the C oracle for TroffRegs, built with n4.c's register table and
-# formats and ni.c's initnumtab from upstream's source in SRC (on atla,
-# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools), cut out as
+# formats and ni.c's initnumtab from upstream's source in SRC, cut out as
 # they are. Run it from the top of the tree; check what it wrote before
 # committing it.
 #
@@ -14,7 +13,7 @@ if [ $# -ne 1 ]; then
   exit 2
 fi
 src=$1
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mkregdump.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mkregdump.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 # A function is the lines since the last blank one (its type) and its
@@ -46,6 +45,6 @@ cut() {
     "$src/troff/n4.c"
 } > "$tmp/regs.c" || exit 2
 cc -O2 -w -I"$tmp" -I"$src/troff" -I"$src/include" -o "$tmp/regdump" \
-  tools/regdump.c || { cp "$tmp/regs.c" /usr/local/sw/tmp/claude-poroff-71/regs.c 2>/dev/null; exit 2; }
+  tools/regdump.c || exit 2
 "$tmp/regdump" > test/TroffRegsTest.expected 2> test/TroffRegsTest.errors ||
   exit 2

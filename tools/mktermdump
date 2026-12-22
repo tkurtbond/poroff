@@ -2,8 +2,7 @@
 # mktermdump SRC: makes test/TroffTermDumpTest.expected and .errors with
 # tools/termdump, the C oracle for TroffTerm, built from tools/termdump.c
 # (ptinit's reading of a table, copied from n10.c) and upstream's
-# stuff/bst/bst.c in SRC (on atla,
-# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools), and run as the
+# stuff/bst/bst.c in SRC, and run as the
 # test runs, in build/test, on the tables it reads, in the same order.
 # After each table, "status N" gives termdump's exit status, which the
 # test gives as Read's result. termdump is built with
@@ -19,7 +18,7 @@ if [ $# -ne 1 ]; then
 fi
 src=$1
 top=$(pwd)
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mktermdump.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mktermdump.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 cc -O1 -g -fsanitize=address -w -I"$src/stuff/bst" -o "$tmp/termdump" \

@@ -7,14 +7,14 @@ Peaseblossom Oberon Compiler. Written 2026-11-23. It is the basis of
 end ("Open questions").
 
 Most of what follows was checked against the source, not taken from
-the documentation. The source is the local clone,
-`/usr/local/sw/src/doctools/n-t-roff/heirloom-doctools`, at 2e9b0c6
+the documentation. The source is a clone of
+<https://github.com/n-t-roff/heirloom-doctools>, at 2e9b0c6
 ("otf.c: incorporate @reffort 's changes to enable use of OpenType
 kerning tables", 2024-08-11), and was measured with `wc`, `grep` and
 `ctags`. Facts about poc come from
-`~/Repos/Oberon/Peaseblossom/doc/users-guide.md` and
+Peaseblossom's `doc/users-guide.md` and
 `reference-guide.md` (poc 0.15.0, `peaseblossom-0.15.0-1.fc44`, on
-atla).
+Fedora).
 
 ## Summary
 
@@ -41,7 +41,7 @@ atla).
   troff output ("ditroff", plain text), and dpost turns that into
   PostScript. Each stage can be ported and tested alone against the C
   original. The test is exact comparison of each stage's text output.
-  The reference build is on atla, and the BSD hosts have packages. A
+  The reference build is on Fedora, and the BSD hosts have packages. A
   port can go one stage at a time and be correct at every step.
 - **What it is worth.** A typesetter with bounds-checked arrays and a
   garbage collector, with no unchecked buffers (troff has a long history
@@ -380,8 +380,8 @@ is a bug found, not a crash to suppress.
 ### The reference
 
 The original is the oracle. The reference is heirloom-doctools at
-2e9b0c6, built on atla (2026-11-23) from a `git archive` of the clone
-and installed in `/usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6`
+2e9b0c6, built on Fedora (2026-11-23) from a `git archive` of the clone
+and installed in a directory of its own
 (`ucb/` binaries, `ucblib/doctools/` data). It is not on `PATH`. Tests
 name it by a make variable. Building it needed two workarounds, both in
 the build copy only, not the clone:
@@ -391,14 +391,14 @@ the build copy only, not the clone:
   -std=gnu17'`.
 - **bison keeps `yyval` local to `yyparse`**, and eqn and neqn need it
   global (`extern YYSTYPE yyval` in `eqnbox.c`). Configured without a
-  `yacc` on `PATH` (Plan 9's yacc at `/usr/local/plan9/bin/yacc` needs
+  `yacc` on `PATH` (Plan 9's yacc needs
   Plan 9's libc and fails to link), the build used `bison -y`, and the
   generated `e.c` in `eqn/eqn.d` and `eqn/neqn.d` was edited to
   declare `YYSTYPE yyval` at file scope. That is what upstream's
   `eqn/yyval.sed` means to do, but its pattern doesn't match
   bison 3's output.
 
-Confirmed on atla the same day: `troff` writes ditroff with `x font`
+Confirmed on Fedora the same day: `troff` writes ditroff with `x font`
 lines naming the AFM files by absolute path. `dpost` turns it into
 PostScript that `gs -sDEVICE=txtwrite` reads back as the input text.
 `nroff` makes bold by overstriking.
@@ -433,21 +433,21 @@ in PLAN.md with the test that shows each.
 
 ### The hosts
 
-atla (Fedora 44, x86-64, poc 0.15.0) is the development and test
+Fedora 44 on x86-64 (poc 0.15.0) is the development and test
 machine, with valgrind, groff 1.25.0, ghostscript and poppler-utils,
 and the reference build. The BSD hosts check portability, as in the
 sibling projects. On 2026-11-23 these packages were installed on each
 host with its package tool, as root: heirloom-doctools, groff,
 ghostscript and poppler-utils.
 
-| Host | System | heirloom-doctools | Where |
-|---|---|---|---|
-| alerik | FreeBSD 15.1 amd64 | 191015 | `/usr/local/heirloom/bin` |
-| rackhir | FreeBSD 15.1 arm64 | 191015 | `/usr/local/heirloom/bin` |
-| artos | NetBSD 11.0 amd64 | 160308 | `/usr/pkg/heirloom-doctools/bin` |
-| yishana | NetBSD 11.0 i386 | 160308 | `/usr/pkg/heirloom-doctools/bin` |
-| jherek | OpenBSD 7.9 amd64 | 191015p1 | `/usr/local/heirloom-doctools/bin` |
-| cymoril | OpenBSD 7.9 i386 | 191015p1 | `/usr/local/heirloom-doctools/bin` |
+| System | heirloom-doctools | Where |
+|---|---|---|
+| FreeBSD 15.1 amd64 | 191015 | `/usr/local/heirloom/bin` |
+| FreeBSD 15.1 arm64 | 191015 | `/usr/local/heirloom/bin` |
+| NetBSD 11.0 amd64 | 160308 | `/usr/pkg/heirloom-doctools/bin` |
+| NetBSD 11.0 i386 | 160308 | `/usr/pkg/heirloom-doctools/bin` |
+| OpenBSD 7.9 amd64 | 191015p1 | `/usr/local/heirloom-doctools/bin` |
+| OpenBSD 7.9 i386 | 191015p1 | `/usr/local/heirloom-doctools/bin` |
 
 On each host, `tbl | troff | dpost | ps2pdf | pdftotext` on a
 one-cell boxed table and a line of text gave back the text (checked
@@ -456,11 +456,11 @@ one-cell boxed table and a line of text gave back the text (checked
 (OpenBSD).
 
 The BSD packages are older than the reference (NetBSD's by three years),
-so exact comparisons belong on atla, against the reference build. On
+so exact comparisons belong on Fedora, against the reference build. On
 the BSDs, poroff runs its own tests, whose expected outputs were made on
-atla, and those check that poroff behaves the same on every system.
+Fedora, and those check that poroff behaves the same on every system.
 The packaged heirloom-doctools there is for looking at a difference by
-hand. rackhir is arm64, the only non-x86 host, and is the one place
+hand. The arm64 host is the only non-x86 one, and is the one place
 where a host-dependent difference (alignment, `char` signedness in the
 C reference, floating point) could show.
 
@@ -497,13 +497,13 @@ C reference, floating point) could show.
 | Macro-storage rewrite changes behaviour (`filep` semantics, aliases, removing a macro being read) | high | subtle output differences | specify from the C first; tests per request; byte comparison against the reference |
 | A missed exit check after replacing `longjmp` | medium | troff carries on after an error or `.ex` | one tested case per C `longjmp` site |
 | Hand-written eqn/pic/grap parsers differ from yacc on edge cases | medium | wrong equations or pictures | rule-by-rule from the `.y`; tests on the precedence declarations; upstream tests |
-| Floating-point conversions differ (truncation vs floor, rounding) | medium | off-by-one positions in output | translate each by meaning; negative-value tests; rackhir for the non-x86 check |
+| Floating-point conversions differ (truncation vs floor, rounding) | medium | off-by-one positions in output | translate each by meaning; negative-value tests; FreeBSD arm64 for the non-x86 check |
 | Performance: bounds checks, `HUGEINT` on i386, the collector | medium | slower than C (troff runs per document, so 2–3× is acceptable) | measure on the corpus from the start; profile `getch` and the line builder |
 | Size: ~75,000 lines, troff alone ~36,000 | certain | a long project | phases that each end with something usable and tested; troff's core before its extensions |
 | Licences: a translation is a derived work, of CDDL, BSD, LPL, LGPL code | certain | poroff can't be under one licence | decide before committing translated code (below) |
 | Upstream bugs reproduced faithfully | medium | known bugs in a new program | record each; fix where the user agrees, with a test showing the deliberate difference |
 | poc bugs or limits (module size, deep recursion, large `CASE`) | low–medium | blocked work | report in Peaseblossom's tracker, as sibling projects do; the Phase 1 skeleton exercises them early |
-| The packaged references on the BSDs differ from 2e9b0c6 | certain | misleading comparisons there | compare only on atla; BSDs run poroff's own expected outputs |
+| The packaged references on the BSDs differ from 2e9b0c6 | certain | misleading comparisons there | compare only on Fedora; BSDs run poroff's own expected outputs |
 
 ## Licences
 

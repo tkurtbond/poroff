@@ -3,7 +3,7 @@ MODULE RoffDevDumpTest;
    the C oracle, prints them, and names itself "devdump" for the
    messages, which devdump prints as troff does. Its expected output and
    messages, RoffDevDumpTest.expected and .errors, are devdump's, made
-   on atla by tools/mkdevdump. RoffDevTest checks what RoffDev does
+   on Fedora by tools/mkdevdump. RoffDevTest checks what RoffDev does
    differently from the C.
 
    It runs in build/test, and reads the build tree's data

@@ -6,7 +6,7 @@ MODULE TroffRegsTest;
    and pseudo-random numbers, printing what each gives and checksums of
    it all, with the differences the user chose in the formats (regdump's
    pfnumb). Its expected output, TroffRegsTest.expected, is regdump's,
-   made on atla by tools/mkregdump.
+   made on Fedora by tools/mkregdump.
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 

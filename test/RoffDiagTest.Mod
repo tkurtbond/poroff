@@ -1,7 +1,7 @@
 MODULE RoffDiagTest;
 (* Tests of RoffDiag: the messages go to standard error, compared with
    RoffDiagTest.errors. The numbers are as printf writes them with %d,
-   %o and %x (%ld, %lo, %lx for a negative one) on atla, 2026-11-23.
+   %o and %x (%ld, %lo, %lx for a negative one) on Fedora, 2026-11-23.
    The last line of standard output is written through RoffOut and must
    be flushed by Exit. *)
 

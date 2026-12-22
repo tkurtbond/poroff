@@ -1,0 +1,9 @@
+.do xflag 3
+.papersize legal
+.tm pl=\n(.l po=\n(.o p=\n(.p
+Legal paper.
+.bp
+.papersize letter
+.mediasize legal
+.trimat 0 0 612 1008
+Letter paper on a legal sheet.

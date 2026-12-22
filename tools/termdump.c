@@ -35,7 +35,7 @@
 
 /*
  * termdump: the oracle for TroffTerm (PLAN.md, Phase 9.1, chunk 2). It
- * is built, on atla only, by tools/mktermdump, with upstream's
+ * is built, on Fedora only, by tools/mktermdump, with upstream's
  * stuff/bst/bst.c. n10.c can't be linked alone (ptinit sets half of
  * nroff), so ptinit's reading of the table, skipstr, getstr, getint,
  * findch and addch are copied here from troff/nroff.d/n10.c at

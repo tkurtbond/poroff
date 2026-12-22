@@ -10,7 +10,7 @@ MODULE TroffNroffOutTest;
    output of pic1.pic and pic2.pic; pic3.tr a .do in a picture). Each scenario is run as a child,
    which sets the terminal up and reads its document as nroff -T does,
    through TroffMain.Run, writing what nroff would. The expected
-   output is the reference nroff's (191015-2e9b0c6, on atla,
+   output is the reference nroff's (191015-2e9b0c6, on Fedora,
    2026-12-12), nroff -T<term> [-h] <document> in C.UTF-8, which wrote
    no messages and exited with 0 on each; tools/mknroffout makes it.
    pic3.tr's alone is changed by hand, as the user chose (#2b, PLAN.md,

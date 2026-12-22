@@ -5,7 +5,7 @@ MODULE RoffDitroffDumpTest;
    after each file, "status 1" if it ended in an Error, which goes to
    standard error as dpost's error() words it, and "status 0" if not.
    Its expected output and messages, RoffDitroffDumpTest.expected and
-   .errors, are ditdump's, made on atla by tools/mkditdump. Only files
+   .errors, are ditdump's, made on Fedora by tools/mkditdump. Only files
    on which poroff and the C agree are here; RoffDitroffTest checks what
    RoffDitroff does differently from the C (PLAN.md, Phase 6.1).
 

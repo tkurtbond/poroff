@@ -1,5 +1,5 @@
-The *.ms files here are copied from podoc (~/Repos/Oberon/podoc), at
-its commit 5e45f80 (2026-12-10): podoc's test/cases/*.ms, the ms it
+The *.ms files here are copied from podoc
+(<https://github.com/tkurtbond/podoc>), at its commit 5e45f80 (2026-12-10): podoc's test/cases/*.ms, the ms it
 writes for its case tests, and its data/templates/default.ms. They are
 podoc's output, not written for poroff, and are kept here (PLAN.md,
 Phase 7.8, #2b) so that `make compare` can run troff -ms over them

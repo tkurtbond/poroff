@@ -1,6 +1,6 @@
 MODULE RoffRealsTest;
 (* Tests of RoffReals: what glibc's printf("%g") writes for each value
-   (made by a C program on atla, 2026-12-07), and printf("%f") (the
+   (made by a C program on Fedora, 2026-12-07), and printf("%f") (the
    same way, 2026-12-11).
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)

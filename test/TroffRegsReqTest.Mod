@@ -4,7 +4,7 @@ MODULE TroffRegsReqTest;
    what troff does for a document, req.tr, line by line, each .tm's
    line going to standard output, and troff's messages, with "; line
    N, file req.tr", to standard error. The expected output and errors
-   are the reference troff's (191015-2e9b0c6, on atla, 2026-12-07) for
+   are the reference troff's (191015-2e9b0c6, on Fedora, 2026-12-07) for
    that document, its .tm lines and its messages taken apart:
 
      .do xflag 3

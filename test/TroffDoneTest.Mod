@@ -12,7 +12,7 @@ MODULE TroffDoneTest;
    status. A child reads its files as troff -z does, with troff's main
    loop much simplified, as in TroffNumTest, and exits with troff's
    error. Its expected messages, and the statuses, are the reference
-   troff's (191015-2e9b0c6, on atla, 2026-12-08), troff -z with each
+   troff's (191015-2e9b0c6, on Fedora, 2026-12-08), troff -z with each
    scenario's files in C.UTF-8. .pso and .recursionlimit are reached
    through .do, as their names have more than two characters.
    The scenarios: a1.tr; b1.tr b2.tr; b2.tr b3.tr b4.tr; c1.tr; c2.tr; c3.tr; p.tr; e1.tr; e2.tr f2.tr; f1.tr f2.tr.

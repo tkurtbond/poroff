@@ -21,7 +21,7 @@
  */
 /*
  * ditdump: the oracle for RoffDitroff (PLAN.md, Phase 6.1). It is
- * built, on atla only, by tools/mkditdump, around conv, which
+ * built, on Fedora only, by tools/mkditdump, around conv, which
  * mkditdump takes unchanged from upstream's
  * troff/troff.d/dpost.d/dpost.c (but for "wordspace++", made a call
  * here so it can be seen) into conv.c, and devcntrl into devcntrl.c

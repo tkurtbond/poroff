@@ -2,3 +2,6 @@ build/
 # the reference refer's key lists, written beside a plain database
 # (make case, make compare); poroff makes them in memory (#7b)
 test/**/*.ig
+# what is particular to one machine: where the reference is, the hosts
+/local.mk
+/AGENTS.local.md

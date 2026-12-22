@@ -1,8 +1,7 @@
 #!/bin/sh
 # mknamedump SRC: makes test/TroffNamesTest.expected with
 # tools/namedump, the C oracle for TroffNames, built with n3.c's name
-# tables from upstream's source in SRC (on atla,
-# /usr/local/sw/src/doctools/n-t-roff/heirloom-doctools): from MAXRQ2's
+# tables from upstream's source in SRC: from MAXRQ2's
 # definition to mapadd's end, laststr and macname, and makerq, cut out
 # as they are, with strlcpy for n_strcpy as configure finds it. Run it
 # from the top of the tree; check what it wrote before committing it.
@@ -15,7 +14,7 @@ if [ $# -ne 1 ]; then
   exit 2
 fi
 src=$1
-tmp=$(mktemp -d "${TMPDIR:-/usr/local/sw/tmp}/mknamedump.XXXXXX") || exit 2
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/mknamedump.XXXXXX") || exit 2
 trap 'rm -rf "$tmp"' EXIT
 
 # each piece runs from its first line to the first "}" alone on a line

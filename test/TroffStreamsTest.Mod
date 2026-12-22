@@ -15,7 +15,7 @@ MODULE TroffStreamsTest;
    standard output the scenario's file, the child's exit status, and
    the files s.tr writes. A child reads its file as troff -z does,
    through TroffMain.Run. Its expected messages, the statuses and the
-   files written are the reference troff's (191015-2e9b0c6, on atla,
+   files written are the reference troff's (191015-2e9b0c6, on Fedora,
    2026-12-09), troff -z with each scenario's file in C.UTF-8, and so
    is what .sy's commands write, apart from the user's choices
    (PLAN.md, Phase 7.4, chunk 4; docs/user/differences.md): .ab exits

@@ -4,7 +4,7 @@ MODULE RoffFontMapDumpTest;
    prints them from fontmap.c, and "status 1" for a map Read refuses, as
    tools/mkmapdump gives mapdump's exit status after each; and names
    itself "mapdump" for the messages. Its expected output and messages,
-   RoffFontMapDumpTest.expected and .errors, are mapdump's, made on atla
+   RoffFontMapDumpTest.expected and .errors, are mapdump's, made on Fedora
    by tools/mkmapdump. RoffFontMapTest checks what RoffFontMap does
    differently from the C.
 

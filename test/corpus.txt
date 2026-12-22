@@ -10,7 +10,7 @@
 # it writes, docs/user/differences.md, which troff sets the same).
 
 # upstream's manuals, typeset as their makefiles do. doc/troff needs the
-# TeX Gyre Termes OpenType fonts (/usr/share/fonts/tex-gyre on atla).
+# TeX Gyre Termes OpenType fonts (/usr/share/fonts/tex-gyre on Fedora).
 # The other three need Linux Libertine's (Fedora's linux-libertine-fonts
 # and linux-libertine-mono-fonts) and each .so's a fonts.tmac that its
 # makefile writes, ".nr LinLibertine 1" when TROFFONTS has them.
@@ -494,7 +494,7 @@ troff  @TEST@/podoc        tbl title-block-standalone.ms | eqn | troff -ms
 troff  @TEST@/podoc        tbl unicode-case.ms | eqn | troff -ms
 
 # me and mm, which upstream has no document for: groff's own, read
-# where groff-doc installs them on atla (1.23.0, Fedora 44), and not
+# where groff-doc installs them on Fedora 44 (1.23.0), and not
 # copied, since letter.mm is under groff's GPL (Phase 8.5). Of groff's
 # documents only these three set well with the reference: the others
 # need groff's pic, grn or escapes, or loop in -ms (PLAN.md).

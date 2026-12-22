@@ -4,7 +4,7 @@ MODULE TroffNamesTest;
    and makes fixed names and pseudo-random ones (xorshift64, from a
    small alphabet so that they come again), and prints what each gives.
    Its expected output, TroffNamesTest.expected, is namedump's, made on
-   atla by tools/mknamedump.
+   Fedora by tools/mknamedump.
 
    New code, with no C original: BSD 3-Clause (LICENSE). *)
 

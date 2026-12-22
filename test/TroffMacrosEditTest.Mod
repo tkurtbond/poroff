@@ -4,7 +4,7 @@ MODULE TroffMacrosEditTest;
    and .am, .rn and .rm done to a macro while it is being read. It does
    what troff does for the document e.tr, below, whose .tm lines (in
    TroffMacrosEditTest.expected) and messages (in .errors) are the
-   reference troff's (191015-2e9b0c6, on atla, 2026-12-07), run as
+   reference troff's (191015-2e9b0c6, on Fedora, 2026-12-07), run as
    troff -z e.tr, but for what the user chose (PLAN.md, Phase 7.2,
    chunk 2): .index finds aab at 1 in aaab and aaabaab, where the
    reference finds none and 4 (#1a), and .da x at line 69 is watched,

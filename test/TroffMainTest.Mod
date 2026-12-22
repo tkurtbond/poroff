@@ -12,7 +12,7 @@ MODULE TroffMainTest;
    A child reads its file as troff -z does, through TroffMain.Run, with
    its own .tm (TroffDoneTest's) set in the table with TroffMain.Set.
    Its expected messages, and the statuses, are the reference troff's
-   (191015-2e9b0c6, on atla, 2026-12-09), troff -z with each scenario's
+   (191015-2e9b0c6, on Fedora, 2026-12-09), troff -z with each scenario's
    file in C.UTF-8, but for "environment stack underflow" (m1.tr, line
    38, and v3.tr, line 3), where the reference is silent and poroff
    says what groff does (the user's #3b, PLAN.md, Phase 7.2, chunk 3),

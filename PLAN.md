@@ -11,7 +11,7 @@ The research behind this plan, and the reasons for its choices, are in
 (called "the research" below). Its open questions, and the user's
 answers, are under "Decisions".
 
-Each phase ends with its tests passing on atla, under valgrind where
+Each phase ends with its tests passing on Fedora, under valgrind where
 the phase says so, and with a commit when the user asks for one. A
 phase is marked `[done]` in its heading when it is done, with what was
 verified written under it.
@@ -24,8 +24,8 @@ verified written under it.
   checknr. Also the data they need, taken from upstream unchanged:
   macro packages, device and font files, PostScript prologues,
   terminal tables, hyphenation patterns.
-- **The reference** is heirloom-doctools at 2e9b0c6, built on atla in
-  `/usr/local/sw/versions/heirloom-doctools/191015-2e9b0c6` (the
+- **The reference** is heirloom-doctools at 2e9b0c6, built on Fedora in
+  its own directory, outside the repository (the
   research, "The reference"). Output is compared with it byte for byte,
   stage by stage (decision 2).
 - **Later** (Phase 16): ptx, vgrind, picpack, mpm (C++ upstream),
@@ -107,7 +107,7 @@ open one silently: ask the user, then record the answer here, dated.
    rather than freezing a copy of glibc's tables, which every other
    glibc version would differ from too.
 9. **Undefined behaviour in the C** (2026-11-23, raised in Phase 3.2,
-   widened in 3.3). Where the C's behaviour is undefined, and on atla
+   widened in 3.3). Where the C's behaviour is undefined, and on Fedora
    it crashes or reads memory that isn't its own, poroff does what it
    can say plainly, listed in `docs/user/differences.md`:
    - col, writing past `lbuff`: stops with "col: Line too long." and
@@ -217,8 +217,8 @@ The spikes were throwaway programs and are not kept; what they showed:
   `fbits`, `sfbits`, `cbits`, the `set…bits`, `ismot`, `isvmot`,
   `isnmot`, `iszbit`, `isadjmot`, `absmot`, `sabsmot`) gave output
   identical to the C macros over 100,000 pseudo-random words, a quarter
-  with bit 63 forced, on atla (x86-64), yishana (NetBSD i386) and
-  rackhir (FreeBSD arm64). Two details of tdef.h the port must keep:
+  with bit 63 forced, on Fedora x86-64, NetBSD i386 and
+  FreeBSD arm64. Two details of tdef.h the port must keep:
   `cbits` takes 22 bits (so includes `MOT`, bit 21) while `setcbits`
   clears only 21; and bits 28 to 31 carry several flags each
   (`COPYBIT`, `ADJBIT` and `TRANBIT` are all bit 30; `AUTOLIG`,
@@ -236,10 +236,10 @@ The spikes were throwaway programs and are not kept; what they showed:
 - **Speed.** A loop shaped like troff's (getch from another module,
   flag tests, a width lookup by font and code, appending to the line),
   10^8 characters, same checksum as C (`cc -O2`) in every build. On
-  atla: C 0.43 s; poroff 0.67 s (1.55×) with `Tchars` in its own
+  Fedora: C 0.43 s; poroff 0.67 s (1.55×) with `Tchars` in its own
   module; 0.70 s calling getch through a hook procedure variable (+4%);
   0.56 s with the accessors in the loop's own module, and 0.57 s with
-  `-lto` (1.3×). On yishana (i386), where poc's default is `-opt 0`: C
+  `-lto` (1.3×). On NetBSD i386, where poc's default is `-opt 0`: C
   0.72 s, poroff 2.78 s at the default and 1.19 s with `-opt 2` (1.65×).
   So: hooks are cheap enough to use freely; cross-module calls to tiny
   accessors cost about 20%, which `-lto` recovers; and on 32-bit x86 the
@@ -288,7 +288,7 @@ are assigned.
   `mkcase` refuses to remake them.
 - **Locale and names.** Every test runs with `LC_ALL=C.UTF-8` (troff
   writes the locale into its output, `x X LC_CTYPE`), which exists on
-  atla and all six BSD hosts (checked 2026-11-23). Both poroff and the
+  Fedora and all six BSD hosts (checked 2026-11-23). Both poroff and the
   reference are run by bare name from `PATH`, so a diagnostic's program
   name is the same.
 - **Normalizing** (`tools/normalize`), applied to standard output and
@@ -308,7 +308,7 @@ are assigned.
   accessors, hyphenation, font parsing, number formats):
   `test/<Name>Test.Mod`, printing `ok   - ` and `FAIL - ` lines, as in
   the sibling projects.
-- **`make compare`** (on atla only, where the reference is) runs poroff
+- **`make compare`** (on Fedora only, where the reference is) runs poroff
   and the reference side by side over a corpus too large to commit as
   expected files: upstream's `test/` and `doc/` documents, the man
   pages in the upstream tree, and podoc's ms output for the user's
@@ -321,7 +321,7 @@ are assigned.
   `nroff -Tlocale`, ...): when the text differs but the setter, run by
   the reference over each side, makes the same, the run is "same when
   set", for agreed differences that change the text but not the page.
-- **`make valgrind`** (atla; it needs valgrind) runs every tool's case
+- **`make valgrind`** (Fedora; it needs valgrind) runs every tool's case
   tests again, each run under memcheck (`tools/vgcases`), with the
   sibling projects' `poc-gc.supp` (`test/poc-gc.supp`), and fails on a
   memory error, a block lost, a descriptor open at exit
@@ -344,7 +344,7 @@ are assigned.
 - Check that the libraries used (pounicode, pounix) are installed for
   the chosen size model, and record in AGENTS.md how to install them.
 
-Verified 2026-11-23 on atla with poc 0.15.0: pounicode and pounix are
+Verified 2026-11-23 on Fedora with poc 0.15.0: pounicode and pounix are
 installed for `-OC` in `~/.local/lib/poc/x86_64-redhat-linux-gnu/OC`.
 In a scratch copy, a toy tool, a toy shared module and a unit test
 built and passed under `-OC` (`SIZE(INTEGER) = 4`); a changed expected
@@ -354,8 +354,8 @@ scratch `PREFIX` left nothing behind. With no tools yet, `make`,
 
 ### Phase 1.2: The reference and the comparison harness [done]
 
-- `REFERENCE` (default the atla build's `ucb/`) and `REFLIB` (its
-  `ucblib/doctools`) in the makefile.
+- `REFERENCE` (heirloom-doctools built from source, its `ucb/`) and `REFLIB`
+  (its `ucblib/doctools`) in the makefile.
 - `tools/mkcase`: make a case's expected output with the reference
   (through `tools/reffix`).
 - `tools/reffix`: the deliberate differences made in the reference's
@@ -366,7 +366,7 @@ scratch `PREFIX` left nothing behind. With no tools yet, `make`,
 - Prove the harness on a tool that already exists: run the reference
   against its own expected files.
 
-Verified 2026-11-23 on atla: `tools/compare` with the reference on
+Verified 2026-11-23 on Fedora: `tools/compare` with the reference on
 both sides: 49 of 49 corpus runs the same; with a fake build (a tbl that
 appends a line, a col that exits 3) every one of the 25 runs it covered
 differed and it exited 1. `tools/mkcase` made two tbl cases (one with
@@ -376,13 +376,13 @@ with the reference and failed both, exiting 1, with the fake.
 Findings:
 
 - **Fonts for upstream's manuals.** `doc/troff` needs TeX Gyre Termes
-  (in `/usr/share/fonts/tex-gyre` on atla, found through `TROFFONTS`).
+  (in `/usr/share/fonts/tex-gyre` on Fedora, found through `TROFFONTS`).
   `doc/quickstart` and `doc/just` need Linux Libertine's OpenType fonts
   (or Adobe Myriad and Garamond), and `doc/fonts` Garamond Premier Pro
   or Libertine; each `.so`'s a `fonts.tmac` that upstream's makefile
   generates (`.nr LinLibertine 1`), which the corpus line writes. All
   three mount `LinLibertine_M`, which Fedora packages apart, in
-  `linux-libertine-mono-fonts`. With both installed on atla
+  `linux-libertine-mono-fonts`. With both installed on Fedora
   (2026-11-23), compare ran 57 of 57 the same with no font errors, and
   the reference's PostScript for the four manuals made PDFs of 78
   (doc/troff), 1 (quickstart), 15 (just) and 18 (fonts) pages, the last
@@ -402,15 +402,15 @@ research's risk table. Record the answers under "Design". Done
 2026-11-23: every question answered, in "What the spikes showed".
 From them the user decided (2026-11-23) to build with `-lto`, and with
 `-opt 2` on 32-bit x86 (the makefile tests `uname -m`). A toy tool
-built so passed `gmake test` on all six BSD hosts and on atla that day,
-`-opt 2` being used on yishana and cymoril only.
+built so passed `gmake test` on all six BSD hosts and on Fedora that day,
+`-opt 2` being used on the two i386 ones only.
 
 - **Layering**: stub modules for troff's layers with a hooks module,
   each upward call going through a procedure variable. Does it compile
   without cycles? Is calling through a hook measurably slower?
 - **`tchar`**: the accessors on `HUGEINT`, including the sign bit
-  (`ZBIT`, bit 63), checked on atla, on an i386 host and on rackhir
-  (arm64).
+  (`ZBIT`, bit 63), checked on Fedora, on an i386 host and on an
+  arm64 one.
 - **Speed**: a loop shaped like `getch` and the line builder (read a
   packed character, test flags, look up a width, append to an array)
   over 10^8 characters, compared with the same loop in C. This sets
@@ -422,7 +422,7 @@ built so passed `gmake test` on all six BSD hosts and on atla that day,
 
 ## Phase 2: Shared foundations [done]
 
-Done 2026-11-23 (poc 0.15.0, atla): six modules in `src/`, each with a
+Done 2026-11-23 (poc 0.15.0, Fedora): six modules in `src/`, each with a
 unit test in `test/`, all passing under `make test`. The halts 100 to
 103 (AGENTS.md) were each seen to fire, by throwaway programs.
 
@@ -449,7 +449,7 @@ phase first planned, and the modules are thin because of it:
   tool decodes them its own way.
 
 Ropes was suggested by the user (2026-11-23) for strings with no bound
-worth fixing, and is installed for `-OC` on atla and on all six BSD
+worth fixing, and is installed for `-OC` on Fedora and on all six BSD
 hosts (checked 2026-11-23). Phase 2 does not use it: everything Phase 2
 holds is passed whole to a call that wants a 0X-terminated `ARRAY OF
 CHAR` (an `open`, a message), so a `POINTER TO ARRAY OF CHAR`
@@ -511,11 +511,11 @@ where text is built from many pieces, as troff's will be.
   `Atoi`, as `(int)strtol` on a 64-bit system (a long's overflow held
   at its limit, then cut to 32 bits, so "4294967297" gives 1), and
   POSIX `Basename`, which tbl and eqn take their names from. Both were
-  checked against glibc on atla (2026-11-23), case by case in the test.
+  checked against glibc on Fedora (2026-11-23), case by case in the test.
 
 ### Upstream bugs found in Phase 2
 
-Found while surveying, in the reference (191015-2e9b0c6) on atla,
+Found while surveying, in the reference (191015-2e9b0c6) on Fedora,
 2026-11-23. Whether poroff reproduces each is settled in the phase that
 ports the tool.
 
@@ -605,7 +605,7 @@ messages, tests, BSD runs) on a small program.
 - `soelim` (151 lines of C): `.so` expansion with the same search and
   messages.
 
-Done 2026-11-23 (poc 0.15.0, atla): `src/soelim.Mod`, 13 case tests,
+Done 2026-11-23 (poc 0.15.0, Fedora): `src/soelim.Mod`, 13 case tests,
 identical to the reference. What the C does that its manual doesn't
 say (no options, every argument a file; `.so` only at the start of a
 line; what ends a name is dropped and the rest of the line read as a
@@ -617,7 +617,7 @@ in the module's first comment.
 - **Upstream: a file that includes itself.** soelim has no limit on
   depth. A file that `.so`s itself fails when it runs out of file
   descriptors: under `ulimit -n 20`, poroff and the reference give the
-  same messages and output. With the default limit (atla's is 1024 or
+  same messages and output. With the default limit (Fedora's is 1024 or
   more), both overflow the stack first and die of a segmentation fault
   (139). poroff reproduces this rather than adding a limit.
 
@@ -626,7 +626,7 @@ in the module's first comment.
 - `col` (654 lines): reverse and half-line feeds for nroff output, its
   options, and wide characters.
 
-Done 2026-11-23 (poc 0.15.0, atla, glibc 2.43): `src/col.Mod` and
+Done 2026-11-23 (poc 0.15.0, Fedora, glibc 2.43): `src/col.Mod` and
 `src/RoffCtype.Mod`, 22 case tests. `tools/runcase` gained `.stdin`
 cases (an empty `<name>.stdin` feeds `<name>.in` on standard input),
 since col reads nothing else. Besides the cases, col matched the
@@ -677,7 +677,7 @@ Differences from the reference, agreed by the user (decisions 8 and
   drops them. Case `unicode18`.
 - **Overflowing the line buffer.** Many characters stacked in one
   column by backspaces or reverse feeds make the C's `wsinsert` write
-  past `lbuff`: undefined behaviour, which on atla ends in glibc's
+  past `lbuff`: undefined behaviour, which on Fedora ends in glibc's
   "free(): invalid pointer" and status 134, or in wrong output. poroff
   stops with "col: Line too long." and status 1, the message and
   status the C gives when it catches the same overflow elsewhere
@@ -690,7 +690,7 @@ Differences from the reference, agreed by the user (decisions 8 and
 - `checknr` (637 lines): macro and font/size pairing checks, its `-a`,
   `-c`, `-s`, `-f` options.
 
-Done 2026-11-23 (poc 0.15.0, atla, glibc 2.43): `src/checknr.Mod`, 26
+Done 2026-11-23 (poc 0.15.0, Fedora, glibc 2.43): `src/checknr.Mod`, 26
 case tests. As first ported, keeping the C's bugs, checknr matched the
 reference byte for byte on about 30 hand probes (the options, several
 files, a missing file, a directory, standard input) and on 6,000
@@ -745,18 +745,18 @@ Upstream bugs found, which poroff fixes (decision 10, listed in
   there, with anything specific to poroff.
 
 Done 2026-11-23 (poc 0.15.0 (39d2137) on every host): `gmake test`
-passed on alerik, rackhir, artos, yishana, jherek and cymoril, as on
-atla: the unit tests and the case tests of checknr, col and soelim,
+passed on all six BSD hosts, as on
+Fedora: the unit tests and the case tests of checknr, col and soelim,
 with make's status 0 and no `FAIL` or `assertion failed` line; the two
 i386 hosts built with `-opt 2`. Run first with 23 + 22 + 13 cases,
 then again with 26 + 24 + 13 once decision 10's fixes and the
 `.differs` cases were in.
 AGENTS.md, "Testing on the BSD hosts", says how to run there.
 
-- **pounix was missing** on all six: only atla had it for `-OC`, so
+- **pounix was missing** on all six: only Fedora had it for `-OC`, so
   the first run failed to build (`UnixFiles`, `UnixErrors`). With the
   user's agreement it was tested and installed on each (its HEAD,
-  fd77666), its `gmake test` passing everywhere, on rackhir (arm64)
+  fd77666), its `gmake test` passing everywhere, on arm64
   for the first time.
 - **checknr on arm64** passes the expected outputs made with x86's
   signed `char` (Phase 3.3), as intended: poroff's rule doesn't
@@ -798,7 +798,7 @@ stages of the corpus wait for those tools (Phases 6 to 8); since tbl's
 output is the reference's byte for byte, what the reference troff
 makes of it is the same.
 
-State on 2026-11-23 (poc 0.15.0, atla, glibc 2.43), before the
+State on 2026-11-23 (poc 0.15.0, Fedora, glibc 2.43), before the
 behaviours below were raised: `make test`
 passes, with 25 tbl cases (21 made with the reference, under no
 option, `-g`, `-Tlocale` and `-Tlp`, standard input, errors, 30
@@ -812,8 +812,8 @@ the macro packages (Phase 8.5); the odd behaviours the modules keep
 (each module's first comment, "What the C does"), to be raised with
 the user one at a time.
 
-`gmake test` passed on alerik, rackhir, artos, yishana, jherek and
-cymoril on 2026-11-23 (poc 0.15.0), with the 25 tbl cases: make's
+`gmake test` passed on the six BSD hosts
+on 2026-11-23 (poc 0.15.0), with the 25 tbl cases: make's
 status 0, no `FAIL` or `assertion failed` line.
 Again after the odd behaviours were settled (aa4bd17), on all six on
 2026-11-23 (poc 0.15.0): status 0, no `FAIL` or `assertion failed`
@@ -893,7 +893,7 @@ what was decided:
   `make compare`: 25 of 25 the same. Typeset by the reference troff
   and dpost, poroff's output and the reference's give the same
   PostScript for upstream's `tbl.doc` (with `-ms`) and its
-  `quickstart`, `just` and `fonts` manuals (atla, poc 0.15.0).
+  `quickstart`, `just` and `fonts` manuals (Fedora, poc 0.15.0).
 - **A text block in a column of rules leaves `.nr 37 ` unended**
   (2026-11-23): funnies writes `.nr 37 ` and then the indent for the
   column's format letter, searching up the column for one; a column of
@@ -1051,7 +1051,7 @@ what was decided:
   `option-misspelled` (new) and the option cases' `.err`
   (`errors`, `grapics`, `left`, `left-upper`, `tab-empty`,
   `delim-chars`); `make test` 40 of 40, `make compare` 25 of 25 (9
-  when set) on atla.
+  when set) on Fedora.
 - **A double vertical line's two strokes** (2026-11-23): tv.c's
   drawvert never clears exb, ext and vm between the two strokes, but
   both strokes set them from the same rows, column and tables
@@ -1068,7 +1068,7 @@ what was decided:
   `even-reset` (`.differs`): the plain table loses the line, the
   `.T&` table keeps its evening, and troff 2e9b0c6 sets it the same
   as the reference's output. `make test` 41 of 41, `make compare`
-  25 of 25 (9 when set) on atla.
+  25 of 25 (9 when set) on Fedora.
 - **Joined lines in a table** (2026-11-23): te.c's gets1 joins a
   table line ending in an odd number of backslashes to the next, but
   counts them with `s>p`, never the line's first byte, so a line of
@@ -1080,7 +1080,7 @@ what was decided:
   table it gives up, already fixed by poroff's Skip (RestLine). The
   user chose to count every backslash. Case `backslash-lines`
   (`.differs`): every row as troff reads it under nroff 2e9b0c6.
-  `make test` 42 of 42, `make compare` 25 of 25 (9 when set) on atla.
+  `make test` 42 of 42, `make compare` 25 of 25 (9 when set) on Fedora.
 - **Data ignored on table line** (2026-11-23): t8.c's putline,
   called after the whole table is read, names iline - 1, the `.TE`
   line, and the row's index among the table's lines (rules and
@@ -1095,7 +1095,7 @@ what was decided:
   `data-ignored-lines` (new, `.differs`), and the `.err` of
   `data-in-rule` and `text-in-rule` (each now line 3, the entry's,
   not the `.TE`'s); differences.md. `make test` 43 of 43, `make
-  compare` 25 of 25 (9 when set) on atla.
+  compare` 25 of 25 (9 when set) on Fedora.
 - **A last line with no newline** (2026-11-23): te.c's gets1 reads
   up to a newline, changing file on the way, so a file's last line
   with no newline runs into the next file's first (a row's entry `b`
@@ -1112,7 +1112,7 @@ what was decided:
   format split across files). Cases `eof-row`, `eof-table` (the first
   file named in `.args`, a `.inc`) and `eof-last`, all `.differs`,
   each set by nroff 2e9b0c6 as intended; differences.md. `make test`
-  46 of 46, `make compare` 25 of 25 (9 when set) on atla.
+  46 of 46, `make compare` 25 of 25 (9 when set) on Fedora.
 - **A format whose last line is all rules** (2026-11-23): t5.c's
   gettbl, finding a data line's format line has no entries (nodata),
   gives it a row of its own (the rule) and moves the line to the next
@@ -1135,7 +1135,7 @@ what was decided:
   `l l, _ _`, `_ _ |` alone, a `.T&` all rules: refused; `_ ^`, `_`,
   `l l l` then `_ _`: set. Case `format-all-rules` (`.differs`,
   status 1), since renamed (below). `make test` 47 of 47, `make
-  compare` 25 of 25 (9 when set) on atla.
+  compare` 25 of 25 (9 when set) on Fedora.
 - **A format whose last line has `^`** (2026-11-23): nodata counts
   `^` as no entry too, so a last format line of `^ ^` gives the same
   misplaced rows (empty, not rules) and plain-`l` lines, poroff and
@@ -1150,7 +1150,7 @@ what was decided:
   `l ^`, are unchanged. Case `format-no-entries` (was
   `format-all-rules`, two tables added: `^ ^`, `_ ^`; `.differs`,
   status 1). `make test` 47 of 47, `make compare` 25 of 25 (9 when
-  set) on atla.
+  set) on Fedora.
 - **An unknown `-T` name** (2026-11-23): t1.c knows `X`, `lp` and
   `locale` and ignores any other name silently; the reference
   (191015-2e9b0c6) gives `-Tfoo`, `-Tutf8` and `-Tps` the output of
@@ -1249,13 +1249,12 @@ what was decided:
   Phase 7 (troff):** `\U` must take hex digits in either case, as
   setuc does.
 
-Rechecked 2026-12-07 on atla with poc 0.17.0 (5927bcaa), after `make
+Rechecked 2026-12-07 on Fedora with poc 0.17.0 (5927bcaa), after `make
 clean`: `make test` exits 0, every unit test `ok` and all 115 case
 tests passed (soelim 13, col 24, checknr 26, tbl 52), no `FAIL` or
 `assertion failed`; `make compare` 25 of 25 the same, 9 of them when
-set, as under 0.15.0. The same day, `gmake test` on the six BSD hosts
-(alerik, rackhir, artos, yishana, jherek, cymoril), each with poc
-0.17.0 (5927bcaa): make's status 0 on each, no `FAIL` or `assertion
+set, as under 0.15.0. The same day, `gmake test` on the six BSD hosts, each
+with poc 0.17.0 (5927bcaa): make's status 0 on each, no `FAIL` or `assertion
 failed`, all 115 case tests passed on each.
 
 ## Phase 5: Fonts
@@ -1269,7 +1268,7 @@ both.
   resolution, sizes, font positions, character tables, ligatures,
   kerning pairs.
 
-Done 2026-12-07 (poc 0.17.0, atla and the six BSD hosts).
+Done 2026-12-07 (poc 0.17.0, Fedora and the six BSD hosts).
 `RoffDev`, from `makedev.c` (`readdesc`, `readfont`, `getlig` and the
 `mfile` readers) and `dev.h`, CDDL. It reads into records, where the C
 packs a byte block for troff's `ptinit` and dpost to cast. A font file
@@ -1282,7 +1281,7 @@ build. `RoffDevDumpTest` prints RoffDev's tables in the same form,
 naming itself `devdump` in its messages. Values are printed `& 0377`
 and names whole, so the two agree wherever #1 and #2 below don't
 apply. `tools/mkdevdump SRC` builds devdump from upstream's source (on
-atla only) and writes `test/RoffDevDumpTest.expected` and `.errors`.
+Fedora only) and writes `test/RoffDevDumpTest.expected` and `.errors`.
 It runs over devpost, devps, devpslow, devpsmed and devhtml as
 installed (`build/lib/poroff`), and over small devices in `test/dev`
 that try each command, the messages, and broken files.
@@ -1306,7 +1305,7 @@ data:
 
 Also not as the C, and invisible against the reference:
 - A directory named as a font can't be read on any host. On Linux
-  (atla) the C's `read` fails, but on NetBSD it reads the directory's
+  (Fedora) the C's `read` fails, but on NetBSD it reads the directory's
   bytes, so RoffDev checks for a directory first
   (`RoffInput.IsDirectory`).
 - Each `ReadDesc` forgets the fonts read before. The C's static `Font`
@@ -1314,8 +1313,8 @@ Also not as the C, and invisible against the reference:
 
 Verified 2026-12-07, poc 0.17.0: `RoffDevDumpTest`'s output and
 messages are devdump's, byte for byte (1254 lines and 29 messages),
-and `RoffDevTest`'s 19 checks pass on atla. `make test` passes on
-atla and on all six BSD hosts.
+and `RoffDevTest`'s 19 checks pass on Fedora. `make test` passes on
+Fedora and on all six BSD hosts.
 
 The odd behaviours, settled by the user (2026-12-07):
 
@@ -1406,7 +1405,7 @@ behaviour is afmtodit's.
 
 Items 1 to 5 go in `docs/user/differences.md` with their tests.
 
-Done 2026-12-07 (poc 0.17.0 on atla). `src/RoffAfm.Mod` reads AFM
+Done 2026-12-07 (poc 0.17.0 on Fedora). `src/RoffAfm.Mod` reads AFM
 files as `afmget` does, troff's way or dpost's, and leaves `makefont`
 to troff and dpost. `RoffStrings.Strtol` is `strtol` for its numbers,
 reading past newlines as the C's does. Tests:
@@ -1422,7 +1421,7 @@ reading past newlines as the C's does. Tests:
   files too short for a magic number, counts below zero or past the
   file's size, the base name and spec.
 
-Both pass on atla and on the six BSD hosts (2026-12-07).
+Both pass on Fedora and on the six BSD hosts (2026-12-07).
 
 Memory bugs in the C, fixed (decision 11), each noted in RoffAfm's
 first comment: `afmnamelook`'s probe could go below its table;
@@ -1479,7 +1478,7 @@ and `N name; B ...` loses it, as in the C.
 - Choices made on reading `otf.c` (2026-12-07):
   - A1: `make test` reads small fonts committed with the tests, on
     every host; all of `/usr/share/fonts` is compared with the C
-    oracle (afmdump built with `otf.c`) on atla only, as `make
+    oracle (afmdump built with `otf.c`) on Fedora only, as `make
     compare` is. (The other choice: hashes for a fixed list of system
     fonts, skipped where a host lacks one.)
   - B2: `OS/2`'s sxHeight and sCapHeight are read at 86 and 88, as
@@ -1510,7 +1509,7 @@ and `N name; B ...` loses it, as in the C.
     DroidSansFallbackFull.ttf.
   - Left for dpost's phase: `otfcff` and `otft42`, which write
     dpost's embedded fonts.
-- Progress, in chunks (2026-12-07, poc 0.17.0, atla):
+- Progress, in chunks (2026-12-07, poc 0.17.0, Fedora):
   1. The oracle: `tools/mkotfdump` builds `tools/afmdump.c` with
      `otf.c`, patched (`tools/afmdump.patch`) with the choices above.
   2. RoffAfm's tables that `otf.c` fills: `gid2tr`, the features,
@@ -1526,7 +1525,7 @@ and `N name; B ...` loses it, as in the C.
      `test/otf` (each stops at one of `otf.c`'s errors), troff's way
      and dpost's; `RoffOtfTest` checks by hand what the oracle can't
      show, on `test/otf/hand`. The fonts are made by
-     `tools/mkotftests`. `make test` passes on atla.
+     `tools/mkotftests`. `make test` passes on Fedora.
   4. CFF (`get_CFF` and what it calls: the INDEXes, the Top DICT's
      operands, the String INDEX, the charsets, predefined and in
      formats 0, 1 and 2, and `onechar`), with C2 and the memory fixes
@@ -1539,7 +1538,7 @@ and `N name; B ...` loses it, as in the C.
      as reals, G2 and H2, and 23 that stop at each of `get_CFF`'s
      errors), troff's way and dpost's; `RoffOtfTest` checks the
      memory fixes on `test/otf/hand/cff*.otf`. `make test` passes on
-     atla (2026-12-07, poc 0.17.0).
+     Fedora (2026-12-07, poc 0.17.0).
   5. TrueType's glyphs: `post`'s names (versions 1.0, 2.0, 2.5 and
      3.0, with the Macintosh and WGL names), `get_bb` with F2, and
      `cmap` (formats 4 and 12), with the memory fixes below. `cmap`'s
@@ -1555,7 +1554,7 @@ and `N name; B ...` loses it, as in the C.
      formats, uni and index names, codes past FFFF, and each of the
      errors), troff's way and dpost's; `RoffOtfTest` checks `cmap`'s
      reads past the end of the file on `test/otf/hand/cmap*.ttf`.
-     `make test` passes on atla (2026-12-07, poc 0.17.0).
+     `make test` passes on Fedora (2026-12-07, poc 0.17.0).
   6. `GSUB`, `GPOS` and `kern`, troff's way only (the C's `#ifndef
      DPOST`): the ff, fi, fl, ffi and ffl ligatures of `liga`
      (LigatureSubst format 1); kerning pairs from `GPOS`'s `kern`
@@ -1568,8 +1567,8 @@ and `N name; B ...` loses it, as in the C.
      RoffOtf's dump matches the oracle's on 474; madan.ttf differs
      only in its x-height, cap height and box, the agreed overflow of
      `_unitconv`'s int (Phase 5.2, #1). After the index fix below, over
-     those and the 557 `.otf`, `.ttf` and `.ttc` fonts in `~/.fonts`
-     (2026-12-07), 1029 of 1032 match; besides madan.ttf,
+     those and the 557 `.otf`, `.ttf` and `.ttc` fonts in a user's font
+     directory (2026-12-07), 1029 of 1032 match; besides madan.ttf,
      CrimsonText-BoldItalic.ttf differs only in one width that
      overflows `_unitconv`'s int, and UnifontExMono.ttf only in
      troff character numbers past 65535, which the C keeps in 16 bits
@@ -1583,30 +1582,30 @@ and `N name; B ...` loses it, as in the C.
      `kern`'s subtables, its bounds, and when it is read);
      `RoffOtfTest` checks the reads past the end of the file and a
      feature tag with a space on `test/otf/hand/lay*.ttf`. `make test`
-     passes on atla (2026-12-07, poc 0.17.0).
+     passes on Fedora (2026-12-07, poc 0.17.0).
   7. The BSD hosts: `gmake test` passes on all six (2026-12-07, poc
      0.17.0, pofonts 9bc2a0b), `RoffOtfTest` and `RoffOtfDumpTest`
-     among them, and both run clean under valgrind on atla. Nothing
-     else was left: the comparison of every font on atla with the
+     among them, and both run clean under valgrind on Fedora. Nothing
+     else was left: the comparison of every font on Fedora with the
      oracle (A1) stands in for the `.tm` tests planned above, which
      wait for troff, and `otfcff` and `otft42` are dpost's (Phase 6).
 - Choices made at chunk 6 (2026-12-07):
   - #2a: a Script table whose DefaultLangSys offset is 0 (none, in the
     specification) is read as the C reads it: the Script table itself
     is taken as the LangSys, so its LangSysCount is read as
-    ReqFeatureIndex. No font on atla has one (a scan of the 475). (The
+    ReqFeatureIndex. No font on Fedora has one (a scan of the 475). (The
     other choice: read nothing, as fontTools does.) Test:
     `layscript0.ttf`.
   - #1a: a feature tag padded with spaces makes one feature of all
     its single substitution subtables, as HarfBuzz and fontTools
     apply all of a feature's lookups; the C makes one per subtable,
     and troff's `.feature` applies only the first. (The other choice:
-    keep the C's.) No font on atla or in `~/.fonts` has such a tag on
+    keep the C's.) No font on Fedora or among those has such a tag on
     a type 1 lookup (the full comparison, 2026-12-07). Test:
     `layspace.ttf`.
   - #3b: `GSUB` and `GPOS` of any minor version of 1 are read, as
     HarfBuzz reads them; the C reads only 1.0, and 1.1 adds only its
-    FeatureVariations offset after the fields read. On atla,
+    FeatureVariations offset after the fields read. On Fedora,
     NotoSansOriya[wght].ttf's `GSUB` is 1.1, and gets its
     substitutions. (The other choice: keep the C's.) The oracle's
     patch makes the same change. Test: `laygsub11.ttf`.
@@ -1617,7 +1616,7 @@ and `N name; B ...` loses it, as in the C.
   through NULL; `add_substitution_pair` reads `gid2tr` past the
   font's glyphs; `get_LangSys` and `get_lookup` read a feature or
   lookup index past its list (poroff skips it; found 2026-12-07 in
-  `~/.fonts/NotoSerif-*.ttf`, whose DefaultLangSys offset of 0, as
+  `NotoSerif-*.ttf`, whose DefaultLangSys offset of 0, as
   #2a reads it, names feature 0 of an empty FeatureList at the end
   of the file); nothing else checks that the tables' offsets lie in
   the file (poroff: "table GSUB extends past end of file"), and
@@ -1644,20 +1643,20 @@ and `N name; B ...` loses it, as in the C.
   a name. (The other choice: keep the C's.) The oracle's patch makes
   both: `ttf30c12.ttf`, `ttf30c12clamp.ttf`.
 - To check later: things found in TrueType at chunk 5 and kept as the
-  C does them, since no document on atla could show them (2026-12-07,
+  C does them, since no document on Fedora could show them (2026-12-07,
   a scan of the 346 `.ttf` fonts in `/usr/share/fonts`). Look at each
   again when what it notes changes.
   1. A `cmap` that maps U+0000 to a glyph other than 0 loses the
      glyph in a `post` 3.0 font: WGL's first name, for U+0000, is
      `.notdef`, which `onechar` refuses for any glyph but 0, and the
      glyph is marked as named, so it gets no `index0x` name either.
-     48 of atla's 55 `post` 3.0 fonts do this (Lato, most of the
+     48 of Fedora's 55 `post` 3.0 fonts do this (Lato, most of the
      variable Noto fonts, Carlito, DroidSansFallbackFull); the glyph
      has no width in all but DroidSansFallbackFull's (256, empty),
      and is empty in all but Carlito's. troff can't reach it, by name
      or by code. Checked at chunk 6 (2026-12-07): with no name, the
      glyph has no ligature, kerning pair or substitution, in the C as
-     here; on atla, RoffOtf matches the oracle on all 48.
+     here; on Fedora, RoffOtf matches the oracle on all 48.
   2. Filling `unitab`, `got_mapping` adds the code for both of the
      glyph's troff characters, the second 0 for a glyph that is one:
      `unitab[0]` gets the font's last code, and each code's `unimap`
@@ -1668,12 +1667,12 @@ and `N name; B ...` loses it, as in the C.
      troff's `tr2un` and `ufmap` are ported (Phase 7).
   3. `gid2sid` holds 16 bits (`sid MOD 10000H`). Only `post` 3.0's
      names can pass 65535 (642 and the names it makes), in a font of
-     more than 64894 glyphs not named by WGL; atla's largest `post`
+     more than 64894 glyphs not named by WGL; Fedora's largest `post`
      3.0 font, DroidSansFallbackFull, has 49382. It changes nothing in
      chunk 5. Checked at chunk 6 (2026-12-07): chunk 6 names glyphs
      through it as the C does, so a glyph past it would take another's
      name, and its ligatures and kerning pairs with it, in both; still
-     no font on atla comes near.
+     no font on Fedora comes near.
   4. Several glyphs with one name: `unichar`'s names, cut at 9
      characters, gave every code past FFFFFF the same name. #2 ends
      it for `cmap`'s codes; check again for any other way two glyphs
@@ -1727,12 +1726,12 @@ and `N name; B ...` loses it, as in the C.
     added later; and 16 maps (devps's, devpost's, 13 in
     `test/fontmap`, a directory) with each one's result for 15 names.
     `RoffUnimapDumpTest` and `RoffFontMapDumpTest` match it byte for
-    byte on atla (2026-12-07); `RoffFontMapTest` checks #3b. All
-    three are clean under valgrind on atla, and `gmake test` passes
+    byte on Fedora (2026-12-07); `RoffFontMapTest` checks #3b. All
+    three are clean under valgrind on Fedora, and `gmake test` passes
     on the six BSD hosts (2026-12-07).
 - Upstream bug found and fixed (decision 11): getword writes a 0 one
   byte past its copy of the file (fontmap.c:142, shown by valgrind on
-  atla, 2026-12-07) when the file ends in a name with no newline;
+  Fedora, 2026-12-07) when the file ends in a name with no newline;
   poroff doesn't.
 - Not yet: troff's and dpost's use of the two modules comes with them
   (Phases 6 and 7): `Read` before DESC, `Get` when a font is loaded,
@@ -1788,7 +1787,7 @@ what it is given. `test/RoffDitroffDumpTest` compares with it on
 
 - Chunk 1 [done], 2026-12-07: `RoffScan`; the text, motion and state
   commands (`nnc`, `c`, `C`, `N`, `s`, `f`, `H`, `h`, `V`, `v`, `p`,
-  `w`, `n`, `#`) and unknown bytes. `make test` passes on atla (poc
+  `w`, `n`, `#`) and unknown bytes. `make test` passes on Fedora (poc
   0.17.0), and valgrind is clean on both new tests.
 - Chunk 2 [done], 2026-12-07: the `D` commands, their numbers in
   `v`, and `drawspline`'s reading (draw.c), whose 97-pair batches
@@ -1801,7 +1800,7 @@ what it is given. `test/RoffDitroffDumpTest` compares with it on
   expected"). `DF` and `Df` read the rest of their line whole, where
   `fgets` stops at 4095 bytes and dpost reads the rest as commands.
   The oracle's `drawspline` is a stub that reads as upstream's does.
-  `make test` passes on atla, and valgrind is clean on both tests.
+  `make test` passes on Fedora, and valgrind is clean on both tests.
 - Chunk 3 [done], 2026-12-07: the `x` commands, as devcntrl reads
   them: `sub` is the first letter of `x`'s word, which is all dpost
   looks at, so `x foo` is `x font`. `x font`'s rest of the line gives
@@ -1831,7 +1830,7 @@ what it is given. `test/RoffDitroffDumpTest` compares with it on
   after `x T`, `x font n` and `x X` must be on `x`'s line, as grops
   reads them, or there is an Error, "missing argument", left before the
   newline; dpost reads the next line's first word.
-  `make test` passes on atla, and valgrind is clean on both tests.
+  `make test` passes on Fedora, and valgrind is clean on both tests.
 - Chunk 4 [done], 2026-12-07: the corpus's ditroff. `mkditdump -o
   DIR` leaves the oracle in DIR, and `RoffDitroffDumpTest` given files
   reads them instead of its own. Over the ditroff the reference makes
@@ -1933,7 +1932,7 @@ type %d in %s" is given its arguments swapped.
   language level they need.
 - Chunk 5: valgrind and the six BSD hosts.
 
-Chunk 1 is done (2026-12-07, poc 0.17.0, on atla): `src/dpost.Mod`,
+Chunk 1 is done (2026-12-07, poc 0.17.0, on Fedora): `src/dpost.Mod`,
 `src/DpostOut.Mod`, `src/DpostRequest.Mod`, `src/DpostDate.Mod` (the
 date, through poDateTime) and `src/RoffGetopt.Mod` (glibc's `getopt`,
 which permutes, for the options). The data is installed. Its 43 cases
@@ -1978,7 +1977,7 @@ The user's choices on them (2026-12-07):
 3. **A bad `SOURCE_DATE_EPOCH`** (#3a). Its message keeps the line and
    page every dpost message has, and dpost's status, 1.
 
-Chunk 2 is done (2026-12-07, poc 0.17.0, on atla): `src/DpostFont.Mod`
+Chunk 2 is done (2026-12-07, poc 0.17.0, on Fedora): `src/DpostFont.Mod`
 and the text in `src/dpost.Mod`, with devpost's 42 `.name` files (a
 font's PostScript name, for `%%DocumentFonts`) added to the data.
 Its 17 new cases (61 in all) are ditroff from the reference troff
@@ -2027,7 +2026,7 @@ The user's choice on them (2026-12-07):
    over; and it takes a `.name` file's name of one letter
    (`map-one`).
 
-Chunk 3 is done (2026-12-07, poc 0.17.0, on atla): in `src/dpost.Mod`
+Chunk 3 is done (2026-12-07, poc 0.17.0, on Fedora): in `src/dpost.Mod`
 (1718 lines, so the text stays there) `printencvector`, `endvec`,
 `printencsep`, `fprintenc` and `charlib`; in `src/DpostFont.Mod`,
 OpenType, TrueType and CFF fonts named in `x font`, read through
@@ -2082,7 +2081,7 @@ Findings in chunk 3 (2026-12-07):
   another character (`a\N'6'b`), and on `\N'16'`, `\N'23'`, 594 to
   602 and 605 (devps): Phase 7.
 
-Chunk 4 is done (2026-12-07, poc 0.17.0, on atla):
+Chunk 4 is done (2026-12-07, poc 0.17.0, on Fedora):
 `src/DpostSupply.Mod` (CDDL; `t_supply`, `t_dosupply`, `supply1`,
 `supplypfb`, `supplyotf`, `supplyttf`, and the writing in otf.c's
 `otft42` and `build_sfnts`), with RoffOtf's reading of a font's CFF
@@ -2151,7 +2150,7 @@ The choices on them and on one more (the user's, 2026-12-07):
 
 Chunk 5 is done (2026-12-07, de8730a, poc 0.17.0). valgrind's memcheck
 (with pounix's `poc-gc.supp`, leaks definite and indirect) is clean on
-atla over all 120 dpost cases, run through `tools/runcases` with a
+Fedora over all 120 dpost cases, run through `tools/runcases` with a
 wrapper (whose outputs differ from the expected ones only in the
 program's path in messages), and over the corpus's six dpost runs,
 dpost given the reference's ditroff (237708 lines the largest), whose
@@ -2184,7 +2183,7 @@ In chunks (planned 2026-12-07):
   `PictureInclusion` and `InlinePicture`.
 - Chunk 6: valgrind and the six BSD hosts.
 
-Chunk 1 is done (2026-12-07, poc 0.17.0, on atla): dpost's
+Chunk 1 is done (2026-12-07, poc 0.17.0, on Fedora): dpost's
 `TPaperSize`, `TCutAt`, `BoxCmp` and `PdfBox`. Its 11 new cases (131
 in all), `paper-*`, match the reference but one (below). They cover
 the media set and not, the three boxes with and without a paper size,
@@ -2199,7 +2198,7 @@ are, so the box comes out right; `paper-before-res` is marked
 media size is gone from the differences of runs 5 to 8, which are now
 chunk 2's pdfmarks and the encoding vectors' G2 glyphs.
 
-Chunk 2 is done (2026-12-07, poc 0.17.0, on atla): dpost's
+Chunk 2 is done (2026-12-07, poc 0.17.0, on Fedora): dpost's
 `TPdfMark`, `Mbs2Pdf`, `OrderBookmarks`, `TAnchor`, `Pref`, `TLink`,
 `TULink`, and the colors, borders and border styles. Its 7 new cases
 (138 in all) match the reference but for the user's choices (below)
@@ -2248,7 +2247,7 @@ Findings in chunk 2 (2026-12-07):
   Runs 7 and 8 differ only in the encoding vectors' G2 glyphs, and
   run 5 in those and the drawing (chunk 3).
 
-Chunk 3 is done (2026-12-07, poc 0.17.0, on atla): dpost's drawing,
+Chunk 3 is done (2026-12-07, poc 0.17.0, on Fedora): dpost's drawing,
 from draw.c and conv's `D`: `Draw`, `GetGlobal` (getdraw and
 getbaseline), `DrawLine`, `DrawEllip`, `DrawArc`, `DrawSpline`,
 `DrawPolygon`, `BeginPath`, `DrawPath`, `ParseBuf`, `NewBaseline`,
@@ -2284,7 +2283,7 @@ Findings in chunk 3 (2026-12-07):
   matches, and runs 5, 7 and 8 differ only in the encoding vectors'
   G2 glyphs.
 
-Chunk 4 is done (2026-12-07, poc 0.17.0, on atla): dpost's color,
+Chunk 4 is done (2026-12-07, poc 0.17.0, on Fedora): dpost's color,
 from color.c: `NewColor`, `SetColor`, and `GetGlobal` for getcolor,
 whose `gotcolor` draw.c's `beginpath` shares. Its 5 new cases (150 in
 all) match the reference but the user's choice #1c (below), and are
@@ -2328,7 +2327,7 @@ Findings in chunk 4 (2026-12-07):
   chunk 3. No corpus run's output has a color set in it, or
   color.ps.
 
-Chunk 5 is done (2026-12-07, poc 0.17.0, on atla): dpost's pictures,
+Chunk 5 is done (2026-12-07, poc 0.17.0, on Fedora): dpost's pictures,
 from pictures.c and ps_include.c: `PictureInclusion` (picture),
 `InlinePicture` (inlinepic), `PicOpen` (picopen), `PsInclude`
 (ps_include, copy), `Has` (_has), `AddFonts` (addfonts) and `GetLine`
@@ -2395,7 +2394,7 @@ Findings in chunk 5 (2026-12-07):
   corpus run has a picture.
 
 Chunk 6 is done (2026-12-07, poc 0.17.0). valgrind's memcheck (with
-pounix's `poc-gc.supp`, leaks definite and indirect) is clean on atla
+pounix's `poc-gc.supp`, leaks definite and indirect) is clean on Fedora
 over all 161 dpost cases, run through `tools/runcases` with a wrapper
 (whose outputs, messages and statuses are the expected ones once the
 program's path in messages is `dpost`), and over the corpus's six
@@ -2406,7 +2405,7 @@ the libraries there as installed.
 
 Findings in chunk 6 (2026-12-07):
 
-- On the two 32-bit x86 hosts, yishana and cymoril, `link-numbers`
+- On the two 32-bit x86 hosts, NetBSD and OpenBSD, `link-numbers`
   failed: `0x1.fffffefffffffffffp127`, which strtod rounds to a double
   exactly halfway between FLT_MAX and 2^128, and so to inf as a float,
   came out FLT_MAX. `Strtod` converted its hex mantissa, up to 61 bits,
@@ -2424,7 +2423,7 @@ Phase 6.3 is done.
   both dpost programs, compared. The case tests keep the ditroff
   input committed beside the expected PostScript.
 
-Done (2026-12-07, poc 0.17.0, on atla). `test/corpus.txt` has a
+Done (2026-12-07, poc 0.17.0, on Fedora). `test/corpus.txt` has a
 dpost line for every document of the corpus that the reference troff
 sets for devps: the four manuals (as before), and now `tbl.doc`, the
 fourteen small tbl tests (`mm.roff` with `-mm`, `ND.roff` with `-ms`,
@@ -2439,11 +2438,11 @@ The 21 new runs are also case tests, `test/cases/dpost/corpus-*`: the
 `.in` is the reference's ditroff for the run, from the corpus's
 pipeline up to troff, and the `.out` is the reference dpost's, made by
 `tools/mkcase`. troff writes each AFM font's file as an absolute path
-(`x font 10 S /…/devps/S.afm 1028`), which is atla's reference
+(`x font 10 S /…/devps/S.afm 1028`), which is Fedora's reference
 install, found nowhere else; in the `.in` it is the file's name alone
 (`S.afm`), which dpost looks for in its own devps directory, so the
 cases run on every host. The manuals are not cases: they need fonts
-installed on atla only (TeX Gyre, Linux Libertine).
+installed on Fedora only (TeX Gyre, Linux Libertine).
 
 Findings in Phase 6.4 (2026-12-07):
 
@@ -2461,7 +2460,7 @@ Findings in Phase 6.4 (2026-12-07):
 - valgrind's memcheck (as in Phase 6.3) is clean over the 21 corpus
   cases and `afm-remount`. `gmake test` passes on the six BSD hosts
   (no `FAIL`, no failed assertion; dpost 183 of 183 cases on each),
-  and on atla.
+  and on Fedora.
 
 Phase 6.4 is done, and with it Phase 6.
 
@@ -2522,13 +2521,13 @@ The chunks: 1, TroffChars and its oracle; 2, TroffMsg and TroffNames;
 3, TroffRegs's table and formats; 4, the requests' actions and the
 built-ins' table.
 
-Chunk 1 is done (2026-12-07, on atla, poc 0.17.0): TroffChars gives
+Chunk 1 is done (2026-12-07, on Fedora, poc 0.17.0): TroffChars gives
 what tdef.h's macros give, in `tools/tchardump.c`
 (`tools/mktchardump`), on 300 words printed in full and a checksum
 over a million (`test/TroffCharsTest`). A `tchar` is a `HUGEINT`; its
 flags are tested and set through `SYSTEM.SET64`.
 
-Chunk 2 is done (2026-12-07, on atla, poc 0.17.0): TroffNames gives
+Chunk 2 is done (2026-12-07, on Fedora, poc 0.17.0): TroffNames gives
 what n3.c's `_pjw`, `mapget`, `mapadd`, `macname` and `makerq` give,
 cut out of n3.c as they are by `tools/mknamedump` into
 `tools/namedump.c`'s build, on fixed names, `makerq(NULL)`'s, and
@@ -2555,7 +2554,7 @@ Found on the way:
   otherwise; namedump is built with it. troff's own copies to `laststr` are from
   buffers of its size.
 
-Chunk 3's table and formats match the C (2026-12-07, on atla, poc
+Chunk 3's table and formats match the C (2026-12-07, on Fedora, poc
 0.17.0): TroffRegs gives what n4.c's and ni.c's table code (cut out by
 `tools/mkregdump` into `tools/regdump.c`'s build) gives, over 20,000
 pseudo-random finds, uses, removals and aliases at the top and in two
@@ -2587,7 +2586,7 @@ Found on the way:
   groff prints -2147483648. The user chose (2026-12-07) #2b: put it
   correctly. Letters were already right (`-fxshrxx`).
 
-Chunk 4 is done (2026-12-07, on atla, poc 0.17.0): `setnr`, `setnrf`,
+Chunk 4 is done (2026-12-07, on Fedora, poc 0.17.0): `setnr`, `setnrf`,
 `casnr1`'s setting, `caseaf`, `setaf`, `casewatchn`, `prwatchn`,
 auto-increment and `_setn`'s lookup (with the built-ins' table, where
 TroffRegs enters `.c`, `.R` and `.warn`) give what the reference troff
@@ -2600,9 +2599,9 @@ local registers (`test/TroffRegsRrTest`), and what groff gives, or
 what the user chose where groff has no local registers, for what the
 reference gets wrong (below). An alias holds the register it names
 (`to`), where the C holds its slot. The three tests are clean under
-valgrind on atla.
+valgrind on Fedora.
 
-Phase 7.1 is done (2026-12-07): its tests pass on atla and on the six
+Phase 7.1 is done (2026-12-07): its tests pass on Fedora and on the six
 BSD hosts.
 
 Found on the way:
@@ -2763,7 +2762,7 @@ The chunks: 1, TroffMacros's table, bodies, `.de`, `.am`, `.ds`,
 diversions' entries, and a reader for the tests of reading while
 changing; 3, TroffEnv.
 
-**Chunk 1** (2026-12-07, on atla, poc 0.17.0): `src/TroffMacros.Mod`
+**Chunk 1** (2026-12-07, on Fedora, poc 0.17.0): `src/TroffMacros.Mod`
 and `test/TroffMacrosTest.Mod`, whose first part does what troff does
 for a document of `.de`, `.am`, `.ds`, `.as`, `.lds`, `.rn`, `.rm`,
 `.als`, `.watch`, `.watchlength` and `.pm`, at the top and in a macro
@@ -2815,7 +2814,7 @@ reference):
     alias  to macroi j" ("local  to stringi j" for a local one). #5a:
     "creating alias i to [local ]macro j".
 
-**Chunk 2** (2026-12-07, on atla, poc 0.17.0): TroffMacros's `Chop`,
+**Chunk 2** (2026-12-07, on Fedora, poc 0.17.0): TroffMacros's `Chop`,
 `Substring`, `Index`, `Unformat` (`.unformat`, and `.asciify` through
 the hooks `charOut`, `ligature` and `trin`), `Diversion` (`casedi`'s
 start: the entry, watched), and a `Reader` (`Open` sets `FLAG_USED`,
@@ -2864,14 +2863,14 @@ later. Found on the way:
   - #3: `.substring t 12 15` past the end gives nothing; groff's gives
     the whole string. #3a: the C's.
 
-**Chunk 3** (2026-12-07, on atla, poc 0.17.0): `src/TroffEnv.Mod` and
+**Chunk 3** (2026-12-07, on Fedora, poc 0.17.0): `src/TroffEnv.Mod` and
 `test/TroffEnvTest.Mod`, which does what troff does for a document of
 `.ev` (numbers, names, numbers from 3, popping, popping an empty
 list), `.evc` and `\n[.ev]`, and for four endings of it, three that
 stop troff with "cannot do ev.", and matches the reference troff's
 `.tm` lines and messages byte for byte apart from the user's choices
-below, where it matches groff 1.25.0's (on atla); the rest (`.evc`'s own `.hcode`, the
-lines kept apart, `setnel`) is checked by hand. Found on the way:
+below, where it matches groff 1.25.0's (on Fedora); the rest (`.evc`'s own
+`.hcode`, the lines kept apart, `setnel`) is checked by hand. Found on the way:
 
 - The environment is a record of `struct env`'s fields, in its order;
   the pointers into the line and word are indexes, `Nil` (-1) for
@@ -2920,7 +2919,7 @@ Phase 7.2 is done (2026-12-07, poc 0.17.0): `TroffMacros` and
 `TroffEnv` match the reference troff on their tests' documents, and
 the C through valgrind where the documents can't reach, apart from
 the differences the user agreed to (`docs/user/differences.md`), and
-`make test` passes on atla and the six BSD hosts.
+`make test` passes on Fedora and the six BSD hosts.
 
 ### Phase 7.3: Input and escapes
 
@@ -2982,11 +2981,11 @@ Found in the C before chunk 1 (n1.c, 2e9b0c6):
   is bad (or its code is above 0x1FFFFF), the message names the
   sequence's first byte and the last byte read is kept with its top
   bit cleared (`\303A` gives "A"; `\342\202]` gives "]"; a lone
-  `\200` gives 0, dropped). glibc's decoder (atla) says incomplete
+  `\200` gives 0, dropped). glibc's decoder (Fedora) says incomplete
   for a lead byte and continuation bytes up to the sequence's length,
   and decides surrogates and overlong forms only at the end.
 
-Chunk 1 (2026-12-07, on atla, poc 0.17.0): `src/TroffInput.Mod`.
+Chunk 1 (2026-12-07, on Fedora, poc 0.17.0): `src/TroffInput.Mod`.
 `test/TroffInputUtf8Test.Mod` decodes the bytes of every sequence of
 one and two from a set of 34 bytes, of three from it, and of four and
 five from smaller sets, as `Getch0` does through `Utf8` and `Filter`,
@@ -3008,7 +3007,7 @@ line the stale `twc` changes (below). Found:
   code only of a sequence that ended; the oracle does the same, and
   TroffInputTest's expected messages for that line are poroff's.
 - **The decoding is glibc's everywhere**: `Utf8` is written out, not
-  `mbrtowc`, so the BSD hosts read as atla does.
+  `mbrtowc`, so the BSD hosts read as Fedora does.
 - **`.so file junk`** (upstream bug, fixed, #1a, 2026-12-07):
   `sopso` saves the line number and sets it to 0 before `flushi` reads
   the rest of the request's line, so the newline after `junk` is
@@ -3038,7 +3037,7 @@ line the stale `twc` changes (below). Found:
   which the ligature code (with `.lg`'s `lg`) fills in, and goes on as
   the C's `chartest` does, past the field, tab and `\b` tests.
 
-Chunk 2 (2026-12-07, on atla, poc 0.17.0): `src/TroffCopy.Mod`, copy
+Chunk 2 (2026-12-07, on Fedora, poc 0.17.0): `src/TroffCopy.Mod`, copy
 mode's escapes (getch's `\n`, `\*`, `\$`, `\g`, `\V`, `\\`, `\"`, `\#`,
 `\newline`, `\{`, `\}`, `\e`, `\E`, `\.` and the rest it gives
 whatever the mode), the escape character (`.ec`, `.eo`, `.ecs`,
@@ -3105,7 +3104,7 @@ show after `\*[t a` (no `]`) sends the string out as text. Found:
 - **chget** leaves `charf` set, and `casede`'s `lgf++` is never
   undone, as in the C; the main loop resets both.
 
-Chunk 3 (2026-12-08, on atla, poc 0.17.0): `src/TroffNum.Mod`,
+Chunk 3 (2026-12-08, on Fedora, poc 0.17.0): `src/TroffNum.Mod`,
 n4.c's expressions (`_atoi0`, `atoi1`, `ckph`, `_atoi`, `quant`,
 `_inumb` and the `inumb`/`hnumb`/`vnumb` family, `atop`), `\R`
 (`setr`), `.nr`, `.nrf`, `.lnr`, `.lnrf` (`casnr1`), `.rr`, `.rnn`,
@@ -3142,8 +3141,8 @@ clean on it. Found:
   result.
 - **Out-of-range conversions** (double to `long long` or `int`) give
   the most negative value, as x86's `cvttsd2si` does; poroff computes
-  it itself rather than leaving it to the machine, so arm64 (rackhir)
-  should give atla's output too; to be checked with the hosts' run.
+  it itself rather than leaving it to the machine, so arm64
+  should give Fedora's output too; to be checked with the hosts' run.
 - **`xflag`'s levels**: it is 1 unless an option sets it (`nii.c`);
   `-x` alone makes it 2, `-xN` N, and `-X` 0. `.xflag N` sets it to
   `N & 3`. Below 2, request names are two characters (`maybemore`), so
@@ -3157,7 +3156,7 @@ clean on it. Found:
 - `TroffInput.InMacro` (`macframe() != stk`) is new, for `.nr`'s
   local registers in a macro.
 
-Chunk 4 (2026-12-08, on atla, poc 0.17.0): `src/TroffEscapes.Mod`
+Chunk 4 (2026-12-08, on Fedora, poc 0.17.0): `src/TroffEscapes.Mod`
 (CDDL; n1.c, n4.c, n9.c, troff.d/t6.c), the last two of getch's
 switches, as `TroffCopy.other`: `\h`, `\v` (`mot`, `hmot`, `vmot`),
 `\u`, `\d`, `\r` (`sethl`), `\|`, `\^`, `\x` (`xlss`), `\k`, `\z`
@@ -3204,7 +3203,7 @@ Found:
   in the C.
 - nroff's `\/`, `\,`, `\|`, `\^` and its motions (n6.c) are Phase 9's.
 
-Chunk 5 (2026-12-08, on atla, poc 0.17.0): the abandon state, in
+Chunk 5 (2026-12-08, on Fedora, poc 0.17.0): the abandon state, in
 `src/TroffInput.Mod` (CDDL; n1.c, n2.c). n2.c's `done`, `done1`,
 `done2`, `done3` and `edone` are `EndInput`, `EndLastPage`,
 `EndOutput`, `Exit` and `AbortInput` (renamed for what they do, at
@@ -3329,7 +3328,7 @@ Left for later: `.di`, `.da`, `.box`, `.boxa`, `.unformat`,
 the output need); `.tr`, `.char`, `.cf`, `.pi` and the font requests
 (7.7).
 
-**Chunk 1** (2026-12-09, on atla, poc 0.19.0): `src/TroffMain.Mod`
+**Chunk 1** (2026-12-09, on Fedora, poc 0.19.0): `src/TroffMain.Mod`
 and `test/TroffMainTest.Mod`, which runs `TroffMain.Run` over six
 documents with a text hook, and matches the reference troff's `.tm`
 lines, messages and statuses (`troff -z`, C.UTF-8) byte for byte,
@@ -3339,7 +3338,7 @@ reference's `troff -a`, and its "job looping" against the C, as the
 reference can't easily be made to say it (a macro that ends in `.bp`
 under a trap overflows the stack first). Found on the way:
 
-- poc 0.19.0 was installed on atla on 2026-12-08, and it refuses
+- poc 0.19.0 was installed on Fedora on 2026-12-08, and it refuses
   libraries written by 0.17.0. pounicode, Ropes (`make -f
   pocGNUmakefile install`; its plain `install` is voc's), pounix,
   poDateTime and pofonts were installed again on 2026-12-09 from
@@ -3371,7 +3370,7 @@ under a trap overflows the stack first). Found on the way:
     just ends. `.while` and `.chomp`, which share caseif(3)'s reading,
     are unchanged. Done, and tested in `TroffMainTest`.
 
-**Chunk 2** (2026-12-09, on atla, poc 0.19.0): `src/TroffCond.Mod`
+**Chunk 2** (2026-12-09, on Fedora, poc 0.19.0): `src/TroffCond.Mod`
 (CDDL; n5.c's `caseif`, `caseie`, `caseel`, `eatblk` and `cmpstr`,
 with `caseif(3)`'s reading on, `ReadRest`, moved there from
 TroffMain), and n9.c's `eat` in TroffEscapes. `test/TroffCondTest.Mod`
@@ -3410,7 +3409,7 @@ valgrind is clean on it (children traced). Found on the way:
   loses its 1280th, is warned of as missing its delimiter (under
   xflag), and compares unequal.
 - Odd behaviours, raised with the user 2026-12-09, and decided that day:
-  #1b, #2b and #3b, done 2026-12-09 on atla with poc 0.19.0 (TroffNum's
+  #1b, #2b and #3b, done 2026-12-09 on Fedora with poc 0.19.0 (TroffNum's
   `Atof0`, TroffCond, `TroffCondTest`; docs/user/differences.md):
   - #1: `.if f` is always false (and `.if !f` always true), whatever
     its expression, because `atof0` reads an integer expression and
@@ -3435,7 +3434,7 @@ valgrind is clean on it (children traced). Found on the way:
     packages' unfinished chains ended, and an `.el` with none left
     warned of under `el`.)
 
-**Chunk 3** (2026-12-09, on atla, poc 0.19.0): in `src/TroffCond.Mod`,
+**Chunk 3** (2026-12-09, on Fedora, poc 0.19.0): in `src/TroffCond.Mod`,
 n5.c's `casewhile`, `casebreak`, `casecontinue`, `casereturn` and
 `casechomp`; in TroffInput, `popi`'s pushing again of a loop frame
 marked `LOOP_NEXT`; in TroffMacros, `NewText` for the loop's text.
@@ -3449,8 +3448,8 @@ Found on the way:
 - Under xflag 1, troff's default, `.while` is `.wh`, the trap request:
   `maybemore` reads a name past two characters only at xflag 2 and
   above, so a document must set xflag 2 or 3 (as `.do xflag 3`) for
-  its loops; the test has both. The reference's packages on alerik
-  and artos do the same.
+  its loops; the test has both. The reference's packages on FreeBSD amd64
+  and NetBSD amd64 do the same.
 - `.while` copies its condition and body in copy mode into a text,
   `CC` as an XFUNC character, XFUNC, a space, then the line and the
   lines of the blocks begun in it, and pushes it as a `LOOP` frame.
@@ -3484,11 +3483,11 @@ Found on the way:
     1.25.0 warns "while loop request expects arguments" (`missing`)
     and goes on with the next line. #1a keep the C; #1b as groff:
     "while: missing argument" under `missing`, and the next line read.
-    The user chose #1b the same day; done 2026-12-09 on atla with poc
+    The user chose #1b the same day; done 2026-12-09 on Fedora with poc
     0.19.0 (`CaseWhile` skips to the condition in copy mode and
     returns at a bare line; `TroffLoopTest`; docs/user/differences.md).
 
-**Chunk 4** (2026-12-09, on atla, poc 0.19.0): a new module,
+**Chunk 4** (2026-12-09, on Fedora, poc 0.19.0): a new module,
 `src/TroffStreams.Mod` (CDDL; n5.c's `tmtmcwr`, `casetm`, `casetmc`,
 `caseerrprint`, `caseab`, `open1`, `getstream`, `write1`,
 `caseclose` and `caserd`, n1.c's `casesy`), entered in TroffMain for
@@ -3566,7 +3565,7 @@ valgrind is clean on it (children traced). Found on the way:
     shell as its low byte. groff passes UTF-8. #5b: UTF-8, for both
     (`TroffMacros.PutUtf8`).
 
-**Chunk 5** (2026-12-09, on atla, poc 0.19.0): a new module,
+**Chunk 5** (2026-12-09, on Fedora, poc 0.19.0): a new module,
 `src/TroffStrings.Mod` (CDDL; n3.c's `casern`, `caserm`, `caseals`,
 `casewatch`, `caseunwatch`, `casewatchlength`, `casechop`,
 `casesubstring`, `caselength`, `caseindex` and `casepc`), reading the
@@ -3604,8 +3603,8 @@ Phase 7.4 is done (2026-12-09, poc 0.19.0): `TroffMain`,
 `TroffCond` (with the loops), `TroffStreams` and `TroffStrings` match the
 reference troff on their tests' documents, apart from the differences
 the user agreed to (`docs/user/differences.md`); valgrind is clean
-on all twenty troff tests on atla (children traced), and `make test`
-passes on atla and the six BSD hosts.
+on all twenty troff tests on Fedora (children traced), and `make test`
+passes on Fedora and the six BSD hosts.
 
 ### Phase 7.5: Filling and adjusting
 
@@ -3646,7 +3645,7 @@ hand, or doing 7.7 first). The chunks:
 6. `.nm`, `.nn`, `.mc`, `.fl` and `.output`. Then valgrind over the
    tests, the six BSD hosts, and AGENTS.md.
 
-Chunk 1 is done (2026-12-09, on atla, poc 0.19.0). `src/TroffFonts.Mod`
+Chunk 1 is done (2026-12-09, on Fedora, poc 0.19.0). `src/TroffFonts.Mod`
 has the font positions and their tables, the mounting of devps's
 `DESC` fonts (RoffDev, RoffAfm), `findft`, `setfp`, `.fp` and `.fps`.
 `src/TroffWidth.Mod` has `width`, `getcw`, `xbits`, the width cache,
@@ -3661,7 +3660,7 @@ under the default xflag 1, apart from the three choices below. They
 cover `\w` and its registers, kerned pairs, the sizes in all their
 forms, the fonts by name, by position and `P`, a font that isn't
 there, `.if F`, and an unterminated `\w`. valgrind is clean on the
-test, and `make test` passes on atla.
+test, and `make test` passes on Fedora.
 The user chose (2026-12-09), each listed in `docs/user/differences.md`:
 
 - **#1a:** an unterminated `\w'abc`. The C ends it at the newline and
@@ -3686,7 +3685,7 @@ Left for later:
 - `\(`, `\[` and `\N` (`setch`, `setabs`) go to 7.7.
 - `.kernpair`, `.kernafter` and `.kernbefore` in `getkw` go to 8.2.
 
-Chunk 2 is done (2026-12-09, on atla, poc 0.19.0). `src/TroffOut.Mod`
+Chunk 2 is done (2026-12-09, on Fedora, poc 0.19.0). `src/TroffOut.Mod`
 has t10.c's ditroff writer: `ptinit`'s header (`x T`, `x res`,
 `x init`), `newpage` with its `p`, `x font`, `s`, `f` and
 `x X LC_CTYPE` lines, `ptout`, `ptout0`, `ptps`, `ptfont`, `ptlead`,
@@ -3709,7 +3708,7 @@ font and size changes and the registers; a page run past its foot,
 where with no traps the page ends only when a line's baseline is past
 it; `.nf` after `.fi`; `\!` with a UTF-8 byte, `\%`, `\&` and `\e`;
 and a document with no text, which writes only the header and the
-trailer. valgrind is clean on it, and `make test` passes on atla.
+trailer. valgrind is clean on it, and `make test` passes on Fedora.
 
 Left for later, past those named in the two modules' first comments:
 
@@ -3730,7 +3729,7 @@ The user chose (2026-12-09):
   To be explored further later: which other escapes leak so, and
   whether dpost or anything after it is ever troubled by them.
 
-Chunk 3 is done (2026-12-09, on atla, poc 0.19.0). `src/TroffLine.Mod` now
+Chunk 3 is done (2026-12-09, on Fedora, poc 0.19.0). `src/TroffLine.Mod` now
 has n7.c's filling: `text`, `getword`, `movword`, `storeword`, the
 sentence ends, the classes (`maybreak`, `nhychar`), `getlsp`,
 `storelsp` and `storelsh`, the spaces that begin a line (`lss`, `lsn`),
@@ -3750,7 +3749,7 @@ byte, with its messages and statuses, on twelve documents, apart from
 whose expected output is poroff's, checked by hand. Its documents begin with
 `.nh` (hyphenation is chunk 5's), and their words avoid `fi`, `fl` and
 `ff`, whose ligatures are 7.7's. valgrind is clean on each of its
-scenarios, and `make test` passes on atla.
+scenarios, and `make test` passes on Fedora.
 
 Left for later, past those named in the modules' first comments:
 
@@ -3773,7 +3772,7 @@ The user chose (2026-12-09), each listed in `docs/user/differences.md`:
   `.brpnl 3` then `.brnl x` made `.brnl` 3. poroff keeps each
   request's own value. groff has neither request.
 
-Chunk 4 is done (2026-12-09, on atla, poc 0.19.0). `src/TroffTabs.Mod`
+Chunk 4 is done (2026-12-09, on Fedora, poc 0.19.0). `src/TroffTabs.Mod`
 has n9.c's `setfield` (tabs, leaders and fields, through TroffInput's
 `setfield` hook) and n5.c's `.ta`, `.tc`, `.lc` and `.fc`, with n4.c's
 `.tabs` and `.S` registers. `TroffEscapes.SAbsMot` is now exported for
@@ -3787,7 +3786,7 @@ tabs' text of 500 and 600 characters, text past the last
 stop, tabs in a macro, in another environment and in no-fill text,
 and a tab stop past 23 bits under `-x`, where the motion is capped as
 in the C. valgrind is clean on each of its scenarios, and `make test`
-passes on atla.
+passes on Fedora.
 
 Findings (2026-12-09):
 
@@ -3823,7 +3822,7 @@ The user chose (2026-12-09), each listed in `docs/user/differences.md`:
   or newline. Under the limit the two agree, as the test's 500-tchar
   entry shows.
 
-Chunk 5 is done (2026-12-09, on atla, poc 0.19.0). `src/TroffHyph.Mod`
+Chunk 5 is done (2026-12-09, on Fedora, poc 0.19.0). `src/TroffHyph.Mod`
 has n8.c's classic hyphenation: `hyphen` (without its dictionary's
 branch), `punct`, `alph`, `maplow`, `vowel`, `chkvow`, `exword`,
 `suffix`, `digram` and `dilook`, with hytab.c's digram tables and
@@ -3841,7 +3840,7 @@ empty word, words with plural s), `.shc`, `.hylen`, `.hc` and `\%`,
 with motions in them), the registers under xflag 1 and 3, and 80 lines
 of words taken at random from a dictionary (and, while it was written,
 3000 such words at four line lengths, which matched too). valgrind is
-clean on each of its scenarios, and `make test` passes on atla.
+clean on each of its scenarios, and `make test` passes on Fedora.
 
 Findings (2026-12-09):
 
@@ -3904,7 +3903,7 @@ Left for later:
   in TroffGlyphsTest (`hw.tr`, `hw2.tr`); words above 7FH are its
   `u2.tr`.
 
-Chunk 6 is done (2026-12-10, on atla, poc 0.19.0). `src/TroffFill.Mod`
+Chunk 6 is done (2026-12-10, on Fedora, poc 0.19.0). `src/TroffFill.Mod`
 has n5.c's `.nm` (with `getnm`), `.nn` and `.mc`; `src/TroffLine.Mod`
 has n7.c's `donum`, which `tbreak` calls when `lnmod` is set (the
 margin character was already in `tbreak`, from chunk 3);
@@ -3921,8 +3920,8 @@ indent and with `.ce`; and `.output` with text, a leading quote, copy
 mode's `\n` and `\f`, and nothing. No difference from the reference
 was found, and nothing was left out.
 
-valgrind is clean on all 26 troff tests on atla (children traced,
-2026-12-10), and `make test` passes on atla and the six BSD hosts
+valgrind is clean on all 26 troff tests on Fedora (children traced,
+2026-12-10), and `make test` passes on Fedora and the six BSD hosts
 (2026-12-10), the first run there of chunks 2 to 6.
 
 Phase 7.5 is done (2026-12-10, poc 0.19.0).
@@ -3953,14 +3952,14 @@ byte for byte against the reference's ditroff:
    kin, `.em`). Then valgrind over the tests, the six BSD hosts, and
    AGENTS.md.
 
-Chunk 1 is done (2026-12-10, on atla, poc 0.19.0). `src/TroffPage.Mod`
+Chunk 1 is done (2026-12-10, on Fedora, poc 0.19.0). `src/TroffPage.Mod`
 has `.pl`, `.pn`, `.bp`, `.ne`, `.sv`, `.os`, `.mk`, `.rt`, `.rs`
 and `.ns`; `.po` is TroffOut's (it moves `esc`), `.vs` TroffWidth's.
 TroffOut's `Div` has `.mk`'s place and the trap lists, made by
 `NewDiv`. `test/TroffPageTest.Mod` matches the reference's ditroff
 and messages byte for byte.
 
-Chunk 2 is done (2026-12-10, on atla, poc 0.19.0). TroffLine's
+Chunk 2 is done (2026-12-10, on Fedora, poc 0.19.0). TroffLine's
 `findt` counts the traps (and a diversion's `.dt` one, for chunk 3),
 `findn` and `findn1` find them, and `newline` springs them through
 `TroffInput.Control`, with "Trap botch." ending the output as the
@@ -3971,7 +3970,7 @@ and with it 7.5's deferred `.hy 2`, which leaves the line before a
 trap unhyphenated. `.olt`'s macros, which `newline` also calls, are
 7.7's, with `OLT`.
 
-Chunk 3 is done (2026-12-10, on atla, poc 0.19.0). TroffPage has
+Chunk 3 is done (2026-12-10, on Fedora, poc 0.19.0). TroffPage has
 `.di`, `.da`, `.box`, `.boxa` and `.dt`, and the `.z` and `.dilev`
 registers. The diversions being made are a stack of TroffOut's `Div`s,
 each with the one it is made in (`prev`, the C's `d[dilev-1]`), its
@@ -3990,10 +3989,10 @@ test that uses it shows a difference that is no bug; TroffDivTest
 leaves it out. The C's `wbt(0)` in `done` (a diversion still being
 made at the end of input) is chunk 4's.
 
-Chunk 4 is done (2026-12-10, on atla, poc 0.19.0). TroffPage has `.tl`, with `.pc`'s character as
-the page number in `%`'s format, and `.unformat` and `.asciify`,
-which rewrite a diversion through TroffMacros' new `Rewrite` (the
-C's `caseunformat`'s loop is the filter it is given). TroffLine has
+Chunk 4 is done (2026-12-10, on Fedora, poc 0.19.0). TroffPage has `.tl`,
+with `.pc`'s character as the page number in `%`'s format, and `.unformat`
+and `.asciify`, which rewrite a diversion through TroffMacros' new `Rewrite`
+(the C's `caseunformat`'s loop is the filter it is given). TroffLine has
 `.blm`. `sfmask` is now the C's: an `XFUNC`, a slant or a character
 with no size and font takes the environment's. The C's `wbt(0)` in
 `done` has nothing to do here: a diversion's text is always followed
@@ -4023,8 +4022,8 @@ same files with one, which poroff's output matched byte for byte
 before that output was made the expected one. Listed in
 `docs/user/differences.md`.
 
-valgrind is clean on all 31 troff tests on atla (children traced,
-2026-12-10), and `make test` passes on atla and the six BSD hosts
+valgrind is clean on all 31 troff tests on Fedora (children traced,
+2026-12-10), and `make test` passes on Fedora and the six BSD hosts
 (2026-12-10), the first run there of Phase 7.6.
 
 Phase 7.6 is done (2026-12-10, poc 0.19.0).
@@ -4128,10 +4127,11 @@ the warnings, `\(` in `.tc` and `.lc`, `c` of special characters in
 `.if`, and hyphenation of words above 7FH. It matches the reference
 troff's ditroff and messages byte for byte (2026-12-10, poc 0.19.0),
 apart from `n0.tr`, `hw.tr`, `hw2.tr`, `n2.tr`, `neg.tr` and the
-"no glyph" messages, which are poroff's, checked by hand. valgrind is clean on all 32 troff tests on atla (children
-traced, 2026-12-10). `make test` passes on atla and on the five x86 BSD
-hosts (2026-12-10, poc 0.19.0); rackhir waits for the end of Phase
-7.7 (AGENTS.md, "Testing on the BSD hosts").
+"no glyph" messages, which are poroff's, checked by hand. valgrind is clean
+on all 32 troff tests on Fedora (children traced, 2026-12-10). `make test`
+passes on Fedora and on the five x86 BSD hosts (2026-12-10, poc 0.19.0);
+FreeBSD arm64 waits for the end of Phase 7.7 (AGENTS.md, "Testing on the BSD
+hosts").
 
 #### Phase 7.7, chunk 2: font requests
 
@@ -4182,8 +4182,8 @@ names, a newline, a motion), `.trin` with `.asciify`, `.trnt` with
 `\!`, `.ftr`, `.bd`, `.cs`, `.fzoom`, `.fspacewidth` (with a negative
 width's warning) and `.spacewidth`. It matches the reference troff's
 ditroff and messages byte for byte, apart from #1b in `bd.tr`
-(2026-12-10, poc 0.19.0), and is clean under valgrind on atla.
-`make test` passes on atla and on the five x86 BSD hosts
+(2026-12-10, poc 0.19.0), and is clean under valgrind on Fedora.
+`make test` passes on Fedora and on the five x86 BSD hosts
 (2026-12-10, poc 0.19.0).
 
 #### Phase 7.7, chunk 3: ligatures
@@ -4231,8 +4231,8 @@ the warnings, the old numeric form, `-12`, `+`), `.fdeferlig`,
 `.minss`, in italic and in a diversion. It matches the reference
 troff's ditroff and messages byte for byte, apart from #1b in
 `chain.tr` (2026-12-10, poc 0.19.0), and is clean under valgrind on
-atla, as are TroffFontReqsTest, TroffHyphTest, TroffFillTest,
-TroffPageTest and TroffDivTest. `make test` passes on atla and on
+Fedora, as are TroffFontReqsTest, TroffHyphTest, TroffFillTest,
+TroffPageTest and TroffDivTest. `make test` passes on Fedora and on
 the five x86 BSD hosts (2026-12-10, poc 0.19.0).
 
 #### Phase 7.7, chunk 4: drawing and the device's commands
@@ -4288,7 +4288,7 @@ decision 11's `drawbad.tr`, `anchorbad.tr`, `linkbad.tr` and
 `anchorlink.tr`, #1b's `lzero.tr`, #2b's `anchor.tr`, `ulink.tr` and
 `ulink2.tr`, and #3b's `anchor.tr` messages (2026-12-10, poc 0.19.0).
 valgrind is clean on all the troff tests, and `make test` passes on
-atla and the five x86 BSD hosts (2026-12-10). Phase 7.7, chunk 4 is
+Fedora and the five x86 BSD hosts (2026-12-10). Phase 7.7, chunk 4 is
 done.
 
 #### Phase 7.7, chunk 5: troff's command line
@@ -4352,7 +4352,7 @@ Also in this chunk:
   file (docs/user/differences.md). The finding above, when the last
   `-m` is the one not found, is unchanged and still the same in both.
 
-Results (2026-12-11, poc 0.19.0, atla): the reference and poroff run
+Results (2026-12-11, poc 0.19.0, Fedora): the reference and poroff run
 the same, output, messages and status, over every option above, alone
 and together (`-o`'s lists up to 18 numbers, `-s` with `-f` and `-o`,
 `-r` and `-d` long and short, `-m` with and without `TROFFMACS`, `-`
@@ -4370,7 +4370,7 @@ and the `mfiles` run, and the tests pass on the six BSD hosts
   ms output goes through `make compare` from here on.
 - `make valgrind` on the troff cases.
 
-#### Survey (2026-12-11, atla, poc 0.19.0)
+#### Survey (2026-12-11, Fedora, poc 0.19.0)
 
 Before the chunks, troff was run over the documents at hand, with
 `TROFFMACS` pointed at the reference's `tmac` for both sides, and
@@ -4429,7 +4429,7 @@ Also: `GNUmakefile` unexports `TROFFMACS`, `TYPESETTER` and
    font" lines.
 3. `make valgrind` on the troff cases (in the end every tool's).
 
-#### Chunk 1 (2026-12-11, atla, poc 0.19.0)
+#### Chunk 1 (2026-12-11, Fedora, poc 0.19.0)
 
 The 47 files `make` puts in `build/lib/poroff/doctools/tmac` are the
 reference's installed ones but for the paths (`diff -r`, the paths
@@ -4442,7 +4442,7 @@ names upstream's `pm` program, which poroff doesn't have yet (mpm,
 Phase 16); `.pi` itself is unported. The licences are in LICENSE,
 "Data".
 
-#### Chunk 2 (2026-12-11, atla, poc 0.19.0)
+#### Chunk 2 (2026-12-11, Fedora, poc 0.19.0)
 
 `test/corpus.txt` gained troff runs over upstream's `test/tbl`
 documents (`-ms`, `-mm`), its man pages through `tbl | eqn | troff
@@ -4496,10 +4496,10 @@ and `\(oq`, which `g.in` makes with `.char`, and in the spacing of
 those lines; they leave the corpus until Phase 8.4, as `man.7` does.
 `make compare` (2026-12-11): every troff run the same but the
 manuals (Phase 8.5), and the three dpost runs of the manuals, as
-before. `make test` passes on atla and on the five x86 BSD hosts
+before. `make test` passes on Fedora and on the five x86 BSD hosts
 (2026-12-11, 44 troff cases; 45 with `pm-eq`).
 
-#### Chunk 3 (2026-12-11, atla, poc 0.19.0, valgrind 3.27.1)
+#### Chunk 3 (2026-12-11, Fedora, poc 0.19.0, valgrind 3.27.1)
 
 `make valgrind`, over every tool's cases, not only troff's:
 
@@ -4527,8 +4527,8 @@ Results (2026-12-11): `make valgrind` passes, 343 runs (checknr 26, col
 expected one and every log clean. `make compare` with every tool
 under valgrind (a wrapper directory as its BINDIR, by hand): 133 of
 140 runs the same, as without it, and all 140 logs clean, 90 of them
-troff's, the manuals' included. `make test` passes on atla and on
-the six BSD hosts (2026-12-11, rackhir included, at the phase's end).
+troff's, the manuals' included. `make test` passes on Fedora and on
+the six BSD hosts (2026-12-11, FreeBSD arm64 included, at the phase's end).
 Phase 7.8 is done.
 
 ## Phase 8: troff, heirloom's extensions
@@ -4538,7 +4538,7 @@ Phase 7.8 is done.
 - libhnj's Liang hyphenation with upstream's pattern files, `.hylang`,
   `.hypp` and the penalties.
 
-#### Survey (2026-12-11, atla, poc 0.19.0)
+#### Survey (2026-12-11, Fedora, poc 0.19.0)
 
 - libhnj (`troff/libhnj/hyphen.c`, LGPL or MPL 1.0) loads a
   dictionary into a finite-state machine: a trie of the patterns'
@@ -4609,10 +4609,10 @@ Phase 7.8 is done.
 2. troff: `.hylang`, `hyphenhnj` and the dictionary branch of
    `TroffHyph.Hyphen` (with #3b), `.hypp`, and the registers, checked
    against the reference's ditroff; the five x86 BSD hosts, then
-   rackhir at the phase's end (`.hypp`'s registers are floating
+   FreeBSD arm64 at the phase's end (`.hypp`'s registers are floating
    point).
 
-#### Chunk 1 (2026-12-11, atla, poc 0.19.0)
+#### Chunk 1 (2026-12-11, Fedora, poc 0.19.0)
 
 `src/TroffHnj.Mod` ports `hnj_hyphen_load` and `hnj_hyphen_hyphenate`
 by meaning: the states in an array, each with its transitions, match
@@ -4628,7 +4628,7 @@ and patched by `tools/mkhnjdump` with `tools/hnjdump.patch` (#1b,
 `test/TroffHnjDumpTest.Mod` prints the module's the same way, over
 upstream's seven dictionaries, each with a word list in `test/hnj`
 (`tools/mkhnjwords`: 1500 words of `/usr/share/dict/words` for en_US;
-for the others, which have no word list on atla, 600 words each made
+for the others, which have no word list on Fedora, 600 words each made
 of two or three of the dictionary's own patterns' letters), and
 `test/hnj`'s own dictionaries with `edge.words`: `edge.dic`, the
 reading's corners, `empty.dic`, `cset.dic` and one not there. It
@@ -4637,10 +4637,10 @@ matches the oracle byte for byte, and is clean under valgrind.
 By hand, the oracle and the module (through a driver like the test)
 gave the same levels for each of 484,959 words (`/usr/share/dict/words`
 and the test's lists) with each of 30 dictionaries: upstream's seven
-and the 23 in atla's `/usr/share/hyphen` (libhyphen's, 46 of whose
+and the 23 in Fedora's `/usr/share/hyphen` (libhyphen's, 46 of whose
 lines have two words, read under #2b).
 
-#### Chunk 2 (2026-12-11, atla, poc 0.19.0, valgrind 3.27.1)
+#### Chunk 2 (2026-12-11, Fedora, poc 0.19.0, valgrind 3.27.1)
 
 `src/TroffHyph.Mod` gains `.hylang` (`casehylang`), `.hypp`
 (`casehypp`), the registers `.hylang` and `.hypp` to `.hypp4` (the
@@ -4664,7 +4664,7 @@ nl_NL with `.hcode`; hyphens, em dashes, digits, punctuation, `.hw`,
 `.hc` and `\%`; and a character the font hasn't. `tools/normalize`
 makes the hyphenation directory `@LIB@/hyphen`. Clean under valgrind
 (`make valgrind VGTOOLS=troff`, and TroffHnjDumpTest). The tests
-pass on the five x86 BSD hosts (2026-12-11, with #1b), and on rackhir
+pass on the five x86 BSD hosts (2026-12-11, with #1b), and on FreeBSD arm64
 (2026-12-11): the six. Phase 8.1 is done.
 
 Chosen (the user, 2026-12-11):
@@ -4678,7 +4678,7 @@ Found in the reference, not reproduced:
 
 - The empty part above: `.do xflag 3`, `.hylang en_US`, `.hy 48`,
   `.ll 0.01i`, then `x a--b` segfaults; `x a-b` doesn't.
-- Loading `~/.fonts/Quivira.otf` (Quivira 4.1) segfaults, with no
+- Loading `Quivira.otf` (Quivira 4.1) segfaults, with no
   hyphenation at all. Upstream's otf.c alone (`tools/afmdump.c`)
   crashes on it too, and the oracle patched with Phase 5.3's agreed
   fixes doesn't: it is one of the memory bugs RoffOtf already fixes.
@@ -4690,7 +4690,7 @@ Found in the reference, not reproduced:
   tracking, hanging punctuation, character protrusion, the adjustment
   limits.
 
-#### Survey (2026-12-11, atla, poc 0.19.0)
+#### Survey (2026-12-11, Fedora, poc 0.19.0)
 
 - Already ported by 7.5 and 7.7: the AFM and OpenType pairs in
   `getkw` (TroffWidth's `GetKw`, `KernAdjust`, with `kern` set from
@@ -4734,9 +4734,9 @@ Found in the reference, not reproduced:
    `.letcalc`, `.letstren`, `.letthresh`, `.wrdspc`, `letshrink`,
    `letgrow`, and their registers.
 4. `.lsm`, `.wsmark` and `.wswarn`, and their registers; valgrind,
-   the BSD hosts (rackhir among them, as chunk 3 is floating point).
+   the BSD hosts (FreeBSD arm64 among them, as chunk 3 is floating point).
 
-#### Chunk 1 (2026-12-11, atla, poc 0.19.0)
+#### Chunk 1 (2026-12-11, Fedora, poc 0.19.0)
 
 `src/TroffKern.Mod`: `.kern`, `.fkern`, `.kernpair`, `.kernafter`,
 `.kernbefore`, `.track` and `.feature` (t6.c). TroffFonts holds
@@ -4790,7 +4790,7 @@ Odd behaviours (the user's choices, 2026-12-11):
    (`~.TTF`). (a) Keep the two bytes; **(b) troff's whole name**.
    Chosen: #2b.
 
-#### Chunk 2 (2026-12-11, atla, poc 0.19.0)
+#### Chunk 2 (2026-12-11, Fedora, poc 0.19.0)
 
 `.lhang` and `.rhang` (t6.c's `caselhang`, `caserhang`, through
 TroffKern's `kernsingle`), and n7.c's `setlhang` and `setrhang`'s
@@ -4821,7 +4821,7 @@ Findings:
   poroff tests each table on its own: TroffFonts' `SetSingle` grows
   the table it writes, and `Single` gives 0 past a table's end.
 
-#### Chunk 3 (2026-12-11, atla, poc 0.19.0)
+#### Chunk 3 (2026-12-11, Fedora, poc 0.19.0)
 
 `src/TroffLetter.Mod`: `.letadj`, `.letspc`, `.letshp`, `.letcalc`,
 `.letstren`, `.letthresh` and `.wrdspc` (t6.c), and the registers
@@ -4836,8 +4836,8 @@ over filled text at two line lengths and two sizes, with `.letstren`
 0 and 50, `.letthresh`, `.wrdspc`, `.minss`, `.ss`, `.letshp`,
 `.letspc`, `\p`, `.ad l`, a word longer than the line, and `\n(.n`
 after each) and `letnan` match the reference's ditroff byte for byte.
-valgrind is clean on troff's 70 cases on atla, and the tests pass on
-the six BSD hosts (rackhir among them, as the chunk is floating
+valgrind is clean on troff's 70 cases on Fedora, and the tests pass on
+the six BSD hosts (FreeBSD arm64 among them, as the chunk is floating
 point), all on 2026-12-11 with poc 0.19.0.
 
 Findings:
@@ -4855,7 +4855,7 @@ Findings:
   troff has none. The user chose (2026-12-11) #1b, an upstream bug
   fixed: poroff compares the percents themselves and accepts 99 and
   101 (`letter`, `docs/user/differences.md`), over #1a, keeping the
-  C. Keeping it was also fragile: on yishana and cymoril (i386) poc
+  C. Keeping it was also fragile: on the i386 hosts poc
   0.19.0's `SHORT` of a LONGREAL to a REAL compared at once did not
   round to single precision (x87), so the C's refusal, copied there,
   came out an acceptance; worth raising with poc.
@@ -4878,7 +4878,7 @@ Findings:
   range, and its products of ints are made in 64 bits (`MulDiv`).
   Test: `letnan`, which reaches it (checked with a trace).
 
-#### Chunk 4 (2026-12-11, atla, poc 0.19.0)
+#### Chunk 4 (2026-12-11, Fedora, poc 0.19.0)
 
 In `src/TroffLetter.Mod`, `.wsmark` and `.wswarn` (t6.c) and the
 registers `.wsmark`, `.wswarn`, `.wswarnlwr` and `.wswarnupr` (n4.c);
@@ -4888,7 +4888,7 @@ a line begun with spaces makes (with `lss` and `lsn` set), and
 after `.spreadwarn`'s message as in the C, and not for a line that
 can't be broken. `RoffReals.F` is printf's `%f` for `.wswarn`'s
 message, rounded half-even from the exact value as glibc does
-(`test/RoffRealsTest.Mod`, its values from a C program on atla). The
+(`test/RoffRealsTest.Mod`, its values from a C program on Fedora). The
 cases `wsmark` (the request alone, 0, 1, refused 2 and words, at two
 line lengths), `wswarn` (its limits, alone, out of range, not
 numbers, `.ad c`, `.na`, the messages), `wspage` (pages 1 to 3 after
@@ -4898,7 +4898,7 @@ warned of; and none for "can't break line") and `lsm` (two, four
 and one leading spaces, filled and not, `.lsm` alone and of a macro
 not defined, the registers in the macro) match the reference's
 ditroff byte for byte; `wsmc` is #1b's. valgrind is clean on troff's
-76 cases on atla, and the tests pass on the six BSD hosts (rackhir
+76 cases on Fedora, and the tests pass on the six BSD hosts (FreeBSD arm64
 among them, as `RoffReals` changed and the phase ends), all on
 2026-12-11 with poc 0.19.0. Phase 8.2 is done.
 
@@ -4926,7 +4926,7 @@ Findings:
 
 - The paragraph-at-once formatter (`.padj`) and its penalties.
 
-#### Survey (2026-12-11, atla, poc 0.19.0)
+#### Survey (2026-12-11, Fedora, poc 0.19.0)
 
 - Already ported: the environment's fields for all of it (the `pg`
   arrays, `pshapes`, `pgchars`, `pa` and every setting), `\j`, `\J`
@@ -4973,7 +4973,7 @@ Findings:
   `growpgsize`'s test for a failed realloc names `pgwdin` three times
   and never `pgspacp` (out of memory halts here anyway).
 - Floating point throughout (`penalty_rf`, the costs as `double`), so
-  rackhir is in every chunk from 2 on.
+  FreeBSD arm64 is in every chunk from 2 on.
 
 #### Chunks
 
@@ -4994,7 +4994,7 @@ Findings:
    2, with `parcomp`);
    valgrind and the six BSD hosts.
 
-#### Chunk 1 (2026-12-11, atla, poc 0.19.0)
+#### Chunk 1 (2026-12-11, Fedora, poc 0.19.0)
 
 The settings and their registers are in TroffFill (`.padj`,
 `.pshape`, `.elpchar`, with TroffEnv's `GrowPg`, `growpgsize`) and
@@ -5009,14 +5009,14 @@ Found on the way:
   11 and 12: `.wscalc 120` is 99, which keeps the settings before.
 - `caseoverrunpenalty` reads its third argument with `hnumb(&m)`, `m`
   never set, so `+1` or `-2.5` are relative to a number left on the
-  stack (4273994 on atla). Fixed under decision 11: poroff reads it
+  stack (4273994 on Fedora). Fixed under decision 11: poroff reads it
   relative to `.overrunmin`. `test/cases/troff/overrunrel` (marked
   `.differs`), `docs/user/differences.md`.
 
-`make test` passes on atla and on the five x86 BSD hosts
+`make test` passes on Fedora and on the five x86 BSD hosts
 (2026-12-11).
 
-#### Chunk 2 (2026-12-11, atla, poc 0.19.0)
+#### Chunk 2 (2026-12-11, Fedora, poc 0.19.0)
 
 The paragraph is `src/TroffPara.Mod` (`parword`, `parcomp` with the
 classic `penalty`, `parpr`, `pbreak`, `parfmt`, `makepgpenal`,
@@ -5064,9 +5064,9 @@ way:
 - `parword` kerns a word's first character against `wordp[0]`, the
   space before it, as the reference does; kept.
 
-`make test` passes on atla and on the six BSD hosts (2026-12-11).
+`make test` passes on Fedora and on the six BSD hosts (2026-12-11).
 
-#### Chunk 3 (2026-12-11, atla, poc 0.19.0)
+#### Chunk 3 (2026-12-11, Fedora, poc 0.19.0)
 
 A trap sprung by a line of a paragraph set at once is read when the
 line is output, before the next, as pbreak's nested `mainloop` reads
@@ -5096,10 +5096,10 @@ diversion, an undefined trap macro, `.ex` and `.return` in a trap,
 and `.pshape` across a page. They match the reference's ditroff and
 messages byte for byte; nine of them differed before (the `.dt` case
 was changed to read `.d`, which shows when the trap runs). valgrind
-is clean on troff's cases. `make test` passes on atla, the six BSD
-hosts and sadric (2026-12-12).
+is clean on troff's cases. `make test` passes on Fedora, the six BSD
+hosts and Debian arm64 (2026-12-12).
 
-#### Chunk 4 (2026-12-12, atla, poc 0.19.0, valgrind 3.27.1)
+#### Chunk 4 (2026-12-12, Fedora, poc 0.19.0, valgrind 3.27.1)
 
 TroffPara has `penalty_rf` (`PenaltyRf`) with all its modes:
 `.wscalc` 1, the cube of the spread plus the penalties; 2 to 9 and
@@ -5128,10 +5128,10 @@ spacing).
   (`rjays`, `lrjays`) are `malloc`ed and read before they are set;
   poroff sets them to 0. Neither shows in a case
   (`para-adjpenalty-one` reaches the conversion).
-- i386 (found on yishana and cymoril): `para-letpen-calc2` to `4`
+- i386 (found on the hosts): `para-letpen-calc2` to `4`
   differed, `Track 100` for 99. `Shares` truncates
   `ladunits * (lsp / u)`, 8757 * (2800 / 8757) on one line, which is
-  2799.99... in doubles (atla, sadric, rackhir, the reference) and 2800
+  2799.99... in doubles (x86-64, arm64, the reference) and 2800
   in the x87's registers, where poc keeps reals at `-opt 1` and up.
   `RoffReals.Double` now stores a value as a double and reads it back,
   through `SYSTEM.PUT` and `GET`, which poc makes volatile, as
@@ -5140,7 +5140,7 @@ spacing).
   `lspcur` and `lshcur` in `letshrink_gr`, `letgrow_gr`,
   `letshrink_rf` and `letgrow_rf`). Going through the bits with
   `SYSTEM.VAL` did not do it, as LLVM drops the round trip. `-opt 0`
-  passed on cymoril too, but polout found it not enough on NetBSD,
+  passed on OpenBSD i386 too, but polout found it not enough on NetBSD,
   and SSE2 is not an option, as a Pentium II is among poroff's
   targets (the user, 2026-12-12).
 - Correction of a finding first reported to the user in this chunk,
@@ -5156,13 +5156,13 @@ reference's ditroff byte for byte, each checked to reach its path by
 running it without its request; `para-letpen-calc1` to `4`,
 `para-adjletpen` and `para-letshrink` are `.differs` (#1b).
 
-On 2026-12-12 poc 0.20.0 was installed on atla, the six BSD hosts
-and sadric (e7fd1f17 on atla and the six), and pounicode, ArgParser,
+On 2026-12-12 poc 0.20.0 was installed on Fedora, the six BSD hosts
+and Debian arm64 (e7fd1f17 on Fedora and the six), and pounicode, ArgParser,
 Ropes, pounix, pofonts and poDateTime were built again with it (on
-the hosts and sadric from a `git archive` of each one's HEAD, after
+the hosts and Debian arm64 from a `git archive` of each one's HEAD, after
 its own tests passed there).
-With it, the tests pass on atla, valgrind is clean on troff's 126
-cases, and the tests pass on the six BSD hosts and sadric. Phase 8.3
+With it, the tests pass on Fedora, valgrind is clean on troff's 126
+cases, and the tests pass on the six BSD hosts and Debian arm64. Phase 8.3
 is done.
 
 ### Phase 8.4: The other requests
@@ -5177,7 +5177,7 @@ is done.
   `addbib.1` and `mdoc.7` (`-mandoc`), whose `\(la`, `\(ra` and
   `\(oq` `g.in` makes with `.char` (Phase 7.8, chunk 2).
 
-#### Survey (2026-12-12, atla, poc 0.20.0)
+#### Survey (2026-12-12, Fedora, poc 0.20.0)
 
 - Every request in `ni.c`'s `initcontab` and `n3.c`'s `longrequests`
   is entered, and all but eight have their actions. Still doing
@@ -5201,7 +5201,7 @@ is done.
   `.lc_ctype` and `.db`; (3) the corpus's `man.7`, `picpack.1`,
   `addbib.1` and `mdoc.7`.
 
-#### Chunk 1: `.char`, `.fchar`, `.rchar` and `\Z` (2026-12-12, atla, poc 0.20.0)
+#### Chunk 1: `.char`, `.fchar`, `.rchar` and `\Z` (2026-12-12, Fedora, poc 0.20.0)
 
 - `src/TroffCharTab.Mod`: `chartab`, `fchartab` and `charout`, and
   the CHAR extended function followed to the character it stands for
@@ -5234,7 +5234,7 @@ is done.
   the reference's ditroff byte for byte. valgrind is clean on the
   troff tests, and they pass on the five x86 BSD hosts.
 
-#### Chunk 2: `.cf`, `.pi`, `.psbb`, `.lc_ctype` and `.db` (2026-12-12, atla, poc 0.20.0)
+#### Chunk 2: `.cf`, `.pi`, `.psbb`, `.lc_ctype` and `.db` (2026-12-12, Fedora, poc 0.20.0)
 
 - `src/TroffFileReqs.Mod`: `casecf` (n1.c), and `.psbb` (n9.c's
   `casepsbb`, `getpsbb`, `psgetline`, `psskip`, `getcom`), with its
@@ -5293,10 +5293,10 @@ is done.
   files in `test/files`. All but the `.differs` ones match the
   reference byte for byte. valgrind is clean on the troff and dpost
   tests, `make compare` is 135 of 140 (the five the manuals', Phase
-  8.5), and the tests pass on the five x86 BSD hosts and sadric (for
+  8.5), and the tests pass on the five x86 BSD hosts and Debian arm64 (for
   the move of `Strtod`).
 
-#### Chunk 3: the corpus's `man.7`, `picpack.1`, `addbib.1` and `mdoc.7` (2026-12-12, atla, poc 0.20.0)
+#### Chunk 3: the corpus's `man.7`, `picpack.1`, `addbib.1` and `mdoc.7` (2026-12-12, Fedora, poc 0.20.0)
 
 - The four pages join `test/corpus.txt`'s man pages, through
   `tbl | eqn | troff -mandoc` as the others are: `man.7` with
@@ -5311,7 +5311,7 @@ is done.
   four pages' `tbl | eqn` output.
 
 Phase 8.4 is done (2026-12-12): the tests pass on the six BSD hosts
-(rackhir for the phase's end).
+(FreeBSD arm64 for the phase's end).
 
 ### Phase 8.5: The macro packages and manuals
 
@@ -5320,7 +5320,7 @@ Phase 8.4 is done (2026-12-12): the tests pass on the six BSD hosts
   moved here from Phase 7.8 (its #1a): it uses `.char`, `.hylang`,
   the kerning requests, `.rhang`, `.track` and `.lc_ctype`.
 
-#### Survey (2026-12-12, atla, poc 0.20.0)
+#### Survey (2026-12-12, Fedora, poc 0.20.0)
 
 - `make compare` after Phase 8.4: 139 of 144. Of the five that
   differ, four are agreed: run 5 (`doc/troff`'s Link/ULink, Phase
@@ -5330,7 +5330,7 @@ Phase 8.4 is done (2026-12-12): the tests pass on the six BSD hosts
   some kerns and in widths built from them: chunk 1.
 - quickstart (runs 23 and 24) is the same as the reference's.
 - The corpus has no me or mm document, and upstream has none to give.
-  groff's own documents on atla (`/usr/share/doc/groff`) were tried
+  groff's own documents on Fedora (`/usr/share/doc/groff`) were tried
   through `tbl | pic | eqn | troff -mX`, reference against poroff,
   after chunk 1. Ditroff and standard error are the same, byte for
   byte, for `meintro.me`, `meintro_fr.me`, `meref.me`,
@@ -5355,7 +5355,7 @@ Phase 8.4 is done (2026-12-12): the tests pass on the six BSD hosts
   of poroff's (the C's stdio buffer, 384 bytes, lost when it was
   killed).
 
-#### Chunk 1: kerns and penalties reckoned in doubles (2026-12-12, atla, poc 0.20.0)
+#### Chunk 1: kerns and penalties reckoned in doubles (2026-12-12, Fedora, poc 0.20.0)
 
 - poc gives a real literal written without an exponent, `72.0` or
   `0.01`, the type REAL, single precision, even in a LONGREAL
@@ -5383,14 +5383,14 @@ Phase 8.4 is done (2026-12-12): the tests pass on the six BSD hosts
 - `make compare`: 140 of 144, run 11 now the same; the four that
   differ are the agreed ones above. `make test` passes (troff 145 of
   145), and valgrind is clean on troff's cases (146 runs). The tests
-  pass on the five x86 BSD hosts and sadric.
+  pass on the five x86 BSD hosts and Debian arm64.
 
-#### Chunk 2: groff's me and mm documents in the corpus (2026-12-12, atla, poc 0.20.0)
+#### Chunk 2: groff's me and mm documents in the corpus (2026-12-12, Fedora, poc 0.20.0)
 
 - `test/corpus.txt` runs `tbl | troff -me` over groff's `meintro.me`
   and `meintro_fr.me`, and `tbl | troff -mm` over its
   `examples/mm/letter.mm`, the three the survey found the reference
-  sets well. They are read where groff-doc installs them on atla
+  sets well. They are read where groff-doc installs them on Fedora
   (1.23.0, Fedora 44), as the manuals' fonts are, not copied into
   poroff: `letter.mm` has no notice of its own and so is under
   groff's GPL, which poroff's LICENSE doesn't list.
@@ -5399,7 +5399,7 @@ Phase 8.4 is done (2026-12-12): the tests pass on the six BSD hosts
   147, the four that differ the agreed ones (chunk 1). valgrind is
   clean on poroff's troff over the three.
 
-#### Chunk 3: the other macro packages, as case tests (2026-12-12, atla, poc 0.20.0)
+#### Chunk 3: the other macro packages, as case tests (2026-12-12, Fedora, poc 0.20.0)
 
 - Upstream has no document for most of its packages, so each has a
   case, `test/cases/troff/tmac-<package>`, a short document of its
@@ -5432,7 +5432,7 @@ Phase 8.4 is done (2026-12-12): the tests pass on the six BSD hosts
   troff's cases (160 runs).
 
 Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
-(rackhir for the phase's end).
+(FreeBSD arm64 for the phase's end).
 
 ## Phase 9: nroff
 
@@ -5442,7 +5442,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   overstriking, `n6.c` and `n10.c`, and each `#ifdef NROFF` of the C as
   a property or procedure of the device.
 
-#### Survey (2026-12-12, atla, poc 0.20.0)
+#### Survey (2026-12-12, Fedora, poc 0.20.0)
 
 - **What nroff is in the C.** The n-files compile a second time with
   `-DNROFF`, with `nroff.d`'s `n6.c` (707 lines: widths, fonts,
@@ -5526,7 +5526,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
    (`-T`, `-q`, `-h`, `-e`, `-z`), with case tests in
    `test/cases/nroff` and the corpus's nroff runs.
 
-#### Chunk 1: the device (2026-12-12, atla, poc 0.20.0)
+#### Chunk 1: the device (2026-12-12, Fedora, poc 0.20.0)
 
 - `src/TroffDev.Mod` (BSD): the abstract `Device`, its `terminal`
   flag and the global `dev`; its methods are the procedures that
@@ -5554,9 +5554,9 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
 - Checked: `make test` passes (troff 159 of 159 cases), `make
   compare` gives 143 of 147 the same, the other four agreed, as
   before, and `make valgrind` is clean (troff 160 of 160 runs). The
-  five x86 BSD hosts pass too, though the rule asks only for atla.
+  five x86 BSD hosts pass too, though the rule asks only for Fedora.
 
-#### Chunk 2: the terminal tables (2026-12-12, atla, poc 0.20.0)
+#### Chunk 2: the terminal tables (2026-12-12, Fedora, poc 0.20.0)
 
 - `data/doctools/nterm`: the reference's 18 installed `tab.*`
   (CDDL, in LICENSE). `tools/installdata` makes the three links
@@ -5595,7 +5595,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
     code ending at the NUL (`tab.nulcode`); a NUL at an entry's start
     ends the set; one before `charset` is "Unexpected end";
   - a width is the byte less `'0'` in a `char`, signed on x86; poroff
-    takes it as signed everywhere (`tab.wide`), as on atla. On arm64
+    takes it as signed everywhere (`tab.wide`), as on Fedora. On arm64
     the C's `char` is unsigned, and a byte above 0x7F gives a large
     width there; no table has one.
   - a duplicate name prints "bst_add: Key does already exist", keeps
@@ -5604,7 +5604,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   the C reads past the buffer when the file ends inside the last
   entry (after its code, after a backslash, or after its name, where
   the width is the NUL's), and when the header ends before its 25
-  fields: `x\ncharset\n` gave an empty table, status 0, on atla from
+  fields: `x\ncharset\n` gave an empty table, status 0, on Fedora from
   what lay past the buffer; poroff calls it curdled, status 1. A
   directory reads as empty, "Unexpected end of", as the reference
   does on Linux, and as poroff does on the BSD hosts.
@@ -5614,7 +5614,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   memcheck by hand, are clean. The five x86 BSD hosts pass, since a
   directory read differs by system.
 
-#### Chunk 3: n6 (2026-12-12, atla, poc 0.20.0, done)
+#### Chunk 3: n6 (2026-12-12, Fedora, poc 0.20.0, done)
 
 - **Where the shared font state lives: #1b** (the user's choice,
   2026-12-12). The state both devices set and the shared code reads
@@ -5662,7 +5662,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   codes, motions and changes inside `\w`, the font requests and
   escapes, `.vs`, `.ps`, `.ss`, the registers, and the missing glyph
   warnings; its `.tm` lines and messages are the reference nroff's
-  (`nroff -z`, 191015-2e9b0c6, atla, 2026-12-12), byte for byte. It
+  (`nroff -z`, 191015-2e9b0c6, Fedora, 2026-12-12), byte for byte. It
   enters `.v`, `.H` and `.V` itself, as TroffLine and TroffDevice
   will in chunk 5.
 - Checked: `make test` passes (troff 159 of 159 cases, troff
@@ -5698,7 +5698,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   nroff's `setwd` doesn't clear `noschr` as troff's does, so no
   `.char` text is set there, and each width is the character's own.
   `TroffTerminalTest`'s `c.tr` (37 and locale) matches the reference
-  nroff's messages byte for byte (atla, 2026-12-12, poc 0.20.0). The
+  nroff's messages byte for byte (Fedora, 2026-12-12, poc 0.20.0). The
   rest of `.char` under nroff (`.fchar` doing nothing, no `onfont`,
   the text set in the output) is chunk 5's.
 - **The user's choice #5b (2026-12-12, raised as #1b in its own
@@ -5710,14 +5710,14 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
 - **For chunk 4:** `multi_locale` is set in the C locale on glibc,
   where `é` under -Tlocale comes out as the bytes stripped to 7 bits
   (`C)`).
-- Checked (2026-12-12, atla, poc 0.20.0): `make test` passes (457 ok,
+- Checked (2026-12-12, Fedora, poc 0.20.0): `make test` passes (457 ok,
   troff 159 of 159 cases), `make compare` gives 143 of 147, the other
   four agreed, as before, `make valgrind VGTOOLS=troff` is clean (160
   of 160), and `TroffTerminalTest` is clean under memcheck. Nothing
-  here touches floating point or the system, so atla alone. Chunk 3
+  here touches floating point or the system, so Fedora alone. Chunk 3
   is done.
 
-#### Chunk 4: n10, the output (2026-12-12, atla, poc 0.20.0)
+#### Chunk 4: n10, the output (2026-12-12, Fedora, poc 0.20.0)
 
 - **`src/TroffTerminal.Mod`'s output** (n10.c): `ptout` gathering a
   line into `oline`, `ptout1` putting it out with its motions
@@ -5791,10 +5791,10 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   adjusting, `.if n`, and `pic -n`'s pictures) on `-T37`, `-Tlp`,
   `-Tlocale`, `-T2631`, `-Ttn300` and `-TX`, and with `-h`, 28 runs,
   each the same as the reference nroff's output (191015-2e9b0c6,
-  atla, 2026-12-12), byte for byte, and `pic3.tr`, a `.do` in a
+  Fedora, 2026-12-12), byte for byte, and `pic3.tr`, a `.do` in a
   picture, on `-Tlp`, the reference's changed for #2b;
   `tools/mknroffout` makes its expected output.
-- Checked (2026-12-12, atla, poc 0.20.0), after #1a and #2b: troff
+- Checked (2026-12-12, Fedora, poc 0.20.0), after #1a and #2b: troff
   unchanged, `make test` passes (troff 159 of 159 cases,
   `TroffNroffOutTest`'s 29 runs), `make compare` gives 143 of 147,
   the other four agreed, as before, and `make valgrind` is clean
@@ -5802,9 +5802,9 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   hand with its children, was clean before #1a. The five x86 BSD
   hosts passed before #1a and #2b, since the terminal reads fd 2
   (`dostop`); #1a and #2b are pure Oberon, so they were checked on
-  atla alone. Chunk 4 is done.
+  Fedora alone. Chunk 4 is done.
 
-#### Chunk 5: the rest of the `#ifdef`s, and the command (2026-12-13, atla, poc 0.20.0)
+#### Chunk 5: the rest of the `#ifdef`s, and the command (2026-12-13, Fedora, poc 0.20.0)
 
 - **The command:** `src/nroff.Mod` is `TroffCmd.Main(TRUE)`, as
   `src/troff.Mod` is `Main(FALSE)`. Under nroff, TroffCmd sets up the
@@ -5895,20 +5895,20 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   12/12/2026`, `.ND "December 12, 2026"`), and every tool's cases
   pass with `TZ=Etc/GMT-14`, a day ahead; no other case reads the
   clock.
-- **Checked (2026-12-13, atla, poc 0.20.0), with #2b:** `make test`
+- **Checked (2026-12-13, Fedora, poc 0.20.0), with #2b:** `make test`
   passes (troff 160 of 160, nroff 178 of 178, the rest unchanged);
   `make valgrind VGTOOLS='troff nroff'` is clean (161 and 179 runs); `make
   compare` gives 149 of 154 the same, the other five agreed (troff's
   and dpost's four of Phase 8.5, and nroff's `doc/troff`, above).
 - **The x87 on i386:** the first run on the five x86 BSD hosts
-  failed 16 `para-*` cases of nroff's on yishana and cymoril. In
+  failed 16 `para-*` cases of nroff's on the i386 hosts. In
   nroff's cells a paragraph's costs tie often, and `ParcompN` and
   `Penalty` kept the x87's 64-bit mantissas in its registers where
   the C, its doubles SSE's, rounds each step to 53 bits. Each step is
   now rounded through `RoffReals.Double` (TroffPara's `D`), and the
   five pass.
-- **Hosts (2026-12-13):** the five x86 BSD hosts and sadric pass
-  (before #2b, which, pure Oberon, was checked on atla alone).
+- **Hosts (2026-12-13):** the five x86 BSD hosts and Debian arm64 pass
+  (before #2b, which, pure Oberon, was checked on Fedora alone).
 - **Phase 9.1 done (2026-12-13):** at its end, commit 4e638ef (a
   `git archive`) passes `gmake test` on all six BSD hosts (nroff 178
   of 178 cases, troff 160 of 160, no FAIL, no failed assertion).
@@ -5918,7 +5918,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
 - Man pages and `-ms` documents through `nroff`, then `col`, compared
   with the reference.
 
-#### The corpus (2026-12-13, atla, poc 0.20.0)
+#### The corpus (2026-12-13, Fedora, poc 0.20.0)
 
 - **Runs:** `test/corpus.txt` gained 98 nroff runs, after the refer
   section: each of the 24 man pages the corpus sets with `troff
@@ -5962,7 +5962,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   BSD hosts set them: `corpus-tbl-man` (tbl.1), `corpus-grid-tables`
   and `corpus-lists` (podoc's). The last two's date was pinned on
   2026-12-14 (Phase 11's hosts, below).
-- **Checked (2026-12-13, atla, poc 0.20.0):** `make test` passes
+- **Checked (2026-12-13, Fedora, poc 0.20.0):** `make test` passes
   (nroff 182 of 182, troff 160 of 160); `make compare` gives 241 of
   252 the same, the other eleven agreed (the five of Phase 9.1 and
   #1c's six); `make valgrind VGTOOLS=nroff` is clean (183 runs).
@@ -5978,7 +5978,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
 - The lexer (`define`, `delim`, `include`), and the grammar from
   `e.y` with each precedence declaration as a test.
 
-#### Survey (2026-12-13, atla, bison 3.8.2)
+#### Survey (2026-12-13, Fedora, bison 3.8.2)
 
 - **What eqn is in the C.** `eqn/` (`e.y` CDDL, the rest the
   Regents', as Phase 15.2 found): `e.y` (215 lines), `e.h`,
@@ -5994,7 +5994,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   states, with 85 shift/reduce and 71 reduce/reduce conflicts that
   precedence doesn't settle (states 35, 36, 49, 66, 92, 100: shift
   wins; 147 and 148: the earlier rule wins, e.g. `tbox: to box`
-  over `box: box to box`). The reference on atla is built with
+  over `box: box to box`). The reference on Fedora is built with
   `bison -y`, so its tables are these.
 - **Values pass through a global.** Most actions return their
   value by setting `yyval.token` from inside the C function they
@@ -6013,7 +6013,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   each token after it is discarded with the same message again,
   through end of input. An equation reduced to `stuff: eqn` before
   the error is still put out, and `eqnreg` is left as it was:
-  `x } y z w` prints its `x` and five errors (checked on atla).
+  `x } y z w` prints its `x` and five errors (checked on Fedora).
 - **C memory bugs (decision 11).** `getline` writes through NULL
   when `realloc` fails; a backslash in `getstr` and in a quoted
   string writes one past the length check; `pbstr` checks only the
@@ -6040,7 +6040,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
 4. The corpus: upstream's `test/eqn`, the manuals' equations, and
    ms's `.EQ`/`.EN`.
 
-#### Chunk 1 (2026-12-13, atla, poc 0.20.0)
+#### Chunk 1 (2026-12-13, Fedora, poc 0.20.0)
 
 - **Modules.** `tools/mkeqntables` runs `bison -y` on `e.y` and
   writes its tables into `src/EqnTables.Mod` (154 states, `YYFINAL`
@@ -6079,7 +6079,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   `getline`'s buffer and `cs[]` grow as needed; an `.EN` line at end
   of input is copied and ended, where the reference loops for ever
   writing 0xFF (#2a below).
-- **Upstream behaviours at end of input** (atla; GNU eqn 1.25.0
+- **Upstream behaviours at end of input** (Fedora; GNU eqn 1.25.0
   handles every one):
   1. `.EN` as the last line, with no newline: the reference reads
      the end of input (0xFF) into the token, and gives the fatal
@@ -6094,16 +6094,16 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   The user chose #1b, #2a, #3b and #4b (2026-12-13): a last line
   with no newline is read as if it had one, so poroff writes what
   the reference writes for the input with the newline (checked on
-  atla for the four cases); a `\` as the last byte ends its word
+  Fedora for the four cases); a `\` as the last byte ends its word
   too. Cases `eof-en`, `eof-enrest`, `eof-inline`, `eof-line` and
   `eof-backslash` (`.differs`; `delimopt` and `delimonly`, made by
   the reference, became `.differs` too: an in-line equation left
   open at the end of input wrote `.as 11 "\377`), and `docs/user/differences.md`,
   "eqn".
-- **Hosts.** The tests pass on the five x86 BSD hosts and sadric
+- **Hosts.** The tests pass on the five x86 BSD hosts and Debian arm64
   (2026-12-13, eqn 35 of 35 on each). Chunk 1 is done.
 
-#### Chunk 2 (2026-12-13, atla, poc 0.20.0)
+#### Chunk 2 (2026-12-13, Fedora, poc 0.20.0)
 
 - **Module.** `src/EqnLayout.Mod` (the Regents', Phase 15.2):
   `over.c`, `sqrt.c`, `shift.c` (`bshiftb`, `shift`, `shift2`),
@@ -6154,11 +6154,11 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   buffer holds the right one by then. Cases `delim-whole` and
   `delim-whole-debug` (`.differs`); poroff's troff sets them as
   the characters meant.
-- **Hosts.** The tests pass on the five x86 BSD hosts and sadric
+- **Hosts.** The tests pass on the five x86 BSD hosts and Debian arm64
   (2026-12-13, eqn 63 of 63 on each), and `make valgrind
   VGTOOLS=eqn` is clean on its 63 runs. Chunk 2 is done.
 
-#### Chunk 3 (2026-12-13, atla, poc 0.20.0)
+#### Chunk 3 (2026-12-13, Fedora, poc 0.20.0)
 
 - **neqn (the user's #3a).** One core for both programs: eqn's
   modules, with `src/eqn.Mod` and `src/neqn.Mod` thin mains over
@@ -6195,7 +6195,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   Zl or Zp; width 0 for Mn, Me, Cf (but the soft hyphen, the
   prepended concatenation marks and U+FFF9 to U+FFFB), Hangul's
   medial and final jamo and its two fillers; width 2 for W and F and
-  U+3248 to U+324F. Checked against glibc 2.43 on atla code point by
+  U+3248 to U+324F. Checked against glibc 2.43 on Fedora code point by
   code point (2026-12-13): they agree on every character glibc's
   tables have, and the table differs from the reference's (which is
   genutf8's with glibc 2.43, byte for byte) only on the 29
@@ -6220,7 +6220,7 @@ Phase 8.5 is done (2026-12-12): the tests pass on the six BSD hosts
   valgrind VGTOOLS="eqn neqn checkeq"` is clean on its 152 runs.
   Chunk 3 is done.
 
-#### Chunk 4 (2026-12-13, atla, poc 0.20.0)
+#### Chunk 4 (2026-12-13, Fedora, poc 0.20.0)
 
 - **The corpus.** `make compare` runs only each line's last stage
   with poroff, so until now eqn itself was compared on four runs
@@ -6352,14 +6352,14 @@ pic before grap:
   lacks; the reference's run of it never ends), and
   `docs/user/differences.md`; `loops` lost its line counting down,
   which the reference never ran, and was made again with the
-  reference. `make test` passes on atla (2026-12-14, poc 0.20.0).
+  reference. `make test` passes on Fedora (2026-12-14, poc 0.20.0).
 
 ### Phase 11.1: Input
 
 - The lexer from `picl.l`: `define`, macros with arguments, `copy`,
   `for` and `if`, `sh`.
 
-#### Survey (2026-12-13, atla, flex 2.6.4, bison 3.8.2)
+#### Survey (2026-12-13, Fedora, flex 2.6.4, bison 3.8.2)
 
 - **What pic is in the C.** `pic/` (Lucent Public License 1.02):
   `picy.y` (345 lines), `picl.l` (300), `pic.h`, `main.c` (the
@@ -6397,7 +6397,7 @@ pic before grap:
   `o_y`, `o_val`), arithmetic is `double`, and the output is
   `printf`'s `%g` and `%.3f`; `sin`, `cos`, `atan2`, `sqrt`, `exp`,
   `log` come from libm (poc's `MathL` calls libm). So pic counts as
-  floating-point code for the hosts: the five x86 hosts and sadric.
+  floating-point code for the hosts: the five x86 hosts and Debian arm64.
 
 #### Chunks (proposed)
 
@@ -6417,7 +6417,7 @@ pic before grap:
 4. The corpus: upstream's `test/pic`, grap's output, the manuals'
    pictures, `pic.1`'s examples; the hosts.
 
-#### Chunk 1: the lexer and the input (done 2026-12-13, atla, poc 0.20.0)
+#### Chunk 1: the lexer and the input (done 2026-12-13, Fedora, poc 0.20.0)
 
 - **What it is.** `src/RoffFlex.Mod`, flex's `yylex` skeleton (#2b;
   halt 108 for a `Scanner` with no `Read`); `tools/mkpiclex`, flex's
@@ -6463,7 +6463,7 @@ pic before grap:
   `lexerr.pic` (#2b, #3b, #7b) and `debug.pic` (`-d1`, `-d2`, #6a).
   `-d`'s trace of a file pushed prints its name, where the C passes
   the `FILE` pointer to `%s` (decision 11).
-- `make test` passes on atla (2026-12-13).
+- `make test` passes on Fedora (2026-12-13).
 
 #### Chunk 2: the rest of pic (2026-12-13, poc 0.20.0): done
 
@@ -6520,18 +6520,18 @@ compared.
   `main`'s defaults, which it reads.
 - **Found on the hosts.** pic imports `UnixErrors.ERANGE`, which
   pounix gained at a4002a6, so pounix a4002a6 was installed on the
-  five x86 hosts and sadric (2026-12-13). On i386 (yishana, cymoril)
+  five x86 hosts and Debian arm64 (2026-12-13). On i386
   `places` and `scale` drew a box's side from its other end: the
   x87 kept `YConv`'s result at 80 bits, so `Cont`'s `dv` against the
   stored `vpos` was not 0. `PicPrint`'s conversions now round to
   double (`RoffReals.Double`), as the C's double variables do.
-- After the choices (2026-12-13, atla): `make test` passes, `make
+- After the choices (2026-12-13, Fedora): `make test` passes, `make
   valgrind VGTOOLS=pic` is clean on the 33 cases, and `make compare`
   gives 397 of 408, the other eleven agreed. The tests pass on the
-  five x86 BSD hosts and sadric (2026-12-13; alerik, artos, jherek
-  and sadric before the rounding, which changes nothing there).
+  five x86 BSD hosts and Debian arm64 (2026-12-13; the amd64 ones
+  and Debian arm64 before the rounding, which changes nothing there).
 - **Hosts (2026-12-14).** At the end of Phase 11, pounix a4002a6
-  was installed on rackhir (from a `git archive`, after its own
+  was installed on FreeBSD arm64 (from a `git archive`, after its own
   `gmake test` passed there), and `gmake test` passes on all six BSD
   hosts (830 tests each; no FAIL, no failed assertion). The first
   run found two nroff cases of Phase 9.2, `corpus-lists` and
@@ -6593,7 +6593,7 @@ The survey's choices (Phase 12.1, "Survey"), answered on 2026-12-14:
 - `grapl.l` and `grap.y`: frames, coordinates, ticks, labels, `plot`,
   `draw`, `iterate`, macros, `copy` with data files.
 
-#### Survey (2026-12-14, atla, flex 2.6.4, bison 3.8.2)
+#### Survey (2026-12-14, Fedora, flex 2.6.4, bison 3.8.2)
 
 - **What grap is in the C.** `grap/` (Lucent Public License 1.02):
   `grap.y` (410 lines), `grapl.l` (240), `grap.h`, `main.c` (the
@@ -6630,7 +6630,7 @@ The survey's choices (Phase 12.1, "Survey"), answered on 2026-12-14:
   so pounix's `UnixErrors.ERANGE` again); `%` and `int()` go through
   `(long)`. `rand()` is `(double)random()/RAND_MAX`, never seeded:
   PicMath's glibc `random()` from seed 1. grap counts as
-  floating-point code for the hosts: the five x86 hosts and sadric.
+  floating-point code for the hosts: the five x86 hosts and Debian arm64.
 - **The reference's memory bugs** (decision 11): `getarg` and
   `do_thru` copy an argument into `argval[1000]` unchecked; `copy`
   pushes `infile[10]` unchecked; `sprntf` with six or more
@@ -6672,7 +6672,7 @@ The survey's choices (Phase 12.1, "Survey"), answered on 2026-12-14:
   commented out), each through `grap`, `pic`, `troff` and `dpost`.
   `grap.1`'s example graph is commented out (it is plan9's
   `grap.1`'s). plan9port's grap (`/usr/local/plan9/bin/grap`, the
-  same program, older) is on atla; no BSD host has a grap, and
+  same program, older) is on Fedora; no BSD host has a grap, and
   nothing under `/usr/share/doc` has a `.G1`.
 
 #### Chunks (proposed)
@@ -6689,11 +6689,11 @@ The survey's choices (Phase 12.1, "Survey"), answered on 2026-12-14:
    functions, and `print`, the graph kept in memory; `grap.defines`
    in `data`; `src/grap.Mod`. Case tests in `test/cases/grap`, the
    corpus's grap runs in `make compare`, valgrind, and the hosts
-   (the five x86 and sadric, then the six at the phase's end).
+   (the five x86 and Debian arm64, then the six at the phase's end).
 
-#### Chunk 1: the lexer and the input (2026-12-14, atla, poc 0.20.0)
+#### Chunk 1: the lexer and the input (2026-12-14, Fedora, poc 0.20.0)
 
-In progress: the code and its tests are written and pass on atla;
+In progress: the code and its tests are written and pass on Fedora;
 the user made its four choices on 2026-12-14 (below).
 
 - The choices (2026-12-14):
@@ -6739,7 +6739,7 @@ the user made its four choices on 2026-12-14 (below).
   (`Endfor` with no loop, pushback and argument stack overflow, 105
   arguments, a 1200-byte `sh` command), its expected output poroff's,
   checked by hand against the reference up to its failure.
-- `make test` passes on atla (831 ok), and both dump tests, children
+- `make test` passes on Fedora (831 ok), and both dump tests, children
   included, are clean under valgrind 3.27.1. The hosts wait for chunk
   2, which brings grap's floating point.
 - Found on the way: `dot(ted)` and `dash(ed)` in `grapl.l` lack a
@@ -6749,12 +6749,12 @@ the user made its four choices on 2026-12-14 (below).
   `define m (a)` runs to the next `(`; kept.
 - The differences are in `docs/user/differences.md`, "grap".
 
-#### Chunk 2: the rest of grap (2026-12-14, atla, poc 0.20.0)
+#### Chunk 2: the rest of grap (2026-12-14, Fedora, poc 0.20.0)
 
-Done (2026-12-14): the code and its cases pass on atla, and the tests
+Done (2026-12-14): the code and its cases pass on Fedora, and the tests
 pass on the five x86 BSD hosts (before the grid's #1b, which is pure
-Oberon, checked on atla) and rackhir (after it), standing in for
-sadric, which was out of reach.
+Oberon, checked on Fedora) and FreeBSD arm64 (after it), standing in for
+Debian arm64, which was out of reach.
 
 - The choices (2026-12-14):
   - #1b: the lines `do_first` pushes (`copy` of `grap.defines`, the
@@ -6837,7 +6837,7 @@ sadric, which was out of reach.
   twelve agreed. PicPrint's first comment listed the unclosed `.el`
   as kept; it now lists it as the user's change.
   At the phase's end the tests pass on the six BSD hosts (2026-12-14,
-  rackhir standing in for sadric). **Phase 12 is done.**
+  FreeBSD arm64 standing in for Debian arm64). **Phase 12 is done.**
 
 ## Phase 13: refer
 
@@ -6846,7 +6846,7 @@ sadric, which was out of reach.
 - Citations, the reference database, `-e`, `-s`, `-l` and the other
   options, through upstream's `test/refer` cases.
 
-#### Survey (2026-12-14, atla)
+#### Survey (2026-12-14, Fedora)
 
 - **What refer is in the C.** `refer/` (AT&T, the Regents' BSD
   licence and Sun's notices, through OpenSolaris; decision 1 keeps
@@ -6896,8 +6896,8 @@ sadric, which was out of reach.
   `long` offsets into `.ib` and their `int` counts; `.ib` is lists
   of `long` record numbers, each ended by -1 (read by `getw` when
   short, `getl` when long); `.ic` the key list's lines. `long` is 8
-  bytes on the 64-bit hosts and 4 on yishana and cymoril, in the
-  machine's byte order (all little-endian here): atla's
+  bytes on the 64-bit hosts and 4 on the i386 ones, in the
+  machine's byte order (all little-endian here): Fedora's
   `papers/Ind.ia` is 11972 bytes, 8 + 997 × 8 + 997 × 4. `hash`
   reads plain `char`s, signed on x86 and unsigned on arm64, but keys
   are only ASCII letters and digits (`isalpha` under `C.UTF-8`), so
@@ -6928,8 +6928,8 @@ sadric, which was out of reach.
     inside refer, output lost. It happens with `-p Ind`, `REFER`
     and the default `papers/Ind` alike (a document citing
     `kernighan cherry` and then `ritchie thompson bstj 1978`); a
-    plain database (the `.ig` path) is not affected. alerik's
-    package (191015) gives the same; artos's (160308) stops sooner,
+    plain database (the `.ig` path) is not affected. FreeBSD amd64's
+    package (191015) gives the same; NetBSD amd64's (160308) stops sooner,
     with "Error: abuff not big enough 54", since its default
     index's path is longer than `callhunt`'s 100 characters.
   - **Adjacent citations leak a BEL.** Signals of citations with
@@ -6945,10 +6945,10 @@ sadric, which was out of reach.
     `$LIST$`), the group's signal and its references are never
     written, and the file is left in `/tmp`.
   - Paths: `callhunt` refuses a database path longer than 100
-    characters ("Error: abuff not big enough"), the limit artos
+    characters ("Error: abuff not big enough"), the limit NetBSD amd64
     shows.
   - `sortbib` runs `sort +4f +0n +1n ...`, the old key syntax GNU
-    sort no longer takes: on atla it writes "sort: cannot read:
+    sort no longer takes: on Fedora it writes "sort: cannot read:
     +4f: No such file or directory" and the records unsorted,
     status 0 (Phase 13.2).
 - **Upstream's tests.** `test/refer/32` (`printf '.[\nopenbsd\n.]\n'
@@ -6976,7 +6976,7 @@ sadric, which was out of reach.
   written in the machine's format, as the C's, so the two tools'
   indexes serve each other on the same host; #6b, sorting, keys and
   the index made in-process, sorting as `sort -f` does (so
-  `sortbib` sorts on atla, where the reference doesn't: a listed
+  `sortbib` sorts on Fedora, where the reference doesn't: a listed
   difference); #7b, a plain database's key list made in memory each
   run, no `.ig` written.
 
@@ -6994,7 +6994,7 @@ sadric, which was out of reach.
    in `make compare`, valgrind, and the five x86 hosts (then the six
    at Phase 13's end).
 
-#### Chunk 1: the search (2026-12-14, atla, poc 0.20.0)
+#### Chunk 1: the search (2026-12-14, Fedora, poc 0.20.0)
 
 - **The modules.** `src/RefText.Mod` (byte buffers, the machine's
   `int` and `long`, files read whole), `src/RefKeys.Mod` (`mkey`'s
@@ -7015,7 +7015,7 @@ sadric, which was out of reach.
   `runinv.sh` does and runs 25 searches (`test/refer/searches`: `-F`,
   `-T`, `-C`, `-a`, `-g`, a plain database) against the reference's
   `hunt` (`tools/mkrefsearch`, 1070 lines). Both pass and are clean
-  under valgrind on atla, `make test` passes on the five x86 BSD
+  under valgrind on Fedora, `make test` passes on the five x86 BSD
   hosts (2026-12-14, before the choices below), and the index's `.ia`/`.ib` were checked
   against the reference's by hand (nhash 256 and 997, a database in a
   subdirectory, an absolute path, a stale file with `-g`).
@@ -7073,10 +7073,10 @@ sadric, which was out of reach.
     aborted on `refer2.c:151`'s `nf < NFLD` (checked with a
     hand-edited `.ic`). A name empty before `:offset,length` opens
     `""` and gives no record. poroff gives no record for both.
-- `make test` passes on atla with these, and RefSearchTest is clean
+- `make test` passes on Fedora with these, and RefSearchTest is clean
   under valgrind (2026-12-14).
 
-#### Chunk 2: refer (2026-12-14, atla, poc 0.20.0)
+#### Chunk 2: refer (2026-12-14, Fedora, poc 0.20.0)
 
 - **The module.** `src/refer.Mod` (`refer0`–`8.c`, `refer..c`,
   `glue1.c`'s `huntmain` through RefHunt's new `Deliver`, and
@@ -7141,7 +7141,7 @@ sadric, which was out of reach.
   (#1b keeps the reference from a second). The default `papers/Ind`
   waits for Phase 13.2's `indxbib`, so the tests use `-n` or `-p`.
   valgrind is clean on the 90 (`make valgrind VGTOOLS=refer`).
-  `make test` passes on atla, and `make compare` gives 558 of 571
+  `make test` passes on Fedora, and `make compare` gives 558 of 571
   the same, the other thirteen agreed (the twelve before, and
   upstream's `test/refer/32` by #4a). The tests pass on the five x86
   BSD hosts (2026-12-14).
@@ -7151,7 +7151,7 @@ sadric, which was out of reach.
 - `indxbib` and the inverted index files (readable by the C tools, and
   the reverse), `hunt`, `lookbib`, `sortbib`, `addbib`, `roffbib`.
 
-#### Survey (2026-12-14, atla)
+#### Survey (2026-12-14, Fedora)
 
 - **What upstream installs.** In `BINDIR`: `refer`, `addbib`,
   `lookbib`, `sortbib` (C) and `indxbib`, `roffbib` (sh scripts,
@@ -7195,7 +7195,7 @@ sadric, which was out of reach.
   leading article (The, A, An, Le, La, Der, Die, Das, El, Den); a line
   `i offset length : keys` per record in `/tmp/SbibXXXXXX`, sorted by
   `sort +4f +0n +1n`, the records then read back by offset. GNU sort
-  refuses `+4f` ("sort: cannot read: +4f"), so on atla the reference
+  refuses `+4f` ("sort: cannot read: +4f"), so on Fedora the reference
   gives the records unsorted, status 0; with `_POSIX2_VERSION=199209`
   in its environment GNU sort takes the old keys, and the reference
   sorts as meant (checked 2026-12-14), which `make case` and the
@@ -7213,7 +7213,7 @@ sadric, which was out of reach.
   - at end of input, "Continue?" reads nothing and keeps the last
     line read, so unless that began with `q` or `n` addbib loops for
     ever, appending newlines to the database (2.4 MB in two seconds
-    on atla, with and without `-a`);
+    on Fedora, with and without `-a`);
   - `bibedit` closes the database and reopens it into its own
     variable, so later records are written through the closed `FILE`
     (decision 11);
@@ -7266,7 +7266,7 @@ Chunks:
 3. addbib and roffbib; the corpus's and cases' runs of the
    companions; `make valgrind`; the six BSD hosts at the phase's end.
 
-#### Chunk 1: mkey, inv, hunt, indxbib (2026-12-14, atla, poc 0.20.0)
+#### Chunk 1: mkey, inv, hunt, indxbib (2026-12-14, Fedora, poc 0.20.0)
 
 - **The commands.** `src/mkey.Mod`, `src/inv.Mod` and `src/hunt.Mod`
   are thin mains over RefKeys, RefInv and RefHunt; mkey's options are
@@ -7279,7 +7279,7 @@ Chunks:
   tools but installed in `lib/poroff/reftools`, not `bin`; at `make`
   they are copied into `build/lib/poroff/reftools` and `papers/Ind`
   is made there from `data/reftools/papers` (`MKPAPERS`, runinv's
-  work), byte for byte the reference's `papers/Ind` on atla. `make
+  work), byte for byte the reference's `papers/Ind` on Fedora. `make
   install` does the same under `$(LIBDIR)`, and `installdata` fills
   `runinv`'s `@REFDIR@`. `make case` takes the reference's mkey, inv
   and hunt from `REFTOOLDIR`.
@@ -7296,7 +7296,7 @@ Chunks:
   hunt cases name `build/lib/poroff/reftools/papers/Ind`. indxbib's
   index is the same as the reference's `mkey ARGS | inv _x` for every
   option tried.
-- **Results** (2026-12-14, poc 0.20.0): `make test` on atla passes
+- **Results** (2026-12-14, poc 0.20.0): `make test` on Fedora passes
   (1021 ok); `make valgrind VGTOOLS="mkey inv hunt indxbib refer"` is
   clean; `make compare` gives 558 of 571, the other thirteen the
   agreed ones of cc7a750; the tests pass on the five x86 BSD hosts.
@@ -7316,7 +7316,7 @@ Chunks:
     hunt the two apart; on a 12.6 MB plain database one query's
     `-m` gave user 0.42, sys 0.08, as `/usr/bin/time` did.
 
-#### Chunk 2: lookbib and sortbib (2026-12-14, atla, poc 0.20.0)
+#### Chunk 2: lookbib and sortbib (2026-12-14, Fedora, poc 0.20.0)
 
 - **lookbib** (`src/lookbib.Mod`): as the C's, but it runs
   `lib/poroff/reftools/hunt` with the database as its one argument
@@ -7341,13 +7341,13 @@ Chunks:
   and `test/cases/lookbib` (5, its plain
   database `small.bib` in the case's directory, as hunt's #3a
   requires of the reference).
-- **Results** (2026-12-14, poc 0.20.0): `make test` on atla passes
+- **Results** (2026-12-14, poc 0.20.0): `make test` on Fedora passes
   (1051 ok); `make valgrind VGTOOLS="sortbib lookbib"` is clean; the
   tests pass on the five x86 BSD hosts (1051 ok each). After the
-  user's choices below: `make test` on atla 1054 ok, `make valgrind
+  user's choices below: `make test` on Fedora 1054 ok, `make valgrind
   VGTOOLS="sortbib lookbib refer"` clean (26, 5 and 97 runs), and
   the tests pass on the five x86 BSD hosts (1054 ok each). With the
-  options `-A` and `-U` (pure Oberon, so atla alone): `make test`
+  options `-A` and `-U` (pure Oberon, so Fedora alone): `make test`
   1057 ok, `make valgrind VGTOOLS="sortbib refer"` clean (28 and 98
   runs).
 - **The user's choices** (2026-12-14), raised after the chunk:
@@ -7357,7 +7357,7 @@ Chunks:
   - #2b: case folded for every letter, as GNU sort `-f` (Fedora's)
     does in C.UTF-8: Unicode's simple upper case, compared by code
     point, invalid bytes as they are (`src/RefFold.Mod`), in sortbib
-    and refer's `-s` alike; the same as the reference on atla
+    and refer's `-s` alike; the same as the reference on Fedora
     (`sortbib/fold`, `utf-fold`, `refer/bib-fold-s`, `bib-fold-sT`).
     "Maybe" options to force ASCII or UTF-8, raised with the user,
     who chose (2026-12-14) #1a, `-A` (ASCII letters only) and `-U`
@@ -7373,7 +7373,7 @@ Chunks:
   - #4b: lookbib with no hunt to run says so and goes on to the next
     query, as the C's does.
 
-#### Chunk 3: addbib and roffbib (2026-12-14, atla, poc 0.20.0)
+#### Chunk 3: addbib and roffbib (2026-12-14, Fedora, poc 0.20.0)
 
 - **addbib** (`src/addbib.Mod`): as the C's, prompts, `-p`'s
   promptfile, `-a`, `-` going back, `\` continuing a field, the
@@ -7415,7 +7415,7 @@ Chunks:
   `ed/show` and `vi/show` as editors) and `test/cases/roffbib` (9,
   one `.differs`, `unknown` (#6b)); `abstract-q` compares an abstract
   with the reference, the C's stale last line beginning with `q`.
-- **Results** (2026-12-14, poc 0.20.0): `make test` on atla 1089 ok;
+- **Results** (2026-12-14, poc 0.20.0): `make test` on Fedora 1089 ok;
   `make valgrind VGTOOLS="addbib roffbib"` clean (24 and 9 runs);
   `make compare` 563 of 576, the five new runs (sortbib and roffbib
   over `refer/papers`) the same and the other thirteen agreed. On the
@@ -7439,11 +7439,11 @@ ok on each), and the findings are in each phase's notes (OpenBSD's
 
 ### Phase 14.2: Speed
 
-- The corpus timed against the reference on atla and on an i386 host.
+- The corpus timed against the reference on Fedora and on an i386 host.
   Profile `getch`, the line builder and dpost's output, and fix what
   is out of line with Phase 1.3's measurements.
 
-#### How it was measured (2026-12-15, poc 0.20.0, atla)
+#### How it was measured (2026-12-15, poc 0.20.0, Fedora)
 
 - `tools/timecorpus REFDIR BINDIR OUTDIR [CORPUS [REPEAT [LOOP]]]`
   runs each corpus line's stages before the last once, with the
@@ -7451,7 +7451,7 @@ ok on each), and the findings are in each phase's notes (OpenBSD's
   side from that file: the least user+system time of REPEAT samples
   (3) of LOOP runs (10). It prints each run's two times and their
   ratio, and the totals.
-- atla's CPU is hybrid (P- and E-cores), so times move by 10 to 20%
+- Fedora's CPU is hybrid (P- and E-cores), so times move by 10 to 20%
   from run to run, the reference's as much as poroff's. A single
   document was judged by its user-mode instructions instead, on one
   core: `taskset -c 2 perf stat -e instructions:u` (the P- and
@@ -7510,13 +7510,13 @@ Each fix leaves the output the same (`make test`, `make compare`):
   22% of nroff's instructions on doc.tr. It now clears only the part
   `storeword` wrote (TroffEnv's `wdpenalHi`). nroff on doc.tr fell
   from 1198 to 951 million instructions, troff from 3463 to 3216
-  (atla, 2026-12-15). This was first tried and wrongly judged to make
+  (Fedora, 2026-12-15). This was first tried and wrongly judged to make
   no difference, the count before it having been taken with it in;
   a profile found it again.
 
 #### Where it stands (2026-12-15, poc 0.20.0)
 
-On atla, the whole corpus (576 runs): reference 2134 ms, poroff 2678
+On Fedora, the whole corpus (576 runs): reference 2134 ms, poroff 2678
 ms, 1.25×, within Phase 1.3's 1.3×. By tool (ms, reference then
 poroff): troff 1225 and 1439 (1.17), nroff 411 and 704 (1.71), dpost
 315 and 344 (1.09), col 54 and 56 (1.04), refer 52 and 32 (0.62),
@@ -7533,7 +7533,7 @@ spread over many callers (macros, frames, copy mode, hyphenation),
 none more than 2%. No one fix is left; what remains is the cost of
 the collector and of the abstract device's calls.
 
-On cymoril (OpenBSD 7.9 i386, a VM on atla, poroff built with `-opt
+On OpenBSD 7.9 i386 (a virtual machine, poroff built with `-opt
 2`, the reference its package 191015p1), the corpus less its runs of
 `/usr/share/doc/groff` (556 runs): reference 2718 ms, poroff 5316 ms,
 1.96×, where Phase 1.3's spike gave 1.65×. By tool (ms, reference
@@ -7552,15 +7552,15 @@ stages is quoted, since OpenBSD's sh, in a `case` arm, left the last
 stage empty with a bare one, and every piped run timed nothing.
 
 With every change above, the tests pass (`make test`, 1089 ok, 0
-FAIL) on the five x86 BSD hosts and sadric (2026-12-15).
+FAIL) on the five x86 BSD hosts and Debian arm64 (2026-12-15).
 
 The user chose to look at the libraries on i386 and at the
 collector's first chunk ("#1c #2b", 2026-12-15):
 
 - **#1c, the libraries on i386.** poc's default on 32-bit x86 is
   `-opt 0`, and nothing passes `-opt` to poc-rtl (Peaseblossom's
-  GNUmakefile), pounicode or pounix, so on yishana and cymoril they
-  are unoptimized, whatever poroff's own `-opt 2`. On cymoril, in a
+  GNUmakefile), pounicode or pounix, so on the i386 hosts they
+  are unoptimized, whatever poroff's own `-opt 2`. On OpenBSD i386, in a
   scratch copy of `~/.local/lib/poc` (the installs untouched), poc-rtl
   (e7fd1f17), pounicode and pounix built again with `-opt 2` made
   poroff, otherwise the same, take 502 ms where it took 771 on six of
@@ -7569,12 +7569,12 @@ collector's first chunk ("#1c #2b", 2026-12-15):
   That is most of the gap from Phase 1.3's 1.65×.
 - **#2b, the collector's first chunk.** `GarbageCollectedHeap`'s
   chunks are 256 KB; a larger minimum, set by `SetChunkSize` at the
-  start, means fewer collections. On atla, doc.tr (millions of
+  start, means fewer collections. On Fedora, doc.tr (millions of
   instructions, then the most memory): nroff 951 and 7.3 MB at
   256 KB, 925 and 7.5 MB at 1 MB, 907 and 7.6 MB at 2 MB, 913 and
   7.7 MB at 4 MB, 876 and 11.7 MB at 8 MB; troff 3216 and 9.2 MB,
   3185 and 10.5 MB, 3175 and 9.8 MB, 3145 and 11.4 MB, 3138 and
-  11.6 MB. Wall time on atla does not change measurably (0.06 s and
+  11.6 MB. Wall time on Fedora does not change measurably (0.06 s and
   0.20 s).
 
 The user chose #1a and #2a (2026-12-15). #2a is `src/RoffHeap.Mod`,
@@ -7587,7 +7587,7 @@ to `-opt 0`: optimized, x87 arithmetic changes exact real results
 `RealDigits`.
 The user confirmed it: at `-opt 2` LLVM keeps intermediate values in
 the x87's 80-bit registers, so results are not IEEE doubles'. So #1a
-was not made. A second run on cymoril (scratch copies again, the tree
+was not made. A second run on OpenBSD i386 (scratch copies again, the tree
 with the word-penalty fix and RoffHeap) split the gain, poroff against
 itself on the same six runs: poc-rtl alone at `-opt 2`, 687 ms to 466
 (0.68; nroff on doc.tr 137 to 92, troff on mdoc.7 467 to 309, dpost
@@ -7603,7 +7603,7 @@ x86 but for the modules that compute with reals.
 Phase 14.2 is done (2026-12-15, poc 0.20.0): with the word-penalty fix
 and RoffHeap, `make test` (1089 ok), `make compare` (563 of 576, the
 other thirteen agreed) and `make valgrind` for troff and nroff (clean
-on 161 and 183 runs) pass on atla, and `make test` (1089 ok, 0 FAIL)
+on 161 and 183 runs) pass on Fedora, and `make test` (1089 ok, 0 FAIL)
 on the six.
 
 ### Phase 14.3: Memory
@@ -7611,7 +7611,7 @@ on the six.
 - `make valgrind` over every case test; the collector's heap on the
   largest documents.
 
-#### Findings (2026-12-15, poc 0.20.0, atla)
+#### Findings (2026-12-15, poc 0.20.0, Fedora)
 
 - `make valgrind` over every tool's cases is clean: no memory error,
   no block lost, no descriptor left open, every output as expected
@@ -7672,7 +7672,7 @@ on the six.
   would be a floor under the small tools' figures. It reads GNU
   `time`'s `%M`, or the BSDs' `time -l`.
 
-#### Results (2026-12-15, poc 0.20.0, atla)
+#### Results (2026-12-15, poc 0.20.0, Fedora)
 
 - dpost on `doc/just` with its fonts supplied: 16.3 MB resident before
   the change and 11.2 MB after, against the reference's 4.2 MB. The
@@ -7690,9 +7690,9 @@ on the six.
   which take in that movement. poroff's dpost sum went from 338,936 KB
   to 327,780 KB.
 - `make test` (1089 ok, 0 FAIL) and `make valgrind` for dpost (clean on
-  183 runs) pass on atla.
+  183 runs) pass on Fedora.
 
-#### The collector's growth factor (2026-12-15, poc 0.20.0 at 2bc0caf8, atla)
+#### The collector's growth factor (2026-12-15, poc 0.20.0 at 2bc0caf8, Fedora)
 
 Peaseblossom's item 28 (#2b above) added
 `GarbageCollectedHeap.SetGrowthFactor(percent)`: after a collection the
@@ -7742,7 +7742,7 @@ Phase 14.3 is done (2026-12-15, poc 0.20.0): at 065ad19 `make test`
   directory with upstream's macro packages, fonts, prologues, terminal
   tables and patterns, and the man pages.
   Checked by formatting a document from an installed copy outside the
-  repository, on atla and a BSD host.
+  repository, on Fedora and a BSD host.
 
 #### Choices (the user, 2026-12-15)
 
@@ -7774,7 +7774,7 @@ Phase 14.3 is done (2026-12-15, poc 0.20.0): at 065ad19 `make test`
   the built `nroff -mandoc` (`tools/checkman`), its messages compared
   with `test/man.expected`: only mdoc.7 warns, twice (`.Bk`, `.Rv`),
   as the reference nroff does on upstream's mdoc.7.
-- On atla, `make install` into a prefix under `/usr/local/sw/tmp`:
+- On Fedora, `make install` into a scratch prefix:
   no installed file names the repository. A document using refer's
   default database, grap, pic, tbl, eqn and `-ms`, set with only the
   installed `bin` on `PATH`, gives the reference's ditroff apart from
@@ -7783,13 +7783,13 @@ Phase 14.3 is done (2026-12-15, poc 0.20.0): at 065ad19 `make test`
   byte. `man -w` finds the pages and links. `make uninstall` keeps a
   page it didn't install, and its directories; without it, removes
   the whole prefix.
-- On alerik (FreeBSD 15.1 amd64), the same document from an installed
+- On FreeBSD 15.1 amd64, the same document from an installed
   copy: troff and dpost exit 0, the PDF's and nroff's text is right,
   `man -w` finds the pages from `PATH`, and `make uninstall` removes
   the prefix.
 
 - `make test` (1089 ok, 0 FAIL, the man pages' check passing) passes
-  on atla and the five x86 BSD hosts.
+  on Fedora and the five x86 BSD hosts.
 
 Phase 15.1 is done (2026-12-15).
 
@@ -7846,8 +7846,8 @@ Phase 15.1 is done (2026-12-15).
   changed.
 - AGENTS.md and the makefile's header no longer say poroff needs
   Ropes: it imports only pounicode, pounix, pofonts and poDateTime.
-- The guide's examples (#5b) were run on atla (2026-12-15, poc 0.20.0)
-  from a copy installed by `make install` under `/usr/local/sw/tmp`,
+- The guide's examples (#5b) were run on Fedora (2026-12-15, poc 0.20.0)
+  from a copy installed by `make install` in a scratch prefix,
   with only its `bin` on `PATH`: `indxbib` and the paper through
   `refer -p`, tbl, eqn, `troff -ms` and dpost, to PDF by `ps2pdf`
   (its text right by `pdftotext`); the same through neqn,
@@ -7864,7 +7864,7 @@ Phase 15.1 is done (2026-12-15).
   #1d (no warning). `lc_ctype-label`, in `test/cases/troff` and
   `nroff`, now sets `en_US` too, unwarned.
 - `make test` (1089 ok, 0 FAIL, the man pages' and modules' checks
-  passing) passes on atla (2026-12-15, poc 0.20.0). The BSD hosts
+  passing) passes on Fedora (2026-12-15, poc 0.20.0). The BSD hosts
   run `tools/checkmodules` at Phase 15's end, on all six.
 
 Phase 15.2 is done (2026-12-15).
@@ -7874,7 +7874,7 @@ Phase 15.2 is done (2026-12-15).
 - podoc's `-t ms` output through poroff to PDF, with podoc's makefile
   variables naming poroff's commands.
 
-#### Findings (2026-12-15, poc 0.20.0, atla)
+#### Findings (2026-12-15, poc 0.20.0, Fedora)
 
 podoc's guide (`docs/user/podoc.md`, `differences.md`, through
 `podoc -t ms -s`, podoc 0.3.2 at 82f54e0) was set through poroff's
@@ -7941,7 +7941,7 @@ tbl, eqn, troff and dpost and the reference's:
   left on the `.RE` line and lost, as in pandoc 3.14's fallback;
   fixed in podoc (#2a there).
 - podoc's `make test` with poroff's `build/bin` (`POROFF`) passes on
-  atla under `-O2` and `-OC`, with a real check that every case's
+  Fedora under `-O2` and `-OC`, with a real check that every case's
   ms goes through poroff to a PDF holding its words; a document with
   a table, an image, sub- and superscripts, strikeout, a pic diagram
   and an `eq` equation, set on A4, looked right.
@@ -7957,9 +7957,9 @@ Each only when the user asks for it.
 ### Phase 16.1: ptx and vgrind (Done, 2026-12-16)
 
 - All six (2026-12-16): at 259f7da, which holds Phases 16.1 and
-  17.6, `gmake test` passes on the six BSD hosts, rackhir among them
-  (pounix 9d4b4f7 installed there). sadric, unreachable from the
-  network atla was on, is still to have pounix 9d4b4f7 and the run.
+  17.6, `gmake test` passes on the six BSD hosts, FreeBSD arm64 among them
+  (pounix 9d4b4f7 installed there). Debian arm64, out of reach
+  that day, is still to have pounix 9d4b4f7 and the run.
 - A bug in the cases (found 2026-12-16, at Phase 17.4's all-six
   run, fixed that day): vgrind's header shows its file's modification
   time, and 19 of its cases' expected outputs held the `.in` files'
@@ -7970,14 +7970,14 @@ Each only when the user asks for it.
   `202601010000`), touches the `.in` to it and runs under `TZ=UTC0`;
   the reference made the expected outputs again (`index-old`, which
   `.differs`, poroff), only the date changing. `make test` passes on
-  atla in a copy with every `.in` touched to the present, under
+  Fedora in a copy with every `.in` touched to the present, under
   `TZ=Asia/Tokyo`, `make valgrind` (vgrind) is clean, and the tests
   pass from a `git archive` on the five x86 BSD hosts.
 
 Upstream: `ptx/ptx.c` (Caldera's licence, from 7th Edition) and
 `ptx/eign`; `vgrind/vgrind.sh` (Sun's and UCB's), `vfontedpr.c`,
 `regexp.c` and `vgrindefs.c` (UCB, through OpenSolaris), and
-`vgrindefs.src`. The survey (2026-12-16, the reference on atla):
+`vgrindefs.src`. The survey (2026-12-16, the reference on Fedora):
 
 - **ptx** reads the ignore (`-i`, default `eign`) or only (`-o`)
   file into a hash table of 2048 slots, writes each line's
@@ -8036,7 +8036,7 @@ Chunks:
 `src/ptx.Mod`, with `data/eign` installed in `lib/poroff`
 (`RoffData.eign`) and `man/man1/ptx.1.in` (its `LC_COLLATE` and
 `/usr/5bin/sort` entries changed for #3b). Its 37 cases in
-`test/cases/ptx` match the reference on atla, apart from nine
+`test/cases/ptx` match the reference on Fedora, apart from nine
 `.differs` cases for #1b, #2b, #4a, #5b and decision 11, listed in
 `docs/user/differences.md`. Found while porting:
 
@@ -8062,13 +8062,13 @@ Chunks:
   user kept it so (chunk 1's #2a, 2026-12-16).
 
 valgrind is clean over ptx's cases, `make compare` is unchanged (563
-of 576, the other thirteen agreed), and the tests pass on atla and
+of 576, the other thirteen agreed), and the tests pass on Fedora and
 the five x86 BSD hosts.
 
 #### Phase 16.1, chunk 2: vfontedpr (Done)
 
 The survey of `vfontedpr.c`, `regexp.c` and `vgrindefs.c`
-(2026-12-16, the reference on atla):
+(2026-12-16, the reference on Fedora):
 
 - `putcp` takes a byte above 127, a negative `char` on x86, for a
   control character: `^` and the byte with 0x40 set, so `café` is
@@ -8123,7 +8123,7 @@ What was done (2026-12-16, poc 0.20.0):
   `UnixFiles.FileStatus(fd)` (pounix's Phase 16, #5a), for `=M` of
   standard input; `tools/normalize` makes `.ds =M` a fixed token, the
   time a checkout gives a case's file.
-- Compared with the reference on atla (`LC_ALL=C.UTF-8`): 15
+- Compared with the reference on Fedora (`LC_ALL=C.UTF-8`): 15
   languages over 14 samples, plain and `-x` (420 runs), and every
   upstream source file as C, C++, sh and Pascal (1044 runs), the same
   but for #1b in `tbl/t8.c` and `tbl/tu.c`; tab widths after every
@@ -8144,7 +8144,7 @@ What was done (2026-12-16, poc 0.20.0):
 #### Phase 16.1, chunk 3: vgrind (Done)
 
 The survey of `vgrind.sh` and `vgrind.1.in` (2026-12-16, the
-reference on atla):
+reference on Fedora):
 
 - The pipeline is `vfontedpr args | troff -i -t troffopts macros - |
   dpost dpostopts | lp lpopts`; with `-t`, troff's ditroff is the
@@ -8223,7 +8223,7 @@ tests passed there, and poroff's tests pass there.
 #### Phase 16.2, chunk 1: picpack (Done, 2026-12-16, poc 0.20.0)
 
 The survey of `picpack/picpack.c` (2026-12-16, the reference on
-atla):
+Fedora):
 
 - Each input file is read twice: first for its picture requests, each
   picture put out once across all the files, as `\!x X InlinePicture
@@ -8266,7 +8266,7 @@ the tests pass on the five x86 BSD hosts (2026-12-16).
 
 mpm (`mpm/*.cc`, the Lucent Public License 1.02) is `pm`, the page
 maker `-mpm` runs its output through (`.pi`). The survey (2026-12-16,
-the reference on atla):
+the reference on Fedora):
 
 - pm reads troff's ditroff, cuts it into slugs (a line's text, a
   space, a page break, the `x X` commands `-mpm`'s macros put out),
@@ -8318,7 +8318,7 @@ The user's choices (2026-12-16):
   direction, so both sides' count becomes `@N@`.
 - pm has a man page of its own (none upstream), `man/man1/pm.1.in`.
 
-Done (2026-12-16, poc 0.20.0, on atla):
+Done (2026-12-16, poc 0.20.0, on Fedora):
 
 - `src/PmSlug.Mod` (slug.cc, misc.cc: reading the ditroff into
   slugs), `src/PmRange.Mod` (range.cc, queue.cc's queues: ranges and
@@ -8353,15 +8353,15 @@ Done (2026-12-16, poc 0.20.0, on atla):
   is paged now (still `.differs`, by its `EE` strings); seven `-mpm`
   runs in `test/corpus.txt` (tbl's `tbl.doc` and four podoc ms files
   through troff, two through dpost), all the same as the reference's.
-- Verified on atla: `make test` passes; `make valgrind VGTOOLS=pm`
+- Verified on Fedora: `make test` passes; `make valgrind VGTOOLS=pm`
   is clean on 32 of 32; `make compare` gives 573 of 586, the other
   thirteen agreed, as before.
 - The hosts (2026-12-16): the first run failed troff's `pm-eq` on all
   six, since `make test` didn't build `build/libexec/poroff/pm` before
-  troff's cases (atla had it from earlier builds); the GNUmakefile now
+  troff's cases (Fedora had it from earlier builds); the GNUmakefile now
   makes troff's cases depend on it, as vgrind's do on vfontedpr. With
-  that, `make test` passes from a clean tree on atla, and on the five
-  x86 BSD hosts and sadric (pounix 9d4b4f7 installed there first, its
+  that, `make test` passes from a clean tree on Fedora, and on the five
+  x86 BSD hosts and Debian arm64 (pounix 9d4b4f7 installed there first, its
   tests passing).
 
 #### Phase 16.2, chunk 3: dhtml (Done, 2026-12-16)
@@ -8369,7 +8369,7 @@ Done (2026-12-16, poc 0.20.0, on atla):
 dhtml (`troff/troff.d/dhtml`: main.c, dhtml.l, tr_out.c, char.c,
 lib.c, bst.c; Carsten Kunze's BSD 2-Clause licence) sets `troff
 -Thtml`'s ditroff as HTML5. The survey (2026-12-16, the reference on
-atla):
+Fedora):
 
 - poroff's troff already gives the reference's `-Thtml` ditroff;
   upstream's `devhtml/CHAR`, the character names' HTML, was missing
@@ -8407,7 +8407,7 @@ The user's choices (2026-12-16):
 - **#8b**: after a change back to R or S, the size's span opened again
   (raised after the first version was done).
 
-Done (2026-12-16, poc 0.20.0, on atla):
+Done (2026-12-16, poc 0.20.0, on Fedora):
 
 - `src/dhtml.Mod`, its header saying what of the C it keeps and where
   it differs; `data/font/devhtml/CHAR`, upstream's; and
@@ -8428,7 +8428,7 @@ Done (2026-12-16, poc 0.20.0, on atla):
   res 72`); 26 dhtml runs in `test/corpus.txt` (the 24 man pages
   through `troff -Thtml -mandoc`, and two podoc ms files, one with
   `-t`), 12 the same as the reference's and 14 the same when set.
-- Verified on atla: `make test` passes; `make valgrind VGTOOLS=dhtml`
+- Verified on Fedora: `make test` passes; `make valgrind VGTOOLS=dhtml`
   is clean on 16 of 16; `make compare` gives 599 of 612 (23 of them when set), the other
   thirteen agreed, as before.
 
@@ -8506,7 +8506,7 @@ the input.
 - The oracle: otfdump.c built against `tools/afmdump.patch`'s otf.c
   and afm.c (copied beside them, since its quoted `#include` finds
   its own directory's otf.c first), so the agreed RoffOtf differences
-  are made in the C too. On atla poroff's otf_info gives the same as
+  are made in the C too. On Fedora poroff's otf_info gives the same as
   that build on all 97 fonts of `test/otf` (but the two directories,
   #7b) and on 1031 fonts under `/usr/share/fonts` and a user's
   fonts, but one: Crimson Text Bold Italic's `cedilla` of 30098 font
@@ -8514,7 +8514,7 @@ the input.
   bits). Against the unpatched reference 25 of the 97 differ, each by
   an agreed RoffOtf difference or #7b; it crashes on three.
 - `tools/checkmodules` takes an underscore in a module's name.
-- Verified on atla: `make test` passes (troff's and dpost's cases
+- Verified on Fedora: `make test` passes (troff's and dpost's cases
   unchanged); `make valgrind VGTOOLS=otf_info` is clean on 24 of 24;
   `make compare` gives 599 of 612 (23 of them when set), the other
   thirteen agreed, as before. The tests pass on the five x86 BSD
@@ -8555,16 +8555,16 @@ ta's last choices (2026-12-16, raised while it was written):
 - The corpus: a `ta -w` run for each of its 75 dpost runs, 74 the
   same as the reference's, the other `tbl.doc` under `-mpm`, whose
   "unknown input character" is the agreed #3b.
-- Verified on atla (poc 0.21.0, the libraries rebuilt with it):
+- Verified on Fedora (poc 0.21.0, the libraries rebuilt with it):
   `make test` passes; `make compare` gives 673 of 687 (23 of them
   when set), the other fourteen agreed; `make valgrind` is clean
   over every tool's cases (ta's 49 of 49).
-  The tests pass on the five x86 BSD hosts and sadric, which now
+  The tests pass on the five x86 BSD hosts and Debian arm64, which now
   have poc 0.21.0, with pounicode, pounix (its Phase 18's working
   tree), pofonts and poDateTime rebuilt with it there, their own tests
   passing.
 
-At 844dcd7 the tests pass on the six (2026-12-17, poc 0.21.0, rackhir
+At 844dcd7 the tests pass on the six (2026-12-17, poc 0.21.0, FreeBSD arm64
 with pounicode, pounix af60681, pofonts and poDateTime built again with
 it there, their own tests passing first): with Phases 16.1 to 16.3
 done, every upstream tool poroff ports is ported. Phase 16.4 waits
@@ -8614,9 +8614,9 @@ until the user asks for it.
     `DrawPath`'s usual operators understood.
   - #7a: `x X PI` takes JPEG and PNG too, known by their first bytes.
   - #8a: streams compressed with Flate through polibz, a new library
-    for poroff, to be installed on the six and sadric.
+    for poroff, to be installed on the six and Debian arm64.
   - #9a: case tests byte for byte (with an option leaving streams
-    uncompressed), and `make compare` on atla setting the corpus's
+    uncompressed), and `make compare` on Fedora setting the corpus's
     dpost documents both ways, `dpost | ps2pdf` against `dpdf`, by
     `pdftotext` and by gs's pixels.
   - #10a: when dpdf is done, podoc's `--pdf-engine=poroff` (on its
@@ -8631,7 +8631,7 @@ until the user asks for it.
 
 #### Phase 16.4, chunk 7: the corpus and the hosts (Done, 2026-12-18)
 
-A survey (2026-12-18, on atla, gs 10.06.0, poppler 26.01.0): each of
+A survey (2026-12-18, on Fedora, gs 10.06.0, poppler 26.01.0): each of
 the corpus's 75 dpost runs, its ditroff from poroff's own tools, set
 by `dpost | ps2pdf` and by `dpdf` (dpost's `-e4` warned of and passed
 over), and the two PDFs compared:
@@ -8676,9 +8676,9 @@ choices were #1a, keep the silence; #1b, warn once for each name in
 each font, "character NAME is in no font: left out", exit status 0;
 #1c, warn every time. The user then had the font set's name added:
 "character NAME is in no font (font F): left out". Done (2026-12-18,
-on atla): `DpostCore.NoFont` and `NoFontCode` warn, keyed by the font's name and the character's;
-both programs' `Put1` says whether it set the character. Tests:
-`test/cases/dpost/char-missing` (`.differs`) and
+on Fedora): `DpostCore.NoFont` and `NoFontCode` warn, keyed by the font's
+name and the character's; both programs' `Put1` says whether it set the
+character. Tests: `test/cases/dpost/char-missing` (`.differs`) and
 `test/cases/dpdf/char-missing`; the warnings now in eight of dpost's
 cases (`afm-e1` to `afm-e5`, `afm-text`, `afm-vectors`, `specials`,
 each `.differs`) and dpdf's `charlib-ps`. The output is the
@@ -8698,7 +8698,7 @@ the standard encoding, not Symbol or ZapfDingbats. `tools/mkurwtests`
 gives the test StandardSymbolsPS.otf such a cmap, and
 `test/cases/dpdf/corpus-tbl-mid-sq` fails without the fix.
 
-The comparison, the user's #9a, as a tool (2026-12-18, on atla, gs
+The comparison, the user's #9a, as a tool (2026-12-18, on Fedora, gs
 10.06.0, poppler 26.01.0): `make pdfcompare` (`tools/pdfcompare`,
 `UPSTREAM` upstream's source tree) sets the corpus's dpost runs with
 poroff's tools, through `dpost | ps2pdf -sPAPERSIZE=letter` (ps2pdf's
@@ -8730,9 +8730,9 @@ drift, an upstream quirk, not a memory bug (#2b would have fixed it,
 a difference from the reference).
 
 The hosts (2026-12-18, poc 0.21.0): at 35b1544 the tests pass on the
-six, rackhir with polibz 41f9ec9 and pofonts 966cb54 installed for it
+six, FreeBSD arm64 with polibz 41f9ec9 and pofonts 966cb54 installed for it
 that day (each from a `git archive`, its tests passing there first);
-cymoril skips dpdf's four SVG cases, its rsvg-convert 2.40.21 older
+OpenBSD i386 skips dpdf's four SVG cases, its rsvg-convert 2.40.21 older
 than they need. Chunk 7 is done, and with it Phase 16.4; #10a,
 podoc's `--pdf-engine=poroff` through dpdf, is podoc's work.
 
@@ -8748,7 +8748,7 @@ PS` and `PSSetup` warned of, JPEG and PNG), the user's choices
   page. Full PDF is read: a cross-reference table or stream, object
   streams (PDF 1.5) and their Flate data through polibz, since
   pdfTeX's, cairo's and Office's PDFs use them (rsvg-convert's
-  output on atla does). EPS through gs takes the same reader.
+  output on Fedora does). EPS through gs takes the same reader.
 - #2a: an SVG picture is made a PDF by `rsvg-convert -f pdf`, found
   on `PATH`, and placed as a PDF picture; without rsvg-convert it is
   warned of and left out, as EPS is without gs.
@@ -8765,7 +8765,7 @@ JPEG and PNG; (3) SVG; (4) dpost's PDF and SVG (#3b).
 
 ##### Phase 16.4, chunk 6, part 1: PDF, EPS and PostScript (Done)
 
-Done (2026-12-17, poc 0.21.0, on atla):
+Done (2026-12-17, poc 0.21.0, on Fedora):
 
 - `src/DpostPicture.Mod` (CDDL, from dpost's `picture`): the parsing
   of `x X PI` and `x X InlinePicture` that dpost and dpdf share, so
@@ -8814,18 +8814,18 @@ Done (2026-12-17, poc 0.21.0, on atla):
   reuse, `-O`), `pic-eps-place`, `pic-eps-inline`, `pic-ps-pages`,
   `pic-ps-errors`, and dpost's eleven `pic-*` cases run through dpdf
   (`dpost-pic-*`). The cases whose pictures go through gs give the
-  same bytes under gs 10.06.0 (atla), 10.07.1 (OpenBSD) and 10.08.0
+  same bytes under gs 10.06.0 (Fedora), 10.07.1 (OpenBSD) and 10.08.0
   (FreeBSD, NetBSD), since dpdf copies only what gs's page draws, not
   its Producer or dates; a marker that skipped them under another gs
   was tried and dropped (2026-12-17).
 - `make test` passes, and `make valgrind` is clean on dpdf's 106
-  cases and dpost's 183 (atla, 2026-12-17). gs runs, so the five x86
+  cases and dpost's 183 (Fedora, 2026-12-17). gs runs, so the five x86
   BSD hosts: there `make test` passes, and dpdf's 106 cases,
   the gs ones among them (2026-12-17).
 
 ##### Phase 16.4, chunk 6, part 2: JPEG and PNG (Done)
 
-Done (2026-12-17, poc 0.21.0, on atla): `src/DpdfImage.Mod`. A JPEG's
+Done (2026-12-17, poc 0.21.0, on Fedora): `src/DpdfImage.Mod`. A JPEG's
 data is put in as it is (`/DCTDecode`); a PNG's IDAT data is put in as
 it is, with PNG's predictors (`/Predictor 15`), when it is grey, RGB
 or paletted with no `tRNS` and isn't interlaced, else it is decoded
@@ -8843,7 +8843,7 @@ is warned of as too large. The test pictures are made by
 pinned, so they are the same every run), and nine cases
 (`test/cases/dpdf/img-*`) place them.
 
-Checked on atla: every image's samples, as pdfimages gives them back,
+Checked on Fedora: every image's samples, as pdfimages gives them back,
 are Pillow's decoding of the picture (the 16-bit ones compared raw),
 alpha and keys included; pdftoppm draws the EXIF orientations 3 and 6
 as Pillow's `exif_transpose` turns them, and the CMYK JPEG not
@@ -8868,7 +8868,7 @@ The user's choices (2026-12-17, "#1a #2a #3a #4a"):
 
 ##### Phase 16.4, chunk 6, part 3: SVG (Done)
 
-Done (2026-12-17, poc 0.21.0, on atla): DpdfPicture makes an SVG
+Done (2026-12-17, poc 0.21.0, on Fedora): DpdfPicture makes an SVG
 picture PDF through `rsvg-convert -f pdf` (RoffPipe) and places it as
 part 1 places a PDF; rsvg-convert takes CSS's 96 px to the inch, so a
 `width="3in"` picture is 216 points. The user's choices (2026-12-17,
@@ -8894,7 +8894,7 @@ part 1 places a PDF; rsvg-convert takes CSS's 96 px to the inch, so a
 - #4b: `RSVG_CONVERT` names the program, given rsvg-convert's
   arguments; unset or empty, `rsvg-convert`.
 - #5b: librsvg is installed on the hosts and the cases run the real
-  program; their expected bytes are atla's (rsvg-convert 2.62.3).
+  program; their expected bytes are Fedora's (rsvg-convert 2.62.3).
 
 Tests: `tools/mkpictests` writes `shapes.svg` (3 by 2 inches, a
 viewBox, a half-transparent circle), `shapes.svgz`, `viewbox.svg` (a
@@ -8906,10 +8906,10 @@ found, the in-line copy's not), `svg-errors`, `svg-bad` and
 `svg-noprog` place them. Checked by hand: pdftoppm draws them where
 and as the flags say, the styled picture green from its file and
 black in-line; `qpdf --check` passes. dpdf's 120 cases and dpost's
-183 pass on atla.
+183 pass on Fedora.
 
-On the hosts (2026-12-17): rsvg-convert 2.62.1 (jherek) gives atla's
-bytes, but cymoril's 2.40.21, the old C librsvg and OpenBSD i386's
+On the hosts (2026-12-17): rsvg-convert 2.62.1 (OpenBSD amd64) gives Fedora's
+bytes, but OpenBSD i386's 2.40.21, the old C librsvg and its
 only one, takes an inch as 90 px and writes the pixels as points (a
 3-inch picture 270 points), ignores `<?xml-stylesheet?>` and words its
 errors otherwise. The user's choices (2026-12-17, "#1a #2a #3b"):
@@ -8923,15 +8923,15 @@ errors otherwise. The user's choices (2026-12-17, "#1a #2a #3b"):
 - #3b: `svg-bad`'s `<name>.errsed` puts `...` for rsvg-convert's own
   message, so the case checks dpdf's part alone.
 
-`make test` passes on atla and valgrind is clean on dpdf's 121 runs
+`make test` passes on Fedora and valgrind is clean on dpdf's 121 runs
 and dpost's 183. Since the change touches running a program, the
 five x86 BSD hosts: `make test` passes on all five, dpdf's 120 cases
-on four and 116 on cymoril, its four SVG cases skipped there
+on four and 116 on OpenBSD i386, its four SVG cases skipped there
 (2026-12-17).
 
 ##### Phase 16.4, chunk 6, part 4: dpost's PDF and SVG pictures (Done)
 
-Done (2026-12-18, poc 0.21.0, on atla):
+Done (2026-12-18, poc 0.21.0, on Fedora):
 heirloom's dpost copies any picture into its output as PostScript, so
 a PDF or SVG picture breaks the page; poroff's dpost now makes them
 EPS through outside programs, in `src/DpostConvert.Mod`, and places
@@ -8982,16 +8982,16 @@ small test fonts) but `svg-place`'s 0.4%, where at 300 dpi a border
 cut by the picture's box is a pixel wider in dpdf's; the messages are
 dpdf's, word for word.
 
-`make test` passes on atla, and `make valgrind VGTOOLS="dpost dpdf"`
+`make test` passes on Fedora, and `make valgrind VGTOOLS="dpost dpdf"`
 is clean on dpost's 191 runs and dpdf's 121 (2026-12-18). Dropping
 the check for a page printed fails `pic-convert-off`, as it should.
 Since the change runs programs, the five x86 BSD hosts: `make test`
 passes on all five, dpost's 189 cases on each, dpdf's 120 on four and
-116 on cymoril, its four SVG cases skipped (2026-12-18).
+116 on OpenBSD i386, its four SVG cases skipped (2026-12-18).
 
 #### Phase 16.4, chunk 5: PDF marks and links
 
-Done (2026-12-17, poc 0.21.0, on atla): `x X PDFMark`, `Anchor`,
+Done (2026-12-17, poc 0.21.0, on Fedora): `x X PDFMark`, `Anchor`,
 `Link`, `ULink` and the links' colors and borders, made what ps2pdf
 makes of dpost's pdfmarks. The user's choices (2026-12-17, "#1a #2a
 #3a. Add a todo to fix the problem with dpost. #4a #5a #6a #7a #8a"):
@@ -9045,19 +9045,20 @@ gained `parent`, set by `OrderBookmarks`.
   names the manual never anchors (which ps2pdf keeps, pointing
   nowhere).
 - `make test` passes, and `make valgrind VGTOOLS=dpdf` is clean on its
-  81 cases, and `VGTOOLS=dpost` on dpost's (atla, 2026-12-17). Pure
-  Oberon, so atla alone.
+  81 cases, and `VGTOOLS=dpost` on dpost's (Fedora, 2026-12-17). Pure
+  Oberon, so Fedora alone.
 - Added after 877b2c4, at the user's request (2026-12-17): a link to a
   name anchored only where no page is shown is warned of as that
   ("anchored only where no page is shown: left out"), not as never
   anchored; and `-u` warns of each anchor on a page shown that no link
   goes to, at the line of the anchor shown, a link made where no page
   is shown counting as one (bookmarks are not anchors). New case
-  `anchors-unlinked` (`-u -o1`). `make test` passes, and `make valgrind VGTOOLS=dpdf` is clean on its 82 cases (atla, 2026-12-17).
+  `anchors-unlinked` (`-u -o1`). `make test` passes, and `make valgrind
+  VGTOOLS=dpdf` is clean on its 82 cases (Fedora, 2026-12-17).
 
 #### Phase 16.4, chunk 4: drawing, colors and charlib
 
-Done (2026-12-17, poc 0.21.0, on atla): `make test` passes, and `make
+Done (2026-12-17, poc 0.21.0, on Fedora): `make test` passes, and `make
 valgrind VGTOOLS=dpdf` is clean on its 25 cases. The paper's boxes and `-p` were written in chunk 2, so this
 chunk is `\D`'s drawing, the colors, `BeginPath` and `DrawPath`, the
 baselines, and devpost's charlib characters (chunk 2's #5a). PDF
@@ -9093,7 +9094,7 @@ The user's choices (2026-12-17, "#1a #2a #3b #4a #5a"):
   a chunk of their own before marks and links, with Type 1 fonts
   embedded as subsets (part 2's #2b).
 
-Part 1, drawing, colors and paths (2026-12-17, poc 0.21.0, on atla):
+Part 1, drawing, colors and paths (2026-12-17, poc 0.21.0, on Fedora):
 - `src/dpdf.Mod` draws `\D`'s lines, circles, ellipses, arcs (as
   Bézier curves of at most a quarter turn each), splines and polygons,
   with dpost.ps's line width (`-w`, 0.3 points at 10 points, at the
@@ -9122,7 +9123,7 @@ Part 1, drawing, colors and paths (2026-12-17, poc 0.21.0, on atla):
   nothing in PDF) and those two, 12 in all, each passing `qpdf
   --check` and gs; every dpdf case's output changed by the `1 J` alone.
 
-Part 2, charlib (2026-12-17, poc 0.21.0, on atla):
+Part 2, charlib (2026-12-17, poc 0.21.0, on Fedora):
 - `src/dpdf.Mod` draws a character of code below 32 (devpost's) or
   with no name in its AFM font (devps's, from `RoffAfm.AddCharlib`)
   as its `build_` procedure does, named as dpost names it (`lastc`,
@@ -9167,19 +9168,19 @@ Part 2, charlib (2026-12-17, poc 0.21.0, on atla):
   dpdf's pixels there; both write a width of 7.2 units). Reverse video
   with a charlib character is the same; Lb is warned of.
 - Cases: `charlib-post`, `charlib-ps`, `charlib-rv`.
-- The chunk passes on atla alone (no floating point beyond dpdf's own,
+- The chunk passes on Fedora alone (no floating point beyond dpdf's own,
   nothing new of the system's): `make test` passes, and `make valgrind
   VGTOOLS=dpdf` is clean on its 25 cases.
 
 #### Phase 16.4, chunk 4a: fonts mounted by path and supplied
 
-Done (2026-12-17, on atla, poc 0.21.0): parts 1 and 2 below. Chunk 4's #5a gave these fonts a chunk of their own, before
-marks and links. troff writes a font mounted by its path as `x font N
-name path`, the name its PostScript name (RoffOtf's), and `x X
-SupplyFont name path` only when `.fp` has its fourth argument. RoffOtf
-keeps each character's glyph id (`gid`); `OpenTypeSubset` keeps glyph
-ids, a TrueType subset with no cmap, a CID-keyed CFF's CIDs its ids.
-The user's choices (2026-12-17, "#1a #2a #3a #4a #5a #6a"):
+Done (2026-12-17, on Fedora, poc 0.21.0): parts 1 and 2 below. Chunk 4's #5a
+gave these fonts a chunk of their own, before marks and links. troff writes a
+font mounted by its path as `x font N name path`, the name its PostScript
+name (RoffOtf's), and `x X SupplyFont name path` only when `.fp` has its
+fourth argument. RoffOtf keeps each character's glyph id (`gid`);
+`OpenTypeSubset` keeps glyph ids, a TrueType subset with no cmap, a CID-keyed
+CFF's CIDs its ids. The user's choices (2026-12-17, "#1a #2a #3a #4a #5a #6a"):
 - #1a: a TrueType font is a Type 0 font, Identity-H, its descendant a
   CIDFontType2 (CIDToGIDMap Identity), its text two-byte glyph ids,
   with `W` and a ToUnicode map; a CID-keyed CFF font the same, its
@@ -9200,7 +9201,7 @@ The user's choices (2026-12-17, "#1a #2a #3a #4a #5a #6a"):
 
 ##### Phase 16.4, chunk 4a, part 1: OpenType, TrueType, PFA and PFB
 
-Done (2026-12-17, on atla, poc 0.21.0). DpostSupply checks a supplied
+Done (2026-12-17, on Fedora, poc 0.21.0). DpostSupply checks a supplied
 file as before (dpost's messages, exit status and `-I` unchanged) and
 now tells its caller the file's path and type (`Supplied`); dpdf
 gives DpdfEmbed each supplied font and each font mounted by path, and
@@ -9249,7 +9250,7 @@ CFF font.
   mounted by path and supplied, with accents, ligatures and dashes),
   dpdf's page draws as `dpost | ps2pdf`'s does in poppler.
 - `make test` passes, and `make valgrind` is clean on dpdf's 73 cases
-  and dpost's 183 (atla, 2026-12-17). Pure Oberon, so atla alone.
+  and dpost's 183 (Fedora, 2026-12-17). Pure Oberon, so Fedora alone.
 - The user's #2a (2026-12-17): DpdfEmbed reads an OpenType font's
   PostScript name through pofonts' `OpenType.PostScriptName` (its
   Phase 2, 931ee94), which checks name ID 6 against the
@@ -9257,11 +9258,11 @@ CFF font.
   printable characters), so poroff and polout read it alike; pofonts
   must be at 931ee94 or later. Built again from clean against it,
   `make test` passes and valgrind is clean on dpdf's 73 cases and
-  dpost's 183, no case's output changed (atla, 2026-12-17).
+  dpost's 183, no case's output changed (Fedora, 2026-12-17).
 
 ##### Phase 16.4, chunk 4a, part 2: Type 1 subsets
 
-Done (2026-12-17, on atla, poc 0.21.0). Chunk 4's #2b: DpdfEmbed's
+Done (2026-12-17, on Fedora, poc 0.21.0). Chunk 4's #2b: DpdfEmbed's
 `Type1Subset` decrypts a Type 1 font's private part, keeps its
 CharStrings' `.notdef`, the glyphs the document shows and, until none
 is added, the base and accent of each kept glyph built by `seac`
@@ -9299,7 +9300,7 @@ and the supplied PFA and PFB alike.
   the whole fonts gave 5.0 MB, drawing the same in ghostscript and
   poppler; `qpdf --check` finds no errors.
 - `make test` passes, and `make valgrind VGTOOLS=dpdf` is clean on its
-  74 cases (atla, 2026-12-17). Pure Oberon, so atla alone.
+  74 cases (Fedora, 2026-12-17). Pure Oberon, so Fedora alone.
 
 #### Phase 16.4, chunk 3: embedded fonts
 
@@ -9337,7 +9338,7 @@ The user's choices (2026-12-17, "#1a #2a #3b #4a"):
   so their output is the same on every host; the system's fonts are
   checked only by `make compare`.
 
-Progress (2026-12-17, poc 0.21.0, on atla):
+Progress (2026-12-17, poc 0.21.0, on Fedora):
 - `src/DpdfUrw.Mod` reads `URWFONTDIRS` (the environment's, else
   `RoffConfig.UrwFontDirs`, written by `tools/mkconfig` from the make
   variable) and finds a standard font's URW file: its 2020 `.otf` in
@@ -9373,7 +9374,7 @@ Progress (2026-12-17, poc 0.21.0, on atla):
   cases `urw-forms` (each kind of file), `urw-missing` (no font found)
   and `urw-noglyph` (a glyph the embedded font hasn't). Every expected
   PDF passes `qpdf --check` and goes through gs with no message.
-- `make test` and `make valgrind VGTOOLS=dpdf` pass on atla, and
+- `make test` and `make valgrind VGTOOLS=dpdf` pass on Fedora, and
   valgrind is clean on `text`, `text-more` and `fonts-all` with
   Fedora's fonts. polibz (41f9ec9, from a `git archive`, its tests
   passing there) was installed on the five x86 BSD hosts, and then
@@ -9395,7 +9396,7 @@ The choices this raised, the user's answer "#1a but add a warning.
 
 With them, dpdf's 10 cases pass, `fonts-all`'s PDF passing `qpdf
 --check` and gs, and valgrind is clean on `fonts-all` with Fedora's
-fonts (2026-12-17, on atla).
+fonts (2026-12-17, on Fedora).
 
 #### Phase 16.4, chunk 2: text in the standard fonts
 
@@ -9412,7 +9413,7 @@ The user's choices (2026-12-17, "#1b #2a #3a #4a #5a"):
 - #5a: devpost's charlib characters are drawn in PDF in chunk 4, the
   logos' bitmaps as image masks.
 
-Findings so far (2026-12-17, on atla): dpdf against `dpost | ps2pdf
+Findings so far (2026-12-17, on Fedora): dpdf against `dpost | ps2pdf
 -sPAPERSIZE=letter` over dpost's 150 cases with no `.status`, rendered
 by gs at 100 dpi with no antialiasing, a pixel counted only with none
 within one pixel in the other:
@@ -9450,14 +9451,14 @@ The choices these raised, the user's answer "#1a #2a #3c"
 3. An `N` code no glyph of the font has (`N300` in a devpost font).
    #3c: dpdf draws nothing and warns of it, each time.
 
-Done (2026-12-17, poc 0.21.0, on atla, 91aab30): dpdf's 7 cases in
+Done (2026-12-17, poc 0.21.0, on Fedora, 91aab30): dpdf's 7 cases in
 `test/cases/dpdf` (`-d`, `SOURCE_DATE_EPOCH=0`, each PDF passing
 `qpdf --check`) pass, `make test` passes, and `make valgrind` is
 clean over every tool's cases, dpdf's 7 runs among them.
 
 #### Phase 16.4, chunk 1: the shared core
 
-Done (2026-12-17, poc 0.21.0, on atla). `src/DpostCore.Mod` (CDDL,
+Done (2026-12-17, poc 0.21.0, on Fedora). `src/DpostCore.Mod` (CDDL,
 from dpost.c and misc.c) holds what dpost does that writes nothing:
 `conv`, `devcntrl` and `arguments`, the state they keep (the device,
 resolution, font, size, position, the paper's boxes, the links'
@@ -9484,7 +9485,7 @@ Recorded as they come up.
 - Character names that heirloom's table (`unimap.c`) lacks: the user
   has wanted names it doesn't have. Perhaps the Adobe Glyph List,
   which the font library has (decision 12).
-- Done (2026-12-18, on atla, poc 0.21.0). The user's choices
+- Done (2026-12-18, on Fedora, poc 0.21.0). The user's choices
   (2026-12-18, "#1a #2a #3a #4a"):
   - #1a: the Adobe Glyph List is asked after heirloom's table, so
     nothing the table answers changes (`hyphen` stays U+2011 in
@@ -9517,7 +9518,7 @@ Recorded as they come up.
   without `More` fails `glyph-names`.
 - `make test` passes, valgrind is clean on troff's, nroff's and
   dpdf's cases, and `make compare` gives 658 of 687 (2026-12-18, on
-  atla): the fourteen agreed before, and fifteen from this work and
+  Fedora): the fourteen agreed before, and fifteen from this work and
   17.12's. Two differ in output, by #3a: the Libertine manuals
   (`doc/fonts` and `doc/just` through dpost), where troff now sets
   U+1D544 to U+1D550, the double-struck letters heirloom's table
@@ -9563,7 +9564,7 @@ Recorded as they come up.
   `bdon` and its kin.
 - The mechanism is already there, from the C (TroffTerminal's
   `Ptout1` writes the table's strings when they are set). Tried on
-  atla (2026-12-13, poc 0.20.0) with a copy of `tab.utf8` carrying
+  Fedora (2026-12-13, poc 0.20.0) with a copy of `tab.utf8` carrying
   those codes, through `nroff -F<dir>/tab. -Tutf8`: poroff's output
   was the same as the reference nroff's byte for byte, and showed
   bold and italic on the terminal.
@@ -9585,7 +9586,7 @@ Recorded as they come up.
   util-linux's, drop an ESC and the one character after it unless it
   is `7`, `8` or `9`, so `\033[1m` comes out as `1m`; `-p` passes the
   two through but counts the rest (`1m`) as columns, so a tab after
-  it lands wrong (checked on atla, 2026-12-13: poroff's `col` and the
+  it lands wrong (checked on Fedora, 2026-12-13: poroff's `col` and the
   reference's give the same). poroff's `col` will read a whole
   control sequence (ESC `[`, its parameters, its final character) as
   one: without `-p` it drops it, so `col -b` gives clean text; with
@@ -9594,7 +9595,7 @@ Recorded as they come up.
   its tests. (groff's answer, turning the codes off before `col`,
   would leave `-Tansi` unusable for tables with boxes, which need
   `col`.)
-- Chunk 1 (2026-12-16, poc 0.20.0, on atla): `data/nterm/tab.ansi`
+- Chunk 1 (2026-12-16, poc 0.20.0, on Fedora): `data/nterm/tab.ansi`
   (`tab.utf8` with the name `ansi` and the five codes), read by
   TroffTerm as UTF-8 under a UTF-8 locale with a flag `ansi`;
   TroffTerminal's `EndLine` turns italic and bold off at each line's
@@ -9631,7 +9632,7 @@ Recorded as they come up.
   - #4a: `black` is the terminal's default colour (39, and 49 for a
     background), since `.CL` with no arguments sets `black` back, and
     a terminal's text may be light on dark.
-- Chunk 2, `.cu` (2026-12-16, poc 0.20.0, on atla, #1b): under
+- Chunk 2, `.cu` (2026-12-16, poc 0.20.0, on Fedora, #1b): under
   `-Tansi`, TroffTerminal's `GetText` puts each run of `.cu`'s text
   (characters in the underline font while `.cu` is in force) between
   two new zero-width extended functions, `CuOn` and `CuOff`
@@ -9649,7 +9650,7 @@ Recorded as they come up.
   (`.differs`), and `ansi-fonts` made again (a change between B and
   BI now writes only italic's code). `make test` and `make valgrind`
   (nroff) pass, and `make compare` is unchanged (566 of 579).
-- Chunk 3, color (2026-12-16, poc 0.20.0, on atla, #2b #4a): under
+- Chunk 3, color (2026-12-16, poc 0.20.0, on Fedora, #2b #4a): under
   `-Tansi`, TroffOut's `Pchar` gathers the text of a `\X` (between
   its `XOn` and `XOff`) and hands it to a hook, `xcopy`, which
   TroffTerminal sets to `XCopy`: a `SetColor` value read as dpost's
@@ -9662,7 +9663,7 @@ Recorded as they come up.
   in millionths, as integers, so no machine's floating point enters.
   Case `test/cases/nroff/ansi-color` (`.differs`). `make test`,
   `make valgrind` (nroff) and `make compare` (566 of 579, unchanged)
-  pass on atla, and the tests of chunks 1 to 3 together pass on the
+  pass on Fedora, and the tests of chunks 1 to 3 together pass on the
   five x86 BSD hosts (2026-12-16).
 
 ### Phase 17.5: `PROGRAM_PREFIX`, the commands installed under a prefix (Done, 2026-12-16)
@@ -9746,7 +9747,7 @@ Recorded as they come up.
   guide (`installing.md` now says how the layout differs from
   upstream's). The entries of earlier phases keep the paths they
   were written with.
-- Verified on atla (2026-12-16, poc 0.20.0): `make test` passes;
+- Verified on Fedora (2026-12-16, poc 0.20.0): `make test` passes;
   `make valgrind` is clean; `make compare` gives 566 of 579, the
   other thirteen agreed, as before the move;
   the man pages installed name only `lib/poroff/...` paths; an
@@ -9755,9 +9756,9 @@ Recorded as they come up.
   hosts (2026-12-16).
 
 - All six (2026-12-16): at 259f7da, which holds Phases 16.1 and
-  17.6, `gmake test` passes on the six BSD hosts, rackhir among them
-  (pounix 9d4b4f7 installed there). sadric, unreachable from the
-  network atla was on, is still to have pounix 9d4b4f7 and the run.
+  17.6, `gmake test` passes on the six BSD hosts, FreeBSD arm64 among them
+  (pounix 9d4b4f7 installed there). Debian arm64, out of reach
+  that day, is still to have pounix 9d4b4f7 and the run.
 
 ### Phase 17.7: The standard layout, the data apart from the programs (Done, 2026-12-16)
 
@@ -9853,7 +9854,7 @@ Recorded as they come up.
   vgrind; `data/reftools/papers` is `data/papers`; `tools/installdata`
   and `tools/installman` take the three directories and the prefix;
   `make install` writes `$(DATADIR)/installed-files` and `make
-  uninstall` reads it. Verified on atla: `make test`, `make compare`
+  uninstall` reads it. Verified on Fedora: `make test`, `make compare`
   (566 of 579, the other thirteen agreed) and `make valgrind` (clean);
   and a scratch check of four installs, each uninstalled leaving
   nothing: the default layout over an old `lib/poroff` (its
@@ -9930,7 +9931,7 @@ each, checked by hand):
   header). The new entries keep their groups short, so the reference
   runs them too.
 
-Checks on atla:
+Checks on Fedora:
 
 - Each language has a case in `test/cases/vfontedpr`: `lang-oberon2`,
   `lang-ada`, `lang-lisp` and `lang-scheme`. The reference vfontedpr
@@ -9967,7 +9968,7 @@ Checks on atla:
   text. Under the default options dpost writes the C's numbers, so its
   other cases are unchanged. Under `-m .5`, `-x 1 -y 1`,
   `-p landscape` and `-a 2 -m .7 -y -1`, `dpost | ps2pdf` gives the
-  same `/XYZ` view and link `/Rect` as dpdf (2026-12-18, on atla).
+  same `/XYZ` view and link `/Rect` as dpdf (2026-12-18, on Fedora).
   dpost's `-n` (forms per page) moves the page too, and is left out
   of the views, as dpdf has no `-n`. Cases: `test/cases/dpost/view-*`;
   `docs/user/differences.md`, "Destinations under ...".
@@ -9986,7 +9987,7 @@ Checks on atla:
   `/All` over DeviceCMYK, as ps2pdf makes it), the colour bars in
   DeviceCMYK. Nothing is drawn without a TrimBox or with no page set.
   At 200 dpi the marks are the same as `dpost -M all | ps2pdf`'s
-  but for two pixels' anti-aliasing (2026-12-18, on atla). Cases:
+  but for two pixels' anti-aliasing (2026-12-18, on Fedora). Cases:
   `test/cases/dpdf/marks-*`.
 - The user's choices (2026-12-18, "#1a #2a #3a #4b"; #3a is Phase
   17.10's):
@@ -9999,7 +10000,7 @@ Checks on atla:
     mark", and one longer than the name ("cutmarksxyz") "unknown
     mark". The C's `prefix` took a word that begins with the whole
     name and refused a shorter one, though its man page offers
-    `-Mcut:reg` (seen with the reference on atla). Cases: dpost's
+    `-Mcut:reg` (seen with the reference on Fedora). Cases: dpost's
     `M-abbrev` (the same as the reference's with the names whole, but
     `%%Creator`), `M-ambiguous`, `M-bad` (now `-M cutx`, the
     reference's message).
@@ -10011,19 +10012,19 @@ Checks on atla:
   to its standard error; a missing `.out` is now an empty one, as a
   missing `.err` is, so `marks-mag`, its `.out` not yet made, failed
   (otf_info's `directory` and `nonexist`, with no output, still pass).
-- With 17.10: `make test` passes (2026-12-18, on atla, poc 0.21.0:
+- With 17.10: `make test` passes (2026-12-18, on Fedora, poc 0.21.0:
   1527 `ok`, every case), and `make valgrind VGTOOLS="dpdf dpost"` is
-  clean on dpdf's 128 runs and dpost's 196. Pure Oberon, so atla
+  clean on dpdf's 128 runs and dpost's 196. Pure Oberon, so Fedora
   alone, though the views are arithmetic (left for the phase's end).
-- On the i386 hosts (yishana, cymoril, 2026-12-18) `marks-all`,
+- On the i386 hosts (2026-12-18) `marks-all`,
   `marks-cut-reg` and `marks-mag` failed: each register mark's circle
   began with a `LineTo` to its own start, as `Arc`'s test of the
   current point, `Round(x, 2) # Round(cpx, 2)`, compared a quotient
   left in the x87's register with one stored as a double. dpdf's
   `Round` now returns its result through `RoffReals.Double`, so the
-  marks are the same there as on atla; the tests pass on the five
-  x86 BSD hosts (alerik, artos and jherek before the fix, which
-  changes nothing on SSE; yishana and cymoril after it) and on atla.
+  marks are the same there as on Fedora; the tests pass on the five
+  x86 BSD hosts (the amd64 ones before the fix, which
+  changes nothing on SSE; the i386 ones after it) and on Fedora.
 
 ### Phase 17.12: A character no font has, warned of once
 
@@ -10061,7 +10062,7 @@ Checks on atla:
   The mutation check bites: `Once` always TRUE fails `glyph-warn`.
 - `make test` passes, valgrind is clean on troff's, nroff's and
   dpdf's cases, and `make compare`'s thirteen new differences in
-  messages are these warnings (2026-12-18, on atla; Phase 17.1).
+  messages are these warnings (2026-12-18, on Fedora; Phase 17.1).
 
 ### Phase 17.13: `po` by default (Done, 2026-12-22)
 
@@ -10087,7 +10088,7 @@ Checks on atla:
   there. Taken up in podoc's Phase 36 (its decision 134, 2026-12-22):
   it looks for the `po` names first, then the bare ones, and its check
   takes either.
-- Verified on atla (2026-12-22), in a scratch directory: an install
+- Verified on Fedora (2026-12-22), in a scratch directory: an install
   with `PROGRAM_PREFIX=`, then a default one over it, leaves only the
   `po` commands and pages, and another program's file in `bin`; a
   document through `potbl`, `poeqn`, `potroff` and `podpdf`, and
@@ -10128,9 +10129,9 @@ Checks on atla:
     three's first choice, Adobe's fonts, is not to be used.
 - The user's choices (2026-12-22, #1b #2a #3a): all four, `LICENSE`
   saying that upstream states no licence for three of them; the PDFs
-  made on atla by `make manuals` and committed; the text left as
+  made on Fedora by `make manuals` and committed; the text left as
   upstream has it, with a note installed beside the PDFs.
-- Done (2026-12-22, on atla): the sources, upstream's unchanged, and
+- Done (2026-12-22, on Fedora): the sources, upstream's unchanged, and
   the PDFs are in `docs/manuals`, 1.1 MB of PDF; `make manuals`
   (`tools/mkmanuals`) makes them with the built tools, the date that of
   upstream's last change to them, the same bytes each time, and stops
@@ -10181,7 +10182,7 @@ Checks on atla:
   heirloom's message, as before.
 - Tests: dpdf's `pages-move`, `pages-move-o` and `pages-bad`, troff's
   and nroff's `tmac-pdf`; podoc's `tools/runporoff`.
-- Checked on atla, 2026-12-22: `make test` passes; valgrind is clean on
+- Checked on Fedora, 2026-12-22: `make test` passes; valgrind is clean on
   troff's, nroff's, dpost's and dpdf's cases; `make compare`'s runs give
   658 of 687, the other 29 the agreed ones; `make pdfcompare`'s 75 are as
   they were. Not yet run on the BSDs.
@@ -10199,7 +10200,7 @@ Checks on atla:
   change; heirloom's troff, given the mended file, gives the same.
 - Test: troff's `tmac-mm`, now `.differs`; its output is what heirloom's
   troff makes with the mended file.
-- Checked on atla, 2026-12-22: `make test` passes, `make compare`'s runs
+- Checked on Fedora, 2026-12-22: `make test` passes, `make compare`'s runs
   give 658 of 687, as before, and valgrind is clean on the case. Not
   run on the BSDs, where nothing but the macro file differs.
 
@@ -10241,7 +10242,35 @@ Checks on atla:
 - `make compare`'s runs, 2026-12-22: 654 of 687, where it was 658. The
   four more that differ are groff's `meintro.me` and `meintro_fr.me`,
   in troff and nroff: a rule each floating keep began with is back.
-- Checked on atla, 2026-12-22: `make test` passes (1547), valgrind is
+- Checked on Fedora, 2026-12-22: `make test` passes (1547), valgrind is
   clean on the changed cases, a table in a footnote kept every row whole
   at 17 places on the page with blocks of 1 to 4 lines, and podoc's mm
   and poroff checks pass with this build. Not yet run on the BSDs.
+
+### Phase 17.18: The length of `legal` paper (Done, 2026-12-22)
+
+- Upstream's `t6.c` has `legal` as 612 by 992 points, 13.8 inches long.
+  US legal paper is 14, 1008 points; 992 looks like a slip. The user's
+  choice (2026-12-22, #2a): 1008, in `TroffDevice`.
+- Tests: troff's `papersize-legal`, `.differs`, and `TroffDeviceTest`'s
+  `paper.tr`.
+- `make compare`, 2026-12-22, with this and 17.19: 655 of 687.
+
+### Phase 17.19: Nothing tracked names a person's machine (Done, 2026-12-22)
+
+- Before the first release, the user's choice (2026-12-22, #1a): no
+  tracked file, this plan and AGENTS.md included, has a local path or a
+  host's name. The machines are called by their systems: Fedora (the
+  development machine), FreeBSD, NetBSD and OpenBSD with their
+  processors, and Debian arm64. Commits before this one still have the
+  names.
+- `REFERENCE` and `UPSTREAM` have no defaults. The makefile reads
+  `local.mk`, untracked, if it is there, and `make compare`, `make case`
+  and `make pdfcompare` stop with a message without them. `REFLIB`,
+  which nothing used, is gone. `tools/compare`, `timecorpus` and
+  `memcorpus` need `UPSTREAM` in the environment.
+- The `tools/mk*` scripts make their temporary directories in `TMPDIR`,
+  or `/tmp`.
+- AGENTS.md's notes on the hosts are general now. What was particular,
+  paths, host names, and which library was installed where and when, is
+  in `AGENTS.local.md`, untracked.

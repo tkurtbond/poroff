@@ -3,7 +3,7 @@ MODULE TroffHnjDumpTest;
    the levels Hyphenate gives each word of a list, as tools/hnjdump, the
    C oracle, prints them from upstream's hyphen.c (patched with the
    differences the user agreed to, tools/hnjdump.patch). Its expected
-   output, TroffHnjDumpTest.expected, is hnjdump's, made on atla by
+   output, TroffHnjDumpTest.expected, is hnjdump's, made on Fedora by
    tools/mkhnjdump, which runs it over the same dictionaries and lists,
    in the same order.
 

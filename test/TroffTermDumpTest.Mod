@@ -4,7 +4,7 @@ MODULE TroffTermDumpTest;
    Read's result, as tools/mktermdump gives termdump's exit status after
    each; and names itself "termdump" for the messages. Its expected
    output and messages, TroffTermDumpTest.expected and .errors, are
-   termdump's, made on atla by tools/mktermdump. TroffTermTest checks
+   termdump's, made on Fedora by tools/mktermdump. TroffTermTest checks
    what TroffTerm does differently from the C.
 
    It runs in build/test, and reads the build tree's tables
