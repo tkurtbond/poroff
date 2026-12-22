@@ -1427,7 +1427,28 @@ default options it writes heirloom's numbers.
 
 Tests: `view-moved`, `view-landscape`.
 
+### Moving pages, in dpdf (PLAN.md, Phase 17.15, #1a)
+
+poroff's dpdf obeys two of groff's gropdf's commands, `x X pdf:
+pagename` and `x X pdf: switchtopage`, so a table of contents set last
+can be shown first; bookmarks follow their pages' new order. The rest
+of `x X pdf:`, and all of it in dpost, is passed over, as heirloom's
+dpost passes it over. `-mpdf` is poroff's own macro package.
+
+Tests: dpdf's `pages-move`, `pages-move-o`, `pages-bad`; troff's and
+nroff's `tmac-pdf`.
+
 ## troff
+
+### `.output`'s characters outside ASCII (PLAN.md, Phase 17.15)
+
+heirloom's troff means `.output` to write them as multibyte
+characters, but writes the low byte of each (`é` as the byte 351
+octal, a curly quote as 034). poroff writes them in UTF-8, so that a
+PDF's title and bookmarks (`-mpdf`) keep them. `\!`'s text is as
+heirloom's.
+
+Test: troff's `tmac-pdf`.
 
 ### Roman numerals of 40000 or more (PLAN.md, Phase 7.1, #1c)
 

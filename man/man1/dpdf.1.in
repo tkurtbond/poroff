@@ -441,6 +441,37 @@ or anchored only where no page is shown
 leaves out),
 is warned of and left out.
 .PP
+Pages can be shown in another order than they are set in,
+as
+.IR groff 's
+.I gropdf
+does it:
+.BI "\eX'pdf: pagename " name '
+names the current page
+.RB ( top
+and
+.B bottom
+are named already), and
+.BI "\eX'pdf: switchtopage before " name '
+or
+.BI after " name"
+puts the pages that follow there.
+Bookmarks and links go with their pages,
+and the numbers printed on the pages are
+.IR troff 's.
+The macros of
+.B \-mpdf
+.RI ( troff
+.BR "\-mg \-mpdf" )
+give these,
+.BR .pdfpagename " and " .pdfswitchtopage ,
+and
+.IR groff 's
+.BR .pdfhref ,
+.B .pdfbookmark
+and
+.BR .pdfinfo .
+.PP
 The page is the paper that
 .B .papersize
 or

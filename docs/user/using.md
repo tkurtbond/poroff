@@ -93,6 +93,7 @@ heirloom-doctools':
 | `-mg` | groff's extensions, for documents written for groff |
 | `-mpadj` | paragraph-at-once adjustment |
 | `-mpictures` | pictures in documents, with dpost or dpdf |
+| `-mpdf` | groff's macros for PDF bookmarks, links and moving pages, with dpdf (poroff's own; below, "PDF") |
 | `-mcolor` | colour, with dpost or dpdf |
 | `-mv` | view graphs |
 | `-mvgrind` | program listings |
@@ -162,6 +163,27 @@ as ps2pdf makes dpost's:
 - troff's marks for PDF (`\X'PDFMark ...'`, `Anchor`, `Link`,
   `ULink`; `-man`'s and `-mdoc`'s headings make bookmarks) are the
   document's information, an outline, destinations and links.
+
+`-mpdf` gives ms and other documents groff's names for these. Give it
+after `-mg`, in whose mode it is read:
+
+    potroff -mg -mpdf -ms doc.ms | podpdf > doc.pdf
+
+| Macro | What it does |
+|---|---|
+| `.pdfinfo /Title text` | sets the document's title; `/Author`, `/Subject` and `/Keywords` too |
+| `.pdfhref O level text` | adds a bookmark, level 1 the outermost; after a heading, put `.br` before it |
+| `.pdfhref M name` | names this place |
+| `.pdfhref L -D name text` | sets text as a link to it |
+| `.pdfhref W -D url text` | sets text as a link to a URL |
+| `.pdfpagename name` | names the current page |
+| `.pdfswitchtopage after name` | puts the pages that follow after it (or `before` it; `top` and `bottom` are always there) |
+
+So a table of contents, which ms sets last, can come after the title
+page: `.pdfpagename title` on that page, and `.pdfswitchtopage after
+title` just before `.TC`. The string `PDFHREF.COLOUR` is the links'
+colour, `0.35 0.00 0.60` unless set. Through dpost the bookmarks and
+links are made, but the pages stay in the order they are set in.
 
 PDF can't run PostScript, so what dpost copies into its output as
 PostScript dpdf reads for what PDF can say, warning once of the rest:

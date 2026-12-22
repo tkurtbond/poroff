@@ -537,6 +537,20 @@ BEGIN
   RETURN realpage
 END RealPage;
 
+(* A character of .output's text: one outside ASCII in UTF-8, as the C
+   means its %lc to write it, where Outtp, for \!, keeps the C's low
+   byte (Phase 17.15): a PDF's bookmarks and title go this way *)
+PROCEDURE OutputChar(i: Tchar);
+VAR j, k, n: INTEGER; buf: ARRAY 8 OF CHAR;
+BEGIN
+  j := C.Cbits(i); n := 0;
+  IF ~Dev.dev.terminal & C.IsCopy(i) & (j >= 80H) & Ma.PutUtf8(j, buf, n)
+  THEN
+    FOR k := 0 TO n - 1 DO Put(buf[k]) END
+  ELSE Outtp(i)
+  END
+END OutputChar;
+
 (* caseoutput: .output's text, read in copy mode, put straight into
    the output, a leading " dropped, up to its newline, which goes too *)
 PROCEDURE CaseOutput;
@@ -547,7 +561,7 @@ BEGIN
     i := I.Getch();
     IF C.Cbits(i) = ORD('"') THEN i := I.Getch() END;
     WHILE (i # 0) & ~I.abandoned DO
-      Outtp(i);
+      OutputChar(i);
       IF C.Cbits(i) = 0AH THEN i := 0 ELSE i := I.Getch() END
     END
   END;

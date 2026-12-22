@@ -685,6 +685,12 @@ four manuals are in `docs/manuals`, unchanged, with PDFs made by `make
 manuals` (atla, for its fonts) and committed, which `make install`
 puts in `$(DOCDIR)`, `$(PREFIX)/share/doc/poroff`. Run `make manuals`
 again when a change to troff or dpdf should show in them.
+Phase 17.15 is done (2026-12-22, the user's #1a #2b #3b #4a): dpdf
+moves pages as gropdf does (`x X pdf: pagename` and `switchtopage`),
+and `-mpdf` (`data/tmac/pdf`, poroff's own) gives groff's `.pdfhref`,
+`.pdfinfo` and the like, so podoc's ms has bookmarks, links and its
+contents after the title page; `.output` writes UTF-8. Checked on
+atla (`make test`, valgrind, the corpus), not yet on the BSDs.
 The reference is built on atla, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared

@@ -10142,3 +10142,46 @@ Checks on atla:
   all there; an install with another `DOCDIR` removes the first one's
   files (its empty directory stays); `make uninstall` leaves nothing,
   with the list and without. Not run on the BSD hosts.
+
+### Phase 17.15: Bookmarks, links and moved pages for ms, `-mpdf` (Done, 2026-12-22)
+
+- Raised by the user (2026-12-22): podoc's ms through groff has PDF
+  bookmarks and a table of contents that can be moved to the front;
+  through poroff it had neither, `--toc` giving nothing.
+- groff 1.25.0's ms moves its contents after the cover page with
+  `.pdfswitchtopage`, only with `-rPDFFEAT=1` and `.RP`; gropdf splices
+  the pages that follow into its list of pages.
+- The user's choices (2026-12-22, #1a #2b #3b #4a): dpdf obeys
+  gropdf's page commands (#1a); a macro package of poroff's with
+  groff's names (#2b), not heirloom's commands written by podoc; podoc
+  gives the title its own page with `--toc`, the contents after it
+  (#3b); podoc's groff engine is left as it is (#4a).
+- dpdf: `x X pdf: pagename` and `switchtopage` (`DpostCore.Writer`'s
+  `Gropdf`, passed over by dpost, whose pages are written as they
+  come). The pages' order is kept apart from their numbers, so
+  destinations and links are as they were; bookmarks are sorted by
+  their pages' places, as gropdf keeps them. gropdf's `pagenumbering`
+  (page labels) is not done.
+- `data/tmac/pdf`: `\A` is groff's test of a name under `-mg`, so
+  places are named by `.output x X Anchor`, which also lets a title
+  hold any character. A bookmark goes at the last height moved to,
+  which would be the heading's baseline, so the macro moves up a line
+  and back. In a diversion they wait until it is set. Its text goes
+  through a string, not as arguments again, which lost its quotes; a
+  backslash in it is 4 in `.pdfinfo` and 8 in `.pdfhref O`.
+- `.output` writes a character outside ASCII in UTF-8 (`OutputChar`),
+  where the C writes its low byte, so a title keeps its accents and
+  quotes. `\!`'s text keeps the C's bytes, by the user's choice (Phase
+  7.5, chunk 2, #1a).
+- A link inside another's text can't be: `\T` and `\W` turn one link on
+  and off, and a `\c` in the text drops the end, after which every link
+  is wrong. podoc writes a link in a heading as its text in the
+  contents (its decision 135).
+- A bookmark's character beyond the BMP (an emoji) is left out with
+  heirloom's message, as before.
+- Tests: dpdf's `pages-move`, `pages-move-o` and `pages-bad`, troff's
+  and nroff's `tmac-pdf`; podoc's `tools/runporoff`.
+- Checked on atla, 2026-12-22: `make test` passes; valgrind is clean on
+  troff's, nroff's, dpost's and dpdf's cases; `make compare`'s runs give
+  658 of 687, the other 29 the agreed ones; `make pdfcompare`'s 75 are as
+  they were. Not yet run on the BSDs.

@@ -1,0 +1,78 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V12000
+cA
+x X PDFMark: Bookmark 0 One
+x X pdf: pagename one
+p2
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V24000
+cA
+x X PDFMark: Bookmark 0 Two
+p3
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V36000
+cA
+x X PDFMark: Bookmark 0 Three
+x X PDFMark: Bookmark 1 Three.a
+x X pdf: switchtopage after one
+p4
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V48000
+cA
+x X PDFMark: Bookmark 0 Four, second
+x X Anchor 1000,0 four
+p5
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V60000
+cA
+x X PDFMark: Bookmark 0 Five, third
+x X Link 1,2,3,4 four
+x X pdf: switchtopage one
+p6
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V72000
+cA
+x X PDFMark: Bookmark 0 Six, first
+x X pdf: switchtopage before bottom
+p7
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V84000
+cA
+x X PDFMark: Bookmark 0 Seven, last
+x X pdf: switchtopage after top
+p8
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V96000
+cA
+x X PDFMark: Bookmark 0 Eight, before all
+x trailer
+x stop

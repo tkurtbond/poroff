@@ -1,0 +1,741 @@
+x T ps
+x res 72000 1 1
+x init
+x X PDFMark: Title It's a "title"
+V0
+p1
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+x font 11 C @LIB@/font/devps/CW.afm 4
+x font 12 CR @LIB@/font/devps/CW.afm 4
+x font 13 CO @LIB@/font/devps/CI.afm 4
+s10
+f1
+x X LC_CTYPE en_US
+H72000
+f3
+s12
+V122000
+h192786cT
+h8004ch
+h6672ce
+wh7968cT
+h7788ci
+h3336ct
+h3996cl
+h3336ce
+n14000 0
+x X pdf: pagename title
+V792000
+p1
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+x font 11 C @LIB@/font/devps/CW.afm 4
+x font 12 CR @LIB@/font/devps/CW.afm 4
+x font 13 CO @LIB@/font/devps/CI.afm 4
+s12
+f3
+x X LC_CTYPE en_US
+H72000
+s10
+V84000
+cF
+h6110ci
+h2780cr
+h4440cs
+h3890ct
+wh5830ci
+h2780ct
+h3330c'
+h2960cs
+n12000 0
+V72000
+x X PDFMark: Bookmark 0 First it's
+V84000
+x X Anchor: 72000,0 first
+x X SetLinkBorder: 0 0 0
+x X SetULinkBorder: 0 0 0
+H72000
+f1
+V99600
+cS
+h5560ce
+h4440ce
+wh7350x X SetColor: 0.35 0.00 0.60 rgb
+ct
+h2780ch
+h5000ce
+wf2
+h7350cs
+h3890ce
+h4440cc
+h4440co
+h5000cn
+h5000cd
+wf1
+h7910cs
+h3890ce
+h4440cc
+h4440ct
+h2780ci
+h2780co
+h5000cn
+x X Link 89350,100600,163490,91600 sec
+h5000x X SetColor: black
+c,
+wh5411ca
+h4440cn
+h5000cd
+wh7911x X SetColor: 0.35 0.00 0.60 rgb
+ca
+wh7351cw
+h7220ce
+h4440cb
+wh7911cp
+h5000ca
+h4440cg
+h5000ce
+wh7351cw
+h7220ch
+h5000co
+h5000cs
+h3890ce
+wh7351ct
+h2780ce
+h4290cx
+h5000ct
+wh5691ci
+h2780cs
+wh6801cl
+h2780co
+h5000cn
+h5000cg
+wh7911ce
+h4440cn
+h5000co
+h5000cu
+h5000cg
+h5000ch
+wh7911ct
+h2780ch
+h5000ca
+h4440ct
+wh5691ci
+h2780ct
+wh5691ch
+h5000ca
+h4440cs
+wh6801ct
+h2780co
+wh7911cg
+h5000co
+wh7911co
+h4850cv
+h4850ce
+h4440cr
+wh6241ct
+h2780ch
+h5000ce
+wh7351ce
+h4440cn
+h5000cd
+wh7911co
+h5000cf
+wh6241ci
+h2780ct
+h2780cs
+wh6801cl
+h2780ci
+h2780cn
+h5000ce
+h4440c,
+x X ULink 186252,100600,504000,91600 http://example.org/a_b?x=1&y='2'
+n12000 0
+H72000
+V111600
+cs
+h3890cu
+h5000cr
+h3330ce
+h4440cl
+h2780cy
+x X ULink 72000,112600,96440,103600 http://example.org/a_b?x=1&y='2'
+h5000x X SetColor: black
+c.
+n12000 0
+V792000
+p2
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+x font 11 C @LIB@/font/devps/CW.afm 4
+x font 12 CR @LIB@/font/devps/CW.afm 4
+x font 13 CO @LIB@/font/devps/CI.afm 4
+s10
+f1
+x X LC_CTYPE en_US
+H72000
+V48000
+h207670c-
+h3330c 
+h2500c2
+h5000c 
+h2500c-
+n12000 0
+H72000
+f3
+V84000
+cS
+h5560ce
+h4440cc
+h4440co
+h5000cn
+h5560cd
+n12000 0
+V72000
+x X PDFMark: Bookmark 0 Sécond “q” "r" \new
+V84000
+x X Anchor: 72000,0 sec
+H72000
+V108000
+cS
+h5560cu
+h5560cb
+n12000 0
+V96000
+x X PDFMark: Bookmark 1 Sub
+V108000
+x X Anchor: 96000,0 sub
+V99600
+x X PDFMark: Bookmark 2 In a keep
+V111600
+H72000
+f1
+V123600
+cK
+h6970ce
+h4440cp
+h5000ct
+h2780c.
+n12000 0
+x X pdf: switchtopage after title
+V792000
+p1
+x font 1 R @LIB@/font/devps/R.afm 4
+x font 2 I @LIB@/font/devps/I.afm 4
+x font 3 B @LIB@/font/devps/B.afm 4
+x font 4 BI @LIB@/font/devps/BI.afm 4
+x font 5 CW @LIB@/font/devps/CW.afm 4
+x font 6 H @LIB@/font/devps/H.afm 4
+x font 7 HB @LIB@/font/devps/HB.afm 4
+x font 8 HX @LIB@/font/devps/HX.afm 4
+x font 9 S1 @LIB@/font/devps/S1.afm 516
+x font 10 S @LIB@/font/devps/S.afm 1028
+x font 11 C @LIB@/font/devps/CW.afm 4
+x font 12 CR @LIB@/font/devps/CW.afm 4
+x font 13 CO @LIB@/font/devps/CI.afm 4
+s10
+f1
+x X LC_CTYPE en_US
+H72000
+f3
+s12
+V120000
+h170886cT
+h6900ca
+h6000cb
+h6672cl
+h3336ce
+h5328c 
+h3000co
+h6000cf
+h3996c 
+h3000cC
+h8664co
+h6000cn
+h6672ct
+h3996ce
+h5328cn
+h6672ct
+h3996cs
+n12000 0
+H72000
+f1
+s10
+V168000
+x X SetColor: 0.35 0.00 0.60 rgb
+h25000cF
+h5560ci
+h2780cr
+h3330cs
+h3890ct
+wh5280ci
+h2780ct
+h2780c'
+h2780cs
+x X Link 72000,169000,130070,160000 first
+h3890x X SetColor: black
+wh3930c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h22500c1
+n12000 0
+H72000
+V180000
+x X SetColor: 0.35 0.00 0.60 rgb
+h25000cS
+h5560ce
+h4440cc
+h4440co
+h5000cn
+h5000cd
+x X Link 72000,181000,126440,172000 sec
+h5000x X SetColor: black
+wh2560c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h22500c2
+n12000 0
+H72000
+V192000
+x X SetColor: 0.35 0.00 0.60 rgb
+h50000cS
+h5560cu
+h5000cb
+x X Link 72000,193000,137560,184000 sub
+h5000x X SetColor: black
+wh3940c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h2500c.
+h22500c2
+n12000 0
+x trailer
+V792000
+x stop

@@ -185,6 +185,10 @@ TYPE
      the destination's name (Anchor$...), or the URI if uri, and the
      name as troff gave it, for a message; its color, border and border
      style as they were set when it was made *)
+  (* a page named, by its number in contents, or -1 for the top *)
+  PageName = POINTER TO PageNameDesc;
+  PageNameDesc = RECORD name: S.String; pg: LONGINT; next: PageName END;
+
   Annot = POINTER TO AnnotDesc;
   AnnotDesc = RECORD
     pg: INTEGER;
@@ -209,6 +213,13 @@ VAR
   catalog, pagesObj, prefix, resources: LONGINT;
   contents: Ints;  (* the pages' content streams, contents[0 .. npages-1] *)
   npages: INTEGER;
+  (* the order the pages are shown in, order[0 .. norder-1] the pages'
+     numbers in contents, the one being set among them; the place in it
+     of the last page set, or that the next goes after (-1: at the top);
+     and the pages named (x X pdf: pagename) *)
+  order: Ints;
+  norder, insert: INTEGER;
+  pageNames: PageName;
   page: Out.Stream;  (* the page's content, or nowhere *)
   pageOn: BOOLEAN;  (* the page is written: -o *)
   trim: ARRAY 4 OF LONGREAL;  (* -M's TrimBox, llx lly urx ury *)
@@ -2082,6 +2093,21 @@ BEGIN
   contents[npages] := n; INC(npages)
 END EndPage;
 
+(* Gives the page being begun its place in the order: gropdf's splice of
+   its Kids *)
+PROCEDURE PlacePage;
+  VAR i: INTEGER; t: Ints;
+BEGIN
+  IF norder = LEN(order^) THEN
+    NEW(t, 2 * LEN(order^));
+    FOR i := 0 TO norder - 1 DO t[i] := order[i] END;
+    order := t
+  END;
+  INC(insert);
+  FOR i := norder TO insert + 1 BY -1 DO order[i] := order[i - 1] END;
+  order[insert] := npages; INC(norder)
+END PlacePage;
+
 (* Ends the page, and begins page pg, the next, or none if pg is -1:
    t_page *)
 PROCEDURE TPage(pg: INTEGER);
@@ -2092,7 +2118,7 @@ BEGIN
   IF inPath THEN EndPath END;
   IF pageOn THEN INC(C.printed); EndPage END;
   pageOn := (pg >= 0) & C.InOlist(pg);
-  IF pageOn THEN page := Out.New() ELSE page := Out.Discard() END;
+  IF pageOn THEN page := Out.New(); PlacePage ELSE page := Out.Discard() END;
   ResetText; ResetDrawing;
   C.hpos := 0; C.vpos := 0;
   seenpage := TRUE;
@@ -2138,6 +2164,13 @@ BEGIN
   IF n >= 10 THEN Num(name, i, n DIV 10) END;
   name[i] := CHR(ORD("0") + n MOD 10); INC(i)
 END Num;
+
+(* The name of the destination of bookmark n *)
+PROCEDURE BookmarkName(n: INTEGER; VAR name: ARRAY OF CHAR);
+  VAR i: INTEGER;
+BEGIN
+  COPY("Bookmark$", name); i := 9; Num(name, i, n); name[i] := 0X
+END BookmarkName;
 
 (* text[i ..] to a newline *)
 PROCEDURE Rest(text-: ARRAY OF CHAR; i: LONGINT): S.String;
@@ -2267,12 +2300,12 @@ BEGIN NewColor(text); SetColor
 END SetColor;
 
 PROCEDURE (w: Writer) PdfMark*(text-: ARRAY OF CHAR);
-  VAR name: ARRAY 32 OF CHAR; i: INTEGER;
+  VAR name: ARRAY 32 OF CHAR;
 BEGIN
   IF C.PdfMark(text) THEN
     (* dpost's place: where it last moved to down the page, or just
        above the page's top *)
-    name := "Bookmark$"; i := 9; Num(name, i, C.nbookmarks - 1); name[i] := 0X;
+    BookmarkName(C.nbookmarks - 1, name);
     IF placed THEN AddDest(S.New(name), NIL, C.vpos)
     ELSE AddDest(S.New(name), NIL, -4 * C.res / 72.0D0)
     END
@@ -2306,6 +2339,65 @@ BEGIN
     AddAnnot(v, uri, uri, TRUE, C.ulinkcolor, C.ulinkborder, C.ulinkborderstyle)
   END
 END ULink;
+
+(* gropdf's device commands that name pages and move them, x X pdf:
+   pagename and switchtopage, for a table of contents set last and shown
+   first (Phase 17.15). gropdf's others are passed over. *)
+
+(* The next word of text from i, blanks and colons passed over before
+   it, i left after it *)
+PROCEDURE Word(text-: ARRAY OF CHAR; VAR i: LONGINT): S.String;
+  VAR k: LONGINT;
+BEGIN
+  WHILE (text[i] = " ") OR (text[i] = 09X) OR (text[i] = ":") DO INC(i) END;
+  k := i;
+  WHILE (text[i] # 0X) & (text[i] # 0AX) & (text[i] # " ") & (text[i] # 09X) DO INC(i) END;
+  RETURN S.Sub(text, k, i - k)
+END Word;
+
+(* Names the current page; before the first, the top. The later of a
+   name given twice counts. *)
+PROCEDURE NamePage(name: S.String);
+  VAR p: PageName;
+BEGIN
+  NEW(p); p.name := name; p.next := pageNames; pageNames := p;
+  IF insert >= 0 THEN p.pg := order[insert] ELSE p.pg := -1 END
+END NamePage;
+
+(* The pages from the next on go before or after the page named, or at
+   the top or bottom *)
+PROCEDURE SwitchToPage(when, name: S.String);
+  VAR p: PageName; i: INTEGER;
+BEGIN
+  IF name[0] = 0X THEN name := when; when := S.New("before") END;
+  IF (name[0] = 0X) OR S.Equal(name^, "bottom") THEN insert := norder - 1
+  ELSIF S.Equal(name^, "top") THEN insert := -1
+  ELSIF ~S.Equal(when^, "before") & ~S.Equal(when^, "after") THEN
+    RoffDiag.Begin; RoffDiag.String("switchtopage wants before or after, not ");
+    RoffDiag.String(when^); C.Fail(FALSE)
+  ELSE
+    p := pageNames;
+    WHILE (p # NIL) & ~S.Equal(p.name^, name^) DO p := p.next END;
+    IF p = NIL THEN
+      RoffDiag.Begin; RoffDiag.String('switchtopage: no page is named "');
+      RoffDiag.String(name^); RoffDiag.String('"'); C.Fail(FALSE)
+    ELSIF p.pg < 0 THEN insert := -1
+    ELSE
+      i := 0; WHILE order[i] # p.pg DO INC(i) END;
+      IF S.Equal(when^, "before") THEN insert := i - 1 ELSE insert := i END
+    END
+  END
+END SwitchToPage;
+
+PROCEDURE (w: Writer) Gropdf*(text-: ARRAY OF CHAR);
+  VAR i: LONGINT; cmd, a, b: S.String;
+BEGIN
+  i := 0; cmd := Word(text, i);
+  IF S.Equal(cmd^, "pagename") THEN NamePage(Word(text, i))
+  ELSIF S.Equal(cmd^, "switchtopage") THEN
+    a := Word(text, i); b := Word(text, i); SwitchToPage(a, b)
+  END
+END Gropdf;
 
 (* Pictures *)
 
@@ -2805,6 +2897,36 @@ BEGIN
   RETURN n
 END WriteDests;
 
+(* The bookmarks put in the order their pages are shown in, those of a
+   page as they came, as gropdf keeps them, if pages were moved: num[i]
+   is the number bookmark i was made with. One made where no page is
+   shown stays with the one before it. *)
+PROCEDURE SortBookmarks(num: Ints);
+  VAR place, at: Ints; i, k, n: INTEGER; b: C.Bookmarks; d: Dest;
+    name: ARRAY 32 OF CHAR; moved: BOOLEAN; last: LONGINT;
+BEGIN
+  n := C.nbookmarks; moved := FALSE;
+  FOR i := 0 TO n - 1 DO num[i] := i END;
+  NEW(place, npages);
+  FOR i := 0 TO npages - 1 DO
+    place[order[i]] := i;
+    IF order[i] # i THEN moved := TRUE END
+  END;
+  IF ~moved THEN RETURN END;
+  NEW(at, n); NEW(b, n); last := 0;
+  FOR i := 0 TO n - 1 DO
+    BookmarkName(i, name); d := FindDest(name);
+    IF (d # NIL) & d.shown THEN last := place[d.pg] END;
+    k := i;
+    WHILE (k > 0) & (at[k - 1] > last) DO
+      at[k] := at[k - 1]; num[k] := num[k - 1]; DEC(k)
+    END;
+    at[k] := last; num[k] := i
+  END;
+  FOR i := 0 TO n - 1 DO b[i] := C.bookmarks[num[i]] END;
+  C.bookmarks := b
+END SortBookmarks;
+
 (* The bookmarks, as the document's outline, its object's number, or 0
    if there are none: dpost's orderbookmarks makes the tree, and an
    item's /Count is the number of items under it that show, negative if
@@ -2812,10 +2934,11 @@ END WriteDests;
 PROCEDURE WriteOutline(): LONGINT;
   VAR o: Out.Stream; root: LONGINT; i, p, n: INTEGER; b: C.Bookmarks;
     refs, first, last, next, prev, shown: Ints;
-    name: ARRAY 32 OF CHAR; d: Dest;
+    num: Ints; name: ARRAY 32 OF CHAR; d: Dest;
 BEGIN
   n := C.nbookmarks;
   IF n = 0 THEN RETURN 0 END;
+  NEW(num, n); SortBookmarks(num);
   C.OrderBookmarks;
   b := C.bookmarks; o := pdf.out;
   NEW(refs, n); NEW(first, n + 1); NEW(last, n + 1); NEW(next, n);
@@ -2849,7 +2972,7 @@ BEGIN
       Out.String(o, " /Count ");
       IF b[i].closed THEN Out.Int(o, -shown[i]) ELSE Out.Int(o, shown[i]) END
     END;
-    name := "Bookmark$"; p := 9; Num(name, p, i); name[p] := 0X;
+    BookmarkName(SHORT(num[i]), name);
     (* none if it was made where no page is shown (#4a) *)
     d := FindDest(name);
     IF (d # NIL) & d.shown THEN Out.String(o, " /Dest "); P.Name(o, name) END;
@@ -2887,7 +3010,7 @@ BEGIN
   o := pdf.out;
   (* a PDF must have a page: none set gives one blank, as ps2pdf does
      (the user's #1a) *)
-  IF npages = 0 THEN page := Out.New(); EndPage END;
+  IF npages = 0 THEN page := Out.New(); PlacePage; EndPage END;
 
   C.PageMatrix(m); s := Out.New();
   marksObj := 0;
@@ -2950,7 +3073,7 @@ BEGIN
   Out.String(o, "<< /Type /Pages /Kids [");
   FOR i := 0 TO npages - 1 DO
     IF (i > 0) & (i MOD 10 = 0) THEN Out.Ln(o) ELSE Out.Char(o, " ") END;
-    P.Ref(o, kids[i])
+    P.Ref(o, kids[order[i]])
   END;
   Out.String(o, " ] /Count "); Out.Int(o, npages); Out.String(o, " >>"); Out.Ln(o);
   P.End(pdf);
@@ -3013,6 +3136,7 @@ BEGIN
   FOR i := 0 TO F.NFont DO bases[i] := NIL; sourced[i] := FALSE END;
   psNames := NIL; psNamesRead := FALSE;
   NEW(contents, 16); npages := 0;
+  NEW(order, 16); norder := 0; insert := -1; pageNames := NIL;
   pageOn := FALSE; page := Out.Discard();
   NEW(pathOp, 16); NEW(pathPt, 6 * 16);
   lineWidth := 0.3D0; lastc := 0; psDev := NIL; psAfms := NIL; color := DefaultColor; wantcolor := FALSE; reverse := FALSE;

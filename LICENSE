@@ -165,6 +165,7 @@ each with its header:
 - an-ext: Copyright (C) 2007-2014 Free Software Foundation, Inc., "You
   may freely use, modify and/or distribute this file", with changes by
   Carsten Kunze.
+- pdf: poroff's own, under the BSD 3-Clause licence above.
 - g.in, padj, safe (Gunnar Ritter) and tmac.gchar (Carsten Kunze):
   upstream states no licence for these files.
 

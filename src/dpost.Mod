@@ -2039,6 +2039,9 @@ PROCEDURE (w: PsWriter) PdfMark*(text-: ARRAY OF CHAR); BEGIN TPdfMark(text) END
 PROCEDURE (w: PsWriter) Anchor*(text-: ARRAY OF CHAR); BEGIN TAnchor(text) END Anchor;
 PROCEDURE (w: PsWriter) Link*(text-: ARRAY OF CHAR); BEGIN TLink(text) END Link;
 PROCEDURE (w: PsWriter) ULink*(text-: ARRAY OF CHAR); BEGIN TULink(text) END ULink;
+(* the pages are written as they come, so none can be moved: passed over,
+   as the C passes over any x X it doesn't know *)
+PROCEDURE (w: PsWriter) Gropdf*(text-: ARRAY OF CHAR); END Gropdf;
 PROCEDURE (w: PsWriter) Picture*(text-: ARRAY OF CHAR); BEGIN PictureInclusion(text) END Picture;
 
 PROCEDURE (w: PsWriter) InlinePicture*(VAR c: D.Command);

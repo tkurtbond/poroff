@@ -1,0 +1,213 @@
+.\" -*- nroff -*- vim: ft=nroff
+.\"
+.\" pdf - groff's PDF macros, for poroff's troff and dpdf
+.\"
+.\" The macros of groff's pdf.tmac a document uses for bookmarks, links,
+.\" the document's information and moving pages, by their names and with
+.\" their options, made anew with heirloom's device commands (PLAN.md,
+.\" Phase 17.15); none of groff's text is in them.
+.\"
+.\" Part of poroff: BSD 3-Clause (LICENSE).
+.\"
+.\" The delimiters of its comparisons and links are control-Bs, so that
+.\" a name or a URL may have an apostrophe.
+.\"
+.\" Load it with -mg -mpdf, -mg first: it is read in groff's mode.
+.\"
+.\" .pdfinfo /Field text ...		/Title, /Author, /Subject, /Keywords
+.\" .pdfbookmark [-T tag] level text ...	the outline's entry, 1 the top level
+.\" .pdfhref O [-T tag] level text ...	the same
+.\" .pdfhref M [-N name | -D name] [-E] text ...	a place links go to
+.\" .pdfhref L -D name [-P before] [-A after] [--] text ...	a link to it
+.\" .pdfhref W [-D url] [-P before] [-A after] [--] text ...	to a URL
+.\" .pdfpagename name			names the current page
+.\" .pdfswitchtopage [before|after] name	where the next pages go
+.\"
+.\" PDFOUTLINE.FOLDLEVEL, a register: bookmarks this deep are closed.
+.\" PDFHREF.COLOUR (or .COLOR), a string: links' colour, "red green blue",
+.\" each 0 to 1; empty for the text's own. PDFHREF.BORDER, a string: the
+.\" border of links as PDF has it, "0 0 0" none.
+.\"
+.if !r PDFOUTLINE.FOLDLEVEL .nr PDFOUTLINE.FOLDLEVEL 10000
+.if !d PDFHREF.COLOUR .ds PDFHREF.COLOUR 0.35 0.00 0.60
+.als PDFHREF.COLOR PDFHREF.COLOUR
+.if !d PDFHREF.BORDER .ds PDFHREF.BORDER 0 0 0
+.ds pdf*border
+.
+.\" pdf*out text ...: a device command. .output writes the line as it is,
+.\" so a quote or an apostrophe in a title needs no care
+.de pdf*out
+.if t .output x X \\$*
+..
+.\" pdf*top: pdf*y, the top of the line being set, or of the last line
+.\" set if none is, down the page
+.de pdf*top
+.nr pdf*y \\n(nl
+.if !\\n(.k .nr pdf*y -\\n(.v
+.if \\n[pdf*y]<0 .nr pdf*y 0
+..
+.de pdfinfo
+.ds pdf*f \\$1
+.shift
+.if t .if \\*[pdf*f]/Title .output x X PDFMark: Title \\$*
+.if t .if \\*[pdf*f]/Author .output x X PDFMark: Author \\$*
+.if t .if \\*[pdf*f]/Subject .output x X PDFMark: Subject \\$*
+.if t .if \\*[pdf*f]/Keywords .output x X PDFMark: Keywords \\$*
+..
+.\" The text goes in a string, pdf*s, not on as arguments, which would
+.\" lose its quotes. In a diversion a bookmark or a place waits until the
+.\" diversion is set, when its page and height are known
+.de pdfbookmark
+.ds pdf*tag
+.if \\$1-T \{\
+.	ds pdf*tag \\$2
+.	shift 2
+.\}
+.if \\$1-- .shift
+.nr pdf*l \\$1-1
+.if \\n[pdf*l]<0 .nr pdf*l 0
+.shift
+.ds pdf*s "\\$*
+.pdf*book
+..
+.de pdf*book
+.ie !'\\n(.z'' \{\
+\!.ds pdf*tag \\*[pdf*tag]
+\!.nr pdf*l \\n[pdf*l]
+\!.ds pdf*s "\\*[pdf*s]
+\!.pdf*book
+.\}
+.el \{\
+.	pdf*top
+.	pdf*mark
+.	if !\\*[pdf*tag] .pdf*out Anchor: \\n[pdf*y],0 \\*[pdf*tag]
+.\}
+..
+.\" dpdf puts a bookmark at the height last moved to
+.de pdf*mark
+.if t \{\
+.	output V\\n[pdf*y]
+.	ie \\n[pdf*l]>=\\n[PDFOUTLINE.FOLDLEVEL] .output x X PDFMark: BookmarkClosed \\n[pdf*l] \\*[pdf*s]
+.	el .output x X PDFMark: Bookmark \\n[pdf*l] \\*[pdf*s]
+.	output V\\n(nl
+.\}
+..
+.de pdfhref
+.ds pdf*c \\$1
+.shift
+.ie \\*[pdf*c]O \{\
+.	ds pdf*tag
+.	if \\$1-T \{\
+.		ds pdf*tag \\$2
+.		shift 2
+.	\}
+.	if \\$1-- .shift
+.	nr pdf*l \\$1-1
+.	if \\n[pdf*l]<0 .nr pdf*l 0
+.	shift
+.	ds pdf*s "\\$*
+.	pdf*book
+.\}
+.el .ie \\*[pdf*c]M .pdf*M \\$@
+.el .ie \\*[pdf*c]L .pdf*link \\$@
+.el .ie \\*[pdf*c]W .pdf*link \\$@
+.el .if !\\*[pdf*c]F .tm pdf: .pdfhref \\*[pdf*c] is not known: ignored
+..
+.\" pdf*opts: the options into pdf*D, pdf*P, pdf*A and pdf*E, and their
+.\" number into pdf*n
+.de pdf*opts
+.ds pdf*D
+.ds pdf*P
+.ds pdf*A
+.nr pdf*E 0
+.nr pdf*n 0
+.while \\n(.$ \{\
+.	ds pdf*o \\$1
+.	nr pdf*k 0
+.	if \\*[pdf*o]-- \{\
+.		nr pdf*n +1
+.		break
+.	\}
+.	if \\*[pdf*o]-D \{\
+.		ds pdf*D \\$2
+.		nr pdf*k 2
+.	\}
+.	if \\*[pdf*o]-N \{\
+.		ds pdf*D \\$2
+.		nr pdf*k 2
+.	\}
+.	if \\*[pdf*o]-P \{\
+.		ds pdf*P "\\$2
+.		nr pdf*k 2
+.	\}
+.	if \\*[pdf*o]-A \{\
+.		ds pdf*A "\\$2
+.		nr pdf*k 2
+.	\}
+.	if \\*[pdf*o]-E \{\
+.		nr pdf*E 1
+.		nr pdf*k 1
+.	\}
+.	if \\*[pdf*o]-X .nr pdf*k 1
+.	if \\*[pdf*o]-S .nr pdf*k 1
+.	if !\\n[pdf*k] .break
+.	nr pdf*n +\\n[pdf*k]
+.	shift \\n[pdf*k]
+.\}
+..
+.de pdf*M
+.pdf*opts \\$@
+.if \\n[pdf*n] .shift \\n[pdf*n]
+.if \\*[pdf*D] .ds pdf*D \\$1
+.pdf*place \\*[pdf*D]
+.if \\n[pdf*E] \&\\$*
+..
+.de pdf*place
+.ie !'\\n(.z'' \!.pdf*place \\$@
+.el \{\
+.	pdf*top
+.	pdf*out Anchor: \\n[pdf*y],0 \\$1
+.\}
+..
+.\" the links' border, told of when it changes; not in a diversion, whose
+.\" lines are set later
+.de pdf*borders
+.if !\\*[pdf*border]\\*[PDFHREF.BORDER] \{\
+.	pdf*out SetLinkBorder: \\*[PDFHREF.BORDER]
+.	pdf*out SetULinkBorder: \\*[PDFHREF.BORDER]
+.	ds pdf*border \\*[PDFHREF.BORDER]
+.\}
+..
+.de pdf*link
+.pdf*opts \\$@
+.if \\n[pdf*n] .shift \\n[pdf*n]
+.if \\*[pdf*D] .ds pdf*D \\$1
+.ds pdf*t "\\$*
+.if !\\n(.$ .ds pdf*t "\\*[pdf*D]
+.pdf*borders
+.ds pdf*b
+.ds pdf*e
+.if t .if !\\*[PDFHREF.COLOUR] \{\
+.	ds pdf*b "\X'SetColor: \\*[PDFHREF.COLOUR] rgb'
+.	ds pdf*e "\X'SetColor: black'
+.\}
+.ie \\*[pdf*c]L \&\\*[pdf*P]\\*[pdf*b]\T\\*[pdf*D]\\*[pdf*t]\T\\*[pdf*e]\\*[pdf*A]
+.el \&\\*[pdf*P]\\*[pdf*b]\W\\*[pdf*D]\\*[pdf*t]\W\\*[pdf*e]\\*[pdf*A]
+..
+.de pdfpagename
+.pdf*out pdf: pagename \\$1
+..
+.de pdfswitchtopage
+.pdf*out pdf: switchtopage \\$1 \\$2
+..
+.\" what dpdf does itself, or has no counterpart for
+.de pdfview
+..
+.de pdfsync
+..
+.de pdfmarksuspend
+..
+.de pdfmarkrestart
+..
+.de pdfpagenumbering
+..

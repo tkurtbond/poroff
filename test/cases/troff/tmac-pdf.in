@@ -1,0 +1,51 @@
+.ds DY January 1, 2026
+.pdfinfo /Title "It's a ""title"""
+.TL
+The Title
+.1C
+.pdfpagename title
+.bp 1
+.SH 1
+First it's
+.br
+.pdfhref O 1 "First it's"
+.pdfhref M "first"
+.XS
+.pdfhref L -D "first" \
+ -- "	First it's"
+.XE
+.LP
+See \c
+.pdfhref L -D "sec" -A "\c" \
+ -- "the \f[I]second\f[R] section"
+\&, and \c
+.pdfhref W -D "http://example.org/a_b?x=1&y='2'" -A "\c" \
+ -- "a web page whose text is long enough that it has to go over the end of its line, surely"
+\&.
+.bp
+.SH 1
+Second
+.br
+.pdfhref O 1 "Sécond “q” ""r"" \\\\\\\\new"
+.pdfhref M "sec"
+.XS
+.pdfhref L -D "sec" \
+ -- "	Second"
+.XE
+.SH 2
+Sub
+.br
+.pdfhref O 2 "Sub"
+.pdfhref M "sub"
+.XS
+.pdfhref L -D "sub" \
+ -- "		Sub"
+.XE
+.KS
+.LP
+Kept.
+.pdfhref O 3 "In a keep"
+.KE
+.LP
+.pdfswitchtopage after title
+.TC

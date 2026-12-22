@@ -1,0 +1,34 @@
+x T ps
+x res 72000 1 1
+x init
+V0
+x X pdf: pagename cover
+p1
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V12000
+cA
+x X pdf: switchtopage after nosuch
+x X pdf: switchtopage beside cover
+x X pdf: transition SLIDE
+x X pdf:
+x X pdf: switchtopage before cover
+p2
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V24000
+cA
+x X pdf: switchtopage
+p3
+x font 1 R R.afm 4
+s10
+f1
+H72000
+V36000
+cA
+x trailer
+x stop

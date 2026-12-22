@@ -218,6 +218,8 @@ PROCEDURE (w: Writer) Anchor*(text-: ARRAY OF CHAR); BEGIN HALT(109) END Anchor;
 PROCEDURE (w: Writer) Link*(text-: ARRAY OF CHAR); BEGIN HALT(109) END Link;
 (* x X ULink *)
 PROCEDURE (w: Writer) ULink*(text-: ARRAY OF CHAR); BEGIN HALT(109) END ULink;
+(* gropdf's x X pdf: (Phase 17.15) *)
+PROCEDURE (w: Writer) Gropdf*(text-: ARRAY OF CHAR); BEGIN HALT(109) END Gropdf;
 (* x X PI or PictureInclusion *)
 PROCEDURE (w: Writer) Picture*(text-: ARRAY OF CHAR); BEGIN HALT(109) END Picture;
 (* x X InlinePicture *)
@@ -923,6 +925,7 @@ BEGIN
     ELSIF S.Equal(c.arg^, "SetUBorderStyle") THEN
       ulinkborderstyle := BorderStyle(c.text^)
     ELSIF S.Equal(c.arg^, "ULink") THEN writer.ULink(c.text^)
+    ELSIF S.Equal(c.arg^, "pdf") THEN writer.Gropdf(c.text^)
     ELSIF S.Equal(c.arg^, "SetULinkColor") THEN ulinkcolor := Three(c.text^)
     ELSIF S.Equal(c.arg^, "SetULinkBorder") THEN
       ulinkborder := Three(c.text^); ulinkborderstyle := NIL
