@@ -121,6 +121,26 @@ PostScript, and dpdf the glyphs the document uses in the PDF:
     .fp 5 TG texgyrepagella-regular.otf
     .ft TG
 
+Name each directory that holds fonts in `TROFFONTS`, separated by `:`,
+since their subdirectories are not searched:
+
+    export TROFFONTS=/usr/share/fonts/tex-gyre:/usr/share/fonts/lm
+
+`.fp` looks for the name it is given under each of those directories, so
+with `TROFFONTS=/usr/share/fonts` a file in a subdirectory can be named
+as `tex-gyre/texgyrepagella-regular.otf`. A full path does not work:
+troff says `Can't load font`.
+
+To set a whole document in other fonts, mount them in place of the
+usual roman, italic and bold, at its top, the file's type given apart:
+
+    .fp 1 R texgyrepagella-regular otf
+    .fp 2 I texgyrepagella-italic otf
+    .fp 3 B texgyrepagella-bold otf
+
+The standard fonts' own files, which dpdf embeds, are found through
+`URWFONTDIRS` instead ([installing.md](installing.md)).
+
 nroff sets for `-T37` by default (a Teletype Model 37). `-Tlp` is a
 line printer or terminal with no half-line motions, and `-Tutf8` the
 same writing UTF-8. `-Tansi` (poroff's own) is `-Tutf8` with a
