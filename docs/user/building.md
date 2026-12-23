@@ -18,7 +18,7 @@ How to build poroff and run its tests. Installing it is in
   | [pounicode](https://github.com/tkurtbond/pounicode) 0.1.0 | UTF-8, and Unicode's character classes and widths |
   | [pounix](https://github.com/tkurtbond/pounix) 0.1.0 | files, processes (`.pi`, `.sy`, lookbib's hunt, roffbib, vgrind's pipeline, ta's `!`), the terminal, the processor's time (hunt's `-m`), an open file's time (vfontedpr) |
   | [pofonts](https://github.com/tkurtbond/pofonts) 0.1.0 | OpenType, TrueType and CFF fonts |
-  | [poDateTime](https://github.com/tkurtbond/poDateTime) 1.0.0 | the date in dpost's PostScript and dpdf's PDF |
+  | [poDateTime](https://github.com/tkurtbond/poDateTime) 1.0.1 | the date in dpost's PostScript and dpdf's PDF |
   | [polibz](https://github.com/tkurtbond/polibz) 0.1.0 | zlib's deflate, for dpdf's compressed streams |
 
   An older pounix or pofonts lacks procedures poroff calls. The

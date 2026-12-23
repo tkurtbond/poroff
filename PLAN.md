@@ -10283,6 +10283,13 @@ Checks on Fedora:
   model (AGENTS.md, "Making a release").
 - The guide names the libraries' released versions, not commits: all five
   have releases.
-- Left: poc's fix for slow compiles of array copies (Peaseblossom's
-  PLAN.md, implementation enhancement 30) and the version it comes in;
-  then the tests on the six, and the user's signature.
+- poc's fix for slow compiles of array copies (Peaseblossom's
+  enhancement 30) came in poc 0.22.0, the version named and tested with.
+- poDateTime 1.0.0's `make install` puts the library where poroff's
+  makefile doesn't look. The guide names 1.0.1, which puts it there.
+- With poc 0.22.0, 2026-12-23, on Fedora: `make compare` 655 of 687, as
+  before; `make pdfcompare` 74 of 75, the other as expected; `make
+  valgrind` clean over all 30 tools; and a trial `make distcheck` passes.
+- `make test` passes on the six BSD hosts too, 2026-12-23; OpenBSD i386
+  skips four cases, its rsvg-convert being too old.
+- Left: the user's signature.

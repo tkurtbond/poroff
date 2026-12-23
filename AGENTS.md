@@ -783,7 +783,7 @@ pounicode, pounix, pofonts, poDateTime and polibz (zlib, for dpdf,
 Phase 16.4) must be installed for OC, as `make install` in
 each does (their model is `-OC` too). The versions
 needed, or later: pounicode, pounix, pofonts and polibz 0.1.0,
-poDateTime 1.0.0 (`docs/user/building.md`). `make install` puts the commands in
+poDateTime 1.0.1 (`docs/user/building.md`). `make install` puts the commands in
 `$(BINDIR)`, `$(PREFIX)/bin`, `PREFIX` defaulting to `~/.local/poroff`
 (decision 4), each name begun with `$(PROGRAM_PREFIX)`, `po` by default (Phases
 17.5 and 17.13),

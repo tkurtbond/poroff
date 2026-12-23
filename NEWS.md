@@ -2,7 +2,7 @@
 
 What changed in each release, newest first.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-23)
 
 The first release. poroff is a port of the [Heirloom Documentation
 Tools](https://n-t-roff.github.io/heirloom/doctools.html) (troff, nroff
@@ -51,7 +51,7 @@ they write, byte for byte but for the differences listed in
 (`.ttc`, `.otc`), and has no `\m` or `\M`, groff's colour escapes.
 
 **Building it** needs poc, GNU make, zlib, and five libraries: pounicode
-0.1.0, pounix 0.1.0, pofonts 0.1.0, polibz 0.1.0 and poDateTime 1.0.0, or
+0.1.0, pounix 0.1.0, pofonts 0.1.0, polibz 0.1.0 and poDateTime 1.0.1, or
 later versions
 ([docs/user/building.md](docs/user/building.md)). `make install` puts it
 in `~/.local/poroff`, with man pages and heirloom's four manuals as PDF
