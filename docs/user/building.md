@@ -5,7 +5,7 @@ How to build poroff and run its tests. Installing it is in
 
 ## What it needs
 
-- **poc**, the Peaseblossom Oberon Compiler, 0.21.0, the version
+- **poc**, the Peaseblossom Oberon Compiler, 0.22.0, the version
   poroff is tested with
   ([peaseblossom](https://github.com/tkurtbond/peaseblossom)).
 - **GNU make**: `make` on Linux, `gmake` on the BSDs.

@@ -56,7 +56,7 @@ later versions
 ([docs/user/building.md](docs/user/building.md)). `make install` puts it
 in `~/.local/poroff`, with man pages and heirloom's four manuals as PDF
 ([docs/user/installing.md](docs/user/installing.md)). It is tested with
-poc 0.21.0 on Linux, FreeBSD, NetBSD and OpenBSD.
+poc 0.22.0 on Linux, FreeBSD, NetBSD and OpenBSD.
 
 poroff is a collection of works under several licences, mostly those of
 the C it was translated from; [LICENSE](LICENSE) says which covers what.
