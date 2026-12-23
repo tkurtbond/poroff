@@ -2128,7 +2128,7 @@ output is the reference's for the same files with a newline added).
 ### `-V` (PLAN.md, Phase 7.7, chunk 5, #1b)
 
 heirloom's troff prints `Heirloom doctools troff, release 191015`.
-poroff's prints `poroff troff, 0.0.0 (prerelease)`.
+poroff's prints `poroff troff, ` and poroff's version, `0.1.0`, say.
 
 Test: `test/cases/troff/version`.
 

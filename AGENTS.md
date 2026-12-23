@@ -702,6 +702,9 @@ Phases 17.18 and 17.19 are done (2026-12-22, the user's #1a #2a):
 `legal` paper is 14 inches long, and no tracked file names a person's
 machine, its paths or its hosts (`local.mk` and `AGENTS.local.md`,
 both untracked, do).
+Phase 17.20, the first release, 0.1.0, is prepared (2026-12-22, on
+Fedora): `NEWS.md`, `src/RoffVersion.Mod` and `make set-version`,
+`dist`, `distcheck` and `dist-sign` ("Making a release", below).
 The reference is built on Fedora, and the BSD hosts have the packages
 testing needs (below). All twelve decisions are made (PLAN.md).
 Decision 12: polout's OpenType modules become pofonts, a font library shared
@@ -764,7 +767,8 @@ then `make` and `make install` again. Remove the build directory after.
 documents it): `make` builds each tool, one per lowercase main module
 `src/<tool>.Mod`, into `build/bin` (poc finds the other modules from
 the imports); `make test`, `make compare` (Fedora only), `make case`,
-`make clean`, `make install`, `make uninstall`, and `make valgrind`
+`make clean`, `make install`, `make uninstall`, `make set-version`,
+`dist`, `distcheck` and `dist-sign` ("Making a release"), and `make valgrind`
 (Fedora). The directories are written into the tools by a generated
 module, `RoffConfig` (`tools/mkconfig`): the build tree's
 (`build/share/poroff`, `build/libexec/poroff`, `build/lib/poroff`,
@@ -777,14 +781,9 @@ on 32-bit x86, where poc's default is 0 (PLAN.md, Phase 1.3). The size
 model is `-OC` only (decision 5), so
 pounicode, pounix, pofonts, poDateTime and polibz (zlib, for dpdf,
 Phase 16.4) must be installed for OC, as `make install` in
-each does (their model is `-OC` too). pofonts must be at 3904f65 or later
-(`OpenTypeAgl.Count` and `Entry`, its Phase 4, for troff's glyph
-names, Phase 17.1; 931ee94 added `OpenType.PostScriptName`, for
-dpdf). pounix must be at af60681 or later
-(`UnixProcesses.SetInputFile`, its Phase 18, for ta's `!cmd`;
-9d4b4f7 added `SetInputFrom`, for vgrind's pipeline;
-cf242cf added `UnixFiles.FileStatus`, for vfontedpr's `=M` of
-standard input, and 9611439 `UnixProcesses.Times`, for hunt's `-m`). `make install` puts the commands in
+each does (their model is `-OC` too). The versions
+needed, or later: pounicode, pounix, pofonts and polibz 0.1.0,
+poDateTime 1.0.0 (`docs/user/building.md`). `make install` puts the commands in
 `$(BINDIR)`, `$(PREFIX)/bin`, `PREFIX` defaulting to `~/.local/poroff`
 (decision 4), each name begun with `$(PROGRAM_PREFIX)`, `po` by default (Phases
 17.5 and 17.13),
@@ -916,7 +915,7 @@ least six Xs. For a host `$h`:
       < T/tree.tar > T/$h.log 2>&1
 
 Each host needs pounicode, pounix, pofonts, poDateTime and polibz
-installed for `-OC` in `~/.local/lib/poc`, at the commits "Build"
+installed for `-OC` in `~/.local/lib/poc`, at the versions "Build"
 gives or later, each installed from a `git archive` after its own
 tests pass there. A new poc refuses libraries an older one wrote, so
 they are built again with it.
@@ -930,6 +929,37 @@ BSD packages are older (NetBSD's by three years), so on the BSDs
 poroff runs only its own committed expected outputs. The packaged tools
 are there to look at a difference by hand. Put their directory first on
 `PATH`.
+
+## Making a release
+
+A release is a signed tag, `vx.y.z`, on `main`, and a GitHub release
+with the source tarball, `poroff-x.y.z.tar.gz` (HEAD's tracked files
+and `COMMIT`), `SHA256SUMS` (its SHA-256 sum) and `SHA256SUMS.asc`
+(that file signed with gpg by the user). The version is
+`RoffVersion.Version`; `NEWS.md` has a section for each release,
+`## x.y.z (yyyy-mm-dd)`, newest first, headed `(unreleased)` until
+then. On the model of podoc's. To release:
+
+1. Write the version's section in `NEWS.md` (`git log v<last>..`); the
+   user reviews it. The poc and library versions in it, in
+   `docs/user/building.md` and here must be the ones tested with.
+2. `make test`, `make compare`, `make valgrind` and `make pdfcompare` on
+   Fedora, and `make test` on the six.
+3. `make set-version NEW=x.y.z`, which dates the section too. Commit
+   ("poroff x.y.z") and push, when the user agrees.
+4. `make distcheck`: it makes the tarball, then builds, tests, installs
+   and uninstalls it unpacked. `make dist` refuses a working tree that
+   differs from HEAD, a `NEWS.md` without the version's dated section,
+   and a tag `vx.y.z` on another commit. Each run writes a new tarball,
+   so sign and publish the one `distcheck` checked.
+5. The user signs: `GPG_TTY=$(tty) make dist-sign`, then
+   `git tag -s vx.y.z -m "poroff x.y.z"` and `git push origin vx.y.z`.
+   Check with `git tag -v vx.y.z`.
+6. Publish, when the user agrees: `gh release create vx.y.z --verify-tag`
+   with the three files, the notes being `NEWS.md`'s section and how to
+   check a download (README.md's "Releases"), each paragraph joined
+   into one line, since GitHub shows a release's newlines as breaks
+   (`pandoc -f gfm -t gfm --wrap=none`).
 
 ## Conventions
 

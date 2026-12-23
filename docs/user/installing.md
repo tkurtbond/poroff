@@ -16,7 +16,7 @@ Hierarchy Standard lay out any prefix:
 |---|---|
 | `$(PREFIX)/bin` (`BINDIR`) | the commands, under heirloom-doctools' names with `po` before each (`potroff`, `potbl`; below) |
 | `$(PREFIX)/share/poroff` (`DATADIR`) | the data: `tmac` (macro packages), `font` (devices, fonts, PostScript prologues), `nterm` (terminal tables), `hyphen` (hyphenation patterns), `pub` (eqnchar's tables), `grap.defines`, ptx's `eign`, vgrind's `vgrindefs`, and `installed-files` (below) |
-| `$(PREFIX)/libexec/poroff` (`LIBEXECDIR`) | the programs only poroff's commands run: vgrind's filter `vfontedpr`, and refer's helpers mkey, inv and hunt in `reftools` |
+| `$(PREFIX)/libexec/poroff` (`LIBEXECDIR`) | the programs only poroff's commands run: vgrind's filter `vfontedpr`, `-mpm`'s `pm`, and refer's helpers mkey, inv and hunt in `reftools` |
 | `$(PREFIX)/lib/poroff` (`INDEXDIR`) | refer's default database, `papers`, with its index, which is written in the machine's own format |
 | `$(PREFIX)/share/man` (`MANDIR`) | the man pages: section 1 for the commands, section 7 for eqnchar and the macro packages man, mdoc, mcolor and mpictures |
 | `$(PREFIX)/share/doc/poroff` (`DOCDIR`) | heirloom-doctools' manuals as PDF: `troff.pdf`, `fonts.pdf`, `just.pdf` and `quickstart.pdf`, with a `README` and their licences |

@@ -39,7 +39,7 @@ is one strongly connected tangle"). Each hook is described in the module that de
 The modules the tools share, bottom to top:
 
     RoffStrings  RoffOut  RoffReals  RoffCtype  RoffHeap  RoffRandom
-    RoffLalr  RoffFlex
+    RoffLalr  RoffFlex  RoffVersion
             |
     RoffArgs  RoffDiag  RoffData  RoffSprintf  RoffUnimap
             |
@@ -100,6 +100,7 @@ needs `TroffNum`. The device is abstract below its own band: `TroffDev` declares
 | `RoffArgs` | The command line and the environment, whole | new |
 | `RoffDiag` | Messages on standard error, and exits | new |
 | `RoffData` | Where the data directory's parts are | new |
+| `RoffVersion` | poroff's version, for `-V`, set by `make set-version` | new |
 | `RoffSprintf` | C's `snprintf` of doubles, for pic's and grap's formats | new |
 | `RoffUnimap` | PostScript glyph names and Unicode codes | `unimap.c`, `t6.c` |
 | `RoffInput` | Input files a byte or a line at a time | new |

@@ -59,6 +59,14 @@
 # uninstall` reads to remove them; the three directories of poroff's
 # own it removes whole. `make clean` removes build/.
 #
+# A release (AGENTS.md, "Making a release"): `make set-version NEW=x.y.z`
+# writes the version into src/RoffVersion.Mod, the cases that print it
+# and NEWS.md; `make dist` writes $(BUILD)/dist/poroff-<version>.tar.gz,
+# HEAD's tracked files with COMMIT, and SHA256SUMS, its sum; `make
+# distcheck` makes it, then builds, tests, installs and uninstalls it
+# unpacked; `make dist-sign` signs SHA256SUMS with gpg (GPG_KEY names a
+# key other than the default) as SHA256SUMS.asc.
+#
 # The tools find those directories, and the commands' directory and
 # prefix (for roffbib and vgrind, which run others), written into them
 # by the module RoffConfig that tools/mkconfig generates:
@@ -82,8 +90,8 @@
 # Its default lists where Fedora, Debian, FreeBSD, NetBSD and OpenBSD
 # install them.
 #
-# The libraries poroff uses (pounicode, pounix, pofonts, poDateTime)
-# are found in $(POCLIBDIR), ~/.local/lib/poc by default, where their
+# The libraries poroff uses (pounicode, pounix, pofonts, poDateTime,
+# polibz) are found in $(POCLIBDIR), ~/.local/lib/poc by default, where their
 # own makefiles install them. It does not follow PREFIX.
 
 POC ?= poc
@@ -168,7 +176,8 @@ DATA := $(shell find data -type f)
 DATA_STAMP := $(BUILD)/data.stamp
 REFTOOLS_STAMP := $(BUILD)/reftools.stamp
 
-.PHONY: all test valgrind compare pdfcompare manuals case install uninstall clean FORCE
+.PHONY: all test valgrind compare pdfcompare manuals case install uninstall clean \
+  set-version dist distcheck dist-sign FORCE
 .NOTPARALLEL:
 .SECONDEXPANSION:
 
@@ -392,3 +401,77 @@ uninstall:
 
 clean:
 	rm -rf $(BUILD)
+
+# A release (AGENTS.md, "Making a release"), on the model of podoc's. Its
+# tarball is made from HEAD, never the working tree, so that it is what
+# the tag names, and the same commit gives the same tarball.
+VERSION := $(shell sed -n 's/^ *Version\* = "\([^"]*\)";.*/\1/p' src/RoffVersion.Mod)
+DIST_NAME := poroff-$(VERSION)
+DIST_DIR := $(BUILD)/dist
+DIST_TARBALL := $(DIST_DIR)/$(DIST_NAME).tar.gz
+DISTCHECK_DIR := $(BUILD)/distcheck
+# GNU coreutils' format, which FreeBSD's sha256sum and NetBSD's cksum -a
+# sha256 also check
+SHA256 ?= sha256sum
+DATE ?= $(shell date +%Y-%m-%d)
+
+# make set-version NEW=x.y.z sets the version, and gives NEWS.md's section
+# headed "(unreleased)" that version and today's date, or DATE's.
+set-version:
+	@echo '$(NEW)' | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$$' || { echo "set-version: give NEW=x.y.z" >&2; exit 1; }
+	@grep -Eq '^## .*\(unreleased\)$$|^## $(subst .,\.,$(NEW)) \(' NEWS.md || \
+	  { echo "set-version: NEWS.md has no (unreleased) section, and none for $(NEW)" >&2; exit 1; }
+	sed -i.bak 's/^\( *Version\* = \)"[^"]*";/\1"$(NEW)";/' src/RoffVersion.Mod
+	rm -f src/RoffVersion.Mod.bak
+	echo 'poroff troff, $(NEW)' > test/cases/troff/version.out
+	echo 'poroff nroff, $(NEW)' > test/cases/nroff/version.out
+	sed -i.bak 's/^## .*(unreleased)$$/## $(NEW) ($(DATE))/' NEWS.md
+	rm -f NEWS.md.bak
+	@grep -n 'Version\* = "$(NEW)";' src/RoffVersion.Mod
+	@grep -n '^## $(NEW) ' NEWS.md
+
+dist:
+	@git diff --quiet HEAD -- || { echo "dist: the tracked files differ from HEAD; commit first" >&2; exit 1; }
+	@[ -n '$(VERSION)' ] || { echo "dist: no Version in src/RoffVersion.Mod" >&2; exit 1; }
+	@git show HEAD:NEWS.md 2>/dev/null | grep -Eq '^## $(subst .,\.,$(VERSION)) \([0-9]{4}-[0-9]{2}-[0-9]{2}\)' || \
+	  { echo "dist: HEAD's NEWS.md has no section \"## $(VERSION) (yyyy-mm-dd)\"" >&2; exit 1; }
+	@if t=$$(git rev-parse -q --verify 'refs/tags/v$(VERSION)^{commit}'); then \
+	  [ "$$t" = "$$(git rev-parse HEAD)" ] || { echo "dist: v$(VERSION) is tagged on another commit" >&2; exit 1; }; \
+	fi
+	rm -rf $(DIST_DIR)
+	mkdir -p $(DIST_DIR)
+	@# git's modes and the commit's time (git 2.40's virtual files)
+	git -c tar.umask=022 archive --prefix=$(DIST_NAME)/ \
+	  --add-virtual-file=$(DIST_NAME)/COMMIT:"$$(git rev-parse HEAD)" HEAD \
+	  | gzip -9n > $(DIST_TARBALL)
+	cd $(DIST_DIR) && $(SHA256) $(DIST_NAME).tar.gz > SHA256SUMS
+	@cat $(DIST_DIR)/SHA256SUMS
+
+# Unpacked in $(DISTCHECK_DIR), the tarball must build and pass make
+# test, install into a staging directory where potroff -V says the
+# version, and uninstall from it leaving no file. The directories are
+# given, so that none set in the environment or local.mk is written to.
+STAGED = PREFIX=/usr/local PROGRAM_PREFIX=po \
+  DESTDIR=$(CURDIR)/$(DISTCHECK_DIR)/stage
+distcheck: dist
+	rm -rf $(DISTCHECK_DIR)
+	mkdir -p $(DISTCHECK_DIR)/stage
+	gzip -dc $(DIST_TARBALL) | tar -xf - -C $(DISTCHECK_DIR)
+	cd $(DISTCHECK_DIR)/$(DIST_NAME) && $(MAKE) --no-print-directory test
+	cd $(DISTCHECK_DIR)/$(DIST_NAME) && \
+	  $(MAKE) --no-print-directory install $(STAGED) >/dev/null
+	$(DISTCHECK_DIR)/stage/usr/local/bin/potroff -V | grep -Fx 'poroff troff, $(VERSION)'
+	cd $(DISTCHECK_DIR)/$(DIST_NAME) && \
+	  $(MAKE) --no-print-directory uninstall $(STAGED) >/dev/null
+	@[ ! -d $(DISTCHECK_DIR)/stage ] || [ -z "$$(find $(DISTCHECK_DIR)/stage ! -type d)" ] || \
+	  { echo "distcheck: uninstall left:" >&2; find $(DISTCHECK_DIR)/stage ! -type d >&2; exit 1; }
+	rm -rf $(DISTCHECK_DIR)
+	@echo "distcheck: $(DIST_NAME).tar.gz builds, passes its tests, installs and uninstalls"
+
+dist-sign:
+	@[ -f $(DIST_DIR)/SHA256SUMS ] || { echo "dist-sign: no $(DIST_DIR)/SHA256SUMS; make dist first" >&2; exit 1; }
+	cd $(DIST_DIR) && $(SHA256) -c SHA256SUMS
+	rm -f $(DIST_DIR)/SHA256SUMS.asc
+	gpg --armor --detach-sign $(if $(GPG_KEY),--local-user $(GPG_KEY)) \
+	  --output $(DIST_DIR)/SHA256SUMS.asc $(DIST_DIR)/SHA256SUMS
+	gpg --verify $(DIST_DIR)/SHA256SUMS.asc $(DIST_DIR)/SHA256SUMS

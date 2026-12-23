@@ -5,31 +5,25 @@ How to build poroff and run its tests. Installing it is in
 
 ## What it needs
 
-- **poc**, the Peaseblossom Oberon Compiler, 0.20.0, the version
+- **poc**, the Peaseblossom Oberon Compiler, 0.21.0, the version
   poroff is tested with
   ([peaseblossom](https://github.com/tkurtbond/peaseblossom)).
 - **GNU make**: `make` on Linux, `gmake` on the BSDs.
-- **Five poc libraries**, each installed for the `-OC` size model in
-  `~/.local/lib/poc` by its own `make install` (`gmake install` on the
-  BSDs):
+- **Five poc libraries**, at these versions or later, each installed for
+  the `-OC` size model in `~/.local/lib/poc` by its own `make install`
+  (`gmake install` on the BSDs):
 
   | Library | What poroff uses it for |
   |---|---|
-  | [pounicode](https://github.com/tkurtbond/pounicode) | UTF-8, and Unicode's character classes and widths |
-  | [pounix](https://github.com/tkurtbond/pounix), at commit af60681 or later | files, processes (`.pi`, `.sy`, lookbib's hunt, roffbib, vgrind's pipeline, ta's `!`), the terminal, the processor's time (hunt's `-m`), an open file's time (vfontedpr) |
-  | [pofonts](https://github.com/tkurtbond/pofonts), at commit 3904f65 or later | OpenType, TrueType and CFF fonts |
-  | [poDateTime](https://github.com/tkurtbond/poDateTime) | the date in dpost's PostScript and dpdf's PDF |
-  | [polibz](https://github.com/tkurtbond/polibz) | zlib's deflate, for dpdf's compressed streams |
+  | [pounicode](https://github.com/tkurtbond/pounicode) 0.1.0 | UTF-8, and Unicode's character classes and widths |
+  | [pounix](https://github.com/tkurtbond/pounix) 0.1.0 | files, processes (`.pi`, `.sy`, lookbib's hunt, roffbib, vgrind's pipeline, ta's `!`), the terminal, the processor's time (hunt's `-m`), an open file's time (vfontedpr) |
+  | [pofonts](https://github.com/tkurtbond/pofonts) 0.1.0 | OpenType, TrueType and CFF fonts |
+  | [poDateTime](https://github.com/tkurtbond/poDateTime) 1.0.0 | the date in dpost's PostScript and dpdf's PDF |
+  | [polibz](https://github.com/tkurtbond/polibz) 0.1.0 | zlib's deflate, for dpdf's compressed streams |
 
-  pounix must be at commit af60681 (2026-12-16) or later, which adds
-  `UnixProcesses.SetInputFile`: an older one fails to compile ta
-  (one before 9d4b4f7, vgrind; one before cf242cf, vfontedpr; one
-  before 9611439, `hunt`). pofonts must be at commit 3904f65
-  (2026-12-18) or later, which adds `OpenTypeAgl.Count` and
-  `Entry`: an older one fails to compile troff, nroff and dpdf (one
-  before 931ee94, `OpenType.PostScriptName`, dpdf alone). They
-  don't depend on one another, so they can be installed in any
-  order. poc refuses a library another poc built: after upgrading poc,
+  An older pounix or pofonts lacks procedures poroff calls. The
+  libraries don't depend on one another, so they can be installed in
+  any order. poc refuses a library another poc built: after upgrading poc,
   install each library again. If they are somewhere else, give the
   directory as `POCLIBDIR`.
 
@@ -62,14 +56,15 @@ poroff builds and passes its tests on:
 
     make
 
-builds the twenty commands in `build/bin`: addbib, checkeq, checknr,
-col, dpost, eqn, grap, indxbib, lookbib, neqn, nroff, pic, ptx, refer,
-roffbib, soelim, sortbib, tbl, troff and vgrind. It also lays out the
+builds the twenty-five commands in `build/bin`: addbib, checkeq,
+checknr, col, dhtml, dpdf, dpost, eqn, grap, indxbib, lookbib, neqn,
+nroff, otf_info, pic, picpack, ptx, refer, roffbib, soelim, sortbib, ta,
+tbl, troff and vgrind. It also lays out the
 rest as it is installed ([installing.md](installing.md)): the data (the
 macro packages, fonts, PostScript prologues, terminal tables,
 hyphenation patterns, eqn's character tables and the rest) in
 `build/share/poroff`, refer's helpers (mkey, inv and hunt) and
-vgrind's filter (vfontedpr) in `build/libexec/poroff`, and refer's
+vgrind's filter (vfontedpr) and `-mpm`'s pm in `build/libexec/poroff`, and refer's
 default database, with its index, in `build/lib/poroff`.
 
 The commands in `build/bin` read those, so they can be run from there
@@ -104,7 +99,9 @@ differs on purpose ([differences.md](differences.md)).
 ## Testing against heirloom-doctools
 
 These need heirloom-doctools built from source (AGENTS.md, "Rebuilding
-the reference"), its commands in `REFERENCE` and its data in `REFLIB`:
+the reference"), its commands' directory given as `REFERENCE` and its
+source tree as `UPSTREAM`, on `make`'s command line or in a file
+`local.mk`:
 
 - `make compare` runs poroff and heirloom-doctools over the corpus
   (`test/corpus.txt`: upstream's tests and manuals, the man pages, and

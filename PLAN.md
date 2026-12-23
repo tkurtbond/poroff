@@ -10274,3 +10274,15 @@ Checks on Fedora:
 - AGENTS.md's notes on the hosts are general now. What was particular,
   paths, host names, and which library was installed where and when, is
   in `AGENTS.local.md`, untracked.
+
+### Phase 17.20: Ready for the first release, 0.1.0 (Open, 2026-12-22)
+
+- `NEWS.md`, a section for each release, and `src/RoffVersion.Mod`, the
+  version, which `-V` prints (`poroff troff, 0.1.0`).
+- `make set-version`, `dist`, `distcheck` and `dist-sign`, on podoc's
+  model (AGENTS.md, "Making a release").
+- The guide names the libraries' released versions, not commits: all five
+  have releases.
+- Left: poc's fix for slow compiles of array copies (Peaseblossom's
+  PLAN.md, implementation enhancement 30) and the version it comes in;
+  then the tests on the six, and the user's signature.

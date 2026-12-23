@@ -71,7 +71,8 @@ MODULE TroffCmd;
      entries it never set, which it reads (decision 11). *)
 
 IMPORT Platform, Calendar, Clocks, Instants, TimeZones,
-  RoffOut, RoffDiag, RoffArgs, RoffData, S := RoffStrings,
+  RoffOut, RoffDiag, RoffArgs, RoffData, RoffVersion,
+  S := RoffStrings,
   UnixFiles, UnixErrors,
   I := TroffInput, Msg := TroffMsg, R := TroffRegs, E := TroffEnv,
   T := TroffMain, F := TroffFonts, W := TroffWidth, O := TroffOut,
@@ -83,8 +84,8 @@ IMPORT Platform, Calendar, Clocks, Instants, TimeZones,
   Ts := TroffTypeset, Terminal := TroffTerminal, Pic := TroffPic;
 
 CONST
-  TroffVersion = "poroff troff, 0.0.0 (prerelease)";
-  NroffVersion = "poroff nroff, 0.0.0 (prerelease)";
+  TroffVersion = "poroff troff, ";  (* and RoffVersion.Version *)
+  NroffVersion = "poroff nroff, ";
 
 TYPE
   String = S.String;
@@ -313,6 +314,7 @@ BEGIN
       IF nroff THEN RoffOut.String(NroffVersion)
       ELSE RoffOut.String(TroffVersion)
       END;
+      RoffOut.String(RoffVersion.Version);
       RoffOut.Ln; RoffOut.Flush;
       RoffDiag.Exit(0)
     ELSE Unknown(a^)
