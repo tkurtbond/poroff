@@ -702,7 +702,7 @@ Phases 17.18 and 17.19 are done (2026-12-22, the user's #1a #2a):
 `legal` paper is 14 inches long, and no tracked file names a person's
 machine, its paths or its hosts (`local.mk` and `AGENTS.local.md`,
 both untracked, do).
-Phase 17.20, the first release, 0.1.0, is prepared (2026-12-22, on
+Phase 17.20, the first release, 0.1.0, is done (released 2026-12-23, from
 Fedora): `NEWS.md`, `src/RoffVersion.Mod` and `make set-version`,
 `dist`, `distcheck` and `dist-sign` ("Making a release", below).
 The reference is built on Fedora, and the BSD hosts have the packages

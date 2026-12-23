@@ -10275,7 +10275,7 @@ Checks on Fedora:
   paths, host names, and which library was installed where and when, is
   in `AGENTS.local.md`, untracked.
 
-### Phase 17.20: Ready for the first release, 0.1.0 (Open, 2026-12-22)
+### Phase 17.20: Ready for the first release, 0.1.0 (Done, 2026-12-23)
 
 - `NEWS.md`, a section for each release, and `src/RoffVersion.Mod`, the
   version, which `-V` prints (`poroff troff, 0.1.0`).
@@ -10292,4 +10292,4 @@ Checks on Fedora:
   valgrind` clean over all 30 tools; and a trial `make distcheck` passes.
 - `make test` passes on the six BSD hosts too, 2026-12-23; OpenBSD i386
   skips four cases, its rsvg-convert being too old.
-- Left: the user's signature.
+- Released 2026-12-23, tag `v0.1.0`.
