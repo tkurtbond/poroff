@@ -743,7 +743,7 @@ before redesigning anything they already settled:
 | Upstream home page | <https://n-t-roff.github.io/heirloom/doctools.html> |
 | The reference build | `REFERENCE` in `local.mk`: heirloom-doctools 2e9b0c6, built as below, commands in `ucb/`, data in `ucblib/doctools/`, man pages in `share/heirloom-doctools/man`. Not on `PATH` |
 | Upstream's manuals | `doc/troff`, `doc/fonts`, `doc/just`, `doc/quickstart` in the source, each with its `.ps` |
-| poc | 0.21.0 (f9db7f9c), with the libraries poroff uses built with it; Peaseblossom's `doc/users-guide.md`, `reference-guide.md` |
+| poc | 0.22.0 (24dee449), with the libraries poroff uses built with it; Peaseblossom's `doc/users-guide.md`, `reference-guide.md` |
 | Oberon-2 report | H. Moessenboeck and N. Wirth, "The Programming Language Oberon-2" |
 | groff, to compare by hand | 1.25.0, on `PATH` |
 
