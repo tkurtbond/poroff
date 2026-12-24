@@ -1,4 +1,9 @@
 MODULE PicMain;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* PicMain: pic's reading of its input files, line by line, copying
    what is outside the pictures and parsing each picture, main.c's
    getdata and reset.

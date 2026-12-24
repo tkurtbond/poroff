@@ -45,6 +45,11 @@ MODULE TroffNames;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffNames: troff's names of requests, macros, strings and
    registers. From heirloom-doctools' troff/n3.c, _pjw, mapget, mapadd,
    makerq, macname and laststr; CDDL, as they are.

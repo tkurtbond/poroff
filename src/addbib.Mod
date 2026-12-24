@@ -1,4 +1,9 @@
 MODULE addbib;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* addbib: records added to a bibliographic database, a field at a
    time, from what is typed at its prompts.
 

@@ -1,4 +1,9 @@
 MODULE TblLine;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TblLine: the troff that draws a table's horizontal rules, single or
    double, across one row or part of it, with the corners and crossings
    of box-drawing characters on terminals.

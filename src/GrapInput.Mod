@@ -1,4 +1,9 @@
 MODULE GrapInput;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* GrapInput: grap's input, a stack of sources (the files, the strings
    and definitions pushed back, the characters given back), with
    define, copy, thru and sh, and its messages.

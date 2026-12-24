@@ -1,4 +1,9 @@
 MODULE ptx;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* ptx: a permuted index of the lines of a file, as .xx lines for the
    ptx macros, each line once for every word in it that is not in the
    ignore file (or that is in the only file), sorted by that word.

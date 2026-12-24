@@ -1,4 +1,9 @@
 MODULE TblPut;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TblPut: the troff for one row of a table: its tab stops, its entries
    in troff's fields, the vertical lines left of each, its rules, and
    its text blocks, put in place after the row.

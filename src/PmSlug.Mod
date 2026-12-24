@@ -13,6 +13,11 @@ MODULE PmSlug;
 (*	from "slug.cc	1.7 (gritter) 7/29/06", "slug.h	1.5 (gritter)
 	10/31/05", "misc.cc	1.3 (gritter) 10/30/05" and "misc.h	1.3
 	(gritter) 10/30/05" *)
+(*
+ * Translated from C++ to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* PmSlug: pm's input, troff's ditroff cut into slugs, and its messages.
 
    Ported from heirloom-doctools' mpm/slug.cc (the slug's methods,

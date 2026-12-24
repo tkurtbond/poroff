@@ -39,6 +39,11 @@ MODULE DpostFont;
  * Sccsid @(#)misc.c	1.14 (gritter) 12/25/06
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* DpostFont: dpost's font positions, and the loading of fonts into
    them. From heirloom-doctools' troff/troff.d/dpost.d/dpost.c: loadfont,
    loadspecial, loaddefault, mapfont, getdevmap, mapdevfont and t_fp,

@@ -1,4 +1,9 @@
 MODULE RefInv;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* RefInv: an inverted index of keys, as inv makes it from mkey's
    lines: the files .ia (the hash table), .ib (the lists of records
    for each hash), .ic (the records' places) and, with -d, .id (their

@@ -37,6 +37,11 @@ MODULE DpostPicture;
  * Sccsid @(#)ps_include.c	1.10 (gritter) 10/15/06
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* DpostPicture: the pictures of x X PI and x X InlinePicture, as
    dpost and dpdf both read them. From heirloom-doctools'
    troff/troff.d/dpost.d: pictures.c (picture, inlinepic, picopen),

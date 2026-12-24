@@ -45,6 +45,11 @@ MODULE TroffFontTab;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffFontTab: the font and character state that troff and nroff
    share, which each device fills in its own way: troff's from the
    typesetter's DESC and fonts (TroffFonts, TroffWidth), nroff's from

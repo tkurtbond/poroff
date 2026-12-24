@@ -26,6 +26,11 @@ MODULE TroffPic;
  * POSSIBILITY OF SUCH DAMAGE.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffPic: nroff's pictures on lp and in UTF-8. Between .PS and the
    ".if n .do" that pic -n ends a picture with, every "-" and "|" set
    (on UTF-8, U+2500 and U+2502) is kept by where it is, and at the

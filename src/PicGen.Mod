@@ -1,4 +1,9 @@
 MODULE PicGen;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* PicGen: the objects of a picture made from the attributes the
    parser gathered: boxes, circles and ellipses, lines, arrows and
    splines, arcs, moves, text, troff lines, and the blocks [...] and

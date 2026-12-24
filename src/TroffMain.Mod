@@ -90,6 +90,11 @@ MODULE TroffMain;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffMain: troff's requests, and its main loop. From ni.c:
    initcontab; n3.c: longrequests, and _growcontab's entering of them;
    n1.c: mainloop, casexflag, casecp; n5.c: casecc, casec2, caseem,

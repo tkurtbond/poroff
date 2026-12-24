@@ -1,4 +1,9 @@
 MODULE ta;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* ta: a quick look at troff's ditroff output on a terminal, as troff
    -a gives it: the characters in the order troff sets them, a word
    space as a space, the end of each line as a newline, and pictures

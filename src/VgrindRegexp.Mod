@@ -1,4 +1,9 @@
 MODULE VgrindRegexp;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* VgrindRegexp: vfontedpr's "irregular expressions", the patterns of a
    vgrindefs entry that find a language's comments, strings, blocks and
    procedures: text, "\a" (anything, the least that lets the rest

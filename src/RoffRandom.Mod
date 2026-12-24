@@ -4,7 +4,9 @@ MODULE RoffRandom;
    every host, as glibc's on Fedora.
 
    Written for poroff from glibc's description of random_r.c's TYPE_3
-   generator; moved here from PicMath in Phase 12.1, chunk 2. *)
+   generator; moved here from PicMath in Phase 12.1, chunk 2.
+
+   New code, with no C original: BSD 3-Clause (LICENSE). *)
 
 CONST
   RandMax* = 2147483647;  (* glibc's RAND_MAX *)

@@ -33,6 +33,11 @@ MODULE RoffDitroff;
  * Sccsid @(#)dpost.c	1.176 (gritter) 8/19/08
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* RoffDitroff: reading troff's device-independent output, ditroff, a
    command at a time. From heirloom-doctools'
    troff/troff.d/dpost.d/dpost.c, conv and devcntrl, the reading in

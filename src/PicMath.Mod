@@ -1,4 +1,9 @@
 MODULE PicMath;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* PicMath: the functions of pic's expressions (log, exp, sqrt, the
    power, sin, cos, atan2, rand, int and the remainder), with the
    errno glibc's libm sets, which pic's messages read (errcheck,

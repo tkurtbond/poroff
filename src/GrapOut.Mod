@@ -1,4 +1,9 @@
 MODULE GrapOut;
+(*
+ * Written in Oberon-2 for poroff, in place of C from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* GrapOut: where grap writes a graph's pic as it parses the graph,
    the C's tfd, kept in memory until the graph's ".G2", when print
    writes it after the coordinate systems' definitions.

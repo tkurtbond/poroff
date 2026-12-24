@@ -12,6 +12,11 @@ MODULE PmPage;
  *)
 (*	from "page.h	1.3 (gritter) 10/30/05", "page.cc	1.4 (gritter)
 	10/30/05" and "queue.cc	1.3 (gritter) 10/30/05" *)
+(*
+ * Translated from C++ to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* PmPage: pm's pages, made from the ranges on PmRange's queues.
 
    Ported from heirloom-doctools' mpm/page.h and page.cc (mergestream,

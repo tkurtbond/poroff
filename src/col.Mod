@@ -1,4 +1,9 @@
 MODULE col;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* col: filters reverse and half-line motions out of nroff's output, so
    that a terminal or printer that moves only forward can show it.
 

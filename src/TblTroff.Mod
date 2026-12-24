@@ -1,4 +1,9 @@
 MODULE TblTroff;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TblTroff: the troff tbl writes around a table and for its text
    blocks: saving and restoring fill mode, the line numbers troff is
    told, warnings turned off and on, the registers named, and a text

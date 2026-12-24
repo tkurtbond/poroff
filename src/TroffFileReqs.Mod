@@ -48,6 +48,11 @@ MODULE TroffFileReqs;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffFileReqs: the requests that read a file named in them: .cf,
    which copies it into the output, and .psbb, which reads a
    PostScript file's bounding box; and .db. From n1.c: casecf, casedb;

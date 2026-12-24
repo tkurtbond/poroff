@@ -1,4 +1,9 @@
 MODULE RoffDev;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* RoffDev: a typesetter's description, read from the text of its DESC
    file and of its font files, as troff and dpost read them.
 

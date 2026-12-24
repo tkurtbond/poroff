@@ -29,6 +29,11 @@ MODULE DpostRequest;
  * Sccsid @(#)request.c	1.3 (gritter) 8/9/05
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* DpostRequest: dpost's -R requests, such as manual feed, for the whole
    job or for one page. From heirloom-doctools'
    troff/troff.d/dpost.d/request.c (saverequest, writerequest,

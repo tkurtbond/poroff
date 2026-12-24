@@ -48,6 +48,11 @@ MODULE TroffCond;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffCond: the conditionals and the loops. From n5.c: caseif (.if;
    .ie and .el are caseie and caseel, caseif(1) and caseif(2);
    caseif(3), reading the rest of a line, is ReadRest), eatblk, cmpstr,

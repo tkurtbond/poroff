@@ -45,6 +45,11 @@ MODULE TroffCharTab;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffCharTab: the tables of .char's characters, which getch,
    width, the output and the line builder read. From n1.c: chartab,
    fchartab, charout and its struct charout, prepchar's charcount.

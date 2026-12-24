@@ -251,7 +251,8 @@ test: $(TESTS:%=$(BUILD)/test/%.passed) $(TOOLS:%=$(BUILD)/cases/%.passed) \
   $(BUILD)/man.passed $(BUILD)/modules.passed
 
 # every module in src listed in docs/developer/modules.md, and none
-# listed that is gone (tools/checkmodules)
+# listed that is gone, and each one's header saying where it comes from
+# (tools/checkmodules)
 $(BUILD)/modules.passed: docs/developer/modules.md tools/checkmodules src $(SRCS)
 	mkdir -p $(BUILD)
 	tools/checkmodules docs/developer/modules.md src

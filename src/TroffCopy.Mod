@@ -90,6 +90,11 @@ MODULE TroffCopy;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffCopy: copy mode, and what getch's escapes do in it. From n1.c:
    getch's escapes (all but the ones the layers above give, through
    other), _setenv, _caseesc; n3.c: caseig, caseas, caseds, caseam,

@@ -92,6 +92,11 @@ MODULE TroffEnv;
  * software developed by the University of California, Berkeley, and its
  * contributors.
  *)
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* troff's environments: tdef.h's struct env and struct inlev as
    records, with ni.c's first values of env; n1.c's start of them
    (init, after "initenv = env"); and n5.c's findev, caseev, caseevc

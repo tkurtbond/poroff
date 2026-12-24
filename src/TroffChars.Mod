@@ -44,6 +44,11 @@ MODULE TroffChars;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffChars: troff's character, tchar, a 64-bit word. From
    heirloom-doctools' troff/tdef.h: the codes troff gives its internal
    functions, the types of XFUNC, the flags, and the macros that read

@@ -1,4 +1,9 @@
 MODULE GrapPlot;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* GrapPlot: grap's coordinate systems and what is drawn in them:
    lines, circles, strings and numbers plotted, the lists of numbers,
    and the paths that draw and next make.

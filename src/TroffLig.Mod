@@ -48,6 +48,11 @@ MODULE TroffLig;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffLig: ligatures. From t6.c: getlg, strlg, caselg, addlig,
    dellig, setlig, getflig, caseflig and casefdeferlig; t10.c: ptinit's
    setlig of every position. CDDL, as they are.

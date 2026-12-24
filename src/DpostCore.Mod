@@ -43,6 +43,11 @@ MODULE DpostCore;
  * Sccsid @(#)misc.c	1.14 (gritter) 12/25/06
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* DpostCore: what dpost and dpdf share of reading ditroff and acting on
    it, with what they write behind an abstract Writer, as troff and
    nroff share TroffDev's Device (Phase 16.4, #2a). From heirloom-doctools'

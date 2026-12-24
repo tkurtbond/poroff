@@ -1,4 +1,9 @@
 MODULE mkey;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* mkey: the keys of a bibliography's records, a line for each record
    with its place and its keys, for inv to make an index of.
 

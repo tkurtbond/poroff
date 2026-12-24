@@ -1,4 +1,9 @@
 MODULE lookbib;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* lookbib: the records of a bibliographic database holding the words
    of each line of standard input, found by hunt.
 

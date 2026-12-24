@@ -1,4 +1,9 @@
 MODULE RoffAfm;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* RoffAfm: a font's metrics, read from an Adobe Font Metrics (AFM)
    file, as troff and dpost read them for devices with afmfonts, and the
    tables they make of a font, which RoffOtf fills from OpenType and

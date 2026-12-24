@@ -5,6 +5,11 @@
 # backquotes at the start of a table row: "| `TroffLine` | ...". It
 # writes each difference and exits 1 if there is any.
 #
+# It checks too that each module's header, what comes before its first
+# declaration, has one of two notices, and not both (Phase 17.21, #3a):
+# "Oberon-2 for poroff, ... from the Heirloom Documentation Tools", or
+# "New code, with no C original".
+#
 # Part of poroff's build: BSD 3-Clause (LICENSE).
 
 case $# in
@@ -32,4 +37,22 @@ done
 dups=$(echo "$listed" | uniq -d)
 [ -z "$dups" ] ||
   { echo "checkmodules: listed twice in $doc:" $dups >&2; status=1; }
+
+for f in "$src"/*.Mod; do
+  head=$(awk '/^(IMPORT|CONST|TYPE|VAR|PROCEDURE|BEGIN)/ { exit }
+              { gsub(/[*]/, " "); print }' "$f" | tr -s ' \t\n' '   ')
+  ported=0
+  new=0
+  case $head in
+  *"Oberon-2 for poroff, "*"from the Heirloom Documentation Tools (heirloom-doctools, "*)
+    ported=1 ;;
+  esac
+  case $head in *"New code, with no C original"*) new=1 ;; esac
+  case $ported$new in
+  00) echo "checkmodules: $f says neither that it comes from the Heirloom" \
+        "Documentation Tools nor that it is new code" >&2; status=1 ;;
+  11) echo "checkmodules: $f says both that it comes from the Heirloom" \
+        "Documentation Tools and that it is new code" >&2; status=1 ;;
+  esac
+done
 exit $status

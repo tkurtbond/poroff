@@ -84,6 +84,11 @@ MODULE TroffInput;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffInput: troff's input, the characters it reads and where from.
    From n1.c: getch0, getch (but its escapes), pushback, cpushback,
    nextfile, popf, flushi, getach, getxch, getname, sopso, caseso,

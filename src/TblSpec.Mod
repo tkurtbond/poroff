@@ -1,4 +1,9 @@
 MODULE TblSpec;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TblSpec: a table's options line ("box, tab(:);") and its format (the
    lines of key letters up to the one ending in a dot).
 

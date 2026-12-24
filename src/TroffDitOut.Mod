@@ -45,6 +45,11 @@ MODULE TroffDitOut;
  * software developed by the University of California, Berkeley, and its
  * contributors.
  *)
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffDitOut: troff's output device, ditroff, under TroffTypeset.
    From t10.c: ptinit's header, ptout, ptout0, pnc, okern, pthorscale,
    pttrack, ptps, ptfont, ptfpcmd, ptlead, ptesc, ptsupplyfont,

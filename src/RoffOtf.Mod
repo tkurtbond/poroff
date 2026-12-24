@@ -1,4 +1,9 @@
 MODULE RoffOtf;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* RoffOtf: an OpenType (CFF) or TrueType font's metrics, read as troff
    and dpost read them, into the tables RoffAfm keeps of a font. Its
    module body makes it RoffAfm's reader of such fonts (RoffAfm.otf),

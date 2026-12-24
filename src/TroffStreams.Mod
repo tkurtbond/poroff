@@ -63,6 +63,11 @@ MODULE TroffStreams;
  * Changes Copyright (c) 2014 Carsten Kunze <carsten.kunze at arcor.de>
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffStreams: troff's messages and streams. From n5.c: tmtmcwr
    (Tm), casetm, casetmc, caseerrprint, caseab, open1, caseopen,
    caseopena, getstream, write1, casewrite, casewritec, casewritem,

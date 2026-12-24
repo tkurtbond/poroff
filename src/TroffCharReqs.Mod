@@ -45,6 +45,11 @@ MODULE TroffCharReqs;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffCharReqs: .char, .fchar and .rchar, and the characters they
    define, set as they are met, and \Z. From n1.c: casechar,
    casefchar, caserchar, struct fmtchar, prepchar, restchar, setchar,

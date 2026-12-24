@@ -1,4 +1,9 @@
 MODULE GrapAttr;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* GrapAttr: grap's attributes, strings and labels: the numbers of a
    plotted list, a string's justification and size, the ranges of the
    coordinate systems, the lists of strings and their pic, sprintf,

@@ -43,6 +43,11 @@ MODULE dpdf;
  * Sccsid @(#)misc.c	1.14 (gritter) 12/25/06
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* dpdf: troff's device-independent output, ditroff, as PDF (PLAN.md,
    Phase 16.4). From heirloom-doctools' troff/troff.d/dpost.d: dpost.c
    (main, options, setfont, t_font, t_charht, t_slant, put1s, put1,

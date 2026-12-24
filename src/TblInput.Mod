@@ -1,4 +1,9 @@
 MODULE TblInput;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TblInput: tbl's input: the files named on the command line, read one
    after another as one stream, a line or a byte at a time, with the
    bytes put back; the options among the files; and tbl's messages.

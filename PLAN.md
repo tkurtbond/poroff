@@ -10293,3 +10293,25 @@ Checks on Fedora:
 - `make test` passes on the six BSD hosts too, 2026-12-23; OpenBSD i386
   skips four cases, its rsvg-convert being too old.
 - Released 2026-12-23, tag `v0.1.0`.
+
+### Phase 17.21: Headers that say the modules are translations (Done, 2026-12-24)
+
+- The user's #1a #2a #3a. Every module in `src/` that comes from
+  upstream has a notice after upstream's own and before its
+  description: that it was translated from C to Oberon-2 for poroff,
+  from the Heirloom Documentation Tools at 2e9b0c6, with the user's
+  copyright line. Before, 30 `Troff*` modules named only the C file
+  ("From n7.c"), and no header named Oberon-2 or who changed the code,
+  which the CDDL (3.3) asks for.
+- The wording fits the origin: `indxbib`, `roffbib` and `vgrind` come
+  from shell scripts, `pm` and `Pm*` from C++, and the bison and flex
+  tables are generated (their `tools/mk*` scripts write the notice
+  too). `GrapOut` was written in place of C. `TroffHnj`'s has the
+  month, as the LGPL (2(b)) asks for a date.
+- The other modules say "New code, with no C original"; `RoffFlex`,
+  `RoffLalr`, `RoffRandom`, `RoffSprintf` and `RoffVersion` now say it
+  in those words.
+- `tools/checkmodules`, in `make test`, fails on a module with neither
+  notice, or both.
+- Only comments changed in the modules; `make test` passes on Fedora
+  (2026-12-24).

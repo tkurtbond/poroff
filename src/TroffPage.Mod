@@ -46,6 +46,11 @@ MODULE TroffPage;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffPage: troff's requests of the page. From n5.c: casepl, casepn,
    casebp, casene, casesv, caseos, casemk, casert, casers, casens,
    chkt, _casewh, casewh, casedwh, _casech, casech, casedch and

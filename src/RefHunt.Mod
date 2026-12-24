@@ -1,4 +1,9 @@
 MODULE RefHunt;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* RefHunt: refer's search of a database, an inverted index (made by
    inv, RefInv) or a plain file of references, for the records holding
    a query's words.

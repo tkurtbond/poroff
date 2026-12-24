@@ -25,6 +25,11 @@ MODULE dhtml;
  * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
  * POSSIBILITY OF SUCH DAMAGE.
  *)
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* dhtml: troff -Thtml's ditroff, on standard input, as HTML5, on
    standard output. Characters become text or the HTML that devhtml's
    CHAR file gives them, fonts and sizes <span>s, horizontal motions

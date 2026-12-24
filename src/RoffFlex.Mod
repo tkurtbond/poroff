@@ -12,8 +12,8 @@ MODULE RoffFlex;
    ahead for one token is scanned for the next, whatever the client did
    in between), and its own Input, which reads from that buffer before
    it asks for more. Flex's licence lets the scanners it writes,
-   skeleton included, be used under any terms; this one is poroff's own
-   code, BSD 3-Clause (LICENSE).
+   skeleton included, be used under any terms; this one is poroff's own.
+   New code, with no C original: BSD 3-Clause (LICENSE).
 
    The client extends Scanner, gives it Read (the skeleton's YY_INPUT,
    here one character at a time, as pic's is), and writes yylex as a

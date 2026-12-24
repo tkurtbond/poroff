@@ -26,6 +26,11 @@ MODULE RoffUnimap;
  * Sccsid @(#)unimap.c	1.14 (gritter) 11/2/06
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* RoffUnimap: PostScript glyph names and the Unicode codes they stand
    for, both ways. From heirloom-doctools' troff/troff.d/unimap.c (its
    table, rawunimap, and uninit and unadd) and the search of the table

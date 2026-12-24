@@ -1,4 +1,9 @@
 MODULE TblRun;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TblRun: the troff for a whole table, once it has been read and its
    widths found: the space it needs kept on the page, its centring,
    the macro T# that ends it (its bottom rule and the vertical lines

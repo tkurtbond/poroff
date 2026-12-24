@@ -62,6 +62,11 @@ MODULE TroffLine;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffLine: troff's output lines and pages. From n7.c: tbreak, text,
    nofill, callsp, ckul, storeline, newline (its traps, not yet its
    diversions'), chkpn, findn1, findt, _findt, findt1, eject, horiz,

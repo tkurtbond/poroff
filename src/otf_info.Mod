@@ -1,4 +1,9 @@
 MODULE otf_info;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* otf_info: what troff reads of OpenType and TrueType fonts: each
    font's name, its named glyphs and their widths, its kerning pairs
    and their kerns, and its substitutions, by feature, all as troff

@@ -1,4 +1,9 @@
 MODULE GrapParse;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* GrapParse: grap's grammar actions, heirloom-doctools' grap/grap.y
    at 2e9b0c6, run by RoffLalr over the tables in GrapTables, under
    grap.y's licence, the Lucent Public License 1.02

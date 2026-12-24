@@ -1,4 +1,9 @@
 MODULE GrapPrint;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* GrapPrint: a graph's end: its coordinate systems' scales, its frame
    and automatic ticks written before the rest of its pic, and the
    state reset for the next statement and the next graph.

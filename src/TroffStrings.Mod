@@ -45,6 +45,11 @@ MODULE TroffStrings;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffStrings: the requests that rename, remove, alias, watch, cut
    and search macros and strings, reading their arguments and leaving
    the rest to TroffMacros' actions. From n3.c: casern, caserm,

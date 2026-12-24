@@ -11,6 +11,11 @@ MODULE GrapLex;
  *)
 (*	from Sccsid @(#)grapl.l	1.4 (gritter) 11/22/05	*)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* GrapLex: grap's lexer, the actions of heirloom-doctools'
    grap/grapl.l, run on flex's tables (GrapLexTables) by RoffFlex as
    flex's yylex runs them, reading grap's input (GrapInput.Input) a

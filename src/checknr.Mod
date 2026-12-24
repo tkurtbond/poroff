@@ -1,4 +1,9 @@
 MODULE checknr;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* checknr: checks troff input for unmatched macro pairs (.DS and .DE,
    .TS and .TE, ...), unmatched \s and \f changes, and unknown requests
    and macros.

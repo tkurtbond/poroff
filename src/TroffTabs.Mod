@@ -70,6 +70,11 @@ MODULE TroffTabs;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffTabs: troff's tabs, leaders and fields, from n9.c's casefc and
    setfield, n5.c's caseta, casetc and caselc, and n4.c's
    print_tab_setting, the .tabs and .S registers. CDDL, as they are.

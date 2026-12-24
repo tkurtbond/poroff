@@ -830,7 +830,10 @@ PLAN.md, "Testing", has the details. In short:
   comparing its messages with `test/man.expected`.
 - `make test` also checks that `docs/developer/modules.md` lists
   every module in `src` and none that is gone (`tools/checkmodules`):
-  a new module needs its row there.
+  a new module needs its row there. It checks too that each module's
+  header has either the notice that it was translated for poroff from
+  the Heirloom Documentation Tools (copy a sibling's) or "New code, with
+  no C original" (Phase 17.21).
 - `make valgrind` runs every tool's cases again, each run under
   memcheck (`tools/vgcases`, `test/poc-gc.supp`), and fails on a memory
   error, a block lost, a descriptor open at exit (`tools/vgfds`) or an

@@ -69,6 +69,11 @@ MODULE TroffNum;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffNum: numbers, as troff reads them, and the requests that read
    them into registers. From n4.c: agetch, hatoi, atof, _atoi, atoi0,
    atof0, _atoi0, ckph, atoi1 (the expressions), vnumb, hnumb, inumb,

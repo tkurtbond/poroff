@@ -1,4 +1,9 @@
 MODULE indxbib;
+(*
+ * Translated from a shell script to Oberon-2 for poroff, from the
+ * Heirloom Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* indxbib: an inverted index of bibliographies, for refer, lookbib
    and hunt: mkey's keys of the files, made into an index by inv.
 

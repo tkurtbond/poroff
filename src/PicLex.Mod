@@ -1,4 +1,9 @@
 MODULE PicLex;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* PicLex: pic's lexer, picl.l's rules' actions over flex's tables for
    them (PicLexTables), driven by RoffFlex as flex's yylex drives them
    (PLAN.md, Phase 11: the user's #2b of 2026-12-13), reading pic's

@@ -11,7 +11,8 @@ MODULE RoffLalr;
    bison recovers: pop states until one shifts `error`, shift it, and
    discard tokens until three are shifted. Bison's licence lets the
    parsers it writes, skeleton included, be used under any terms; this
-   one is poroff's own code, BSD 3-Clause (LICENSE).
+   one is poroff's own. New code, with no C original: BSD 3-Clause
+   (LICENSE).
 
    The semantic values are the client's: a Parser extends Parser and
    keeps an array of its values, MaxDepth long, indexed as the states

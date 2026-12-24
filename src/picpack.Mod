@@ -31,6 +31,11 @@ MODULE picpack;
 (*
  * Portions Copyright (c) 2005 Gunnar Ritter, Freiburg i. Br., Germany
  *)
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* picpack: copies troff input, putting before each input file the
    pictures its picture requests (.BP and .PI) name, in the in-line
    form that troff passes through unread and dpost takes back:

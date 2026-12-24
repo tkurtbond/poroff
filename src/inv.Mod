@@ -1,4 +1,9 @@
 MODULE inv;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* inv: an inverted index of a bibliography, made from mkey's lines of
    keys, or added to.
 

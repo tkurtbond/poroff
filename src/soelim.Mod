@@ -1,4 +1,9 @@
 MODULE soelim;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* soelim: copies troff input, putting in place of each ".so file" at
    the start of a line the contents of the file, recursively.
 

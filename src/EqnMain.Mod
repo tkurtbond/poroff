@@ -1,4 +1,9 @@
 MODULE EqnMain;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* EqnMain: the command of eqn, troff's preprocessor for mathematics,
    and of neqn, nroff's, turning each equation, between .EQ and .EN or
    between the in-line delimiters, into the strings and registers troff

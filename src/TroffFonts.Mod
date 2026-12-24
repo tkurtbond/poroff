@@ -51,6 +51,11 @@ MODULE TroffFonts;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffFonts: troff's font positions, what is mounted on them and the
    tables troff keeps for each, and the requests that mount fonts. From
    t10.c: growfonts, ptinit's reading of the device and its fonts,

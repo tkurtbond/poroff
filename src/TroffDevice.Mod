@@ -48,6 +48,11 @@ MODULE TroffDevice;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffDevice: the device's commands that troff passes on in its
    output. From t6.c: getref, setanchor (\A), _setlink, setlink (\T),
    setulink (\W), setpapersize, casepapersize, casemediasize, cutat,

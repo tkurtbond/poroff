@@ -50,6 +50,11 @@ MODULE TroffFontReqs;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffFontReqs: the requests that change how a font's characters are
    set, rather than which font is set. From n5.c: casetr, casetrin,
    casetrnt; t6.c: caseftr, casebd, casecs, casefzoom,

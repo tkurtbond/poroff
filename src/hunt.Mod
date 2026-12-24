@@ -1,4 +1,9 @@
 MODULE hunt;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* hunt: the records of a bibliography's database holding a query's
    words, a query a line from standard input, for lookbib and by hand.
 

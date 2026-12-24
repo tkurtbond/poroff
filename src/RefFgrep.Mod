@@ -1,4 +1,9 @@
 MODULE RefFgrep;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* RefFgrep: refer's own fgrep, which finds the records holding all of
    a query's words (or the number of them asked for), in a record of
    text or, a line at a time, in a file of keys.

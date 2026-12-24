@@ -72,6 +72,11 @@ MODULE TroffHyph;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffHyph: troff's hyphenation, the classic one and .hylang's
    dictionaries. From n8.c: hyphen, punct, alph, caseht, casehw,
    exword, suffix, maplow, vowel, chkvow, digram, dilook, casehylang,

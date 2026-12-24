@@ -48,6 +48,11 @@ MODULE TroffGlyphs;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffGlyphs: characters by name and by number, and characters above
    7FH, found on the fonts mounted. From t6.c: setch (\(, \[, \C),
    setabs (\N), postchar1, postchar, ufmap, un2tr, setuc0,

@@ -48,6 +48,11 @@ MODULE TroffDraw;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffDraw: drawing. From n9.c: connectchar, setline (\l), setov
    (\o), setbra (\b), setvline (\L) and setdraw (\D). CDDL, as they
    are.

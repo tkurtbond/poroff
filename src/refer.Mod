@@ -1,4 +1,9 @@
 MODULE refer;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* refer: finds the references a document cites in a bibliographic
    database and puts them in, as strings and macros for -ms's (or
    another package's) .]- ... .][ to set, with a signal in the text.

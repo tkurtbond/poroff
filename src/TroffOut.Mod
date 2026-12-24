@@ -42,6 +42,11 @@ MODULE TroffOut;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffOut: the output both troff and nroff make, its device's part
    apart (TroffDitOut for troff's ditroff, TroffTerminal for nroff's
    terminal). From n2.c: pchar, pchar1, outtp, outmb, outascii, oput,

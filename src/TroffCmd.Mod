@@ -45,6 +45,11 @@ MODULE TroffCmd;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffCmd: the command, troff's and (Phase 9.1, chunk 5) nroff's,
    whose main modules, troff and nroff, only call Main (PLAN.md,
    Phase 9.1, #2b). From n1.c: main's options, tryfile, ctoi, getpn,

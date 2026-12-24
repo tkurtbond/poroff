@@ -4,7 +4,8 @@ MODULE RoffSprintf;
    grap's formats of ticks and plotted numbers, whose C passes doubles
    to the user's format.
 
-   Written for poroff (moved from PicObj in Phase 12.1, chunk 2).
+   New code, with no C original: BSD 3-Clause (LICENSE). Moved from
+   PicObj in Phase 12.1, chunk 2.
 
    Its conversions of doubles ("%e", "%f", "%g" and their capitals),
    with their flags, width and precision, take the arguments in turn,

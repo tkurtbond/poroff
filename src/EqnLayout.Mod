@@ -1,4 +1,9 @@
 MODULE EqnLayout;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* EqnLayout: eqn's layout, the boxes made of other boxes: over, sqrt,
    sub and sup, integrals, from and to, left and right, piles, matrices,
    diacriticals and the local motions.

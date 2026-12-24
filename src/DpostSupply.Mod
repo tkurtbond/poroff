@@ -33,6 +33,11 @@ MODULE DpostSupply;
  * Sccsid @(#)dpost.c	1.176 (gritter) 8/19/08
  * Sccsid @(#)otf.c	1.68 (gritter) 3/17/10
  *)
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* DpostSupply: the fonts dpost supplies, those named by "x X
    SupplyFont", written into the document's resources when they are
    first used: PostScript fonts (PFA, and PFB unpacked), OpenType fonts

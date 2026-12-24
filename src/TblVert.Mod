@@ -1,4 +1,9 @@
 MODULE TblVert;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TblVert: the troff that draws a table's vertical lines, from the
    mark made where each begins to the row it ends in, meeting the
    horizontal rules above and below.

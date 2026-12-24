@@ -1,4 +1,9 @@
 MODULE tbl;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* tbl: a preprocessor for troff and nroff that turns the tables
    between .TS and .TE into troff, copying the rest of its input.
 

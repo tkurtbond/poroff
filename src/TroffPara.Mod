@@ -58,6 +58,11 @@ MODULE TroffPara;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffPara: troff's paragraphs set at once (.ad p, .padj), Knuth and
    Plass's way. From n7.c: penalty, penalty_rf, addletadj, subletadj,
    subletspc, addletshpraw, is_exhyp, getrhang, parcomp,

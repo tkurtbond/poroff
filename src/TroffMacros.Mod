@@ -44,6 +44,11 @@ MODULE TroffMacros;
  * software developed by the University of California, Berkeley, and its
  * contributors.
  *)
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* troff's macros, strings and diversions: their table and their
    bodies, and the requests that make, change and remove them. From
    n3.c: _growcontab, casern, gethash, maddhash, munhash, caserm, casede

@@ -26,6 +26,11 @@ MODULE RoffFontMap;
  * POSSIBILITY OF SUCH DAMAGE.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* RoffFontMap: a device's font map, devX/FONTMAP, which names the font
    file to load for a font name (devpost's maps TR to R). From
    heirloom-doctools' troff/troff.d/fontmap.c (rdftmap, mapft, getword),

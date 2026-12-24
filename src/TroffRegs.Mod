@@ -54,6 +54,11 @@ MODULE TroffRegs;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffRegs: troff's number registers. From heirloom-doctools'
    troff/n4.c, the table (_grownumtab, nrehash, nunhash, findr, findr1,
    _findr, usedr, clrnr, regcnt) and the formats (fnumb, decml, roman,

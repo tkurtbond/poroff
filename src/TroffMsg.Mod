@@ -59,6 +59,11 @@ MODULE TroffMsg;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffMsg: troff's messages and the classes of its warnings. From
    heirloom-doctools' troff/n1.c, errprint and verrprint, and tdef.h's
    enum warn, and ni.c's warn, WARN_FONT at first; CDDL, as they are.

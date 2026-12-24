@@ -1,4 +1,9 @@
 MODULE EqnLex;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* EqnLex: eqn's lexer, its names, and the commands it carries out
    itself (define, delim, gsize, gfont).
 

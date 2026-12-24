@@ -1,4 +1,9 @@
 MODULE TblRead;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TblRead: a table's data, the lines from the format to .TE: each line
    one row of entries split at the tab, a line of troff kept as it is,
    a rule ("_" or "=") alone, text blocks read as they come, numeric

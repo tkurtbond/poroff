@@ -53,6 +53,11 @@ MODULE TroffWidth;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffWidth: the widths of characters, and the point size and font
    they are set in. From t6.c: width, zapwcache, getcw, abscw, onfont,
    fvert2pts, getascender, getdescender, kernadjust, getkw, xbits,

@@ -11,6 +11,11 @@ MODULE pm;
  * Distributed under the terms of the Lucent Public License Version 1.02.
  *)
 (*	from "page.cc	1.4 (gritter) 10/30/05" *)
+(*
+ * Translated from C++ to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* pm: the page maker of -mpm, troff's ditroff made into pages with
    floating figures and two-column parts, as -mpm's .pi pipes it.
 

@@ -84,6 +84,11 @@ MODULE TroffEscapes;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffEscapes: the escapes getch does out of copy mode, the last two
    of its switches: TroffCopy's other hook. From n1.c: getch's switches
    after copy mode's, setuc (\U), setgA (\A, \I), setB (\B), issame,

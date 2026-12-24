@@ -1,4 +1,9 @@
 MODULE GrapMain;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* GrapMain: grap's command, and its reading of its input files line
    by line, copying what is outside the graphs and parsing each graph:
    main.c's main, setdefaults and getdata, and print.c's setup and

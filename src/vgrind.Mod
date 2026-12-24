@@ -1,4 +1,9 @@
 MODULE vgrind;
+(*
+ * Translated from a shell script to Oberon-2 for poroff, from the
+ * Heirloom Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* vgrind: a program set by troff in vgrind's style, through vfontedpr,
    troff with the vgrind macros, dpost and the printer.
 

@@ -43,6 +43,11 @@ MODULE TroffHnj;
  * Sccsid @(#)hyphen.c	1.5 (gritter) 4/19/06
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, in December 2026, from the
+ * Heirloom Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffHnj: Liang's hyphenation by patterns, the dictionaries .hylang
    loads (data/hyphen/hyph_*.dic). From heirloom-doctools'
    troff/libhnj/hyphen.c (hnj_hyphen_load, hnj_hyphen_hyphenate, and

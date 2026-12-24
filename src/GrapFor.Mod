@@ -1,4 +1,9 @@
 MODULE GrapFor;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* GrapFor: grap's for loops and if statements, pic's (PicFor) but
    for what is said below.
 

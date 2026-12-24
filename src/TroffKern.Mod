@@ -49,6 +49,11 @@ MODULE TroffKern;
  * contributors.
  *)
 
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TroffKern: the requests of kerning, tracking and OpenType features.
    From t6.c: casekern, casefkern, casekernpair, kernsingle,
    casekernafter, casekernbefore, tracknum, casetrack, getfeature and

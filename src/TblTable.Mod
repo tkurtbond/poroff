@@ -1,4 +1,9 @@
 MODULE TblTable;
+(*
+ * Translated from C to Oberon-2 for poroff, from the Heirloom
+ * Documentation Tools (heirloom-doctools, 2e9b0c6).
+ * Portions Copyright (c) 2026 T. Kurt Bond
+ *)
 (* TblTable: one table as tbl holds it: the global options, the format
    (one row of styles per format line), the data (one row of entries
    per input line), and the questions asked of them: which style an
